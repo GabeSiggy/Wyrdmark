@@ -1,0 +1,22 @@
+class_name BossData
+extends Resource
+## Numbers for one boss (res://data/dungeons/saltgrave/bosses/*.tres).
+## `values` holds the base numbers; `variants` overrides some of them by party size,
+## for example {2: {"devour_rebound": 0.5}} (dungeon spec "How variants stay simple").
+
+@export var id: StringName
+@export var display_name: String = ""
+@export var max_health: float = 20000.0
+@export var body_color: Color = Color(0.5, 0.5, 0.5)
+@export var body_height: float = 4.0
+@export var body_radius: float = 1.2
+@export var values: Dictionary = {}
+@export var variants: Dictionary = {}
+
+
+func v(key: String, party_size: int) -> Variant:
+	var over: Dictionary = variants.get(party_size, {})
+	if over.has(key):
+		return over[key]
+	assert(values.has(key), "Boss %s has no value '%s'" % [id, key])
+	return values.get(key, 0.0)

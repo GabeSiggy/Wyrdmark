@@ -1,0 +1,119 @@
+extends Node
+## Autoload "Game": run settings, debug switches, saved progress and scene changes.
+
+signal announced(text: String, color: Color)
+signal log_line(text: String)
+
+const SAVE_PATH := "user://wyrdmark_save.cfg"
+const TRAINING_YARD := "res://scenes/training_yard.tscn"
+const SALTGRAVE := "res://scenes/saltgrave_barrow.tscn"
+
+## 1 to 3. The demo is solo, so this stays 1, but every scaling table reads it.
+var party_size: int = 1
+## &"normal" or &"hard"
+var difficulty: StringName = &"normal"
+
+var debug_god_mode: bool = false
+var debug_damage_multiplier: float = 1.0
+
+## Saved progress
+var normal_clears: int = 0
+var hard_clears: int = 0
+var won_recipes: Array = []
+
+var _scaling: Resource = null
+
+
+func _ready() -> void:
+	InputSetup.register()
+	load_progress()
+	_scaling = load("res://data/dungeons/saltgrave/dungeon.tres")
+	# Developer hook: `godot -- --autotest=NAME` runs res://tests/autotest_NAME.gd,
+	# a script that plays the game by itself and takes screenshots.
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--autotest="):
+			var script := load("res://tests/autotest_%s.gd" % arg.trim_prefix("--autotest=")) as GDScript
+			if script != null:
+				var bot: Node = script.new()
+				bot.name = "Autotest"
+				add_child(bot)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"debug_god_mode"):
+		debug_god_mode = not debug_god_mode
+		announce("God mode " + ("ON" if debug_god_mode else "OFF"), Color.ORANGE)
+	elif event.is_action_pressed(&"debug_damage"):
+		debug_damage_multiplier = 5.0 if debug_damage_multiplier == 1.0 else 1.0
+		announce("Damage x%d" % int(debug_damage_multiplier), Color.ORANGE)
+
+
+func announce(text: String, color: Color = Color(1.0, 0.85, 0.3)) -> void:
+	announced.emit(text, color)
+	log_line.emit(text)
+
+
+func log_text(text: String) -> void:
+	log_line.emit(text)
+
+
+func enemy_health_scale() -> float:
+	return _scale_value(&"health")
+
+
+func enemy_damage_scale() -> float:
+	return _scale_value(&"damage")
+
+
+func _scale_value(kind: StringName) -> float:
+	if _scaling == null:
+		return 1.0
+	var idx := clampi(party_size, 1, 3) - 1
+	var v: float = 1.0
+	if kind == &"health":
+		v = _scaling.health_by_party_size[idx]
+		if difficulty == &"hard":
+			v *= 1.0 + _scaling.hard_health_bonus
+	else:
+		v = _scaling.damage_by_party_size[idx]
+		if difficulty == &"hard":
+			v *= 1.0 + _scaling.hard_damage_bonus
+	return v
+
+
+func total_clears() -> int:
+	return normal_clears + hard_clears
+
+
+func record_clear() -> void:
+	if difficulty == &"hard":
+		hard_clears += 1
+	else:
+		normal_clears += 1
+	save_progress()
+
+
+func go_to_training_yard() -> void:
+	get_tree().call_deferred(&"change_scene_to_file", TRAINING_YARD)
+
+
+func go_to_dungeon(p_difficulty: StringName) -> void:
+	difficulty = p_difficulty
+	get_tree().call_deferred(&"change_scene_to_file", SALTGRAVE)
+
+
+func save_progress() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("progress", "normal_clears", normal_clears)
+	cfg.set_value("progress", "hard_clears", hard_clears)
+	cfg.set_value("progress", "won_recipes", won_recipes)
+	cfg.save(SAVE_PATH)
+
+
+func load_progress() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SAVE_PATH) != OK:
+		return
+	normal_clears = cfg.get_value("progress", "normal_clears", 0)
+	hard_clears = cfg.get_value("progress", "hard_clears", 0)
+	won_recipes = cfg.get_value("progress", "won_recipes", [])

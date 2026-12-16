@@ -1,0 +1,613 @@
+class_name Hud
+extends CanvasLayer
+## The on-screen interface, built in code: unit frames, action bar, cast bar, Rune Slate,
+## reticle, messages, damage meter, run tracker, help and loot windows.
+
+const SLOT_SIZE := 64
+
+var player: Player
+var combat: StormcallerCombat
+var run: Node = null  # DungeonRun when inside Saltgrave Barrow
+
+var _root: Control
+var _player_hp: ProgressBar
+var _player_hp_text: Label
+var _player_mana: ProgressBar
+var _player_auras: Label
+var _target_panel: PanelContainer
+var _target_name: Label
+var _target_hp: ProgressBar
+var _target_hp_text: Label
+var _target_cast: ProgressBar
+var _target_cast_text: Label
+var _target_auras: Label
+var _boss_panel: PanelContainer
+var _boss_name: Label
+var _boss_hp: ProgressBar
+var _boss_info: Label
+var _cast_bar: ProgressBar
+var _cast_text: Label
+var _slate_boxes: Array[Panel] = []
+var _slate_letters: Array[Label] = []
+var _slate_hint: Label
+var _slots: Array[Dictionary] = []
+var _reticle: Label
+var _announce: Label
+var _announce_time: float = 0.0
+var _error: Label
+var _error_time: float = 0.0
+var _log: Label
+var _log_lines: Array[String] = []
+var _meter: Label
+var _tracker: Label
+var _help: PanelContainer
+var _prompt: Label
+var _death: PanelContainer
+var _death_text: Label
+var _loot: PanelContainer
+var _loot_text: RichTextLabel
+var _tooltip: Label
+
+
+func _ready() -> void:
+	layer = 10
+	_root = Control.new()
+	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_root)
+	_build_player_frame()
+	_build_target_frame()
+	_build_boss_frame()
+	_build_action_bar()
+	_build_center()
+	_build_side_panels()
+	_build_help()
+	_build_death()
+	_build_loot()
+	Game.announced.connect(_on_announce)
+	Game.log_line.connect(_on_log)
+
+
+func bind(p: Player, show_help: bool = true) -> void:
+	_help.visible = show_help
+	player = p
+	combat = p.combat
+	combat.error.connect(_on_error)
+	player.died.connect(func() -> void: _death.visible = true)
+	player.respawned.connect(func() -> void: _death.visible = false)
+
+
+# ---------------------------------------------------------------- building
+
+func _panel(pos: Vector2, size: Vector2, anchor: int = Control.PRESET_TOP_LEFT) -> PanelContainer:
+	var p := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.05, 0.07, 0.1, 0.78)
+	sb.border_color = Color(0.45, 0.55, 0.7, 0.8)
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(6)
+	sb.content_margin_left = 10
+	sb.content_margin_right = 10
+	sb.content_margin_top = 6
+	sb.content_margin_bottom = 6
+	p.add_theme_stylebox_override("panel", sb)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(p)
+	p.custom_minimum_size = size
+	_place(p, anchor, pos)
+	return p
+
+
+## Remembers where a control sits relative to a screen corner or edge; _layout() applies it.
+var _placed: Array = []
+
+
+func _place(c: Control, anchor: int, offset: Vector2) -> void:
+	var a := Vector2.ZERO
+	match anchor:
+		Control.PRESET_CENTER_TOP:
+			a = Vector2(0.5, 0.0)
+		Control.PRESET_TOP_RIGHT:
+			a = Vector2(1.0, 0.0)
+		Control.PRESET_BOTTOM_LEFT:
+			a = Vector2(0.0, 1.0)
+		Control.PRESET_CENTER_BOTTOM:
+			a = Vector2(0.5, 1.0)
+		Control.PRESET_CENTER:
+			a = Vector2(0.5, 0.5)
+	_placed.append([c, a, offset])
+
+
+func _layout() -> void:
+	var vp := get_viewport().get_visible_rect().size
+	for entry in _placed:
+		var c: Control = entry[0]
+		var a: Vector2 = entry[1]
+		var off: Vector2 = entry[2]
+		var pos := vp * a + off
+		# Keep bottom-anchored panels growing upward.
+		if a.y >= 1.0 and c is PanelContainer:
+			pos.y = vp.y + off.y - c.size.y + 0.0
+		c.position = pos
+
+
+func _bar(color: Color, height: float = 18.0) -> ProgressBar:
+	var b := ProgressBar.new()
+	b.custom_minimum_size = Vector2(0, height)
+	b.show_percentage = false
+	b.max_value = 1.0
+	b.step = 0.0
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = color
+	fill.set_corner_radius_all(3)
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0.1, 0.1, 0.12, 0.9)
+	bg.set_corner_radius_all(3)
+	b.add_theme_stylebox_override("fill", fill)
+	b.add_theme_stylebox_override("background", bg)
+	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return b
+
+
+func _label(text: String = "", size: int = 15, color: Color = Color(0.92, 0.94, 1.0)) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	l.add_theme_color_override("font_outline_color", Color.BLACK)
+	l.add_theme_constant_override("outline_size", 4)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+
+func _overlay_label(bar: ProgressBar) -> Label:
+	var l := _label("", 13)
+	l.set_anchors_preset(Control.PRESET_FULL_RECT)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	bar.add_child(l)
+	return l
+
+
+func _build_player_frame() -> void:
+	var p := _panel(Vector2(16, 16), Vector2(300, 0))
+	var v := VBoxContainer.new()
+	p.add_child(v)
+	v.add_child(_label("Stormcaller", 17, Color(0.7, 0.85, 1.0)))
+	_player_hp = _bar(Color(0.2, 0.75, 0.3), 20)
+	_player_hp_text = _overlay_label(_player_hp)
+	v.add_child(_player_hp)
+	_player_mana = _bar(Color(0.25, 0.45, 0.95), 12)
+	v.add_child(_player_mana)
+	_player_auras = _label("", 13, Color(0.8, 0.9, 1.0))
+	_player_auras.autowrap_mode = TextServer.AUTOWRAP_WORD
+	_player_auras.custom_minimum_size = Vector2(280, 0)
+	v.add_child(_player_auras)
+
+
+func _build_target_frame() -> void:
+	_target_panel = _panel(Vector2(-170, 16), Vector2(340, 0), Control.PRESET_CENTER_TOP)
+	var v := VBoxContainer.new()
+	_target_panel.add_child(v)
+	_target_name = _label("", 17, Color(1.0, 0.85, 0.7))
+	v.add_child(_target_name)
+	_target_hp = _bar(Color(0.8, 0.25, 0.2), 20)
+	_target_hp_text = _overlay_label(_target_hp)
+	v.add_child(_target_hp)
+	_target_cast = _bar(Color(0.95, 0.7, 0.2), 14)
+	_target_cast_text = _overlay_label(_target_cast)
+	v.add_child(_target_cast)
+	_target_auras = _label("", 13, Color(0.7, 0.85, 1.0))
+	v.add_child(_target_auras)
+
+
+func _build_boss_frame() -> void:
+	_boss_panel = _panel(Vector2(-260, 150), Vector2(520, 0), Control.PRESET_CENTER_TOP)
+	var v := VBoxContainer.new()
+	_boss_panel.add_child(v)
+	_boss_name = _label("", 18, Color(1.0, 0.75, 0.4))
+	_boss_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(_boss_name)
+	_boss_hp = _bar(Color(0.7, 0.15, 0.15), 16)
+	v.add_child(_boss_hp)
+	_boss_info = _label("", 14, Color(0.9, 0.9, 0.95))
+	_boss_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(_boss_info)
+	_boss_panel.visible = false
+
+
+func _build_action_bar() -> void:
+	var count := StormcallerCombat.ABILITY_FILES.size()
+	var width := count * (SLOT_SIZE + 6)
+	var bar := Control.new()
+	_place(bar, Control.PRESET_CENTER_BOTTOM, Vector2(-width / 2.0, -SLOT_SIZE - 20))
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(bar)
+	for i in count:
+		var slot := Panel.new()
+		slot.size = Vector2(SLOT_SIZE, SLOT_SIZE)
+		slot.position = Vector2(i * (SLOT_SIZE + 6), 0)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.1, 0.12, 0.16, 0.9)
+		sb.border_color = Color(0.5, 0.6, 0.75)
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(6)
+		slot.add_theme_stylebox_override("panel", sb)
+		slot.mouse_filter = Control.MOUSE_FILTER_PASS
+		bar.add_child(slot)
+		var name_label := _label("", 11)
+		name_label.position = Vector2(4, 20)
+		name_label.size = Vector2(SLOT_SIZE - 8, 40)
+		name_label.autowrap_mode = TextServer.AUTOWRAP_WORD
+		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		slot.add_child(name_label)
+		var key := _label("", 14, Color(1.0, 0.9, 0.5))
+		key.position = Vector2(5, 2)
+		slot.add_child(key)
+		var shade := ColorRect.new()
+		shade.color = Color(0, 0, 0, 0.6)
+		shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		shade.position = Vector2.ZERO
+		shade.size = Vector2(SLOT_SIZE, 0)
+		slot.add_child(shade)
+		var cd := _label("", 20, Color.WHITE)
+		cd.set_anchors_preset(Control.PRESET_FULL_RECT)
+		cd.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cd.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		slot.add_child(cd)
+		var idx := i
+		slot.mouse_entered.connect(func() -> void: _show_tooltip(idx))
+		slot.mouse_exited.connect(func() -> void: _tooltip.visible = false)
+		_slots.append({"panel": slot, "style": sb, "name": name_label, "key": key, "shade": shade, "cd": cd})
+	_tooltip = _label("", 14)
+	_tooltip.autowrap_mode = TextServer.AUTOWRAP_WORD
+	_tooltip.custom_minimum_size = Vector2(420, 0)
+	_place(_tooltip, Control.PRESET_CENTER_BOTTOM, Vector2(-210, -SLOT_SIZE - 250))
+	_tooltip.visible = false
+	_root.add_child(_tooltip)
+	# Cast bar
+	_cast_bar = _bar(Color(1.0, 0.85, 0.3), 18)
+	_place(_cast_bar, Control.PRESET_CENTER_BOTTOM, Vector2(-160, -SLOT_SIZE - 56))
+	_cast_bar.size = Vector2(320, 18)
+	_cast_text = _overlay_label(_cast_bar)
+	_root.add_child(_cast_bar)
+	# Rune Slate
+	var slate := Control.new()
+	_place(slate, Control.PRESET_CENTER_BOTTOM, Vector2(-75, -SLOT_SIZE - 120))
+	slate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(slate)
+	for i in RuneSlate.SIZE:
+		var box := Panel.new()
+		box.size = Vector2(44, 44)
+		box.position = Vector2(i * 52, 0)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.15, 0.15, 0.18, 0.85)
+		sb.border_color = Color(0.6, 0.6, 0.7)
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(22)
+		box.add_theme_stylebox_override("panel", sb)
+		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slate.add_child(box)
+		var letter := _label("", 18)
+		letter.set_anchors_preset(Control.PRESET_FULL_RECT)
+		letter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		letter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		box.add_child(letter)
+		_slate_boxes.append(box)
+		_slate_letters.append(letter)
+	_slate_hint = _label("", 13, Color(0.85, 0.85, 1.0))
+	_slate_hint.position = Vector2(-80, -22)
+	_slate_hint.size = Vector2(310, 20)
+	_slate_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	slate.add_child(_slate_hint)
+
+
+func _build_center() -> void:
+	_reticle = _label("+", 30, Color(1, 1, 1, 0.8))
+	_place(_reticle, Control.PRESET_CENTER, Vector2(-9, -22))
+	_root.add_child(_reticle)
+	_announce = _label("", 26, Color(1.0, 0.85, 0.3))
+	_place(_announce, Control.PRESET_CENTER_TOP, Vector2(-500, 250))
+	_announce.size = Vector2(1000, 40)
+	_announce.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_announce.autowrap_mode = TextServer.AUTOWRAP_WORD
+	_root.add_child(_announce)
+	_error = _label("", 18, Color(1.0, 0.35, 0.3))
+	_place(_error, Control.PRESET_CENTER, Vector2(-300, 60))
+	_error.size = Vector2(600, 30)
+	_error.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_root.add_child(_error)
+	_prompt = _label("", 18, Color(0.9, 1.0, 0.8))
+	_place(_prompt, Control.PRESET_CENTER, Vector2(-300, 100))
+	_prompt.size = Vector2(600, 30)
+	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_root.add_child(_prompt)
+
+
+func _build_side_panels() -> void:
+	var lp := _panel(Vector2(16, -16), Vector2(400, 0), Control.PRESET_BOTTOM_LEFT)
+	_log = _label("", 13, Color(0.85, 0.88, 0.95))
+	_log.autowrap_mode = TextServer.AUTOWRAP_WORD
+	_log.custom_minimum_size = Vector2(380, 110)
+	lp.add_child(_log)
+	var mp := _panel(Vector2(-316, 16), Vector2(300, 0), Control.PRESET_TOP_RIGHT)
+	_meter = _label("", 14)
+	mp.add_child(_meter)
+	var tp := _panel(Vector2(-316, 170), Vector2(300, 0), Control.PRESET_TOP_RIGHT)
+	_tracker = _label("", 13)
+	_tracker.autowrap_mode = TextServer.AUTOWRAP_WORD
+	_tracker.custom_minimum_size = Vector2(280, 0)
+	tp.add_child(_tracker)
+
+
+func _build_help() -> void:
+	_help = _panel(Vector2(16, 175), Vector2(360, 0))
+	var l := _label("", 13)
+	l.text = """CONTROLS  (H hides this)
+WASD move, Space jump
+Hold right mouse: look around / steer
+V: action camera (mouse always steers)
+Mouse wheel: zoom
+Tab: next target   Left click: target
+T: reticle first / tab target first
+Esc: clear target
+
+1 Drench (Soak, Tide)
+2 Lightning Bolt (chains on Soaked, Spark)
+3 Static Arc (instant, Spark)
+4 Tidal Surge (aimed cone, Soak, Tide)
+5 Call the Thunderhead (spends the Slate)
+6 Maelstrom (chain to every Soaked enemy)
+Q Thunderclap (interrupt)   E Riptide (dash)
+Z Tide Barrier (shield)   X Rain Ward
+F interact
+
+Slate: 3 Spark = Thunderstorm,
+3 Tide = Whirlpool, mixed = Electrified Water
+
+Testing: F9 god mode, F10 damage x5,
+F11 skip to next section (dungeon)"""
+	_help.add_child(l)
+
+
+func _build_death() -> void:
+	_death = _panel(Vector2(-200, -60), Vector2(400, 120), Control.PRESET_CENTER)
+	_death_text = _label("You died.\nReturning to the last checkpoint...", 22, Color(1.0, 0.5, 0.5))
+	_death_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_death.add_child(_death_text)
+	_death.visible = false
+
+
+func _build_loot() -> void:
+	_loot = _panel(Vector2(-260, -200), Vector2(520, 0), Control.PRESET_CENTER_BOTTOM)
+	_loot_text = RichTextLabel.new()
+	_loot_text.bbcode_enabled = true
+	_loot_text.fit_content = true
+	_loot_text.custom_minimum_size = Vector2(500, 0)
+	_loot_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_loot.add_child(_loot_text)
+	_loot.visible = false
+
+
+func show_loot(bbcode: String, seconds: float = 14.0) -> void:
+	_loot_text.text = bbcode
+	_loot.visible = true
+	get_tree().create_timer(seconds).timeout.connect(func() -> void: _loot.visible = false)
+
+
+# ---------------------------------------------------------------- events
+
+func _on_announce(text: String, color: Color) -> void:
+	_announce.text = text
+	_announce.add_theme_color_override("font_color", color)
+	_announce_time = 3.5
+
+
+func _on_error(text: String) -> void:
+	_error.text = text
+	_error_time = 1.5
+
+
+func _on_log(text: String) -> void:
+	_log_lines.append(text)
+	while _log_lines.size() > 6:
+		_log_lines.pop_front()
+	_log.text = "\n".join(_log_lines)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"toggle_help"):
+		_help.visible = not _help.visible
+
+
+func _show_tooltip(i: int) -> void:
+	if combat == null:
+		return
+	var a := combat.abilities[i]
+	var info := "%s  [%s]\n%s" % [a.display_name, a.key_label, a.tooltip]
+	var bits: Array[String] = []
+	if a.mana_cost > 0:
+		bits.append("%d mana" % int(a.mana_cost))
+	if a.cast_time > 0:
+		bits.append("%.1fs cast" % a.cast_time)
+	if a.cooldown > 0:
+		bits.append("%ds cooldown" % int(a.cooldown))
+	if not bits.is_empty():
+		info += "\n" + ", ".join(bits)
+	_tooltip.text = info
+	_tooltip.visible = true
+
+
+# ---------------------------------------------------------------- per frame
+
+func _process(delta: float) -> void:
+	if player == null:
+		return
+	_announce_time -= delta
+	_announce.modulate.a = clampf(_announce_time, 0.0, 1.0)
+	_error_time -= delta
+	_error.modulate.a = clampf(_error_time, 0.0, 1.0)
+	_layout()
+	_update_player()
+	_update_target()
+	_update_bar()
+	_update_slate()
+	_update_meter()
+	_update_prompt()
+	_update_run()
+	_reticle.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3) if player.targeting.reticle_target != null else Color(1, 1, 1, 0.7))
+
+
+func _aura_text(auras: AuraSet, names: Dictionary) -> String:
+	var parts: Array[String] = []
+	for id in auras.ids():
+		if names.has(id):
+			var left := auras.remaining(id)
+			var label: String = names[id]
+			if id == &"tide_barrier":
+				label += " %d" % int(auras.value(id))
+			if id == &"grave_chill":
+				label += " x%d" % int(auras.value(id))
+			parts.append("%s %ds" % [label, int(ceil(left))] if not is_inf(left) else label)
+	return "  ".join(parts)
+
+
+const PLAYER_AURAS := {
+	&"soaked": "Soaked", &"tide_barrier": "Tide Barrier", &"rain_ward": "Rain Ward", &"maelstrom": "Maelstrom",
+	&"stunned": "Stunned", &"rooted": "Rooted", &"silenced": "Silenced", &"grave_chill": "Grave Chill",
+	&"bindrune_seal": "BINDRUNE SEAL (step on a grave!)", &"blood_scrawl": "Blood Scrawl", &"seers_blessing": "Seer's Blessing",
+	&"judgment": "JUDGED (move!)", &"strangled": "Strangled",
+}
+const ENEMY_AURAS := {
+	&"soaked": "Soaked", &"warded": "Warded", &"shelled": "Shell Up", &"locked_out": "Locked out", &"named": "NAMED",
+}
+
+
+func _update_player() -> void:
+	_player_hp.value = player.health / player.max_health
+	var shield := player.auras.value(&"tide_barrier") if player.auras.has(&"tide_barrier") else 0.0
+	_player_hp_text.text = "%d / %d%s" % [int(player.health), int(player.max_health), ("  (+%d shield)" % int(shield)) if shield > 0 else ""]
+	_player_mana.value = combat.mana / combat.tuning.max_mana
+	var t := _aura_text(player.auras, PLAYER_AURAS)
+	if player.carrying == &"hunt_rune":
+		t = "Carrying the HUNT RUNE  " + t
+	elif player.carrying == &"name_rune":
+		t = "Carrying a NAME RUNE (carve it at the runestone)  " + t
+	_player_auras.text = t
+
+
+func _update_target() -> void:
+	var t := player.targeting.current_target
+	if t == null or not is_instance_valid(t) or t.is_dead:
+		t = player.targeting.reticle_target
+	if t != null and (not is_instance_valid(t) or t.is_dead):
+		t = null
+	_target_panel.visible = t != null
+	if t == null:
+		return
+	_target_name.text = t.display_name + ("" if t == player.targeting.current_target else "  (reticle)")
+	_target_hp.value = t.health / t.max_health
+	_target_hp_text.text = "%d / %d  (%d%%)" % [int(t.health), int(t.max_health), int(100.0 * t.health / t.max_health)]
+	_target_cast.visible = t.is_casting()
+	if t.is_casting():
+		_target_cast.value = 1.0 - t.cast_remaining / maxf(t.cast_total, 0.01)
+		_target_cast_text.text = t.cast_name + ("" if t.cast_interruptible else "  (can't interrupt)")
+	_target_auras.text = _aura_text(t.auras, ENEMY_AURAS) + ("  Soaked (water)" if t.permanently_soaked else "")
+
+
+func _update_bar() -> void:
+	for i in _slots.size():
+		var a := combat.abilities[i]
+		var s := _slots[i]
+		(s["name"] as Label).text = a.display_name
+		(s["key"] as Label).text = a.key_label
+		var cd_left := combat.cooldowns.remaining(a.id)
+		var gcd_left := combat.cooldowns.gcd_remaining if a.on_gcd else 0.0
+		var frac := 0.0
+		var text := ""
+		if cd_left > gcd_left and cd_left > 0.0:
+			frac = cd_left / maxf(combat.cooldowns.total(a.id), 0.01)
+			text = str(int(ceil(cd_left)))
+		elif gcd_left > 0.0:
+			frac = gcd_left / maxf(combat.cooldowns.gcd_total, 0.01)
+		var shade := s["shade"] as ColorRect
+		shade.size = Vector2(SLOT_SIZE, SLOT_SIZE * frac)
+		shade.position = Vector2(0, SLOT_SIZE * (1.0 - frac))
+		(s["cd"] as Label).text = text
+		var sb := s["style"] as StyleBoxFlat
+		var usable := combat.mana >= a.mana_cost
+		if a.targeting == AbilityData.Targeting.SLATE_SPENDER and combat.slate.is_empty():
+			usable = false
+		sb.border_color = a.color if usable else Color(0.3, 0.3, 0.35)
+		if a.id == &"maelstrom" and combat.has_maelstrom():
+			sb.border_color = Color.WHITE
+	_cast_bar.visible = combat.casting != null
+	if combat.casting != null:
+		_cast_bar.value = 1.0 - combat.cast_remaining / maxf(combat.cast_total, 0.01)
+		_cast_text.text = "%s  %.1f" % [combat.casting.display_name, maxf(combat.cast_remaining, 0.0)]
+
+
+func _update_slate() -> void:
+	var runes := combat.slate.runes
+	for i in RuneSlate.SIZE:
+		var sb := _slate_boxes[i].get_theme_stylebox("panel") as StyleBoxFlat
+		if i < runes.size():
+			var spark := runes[i] == &"spark"
+			sb.bg_color = Color(0.85, 0.75, 0.2, 0.95) if spark else Color(0.2, 0.45, 0.9, 0.95)
+			_slate_letters[i].text = "S" if spark else "T"
+		else:
+			sb.bg_color = Color(0.15, 0.15, 0.18, 0.85)
+			_slate_letters[i].text = ""
+	match combat.slate.pattern():
+		&"triad":
+			_slate_hint.text = "Triad: " + ("Thunderstorm" if runes[0] == &"spark" else "Whirlpool")
+		&"weave":
+			_slate_hint.text = "Weave: Electrified Water"
+		_:
+			_slate_hint.text = "Rune Slate" if runes.is_empty() else ""
+
+
+func _update_meter() -> void:
+	var lines: Array[String] = []
+	lines.append("DAMAGE METER")
+	lines.append("Damage: %d   DPS: %d" % [int(combat.meter_total), int(combat.meter_dps())])
+	lines.append("Chain jumps: %d   Longest chain: %d" % [combat.meter_chain_hits, combat.meter_best_chain])
+	lines.append("Targeting: " + player.targeting.mode_name())
+	var flags: Array[String] = []
+	if Game.debug_god_mode:
+		flags.append("GOD MODE")
+	if Game.debug_damage_multiplier != 1.0:
+		flags.append("DAMAGE x%d" % int(Game.debug_damage_multiplier))
+	if not flags.is_empty():
+		lines.append(" ".join(flags))
+	_meter.text = "\n".join(lines)
+
+
+func _update_prompt() -> void:
+	var best: Interactable = null
+	var best_d := 1e9
+	for n in get_tree().get_nodes_in_group(&"interactables"):
+		var it := n as Interactable
+		if it == null or not it.is_visible_in_tree():
+			continue
+		var d := it.flat_distance(player.global_position)
+		if d <= it.use_radius and d < best_d and it.current_prompt(player) != "":
+			best = it
+			best_d = d
+	_prompt.text = ("F: " + best.current_prompt(player)) if best != null else ""
+	player.nearby_interactable = best
+
+
+func _update_run() -> void:
+	if run == null or not is_instance_valid(run):
+		_tracker.get_parent().visible = false
+		_boss_panel.visible = false
+		return
+	_tracker.get_parent().visible = true
+	_tracker.text = run.tracker_text()
+	var boss: EnemyBase = run.active_boss()
+	_boss_panel.visible = boss != null
+	if boss != null:
+		_boss_name.text = boss.display_name
+		_boss_hp.value = boss.health / boss.max_health
+		_boss_info.text = boss.status_text()

@@ -1,0 +1,19 @@
+# Decision log
+
+Short notes on choices already made, so they aren't argued again. Newest at the bottom. Each one was confirmed by Gabriel in the project chat unless marked otherwise.
+
+| Date | Decision |
+| --- | --- |
+| 2026-12-15 | Fellowship is the base game; other games (GW2, WoW Retail and Classic/Forever, AQW, AQ3D, Wizard101) add layers that get reworked into Wyrdmark's own versions. |
+| 2026-12-15 | Class-based (WoW style) with optimal rotations, not Fellowship's pre-made heroes. One class per character to start. |
+| 2026-12-15 | Runes (also called glyphs) replace Fellowship gems. WoW-style enchanting replaces Fellowship item set bonuses; set bonuses come from matching enchants. |
+| 2026-12-15 | Max 2 runes per piece; carving a second fuses them and the piece is maxed until polished. Polishing is the only way to clear runes. Runes stay on gear in bags and bank. |
+| 2026-12-15 | Rune fusions show a preview before carving, are hidden as ??? until discovered, then saved in a recipe book. Each pair has a fusion family and rolls an outcome tier. |
+| 2026-12-15 | Personal loot per boss: gear 70%, materials 20%, both 10%. Rare best-in-slot enchant recipes use a group roll. Enchants and runes may boost the same stat. |
+| 2026-12-15 | v1 = one dungeon scaling from 1 to 3 players, with mechanic changes by party size. Original world; rune carving is the core magic; Norse and Celtic flavour. |
+| 2026-12-16 | Engine: Godot. Hardware: a weak laptop and a decent gaming PC. |
+| 2026-12-16 | v1 classes: Barrow Knight (tank), Ogham Seer (healer), Stormcaller (DPS, lightning and water with Soaked chaining). |
+| 2026-12-16 | Hybrid combat: tab target or reticle, abilities typed Targeted, Aimed, Ground or Self (ESO / Evoker style). |
+| 2026-12-16 | Gear up to Blue can be shared with alts; rarity order White, Green, Blue, Purple, Orange, Cyan. |
+| 2026-12-16 | Game name: Wyrdmark. The luck system is called Wyrd. Hard mode is in v1. Luck: feats give up to +10 points per run, every clear adds +0.05 points forever, only for super rare recipes not yet owned. |
+| 2026-12-16 | Repo created: specs live in the repo as markdown next to the Godot project. First prototype: Stormcaller vs Drenched dummies, then as much of Saltgrave Barrow as possible. |

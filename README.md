@@ -1,0 +1,105 @@
+# Wyrdmark
+
+A small-group MMO-style game made with Godot, where carving runes is the core magic.
+This repo holds both the **specs** (what the game should be) and the **game** (the Godot project).
+
+Right now it contains a playable prototype:
+
+- **The Stormcaller**, the v1 DPS class: soak enemies with water, then chain lightning through them.
+- **A Training Yard** with Drenched training dummies, a tide pool, and a damage meter.
+- **Saltgrave Barrow**, the whole v1 dungeon as a greybox (plain shapes, no art yet): trash packs, the rising tide, the Stonecircle event, all three bosses (Brannoc, Morrigh, Hrafnkel), feats, Wyrd luck and loot rolls. Solo, Normal and Hard.
+
+Everything is built from simple coloured shapes on purpose. Art comes later; the goal now is to see if the combat and the dungeon feel fun.
+
+---
+
+## How to run it (first time)
+
+You only need to do steps 1 to 3 once.
+
+1. **Install Godot 4.8.** Go to <https://godotengine.org/download/windows/> and download **Godot Engine 4.8** (the normal version, not the ".NET" one). It is a zip with a single program inside. Unzip it anywhere, for example `C:\Godot`. There is no installer; you just run the `.exe`.
+2. **Get this repo onto your PC.** The easiest way is GitHub Desktop (<https://desktop.github.com/>): sign in, choose *File > Clone repository*, pick `GabeSiggy/Wyrdmark`, and choose a folder. Then switch to the branch of the pull request you want to try (top bar, *Current branch*). Without GitHub Desktop: on the GitHub page click the green **Code** button, then **Download ZIP**, and unzip it.
+3. **Open the project in Godot.** Start Godot. In the Project Manager click **Import**, browse to the repo folder, select the file `project.godot`, and click **Import** (or *Import & Edit*). The first open takes a minute while Godot prepares files.
+4. **Play.** Press **F5** (or the ▶ play button at the top right). The game starts in the Training Yard. Walk to a portal at the back of the yard and press **F** to enter Saltgrave Barrow.
+
+To stop the game, close its window or press **F8** in the editor.
+
+**If it runs slowly on the laptop:** in Godot go to *Project > Project Settings > Rendering > Renderer*, set *Rendering Method* to **gl_compatibility**, save, and restart Godot.
+
+## Controls
+
+| Key | What it does |
+| --- | --- |
+| W A S D | Move (A and D step sideways) |
+| Space | Jump |
+| Hold right mouse | Look around; your character turns with the camera |
+| V | Action camera: the mouse always steers, aim with the centre reticle |
+| Mouse wheel | Zoom |
+| Tab | Next enemy in front of you |
+| Left click | Target what you click (or what's under the reticle in action camera) |
+| T | Switch targeting: "reticle first" or "tab target first" |
+| Esc | Clear target / leave action camera |
+| 1 | **Drench**: water, makes the target Soaked, carves a Tide rune |
+| 2 | **Lightning Bolt**: 2s cast; chains to 2 more Soaked enemies; carves Spark |
+| 3 | **Static Arc**: instant, works while moving; carves Spark |
+| 4 | **Tidal Surge**: cone in front of you; Soaks everything hit; carves Tide; breaks Ward Glyphs |
+| 5 | **Call the Thunderhead**: spends your Rune Slate (see below) |
+| 6 | **Maelstrom**: for 12s all lightning chains to every Soaked enemy |
+| Q | **Thunderclap**: interrupt |
+| E | **Riptide**: dash; the water trail Soaks enemies |
+| Z | **Tide Barrier**: shield |
+| X | **Rain Ward**: take 30% less damage, heal while standing still |
+| F | Use (portals, runestone) |
+| H | Show or hide the controls panel |
+
+**The Rune Slate.** Your builders carve runes into 3 slots (shown above the action bar). Call the Thunderhead (5) reads them in order: each Spark calls a sky strike that chains through Soaked enemies; each Tide spreads Soaked around the target. A full Slate also gives a bonus: **3 Sparks = Thunderstorm** (hits every Soaked enemy), **3 Tides = Whirlpool** (pulls enemies together), **a mix = Electrified Water** (a shocking puddle).
+
+**Testing keys:** F9 god mode, F10 damage ×5, F11 skip to the next dungeon section. Using any of them turns off the Low Tide feat for that run.
+
+## A quick tour of Saltgrave Barrow
+
+1. **Wreckers' Cove**: two Ebbwalker packs on a beach. Pull them into the water so they get Soaked.
+2. **Brannoc the Wreck-Warden**: dodge the red cone and circles; hide behind a Wreckage pile when he readies *Harpoon Volley*. Below 30% the cove floods and piles float away, so burn him.
+3. **The Drowning Stair**: three packs; the water rises after each one. The side ledges stay dry.
+4. **Hall of Standing Stones**: two packs, plus the optional Stonecircle: walk near the three stones on the left, watch which order they glow, then touch them in that order for Seer's Blessing.
+5. **Morrigh the Rune-Eater**: when she casts *Devour*, make your last hit a small one (Drench, Static Arc). If your last hit was Call the Thunderhead she throws it back at you. Step on Hungry Glyphs for free runes before she eats them.
+6. **The Unwritten Causeway**: a narrow path with waves every 12s that knock you into the water.
+7. **Hrafnkel the Unwritten**: pick up the green Hunt Rune (he takes +20% damage, but ghosts chase you; set it down in an empty grave to clear them; graves with hands steal it). When he stamps a *Bindrune Seal* on you, step onto any grave within 6s. In phase 2 stand on the raised stones before *Tidal Crown*. In phase 3 carry the gold Name Runes to his runestone and hold still while pressing F to carve them; when all 3 are carved he takes 50% more damage.
+
+## Where things are
+
+| Folder | What's in it |
+| --- | --- |
+| `docs/` | The game vision, the SDD guide, the decision log, the ideas backlog and **`ASSUMPTIONS.md`** (every call made without you, to review) |
+| `specs/` | Feature specs: classes and combat, gearing, Saltgrave Barrow, and `prototype-v0` (what this build covers) |
+| `scenes/` | The two Godot scenes: `training_yard.tscn` and `saltgrave_barrow.tscn` |
+| `scripts/` | All the code, in typed GDScript, grouped by `combat`, `player`, `enemies`, `bosses`, `dungeon`, `ui`, `levels`, `core` |
+| `data/` | **Tuning numbers.** Abilities, enemies, bosses, loot and scaling as `.tres` files. Change numbers here, not in code |
+| `tests/` | Unit tests and self-playing test scripts |
+| `tools/` | Small Python scripts that wrote the starting data files |
+
+**Tuning without code:** in Godot's FileSystem panel open `data/abilities/stormcaller/lightning_bolt.tres` (or any other `.tres`), change a number in the Inspector, save, and play again. That's spec requirement C15 in action.
+
+## Tests
+
+From the repo folder, with Godot on your PATH (or use the full path to the Godot program):
+
+```
+godot --headless --path . -s tests/run_tests.gd
+```
+
+This runs 37 checks on the Rune Slate, cooldowns, lightning chains, auras and loot odds. There are also self-playing runs that clear the whole dungeon with god mode on:
+
+```
+godot --path . res://scenes/saltgrave_barrow.tscn -- --autotest=dungeon
+godot --path . -- --autotest=yard
+```
+
+## How we work (Spec Driven Development)
+
+1. A feature starts as a spec in `specs/` (requirements, design, tasks), written and agreed before code.
+2. Code is written one task at a time, and each task names the requirement IDs it covers (C1, D5 and so on).
+3. Numbers live in `data/`, not in specs or code.
+4. Anything decided without you is marked **[Guess]** in specs or logged in `docs/ASSUMPTIONS.md`, so you can confirm or change it.
+
+See `CLAUDE.md` for the rules AI assistants follow in this repo, and `docs/sdd-guide.md` for the full guide.

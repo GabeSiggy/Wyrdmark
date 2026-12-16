@@ -1,0 +1,45 @@
+class_name CombatTuning
+extends Resource
+## Shared combat numbers (res://data/tuning/combat_tuning.tres). All are first guesses to tune in playtests.
+
+@export_group("Global")
+@export var base_gcd: float = 1.5
+@export var gcd_floor: float = 0.75
+@export var haste: float = 0.0
+@export var crit_chance: float = 0.10
+@export var crit_multiplier: float = 1.5
+@export var rune_fade_seconds: float = 10.0
+@export var out_of_combat_seconds: float = 5.0
+
+@export_group("Stormcaller")
+@export var max_health: float = 1000.0
+@export var max_mana: float = 200.0
+@export var mana_regen_per_second: float = 5.0
+## Out of combat the player heals this fraction of max health per second.
+@export var out_of_combat_heal_per_second: float = 0.08
+
+@export_group("Soaked")
+@export var soaked_duration: float = 15.0
+@export var soaked_lightning_bonus: float = 0.20
+@export var chain_radius: float = 10.0
+@export var water_seconds_to_soak: float = 2.0
+
+@export_group("Call the Thunderhead (Slate spender)")
+@export var spark_strike_damage: float = 120.0
+@export var spark_strike_chains: int = 2
+@export var tide_spread_radius: float = 8.0
+
+@export_group("Slate patterns")
+@export var thunderstorm_damage: float = 160.0
+@export var thunderstorm_radius: float = 15.0
+@export var whirlpool_radius: float = 10.0
+@export var whirlpool_seconds: float = 3.0
+@export var puddle_radius: float = 4.0
+@export var puddle_damage_per_tick: float = 30.0
+@export var puddle_tick_seconds: float = 1.0
+@export var puddle_duration: float = 8.0
+
+@export_group("Lone Path (solo bonus)")
+## Stormcaller at party size 1: +20% damage reduction, +50% self-heal and absorb.
+@export var lone_path_damage_reduction: Array[float] = [0.20, 0.10, 0.0]
+@export var lone_path_heal_bonus: Array[float] = [0.50, 0.0, 0.0]

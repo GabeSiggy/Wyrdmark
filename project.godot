@@ -1,0 +1,32 @@
+; Engine configuration file.
+; Godot reads this file when you open the project. You can change most of
+; these settings in the editor under Project > Project Settings.
+
+config_version=5
+
+[application]
+
+config/name="Wyrdmark"
+config/description="Prototype of Wyrdmark: the Stormcaller, a training yard and the Saltgrave Barrow dungeon."
+run/main_scene="res://scenes/training_yard.tscn"
+config/features=PackedStringArray("4.8", "Forward Plus")
+config/icon="res://icon.svg"
+
+[autoload]
+
+Game="*res://scripts/core/game.gd"
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[physics]
+
+common/physics_ticks_per_second=60
+
+[rendering]
+
+anti_aliasing/quality/msaa_3d=1

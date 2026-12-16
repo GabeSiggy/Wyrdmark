@@ -1,0 +1,152 @@
+extends SceneTree
+## Unit tests for the pure combat and loot logic. Each test is named after the spec requirement it checks.
+## Run from the project folder:
+##   godot --headless --path . -s tests/run_tests.gd
+## Exit code 0 means every test passed.
+
+var _failures: int = 0
+var _count: int = 0
+
+
+func _initialize() -> void:
+	test_c4_carving_fills_slots_and_pushes_out_oldest()
+	test_c5_spending_reads_runes_in_order_and_clears()
+	test_slate_patterns()
+	test_c1_gcd_length_and_floor()
+	test_cooldowns_tick()
+	test_c8_chain_hits_three_soaked_enemies()
+	test_chain_needs_soaked_primary()
+	test_chain_respects_radius_and_jump_limit()
+	test_auras_expire()
+	test_d19_favored_runes_are_more_likely()
+	test_loot_recipe_luck()
+	test_ability_files_load()
+	print("\n%d checks, %d failed" % [_count, _failures])
+	quit(1 if _failures > 0 else 0)
+
+
+func check(cond: bool, what: String) -> void:
+	_count += 1
+	if cond:
+		print("  ok   ", what)
+	else:
+		_failures += 1
+		print("  FAIL ", what)
+
+
+func test_c4_carving_fills_slots_and_pushes_out_oldest() -> void:
+	var s := RuneSlate.new()
+	s.carve(&"tide")
+	s.carve(&"spark")
+	check(s.runes == [&"tide", &"spark"], "C4 builders fill the next empty slot")
+	s.carve(&"spark")
+	s.carve(&"spark")
+	check(s.runes == [&"spark", &"spark", &"spark"], "C4 a full Slate pushes out the oldest rune")
+
+
+func test_c5_spending_reads_runes_in_order_and_clears() -> void:
+	var s := RuneSlate.new()
+	s.carve(&"tide")
+	s.carve(&"spark")
+	var spent := s.spend()
+	check(spent == [&"tide", &"spark"], "C5 spender reads runes in carve order")
+	check(s.is_empty(), "C5 the Slate empties after spending")
+
+
+func test_slate_patterns() -> void:
+	var s := RuneSlate.new()
+	for i in 3:
+		s.carve(&"spark")
+	check(s.pattern() == &"triad", "3 Sparks is a Triad")
+	s.carve(&"tide")
+	check(s.pattern() == &"weave", "a full mixed Slate is a Weave")
+	var s2 := RuneSlate.new()
+	s2.carve(&"tide")
+	check(s2.pattern() == &"none", "a part-filled Slate has no pattern")
+
+
+func test_c1_gcd_length_and_floor() -> void:
+	check(is_equal_approx(CooldownTracker.gcd_length(1.5, 0.0, 0.75), 1.5), "C1 base GCD is 1.5s")
+	check(is_equal_approx(CooldownTracker.gcd_length(1.5, 0.5, 0.75), 1.0), "C1 50% Haste makes it 1.0s")
+	check(is_equal_approx(CooldownTracker.gcd_length(1.5, 5.0, 0.75), 0.75), "C1 GCD never drops below 0.75s")
+
+
+func test_cooldowns_tick() -> void:
+	var c := CooldownTracker.new()
+	c.start_gcd(1.5)
+	c.start(&"surge", 12.0)
+	check(not c.is_ready(&"bolt", true), "an on-GCD ability waits for the GCD")
+	check(c.is_ready(&"clap", false), "an off-GCD ability ignores the GCD")
+	c.tick(1.6)
+	check(c.is_ready(&"bolt", true), "GCD ends")
+	check(not c.is_ready(&"surge", true), "a 12s cooldown is still running")
+	c.tick(11.0)
+	check(c.is_ready(&"surge", true), "the 12s cooldown ends")
+
+
+func test_c8_chain_hits_three_soaked_enemies() -> void:
+	var pos: Array[Vector3] = [Vector3(0, 0, 0), Vector3(4, 0, 0), Vector3(8, 0, 0)]
+	var soaked: Array[bool] = [true, true, true]
+	var order := ChainLogic.pick_chain(pos, soaked, 0, 2, 10.0)
+	check(order == [0, 1, 2], "C8 lightning on 1 of 3 Soaked enemies chains to the other 2")
+
+
+func test_chain_needs_soaked_primary() -> void:
+	var pos: Array[Vector3] = [Vector3(0, 0, 0), Vector3(4, 0, 0)]
+	var soaked: Array[bool] = [false, true]
+	check(ChainLogic.pick_chain(pos, soaked, 0, 2, 10.0) == [0], "no chain when the first target is dry")
+
+
+func test_chain_respects_radius_and_jump_limit() -> void:
+	var pos: Array[Vector3] = [Vector3(0, 0, 0), Vector3(15, 0, 0), Vector3(3, 0, 0), Vector3(6, 0, 0), Vector3(9, 0, 0)]
+	var soaked: Array[bool] = [true, true, true, true, true]
+	var order := ChainLogic.pick_chain(pos, soaked, 0, 2, 10.0)
+	check(order == [0, 2, 3], "chain jumps to the nearest Soaked enemy, up to the jump limit")
+	var all := ChainLogic.pick_chain(pos, soaked, 0, 99, 10.0)
+	check(all.size() == 5, "Maelstrom-style unlimited jumps reach everyone hop by hop")
+	var far := ChainLogic.pick_chain([Vector3.ZERO, Vector3(11, 0, 0)] as Array[Vector3], [true, true] as Array[bool], 0, 2, 10.0)
+	check(far.size() == 1, "no jump past 10m")
+
+
+func test_auras_expire() -> void:
+	var a := AuraSet.new()
+	a.apply(&"soaked", 15.0)
+	a.apply(&"seal", INF)
+	a.tick(10.0)
+	check(a.has(&"soaked") and is_equal_approx(a.remaining(&"soaked"), 5.0), "Soaked counts down")
+	var gone := a.tick(6.0)
+	check(&"soaked" in gone and not a.has(&"soaked"), "Soaked expires after 15s")
+	check(a.has(&"seal"), "endless auras stay")
+
+
+func test_d19_favored_runes_are_more_likely() -> void:
+	var table := load("res://data/dungeons/saltgrave/loot.tres") as LootTable
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 42
+	var counts := {}
+	for i in 6000:
+		var r := LootRoller.pick_rune(table, ["Storm", "Frost"], rng)
+		counts[r] = counts.get(r, 0) + 1
+	check(counts.get("Storm", 0) > counts.get("Earth", 0) * 2, "D19 a boss's favoured rune types drop more often")
+
+
+func test_loot_recipe_luck() -> void:
+	var table := load("res://data/dungeons/saltgrave/loot.tres") as LootTable
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var res := LootRoller.roll(table, "hrafnkel", false, 8, 100, [], rng)
+	var text := "\n".join(res["lines"])
+	check(text.contains("20.00%"), "100 clears and 8 feats give a 20% recipe chance (dungeon spec example)")
+	var owned := LootRoller.roll(table, "hrafnkel", false, 8, 100, ["Enchant Head: Stormbrand Crown"], rng)
+	check("\n".join(owned["lines"]).contains("5.00%"), "an owned recipe drops back to the 5% base")
+
+
+func test_ability_files_load() -> void:
+	var dir := DirAccess.open("res://data/abilities/stormcaller")
+	var n := 0
+	for f in dir.get_files():
+		if f.ends_with(".tres"):
+			var a := load("res://data/abilities/stormcaller/" + f) as AbilityData
+			check(a != null and a.id != &"", "C15 ability data loads: " + f)
+			n += 1
+	check(n == 10, "all 10 Stormcaller abilities exist")

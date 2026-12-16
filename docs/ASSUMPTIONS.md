@@ -1,0 +1,107 @@
+# Assumptions log (prototype v0, built overnight 2026-12-16)
+
+Every call below was made without you so the demo could be built overnight. Each has an ID so you can reply with things like "A12: no, make it 20s". Where the value is a number, it lives in a data file and can be changed without code; the **Where** column says which.
+
+Legend: **Spec** = the spec already said this as a [Guess], I just used it. **New** = I invented it to fill a gap.
+
+## Tech and project setup
+
+| ID | Assumption | Where | Kind |
+| --- | --- | --- | --- |
+| A1 | Godot **4.8** (latest stable today), typed GDScript, Forward+ renderer. On the laptop, switch to Compatibility (see README). | `project.godot` | New |
+| A2 | Specs were copied from the Claude Docs into `docs/` and `specs/`, and **the repo copy is now the source of truth**. The Docs are left as they were. | `specs/`, `docs/` | New |
+| A3 | I didn't install GitHub Spec Kit yet. The plain markdown layout matches the SDD guide's "start simple" advice; Spec Kit can be added later. `CLAUDE.md` acts as the constitution. | `CLAUDE.md` | New |
+| A4 | Levels, the HUD and enemies are built in code from simple shapes (no art, no hand-made scene files) so everything is readable in one place. Later we can move pieces into editor scenes. | `scripts/levels/` | New |
+| A5 | Key bindings are set in code, not in the Godot Input Map. | `scripts/core/input_setup.gd` | New |
+| A6 | Solo only. Party size is fixed at 1, but every scaling table and boss variant already reads `Game.party_size`. | `scripts/core/game.gd` | New |
+| A7 | Progress (clear count, won recipes) is saved on your PC in Godot's user folder (`wyrdmark_save.cfg`). | `scripts/core/game.gd` | New |
+
+## Controls and camera
+
+| ID | Assumption | Kind |
+| --- | --- | --- |
+| A8 | Your character always faces where the camera looks (action-MMO style); A and D strafe rather than turn. | New |
+| A9 | Hold right mouse to look around (WoW style); **V** toggles a permanent action camera (ESO style). | New |
+| A10 | Default targeting is "reticle first": an enemy near the screen centre beats your tab target. **T** flips it. | Spec says a setting picks; the default is New |
+| A11 | Tab picks the nearest enemy in front of you and cycles by distance. | Spec |
+| A12 | Ability keys: 1-6 for the rotation and Maelstrom, Q interrupt, E dash, Z shield, X defensive, F use. | New |
+| A13 | You can't use other abilities while casting Lightning Bolt (no queueing yet; spec C1 allows "queued or refused"). | New |
+
+## Stormcaller numbers (all in `data/abilities/stormcaller/*.tres` and `data/tuning/combat_tuning.tres`)
+
+| ID | Assumption | Kind |
+| --- | --- | --- |
+| A14 | Player: 1000 health, 200 mana, 5 mana per second. | New |
+| A15 | Out of combat you heal 8% of max health per second, so the demo doesn't stall between pulls. | New |
+| A16 | Damage: Drench 40, Lightning Bolt 150 (2s cast), Static Arc 90, Tidal Surge 60, Thunderhead Spark strike 120, Thunderstorm 160, Electrified Water 30 per second. | New |
+| A17 | Mana: Bolt 12, Static Arc 10, Surge 10, Thunderhead 15, Drench gives 6 back. | New |
+| A18 | Static Arc chains once through Soaked enemies (spec only says Soaked lightning chains). Thunderhead Spark strikes chain twice. | New |
+| A19 | Crit: 10% chance for 150% damage. Haste starts at 0. | New |
+| A20 | Call the Thunderhead reads runes **in carve order**, so Tide first spreads Soaked before the Sparks land. | New (spec hints at it) |
+| A21 | Tide Barrier lasts 20s and absorbs 15% max health (+50% solo). Rain Ward heals 1%/s while standing still. | Spec numbers, duration New |
+| A22 | Maelstrom is off the global cooldown. Thunderclap knocks back trash but not bosses. | New |
+| A23 | Riptide dashes about 10m the way you're moving and Soaks enemies within 3m of the path. | New |
+| A24 | Soaked: +20% lightning damage, 15s, chains within 10m, 2s in water to get Soaked. | Spec |
+| A25 | Lone Path solo: +20% damage reduction and +50% self-heal and absorb. | Spec |
+| A26 | Not built yet from the class kit: Downpour, Ball Lightning, Static/Overload, Brine Lance, Undertow, Waterspout, Fog Bank, Thunderbird Form and the 5 combos. | Scope |
+
+## Training Yard
+
+| ID | Assumption | Kind |
+| --- | --- | --- |
+| A27 | The yard has a pack of 5 dummies close together, one lone dummy out of chain range, and 2 "Drenched Dummies" standing in a tide pool that are always Soaked. Dummies have 100,000 health and refill when emptied. | New |
+| A28 | The game starts in the Training Yard; two portals lead to Saltgrave Barrow Normal and Hard. **Hard is unlocked from the start** for testing (spec says after one Normal clear). | New / differs from spec |
+
+## Saltgrave Barrow: layout and run flow
+
+| ID | Assumption | Kind |
+| --- | --- | --- |
+| A29 | The route is one straight line of 7 areas, about 350m long, built as boxes. | New |
+| A30 | Checkpoints: the start, after Brannoc, after Morrigh. On death you come back after 3s; whatever was fighting you resets to full health. Cleared packs stay dead. | Spec (D3), timing New |
+| A31 | Water: the Cove has shallow water on the left; Brannoc's arena floods at 30%; the Drowning Stair water rises 0.12m after each pack (3 packs); the Hall has a central channel; the Causeway path is dry with water on both sides; the tomb floods in phase 2. | Spec ideas, layout New |
+| A32 | Causeway waves: every 12s a 2s warning line crosses the path where you are, then knocks you sideways into the water (40 damage, Soaked). | Spec says 12s; the rest New |
+| A33 | Wipe recovery doesn't reset the Stonecircle or Seer's Blessing. | New |
+| A34 | Leaving a boss arena by more than 30m resets the boss. | New |
+| A35 | F9, F10, F11 testing keys exist, and using them turns off the Low Tide feat. | New |
+
+## Trash (numbers in `data/enemies/*.tres`)
+
+| ID | Assumption | Kind |
+| --- | --- | --- |
+| A36 | Solo pack makeup: Cove 1 Raider + Tidecaller; Cove 2 Raider + Harpooner; Stair 1 Wight + Raider; Stair 2 Sentinel + Tidecaller; Stair 3 Wight + Harpooner + Raider; Hall 1 Keener + Wight; Hall 2 Sentinel + Tidecaller; Causeway 1 two Crabs + Kelp Strangler; Causeway 2 Hatchling + Wight. Extras for 2 and 3 players are listed but unused while solo. | New |
+| A37 | Health: Raider 1200, Harpooner 1000, Tidecaller 900, Wight 1400, Keener 900, Sentinel 3000, Crab 600, Kelp 800, Hatchling 2500. Pulls take about 10 to 20 seconds. | New |
+| A38 | Auto attacks were lowered after a first balance run (a simple bot with no dodging survived most pulls but not all). | New |
+| A39 | Abilities: Boarding Axe is a 1.3s red cone; Harpoon is a 1.3s red line that pulls you in; Brine Bolt is a 2s interruptible lightning cast; Grave Chill stacks a 10% slow up to 5; Keen is a 2.5s interruptible fear (2s stun) within 10m; Shell Up is 80% damage reduction for 4s every 9s; Strangle roots you for 3s only if you stand in water; Spray is a cone that Soaks. | Spec abilities, numbers New |
+| A40 | Runeward Sentinel's Ward Glyph makes its packmates take 75% less damage until you hit the Sentinel with an aimed ability (Tidal Surge); it comes back 20s later. | Spec idea, numbers New |
+| A41 | Enemies chase in straight lines (no pathfinding yet) and the whole pack pulls together. Aggro range 14m. | New |
+| A42 | Stonecircle (solo, 3 stones): starts when you walk within 9m; stones glow one at a time; a wrong touch replays the sequence and fails the Seer's Path feat. Wights interrupting you is not built. Seer's Blessing makes Devour's rebound 25% weaker. | Spec, simplified |
+
+## Bosses (numbers in `data/dungeons/saltgrave/bosses/*.tres`)
+
+| ID | Assumption | Kind |
+| --- | --- | --- |
+| A43 | Health: Brannoc 18,000, Morrigh 22,000, Hrafnkel 36,000, aiming at roughly 2 to 5 minute kills for a solo Stormcaller. | New |
+| A44 | **Brannoc**: Hullsmash 350 damage (1.8s cone), Wreck Toss 200 (2s circle, leaves a new pile), Harpoon Volley 450 unless a pile is between you and him within 5m (that pile then breaks), Undertow pulls you up to 10m toward him and Soaks you. Melee 50 every 2s. Starts with 2 piles. Sinking Cove at 30% floods the arena and floats a pile away every 10s. | Spec timings, damage New |
+| A45 | **Morrigh**: Devour every 25s (3s, can't interrupt) eats your last hit from the last 10s and 1s later throws it back at you for its damage +25% (solo). A spender's several strikes count as one meal. Rune-Hex auto attack 35 every 2.5s. Hungry Glyphs: 3 every 30s, each gives a random Spark or Tide rune. Gorge from 50%, every 30s, heals 3% per glyph left. Blood Scrawl: a bleed of 1.2% health per second for 8s, every 12s. | Spec, numbers partly New |
+| A46 | **Hrafnkel**: Unwritten Blade 300 (1.6s cone, every 12s), Stormbrand 220 lightning in a 3m circle at your feet (1.5s warning; twice in phase 2), Bindrune Seal every 20s (step on any grave within 6s or be rooted and silenced 4s), Call the Hunt every 40s, ghosts every 3s while you carry a rune (150 health, 10s life), 1 Drowned Huscarl at 85%. | Spec, damage New |
+| A47 | Hrafnkel phase 2 (70%): the tomb floods except 3 raised stones, he is Soaked the whole phase, Tidal Crown every 25s (2.5s warning) knocks you back for 120 unless you are on a stone, Judgment of the Dead every 30s is a 2s circle at your feet (400). Inner graves are flooded and can't take the Hunt Rune; the 3 graves on the stones can. | Spec, numbers New |
+| A48 | Hrafnkel phase 3 (35%): water drains, 3 Name Runes appear (one is the shattered Hunt Rune if you carried it), carving is "stand at the runestone, press F, stay still 2s". Each carved rune lowers his damage 10%; all 3 = Named, +50% damage taken. Unwriting at 75s: carved runes reset, he deals +50%, and new Name Runes appear so the fight stays winnable. | Spec, the respawn is New |
+| A49 | Not built (groups only): Chained Harpoon, Feast, Soul Urn, hand graves with health and Rise, Restless No More feat. | Scope |
+
+## Feats, luck and loot (numbers in `data/dungeons/saltgrave/loot.tres` and `dungeon.tres`)
+
+| ID | Assumption | Kind |
+| --- | --- | --- |
+| A50 | 7 of 8 feats work solo; Restless No More shows as "groups only". Unbroken Hunt needs you to pick the Hunt Rune up at least once. Grounded solo = no Stormbrand ever hits you while Soaked. | Spec, details New |
+| A51 | The loot window shows one personal roll per boss: gear (70%), materials (20%) or both (10%); gear has 2 random secondary stats of about +40; item level 100 (105 on Hard). Loot is shown, not kept: there is no inventory yet. | Spec split, the rest New |
+| A52 | The rare recipe roll is your Stormcaller recipe from that boss at 5% + 1.25 points per feat done + 0.05 points per lifetime clear, only while you don't own it. Won recipes are saved. | Spec |
+| A53 | Item names for the Stormcaller's weapon: "Witchbone Staff" and "Unwritten Staff". | New |
+| A54 | Materials: 2 to 5 Barrow Dust, 0 to 2 Salt Shards, 50% for 1 to 2 rune stones (the boss's two favoured types are 3× as likely), 15% for Polishing Grit. | Spec rates, names New |
+| A55 | After Hrafnkel a portal home opens and the clear time shows; the clear counts toward Wyrd. | Spec |
+
+## Open questions I'd like your answer on
+
+1. Is the control scheme (A8 to A12) close to how you want it to feel, or should A/D turn the character like WoW?
+2. Hrafnkel's ghosts every 3s while carrying (A46) can pile up fast solo. Keep it, or slow it to 5s solo?
+3. Should Hard mode stay unlocked from the start while we test (A28)?
+4. Do you want the repo specs to be the source of truth from now on (A2), or keep editing in the Claude Docs and re-copy?

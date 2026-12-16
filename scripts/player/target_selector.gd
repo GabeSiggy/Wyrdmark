@@ -1,0 +1,132 @@
+class_name TargetSelector
+extends Node
+## Hybrid targeting (classes spec C2): a tab target plus a reticle target under the screen centre.
+## A setting decides which one wins when both exist.
+
+enum Mode { RETICLE_FIRST, TAB_FIRST }
+
+const MAX_RANGE := 45.0
+## How far from the screen centre (in degrees) the reticle still "sees" an enemy.
+const RETICLE_ANGLE := 4.0
+
+var mode: Mode = Mode.RETICLE_FIRST
+var current_target: EnemyBase = null
+var reticle_target: EnemyBase = null
+var player: Player
+
+
+func _ready() -> void:
+	player = get_parent() as Player
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"tab_target"):
+		tab_target()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"toggle_target_mode"):
+		mode = Mode.TAB_FIRST if mode == Mode.RETICLE_FIRST else Mode.RETICLE_FIRST
+		Game.announce("Targeting: " + mode_name(), Color(0.7, 0.9, 1.0))
+
+
+func mode_name() -> String:
+	return "reticle first" if mode == Mode.RETICLE_FIRST else "tab target first"
+
+
+func _process(_delta: float) -> void:
+	if current_target != null and (not is_instance_valid(current_target) or current_target.is_dead):
+		set_target(null)
+	var found := _find_reticle_target()
+	if found != reticle_target:
+		if reticle_target != null and is_instance_valid(reticle_target):
+			reticle_target.set_reticle_hover(false)
+		reticle_target = found
+		if reticle_target != null:
+			reticle_target.set_reticle_hover(true)
+
+
+func alive_enemies() -> Array[EnemyBase]:
+	var list: Array[EnemyBase] = []
+	for n in get_tree().get_nodes_in_group(&"enemies"):
+		var e := n as EnemyBase
+		if e != null and not e.is_dead and e.visible:
+			list.append(e)
+	return list
+
+
+func _find_reticle_target() -> EnemyBase:
+	if player == null or player.camera == null:
+		return null
+	var cam := player.camera
+	var origin := cam.global_position
+	var fwd := -cam.global_basis.z
+	var best: EnemyBase = null
+	var best_angle := RETICLE_ANGLE
+	for e in alive_enemies():
+		var to := e.center() - origin
+		if player.global_position.distance_to(e.global_position) > MAX_RANGE:
+			continue
+		var ang := rad_to_deg(fwd.angle_to(to.normalized()))
+		# Allow a wider angle for big or close enemies.
+		var size_allow := rad_to_deg(atan2(e.body_radius + 0.3, to.length()))
+		if ang <= best_angle + size_allow and (best == null or ang < best_angle):
+			best = e
+			best_angle = ang
+	return best
+
+
+## The enemy a Targeted ability will hit.
+func resolve_enemy() -> EnemyBase:
+	var tab := current_target if (current_target != null and is_instance_valid(current_target) and not current_target.is_dead) else null
+	if mode == Mode.RETICLE_FIRST:
+		return reticle_target if reticle_target != null else tab
+	return tab if tab != null else reticle_target
+
+
+func set_target(e: EnemyBase) -> void:
+	if current_target != null and is_instance_valid(current_target):
+		current_target.set_targeted(false)
+	current_target = e
+	if current_target != null:
+		current_target.set_targeted(true)
+
+
+func clear_target() -> void:
+	set_target(null)
+
+
+func target_reticle() -> void:
+	if reticle_target != null:
+		set_target(reticle_target)
+
+
+## Tab: nearest enemy in front, cycling through them by distance.
+func tab_target() -> void:
+	var candidates: Array[EnemyBase] = []
+	var fwd := player.facing()
+	for e in alive_enemies():
+		var to := e.global_position - player.global_position
+		to.y = 0.0
+		if to.length() > MAX_RANGE:
+			continue
+		if to.length() > 2.0 and fwd.dot(to.normalized()) < 0.0:
+			continue
+		candidates.append(e)
+	if candidates.is_empty():
+		return
+	candidates.sort_custom(func(a: EnemyBase, b: EnemyBase) -> bool:
+		return player.global_position.distance_to(a.global_position) < player.global_position.distance_to(b.global_position))
+	var idx := candidates.find(current_target)
+	set_target(candidates[(idx + 1) % candidates.size()])
+
+
+func click_target(screen_pos: Vector2) -> void:
+	var cam := player.camera
+	var from := cam.project_ray_origin(screen_pos)
+	var to := from + cam.project_ray_normal(screen_pos) * 200.0
+	var query := PhysicsRayQueryParameters3D.create(from, to, EnemyBase.LAYER_ENEMY | EnemyBase.LAYER_WORLD)
+	var hit := player.get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return
+	var e := hit.collider as EnemyBase
+	if e != null:
+		set_target(e)

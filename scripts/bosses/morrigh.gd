@@ -1,0 +1,132 @@
+class_name Morrigh
+extends BossBase
+## Boss 2: Morrigh the Rune-Eater (dungeon spec). Tests what you cast and when.
+## Devour eats the last ability that hit her and throws it back, empowered.
+## Solo variant: Devour only (no Feast), rebound +25%, Blood Scrawl does not stack.
+
+var _last_hit_name: String = ""
+var _last_hit_id: StringName = &""
+var _last_hit_small: bool = true
+var _last_hit_time: float = -10.0
+var _last_hit_amount: float = 0.0
+var _glyphs: Array[HungryGlyph] = []
+var _gorge_started: bool = false
+var devours: int = 0
+
+
+func _init() -> void:
+	reach = 18.0
+	move_speed = 2.5
+
+
+func _start_timers() -> void:
+	timers[&"devour"] = f("devour_interval") * 0.6
+	timers[&"glyphs"] = 8.0
+	timers[&"blood_scrawl"] = f("blood_scrawl_interval")
+	timers[&"hex"] = 2.0
+
+
+func phase_name() -> String:
+	var t := ""
+	if timers.has(&"devour") and not is_casting():
+		t = "Devour in %ds" % int(ceil(timers[&"devour"]))
+	return t
+
+
+func _on_damaged(hit: HitInfo) -> void:
+	super._on_damaged(hit)
+	var now := Time.get_ticks_msec() / 1000.0
+	# A spender lands several strikes at once: count them as one meal.
+	if hit.ability_id == _last_hit_id and hit.ability_id != &"" and now - _last_hit_time < 0.3:
+		_last_hit_amount += hit.amount
+	else:
+		_last_hit_amount = hit.amount
+	_last_hit_id = hit.ability_id
+	_last_hit_name = hit.ability_name
+	_last_hit_small = hit.is_small
+	_last_hit_time = now
+
+
+func _boss_tick(delta: float, p: Player) -> void:
+	if not is_casting():
+		face_toward(p.global_position)
+	# Rune-Hex: her ranged auto attack.
+	if every(&"hex", 2.5) and not is_casting():
+		Fx.lightning(get_parent(), center() + Vector3(0, 0.6, 0), p.center(), Color(0.7, 0.3, 0.8), 0.06)
+		p.take_damage(dmg(f("hex_damage")), &"shadow", "Rune-Hex")
+	if not _gorge_started and health / max_health <= 0.5:
+		_gorge_started = true
+		timers[&"gorge"] = 0.0
+	if _gorge_started and every(&"gorge", 30.0):
+		_gorge()
+	if is_casting():
+		return
+	if every(&"devour", f("devour_interval")):
+		Game.announce("Morrigh begins to Devour! Make your last hit a small one.", Color(0.85, 0.4, 1.0))
+		start_cast("Devour", 3.0, false, _devour)
+		return
+	if every(&"glyphs", 30.0):
+		_spawn_glyphs()
+		return
+	if every(&"blood_scrawl", f("blood_scrawl_interval")):
+		p.auras.apply(&"blood_scrawl", 8.0)
+		Game.log_text("Morrigh scrawls blood runes on you (bleed).")
+
+
+func _devour() -> void:
+	devours += 1
+	if _last_hit_name == "" or Time.get_ticks_msec() / 1000.0 - _last_hit_time > 10.0:
+		Game.announce("Morrigh finds nothing to eat.", Color(0.8, 0.8, 0.8))
+		event.emit(&"ability_devoured", {"small": true})
+		return
+	var eaten := _last_hit_name
+	var amount := _last_hit_amount
+	var small := _last_hit_small
+	event.emit(&"ability_devoured", {"small": small, "name": eaten})
+	Game.announce("Morrigh devours your %s!" % eaten, Color(0.85, 0.4, 1.0))
+	Fx.burst(get_parent(), center(), Color(0.6, 0.2, 0.8), 3.0, 0.8)
+	var rebound := f("devour_rebound")
+	var p := player()
+	if p != null and p.auras.has(&"seers_blessing"):
+		rebound -= 0.25
+	await get_tree().create_timer(1.0).timeout
+	if is_dead or not is_engaged:
+		return
+	p = player()
+	if p == null or p.is_dead:
+		return
+	Fx.lightning(get_parent(), center() + Vector3(0, 1, 0), p.center(), Color(0.85, 0.4, 1.0), 0.2)
+	p.take_damage(amount * (1.0 + rebound), &"shadow", "Devoured " + eaten)
+
+
+func _spawn_glyphs() -> void:
+	Game.announce("Hungry Glyphs appear! Grab them before Morrigh does.", Color(0.9, 0.8, 1.0))
+	for i in 3:
+		var g := HungryGlyph.new()
+		g.rune = &"spark" if randf() < 0.5 else &"tide"
+		get_parent().add_child(g)
+		var a := randf() * TAU
+		var r := randf_range(5.0, 11.0)
+		g.global_position = arena_center + Vector3(cos(a) * r, 0, sin(a) * r)
+		_glyphs.append(g)
+		track(g)
+
+
+func _gorge() -> void:
+	var eaten := 0
+	for g in _glyphs:
+		if is_instance_valid(g):
+			eaten += 1
+			Fx.lightning(get_parent(), g.global_position, center(), Color(0.85, 0.4, 1.0), 0.15)
+			g.queue_free()
+	_glyphs.clear()
+	if eaten > 0:
+		heal(max_health * 0.03 * eaten)
+		Game.announce("Morrigh gorges on %d glyph%s and heals!" % [eaten, "" if eaten == 1 else "s"], Color(0.85, 0.4, 1.0))
+
+
+func _on_reset() -> void:
+	_glyphs.clear()
+	_gorge_started = false
+	_last_hit_name = ""
+	devours = 0

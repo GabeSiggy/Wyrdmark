@@ -1,0 +1,114 @@
+class_name LootRoller
+extends RefCounted
+## Rolls personal loot for one boss kill (dungeon spec D17 to D19, gearing spec loot split).
+## Returns lines of BBCode for the loot window. Pure apart from the random numbers, so tests
+## can pass a seeded RandomNumberGenerator.
+
+const RARITY_COLORS := {
+	"White": "#e6e6e6", "Green": "#3ddc4a", "Blue": "#4aa3ff", "Purple": "#b46cff", "Orange": "#ff9a2e", "Cyan": "#3ff0f0",
+}
+
+
+static func roll(table: LootTable, boss_id: String, hard: bool, feats_done: int, clears: int, won_recipes: Array, rng: RandomNumberGenerator) -> Dictionary:
+	var b: Dictionary = table.bosses[boss_id]
+	var lines: Array[String] = []
+	var r := rng.randf()
+	var give_gear := r < table.gear_chance + table.both_chance
+	var give_mats := r >= table.gear_chance
+	if give_gear:
+		lines.append(_gear_line(table, b, hard, rng))
+	if give_mats:
+		lines.append_array(_mats_lines(table, b, rng))
+	# Rare best-in-slot enchant recipe for your class: group roll, boosted by Wyrd luck if not owned yet.
+	var recipe: String = b["recipe"]
+	var chance := table.recipe_base_chance
+	var owned := recipe in won_recipes
+	if not owned:
+		chance += table.feat_bonus_per_feat * feats_done + table.clear_bonus_per_clear * clears
+	var won := rng.randf() < chance
+	if won:
+		lines.append("[color=#ff9a2e]Recipe: %s[/color] (you won the roll!)" % recipe)
+	lines.append("[color=#9aa]Recipe roll chance this kill: %.2f%%%s[/color]" % [chance * 100.0, " (already owned)" if owned else ""])
+	return {"lines": lines, "recipe_won": recipe if won else ""}
+
+
+static func _gear_line(table: LootTable, b: Dictionary, hard: bool, rng: RandomNumberGenerator) -> String:
+	var items: Array = b["items"]
+	var slots: Array = b["slots"]
+	var i := rng.randi_range(0, items.size() - 1)
+	var item: String = items[i]
+	var slot: String = slots[i]
+	var rarity := _pick_rarity(b["rarity"], rng)
+	if hard:
+		var idx := table.rarity_order.find(rarity)
+		rarity = table.rarity_order[mini(idx + 1, 3)]
+	# Chase items (Hrafnkel only)
+	if b.has("orange") and rng.randf() < float(b.get("orange_chance", 0.0)):
+		item = b["orange"]
+		slot = "Head"
+		rarity = "Orange"
+	if hard and b.has("cyan") and rng.randf() < float(b.get("cyan_chance", 0.0)):
+		item = b["cyan"]
+		slot = "Weapon"
+		rarity = "Cyan"
+	var ilvl := table.base_item_level + (5 if hard else 0)
+	var stats := _roll_stats(table, rng)
+	return "[color=%s]%s[/color] (%s %s, item level %d)  %s" % [RARITY_COLORS.get(rarity, "#fff"), item, rarity, slot, ilvl, stats]
+
+
+static func _pick_rarity(odds: Dictionary, rng: RandomNumberGenerator) -> String:
+	var r := rng.randf()
+	var acc := 0.0
+	var last := ""
+	for k: String in odds.keys():
+		acc += float(odds[k])
+		last = k
+		if r < acc:
+			return k
+	return last
+
+
+static func _roll_stats(table: LootTable, rng: RandomNumberGenerator) -> String:
+	var pool: Dictionary = table.stat_weights.duplicate()
+	var parts: Array[String] = []
+	for n in 2:
+		var total := 0.0
+		for k in pool:
+			total += float(pool[k])
+		var r := rng.randf() * total
+		var pick := ""
+		for k: String in pool.keys():
+			r -= float(pool[k])
+			if r <= 0.0:
+				pick = k
+				break
+		if pick == "":
+			pick = pool.keys()[0]
+		pool.erase(pick)
+		parts.append("+%d %s" % [int(40.0 * rng.randf_range(0.8, 1.2)), pick])
+	return ", ".join(parts)
+
+
+static func _mats_lines(table: LootTable, b: Dictionary, rng: RandomNumberGenerator) -> Array[String]:
+	var lines: Array[String] = []
+	lines.append("%d Barrow Dust, %d Salt Shards" % [rng.randi_range(2, 5), rng.randi_range(0, 2)])
+	if rng.randf() < table.rune_stone_chance:
+		var count := rng.randi_range(1, 2)
+		for n in count:
+			lines.append("[color=#7fd3ff]Rune stone: %s[/color]" % pick_rune(table, b["favored_runes"], rng))
+	if rng.randf() < table.polish_chance:
+		lines.append("[color=#ddd]Polishing Grit (clears runes from a piece)[/color]")
+	return lines
+
+
+## Favoured rune types are 3x as likely as the others.
+static func pick_rune(table: LootTable, favored: Array, rng: RandomNumberGenerator) -> String:
+	var total := 0.0
+	for t in table.rune_types:
+		total += 3.0 if t in favored else 1.0
+	var r := rng.randf() * total
+	for t in table.rune_types:
+		r -= 3.0 if t in favored else 1.0
+		if r <= 0.0:
+			return t
+	return table.rune_types[0]

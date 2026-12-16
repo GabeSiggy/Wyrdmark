@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/bosses/boss_data.gd" id="1_boss"]
+
+[resource]
+script = ExtResource("1_boss")
+id = &"hrafnkel"
+display_name = "Hrafnkel the Unwritten, Barrow King"
+max_health = 36000.0
+body_color = Color(0.3, 0.38, 0.45, 1)
+body_height = 4.2
+body_radius = 1.2
+values = {
+"bindrune_interval": 20.0,
+"blade_damage": 300.0,
+"blade_interval": 12.0,
+"call_hunt_interval": 40.0,
+"ghost_interval": 3.0,
+"hunt_rune_bonus": 0.2,
+"huscarls": 1,
+"judgment_damage": 400.0,
+"judgment_interval": 30.0,
+"melee_damage": 60.0,
+"name_runes": 3,
+"stormbrand_damage": 220.0,
+"stormbrand_interval": 18.0,
+"tidal_crown_damage": 120.0,
+"tidal_crown_interval": 25.0,
+"unwriting_seconds": 75.0
+}
+variants = {
+2: {
+"huscarls": 2,
+"name_runes": 4
+},
+3: {
+"huscarls": 3,
+"name_runes": 5
+}
+}

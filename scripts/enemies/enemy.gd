@@ -1,0 +1,260 @@
+class_name Enemy
+extends EnemyBase
+## A trash enemy driven by an EnemyData file: walks to the player, auto-attacks,
+## and uses one special ability on a timer.
+
+signal aggroed
+
+var data: EnemyData
+var pack: Node = null
+var _attack_timer: float = 1.0
+var _special_timer: float = 4.0
+var _life_left: float = 0.0
+var _glyph: MeshInstance3D = null
+var _ward_cooldown: float = 0.0
+var _active_telegraph: Telegraph = null
+
+
+static func from_data(d: EnemyData) -> Enemy:
+	var e := Enemy.new()
+	e.data = d
+	e.display_name = d.display_name
+	e.max_health = d.max_health * Game.enemy_health_scale()
+	e.body_color = d.body_color
+	e.body_height = d.body_height
+	e.body_radius = d.body_radius
+	return e
+
+
+func _ready() -> void:
+	super._ready()
+	_special_timer = randf_range(3.0, 6.0)
+	_life_left = data.lifetime
+
+
+func player() -> Player:
+	return get_tree().get_first_node_in_group(&"player") as Player
+
+
+func dmg(amount: float) -> float:
+	return amount * Game.enemy_damage_scale()
+
+
+func engage() -> void:
+	if in_combat or is_dead:
+		return
+	in_combat = true
+	aggroed.emit()
+
+
+func _on_damaged(hit: HitInfo) -> void:
+	engage()
+	# Aimed abilities break a Runeward Sentinel's Ward Glyph.
+	if hit.is_aimed and _glyph != null:
+		_break_glyph()
+
+
+func _process(delta: float) -> void:
+	super._process(delta)
+	if is_dead:
+		return
+	var p := player()
+	if p == null:
+		return
+	if data.lifetime > 0.0:
+		_life_left -= delta
+		if _life_left <= 0.0:
+			_fade()
+			return
+	if not in_combat:
+		if not p.is_dead and global_position.distance_to(p.global_position) <= data.aggro_radius:
+			engage()
+		return
+	if p.is_dead:
+		return
+	if auras.has(&"stunned"):
+		return
+	if not is_casting():
+		face_toward(p.global_position)
+	var dist := global_position.distance_to(p.global_position)
+	_attack_timer -= delta
+	if _attack_timer <= 0.0 and dist <= data.attack_range + 0.8 and not is_casting():
+		_attack_timer = data.attack_interval
+		_auto_attack(p)
+	_special_timer -= delta
+	_ward_cooldown -= delta
+	if _special_timer <= 0.0 and not is_casting() and not auras.has(&"locked_out"):
+		_special_timer = data.special_interval
+		_do_special(p)
+
+
+func desired_velocity() -> Vector3:
+	if not in_combat or is_dead or is_casting() or auras.has(&"stunned"):
+		return Vector3.ZERO
+	var p := player()
+	if p == null or p.is_dead:
+		return Vector3.ZERO
+	var to := p.global_position - global_position
+	to.y = 0.0
+	var want := data.attack_range * 0.85
+	if to.length() > want:
+		return to.normalized() * data.move_speed
+	return Vector3.ZERO
+
+
+func _auto_attack(p: Player) -> void:
+	if data.role in [&"ranged", &"caster"]:
+		var color := Fx.LIGHTNING_COLOR if data.special == &"brine_bolt" else Color(0.7, 0.5, 1.0)
+		Fx.lightning(get_parent(), center() + Vector3(0, 0.3, 0), p.center(), color, 0.05)
+	p.take_damage(dmg(data.attack_damage), &"physical", display_name)
+	if data.special == &"grave_chill":
+		var stacks := minf(p.auras.value(&"grave_chill") + 1.0, 5.0) if p.auras.has(&"grave_chill") else 1.0
+		p.auras.apply(&"grave_chill", 6.0, stacks)
+
+
+func _do_special(p: Player) -> void:
+	var dist := global_position.distance_to(p.global_position)
+	match data.special:
+		&"cleave":
+			if dist > data.special_radius:
+				_special_timer = 1.0
+				return
+			_active_telegraph = Telegraph.cone(get_parent(), global_position, forward(), data.special_radius, data.special_angle, data.special_cast_time, _cone_hit)
+			start_cast(data.special_name, data.special_cast_time, false, Callable())
+		&"spray":
+			if dist > data.special_radius:
+				_special_timer = 1.0
+				return
+			_active_telegraph = Telegraph.cone(get_parent(), global_position, p.global_position - global_position, data.special_radius, data.special_angle, data.special_cast_time, _spray_hit)
+			start_cast(data.special_name, data.special_cast_time, false, Callable())
+		&"harpoon":
+			if dist > data.special_radius:
+				_special_timer = 1.0
+				return
+			_active_telegraph = Telegraph.line(get_parent(), global_position, p.global_position - global_position, data.special_radius, 1.6, data.special_cast_time, _harpoon_hit)
+			start_cast(data.special_name, data.special_cast_time, false, Callable())
+		&"brine_bolt":
+			start_cast(data.special_name, data.special_cast_time, true, _brine_bolt_done)
+		&"keen":
+			start_cast(data.special_name, data.special_cast_time, true, _keen_done)
+		&"ward_glyph":
+			if _glyph == null and _ward_cooldown <= 0.0:
+				_make_glyph()
+		&"shell_up":
+			auras.apply(&"shelled", 4.0)
+			Fx.burst(get_parent(), center(), Color(0.7, 0.7, 0.7), 1.2)
+		&"strangle":
+			if WaterZone.any_contains(get_tree(), p.global_position) and dist <= data.special_radius:
+				start_cast(data.special_name, data.special_cast_time, false, _strangle_done)
+			else:
+				_special_timer = 1.5
+
+
+func _cone_hit(t: Telegraph) -> void:
+	var p := player()
+	if p != null and t.contains(p.global_position):
+		p.take_damage(dmg(data.special_damage), &"physical", "%s's %s" % [display_name, data.special_name])
+
+
+func _spray_hit(t: Telegraph) -> void:
+	var p := player()
+	if p != null and t.contains(p.global_position):
+		p.take_damage(dmg(data.special_damage), &"water", "%s's %s" % [display_name, data.special_name])
+		p.apply_soaked(15.0)
+
+
+func _harpoon_hit(t: Telegraph) -> void:
+	var p := player()
+	if p != null and not is_dead and t.contains(p.global_position):
+		p.take_damage(dmg(data.special_damage), &"physical", "%s's %s" % [display_name, data.special_name])
+		p.pull_toward(global_position + forward() * 2.5, 0.6)
+
+
+func _brine_bolt_done() -> void:
+	var p := player()
+	if p == null or p.is_dead:
+		return
+	Fx.lightning(get_parent(), center() + Vector3(0, 0.5, 0), p.center(), Fx.LIGHTNING_COLOR, 0.12)
+	p.take_damage(dmg(data.special_damage), &"lightning", "%s's %s" % [display_name, data.special_name])
+
+
+func _keen_done() -> void:
+	var p := player()
+	if p != null and global_position.distance_to(p.global_position) <= data.special_radius:
+		Fx.burst(get_parent(), center(), Color(0.6, 0.3, 0.9), data.special_radius, 0.6)
+		p.stun(2.0, "Feared")
+
+
+func _strangle_done() -> void:
+	var p := player()
+	if p != null and WaterZone.any_contains(get_tree(), p.global_position):
+		p.root(3.0)
+		p.auras.apply(&"strangled", 3.0)
+		p.take_damage(dmg(data.special_damage), &"physical", "%s's %s" % [display_name, data.special_name])
+
+
+func _make_glyph() -> void:
+	_glyph = MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(0.6, 0.9, 0.12)
+	_glyph.mesh = mesh
+	_glyph.material_override = Greybox.material(Color(0.8, 0.6, 1.0), 3.0)
+	_glyph.position.y = body_height + 1.2
+	add_child(_glyph)
+	Game.log_text("%s raises a Ward Glyph. Hit it with an aimed ability (Tidal Surge)!" % display_name)
+	for ally in _allies():
+		ally.auras.apply(&"warded", INF)
+
+
+func _break_glyph() -> void:
+	if _glyph == null:
+		return
+	Fx.burst(get_parent(), _glyph.global_position, Color(0.8, 0.6, 1.0), 1.5)
+	_glyph.queue_free()
+	_glyph = null
+	_ward_cooldown = 20.0
+	Game.log_text("Ward Glyph broken!")
+	for ally in _allies():
+		ally.auras.remove(&"warded")
+
+
+func _allies() -> Array[EnemyBase]:
+	var list: Array[EnemyBase] = []
+	if pack != null and pack.has_method(&"members"):
+		for m: EnemyBase in pack.members():
+			if m != self and not m.is_dead:
+				list.append(m)
+	return list
+
+
+func _die() -> void:
+	if _glyph != null:
+		_break_glyph()
+	if _active_telegraph != null and is_instance_valid(_active_telegraph):
+		_active_telegraph.cancel()
+	super._die()
+
+
+func interrupt() -> bool:
+	var stopped := super.interrupt()
+	return stopped
+
+
+func _fade() -> void:
+	is_dead = true
+	collision_layer = 0
+	set_targeted(false)
+	died.emit(self)
+	queue_free()
+
+
+func reset_enemy() -> void:
+	if _glyph != null:
+		_break_glyph()
+	if _active_telegraph != null and is_instance_valid(_active_telegraph):
+		_active_telegraph.cancel()
+	super.reset_enemy()
+	_attack_timer = 1.0
+	_special_timer = randf_range(3.0, 6.0)
+	if data.lifetime > 0.0:
+		_fade()
