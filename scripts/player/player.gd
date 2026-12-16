@@ -294,7 +294,7 @@ func _process(delta: float) -> void:
 # ---------------------------------------------------------------- health
 
 func in_combat() -> bool:
-	if Time.get_ticks_msec() / 1000.0 - last_damage_time < tuning.out_of_combat_seconds:
+	if Game.time - last_damage_time < tuning.out_of_combat_seconds:
 		return true
 	if combat != null and combat.recently_attacked():
 		return true
@@ -342,7 +342,7 @@ func take_damage(amount: float, school: StringName, source_name: String, show_te
 		else:
 			auras.set_value(&"tide_barrier", shield)
 	if show_text or amount > 0.0:
-		last_damage_time = Time.get_ticks_msec() / 1000.0
+		last_damage_time = Game.time
 	health -= amount
 	if show_text and amount >= 1.0:
 		Fx.floating_text(get_parent(), center() + Vector3(0, 1.4, 0), "-" + str(int(amount)), Color(1.0, 0.35, 0.3))

@@ -22,6 +22,9 @@ var hard_clears: int = 0
 var won_recipes: Array = []
 
 var _scaling: Resource = null
+## Game clock in seconds. Use this instead of the wall clock so recordings and
+## slow frames keep every timer in step with the game.
+var time: float = 0.0
 
 
 func _ready() -> void:
@@ -37,6 +40,10 @@ func _ready() -> void:
 				var bot: Node = script.new()
 				bot.name = "Autotest"
 				add_child(bot)
+
+
+func _process(delta: float) -> void:
+	time += delta
 
 
 func _unhandled_input(event: InputEvent) -> void:

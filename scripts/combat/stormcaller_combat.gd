@@ -59,7 +59,7 @@ func ability(id: StringName) -> AbilityData:
 
 
 func now() -> float:
-	return Time.get_ticks_msec() / 1000.0
+	return Game.time
 
 
 func recently_attacked() -> bool:

@@ -35,7 +35,7 @@ func phase_name() -> String:
 
 func _on_damaged(hit: HitInfo) -> void:
 	super._on_damaged(hit)
-	var now := Time.get_ticks_msec() / 1000.0
+	var now := Game.time
 	# A spender lands several strikes at once: count them as one meal.
 	if hit.ability_id == _last_hit_id and hit.ability_id != &"" and now - _last_hit_time < 0.3:
 		_last_hit_amount += hit.amount
@@ -75,7 +75,7 @@ func _boss_tick(delta: float, p: Player) -> void:
 
 func _devour() -> void:
 	devours += 1
-	if _last_hit_name == "" or Time.get_ticks_msec() / 1000.0 - _last_hit_time > 10.0:
+	if _last_hit_name == "" or Game.time - _last_hit_time > 10.0:
 		Game.announce("Morrigh finds nothing to eat.", Color(0.8, 0.8, 0.8))
 		event.emit(&"ability_devoured", {"small": true})
 		return

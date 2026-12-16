@@ -18,7 +18,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	super._process(delta)
 	_orb.rotation.y += delta * 2.5
-	_orb.position.y = 1.2 + sin(Time.get_ticks_msec() / 400.0) * 0.15
+	_orb.position.y = 1.2 + sin(Game.time * 1000.0 / 400.0) * 0.15
 
 
 func on_touch(p: Player) -> void:

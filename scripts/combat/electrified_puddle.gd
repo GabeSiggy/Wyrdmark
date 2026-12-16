@@ -31,7 +31,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	duration -= delta
 	_tick -= delta
-	_mat.albedo_color = Color(0.4, 0.7, 1.0, 0.35 + 0.2 * sin(Time.get_ticks_msec() / 60.0))
+	_mat.albedo_color = Color(0.4, 0.7, 1.0, 0.35 + 0.2 * sin(Game.time * 1000.0 / 60.0))
 	if _tick <= 0.0:
 		_tick = tick_seconds
 		if combat != null and is_instance_valid(combat):

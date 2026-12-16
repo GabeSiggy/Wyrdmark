@@ -44,7 +44,7 @@ func _ready() -> void:
 
 
 func now() -> float:
-	return Time.get_ticks_msec() / 1000.0
+	return Game.time
 
 
 func elapsed() -> float:

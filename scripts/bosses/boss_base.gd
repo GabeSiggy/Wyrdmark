@@ -47,7 +47,7 @@ func player() -> Player:
 
 
 func fight_time() -> float:
-	return Time.get_ticks_msec() / 1000.0 - _engage_time
+	return Game.time - _engage_time
 
 
 ## Remember something this fight created so a reset can remove it.
@@ -61,7 +61,7 @@ func engage() -> void:
 		return
 	is_engaged = true
 	in_combat = true
-	_engage_time = Time.get_ticks_msec() / 1000.0
+	_engage_time = Game.time
 	timers.clear()
 	_start_timers()
 	Game.announce("%s engages!" % display_name, Color(1.0, 0.6, 0.3))

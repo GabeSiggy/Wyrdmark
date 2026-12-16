@@ -54,7 +54,7 @@ func _process(delta: float) -> void:
 	super._process(delta)
 	_rune_mesh.visible = holds_rune
 	for h in _hands:
-		h.rotation_degrees.x = sin(Time.get_ticks_msec() / 300.0 + h.position.x * 5.0) * 15.0
+		h.rotation_degrees.x = sin(Game.time * 1000.0 / 300.0 + h.position.x * 5.0) * 15.0
 
 
 func on_touch(p: Player) -> void:
