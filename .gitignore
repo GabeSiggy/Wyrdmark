@@ -1,0 +1,7 @@
+# Godot 4 keeps its import cache here. It is rebuilt when you open the project.
+.godot/
+/android/
+*.translation
+export_presets.cfg
+.DS_Store
+Thumbs.db
