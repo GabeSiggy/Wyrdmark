@@ -31,7 +31,7 @@ func _ready() -> void:
 	for i in n:
 		var d := load("res://data/enemies/%s.tres" % ids[i]) as EnemyData
 		assert(d != null, "Missing enemy " + str(ids[i]))
-		var e := Enemy.from_data(d)
+		var e := Enemy.from_data(d, true)
 		e.pack = self
 		var offset := Vector3((i - (n - 1) * 0.5) * 3.0, 0, (i % 2) * 2.0)
 		add_child(e)

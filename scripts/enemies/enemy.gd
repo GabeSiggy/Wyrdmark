@@ -15,11 +15,13 @@ var _ward_cooldown: float = 0.0
 var _active_telegraph: Telegraph = null
 
 
-static func from_data(d: EnemyData) -> Enemy:
+## `is_trash` = part of a trash pack, so the dungeon's trash health multiplier applies.
+## Boss adds pass false.
+static func from_data(d: EnemyData, is_trash: bool = false) -> Enemy:
 	var e := Enemy.new()
 	e.data = d
 	e.display_name = d.display_name
-	e.max_health = d.max_health * Game.enemy_health_scale()
+	e.max_health = d.max_health * (Game.trash_health_scale() if is_trash else Game.enemy_health_scale())
 	e.body_color = d.body_color
 	e.body_height = d.body_height
 	e.body_radius = d.body_radius

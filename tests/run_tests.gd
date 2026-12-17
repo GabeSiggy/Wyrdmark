@@ -30,6 +30,7 @@ func _initialize() -> void:
 	test_arc_to_soaked()
 	test_water_douses_fire()
 	test_bag()
+	test_d26_trash_health_multiplier()
 	print("\n%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -264,3 +265,8 @@ func test_ability_files_load() -> void:
 			check(a != null and a.id != &"", "C15 ability data loads: " + f)
 			n += 1
 	check(n == 10, "all 10 Stormcaller abilities exist")
+
+
+func test_d26_trash_health_multiplier() -> void:
+	var d := load("res://data/dungeons/saltgrave/dungeon.tres") as DungeonData
+	check(d != null and is_equal_approx(d.trash_health_multiplier, 1.4), "D26 trash packs get +40% health")

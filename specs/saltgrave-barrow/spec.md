@@ -60,6 +60,8 @@ Players choose between pulling enemies into the water (more Stormcaller damage) 
 | 2 | 175% \[Guess\] | 110% \[Guess\] | 3 to 4 | Duo variant |
 | 3 | 250% \[Guess\] | 120% \[Guess\] | 4 to 5 | Trio variant, the intended full experience |
 
+**Trash health.** Trash pack enemies get +40% health on top of the table above and Hard mode (`trash_health_multiplier` in `dungeon.tres`) \[Guess\]. Bosses and boss adds don't. Added 2026-12-17, picked by Gabriel: the loadout test showed solo pulls dying in 8 to 15s at best gear, too fast for spenders and combos. With +40% they last about 13 to 22s.
+
 Pack size and boss variant lock in when combat starts. If someone leaves mid-run, the next pull uses the new size \[Guess\].
 
 **Hard mode.** The same route and bosses, tougher, and the only home for Cyan drops and the lowest-slot clear streak from the gearing spec.
@@ -276,6 +278,7 @@ Each requirement is a testable GIVEN / WHEN / THEN statement. IDs start with D t
 
 - **D5 Soaked from water.** GIVEN any player or enemy stands in water for 2s, WHEN the check runs, THEN it gains Soaked for 15s, refreshed while it stays in water. Enemies standing in the rising tide count as Soaked for lightning arcs.
 - **D25 Water douses fire** (Gabriel, 2026-12-17). GIVEN a player or enemy with Burning or other fire stacks, WHEN it becomes Soaked, THEN all of them are removed. So lightning classes shine in watery dungeons and fire builds (such as the Phoenix rune) struggle there. Not testable in play until a fire class or the Phoenix rune exists.
+- **D26 Trash health.** GIVEN a trash pack enemy with base health H, WHEN it spawns, THEN its health is H × party-size scale × Hard bonus × `trash_health_multiplier` (1.4). GIVEN a boss or a boss add, THEN the trash multiplier does not apply.
 - **D6 Enemy lightning on Soaked players.** GIVEN two Soaked players within 10m, WHEN enemy lightning hits one, THEN it chains to the other. A player's own lightning never chains to allies.
 - **D7 Tide stages.** GIVEN a Rising area, WHEN a pack in it dies, THEN the water rises one step.
 

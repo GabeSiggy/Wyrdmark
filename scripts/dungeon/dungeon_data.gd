@@ -9,6 +9,10 @@ extends Resource
 @export var hard_health_bonus: float = 0.40
 @export var hard_damage_bonus: float = 0.25
 @export var hard_item_level_bonus: int = 5
+## Extra health for trash packs only (not bosses or boss adds), on top of party size and Hard.
+## 1.4 = +40%, so solo pulls last about 15 to 20s at best-in-slot gear and combos have time to land.
+## Set 2026-12-17 from the loadout time-to-kill test. [Guess, tune in playtests]
+@export var trash_health_multiplier: float = 1.4
 ## Low Tide feat time limit in seconds.
 @export var low_tide_seconds: float = 1200.0
 ## Causeway wave: damage before party-size and Hard scaling, and seconds between waves.

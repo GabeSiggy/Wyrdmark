@@ -77,6 +77,14 @@ func enemy_health_scale() -> float:
 	return _scale_value(&"health")
 
 
+## Health scale for trash pack enemies: enemy_health_scale() times the dungeon's trash multiplier.
+func trash_health_scale() -> float:
+	var m: float = 1.0
+	if _scaling != null:
+		m = _scaling.trash_health_multiplier
+	return enemy_health_scale() * m
+
+
 func enemy_damage_scale() -> float:
 	return _scale_value(&"damage")
 
