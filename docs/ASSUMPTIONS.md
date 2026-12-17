@@ -137,4 +137,7 @@ Legend: **Spec** = the spec already said this as a [Guess], I just used it. **Ne
 34. A21: confirmed. Tide Barrier absorbs 15% max health for 20s.
 35. A18 and C8: **changing, waiting on Gabriel's pick.** Built while waiting: lightning hits its target, then each Soaked enemy within 10m of it has a 50% chance (**[Guess]**) to take an arc, up to the spell's arc count (Bolt 2, Static Arc 1). Arcs go TO Soaked enemies, never onward from them. The alternative is Drench as a ground AoE. The old rule stays selectable in `combat_tuning.tres` (`chain_rule`).
 36. A40: confirmed, with a rule: only aimed **damage** breaks a Ward Glyph, never an aimed heal. All three v1 classes have an aimed damage ability (Tidal Surge, Barrow Cleave, Pebble Shot), so CC or interrupts aren't needed yet. A later class without one would need them.
+37. A1, A3, A4, A7: confirmed. Compatibility renderer on the laptop, no Spec Kit yet, levels built in code, saves on the PC.
+38. A53: confirmed, with a naming rule: only a dungeon's own loot, materials and enchants carry its theme. Shared systems, classes and materials get world-wide names, because there will be many classes and dungeons.
+39. Not asked one by one (A16, A17, A27, A29, A31, A36, A39, A44, A47, A50): kept as is until the first playtest.
 

@@ -24,4 +24,5 @@ Short notes on choices already made, so they aren't argued again. Newest at the 
 | 2026-12-17 | Camera: WoW-style by default; aimed abilities force the action camera while they are used. Tab order and carve-order Thunderhead confirmed. Thunderclap knocks back trash only. Packs that see a nearby fight join it (social aggro). Boss arenas lock once the fight starts. |
 | 2026-12-17 | Stonecircle and Seer's Blessing survive a wipe. Testing keys disable Low Tide. Causeway waves stay annoying on purpose; debris and driftwood let players dodge them. End-of-run screen shows this run's feats and loot; a lifetime feats and collections screen comes later. |
 | 2026-12-17 | Stonecircle: a second mistake ends it with no blessing. Each dungeon drops its own material that its enchants need, plus shared materials. Crit 10% for 150%. Ward Glyphs break only on aimed damage. |
+| 2026-12-17 | Naming rule: there will be many classes and dungeons. Only a dungeon's own loot, materials and enchants are themed and named after it; shared systems, classes, abilities and materials use world-wide names. |
 

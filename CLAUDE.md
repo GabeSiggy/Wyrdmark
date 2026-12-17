@@ -8,6 +8,7 @@ Read this before changing anything. It applies to people and AI assistants alike
 - Carving runes is the world's core magic. Zones borrow Norse and Celtic flavour.
 - Class-based combat with an optimal rotation to master. Hybrid targeting: tab target or reticle, plus aimed abilities.
 - v1 is one dungeon (Saltgrave Barrow), three classes (Barrow Knight, Ogham Seer, Stormcaller), solo first, then 1 to 2 friends.
+- Naming: there will be many classes and dungeons. Only a dungeon's own loot, materials and enchants carry its theme. Shared systems, classes, abilities and materials get world-wide names.
 - Confirmed decisions live in `docs/decisions.md`. Don't re-argue them in code; change the decision first.
 
 ## How work happens (Spec Driven Development)
