@@ -548,7 +548,7 @@ const PLAYER_AURAS := {
 }
 const ENEMY_AURAS := {
 	&"soaked": "Soaked", &"warded": "Warded", &"shelled": "Shell Up", &"locked_out": "Locked out", &"named": "NAMED",
-	&"rooted": "Rooted", &"taunted": "Taunted",
+	&"rooted": "Rooted", &"taunted": "Taunted", &"rended": "Rended",
 }
 
 
@@ -584,7 +584,7 @@ func _update_target() -> void:
 	if t.is_casting():
 		_target_cast.value = 1.0 - t.cast_remaining / maxf(t.cast_total, 0.01)
 		_target_cast_text.text = t.cast_name + ("" if t.cast_interruptible else "  (can't interrupt)")
-	_target_auras.text = _aura_text(t.auras, ENEMY_AURAS) + ("  Soaked (water)" if t.permanently_soaked else "") + ("  Bleeding" if t.has_dot(&"marrow_rend") else "")
+	_target_auras.text = _aura_text(t.auras, ENEMY_AURAS) + ("  Soaked (water)" if t.permanently_soaked else "") + ""
 
 
 func _update_bar() -> void:

@@ -6,7 +6,7 @@
 script = ExtResource("1_ability")
 id = &"pebble_shot"
 display_name = "Pebble Shot"
-tooltip = "Aimed. 1 Pebble. A fast sling stone straight ahead (30m). The first ally it meets is healed (carves Birch); the first enemy is hurt (carves Hawthorn). Breaks Ward Glyphs."
+tooltip = "Aimed. 1 Pebble. A fast sling stone straight ahead (30m). The first ally it meets is healed (carves Birch); the first enemy is hurt and you are healed a little (carves Hawthorn). Breaks Ward Glyphs."
 key_label = "1"
 color = Color(0.85, 0.85, 0.75, 1)
 resource_cost = 0.0
@@ -26,7 +26,7 @@ snaps_action_camera = true
 max_targets = 0
 radius = 0.0
 school = &"physical"
-damage = 2000.0
+damage = 1450.0
 heal = 3000.0
 applies_soaked = false
 chain_targets = 0

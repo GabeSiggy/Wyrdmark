@@ -1,4 +1,4 @@
-"""Writes the Barrow Knight and Ogham Seer ability .tres files (first guesses, 2026-12-17, after one balance pass).
+"""Writes the Barrow Knight and Ogham Seer ability .tres files (first guesses, 2026-12-17, after two balance passes: DPS > tank > healer).
 Run once; after that, edit the .tres files directly (in Godot's Inspector or a text editor).
 Kept so the starting values are easy to see in one place. Re-running it overwrites any tuning."""
 import os
@@ -9,21 +9,21 @@ KNIGHT = [
     dict(id="barrow_cleave", display_name="Barrow Cleave", key_label="1", color=(0.45, 0.9, 0.6),
          tooltip="Builder. Swing at up to 3 enemies in front of you (5m). +10 Grit. Carves Grave. Breaks Ward Glyphs.",
          targeting="AIMED_CONE", snaps_action_camera=False, max_range=5, cone_angle_degrees=120, max_targets=3,
-         school="physical", damage=1600, resource_gain=10, carves_rune="grave"),
+         school="physical", damage=1250, resource_gain=10, carves_rune="grave"),
     dict(id="marrow_rend", display_name="Marrow Rend", key_label="2", color=(0.85, 0.82, 0.7),
-         tooltip="Builder. Rend the target and make it bleed for 12s. Carves Bone.",
-         max_range=5, cooldown=6, school="physical", damage=800, tick_damage=200, tick_seconds=1, buff_duration=12,
+         tooltip="Builder. Rend the target and make it bleed for 12s. While it bleeds it takes 5% more damage from everyone. Carves Bone.",
+         max_range=5, cooldown=6, school="physical", damage=650, tick_damage=170, tick_seconds=1, buff_duration=12,
          carves_rune="bone"),
     dict(id="leeching_strike", display_name="Leeching Strike", key_label="3", color=(0.85, 0.2, 0.25),
          tooltip="Builder. Strike and heal yourself for 50% of the damage dealt. Carves Blood.",
-         max_range=5, cooldown=8, school="shadow", damage=2200, carves_rune="blood"),
+         max_range=5, cooldown=8, school="shadow", damage=1600, carves_rune="blood"),
     dict(id="rot_field", display_name="Rot Field", key_label="4", color=(0.4, 0.75, 0.3),
          tooltip="Curse the ground at the reticle (6m) for 10s. Enemies inside take damage each second; each enemy hit gives 2 Grit.",
-         targeting="GROUND", max_range=30, radius=6, cooldown=15, school="shadow", tick_damage=250, tick_seconds=1,
+         targeting="GROUND", max_range=30, radius=6, cooldown=15, school="shadow", tick_damage=280, tick_seconds=1,
          buff_duration=10),
     dict(id="barrow_verdict", display_name="Barrow Verdict", key_label="5", color=(0.6, 1.0, 0.75),
          tooltip="Spender. Reads your Rune Slate. Grave: heavy hit. Bone: shield of 5% max health. Blood: heal 6% max health. 3 Grave hits everything in front, 3 Bone adds 20% damage reduction, 3 Blood heals again over 6s, one of each refunds 20 Grit.",
-         targeting="SLATE_SPENDER", max_range=6, school="shadow", damage=2400, is_builder_or_filler=False),
+         targeting="SLATE_SPENDER", max_range=6, school="shadow", damage=1800, is_builder_or_filler=False),
     dict(id="deaths_toll", display_name="Death's Toll", key_label="6", color=(0.95, 0.35, 0.35),
          tooltip="Costs 40 Grit. Heal for 25% of the damage you took in the last 5s (at least 8% of max health). Use it right after a big hit.",
          targeting="SELF", resource_cost=40, is_builder_or_filler=False),
@@ -43,12 +43,12 @@ KNIGHT = [
 
 SEER = [
     dict(id="pebble_shot", display_name="Pebble Shot", key_label="1", color=(0.85, 0.85, 0.75),
-         tooltip="Aimed. 1 Pebble. A fast sling stone straight ahead (30m). The first ally it meets is healed (carves Birch); the first enemy is hurt (carves Hawthorn). Breaks Ward Glyphs.",
-         targeting="AIMED_LINE", max_range=30, ammo="pebble", ammo_cost=1, school="physical", damage=2000, heal=3000),
+         tooltip="Aimed. 1 Pebble. A fast sling stone straight ahead (30m). The first ally it meets is healed (carves Birch); the first enemy is hurt and you are healed a little (carves Hawthorn). Breaks Ward Glyphs.",
+         targeting="AIMED_LINE", max_range=30, ammo="pebble", ammo_cost=1, school="physical", damage=1450, heal=3000),
     dict(id="dust_scatter", display_name="Dust Scatter", key_label="2", color=(0.95, 0.85, 0.55),
          tooltip="Aimed cone (15m). 1 Dust. Heals every ally and hurts every enemy in front of you. Carves Rowan.",
          targeting="AIMED_CONE", max_range=15, cone_angle_degrees=90, ammo="dust", ammo_cost=1, school="nature",
-         damage=1200, heal=2400, carves_rune="rowan"),
+         damage=1000, heal=2400, carves_rune="rowan"),
     dict(id="grind", display_name="Grind", key_label="3", color=(0.7, 0.65, 0.55),
          tooltip="Off the global cooldown. Grind 2 Pebbles into 1 Dust (up to 3 Dust).",
          targeting="SELF", cooldown=1, on_gcd=False),

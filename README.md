@@ -64,7 +64,7 @@ To stop the game, close its window or press **F8** in the editor.
 | Key | What it does |
 | --- | --- |
 | 1 | **Barrow Cleave**: hits up to 3 enemies in front of you, +10 Grit, carves Grave; breaks Ward Glyphs |
-| 2 | **Marrow Rend**: the target bleeds for 12s; carves Bone |
+| 2 | **Marrow Rend**: the target bleeds for 12s and takes 5% more damage from everyone meanwhile; carves Bone |
 | 3 | **Leeching Strike**: hit and heal for half the damage; carves Blood |
 | 4 | **Rot Field**: cursed ground where the crosshair points; each enemy inside gives Grit |
 | 5 | **Barrow Verdict**: spends your Rune Slate (see below) |
@@ -81,7 +81,7 @@ To stop the game, close its window or press **F8** in the editor.
 
 | Key | What it does |
 | --- | --- |
-| 1 | **Pebble Shot** (aimed): a sling stone straight ahead. It heals the first ally it hits (carves Birch) or hurts the first enemy (carves Hawthorn). Uses 1 Pebble |
+| 1 | **Pebble Shot** (aimed): a sling stone straight ahead. It heals the first ally it hits (carves Birch), or hurts the first enemy and heals you a little (carves Hawthorn). Uses 1 Pebble |
 | 2 | **Dust Scatter** (aimed cone): heals allies and hurts enemies in front; carves Rowan. Uses 1 Dust |
 | 3 | **Grind**: turn 2 Pebbles into 1 Dust |
 | 4 | **Grove Circle**: a ring that heals everyone inside for 8s |

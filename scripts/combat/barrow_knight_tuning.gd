@@ -41,6 +41,11 @@ extends Resource
 ## Weave (one of each): Grit refunded.
 @export var weave_grit_refund: float = 20.0
 
+@export_group("Marrow Rend")
+## While bleeding, the target takes this much more damage from everyone (the tank's group
+## damage contribution, Gabriel 2026-12-17). [Guess] 5%
+@export var rend_vulnerability: float = 0.05
+
 @export_group("Rot Field")
 ## Grit for each enemy the field hits on each tick.
 @export var rot_field_grit_per_enemy: float = 2.0

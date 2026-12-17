@@ -216,7 +216,7 @@ func meter_lines() -> Array[String]:
 
 func help_text() -> String:
 	return """1 Pebble Shot (aimed: heals the first ally
-  it hits, or hurts the first enemy)
+  it hits, or hurts the first enemy and heals you)
 2 Dust Scatter (aimed cone, heals and hurts)
 3 Grind (2 Pebbles -> 1 Dust)
 4 Grove Circle (big heal ring)
@@ -308,6 +308,8 @@ func _pebble_shot(a: AbilityData) -> void:
 		return
 	if hit is EnemyBase:
 		deal_damage(hit as EnemyBase, a.damage, a.school, a)
+		# The stone's sap flows back to the Seer: an enemy hit heals you too.
+		heal_unit(player, a.heal * st.pebble_self_heal_fraction, false)
 		slate.carve(&"hawthorn")
 	else:
 		heal_unit(hit, a.heal)

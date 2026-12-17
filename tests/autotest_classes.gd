@@ -137,6 +137,7 @@ func knight(p: Player, c: BarrowKnightCombat) -> void:
 	# Bone and Blood: Marrow Rend bleeds and carves Bone; Leeching Strike heals and carves Blood.
 	await use_now(&"marrow_rend")
 	check(pack.has_dot(&"marrow_rend"), "Marrow Rend makes the target bleed")
+	check(pack.auras.has(&"rended") and pack.incoming_damage_multiplier(HitInfo.new()) > 1.0, "a bleeding target takes more damage from everyone")
 	p.health = p.max_health * 0.5
 	var h0 := p.health
 	await use_now(&"leeching_strike")
@@ -199,7 +200,7 @@ func seer(p: Player, c: OghamSeerCombat) -> void:
 	p.health = p.max_health * 0.5
 	var h0 := p.health
 	await use_now(&"pebble_shot")
-	check(p.health > h0, "Living Stone: your damage heals you")
+	check(p.health - h0 >= c.ability(&"pebble_shot").heal * c.st.pebble_self_heal_fraction * p.gear_power() * 0.99, "a Pebble that hits an enemy heals you (plus Living Stone)")
 	# C3: a Pebble at an ally heals it and carves Birch.
 	ally.health = ally.max_health * 0.3
 	p.global_position = ally.global_position + Vector3(0, 0.5, 8)
