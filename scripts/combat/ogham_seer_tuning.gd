@@ -20,8 +20,9 @@ extends Resource
 @export var shot_width: float = 1.0
 
 @export_group("Living Stone (passive)")
-## Share of damage you deal that heals the lowest-health ally (you, when solo).
-@export var living_stone_fraction: float = 0.3
+## Share of damage you deal that heals the lowest-health ally (you, when solo), by party size 1, 2, 3.
+## Solo is lower so a solo Seer can still die (bot test 2026-12-17: at 30% it never dropped below 97%; at 10% it ends pulls around 55 to 85%). [Guess]
+@export var living_stone_fraction_by_party_size: Array[float] = [0.1, 0.3, 0.3]
 
 @export_group("Ogham Stone (Slate spender)")
 @export var stone_pulse_seconds: float = 2.0

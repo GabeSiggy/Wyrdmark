@@ -147,6 +147,11 @@ func reset_for_respawn() -> void:
 
 # ---------------------------------------------------------------- Lone Path and defences
 
+## Living Stone share for the current party size (smaller solo).
+func living_stone_fraction() -> float:
+	return st.living_stone_fraction_by_party_size[clampi(Game.party_size, 1, 3) - 1]
+
+
 func lone_path_damage_bonus() -> float:
 	return st.lone_path_damage_bonus[clampi(Game.party_size, 1, 3) - 1]
 
@@ -174,7 +179,7 @@ func ignores_knockback() -> bool:
 func _on_dealt_damage(hit: HitInfo, _target: EnemyBase) -> void:
 	if hit.amount <= 0.0:
 		return
-	heal_unit(lowest_health_friend(), hit.amount * st.living_stone_fraction, false, false)
+	heal_unit(lowest_health_friend(), hit.amount * living_stone_fraction(), false, false)
 
 
 # ---------------------------------------------------------------- HUD

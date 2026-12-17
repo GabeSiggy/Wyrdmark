@@ -34,6 +34,7 @@ func _initialize() -> void:
 	test_weave_rules()
 	test_knight_and_seer_data()
 	test_d26_trash_health_multiplier()
+	test_solo_living_stone_is_lower()
 	print("\n%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -314,3 +315,8 @@ func test_knight_and_seer_data() -> void:
 func test_d26_trash_health_multiplier() -> void:
 	var d := load("res://data/dungeons/saltgrave/dungeon.tres") as DungeonData
 	check(d != null and is_equal_approx(d.trash_health_multiplier, 1.4), "D26 trash packs get +40% health")
+
+
+func test_solo_living_stone_is_lower() -> void:
+	var t := load("res://data/tuning/ogham_seer_tuning.tres") as OghamSeerTuning
+	check(t != null and is_equal_approx(t.living_stone_fraction_by_party_size[0], 0.1) and is_equal_approx(t.living_stone_fraction_by_party_size[2], 0.3), "Living Stone heals 10% solo, 30% in a group")

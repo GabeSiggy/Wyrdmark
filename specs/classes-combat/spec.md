@@ -281,7 +281,7 @@ The Ogham Seer heals by aiming: a sling fires Pebbles at single targets and scat
 | Dust Scatter | Builder, aimed | 1 Dust, GCD | 90 degree cone, 15m. Heals allies, damages enemies. Carves **Rowan**. |
 | Grind | Utility | Off GCD, 1s | Turn 2 Pebbles into 1 Dust. |
 | Raise Ogham Stone | Slate spender | 20 Sap | Plant a stone at the reticle for 12s; it pulses every 2s within 8m. Per Birch: heal pulse. Per Rowan: 5% damage reduction aura. Per Hawthorn: damage pulse to enemies. Up to 2 stones. |
-| Living Stone | Passive |  | 30% of damage the Seer deals heals the lowest-health ally (the Seer when solo). |
+| Living Stone | Passive |  | 30% of damage the Seer deals heals the lowest-health ally. Solo it is 10% and heals the Seer \[Guess\], so a solo Seer can still die (changed 2026-12-17, picked by Gabriel). |
 | Grove Circle | Major cooldown | 2 min CD | Raise a ring of stones; heals everyone inside heavily for 8s. |
 | Return from the Mound | Combat resurrect | Once per encounter | Bring a dead ally back at 50% health. |
 | Stone's Silence | Interrupt | 15s CD, aimed | A pebble that interrupts the first enemy it hits. |
@@ -303,7 +303,7 @@ The Ogham Seer heals by aiming: a sling fires Pebbles at single targets and scat
 4. Grind during downtime so Dust is ready for big group damage.
 5. Grove Circle for planned big hits.
 
-**Solo sustain:** a solo Seer is a battle mage: Pebbles and Dust on enemies deal damage, Living Stone turns that damage into self-healing, and Lone Path adds 50% damage.
+**Solo sustain:** a solo Seer is a battle mage: Pebbles and Dust on enemies deal damage, Living Stone turns 10% of that damage into self-healing, and Lone Path adds 50% damage.
 
 ### Ogham Seer: more abilities
 
