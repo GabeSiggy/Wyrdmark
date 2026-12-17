@@ -11,3 +11,6 @@ extends Resource
 @export var hard_item_level_bonus: int = 5
 ## Low Tide feat time limit in seconds.
 @export var low_tide_seconds: float = 1200.0
+## Causeway wave: damage before party-size and Hard scaling, and seconds between waves.
+@export var causeway_wave_damage: float = 400.0
+@export var causeway_wave_interval: float = 12.0

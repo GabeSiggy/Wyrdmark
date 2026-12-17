@@ -9,16 +9,19 @@ const RARITY_COLORS := {
 }
 
 
-static func roll(table: LootTable, boss_id: String, hard: bool, feats_done: int, clears: int, won_recipes: Array, rng: RandomNumberGenerator) -> Dictionary:
+static func roll(table: LootTable, boss_id: String, hard: bool, feats_done: int, clears: int, won_recipes: Array, rng: RandomNumberGenerator, party_size: int = 1) -> Dictionary:
 	var b: Dictionary = table.bosses[boss_id]
 	var items: Array[Dictionary] = []
-	var r := rng.randf()
-	var give_gear := r < table.gear_chance + table.both_chance
-	var give_mats := r >= table.gear_chance
-	if give_gear:
-		items.append(_gear(table, b, hard, rng))
-	if give_mats:
-		items.append_array(_mats(table, b, rng))
+	# Every drop uses the gear / materials / both split. 1 to 2 players get 1 drop, 3 get 2,
+	# with a small chance of one extra.
+	for _d in drop_count(table, party_size, rng):
+		var r := rng.randf()
+		var give_gear := r < table.gear_chance + table.both_chance
+		var give_mats := r >= table.gear_chance
+		if give_gear:
+			items.append(_gear(table, b, hard, rng))
+		if give_mats:
+			items.append_array(_mats(table, b, rng))
 	# Rare best-in-slot enchant recipe for your class: group roll, boosted by Wyrd luck if not owned yet.
 	var recipe: String = b["recipe"]
 	var chance := table.recipe_base_chance
@@ -33,6 +36,15 @@ static func roll(table: LootTable, boss_id: String, hard: bool, feats_done: int,
 		lines.append(describe(it))
 	lines.append("[color=#9aa]Recipe roll chance this kill: %.2f%%%s[/color]" % [chance * 100.0, " (already owned)" if owned else ""])
 	return {"items": items, "lines": lines, "recipe_won": recipe if won else ""}
+
+
+## How many drops a boss kill gives for this party size.
+static func drop_count(table: LootTable, party_size: int, rng: RandomNumberGenerator) -> int:
+	var i := clampi(party_size, 1, table.drops_by_party_size.size()) - 1
+	var n := table.drops_by_party_size[i]
+	if rng.randf() < table.extra_drop_chance:
+		n += 1
+	return n
 
 
 ## One line of BBCode for the loot window and the bag.

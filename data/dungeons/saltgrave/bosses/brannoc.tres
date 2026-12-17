@@ -6,21 +6,21 @@
 script = ExtResource("1_boss")
 id = &"brannoc"
 display_name = "Brannoc the Wreck-Warden"
-max_health = 18000.0
+max_health = 180000.0
 body_color = Color(0.42, 0.36, 0.28, 1)
 body_height = 4.6
 body_radius = 1.5
 values = {
-"harpoon_volley_damage": 450.0,
+"harpoon_volley_damage": 4500.0,
 "harpoon_volley_interval": 30.0,
-"hullsmash_damage": 350.0,
+"hullsmash_damage": 3500.0,
 "hullsmash_interval": 15.0,
-"melee_damage": 50.0,
+"melee_damage": 500.0,
 "sinking_threshold": 0.3,
 "undertow_distance": 10.0,
 "undertow_interval": 40.0,
 "water_level": -0.6,
-"wreck_toss_damage": 200.0,
+"wreck_toss_damage": 2000.0,
 "wreck_toss_interval": 25.0
 }
 variants = {

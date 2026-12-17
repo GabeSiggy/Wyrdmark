@@ -11,13 +11,13 @@ const LAYER_ENEMY := 2
 const LAYER_PLAYER := 4
 
 @export var display_name: String = "Enemy"
-@export var max_health: float = 1000.0
+@export var max_health: float = 10000.0
 @export var body_color: Color = Color(0.55, 0.4, 0.3)
 @export var body_height: float = 2.0
 @export var body_radius: float = 0.5
 @export var is_boss: bool = false
 
-var health: float = 1000.0
+var health: float = 10000.0
 var auras := AuraSet.new()
 var is_dead: bool = false
 var in_combat: bool = false

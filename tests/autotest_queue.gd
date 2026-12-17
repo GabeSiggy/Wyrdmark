@@ -31,12 +31,12 @@ func go() -> void:
 	print("interrupt fired mid-cast without stopping it: ", c.cooldowns.remaining(&"thunderclap") > 0.0, " still casting: ", c.casting != null)
 	# Resting
 	await wait(8.0)
-	p.health = 300.0
+	p.health = 3000.0
 	c.mana = 20.0
 	p.start_rest()
 	print("resting: ", p.auras.has(&"resting"))
 	await wait(3.0)
 	print("health after 3s rest: ", int(p.health), " mana: ", int(c.mana))
-	p.take_damage(10.0, &"physical", "test")
+	p.take_damage(100.0, &"physical", "test")
 	print("damage stood you up: ", not p.auras.has(&"resting"))
 	get_tree().quit()

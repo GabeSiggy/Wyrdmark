@@ -1,5 +1,6 @@
 """Writes the Stormcaller ability .tres files. Run once; after that, edit the .tres files directly
-(in Godot's Inspector or a text editor). Kept so the starting values are easy to see in one place."""
+(in Godot's Inspector or a text editor). Kept so the starting values are easy to see in one place.
+NOTE 2026-12-17: numbers were scaled x10 (10,000 health at BiS) in the .tres files. Do not re-run this; it would undo that."""
 import os
 
 T = {"TARGETED": 0, "AIMED_CONE": 1, "SELF": 2, "SLATE_SPENDER": 3}

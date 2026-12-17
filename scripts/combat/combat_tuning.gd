@@ -18,7 +18,7 @@ extends Resource
 @export var gear_tier_power: Array[float] = [0.5, 0.6, 0.75, 0.9, 1.0]
 
 @export_group("Stormcaller")
-@export var max_health: float = 1000.0
+@export var max_health: float = 10000.0
 @export var max_mana: float = 200.0
 @export var mana_regen_per_second: float = 5.0
 ## Out of combat the player slowly heals this fraction of max health per second.
@@ -36,17 +36,17 @@ extends Resource
 @export var water_seconds_to_soak: float = 2.0
 
 @export_group("Call the Thunderhead (Slate spender)")
-@export var spark_strike_damage: float = 120.0
+@export var spark_strike_damage: float = 1200.0
 @export var spark_strike_chains: int = 2
 @export var tide_spread_radius: float = 8.0
 
 @export_group("Slate patterns")
-@export var thunderstorm_damage: float = 160.0
+@export var thunderstorm_damage: float = 1600.0
 @export var thunderstorm_radius: float = 15.0
 @export var whirlpool_radius: float = 10.0
 @export var whirlpool_seconds: float = 3.0
 @export var puddle_radius: float = 4.0
-@export var puddle_damage_per_tick: float = 30.0
+@export var puddle_damage_per_tick: float = 300.0
 @export var puddle_tick_seconds: float = 1.0
 @export var puddle_duration: float = 8.0
 

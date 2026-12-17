@@ -12,8 +12,8 @@ const JUMP_VELOCITY := 6.0
 const MOUSE_SENSITIVITY := 0.005
 
 var tuning: CombatTuning
-var max_health: float = 1000.0
-var health: float = 1000.0
+var max_health: float = 10000.0
+var health: float = 10000.0
 var auras := AuraSet.new()
 var is_dead: bool = false
 var water_seconds: float = 0.0

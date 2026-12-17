@@ -107,10 +107,15 @@ Legend: **Spec** = the spec already said this as a [Guess], I just used it. **Ne
 4. A2: confirmed. The repo specs are the source of truth.
 5. A10: **changed.** Targeted spells hit the locked (Tab or clicked) target and fall back to the crosshair; aimed spells go where you face. Y flips it (T is now the shield).
 6. A13: **changed.** WoW-style spell queue: press within the last 0.5s of a cast or GCD and it fires next. Off-GCD instants (interrupt, dash, defensives) fire mid-cast. Window in `combat_tuning.tres`.
+8. A12: **changed.** R interrupt, Shift dash, T shield, F defensive, E interact, C rest, Y targeting toggle. Players will be able to rebind keys later (not built yet).
 7. A15: **changed.** Out-of-combat regen is 2%/s. New **Rest** (C): sit to eat and drink, 10% health and mana per second, out of combat only, broken by moving, casting or damage. A stand-in until fishing, gathering and cooking exist.
 9. A43: the boss kill times (about 2.5, 3 and 5 min solo) are the target for **best-in-slot** gear. White gear should be much slower, and feats should need near-perfect play. Until real gear exists, **F7** cycles a test gear level (White 50% power up to BiS 100%, in `combat_tuning.tres`). Boss health may need raising after your first playtest.
 10. A45: confirmed. Devour eats the last ability that hit **Morrigh** and throws it back 25% stronger solo. The challenge is finding a hit that's big enough without killing yourself.
 11. A48: **changed.** Unwriting is a soft wipe: no new Name Runes, he enrages, and ghost waves grow (1, 2, 3...) every 5s until he dies or you do. `unwriting_wave_interval` in `hrafnkel.tres`.
 12. A30: confirmed. A death sends you back to the last checkpoint with cleared packs still dead, so you can change gear and food and pull again.
 13. A51: **changed.** A simple bag (30 slots, B to open) keeps boss loot between sessions. Materials stack. When it's full, extra items are left behind.
-8. A12: **changed.** R interrupt, Shift dash, T shield, F defensive, E interact, C rest, Y targeting toggle. Players will be able to rebind keys later (not built yet).
+14. A14, A43 and all damage numbers: **changed to big numbers.** Everything is ×10: 10,000 health at BiS (7,500 in White gear), Lightning Bolt 1,500, Brannoc 180,000 health, and so on. Damage and health numbers written elsewhere in this file are the old ones; multiply by 10.
+15. A14 mana: **a mix.** Rotation matters, but gear is a check too. Mana stays at 200 with 5 per second regen. A simple rotation on a dummy drains about 2 mana per second, so a 90s fight ends near empty. In White gear fights last about twice as long, so you run dry unless you gear up, tighten the rotation or pre-position to cut downtime. Check with `--autotest=mana`.
+16. Trash: a pack should take 15 to 20s solo at BiS. Players are expected to chain-pull packs and burst them down for faster times, but that should be hard.
+17. A51: **changed.** Drops per boss kill: 1 for 1 to 2 players, 2 for 3 players, each with a small chance of one more (10%, **[Guess]**). Each drop still uses the gear 70 / materials 20 / both 10 split. In `loot.tres`.
+18. Salvaging gear into materials waits for the enchanting workshop.

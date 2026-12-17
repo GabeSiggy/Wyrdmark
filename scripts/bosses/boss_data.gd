@@ -6,7 +6,7 @@ extends Resource
 
 @export var id: StringName
 @export var display_name: String = ""
-@export var max_health: float = 20000.0
+@export var max_health: float = 200000.0
 @export var body_color: Color = Color(0.5, 0.5, 0.5)
 @export var body_height: float = 4.0
 @export var body_radius: float = 1.2

@@ -35,7 +35,7 @@ func go() -> void:
 	await wait(11.0)
 	print("ghosts after 13s: ", ghosts.call(), " (waves 1+2+3 minus any that faded)")
 	h.health = 1.0
-	p.combat.deal_damage(h, 100.0, &"lightning", null, "test")
+	p.combat.deal_damage(h, 1000.0, &"lightning", null, "test")
 	await wait(1.0)
 	print("dead ", h.is_dead, " bag items before ", bag_before, " after ", Game.bag.used())
 	get_tree().quit()

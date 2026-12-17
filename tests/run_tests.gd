@@ -22,6 +22,7 @@ func _initialize() -> void:
 	test_loot_recipe_luck()
 	test_ability_files_load()
 	test_key_bindings()
+	test_drop_counts()
 	test_bag()
 	print("\n%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -141,6 +142,22 @@ func test_loot_recipe_luck() -> void:
 	check(text.contains("20.00%"), "100 clears and 8 feats give a 20% recipe chance (dungeon spec example)")
 	var owned := LootRoller.roll(table, "hrafnkel", false, 8, 100, ["Enchant Head: Stormbrand Crown"], rng)
 	check("\n".join(owned["lines"]).contains("5.00%"), "an owned recipe drops back to the 5% base")
+
+
+func test_drop_counts() -> void:
+	var table := load("res://data/dungeons/saltgrave/loot.tres") as LootTable
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var tally := {}
+	for size in [1, 2, 3]:
+		var counts := {}
+		for i in 2000:
+			var n := LootRoller.drop_count(table, size, rng)
+			counts[n] = counts.get(n, 0) + 1
+		tally[size] = counts
+	check(tally[1].keys().all(func(k: int) -> bool: return k == 1 or k == 2) and tally[1].get(1, 0) > 1600, "solo: always 1 drop, sometimes 2")
+	check(tally[2].keys().all(func(k: int) -> bool: return k == 1 or k == 2) and tally[2].get(2, 0) > 0, "duo: always 1 drop, sometimes 2")
+	check(tally[3].keys().all(func(k: int) -> bool: return k == 2 or k == 3) and tally[3].get(3, 0) > 0, "trio: always 2 drops, sometimes 3")
 
 
 func test_bag() -> void:

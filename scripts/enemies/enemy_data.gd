@@ -8,10 +8,10 @@ extends Resource
 @export var family: String = ""
 ## melee, ranged, caster, elite, swarm, control
 @export var role: StringName = &"melee"
-@export var max_health: float = 1000.0
+@export var max_health: float = 10000.0
 @export var move_speed: float = 4.0
 @export var attack_range: float = 2.5
-@export var attack_damage: float = 30.0
+@export var attack_damage: float = 300.0
 @export var attack_interval: float = 2.0
 @export var aggro_radius: float = 14.0
 @export var body_color: Color = Color(0.5, 0.5, 0.5)

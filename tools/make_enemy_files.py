@@ -1,5 +1,6 @@
 """Writes the starting enemy .tres files for Saltgrave Barrow. After the first run, tune the .tres
-files directly. Health and damage are for 1 player on Normal [Guess]."""
+files directly. Health and damage are for 1 player on Normal [Guess].
+NOTE 2026-12-17: numbers were scaled x10 (10,000 health at BiS) in the .tres files. Do not re-run this; it would undo that."""
 import os
 
 E = [

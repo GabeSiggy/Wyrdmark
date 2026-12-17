@@ -140,7 +140,7 @@ func _process(delta: float) -> void:
 	if current_section >= 0 and sections[current_section]["name"] == "The Unwritten Causeway" and not player.is_dead:
 		_wave_timer -= delta
 		if _wave_timer <= 0.0:
-			_wave_timer = 12.0
+			_wave_timer = _wave_interval()
 			_wave()
 
 
@@ -164,7 +164,7 @@ func _wave() -> void:
 func _wave_hit(tg: Telegraph) -> void:
 	Fx.disc(get_parent(), tg.global_position + Vector3(14, 0, 0), 4.0, Fx.WATER_COLOR, 0.6)
 	if player != null and not player.is_dead and tg.contains(player.global_position):
-		player.take_damage(40.0 * Game.enemy_damage_scale(), &"water", "Causeway wave")
+		player.take_damage(_wave_damage() * Game.enemy_damage_scale(), &"water", "Causeway wave")
 		player.knockback(player.global_position + Vector3(-1, 0, 0), 9.0)
 		player.apply_soaked(15.0)
 
@@ -254,7 +254,7 @@ func _on_boss_defeated(boss: BossBase) -> void:
 
 
 func _roll_loot(boss: BossBase) -> void:
-	var result := LootRoller.roll(loot_table, String(boss.data.id), Game.difficulty == &"hard", feats_done(), Game.total_clears(), Game.won_recipes, _rng)
+	var result := LootRoller.roll(loot_table, String(boss.data.id), Game.difficulty == &"hard", feats_done(), Game.total_clears(), Game.won_recipes, _rng, Game.party_size)
 	var won: String = result["recipe_won"]
 	if won != "":
 		Game.won_recipes.append(won)
@@ -307,3 +307,13 @@ func skip_section() -> void:
 		var z: float = sections[i + 1]["z_start"] - 2.0
 		player.global_position = Vector3(0, 1.0, z)
 		Game.announce("Skipped to " + sections[i + 1]["name"], Color.ORANGE)
+
+
+func _wave_damage() -> float:
+	var d := load("res://data/dungeons/saltgrave/dungeon.tres") as DungeonData
+	return d.causeway_wave_damage
+
+
+func _wave_interval() -> float:
+	var d := load("res://data/dungeons/saltgrave/dungeon.tres") as DungeonData
+	return d.causeway_wave_interval

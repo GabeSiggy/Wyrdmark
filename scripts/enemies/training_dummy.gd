@@ -5,7 +5,7 @@ extends EnemyBase
 
 func _init() -> void:
 	display_name = "Training Dummy"
-	max_health = 100000.0
+	max_health = 1000000.0
 	body_color = Color(0.62, 0.47, 0.3)
 	body_height = 2.0
 	body_radius = 0.45
