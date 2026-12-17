@@ -33,7 +33,7 @@ extends Resource
 ## Per Rowan rune: damage reduction for allies inside.
 @export var rowan_damage_reduction: float = 0.05
 ## Per Hawthorn rune: damage on each pulse to every enemy inside.
-@export var hawthorn_damage_per_pulse: float = 160.0
+@export var hawthorn_damage_per_pulse: float = 55.0
 ## Triad of Birch: harmful effects one pulse can remove (one per pulse).
 @export var cleansable_auras: Array[StringName] = [&"blood_scrawl", &"grave_chill", &"strangled", &"soaked"]
 ## Triad of Hawthorn: roots enemies near the stone when it is raised.
@@ -46,5 +46,6 @@ extends Resource
 @export var resurrect_range: float = 30.0
 
 @export_group("Lone Path (solo bonus)")
-## Damage dealt bonus by party size 1, 2, 3 (spec: +50%, +20%, none). Solo, Living Stone heals you.
-@export var lone_path_damage_bonus: Array[float] = [0.5, 0.2, 0.0]
+## Damage dealt bonus by party size 1, 2, 3. In groups a healer deals about 20% of a DPS class's damage (Gabriel,
+## 2026-12-17), so alone it needs a big boost to clear content: solo about 90% of the Stormcaller. [Guess] duo value.
+@export var lone_path_damage_bonus: Array[float] = [3.5, 1.5, 0.0]

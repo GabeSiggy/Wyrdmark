@@ -255,9 +255,16 @@ func seer(p: Player, c: OghamSeerCombat) -> void:
 	check(c.pebbles >= peb2, "after Willow Step the next Pebble is free")
 
 
-## Plays the rotation on the five-dummy pack for 30s and prints damage and healing per second.
+## Plays the rotation on one dummy for 30s, solo and then as if in a trio (no Lone Path),
+## and prints damage and healing per second.
 func dps_check(p: Player) -> void:
-	await wait(11.0)
+	await dps_run(p, 1)
+	await dps_run(p, 3)
+	Game.party_size = 1
+
+
+func dps_run(p: Player, party: int) -> void:
+	Game.party_size = party
 	p.combat.reset_for_respawn()
 	p.health = p.max_health
 	var target := dummy_named("Lone Dummy")
@@ -270,4 +277,5 @@ func dps_check(p: Player) -> void:
 		ClassBot.step(p, target)
 		await wait(0.1)
 		t += 0.1
-	print("single target 30s: dps %d, hps %d, resource %d" % [int((p.combat.meter_total - dmg0) / 30.0), int((p.combat.meter_heal_total - heal0) / 30.0), int(p.combat.resource_value())])
+	print("party of %d, single target 30s: dps" % party, " ", "%d" % int((p.combat.meter_total - dmg0) / 30.0))
+	print("  detail: dps %d, hps %d, resource %d" % [int((p.combat.meter_total - dmg0) / 30.0), int((p.combat.meter_heal_total - heal0) / 30.0), int(p.combat.resource_value())])
