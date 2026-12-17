@@ -46,7 +46,7 @@ To stop the game, close its window or press **F8** in the editor.
 | 3 | **Static Arc**: instant, works while moving; carves Spark |
 | 4 | **Tidal Surge**: cone in front of you; Soaks everything hit; carves Tide; breaks Ward Glyphs |
 | 5 | **Call the Thunderhead**: spends your Rune Slate (see below) |
-| 6 | **Maelstrom**: for 12s all lightning chains to every Soaked enemy |
+| 6 | **Maelstrom**: for 12s all lightning arcs to every Soaked enemy near the target |
 | R | **Thunderclap**: interrupt (works mid-cast) |
 | Shift | **Riptide**: dash; the water trail Soaks enemies |
 | T | **Tide Barrier**: shield |
@@ -62,7 +62,7 @@ To stop the game, close its window or press **F8** in the editor.
 
 **Spell queue.** Press your next spell in the last half second of a cast or global cooldown and it fires the moment it can.
 
-**The Rune Slate.** Your builders carve runes into 3 slots (shown above the action bar). Call the Thunderhead (5) reads them in order: each Spark calls a sky strike that chains through Soaked enemies; each Tide spreads Soaked around the target. A full Slate also gives a bonus: **3 Sparks = Thunderstorm** (hits every Soaked enemy), **3 Tides = Whirlpool** (pulls enemies together), **a mix = Electrified Water** (a shocking puddle).
+**The Rune Slate.** Your builders carve runes into 3 slots (shown above the action bar). Call the Thunderhead (5) reads them in order: each Spark calls a sky strike that can arc to Soaked enemies near the target; each Tide spreads Soaked around the target. A full Slate also gives a bonus: **3 Sparks = Thunderstorm** (hits every Soaked enemy), **3 Tides = Whirlpool** (pulls enemies together), **a mix = Electrified Water** (a shocking puddle).
 
 **Testing keys:** F7 cycles a test gear level (White to best in slot), F9 god mode, F10 damage ×5, F11 skip to the next dungeon section. Using any of them turns off the Low Tide feat for that run.
 

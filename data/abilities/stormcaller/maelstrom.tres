@@ -6,7 +6,7 @@
 script = ExtResource("1_ability")
 id = &"maelstrom"
 display_name = "Maelstrom"
-tooltip = "Major cooldown, off the global cooldown. For 12s every lightning hit chains to ALL Soaked enemies."
+tooltip = "Major cooldown, off the global cooldown. For 12s every lightning hit arcs to ALL Soaked enemies near the target, no roll needed."
 key_label = "6"
 color = Color(0.6, 0.8, 1.0, 1)
 mana_cost = 0.0
