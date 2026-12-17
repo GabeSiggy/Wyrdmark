@@ -99,6 +99,47 @@ Four enemy families, 9 enemy types, 9 packs on the route. Each pack mixes roles 
 
 **Pack sizes.** Each pack has a fixed core (for example 1 Raider, 1 Tidecaller) plus extra members added for each player beyond the first, from that pack's list \[Guess\].
 
+### Pull pressure: enemy threats and the Hard curse
+
+Added 2026-12-17, picked by Gabriel. Big pulls must be earned. Pulling a whole area should take planned interrupts, defensives, dodges and kill order, as in WoW Mythic+, and better gear should make it feel easier. Each trash family brings one **threat** that stacks for each enemy in the fight. On Hard mode, a **pull-size curse** adds even more pressure.
+
+**Shared threat types** (world-wide names, so later dungeons reuse them):
+
+| Threat | What it does | Counter |
+| --- | --- | --- |
+| Bleed | Stacking damage over time. Each stack deals damage every second and the stacks refresh on each new hit. | Kill the source first, use defensives, heal through it |
+| Rot | Stacking healing reduction on the player. | Kill the source first, avoid long fights |
+| Sunder | Stacking armor shred: you take more damage from everything. | Kite the source, or burst it before stacks build |
+| Frenzy | The enemy enrages at low health: more damage and faster attacks. | Don't AoE a pack evenly to low health; finish frenzied enemies fast |
+| Silence | An interruptible cast. If it lands, it stops your cast and locks your spells for a few seconds. | Interrupt it |
+| Stun / Fear | Existing control (Keen, Strangle, Harpoon) now counts as CC for CC immunity below. | Interrupt, dodge, or free yourself |
+
+**Per family in Saltgrave Barrow** \[Guess on every number, data in `data/enemies/*.tres`\]
+
+| Family | Threat | Where it comes from | Numbers |
+| --- | --- | --- | --- |
+| Ebbwalkers | Bleed: **Salt Wound** | Raider and Harpooner auto-attacks | 30 damage per second per stack, up to 10 stacks, 8s |
+| Ebbwalkers | Silence: **Drowning Hush** | Tidecaller, 2.5s interruptible cast every 14s | Silenced for 3s |
+| Barrow dead | Rot: **Barrow Rot** | Skeleton, Wight and Huscarl auto-attacks | -5% healing taken per stack, up to 8 stacks (-40%), 8s |
+| Rune constructs | Sunder: **Rune Sunder** | Runeward Sentinel auto-attacks | +5% damage taken per stack, up to 6 stacks (+30%), 10s |
+| Tide beasts | Frenzy | Skerry Crab, Saltwyrm Hatchling, Kelp Strangler | Below 30% health: +50% damage, attacks 30% faster |
+
+**CC immunity.** After a stun, fear, root or silence ends, the player is immune to CC for 6s \[Guess\] (`cc_immunity_seconds` in `combat_tuning.tres`). A big pull can't chain-lock you forever.
+
+**Hard mode curse: Warband** (Hard only, world-wide name) \[Guess\]
+
+- **Pack Fury:** every enemy deals +6% damage for each enemy in combat with you beyond the first 3, up to +36%.
+- **Death Throes:** each trash enemy that dies deals 150 damage per second for 4s to every player within 10m. Stacks with itself, so killing a whole pull at once hurts.
+- Numbers live in `dungeon.tres` (`pack_fury_*`, `death_throes_*`).
+
+**What "earned" means (test targets with the bot at best gear, solo)**
+
+| Pull | Normal | Hard |
+| --- | --- | --- |
+| One pack | Survives with a basic rotation and defensives | Survives if it also interrupts |
+| Two packs chained | Needs interrupts, defensives and kill order; dies sometimes | Needs every cooldown; dies often |
+| A whole area (3 packs) | Only with every cooldown, dodges and kill order | Not expected to survive |
+
 ## Bosses
 
 Three bosses, each built around one idea: Brannoc tests positioning, Morrigh tests what you cast and when, Hrafnkel tests everything plus the tide. Target kill times on Normal are 2.5, 3 and 5 minutes \[Guess\].
@@ -279,6 +320,13 @@ Each requirement is a testable GIVEN / WHEN / THEN statement. IDs start with D t
 - **D5 Soaked from water.** GIVEN any player or enemy stands in water for 2s, WHEN the check runs, THEN it gains Soaked for 15s, refreshed while it stays in water. Enemies standing in the rising tide count as Soaked for lightning arcs.
 - **D25 Water douses fire** (Gabriel, 2026-12-17). GIVEN a player or enemy with Burning or other fire stacks, WHEN it becomes Soaked, THEN all of them are removed. So lightning classes shine in watery dungeons and fire builds (such as the Phoenix rune) struggle there. Not testable in play until a fire class or the Phoenix rune exists.
 - **D26 Trash health.** GIVEN a trash pack enemy with base health H, WHEN it spawns, THEN its health is H × party-size scale × Hard bonus × `trash_health_multiplier` (1.4). GIVEN a boss or a boss add, THEN the trash multiplier does not apply.
+- **D27 Stacking threats.** GIVEN a player hit by an enemy whose data has an on-hit threat (Bleed, Rot or Sunder), WHEN the hit lands, THEN one stack is added up to that threat's cap and all stacks refresh to the full duration. Stacks from different enemies add together.
+- **D28 Threat effects.** GIVEN N Bleed stacks, THEN the player takes N × bleed damage each second. GIVEN N Rot stacks, THEN healing the player receives is reduced by N × the Rot value. GIVEN N Sunder stacks, THEN damage the player takes is raised by N × the Sunder value.
+- **D29 Frenzy.** GIVEN an enemy with Frenzy, WHEN its health drops below 30%, THEN it deals 50% more damage and attacks 30% faster until it dies.
+- **D30 Silence.** GIVEN a Tidecaller finishing Drowning Hush, THEN the player's current cast stops and they can't use on-GCD abilities for 3s. WHEN the cast is interrupted, THEN nothing happens.
+- **D31 CC immunity.** GIVEN a stun, fear, root or silence on the player ends, WHEN another CC hits within 6s, THEN it has no effect.
+- **D32 Pack Fury (Hard).** GIVEN Hard mode and N enemies in combat with the player, THEN each enemy's damage is multiplied by 1 + 0.06 × max(0, N − 3), capped at +36%. On Normal it does nothing.
+- **D33 Death Throes (Hard).** GIVEN Hard mode, WHEN a trash enemy dies, THEN every player within 10m takes 150 damage per second for 4s, stacking per death. Bosses and boss adds don't trigger it.
 - **D6 Enemy lightning on Soaked players.** GIVEN two Soaked players within 10m, WHEN enemy lightning hits one, THEN it chains to the other. A player's own lightning never chains to allies.
 - **D7 Tide stages.** GIVEN a Rising area, WHEN a pack in it dies, THEN the water rises one step.
 
@@ -354,7 +402,11 @@ Build order assumes the classes spec's tasks T1 to T7 exist (movement, combat co
 10. **DT10** FeatTracker and the on-screen tracker for all 6 feats. (D15, D16)
 11. **DT11** Loot tables per boss, Orange and Cyan rolls, rune stone weighting, wired into the gearing spec's loot roller. (D17, D18, D19)
 12. **DT12** Run flow: enter from hub, wipes and checkpoints, clear timer, exit portal. (D1, D3, D4)
-13. **DT13** Playtests: solo with each class, then a duo and a trio; tune .tres numbers and the \[Guess\] values.
+13. **DT14** Shared threat system: Bleed, Rot, Sunder stacks on the player, Frenzy on enemies, CC immunity; data fields on `EnemyData`. Unit tests. (D27, D28, D29, D31)
+14. **DT15** Saltgrave threats in enemy data, plus the Tidecaller's Drowning Hush. (D27 to D30)
+15. **DT16** Hard curse Warband: Pack Fury and Death Throes. (D32, D33)
+16. **DT17** Smarter test bot: interrupts, kill order, dodging telegraphs, movement and ultimates; chain-pull test against the "earned" targets.
+17. **DT13** Playtests: solo with each class, then a duo and a trio; tune .tres numbers and the \[Guess\] values.
 
 ## Open questions
 
