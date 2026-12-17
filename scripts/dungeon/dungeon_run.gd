@@ -23,6 +23,10 @@ var bosses: Array[BossBase] = []
 var feats: Dictionary = {}
 var start_time: float = 0.0
 var end_time: float = -1.0
+## Driftwood and debris tops: a player standing on one is safe from Causeway waves.
+var wave_shelters: Array[AABB] = []
+## Every item won this run, as BBCode lines, for the end-of-run screen.
+var run_loot: Array[String] = []
 var deaths: int = 0
 var assisted: bool = false
 var seers_blessing: bool = false
@@ -164,9 +168,17 @@ func _wave() -> void:
 func _wave_hit(tg: Telegraph) -> void:
 	Fx.disc(get_parent(), tg.global_position + Vector3(14, 0, 0), 4.0, Fx.WATER_COLOR, 0.6)
 	if player != null and not player.is_dead and tg.contains(player.global_position):
+		if on_wave_shelter(player.global_position):
+			Game.log_text("The wave washes under your driftwood.")
+			return
 		player.take_damage(_wave_damage() * Game.enemy_damage_scale(), &"water", "Causeway wave")
 		player.knockback(player.global_position + Vector3(-1, 0, 0), 9.0)
 		player.apply_soaked(15.0)
+
+
+## True when feet at `pos` stand on top of a driftwood log or other wave shelter.
+func on_wave_shelter(pos: Vector3) -> bool:
+	return ShelterCheck.stands_on(wave_shelters, pos)
 
 
 # ---------------------------------------------------------------- wipes
@@ -260,6 +272,7 @@ func _roll_loot(boss: BossBase) -> void:
 		Game.won_recipes.append(won)
 	var lost := 0
 	for it: Dictionary in result["items"]:
+		run_loot.append(LootRoller.describe(it))
 		if not Game.bag.add(it):
 			lost += 1
 	Game.save_progress()
@@ -285,6 +298,36 @@ func _finish_run(boss: BossBase) -> void:
 	portal.title = "Return to the Training Yard"
 	get_parent().add_child(portal)
 	portal.global_position = boss.arena_center + Vector3(0, 0, 6)
+	hud.show_summary(summary_text())
+
+
+## The end-of-run screen: time, deaths, every feat done or failed this run, and the loot.
+func summary_text() -> String:
+	var t := elapsed()
+	var lines: Array[String] = []
+	lines.append("[b][font_size=22]Saltgrave Barrow cleared[/font_size][/b]")
+	lines.append("Time %d:%02d    Deaths %d    %s, %d player%s%s" % [int(t) / 60, int(t) % 60, deaths,
+		"Hard" if Game.difficulty == &"hard" else "Normal", Game.party_size, "" if Game.party_size == 1 else "s",
+		"    [color=#ff9a2e](testing keys used)[/color]" if assisted else ""])
+	lines.append("")
+	lines.append("[b]Feats this run[/b]  (%d done, +%.2f%% recipe luck)" % [feats_done(), feats_done() * 1.25])
+	for id in FEATS:
+		var st: StringName = feats[id]
+		match st:
+			&"done":
+				lines.append("[color=#7fe07f]DONE    %s[/color]" % FEATS[id][0])
+			&"n/a":
+				lines.append("[color=#778]n/a     %s (groups only)[/color]" % FEATS[id][0])
+			_:
+				lines.append("[color=#ff7070]FAILED  %s[/color]  [color=#9aa]%s[/color]" % [FEATS[id][0], FEATS[id][1]])
+	lines.append("")
+	lines.append("[b]Loot this run[/b]")
+	if run_loot.is_empty():
+		lines.append("[color=#9aa]Nothing this time.[/color]")
+	lines.append_array(run_loot)
+	lines.append("")
+	lines.append("[color=#9aa]Walk into the portal to go home. Esc closes this.[/color]")
+	return "\n".join(lines)
 
 
 # ---------------------------------------------------------------- developer skip (F11)

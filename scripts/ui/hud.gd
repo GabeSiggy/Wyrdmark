@@ -32,6 +32,8 @@ var _slate_letters: Array[Label] = []
 var _slate_hint: Label
 var _slots: Array[Dictionary] = []
 var _reticle: Label
+var _summary: PanelContainer
+var _summary_text: RichTextLabel
 var _announce: Label
 var _announce_time: float = 0.0
 var _error: Label
@@ -67,6 +69,7 @@ func _ready() -> void:
 	_build_death()
 	_build_loot()
 	_build_bag()
+	_build_summary()
 	Game.announced.connect(_on_announce)
 	Game.log_line.connect(_on_log)
 
@@ -401,6 +404,28 @@ func _build_loot() -> void:
 	_loot.visible = false
 
 
+func _build_summary() -> void:
+	_summary = _panel(Vector2(-300, -260), Vector2(600, 0), Control.PRESET_CENTER)
+	_summary_text = RichTextLabel.new()
+	_summary_text.bbcode_enabled = true
+	_summary_text.fit_content = true
+	_summary_text.custom_minimum_size = Vector2(580, 0)
+	_summary_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_summary.add_child(_summary_text)
+	_summary.visible = false
+
+
+## End-of-run screen. Stays up until Esc.
+func show_summary(bbcode: String) -> void:
+	_summary_text.text = bbcode
+	_summary.visible = true
+	_loot.visible = false
+
+
+func summary_visible() -> bool:
+	return _summary.visible
+
+
 func _build_bag() -> void:
 	_bag = _panel(Vector2(-476, -120), Vector2(460, 0), Control.PRESET_BOTTOM_RIGHT)
 	_bag_text = RichTextLabel.new()
@@ -453,6 +478,9 @@ func _on_log(text: String) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"toggle_help"):
 		_help.visible = not _help.visible
+	elif event.is_action_pressed(&"clear_target") and _summary.visible:
+		_summary.visible = false
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"toggle_bag"):
 		_bag.visible = not _bag.visible
 		if _bag.visible:

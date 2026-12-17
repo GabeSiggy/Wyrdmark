@@ -73,8 +73,8 @@ To stop the game, close its window or press **F8** in the editor.
 3. **The Drowning Stair**: three packs; the water rises after each one. The side ledges stay dry.
 4. **Hall of Standing Stones**: two packs, plus the optional Stonecircle: walk near the three stones on the left, watch which order they glow, then touch them in that order for Seer's Blessing.
 5. **Morrigh the Rune-Eater**: when she casts *Devour*, make your last hit a small one (Drench, Static Arc). If your last hit was Call the Thunderhead she throws it back at you. Step on Hungry Glyphs for free runes before she eats them.
-6. **The Unwritten Causeway**: a narrow path with waves every 12s that knock you into the water.
-7. **Hrafnkel the Unwritten**: pick up the green Hunt Rune (he takes +20% damage, but ghosts chase you; set it down in an empty grave to clear them; graves with hands steal it). When he stamps a *Bindrune Seal* on you, step onto any grave within 6s. In phase 2 stand on the raised stones before *Tidal Crown*. In phase 3 carry the gold Name Runes to his runestone, press E and hold still to carve them; when all 3 are carved he takes 50% more damage. Take longer than 75s and his name is lost for good: he enrages and ever-bigger waves of ghosts come every 5s, so burn him fast.
+6. **The Unwritten Causeway**: a narrow path with waves every 12s that knock you into the water. Jump onto a driftwood log and the wave washes under you.
+7. **Hrafnkel the Unwritten**: pick up the green Hunt Rune (he takes +20% damage, but ghosts chase you; set it down in an empty grave to clear them; graves with hands steal it). When he stamps a *Bindrune Seal* on you, step onto any grave within 6s. In phase 2 stand on the raised stones before *Tidal Crown*. In phase 3 carry the gold Name Runes to his runestone, press E and hold still to carve them; when all 3 are carved he takes 50% more damage. Take longer than 75s and his name is lost for good: he enrages and ever-bigger waves of ghosts come every 5s, so burn him fast. When he dies, an end screen shows your time, which feats you got or missed this run, and your loot. Esc closes it.
 
 ## Where things are
 

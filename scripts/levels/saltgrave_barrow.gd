@@ -254,7 +254,15 @@ func _build_causeway() -> void:
 	_water(Vector3(9, 0, -271), Vector3(10, 0, 58), 0.35)
 	for i in 10:
 		Greybox.box(self, Vector3(1.0, 0.4, 2.0), Vector3(-9 if i % 2 == 0 else 9, 0.1, -248 - i * 5.5), DARK_ROCK)
-	Greybox.label(self, "THE UNWRITTEN CAUSEWAY\nWaves wash over the path every 12s", Vector3(0, 5, -246), 48)
+	Greybox.label(self, "THE UNWRITTEN CAUSEWAY\nWaves wash over the path every 12s.\nJump onto driftwood and the wave washes under you.", Vector3(0, 5, -246), 48)
+	# Driftwood logs on the path: stand on one and a wave can't knock you off or Soak you,
+	# but you fight from a small perch.
+	var logs := [Vector3(-2.2, 0, -252), Vector3(2.2, 0, -264), Vector3(-2.2, 0, -276), Vector3(2.2, 0, -288)]
+	for at: Vector3 in logs:
+		var size := Vector3(3.0, 0.6, 1.4)
+		var center := at + Vector3(0, 0.4 + size.y * 0.5, 0)
+		Greybox.box(self, size, center, WOOD.darkened(0.1))
+		run.wave_shelters.append(AABB(center - size * 0.5, size))
 	var p1 := _pack("Causeway pack 1", Vector3(0, 0.6, -258), [&"skerry_crab", &"skerry_crab", &"kelp_strangler"], [&"skerry_crab", &"barrow_wight"])
 	var p2 := _pack("Causeway pack 2", Vector3(0, 0.6, -282), [&"saltwyrm_hatchling", &"barrow_wight"], [&"skerry_crab", &"kelp_strangler"])
 	run.add_section("The Unwritten Causeway", -242.0, -300.0, [p1, p2])

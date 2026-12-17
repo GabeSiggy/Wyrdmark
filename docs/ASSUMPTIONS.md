@@ -125,4 +125,10 @@ Legend: **Spec** = the spec already said this as a [Guess], I just used it. **Ne
 22. A22: confirmed. Thunderclap knocks back trash, not bosses.
 23. A41: **changed.** A pack still pulls together. New **social aggro**: an idle pack joins when an enemy from a fight is within 12m and in front of it (90° view cone). Both numbers are **[Guess]** in `dungeon.tres`. Pull fights back the way you came to take packs one at a time, or drag a fight toward the next pack to chain-pull on purpose. At 15m or more the Drowning Stair packs (16m apart) always pulled each other, so 12m was chosen.
 24. A34: **changed.** Boss arenas lock: when a boss engages, a see-through rune wall seals the arena until the boss dies or you die. The old "run 30m away to reset" is gone.
+25. A33: confirmed. A wipe keeps the Stonecircle done and you keep Seer's Blessing.
+26. A35: confirmed. Testing keys turn off Low Tide. They won't exist in a real release.
+27. A32: **changed.** Waves stay (every 12s, knock you into the water, Soak you). New: 4 driftwood logs on the Causeway path. Stand on one and the wave washes under you, but you fight from a small perch. Idea for later: more debris like this around the dungeon.
+28. A23: confirmed. Riptide dashes about 10m.
+29. A42: not answered directly; kept as is (a wrong stone replays the order and fails Seer's Path).
+30. A55: **changed.** After Hrafnkel an end-of-run screen shows the time, deaths, every feat done or failed this run (with what a failed one needed) and all loot from the run. Esc closes it. A separate lifetime feats screen (like Destiny 2's Triumphs and Collections) is in `docs/ideas.md`.
 

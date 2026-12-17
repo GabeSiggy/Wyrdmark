@@ -11,3 +11,5 @@ Liked, but not being built yet.
 - **Real art**: stylised low-poly models, sound and music.
 - **Gathering and fishing professions** that feed **cooking**; food replaces the placeholder Rest button.
 - **Key rebinding** screen so players can move every ability.
+- **Feats and collections screen** (like Destiny 2's Triumphs and Collections): every feat per dungeon with lifetime progress, plus items and rune fusions found.
+- **More wave shelters**: debris, logs and wreckage around the dungeon that players can use to dodge water mechanics.

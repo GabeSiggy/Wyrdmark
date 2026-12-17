@@ -123,6 +123,8 @@ func run() -> void:
 	await wait(1.0)
 	print("feats ", d.feats)
 	print("run cleared ", d.end_time > 0.0, " time ", d.elapsed())
+	print("summary shown ", d.hud.summary_visible())
+	print(d.summary_text())
 	await shot("cleared")
 	print("AUTOTEST DONE")
 	get_tree().quit()
