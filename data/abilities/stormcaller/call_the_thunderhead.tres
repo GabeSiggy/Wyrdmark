@@ -9,8 +9,8 @@ display_name = "Call the Thunderhead"
 tooltip = "Spender. Reads your Rune Slate in order. Spark: a sky strike that chains through Soaked enemies. Tide: spreads Soaked within 8m. Triad of Spark = Thunderstorm, Triad of Tide = Whirlpool, mixed = Electrified Water."
 key_label = "5"
 color = Color(0.8, 0.85, 1.0, 1)
-mana_cost = 15.0
-mana_gain = 0.0
+resource_cost = 15.0
+resource_gain = 0.0
 cooldown = 0.0
 cast_time = 0.0
 on_gcd = true

@@ -305,6 +305,8 @@ Combat is built from small Godot nodes on each character, and every ability is a
 - `tuning/lone_path.tres`: bonuses by class and party size.
 - `tuning/combat_globals.tres`: base GCD, GCD floor, threat multiplier, out-of-combat rune fade.
 
+**As built (2026-12-17).** Shared rules live in `scripts/combat/class_combat.gd` (`ClassCombat`); each class extends it (`StormcallerCombat`, `BarrowKnightCombat`, `OghamSeerCombat`). Each class has a `data/classes/<class>.tres` file whose `bar` lists the 10 abilities in slot order, so a later loadout system (pick some abilities from a bigger pool) only changes that list. Class-wide numbers (Grit rules, Ogham Stone pulses, Lone Path) are in `data/tuning/<class>_tuning.tres`. Threat tables, the taunt's group effect and party members are not built (solo only); the Training Yard has a sparring partner to practise healing on.
+
 **Flow of one ability press:** input → `AbilityCaster` checks GCD, cooldown and cost → `TargetSelector` picks or aims → cast or instant → effects apply through `AuraHandler` and `CombatStats` → `RuneSlate` carves or spends → UI updates.
 
 ## Tasks
@@ -318,8 +320,8 @@ Build order runs from the shared frame to one playable class, then the other two
 - [ ] **T5** `RuneSlate`: carve, spend, Triad and Weave. (C4, C5)
 - [ ] **T6** Stormcaller full kit, Soaked and chaining, against 3 dummies. (C8)
 - [ ] **T7** Basic enemy AI with `ThreatTable`, interrupts and an interruptible cast. (C13, C14)
-- [ ] **T8** Barrow Knight full kit, Grit, Death's Toll, Unquiet Rest. (C6, C7, C11)
-- [ ] **T9** Reticle aiming and Ogham Seer full kit, Stone Pouch and Grind. (C3, C9)
+- [x] **T8** Barrow Knight base kit (the 11 abilities in the main table), Grit, Death's Toll, Unquiet Rest. (C6, C7, C11) Built 2026-12-17; the "more abilities" table and combos are not built yet.
+- [x] **T9** Aimed shots and Ogham Seer base kit (the 10 abilities in the main table), Stone Pouch and Grind. (C3, C9) Built 2026-12-17; the "more abilities" table and combos are not built yet.
 - [ ] **T10** Lone Path party scaling and encounter fail/reset rules. (C10, C11, C12)
 - [ ] **T11** Combat UI: action bar, Slate display, resource bars, target frame, cast bar.
 - [ ] **T12** Solo playtest of each class on one trash pack and one boss; tune `.tres` numbers.

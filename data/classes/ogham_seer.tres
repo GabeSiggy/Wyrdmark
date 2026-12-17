@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ClassData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/class_data.gd" id="1_class"]
+
+[resource]
+script = ExtResource("1_class")
+id = &"ogham_seer"
+title = "Ogham Seer"
+role = 1
+ability_dir = "ogham_seer"
+bar = Array[String](["pebble_shot", "dust_scatter", "grind", "grove_circle", "raise_ogham_stone", "return_from_the_mound", "stones_silence", "willow_step", "rowan_ward", "barkskin_ward"])
+rune_types = Array[StringName]([&"birch", &"rowan", &"hawthorn"])

@@ -30,6 +30,9 @@ func _initialize() -> void:
 	test_arc_to_soaked()
 	test_water_douses_fire()
 	test_bag()
+	test_class_files()
+	test_weave_rules()
+	test_knight_and_seer_data()
 	print("\n%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -264,3 +267,46 @@ func test_ability_files_load() -> void:
 			check(a != null and a.id != &"", "C15 ability data loads: " + f)
 			n += 1
 	check(n == 10, "all 10 Stormcaller abilities exist")
+
+
+func test_class_files() -> void:
+	for c in [&"stormcaller", &"barrow_knight", &"ogham_seer"]:
+		var cd := load("res://data/classes/%s.tres" % c) as ClassData
+		check(cd != null and cd.bar.size() == 10, "class file %s has a 10-slot bar" % c)
+		var all_load := true
+		for f in cd.bar:
+			if load("res://data/abilities/%s/%s.tres" % [cd.ability_dir, f]) == null:
+				all_load = false
+		check(all_load, "C15 every %s bar ability loads from data" % c)
+		check(cd.rune_types.size() >= 2, "%s carves at least 2 rune types" % c)
+
+
+func test_weave_rules() -> void:
+	var s := RuneSlate.new()
+	s.carve(&"grave")
+	s.carve(&"grave")
+	s.carve(&"bone")
+	check(s.pattern() == &"weave", "Stormcaller rule: any full mix is a Weave")
+	check(s.pattern(true) == &"none", "Knight and Seer rule: two of one rune is no pattern")
+	check(s.most_common() == &"grave", "most_common finds the rune carved most")
+	s.carve(&"blood")
+	check(s.pattern(true) == &"weave", "Knight and Seer rule: one of each is a Weave")
+
+
+func test_knight_and_seer_data() -> void:
+	var cleave := load("res://data/abilities/barrow_knight/barrow_cleave.tres") as AbilityData
+	check(cleave.is_aimed() and cleave.damage > 0.0, "Barrow Cleave is aimed damage, so it breaks Ward Glyphs")
+	check(not cleave.snaps_action_camera, "Barrow Cleave keeps the normal camera")
+	var toll := load("res://data/abilities/barrow_knight/deaths_toll.tres") as AbilityData
+	check(is_equal_approx(toll.resource_cost, 40.0), "C7 Death's Toll costs 40 Grit")
+	var verdict := load("res://data/abilities/barrow_knight/barrow_verdict.tres") as AbilityData
+	check(verdict.is_spender(), "Barrow Verdict spends the Slate")
+	var pebble := load("res://data/abilities/ogham_seer/pebble_shot.tres") as AbilityData
+	check(pebble.is_aimed() and pebble.ammo == &"pebble" and pebble.ammo_cost == 1, "C3 Pebble Shot is an aimed shot costing 1 Pebble")
+	var stone := load("res://data/abilities/ogham_seer/raise_ogham_stone.tres") as AbilityData
+	check(stone.is_spender() and stone.targeting == AbilityData.Targeting.GROUND, "the Ogham Stone spends the Slate and is placed on the ground")
+	var st := load("res://data/tuning/ogham_seer_tuning.tres") as OghamSeerTuning
+	check(st.grind_pebbles == 2, "C9 Grind uses 2 Pebbles")
+	var kt := load("res://data/tuning/barrow_knight_tuning.tres") as BarrowKnightTuning
+	check(is_equal_approx(kt.grit_per_percent_lost, 1.0), "C6 1 Grit per 1% of health lost")
+	check(is_equal_approx(kt.lone_path_damage_bonus[0], 0.25) and is_equal_approx(st.lone_path_damage_bonus[0], 0.5), "C10 Lone Path solo: Knight +25%, Seer +50% damage")

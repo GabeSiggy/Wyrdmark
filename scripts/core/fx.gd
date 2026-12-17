@@ -4,6 +4,24 @@ extends RefCounted
 
 const LIGHTNING_COLOR := Color(1.0, 0.95, 0.55)
 const WATER_COLOR := Color(0.3, 0.65, 1.0)
+const GRAVE_COLOR := Color(0.55, 1.0, 0.7)
+const BLOOD_COLOR := Color(0.9, 0.2, 0.25)
+const NATURE_COLOR := Color(0.6, 1.0, 0.45)
+const STONE_COLOR := Color(0.8, 0.78, 0.7)
+
+
+## Floating-text colour for a damage school.
+static func school_color(school: StringName) -> Color:
+	match school:
+		&"lightning":
+			return LIGHTNING_COLOR
+		&"water":
+			return WATER_COLOR
+		&"shadow":
+			return GRAVE_COLOR
+		&"nature":
+			return NATURE_COLOR
+	return Color.WHITE
 
 
 static func _material(color: Color, unshaded: bool = true, alpha: float = 1.0) -> StandardMaterial3D:
@@ -152,3 +170,14 @@ static func floating_text(parent: Node, at: Vector3, text: String, color: Color,
 	tw.tween_property(label, "global_position:y", at.y + 1.6, 0.9)
 	tw.tween_property(label, "modulate:a", 0.0, 0.9).set_delay(0.3)
 	tw.chain().tween_callback(label.queue_free)
+
+
+## A straight streak that fades: sling stones, chains.
+static func streak(parent: Node, from: Vector3, to: Vector3, color: Color, thickness: float = 0.12, seconds: float = 0.25) -> void:
+	if parent == null or not parent.is_inside_tree():
+		return
+	var root := Node3D.new()
+	parent.add_child(root)
+	var mat := _material(color, true, 0.9)
+	_segment(root, from, to, thickness, mat)
+	_fade_and_free(root, mat, seconds)

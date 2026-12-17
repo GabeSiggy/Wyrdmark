@@ -29,13 +29,28 @@ func count(rune: StringName) -> int:
 
 
 ## "triad" when 3 of the same rune, "weave" when full with a mix, otherwise "none".
-## The Stormcaller only has two rune types, so any full mix counts as a Weave.
-func pattern() -> StringName:
+## The Stormcaller has only two rune types, so any full mix is a Weave. The Barrow Knight and
+## Ogham Seer have three, and their Weave needs one of each (pass true).
+func pattern(weave_needs_one_of_each: bool = false) -> StringName:
 	if runes.size() < SIZE:
 		return &"none"
 	if runes.count(runes[0]) == SIZE:
 		return &"triad"
+	if weave_needs_one_of_each and (runes[0] == runes[1] or runes[1] == runes[2] or runes[0] == runes[2]):
+		return &"none"
 	return &"weave"
+
+
+## Which rune appears most (ties go to the one carved first).
+func most_common() -> StringName:
+	var best: StringName = &""
+	var best_n := 0
+	for r in runes:
+		var n := runes.count(r)
+		if n > best_n:
+			best = r
+			best_n = n
+	return best
 
 
 ## Returns the carved runes in order and clears the Slate.

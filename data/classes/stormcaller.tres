@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ClassData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/class_data.gd" id="1_class"]
+
+[resource]
+script = ExtResource("1_class")
+id = &"stormcaller"
+title = "Stormcaller"
+role = 2
+ability_dir = "stormcaller"
+bar = Array[String](["drench", "lightning_bolt", "static_arc", "tidal_surge", "call_the_thunderhead", "maelstrom", "thunderclap", "riptide", "tide_barrier", "rain_ward"])
+rune_types = Array[StringName]([&"tide", &"spark"])
