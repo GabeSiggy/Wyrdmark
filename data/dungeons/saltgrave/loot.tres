@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="LootTable" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dungeon/loot_table.gd" id="1_loot"]
+
+[resource]
+script = ExtResource("1_loot")
+bosses = {
+"brannoc": {
+"favored_runes": ["Earth", "Stamina"],
+"items": ["Barnacle-Grip Gauntlets", "Wreckwalker Boots", "Hawser Belt"],
+"rarity": {"Blue": 0.5, "Green": 0.5},
+"recipe": "Enchant Waist: Undertow Coil",
+"slots": ["Hands", "Feet", "Waist"]
+},
+"hrafnkel": {
+"cyan": "Stormbrand, the King's Focus",
+"favored_runes": ["Storm", "Frost"],
+"items": ["Drowned Jarl's Helm", "Barrow King's Hauberk", "Unwritten Staff"],
+"orange": "Crown of the Unwritten",
+"orange_chance": 0.02,
+"cyan_chance": 0.001,
+"rarity": {"Blue": 0.5, "Purple": 0.5},
+"recipe": "Enchant Head: Stormbrand Crown",
+"slots": ["Head", "Chest", "Weapon"]
+},
+"morrigh": {
+"favored_runes": ["Haste", "Mastery"],
+"items": ["Rune-Gnawed Mantle", "Ebbwalker Leggings", "Witchbone Staff"],
+"rarity": {"Blue": 0.7, "Purple": 0.3},
+"recipe": "Enchant Weapon: Rune-Eater's Hunger",
+"slots": ["Shoulders", "Legs", "Weapon"]
+}
+}

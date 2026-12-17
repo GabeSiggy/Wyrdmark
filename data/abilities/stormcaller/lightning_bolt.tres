@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"lightning_bolt"
+display_name = "Lightning Bolt"
+tooltip = "2s cast. Lightning on the target. Can arc to up to 2 Soaked enemies near the target. Carves Spark."
+key_label = "2"
+color = Color(1.0, 0.95, 0.5, 1)
+mana_cost = 12.0
+mana_gain = 0.0
+cooldown = 0.0
+cast_time = 2.0
+on_gcd = true
+castable_while_moving = false
+targeting = 0
+max_range = 40.0
+cone_angle_degrees = 90.0
+school = &"lightning"
+damage = 1500.0
+applies_soaked = false
+chain_targets = 2
+carves_rune = &"spark"
+interrupts = false
+absorb_fraction = 0.0
+damage_reduction = 0.0
+heal_per_second_fraction = 0.0
+buff_duration = 0.0
+dash_distance = 0.0
+is_builder_or_filler = true

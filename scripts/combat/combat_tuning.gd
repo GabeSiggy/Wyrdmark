@@ -1,0 +1,66 @@
+class_name CombatTuning
+extends Resource
+## Shared combat numbers (res://data/tuning/combat_tuning.tres). All are first guesses to tune in playtests.
+
+@export_group("Global")
+@export var base_gcd: float = 1.5
+@export var gcd_floor: float = 0.75
+@export var haste: float = 0.0
+@export var crit_chance: float = 0.10
+@export var crit_multiplier: float = 1.5
+@export var rune_fade_seconds: float = 10.0
+@export var out_of_combat_seconds: float = 5.0
+
+@export_group("Gear level (testing until real gear exists)")
+## F7 cycles these. Player damage is multiplied by the power; max health by 0.5 + 0.5 x power.
+## The boss kill times in the dungeon spec are aimed at BiS (power 1.0).
+@export var gear_tier_names: Array[String] = ["White", "Green", "Blue", "Purple", "Best in slot"]
+@export var gear_tier_power: Array[float] = [0.5, 0.6, 0.75, 0.9, 1.0]
+
+@export_group("Stormcaller")
+@export var max_health: float = 10000.0
+@export var max_mana: float = 200.0
+@export var mana_regen_per_second: float = 5.0
+## Out of combat the player slowly heals this fraction of max health per second.
+@export var out_of_combat_heal_per_second: float = 0.02
+## Resting (C, a stand-in for eating and drinking): health and mana per second, as a fraction of max.
+@export var rest_heal_per_second: float = 0.10
+@export var rest_mana_per_second: float = 0.10
+## Press again within this window before a cast or GCD ends and the ability fires as soon as it can.
+@export var spell_queue_window: float = 0.5
+## Using an aimed ability turns on the action camera while it casts and for this long after. [Guess]
+@export var aimed_camera_hold_seconds: float = 1.0
+
+@export_group("Soaked")
+@export var soaked_duration: float = 15.0
+@export var soaked_lightning_bonus: float = 0.20
+@export var chain_radius: float = 10.0
+## How lightning spreads. Arc to Soaked: any lightning hit may arc TO Soaked enemies near the target.
+## Chain through Soaked: the first rule, where lightning on a Soaked enemy hops between Soaked enemies.
+@export_enum("Arc to Soaked", "Chain through Soaked") var chain_rule: int = 0
+## Arc to Soaked: chance for each arc. [Guess]
+@export var arc_chance: float = 0.5
+@export var water_seconds_to_soak: float = 2.0
+## Water douses fire (dungeon spec D25): becoming Soaked removes these auras, and they can't be
+## applied while Soaked. Burning is the Phoenix rune's stack; future fire debuffs go here too.
+@export var fire_auras: Array[StringName] = [&"burning"]
+
+@export_group("Call the Thunderhead (Slate spender)")
+@export var spark_strike_damage: float = 1200.0
+@export var spark_strike_chains: int = 2
+@export var tide_spread_radius: float = 8.0
+
+@export_group("Slate patterns")
+@export var thunderstorm_damage: float = 1600.0
+@export var thunderstorm_radius: float = 15.0
+@export var whirlpool_radius: float = 10.0
+@export var whirlpool_seconds: float = 3.0
+@export var puddle_radius: float = 4.0
+@export var puddle_damage_per_tick: float = 300.0
+@export var puddle_tick_seconds: float = 1.0
+@export var puddle_duration: float = 8.0
+
+@export_group("Lone Path (solo bonus)")
+## Stormcaller at party size 1: +20% damage reduction, +50% self-heal and absorb.
+@export var lone_path_damage_reduction: Array[float] = [0.20, 0.10, 0.0]
+@export var lone_path_heal_bonus: Array[float] = [0.50, 0.0, 0.0]

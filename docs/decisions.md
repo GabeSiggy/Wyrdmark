@@ -1,0 +1,30 @@
+# Decision log
+
+Short notes on choices already made, so they aren't argued again. Newest at the bottom. Each one was confirmed by Gabriel in the project chat unless marked otherwise.
+
+| Date | Decision |
+| --- | --- |
+| 2026-12-15 | Fellowship is the base game; other games (GW2, WoW Retail and Classic/Forever, AQW, AQ3D, Wizard101) add layers that get reworked into Wyrdmark's own versions. |
+| 2026-12-15 | Class-based (WoW style) with optimal rotations, not Fellowship's pre-made heroes. One class per character to start. |
+| 2026-12-15 | Runes (also called glyphs) replace Fellowship gems. WoW-style enchanting replaces Fellowship item set bonuses; set bonuses come from matching enchants. |
+| 2026-12-15 | Max 2 runes per piece; carving a second fuses them and the piece is maxed until polished. Polishing is the only way to clear runes. Runes stay on gear in bags and bank. |
+| 2026-12-15 | Rune fusions show a preview before carving, are hidden as ??? until discovered, then saved in a recipe book. Each pair has a fusion family and rolls an outcome tier. |
+| 2026-12-15 | Personal loot per boss: gear 70%, materials 20%, both 10%. Rare best-in-slot enchant recipes use a group roll. Enchants and runes may boost the same stat. |
+| 2026-12-15 | v1 = one dungeon scaling from 1 to 3 players, with mechanic changes by party size. Original world; rune carving is the core magic; Norse and Celtic flavour. |
+| 2026-12-16 | Engine: Godot. Hardware: a weak laptop and a decent gaming PC. |
+| 2026-12-16 | v1 classes: Barrow Knight (tank), Ogham Seer (healer), Stormcaller (DPS, lightning and water with Soaked chaining). |
+| 2026-12-16 | Hybrid combat: tab target or reticle, abilities typed Targeted, Aimed, Ground or Self (ESO / Evoker style). |
+| 2026-12-16 | Gear up to Blue can be shared with alts; rarity order White, Green, Blue, Purple, Orange, Cyan. |
+| 2026-12-16 | Game name: Wyrdmark. The luck system is called Wyrd. Hard mode is in v1. Luck: feats give up to +10 points per run, every clear adds +0.05 points forever, only for super rare recipes not yet owned. |
+| 2026-12-16 | Repo created: specs live in the repo as markdown next to the Godot project. First prototype: Stormcaller vs Drenched dummies, then as much of Saltgrave Barrow as possible. |
+| 2026-12-17 | Controls: the character faces the camera and A/D strafe. Hrafnkel's Hunt ghosts spawn every 5s solo. Hard mode stays unlocked while testing. Repo specs are the source of truth. |
+| 2026-12-17 | Targeted spells hit the locked target, aimed spells hit the crosshair. Spell queue like WoW. Slow out-of-combat regen plus a Rest button standing in for food until cooking. Default keys: R interrupt, Shift dash, T shield, F defensive, E interact; all keys should be rebindable later. |
+| 2026-12-17 | Boss kill times (about 2.5 / 3 / 5 min solo) are targets for BiS gear; white gear is much slower, and feats need near-perfect play. Morrigh's Devour stays as is. Hrafnkel's Unwriting is a soft wipe with growing ghost waves. Deaths go back to a checkpoint, not a failed run. A simple bag keeps loot. |
+| 2026-12-17 | Big numbers: 10,000 health at BiS, all health and damage ×10. Mana is a mix of rotation and gear check. Trash packs about 15 to 20s solo at BiS; chain-pulling should be possible but hard. Boss drops: 1 for 1 to 2 players, 2 for 3 players, small chance of one more. Salvaging waits for the enchanting work. |
+| 2026-12-17 | Camera: WoW-style by default; aimed abilities force the action camera while they are used. Tab order and carve-order Thunderhead confirmed. Thunderclap knocks back trash only. Packs that see a nearby fight join it (social aggro). Boss arenas lock once the fight starts. |
+| 2026-12-17 | Stonecircle and Seer's Blessing survive a wipe. Testing keys disable Low Tide. Causeway waves stay annoying on purpose; debris and driftwood let players dodge them. End-of-run screen shows this run's feats and loot; a lifetime feats and collections screen comes later. |
+| 2026-12-17 | Stonecircle: a second mistake ends it with no blessing. Each dungeon drops its own material that its enchants need, plus shared materials. Crit 10% for 150%. Ward Glyphs break only on aimed damage. |
+| 2026-12-17 | Naming rule: there will be many classes and dungeons. Only a dungeon's own loot, materials and enchants are themed and named after it; shared systems, classes, abilities and materials use world-wide names. |
+| 2026-12-17 | Lightning arcs TO Soaked enemies near the target (chance per arc), never onward from them. Enemies in the dungeon's water count as Soaked. Water douses fire: becoming Soaked removes Burning and other fire stacks, so fire builds struggle in watery dungeons. |
+| 2026-12-17 | Design rule: dungeon environments favour some classes, elements and set bonuses and hinder others (example: Saltgrave's water helps lightning and shuts down fire). Consider this for every new class, set bonus and dungeon. |
+

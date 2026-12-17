@@ -1,0 +1,96 @@
+extends Node3D
+## The Training Yard: a practice ground with Drenched training dummies,
+## a tide pool and the portals into Saltgrave Barrow.
+
+var player: Player
+var hud: Hud
+
+
+func _ready() -> void:
+	Greybox.environment(self, Color(0.25, 0.32, 0.45), Color(0.6, 0.65, 0.7), 0.004, 1.1)
+	_build_ground()
+	_spawn_dummies()
+	_build_portals()
+	player = Player.new()
+	player.name = "Player"
+	add_child(player)
+	player.global_position = Vector3(0, 0.2, 14)
+	player.respawn_point = player.global_position
+	hud = Hud.new()
+	add_child(hud)
+	hud.bind(player)
+	player.died.connect(_on_player_died)
+	Game.announce("Training Yard. Drench the dummies (1), then chain Lightning Bolt (2) through them.", Color(0.7, 0.9, 1.0))
+
+
+func _build_ground() -> void:
+	Greybox.box(self, Vector3(80, 1, 80), Vector3(0, -0.5, 0), Color(0.36, 0.42, 0.3))
+	# Shingle path
+	Greybox.box(self, Vector3(6, 0.05, 40), Vector3(0, 0.02, 8), Color(0.42, 0.4, 0.36))
+	# Fence posts around the yard
+	for i in 24:
+		var a := TAU * i / 24.0
+		Greybox.pillar(self, 0.25, 1.6, Vector3(cos(a) * 34, 0, sin(a) * 34), Color(0.4, 0.3, 0.2))
+	# Standing stones with glowing carved runes
+	for p in [Vector3(-14, 0, -14), Vector3(14, 0, -14), Vector3(-18, 0, 6), Vector3(18, 0, 6)]:
+		Greybox.pillar(self, 0.8, 3.5, p, Color(0.45, 0.47, 0.5))
+		Greybox.prop(self, _rune_mesh(), p + Vector3(0, 2.2, 0.75), Color(0.4, 0.9, 1.0), 3.0)
+	Greybox.label(self, "TRAINING YARD", Vector3(0, 5, -16), 96)
+	Greybox.label(self, "Lone dummy: chains need Soaked\nenemies within 10m of each other", Vector3(-22, 3.6, -6), 40)
+	# A tide pool: standing in it Soaks you (and dummies pulled into it).
+	var pool := WaterZone.new()
+	pool.size = Vector3(10, 0, 8)
+	pool.level = 0.3
+	add_child(pool)
+	pool.position = Vector3(16, 0, -2)
+	Greybox.label(self, "Tide pool: stand in water 2s\nto become Soaked", Vector3(16, 2.5, -2), 40)
+
+
+func _rune_mesh() -> Mesh:
+	var m := BoxMesh.new()
+	m.size = Vector3(0.12, 0.8, 0.05)
+	return m
+
+
+func _spawn_dummies() -> void:
+	# A pack of 5 close together, so lightning can chain between them.
+	var pack: Array[Vector3] = [Vector3(0, 0, -6), Vector3(-3.5, 0, -8), Vector3(3.5, 0, -8), Vector3(-2, 0, -11), Vector3(2, 0, -11)]
+	for p in pack:
+		_dummy(p, "Training Dummy")
+	# A lone dummy out of chain range.
+	_dummy(Vector3(-22, 0, -10), "Lone Dummy")
+	# Two dummies standing in the tide pool are always Soaked.
+	var d1 := _dummy(Vector3(14, 0, -3), "Drenched Dummy")
+	var d2 := _dummy(Vector3(18, 0, -1), "Drenched Dummy")
+	d1.permanently_soaked = true
+	d2.permanently_soaked = true
+
+
+func _dummy(at: Vector3, label: String) -> TrainingDummy:
+	var d := TrainingDummy.new()
+	d.display_name = label
+	add_child(d)
+	d.global_position = at
+	d.spawn_position = at
+	d.face_toward(Vector3(0, 0, 14))
+	return d
+
+
+func _build_portals() -> void:
+	var normal := Portal.new()
+	normal.destination = &"saltgrave_normal"
+	normal.title = "Saltgrave Barrow (Normal)"
+	add_child(normal)
+	normal.position = Vector3(-8, 0, 24)
+	var hard := Portal.new()
+	hard.destination = &"saltgrave_hard"
+	hard.title = "Saltgrave Barrow (Hard)"
+	hard.color = Color(0.9, 0.35, 0.3)
+	add_child(hard)
+	hard.position = Vector3(8, 0, 24)
+
+
+func _on_player_died() -> void:
+	await get_tree().create_timer(3.0).timeout
+	player.respawn()
+	player.combat.reset_for_respawn()

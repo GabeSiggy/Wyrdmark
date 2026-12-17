@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"static_arc"
+display_name = "Static Arc"
+tooltip = "Instant, can be cast while moving. Quick lightning that can arc to 1 Soaked enemy near the target. Carves Spark."
+key_label = "3"
+color = Color(0.95, 0.9, 0.4, 1)
+mana_cost = 10.0
+mana_gain = 0.0
+cooldown = 6.0
+cast_time = 0.0
+on_gcd = true
+castable_while_moving = true
+targeting = 0
+max_range = 40.0
+cone_angle_degrees = 90.0
+school = &"lightning"
+damage = 900.0
+applies_soaked = false
+chain_targets = 1
+carves_rune = &"spark"
+interrupts = false
+absorb_fraction = 0.0
+damage_reduction = 0.0
+heal_per_second_fraction = 0.0
+buff_duration = 0.0
+dash_distance = 0.0
+is_builder_or_filler = true

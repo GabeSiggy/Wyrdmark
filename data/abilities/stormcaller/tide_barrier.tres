@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"tide_barrier"
+display_name = "Tide Barrier"
+tooltip = "Water shield absorbing 15% of max health for 20s (+50% solo from Lone Path). Each Drench while it holds adds 2%."
+key_label = "T"
+color = Color(0.4, 0.75, 1.0, 1)
+mana_cost = 15.0
+mana_gain = 0.0
+cooldown = 30.0
+cast_time = 0.0
+on_gcd = true
+castable_while_moving = false
+targeting = 2
+max_range = 40.0
+cone_angle_degrees = 90.0
+school = &"none"
+damage = 0.0
+applies_soaked = false
+chain_targets = 0
+carves_rune = &""
+interrupts = false
+absorb_fraction = 0.15
+damage_reduction = 0.0
+heal_per_second_fraction = 0.0
+buff_duration = 20.0
+dash_distance = 0.0
+is_builder_or_filler = true

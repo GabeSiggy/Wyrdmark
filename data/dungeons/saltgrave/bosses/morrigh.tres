@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/bosses/boss_data.gd" id="1_boss"]
+
+[resource]
+script = ExtResource("1_boss")
+id = &"morrigh"
+display_name = "Morrigh the Rune-Eater"
+max_health = 220000.0
+body_color = Color(0.35, 0.22, 0.4, 1)
+body_height = 3.2
+body_radius = 0.9
+values = {
+"blood_scrawl_interval": 12.0,
+"devour_interval": 25.0,
+"devour_rebound": 0.25,
+"hex_damage": 350.0
+}
+variants = {
+2: {
+"devour_rebound": 0.5
+},
+3: {
+"devour_rebound": 0.5
+}
+}

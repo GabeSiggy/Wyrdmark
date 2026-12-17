@@ -1,0 +1,505 @@
+class_name Player
+extends CharacterBody3D
+## The player character: movement, camera, health, water and crowd control.
+## Combat lives in the StormcallerCombat child, targeting in TargetSelector.
+
+signal died
+signal respawned
+signal damaged(amount: float)
+
+const SPEED := 6.5
+const JUMP_VELOCITY := 6.0
+const MOUSE_SENSITIVITY := 0.005
+
+var tuning: CombatTuning
+var max_health: float = 10000.0
+var health: float = 10000.0
+var auras := AuraSet.new()
+var is_dead: bool = false
+var water_seconds: float = 0.0
+## What the player is holding: &"", &"hunt_rune" or &"name_rune".
+var carrying: StringName = &""
+var last_damage_time: float = -100.0
+var respawn_point: Vector3
+var external_velocity: Vector3 = Vector3.ZERO
+var is_moving: bool = false
+## Set by the HUD each frame: the closest thing F would use.
+var nearby_interactable: Interactable = null
+
+# Camera
+var camera_yaw: float = 0.0
+var camera_pitch: float = -0.3
+var zoom: float = 8.0
+var mouselook: bool = false
+var action_camera: bool = false
+## Game.time until which an aimed ability keeps the action camera on.
+var _aim_camera_until: float = 0.0
+var _aim_camera_was_on: bool = false
+
+var pivot: Node3D
+var spring: SpringArm3D
+var camera: Camera3D
+var combat: StormcallerCombat
+var targeting: TargetSelector
+var _gravity: float = 20.0
+var _pull_point: Vector3
+var _pull_remaining: float = 0.0
+var _body_mat: StandardMaterial3D
+var _carry_orb: MeshInstance3D
+var _carry_mat: StandardMaterial3D
+
+
+func _ready() -> void:
+	add_to_group(&"player")
+	tuning = load("res://data/tuning/combat_tuning.tres")
+	_apply_gear()
+	health = max_health
+	Game.gear_changed.connect(_apply_gear)
+	collision_layer = EnemyBase.LAYER_PLAYER
+	collision_mask = EnemyBase.LAYER_WORLD | EnemyBase.LAYER_ENEMY
+	respawn_point = global_position
+	camera_yaw = rotation.y
+	_build_body()
+	_build_camera()
+	targeting = TargetSelector.new()
+	targeting.name = "TargetSelector"
+	add_child(targeting)
+	combat = StormcallerCombat.new()
+	combat.name = "StormcallerCombat"
+	add_child(combat)
+	combat.ability_used.connect(_on_ability_used)
+
+
+func _build_body() -> void:
+	var shape := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.4
+	capsule.height = 1.8
+	shape.shape = capsule
+	shape.position.y = 0.9
+	add_child(shape)
+	var body := MeshInstance3D.new()
+	var mesh := CapsuleMesh.new()
+	mesh.radius = 0.4
+	mesh.height = 1.8
+	body.mesh = mesh
+	body.position.y = 0.9
+	_body_mat = StandardMaterial3D.new()
+	_body_mat.albedo_color = Color(0.22, 0.32, 0.5)
+	body.material_override = _body_mat
+	add_child(body)
+	# Hood
+	var hood := MeshInstance3D.new()
+	var hood_mesh := SphereMesh.new()
+	hood_mesh.radius = 0.33
+	hood_mesh.height = 0.6
+	hood.mesh = hood_mesh
+	hood.position = Vector3(0, 1.62, 0.05)
+	var hood_mat := StandardMaterial3D.new()
+	hood_mat.albedo_color = Color(0.12, 0.18, 0.3)
+	hood.material_override = hood_mat
+	add_child(hood)
+	# Staff with a storm-glass tip
+	var staff := MeshInstance3D.new()
+	var staff_mesh := CylinderMesh.new()
+	staff_mesh.top_radius = 0.04
+	staff_mesh.bottom_radius = 0.05
+	staff_mesh.height = 2.0
+	staff.mesh = staff_mesh
+	staff.position = Vector3(0.5, 1.0, -0.15)
+	var staff_mat := StandardMaterial3D.new()
+	staff_mat.albedo_color = Color(0.35, 0.25, 0.18)
+	staff.material_override = staff_mat
+	add_child(staff)
+	var tip := MeshInstance3D.new()
+	var tip_mesh := SphereMesh.new()
+	tip_mesh.radius = 0.12
+	tip_mesh.height = 0.24
+	tip.mesh = tip_mesh
+	tip.position = Vector3(0.5, 2.05, -0.15)
+	var tip_mat := StandardMaterial3D.new()
+	tip_mat.albedo_color = Color(0.6, 0.9, 1.0)
+	tip_mat.emission_enabled = true
+	tip_mat.emission = Color(0.4, 0.8, 1.0)
+	tip_mat.emission_energy_multiplier = 2.0
+	tip.material_override = tip_mat
+	add_child(tip)
+	# Glowing orb overhead while carrying a rune
+	_carry_orb = MeshInstance3D.new()
+	var orb := SphereMesh.new()
+	orb.radius = 0.25
+	orb.height = 0.5
+	_carry_orb.mesh = orb
+	_carry_mat = StandardMaterial3D.new()
+	_carry_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_carry_mat.albedo_color = Color(0.5, 1.0, 0.6)
+	_carry_orb.material_override = _carry_mat
+	_carry_orb.position.y = 2.6
+	_carry_orb.visible = false
+	add_child(_carry_orb)
+
+
+func _build_camera() -> void:
+	pivot = Node3D.new()
+	pivot.name = "CameraPivot"
+	pivot.top_level = true
+	add_child(pivot)
+	spring = SpringArm3D.new()
+	spring.spring_length = zoom
+	spring.collision_mask = EnemyBase.LAYER_WORLD
+	spring.margin = 0.2
+	pivot.add_child(spring)
+	camera = Camera3D.new()
+	camera.current = true
+	camera.fov = 70.0
+	spring.add_child(camera)
+	# Shift the camera a little to the right, over the shoulder.
+	camera.position = Vector3(0.6, 0, 0)
+
+
+## Where spells come from.
+func hand_position() -> Vector3:
+	return global_position + Vector3(0, 2.0, 0) + global_basis.x * 0.5
+
+
+func center() -> Vector3:
+	return global_position + Vector3(0, 1.0, 0)
+
+
+func facing() -> Vector3:
+	return -global_basis.z
+
+
+# ---------------------------------------------------------------- input
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_RIGHT:
+			mouselook = mb.pressed
+			_update_mouse_mode()
+		elif mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
+			zoom = clampf(zoom - 0.8, 2.5, 20.0)
+		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
+			zoom = clampf(zoom + 0.8, 2.5, 20.0)
+		elif mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
+			if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+				targeting.target_reticle()
+			else:
+				targeting.click_target(mb.position)
+	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		var mm := event as InputEventMouseMotion
+		camera_yaw -= mm.relative.x * MOUSE_SENSITIVITY
+		camera_pitch = clampf(camera_pitch - mm.relative.y * MOUSE_SENSITIVITY, -1.3, 0.6)
+	elif event.is_action_pressed(&"rest"):
+		start_rest()
+	elif event.is_action_pressed(&"interact"):
+		if nearby_interactable != null and is_instance_valid(nearby_interactable) and not is_dead:
+			nearby_interactable.interact(self)
+	elif event.is_action_pressed(&"toggle_action_camera"):
+		action_camera = not action_camera
+		_update_mouse_mode()
+		Game.announce("Action camera " + ("on: the mouse steers, aim with the reticle" if action_camera else "off"), Color(0.7, 0.9, 1.0))
+	elif event.is_action_pressed(&"clear_target"):
+		if action_camera:
+			action_camera = false
+			_update_mouse_mode()
+		else:
+			targeting.clear_target()
+
+
+func _update_mouse_mode() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if (mouselook or action_camera or aim_camera_active()) else Input.MOUSE_MODE_VISIBLE
+
+
+## True while an aimed ability is casting or just fired: the action camera is forced on
+## (WoW-style camera normally, action camera only for action combat abilities).
+func aim_camera_active() -> bool:
+	if Game.time < _aim_camera_until:
+		return true
+	return combat != null and combat.casting != null and combat.casting.is_aimed()
+
+
+func _on_ability_used(a: AbilityData) -> void:
+	if a.is_aimed():
+		_aim_camera_until = Game.time + tuning.aimed_camera_hold_seconds
+		_update_mouse_mode()
+
+
+func can_act() -> bool:
+	return not is_dead and not auras.has(&"stunned")
+
+
+func can_move() -> bool:
+	return can_act() and not auras.has(&"rooted")
+
+
+# ---------------------------------------------------------------- movement
+
+func _physics_process(delta: float) -> void:
+	# Turn the character to face where the camera looks (action-MMO style, A/D strafe).
+	rotation.y = camera_yaw
+	var input := Vector2.ZERO
+	if can_move():
+		input = Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
+	var dir := (global_basis * Vector3(input.x, 0.0, input.y)).normalized()
+	var speed := SPEED * slow_multiplier()
+	var v := dir * speed
+	if _pull_remaining > 0.0:
+		_pull_remaining -= delta
+		var to := _pull_point - global_position
+		to.y = 0.0
+		v = to.normalized() * 14.0 if to.length() > 1.0 else Vector3.ZERO
+	velocity.x = v.x + external_velocity.x
+	velocity.z = v.z + external_velocity.z
+	if is_on_floor():
+		if Input.is_action_just_pressed(&"jump") and can_move():
+			velocity.y = JUMP_VELOCITY
+	else:
+		velocity.y -= _gravity * delta
+	if external_velocity.y > 0.0:
+		velocity.y = external_velocity.y
+		external_velocity.y = 0.0
+	external_velocity.x = move_toward(external_velocity.x, 0.0, 18.0 * delta)
+	external_velocity.z = move_toward(external_velocity.z, 0.0, 18.0 * delta)
+	move_and_slide()
+	is_moving = input.length() > 0.1 or not is_on_floor() or _pull_remaining > 0.0
+	# Water: Soaked after standing in it for 2s (dungeon spec D5).
+	if WaterZone.any_contains(get_tree(), global_position):
+		water_seconds += delta
+		if water_seconds >= tuning.water_seconds_to_soak:
+			apply_soaked(tuning.soaked_duration)
+	else:
+		water_seconds = 0.0
+	if global_position.y < -15.0:
+		global_position = respawn_point
+		velocity = Vector3.ZERO
+
+
+func slow_multiplier() -> float:
+	var m := 1.0
+	if auras.has(&"grave_chill"):
+		m *= 1.0 - 0.1 * auras.value(&"grave_chill")
+	if auras.has(&"fog_bank"):
+		m *= 1.3
+	return maxf(m, 0.3)
+
+
+func _process(delta: float) -> void:
+	# Aimed abilities force the action camera on, then hand the mouse back.
+	var aim_on := aim_camera_active()
+	if aim_on != _aim_camera_was_on:
+		_aim_camera_was_on = aim_on
+		_update_mouse_mode()
+	# Camera follows smoothly.
+	pivot.global_position = global_position + Vector3(0, 1.7, 0)
+	pivot.rotation = Vector3(camera_pitch, camera_yaw, 0.0)
+	spring.spring_length = lerpf(spring.spring_length, zoom, 10.0 * delta)
+	if is_dead:
+		return
+	var expired := auras.tick(delta)
+	if &"bindrune_seal" in expired:
+		bound()
+	# Slow out-of-combat regen; Rest (C) is the fast way back to full.
+	if not in_combat() and health < max_health:
+		health = minf(max_health, health + max_health * tuning.out_of_combat_heal_per_second * delta)
+	_tick_rest(delta)
+	# Rain Ward heals while standing still.
+	if auras.has(&"rain_ward") and not is_moving:
+		heal(max_health * 0.01 * delta * (1.0 + lone_path_heal_bonus()), false)
+	# Blood Scrawl bleed (Morrigh).
+	if auras.has(&"blood_scrawl"):
+		take_damage(max_health * 0.012 * delta * Game.enemy_damage_scale(), &"physical", "Blood Scrawl", false)
+	_carry_orb.visible = carrying != &""
+	if carrying == &"hunt_rune":
+		_carry_mat.albedo_color = Color(0.4, 1.0, 0.5)
+	elif carrying == &"name_rune":
+		_carry_mat.albedo_color = Color(1.0, 0.85, 0.3)
+	_body_mat.albedo_color = Color(0.22, 0.32, 0.5).lerp(Color(0.2, 0.5, 1.0), 0.5 if is_soaked() else 0.0)
+
+
+func gear_power() -> float:
+	return tuning.gear_tier_power[clampi(Game.gear_tier, 0, tuning.gear_tier_power.size() - 1)]
+
+
+func _apply_gear() -> void:
+	var frac := health / max_health if max_health > 0.0 else 1.0
+	max_health = tuning.max_health * (0.5 + 0.5 * gear_power())
+	health = max_health * frac
+
+
+# ---------------------------------------------------------------- resting
+
+## Sit down to eat and drink (placeholder until cooking exists). Out of combat only;
+## moving, casting or taking damage stands you back up.
+func start_rest() -> void:
+	if is_dead or auras.has(&"resting"):
+		return
+	if in_combat():
+		Game.announce("You can't rest while in combat.", Color(1.0, 0.5, 0.4))
+		return
+	if is_moving or (combat != null and combat.casting != null):
+		Game.announce("Stand still to rest.", Color(1.0, 0.5, 0.4))
+		return
+	auras.apply(&"resting", INF)
+	Game.log_text("You sit down to eat and drink.")
+
+
+func stop_rest() -> void:
+	if auras.has(&"resting"):
+		auras.remove(&"resting")
+
+
+func _tick_rest(delta: float) -> void:
+	if not auras.has(&"resting"):
+		rotation.x = 0.0
+		return
+	if is_moving or in_combat() or (combat != null and combat.casting != null):
+		stop_rest()
+		return
+	health = minf(max_health, health + max_health * tuning.rest_heal_per_second * delta)
+	if combat != null:
+		combat.mana = minf(tuning.max_mana, combat.mana + tuning.max_mana * tuning.rest_mana_per_second * delta)
+	if health >= max_health and (combat == null or combat.mana >= tuning.max_mana):
+		stop_rest()
+		Game.log_text("You are fully rested.")
+
+
+# ---------------------------------------------------------------- health
+
+func in_combat() -> bool:
+	if Game.time - last_damage_time < tuning.out_of_combat_seconds:
+		return true
+	if combat != null and combat.recently_attacked():
+		return true
+	for e in get_tree().get_nodes_in_group(&"enemies"):
+		var enemy := e as EnemyBase
+		if enemy != null and not enemy.is_dead and enemy.in_combat:
+			return true
+	return false
+
+
+func is_soaked() -> bool:
+	return auras.has(&"soaked")
+
+
+func apply_soaked(seconds: float) -> void:
+	auras.apply(&"soaked", seconds)
+	if auras.douse(tuning.fire_auras) > 0:
+		Game.log_text("The water douses your flames.")
+
+
+func lone_path_damage_reduction() -> float:
+	return tuning.lone_path_damage_reduction[clampi(Game.party_size, 1, 3) - 1]
+
+
+func lone_path_heal_bonus() -> float:
+	return tuning.lone_path_heal_bonus[clampi(Game.party_size, 1, 3) - 1]
+
+
+## All damage to the player goes through here.
+func take_damage(amount: float, school: StringName, source_name: String, show_text: bool = true) -> float:
+	if is_dead or amount <= 0.0:
+		return 0.0
+	if Game.debug_god_mode:
+		amount = 0.0
+	if school == &"lightning" and is_soaked():
+		amount *= 1.0 + tuning.soaked_lightning_bonus
+	amount *= 1.0 - lone_path_damage_reduction()
+	if auras.has(&"rain_ward"):
+		amount *= 1.0 - 0.3
+	if auras.has(&"tide_barrier"):
+		var shield := auras.value(&"tide_barrier")
+		var absorbed := minf(shield, amount)
+		shield -= absorbed
+		amount -= absorbed
+		if shield <= 0.0:
+			auras.remove(&"tide_barrier")
+		else:
+			auras.set_value(&"tide_barrier", shield)
+	if show_text or amount > 0.0:
+		last_damage_time = Game.time
+	health -= amount
+	if amount > 0.0:
+		stop_rest()
+	if show_text and amount >= 1.0:
+		Fx.floating_text(get_parent(), center() + Vector3(0, 1.4, 0), "-" + str(int(amount)), Color(1.0, 0.35, 0.3))
+		Game.log_text("%s hits you for %d." % [source_name, int(amount)])
+	damaged.emit(amount)
+	if health <= 0.0:
+		health = 0.0
+		die(source_name)
+	return amount
+
+
+func heal(amount: float, show_text: bool = true) -> void:
+	if is_dead:
+		return
+	health = minf(max_health, health + amount)
+	if show_text:
+		Fx.floating_text(get_parent(), center() + Vector3(0, 1.4, 0), "+" + str(int(amount)), Color(0.4, 1.0, 0.4))
+
+
+func die(source_name: String) -> void:
+	if is_dead:
+		return
+	is_dead = true
+	Game.announce("You were slain by %s." % source_name, Color(1.0, 0.3, 0.3))
+	if combat:
+		combat.on_player_died()
+	carrying = &""
+	auras.clear()
+	rotation.z = deg_to_rad(80)
+	died.emit()
+
+
+func respawn() -> void:
+	is_dead = false
+	health = max_health
+	auras.clear()
+	water_seconds = 0.0
+	external_velocity = Vector3.ZERO
+	_pull_remaining = 0.0
+	velocity = Vector3.ZERO
+	rotation.z = 0.0
+	global_position = respawn_point
+	respawned.emit()
+
+
+# ---------------------------------------------------------------- crowd control
+
+func pull_toward(point: Vector3, seconds: float) -> void:
+	_pull_point = point
+	_pull_remaining = seconds
+	if combat:
+		combat.interrupt_own_cast("pulled")
+
+
+func knockback(from: Vector3, strength: float) -> void:
+	var dir := global_position - from
+	dir.y = 0.0
+	if dir.length() < 0.01:
+		dir = -facing()
+	external_velocity = dir.normalized() * strength + Vector3(0, 5.0, 0)
+	if combat:
+		combat.interrupt_own_cast("knocked back")
+
+
+func stun(seconds: float, label: String = "Stunned") -> void:
+	auras.apply(&"stunned", seconds)
+	Game.announce(label + "!", Color(1.0, 0.5, 0.3))
+	if combat:
+		combat.interrupt_own_cast("stunned")
+
+
+func root(seconds: float) -> void:
+	auras.apply(&"rooted", seconds)
+
+
+## Hrafnkel's Bindrune Seal ran out: rooted and silenced for 4s.
+func bound() -> void:
+	auras.apply(&"rooted", 4.0)
+	auras.apply(&"silenced", 4.0)
+	Game.announce("Bound! Rooted and silenced.", Color(1.0, 0.5, 0.3))
+	if combat:
+		combat.interrupt_own_cast("bound")

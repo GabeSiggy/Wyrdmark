@@ -1,0 +1,33 @@
+class_name EnemyData
+extends Resource
+## One enemy type (res://data/enemies/*.tres). Health and damage here are for 1 player on Normal;
+## Game.enemy_health_scale() and enemy_damage_scale() apply party size and Hard mode.
+
+@export var id: StringName
+@export var display_name: String = ""
+@export var family: String = ""
+## melee, ranged, caster, elite, swarm, control
+@export var role: StringName = &"melee"
+@export var max_health: float = 10000.0
+@export var move_speed: float = 4.0
+@export var attack_range: float = 2.5
+@export var attack_damage: float = 300.0
+@export var attack_interval: float = 2.0
+@export var aggro_radius: float = 14.0
+@export var body_color: Color = Color(0.5, 0.5, 0.5)
+@export var body_height: float = 2.0
+@export var body_radius: float = 0.5
+
+@export_group("Special ability")
+## cleave, harpoon, brine_bolt, grave_chill, keen, ward_glyph, shell_up, strangle, spray, none
+@export var special: StringName = &"none"
+@export var special_name: String = ""
+@export var special_interval: float = 10.0
+@export var special_cast_time: float = 1.5
+@export var special_damage: float = 0.0
+@export var special_radius: float = 6.0
+@export var special_angle: float = 90.0
+@export var special_interruptible: bool = false
+
+## Seconds until it fades on its own (Hunt ghosts). 0 = never.
+@export var lifetime: float = 0.0

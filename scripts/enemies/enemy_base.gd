@@ -1,0 +1,349 @@
+class_name EnemyBase
+extends CharacterBody3D
+## Shared code for anything the player can target and hurt:
+## training dummies, trash enemies and bosses.
+
+signal died(enemy: EnemyBase)
+signal damaged(enemy: EnemyBase, hit: HitInfo)
+
+const LAYER_WORLD := 1
+const LAYER_ENEMY := 2
+const LAYER_PLAYER := 4
+
+@export var display_name: String = "Enemy"
+@export var max_health: float = 10000.0
+@export var body_color: Color = Color(0.55, 0.4, 0.3)
+@export var body_height: float = 2.0
+@export var body_radius: float = 0.5
+@export var is_boss: bool = false
+
+var health: float = 10000.0
+var auras := AuraSet.new()
+var is_dead: bool = false
+var in_combat: bool = false
+## Water: seconds spent standing in water (Soaked after 2s, dungeon spec D5).
+var water_seconds: float = 0.0
+var permanently_soaked: bool = false
+
+## Casting state, shown on the target frame.
+var cast_name: String = ""
+var cast_total: float = 0.0
+var cast_remaining: float = 0.0
+var cast_interruptible: bool = false
+var _cast_callback: Callable
+
+var external_velocity: Vector3 = Vector3.ZERO
+var _pull_point: Vector3
+var _pull_remaining: float = 0.0
+var spawn_position: Vector3
+
+var _body_mesh: MeshInstance3D
+var _body_mat: StandardMaterial3D
+var _target_ring: MeshInstance3D
+var _hover_ring: MeshInstance3D
+var _name_label: Label3D
+var _gravity: float = 20.0
+
+
+func _ready() -> void:
+	add_to_group(&"enemies")
+	collision_layer = LAYER_ENEMY
+	collision_mask = LAYER_WORLD | LAYER_PLAYER
+	health = max_health
+	spawn_position = global_position
+	_build_body()
+	_build_rings()
+
+
+func _build_body() -> void:
+	var shape := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = body_radius
+	capsule.height = maxf(body_height, body_radius * 2.0)
+	shape.shape = capsule
+	shape.position.y = body_height * 0.5
+	add_child(shape)
+	_body_mesh = MeshInstance3D.new()
+	var mesh := CapsuleMesh.new()
+	mesh.radius = body_radius
+	mesh.height = maxf(body_height, body_radius * 2.0)
+	_body_mesh.mesh = mesh
+	_body_mesh.position.y = body_height * 0.5
+	_body_mat = StandardMaterial3D.new()
+	_body_mat.albedo_color = body_color
+	_body_mesh.material_override = _body_mat
+	add_child(_body_mesh)
+	# A small "face" so you can see which way it looks.
+	var face := MeshInstance3D.new()
+	var face_box := BoxMesh.new()
+	face_box.size = Vector3(body_radius * 0.9, 0.18, 0.2)
+	face.mesh = face_box
+	var face_mat := StandardMaterial3D.new()
+	face_mat.albedo_color = Color(1.0, 0.85, 0.4)
+	face_mat.emission_enabled = true
+	face_mat.emission = Color(1.0, 0.7, 0.2)
+	face.material_override = face_mat
+	face.position = Vector3(0, body_height * 0.82, -body_radius * 0.9)
+	add_child(face)
+	_name_label = Label3D.new()
+	_name_label.text = display_name
+	_name_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_name_label.font_size = 36
+	_name_label.outline_size = 8
+	_name_label.pixel_size = 0.006
+	_name_label.position.y = body_height + 0.45
+	_name_label.modulate = Color(1.0, 0.95, 0.8)
+	add_child(_name_label)
+
+
+func _ring(color: Color, radius: float) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = radius - 0.08
+	torus.outer_radius = radius
+	mi.mesh = torus
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = color
+	mi.material_override = mat
+	mi.position.y = 0.06
+	mi.scale = Vector3(1, 0.2, 1)
+	mi.visible = false
+	add_child(mi)
+	return mi
+
+
+func _build_rings() -> void:
+	_target_ring = _ring(Color(1.0, 0.25, 0.2), body_radius + 0.6)
+	_hover_ring = _ring(Color(1.0, 0.9, 0.3), body_radius + 0.45)
+
+
+func set_targeted(on: bool) -> void:
+	if _target_ring:
+		_target_ring.visible = on
+
+
+func set_reticle_hover(on: bool) -> void:
+	if _hover_ring:
+		_hover_ring.visible = on
+
+
+func center() -> Vector3:
+	return global_position + Vector3(0, body_height * 0.6, 0)
+
+
+func is_soaked() -> bool:
+	return permanently_soaked or auras.has(&"soaked")
+
+
+func apply_soaked(seconds: float) -> void:
+	if is_dead:
+		return
+	auras.apply(&"soaked", seconds)
+	auras.douse(_tuning().fire_auras)
+
+
+func _tuning() -> CombatTuning:
+	return load("res://data/tuning/combat_tuning.tres") as CombatTuning
+
+
+## Multiplier on damage this enemy takes. Bosses and shields override it.
+func incoming_damage_multiplier(_hit: HitInfo) -> float:
+	var m := 1.0
+	if auras.has(&"warded"):
+		m *= 0.25
+	if auras.has(&"shelled"):
+		m *= 0.2
+	return m
+
+
+func take_hit(hit: HitInfo) -> void:
+	if is_dead:
+		return
+	hit.amount *= incoming_damage_multiplier(hit)
+	health -= hit.amount
+	var text := str(int(round(hit.amount)))
+	if hit.is_crit:
+		text += "!"
+	var color := Fx.LIGHTNING_COLOR if hit.school == &"lightning" else (Fx.WATER_COLOR if hit.school == &"water" else Color.WHITE)
+	Fx.floating_text(get_parent(), center() + Vector3(0, 0.8, 0), text, color, hit.is_crit)
+	damaged.emit(self, hit)
+	_on_damaged(hit)
+	if health <= 0.0:
+		health = 0.0
+		_die()
+
+
+## Hook for subclasses (aggro, Devour tracking, glyph breaking).
+func _on_damaged(_hit: HitInfo) -> void:
+	pass
+
+
+func heal(amount: float) -> void:
+	if is_dead:
+		return
+	health = minf(health + amount, max_health)
+	Fx.floating_text(get_parent(), center() + Vector3(0, 0.8, 0), "+" + str(int(amount)), Color(0.4, 1.0, 0.4))
+
+
+func _die() -> void:
+	is_dead = true
+	cancel_cast()
+	auras.clear()
+	collision_layer = 0
+	set_targeted(false)
+	set_reticle_hover(false)
+	_name_label.visible = false
+	died.emit(self)
+	var tw := create_tween()
+	tw.tween_property(self, "scale", Vector3(1.0, 0.1, 1.0), 0.5)
+	tw.tween_callback(_after_death)
+
+
+## Trash and bosses stay as corpses until reset; dummies override this.
+func _after_death() -> void:
+	visible = false
+	process_mode = Node.PROCESS_MODE_DISABLED
+
+
+# ---------------------------------------------------------------- casting
+
+func start_cast(p_name: String, seconds: float, interruptible: bool, done: Callable) -> void:
+	cast_name = p_name
+	cast_total = seconds
+	cast_remaining = seconds
+	cast_interruptible = interruptible
+	_cast_callback = done
+
+
+func is_casting() -> bool:
+	return cast_remaining > 0.0
+
+
+func cancel_cast() -> void:
+	cast_remaining = 0.0
+	cast_name = ""
+	_cast_callback = Callable()
+
+
+## Returns true if a cast was stopped.
+func interrupt() -> bool:
+	if not is_casting() or not cast_interruptible:
+		return false
+	Fx.floating_text(get_parent(), center() + Vector3(0, 1.2, 0), "Interrupted", Color(0.6, 0.9, 1.0), true)
+	Game.log_text("Interrupted %s's %s." % [display_name, cast_name])
+	cancel_cast()
+	auras.apply(&"locked_out", 3.0)
+	return true
+
+
+func _tick_cast(delta: float) -> void:
+	if cast_remaining <= 0.0:
+		return
+	cast_remaining -= delta
+	if cast_remaining <= 0.0:
+		cast_remaining = 0.0
+		var cb := _cast_callback
+		cast_name = ""
+		_cast_callback = Callable()
+		if cb.is_valid():
+			cb.call()
+
+
+# ---------------------------------------------------------------- movement
+
+## Pull toward a point over a few seconds (Whirlpool, Undertow).
+func pull_toward(point: Vector3, seconds: float) -> void:
+	_pull_point = point
+	_pull_remaining = seconds
+
+
+func knockback(from: Vector3, strength: float) -> void:
+	var dir := global_position - from
+	dir.y = 0.0
+	if dir.length() < 0.01:
+		dir = Vector3.FORWARD
+	external_velocity = dir.normalized() * strength + Vector3(0, 3.0, 0)
+
+
+func face_toward(point: Vector3) -> void:
+	var flat := Vector3(point.x - global_position.x, 0.0, point.z - global_position.z)
+	if flat.length() < 0.05:
+		return
+	global_basis = Basis.looking_at(flat.normalized(), Vector3.UP)
+
+
+func forward() -> Vector3:
+	return -global_basis.z
+
+
+## Subclasses set this each frame to walk.
+func desired_velocity() -> Vector3:
+	return Vector3.ZERO
+
+
+func _physics_process(delta: float) -> void:
+	if is_dead:
+		return
+	var v := desired_velocity()
+	if _pull_remaining > 0.0:
+		_pull_remaining -= delta
+		var to := _pull_point - global_position
+		to.y = 0.0
+		v = to.normalized() * minf(to.length() * 3.0, 8.0) if to.length() > 0.8 else Vector3.ZERO
+	velocity.x = v.x + external_velocity.x
+	velocity.z = v.z + external_velocity.z
+	if not is_on_floor():
+		velocity.y -= _gravity * delta
+	else:
+		velocity.y = maxf(velocity.y, 0.0)
+	if external_velocity.y > 0.0:
+		velocity.y = external_velocity.y
+		external_velocity.y = 0.0
+	external_velocity.x = move_toward(external_velocity.x, 0.0, 20.0 * delta)
+	external_velocity.z = move_toward(external_velocity.z, 0.0, 20.0 * delta)
+	move_and_slide()
+	if WaterZone.any_contains(get_tree(), global_position):
+		water_seconds += delta
+		if water_seconds >= _tuning().water_seconds_to_soak:
+			apply_soaked(_tuning().soaked_duration)
+	else:
+		water_seconds = 0.0
+	if global_position.y < -20.0:
+		global_position = spawn_position
+
+
+func _process(delta: float) -> void:
+	if is_dead:
+		return
+	auras.tick(delta)
+	_tick_cast(delta)
+	_update_tint()
+
+
+func _update_tint() -> void:
+	if _body_mat == null:
+		return
+	var c := body_color
+	if is_soaked():
+		c = c.lerp(Color(0.25, 0.55, 1.0), 0.35)
+	if auras.has(&"warded"):
+		c = c.lerp(Color(0.9, 0.8, 1.0), 0.4)
+	if auras.has(&"shelled"):
+		c = c.lerp(Color(0.6, 0.6, 0.6), 0.6)
+	_body_mat.albedo_color = c
+	_body_mat.emission_enabled = is_soaked()
+	_body_mat.emission = Color(0.05, 0.15, 0.4)
+
+
+## Called when the player wipes: heal up and go home.
+func reset_enemy() -> void:
+	if is_dead:
+		return
+	health = max_health
+	auras.clear()
+	cancel_cast()
+	in_combat = false
+	external_velocity = Vector3.ZERO
+	_pull_remaining = 0.0
+	global_position = spawn_position
