@@ -29,6 +29,9 @@ values = {
 "unwriting_seconds": 75.0
 }
 variants = {
+1: {
+"ghost_interval": 5.0
+},
 2: {
 "huscarls": 2,
 "name_runes": 4

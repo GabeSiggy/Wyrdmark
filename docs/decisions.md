@@ -17,3 +17,4 @@ Short notes on choices already made, so they aren't argued again. Newest at the 
 | 2026-12-16 | Gear up to Blue can be shared with alts; rarity order White, Green, Blue, Purple, Orange, Cyan. |
 | 2026-12-16 | Game name: Wyrdmark. The luck system is called Wyrd. Hard mode is in v1. Luck: feats give up to +10 points per run, every clear adds +0.05 points forever, only for super rare recipes not yet owned. |
 | 2026-12-16 | Repo created: specs live in the repo as markdown next to the Godot project. First prototype: Stormcaller vs Drenched dummies, then as much of Saltgrave Barrow as possible. |
+| 2026-12-17 | Controls: the character faces the camera and A/D strafe. Hrafnkel's Hunt ghosts spawn every 5s solo. Hard mode stays unlocked while testing. Repo specs are the source of truth. |

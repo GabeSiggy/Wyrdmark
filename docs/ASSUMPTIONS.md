@@ -99,9 +99,9 @@ Legend: **Spec** = the spec already said this as a [Guess], I just used it. **Ne
 | A54 | Materials: 2 to 5 Barrow Dust, 0 to 2 Salt Shards, 50% for 1 to 2 rune stones (the boss's two favoured types are 3× as likely), 15% for Polishing Grit. | Spec rates, names New |
 | A55 | After Hrafnkel a portal home opens and the clear time shows; the clear counts toward Wyrd. | Spec |
 
-## Open questions I'd like your answer on
+## Answered by Gabriel (2026-12-17)
 
-1. Is the control scheme (A8 to A12) close to how you want it to feel, or should A/D turn the character like WoW?
-2. Hrafnkel's ghosts every 3s while carrying (A46) can pile up fast solo. Keep it, or slow it to 5s solo?
-3. Should Hard mode stay unlocked from the start while we test (A28)?
-4. Do you want the repo specs to be the source of truth from now on (A2), or keep editing in the Claude Docs and re-copy?
+1. A8: confirmed. The character faces the camera and A/D strafe.
+2. A46: ghosts spawn every **5s solo** (3s in groups), so solo players have time to use the Hunt Rune damage boost and try the feats. Set in `hrafnkel.tres` `variants`.
+3. A28: Hard stays unlocked from the start while testing.
+4. A2: confirmed. The repo specs are the source of truth.
