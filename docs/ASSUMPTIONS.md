@@ -119,3 +119,10 @@ Legend: **Spec** = the spec already said this as a [Guess], I just used it. **Ne
 16. Trash: a pack should take 15 to 20s solo at BiS. Players are expected to chain-pull packs and burst them down for faster times, but that should be hard.
 17. A51: **changed.** Drops per boss kill: 1 for 1 to 2 players, 2 for 3 players, each with a small chance of one more (10%, **[Guess]**). Each drop still uses the gear 70 / materials 20 / both 10 split. In `loot.tres`.
 18. Salvaging gear into materials waits for the enchanting workshop.
+19. A9: **changed.** The camera works like WoW (hold right mouse to look and steer). Using an aimed ability (Tidal Surge) turns on the action camera while it casts and for 1s after (**[Guess]**, `aimed_camera_hold_seconds` in `combat_tuning.tres`), then hands the mouse back. V still turns the action camera on for good.
+20. A11: confirmed. Tab picks the nearest enemy in front of you and cycles by distance.
+21. A20: confirmed. Call the Thunderhead reads runes in carve order, so the order you carve matters.
+22. A22: confirmed. Thunderclap knocks back trash, not bosses.
+23. A41: **changed.** A pack still pulls together. New **social aggro**: an idle pack joins when an enemy from a fight is within 12m and in front of it (90° view cone). Both numbers are **[Guess]** in `dungeon.tres`. Pull fights back the way you came to take packs one at a time, or drag a fight toward the next pack to chain-pull on purpose. At 15m or more the Drowning Stair packs (16m apart) always pulled each other, so 12m was chosen.
+24. A34: **changed.** Boss arenas lock: when a boss engages, a see-through rune wall seals the arena until the boss dies or you die. The old "run 30m away to reset" is gone.
+

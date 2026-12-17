@@ -54,7 +54,11 @@ To stop the game, close its window or press **F8** in the editor.
 | E | Use (portals, runestone) |
 | H | Show or hide the controls panel |
 
-**Targeting.** Targeted spells (Drench, Lightning Bolt, Thunderclap) hit your locked target. If nothing is locked, they hit whatever is under the crosshair. Aimed spells (Tidal Surge) go where you face.
+**Targeting.** Targeted spells (Drench, Lightning Bolt, Thunderclap) hit your locked target. If nothing is locked, they hit whatever is under the crosshair. Aimed spells (Tidal Surge) go where you face, and using one turns the action camera on while it casts and for a second after, then gives you the mouse back.
+
+**Pulling.** Walking within 14m of an enemy, or hitting one, pulls its whole pack. A nearby pack that is facing your fight (an enemy in that fight is within 12m and in front of it) joins in too. So pull packs back toward where you came from, or drag a fight to the next pack on purpose to chain-pull.
+
+**Boss arenas.** When a boss engages, a see-through rune wall seals the arena until the boss dies or you die.
 
 **Spell queue.** Press your next spell in the last half second of a cast or global cooldown and it fires the moment it can.
 

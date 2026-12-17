@@ -355,7 +355,8 @@ V: action camera (mouse always steers)
 Mouse wheel: zoom
 Tab: next target   Left click: lock target
 Targeted spells hit your locked target;
-aimed spells (4) go where you face.
+aimed spells (4) go where you face and
+switch on the action camera for a moment.
 Y: let the crosshair win instead
 Esc: clear target
 C: rest (eat and drink) out of combat

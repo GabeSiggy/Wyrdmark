@@ -5,6 +5,11 @@ extends Resource
 
 enum Targeting { TARGETED, AIMED_CONE, SELF, SLATE_SPENDER }
 
+
+## Aimed (action combat) abilities go where you face, so using one snaps on the action camera.
+func is_aimed() -> bool:
+	return targeting == Targeting.AIMED_CONE
+
 @export var id: StringName
 @export var display_name: String = ""
 @export_multiline var tooltip: String = ""

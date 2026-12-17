@@ -14,3 +14,7 @@ extends Resource
 ## Causeway wave: damage before party-size and Hard scaling, and seconds between waves.
 @export var causeway_wave_damage: float = 400.0
 @export var causeway_wave_interval: float = 12.0
+## Social aggro: an idle pack joins a fight it can see. A fight counts when an enemy from another
+## pack is in combat within this many metres and inside the idle pack's view cone (total angle). [Guess]
+@export var social_aggro_radius: float = 12.0
+@export var social_aggro_cone_degrees: float = 90.0

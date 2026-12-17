@@ -2,6 +2,7 @@ class_name BossBase
 extends EnemyBase
 ## Shared boss behaviour: engage when the player walks into the arena, ability timers,
 ## chasing and auto attacks, cleanup and reset on a wipe (dungeon spec EncounterDirector).
+## Once engaged, a rune wall locks the arena until the boss dies or the party wipes.
 
 signal engaged
 signal defeated(boss: BossBase)
@@ -18,6 +19,7 @@ var timers: Dictionary = {}
 var _spawned: Array[Node] = []
 var _attack_timer: float = 2.0
 var _engage_time: float = 0.0
+var _wall: MeshInstance3D = null
 
 
 func setup(d: BossData) -> void:
@@ -64,8 +66,49 @@ func engage() -> void:
 	_engage_time = Game.time
 	timers.clear()
 	_start_timers()
-	Game.announce("%s engages!" % display_name, Color(1.0, 0.6, 0.3))
+	Game.announce("%s engages! The arena is sealed." % display_name, Color(1.0, 0.6, 0.3))
+	_raise_wall()
 	engaged.emit()
+
+
+## A see-through rune wall around the arena (simple shape, cheap on a laptop).
+func _raise_wall() -> void:
+	if _wall != null:
+		return
+	_wall = MeshInstance3D.new()
+	var m := CylinderMesh.new()
+	m.top_radius = arena_radius
+	m.bottom_radius = arena_radius
+	m.height = 5.0
+	m.cap_top = false
+	m.cap_bottom = false
+	m.radial_segments = 48
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.45, 0.85, 1.0, 0.18)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.material = mat
+	_wall.mesh = m
+	get_parent().add_child(_wall)
+	_wall.global_position = Vector3(arena_center.x, global_position.y + 2.0, arena_center.z)
+
+
+func _lower_wall() -> void:
+	if _wall != null and is_instance_valid(_wall):
+		_wall.queue_free()
+	_wall = null
+
+
+## Keep the player inside the sealed arena.
+func _hold_in_arena(p: Player) -> void:
+	var to := Vector3(p.global_position.x - arena_center.x, 0.0, p.global_position.z - arena_center.z)
+	var limit := arena_radius - 0.6
+	if to.length() > limit:
+		var inside := arena_center + to.normalized() * limit
+		p.global_position = Vector3(inside.x, p.global_position.y, inside.z)
+		p.external_velocity.x = 0.0
+		p.external_velocity.z = 0.0
 
 
 func _on_damaged(_hit: HitInfo) -> void:
@@ -100,10 +143,7 @@ func _process(delta: float) -> void:
 		return
 	if p.is_dead:
 		return
-	if _flat(p.global_position, arena_center) > arena_radius + 30.0:
-		Game.announce("%s resets." % display_name, Color(0.8, 0.8, 0.8))
-		reset_boss()
-		return
+	_hold_in_arena(p)
 	for k in timers.keys():
 		timers[k] -= delta
 	_boss_tick(delta, p)
@@ -165,6 +205,7 @@ func _cleanup() -> void:
 
 func reset_boss() -> void:
 	_cleanup()
+	_lower_wall()
 	is_engaged = false
 	phase = 1
 	timers.clear()
@@ -179,6 +220,7 @@ func _on_reset() -> void:
 
 func _die() -> void:
 	_cleanup()
+	_lower_wall()
 	super._die()
 	Game.announce("%s is defeated!" % display_name, Color(0.6, 1.0, 0.6))
 	defeated.emit(self)

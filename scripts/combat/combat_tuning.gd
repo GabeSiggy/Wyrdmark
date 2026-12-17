@@ -28,6 +28,8 @@ extends Resource
 @export var rest_mana_per_second: float = 0.10
 ## Press again within this window before a cast or GCD ends and the ability fires as soon as it can.
 @export var spell_queue_window: float = 0.5
+## Using an aimed ability turns on the action camera while it casts and for this long after. [Guess]
+@export var aimed_camera_hold_seconds: float = 1.0
 
 @export_group("Soaked")
 @export var soaked_duration: float = 15.0

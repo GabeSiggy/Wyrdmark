@@ -32,6 +32,9 @@ var camera_pitch: float = -0.3
 var zoom: float = 8.0
 var mouselook: bool = false
 var action_camera: bool = false
+## Game.time until which an aimed ability keeps the action camera on.
+var _aim_camera_until: float = 0.0
+var _aim_camera_was_on: bool = false
 
 var pivot: Node3D
 var spring: SpringArm3D
@@ -64,6 +67,7 @@ func _ready() -> void:
 	combat = StormcallerCombat.new()
 	combat.name = "StormcallerCombat"
 	add_child(combat)
+	combat.ability_used.connect(_on_ability_used)
 
 
 func _build_body() -> void:
@@ -205,7 +209,21 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _update_mouse_mode() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if (mouselook or action_camera) else Input.MOUSE_MODE_VISIBLE
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if (mouselook or action_camera or aim_camera_active()) else Input.MOUSE_MODE_VISIBLE
+
+
+## True while an aimed ability is casting or just fired: the action camera is forced on
+## (WoW-style camera normally, action camera only for action combat abilities).
+func aim_camera_active() -> bool:
+	if Game.time < _aim_camera_until:
+		return true
+	return combat != null and combat.casting != null and combat.casting.is_aimed()
+
+
+func _on_ability_used(a: AbilityData) -> void:
+	if a.is_aimed():
+		_aim_camera_until = Game.time + tuning.aimed_camera_hold_seconds
+		_update_mouse_mode()
 
 
 func can_act() -> bool:
@@ -268,6 +286,11 @@ func slow_multiplier() -> float:
 
 
 func _process(delta: float) -> void:
+	# Aimed abilities force the action camera on, then hand the mouse back.
+	var aim_on := aim_camera_active()
+	if aim_on != _aim_camera_was_on:
+		_aim_camera_was_on = aim_on
+		_update_mouse_mode()
 	# Camera follows smoothly.
 	pivot.global_position = global_position + Vector3(0, 1.7, 0)
 	pivot.rotation = Vector3(camera_pitch, camera_yaw, 0.0)

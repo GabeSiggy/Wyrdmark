@@ -23,6 +23,8 @@ func _initialize() -> void:
 	test_ability_files_load()
 	test_key_bindings()
 	test_drop_counts()
+	test_social_aggro_view()
+	test_aimed_flag()
 	test_bag()
 	print("\n%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -142,6 +144,21 @@ func test_loot_recipe_luck() -> void:
 	check(text.contains("20.00%"), "100 clears and 8 feats give a 20% recipe chance (dungeon spec example)")
 	var owned := LootRoller.roll(table, "hrafnkel", false, 8, 100, ["Enchant Head: Stormbrand Crown"], rng)
 	check("\n".join(owned["lines"]).contains("5.00%"), "an owned recipe drops back to the 5% base")
+
+
+func test_social_aggro_view() -> void:
+	var cone := cos(deg_to_rad(45.0))
+	var look := Vector3(0, 0, 1)
+	check(SocialAggro.can_see(Vector3.ZERO, look, Vector3(0, 0, 15), 18.0, cone), "a pack sees a fight 15m in front of it")
+	check(not SocialAggro.can_see(Vector3.ZERO, look, Vector3(0, 0, -10), 18.0, cone), "a pack doesn't see a fight behind it")
+	check(not SocialAggro.can_see(Vector3.ZERO, look, Vector3(0, 0, 25), 18.0, cone), "a pack doesn't see a fight 25m away")
+	check(not SocialAggro.can_see(Vector3.ZERO, look, Vector3(15, 0, 5), 18.0, cone), "a pack doesn't see a fight off to its side")
+
+
+func test_aimed_flag() -> void:
+	var surge := load("res://data/abilities/stormcaller/tidal_surge.tres") as AbilityData
+	var bolt := load("res://data/abilities/stormcaller/lightning_bolt.tres") as AbilityData
+	check(surge.is_aimed() and not bolt.is_aimed(), "Tidal Surge is aimed (forces the action camera); Lightning Bolt is not")
 
 
 func test_drop_counts() -> void:
