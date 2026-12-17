@@ -114,7 +114,7 @@ Added 2026-12-17, picked by Gabriel. Big pulls must be earned. Pulling a whole a
 | Silence | An interruptible cast. If it lands, it stops your cast and locks your spells for a few seconds. | Interrupt it |
 | Stun / Fear | Existing control (Keen, Strangle, Harpoon) now counts as CC for CC immunity below. | Interrupt, dodge, or free yourself |
 
-**Per family in Saltgrave Barrow** \[Guess on every number, data in `data/enemies/*.tres`\]
+**Per family in Saltgrave Barrow** \[Guess on every number\]. Each enemy file in `data/enemies/` names its threat; the shared numbers live in `combat_tuning.tres`.
 
 | Family | Threat | Where it comes from | Numbers |
 | --- | --- | --- | --- |
@@ -124,7 +124,7 @@ Added 2026-12-17, picked by Gabriel. Big pulls must be earned. Pulling a whole a
 | Rune constructs | Sunder: **Rune Sunder** | Runeward Sentinel auto-attacks | +5% damage taken per stack, up to 6 stacks (+30%), 10s |
 | Tide beasts | Frenzy | Skerry Crab, Saltwyrm Hatchling, Kelp Strangler | Below 30% health: +50% damage, attacks 30% faster |
 
-**CC immunity.** After a stun, fear, root or silence ends, the player is immune to CC for 6s \[Guess\] (`cc_immunity_seconds` in `combat_tuning.tres`). A big pull can't chain-lock you forever.
+**CC immunity.** After a stun, fear, root or silence from trash ends, the player is immune to trash CC for 6s (boss mechanics ignore it) \[Guess\] (`cc_immunity_seconds` in `combat_tuning.tres`). A big pull can't chain-lock you forever.
 
 **Hard mode curse: Warband** (Hard only, world-wide name) \[Guess\]
 
@@ -324,7 +324,7 @@ Each requirement is a testable GIVEN / WHEN / THEN statement. IDs start with D t
 - **D28 Threat effects.** GIVEN N Bleed stacks, THEN the player takes N × bleed damage each second. GIVEN N Rot stacks, THEN healing the player receives is reduced by N × the Rot value. GIVEN N Sunder stacks, THEN damage the player takes is raised by N × the Sunder value.
 - **D29 Frenzy.** GIVEN an enemy with Frenzy, WHEN its health drops below 30%, THEN it deals 50% more damage and attacks 30% faster until it dies.
 - **D30 Silence.** GIVEN a Tidecaller finishing Drowning Hush, THEN the player's current cast stops and they can't use on-GCD abilities for 3s. WHEN the cast is interrupted, THEN nothing happens.
-- **D31 CC immunity.** GIVEN a stun, fear, root or silence on the player ends, WHEN another CC hits within 6s, THEN it has no effect.
+- **D31 CC immunity.** GIVEN a stun, fear, root or silence from trash on the player ends, WHEN more trash CC hits within 6s, THEN it has no effect.
 - **D32 Pack Fury (Hard).** GIVEN Hard mode and N enemies in combat with the player, THEN each enemy's damage is multiplied by 1 + 0.06 × max(0, N − 3), capped at +36%. On Normal it does nothing.
 - **D33 Death Throes (Hard).** GIVEN Hard mode, WHEN a trash enemy dies, THEN every player within 10m takes 150 damage per second for 4s, stacking per death. Bosses and boss adds don't trigger it.
 - **D6 Enemy lightning on Soaked players.** GIVEN two Soaked players within 10m, WHEN enemy lightning hits one, THEN it chains to the other. A player's own lightning never chains to allies.

@@ -9,6 +9,7 @@ display_name = "Kelp Strangler"
 family = "Tide beasts"
 role = &"control"
 max_health = 8000.0
+frenzy_below = 0.3
 move_speed = 2.0
 attack_range = 14.0
 attack_damage = 140.0

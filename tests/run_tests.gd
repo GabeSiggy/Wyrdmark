@@ -35,6 +35,10 @@ func _initialize() -> void:
 	test_knight_and_seer_data()
 	test_d26_trash_health_multiplier()
 	test_solo_living_stone_is_lower()
+	test_d27_d28_threat_stacks()
+	test_d29_frenzy()
+	test_d32_pack_fury()
+	test_pull_pressure_data()
 	print("\n%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -320,3 +324,38 @@ func test_d26_trash_health_multiplier() -> void:
 func test_solo_living_stone_is_lower() -> void:
 	var t := load("res://data/tuning/ogham_seer_tuning.tres") as OghamSeerTuning
 	check(t != null and is_equal_approx(t.living_stone_fraction_by_party_size[0], 0.1) and is_equal_approx(t.living_stone_fraction_by_party_size[2], 0.3), "Living Stone heals 10% solo, 30% in a group")
+
+
+func test_d27_d28_threat_stacks() -> void:
+	var t := CombatTuning.new()
+	var stacks := 0.0
+	for i in 15:
+		stacks = ThreatMath.add_stack(stacks, t.bleed_max_stacks)
+	check(is_equal_approx(stacks, 10.0), "D27 Bleed stacks stop at the cap (10)")
+	check(is_equal_approx(ThreatMath.bleed_per_second(4.0, t.bleed_damage_per_stack), 120.0), "D28 4 Bleed stacks deal 120 per second")
+	check(is_equal_approx(ThreatMath.rot_heal_multiplier(8.0, t.rot_per_stack), 0.6), "D28 8 Rot stacks cut healing by 40%")
+	check(is_equal_approx(ThreatMath.sunder_damage_multiplier(6.0, t.sunder_per_stack), 1.3), "D28 6 Sunder stacks add 30% damage taken")
+
+
+func test_d29_frenzy() -> void:
+	check(ThreatMath.is_frenzied(2900.0, 10000.0, 0.3), "D29 an enemy at 29% health frenzies")
+	check(not ThreatMath.is_frenzied(3100.0, 10000.0, 0.3), "D29 an enemy at 31% health does not")
+	check(not ThreatMath.is_frenzied(100.0, 10000.0, 0.0), "D29 enemies without Frenzy never frenzy")
+
+
+func test_d32_pack_fury() -> void:
+	var d := load("res://data/dungeons/saltgrave/dungeon.tres") as DungeonData
+	check(is_equal_approx(ThreatMath.pack_fury_multiplier(3, d.pack_fury_free_enemies, d.pack_fury_per_enemy, d.pack_fury_cap), 1.0), "D32 3 enemies: no Pack Fury")
+	check(is_equal_approx(ThreatMath.pack_fury_multiplier(5, d.pack_fury_free_enemies, d.pack_fury_per_enemy, d.pack_fury_cap), 1.12), "D32 5 enemies: +12%")
+	check(is_equal_approx(ThreatMath.pack_fury_multiplier(20, d.pack_fury_free_enemies, d.pack_fury_per_enemy, d.pack_fury_cap), 1.36), "D32 Pack Fury caps at +36%")
+
+
+func test_pull_pressure_data() -> void:
+	var raider := load("res://data/enemies/ebbwalker_raider.tres") as EnemyData
+	var wight := load("res://data/enemies/barrow_wight.tres") as EnemyData
+	var sentinel := load("res://data/enemies/runeward_sentinel.tres") as EnemyData
+	var crab := load("res://data/enemies/skerry_crab.tres") as EnemyData
+	var tidecaller := load("res://data/enemies/ebbwalker_tidecaller.tres") as EnemyData
+	check(raider.on_hit_threat == &"bleed" and wight.on_hit_threat == &"rot" and sentinel.on_hit_threat == &"sunder", "D27 each family has its threat")
+	check(is_equal_approx(crab.frenzy_below, 0.3), "D29 tide beasts frenzy at 30%")
+	check(tidecaller.silence_interval > 0.0, "D30 Tidecallers cast Drowning Hush")

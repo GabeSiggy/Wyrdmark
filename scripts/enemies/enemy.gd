@@ -9,6 +9,9 @@ var data: EnemyData
 var pack: Node = null
 var _attack_timer: float = 1.0
 var _special_timer: float = 4.0
+## Part of a trash pack (not a boss add): trash health, Death Throes on Hard.
+var is_trash: bool = false
+var _silence_timer: float = 0.0
 var _life_left: float = 0.0
 var _glyph: MeshInstance3D = null
 var _ward_cooldown: float = 0.0
@@ -22,6 +25,7 @@ static func from_data(d: EnemyData, is_trash: bool = false) -> Enemy:
 	e.data = d
 	e.display_name = d.display_name
 	e.max_health = d.max_health * (Game.trash_health_scale() if is_trash else Game.enemy_health_scale())
+	e.is_trash = is_trash
 	e.body_color = d.body_color
 	e.body_height = d.body_height
 	e.body_radius = d.body_radius
@@ -31,6 +35,7 @@ static func from_data(d: EnemyData, is_trash: bool = false) -> Enemy:
 func _ready() -> void:
 	super._ready()
 	_special_timer = randf_range(3.0, 6.0)
+	_silence_timer = data.silence_interval * randf_range(0.4, 0.7)
 	_life_left = data.lifetime
 
 
@@ -39,7 +44,33 @@ func player() -> Player:
 
 
 func dmg(amount: float) -> float:
-	return amount * Game.enemy_damage_scale()
+	var m := Game.enemy_damage_scale()
+	if is_frenzied():
+		m *= 1.0 + _tuning().frenzy_damage_bonus
+	if Game.difficulty == &"hard" and Game.dungeon_data() != null:
+		var dd: DungeonData = Game.dungeon_data()
+		m *= ThreatMath.pack_fury_multiplier(enemies_fighting_player(), dd.pack_fury_free_enemies, dd.pack_fury_per_enemy, dd.pack_fury_cap)
+	return amount * m
+
+
+func _tuning() -> CombatTuning:
+	var p := player()
+	return p.tuning if p != null else CombatTuning.new()
+
+
+## D29: below its Frenzy threshold.
+func is_frenzied() -> bool:
+	return not is_dead and ThreatMath.is_frenzied(health, max_health, data.frenzy_below)
+
+
+## D32: how many enemies are in combat right now (Pack Fury counts them).
+func enemies_fighting_player() -> int:
+	var n := 0
+	for e in get_tree().get_nodes_in_group(&"enemies"):
+		var eb := e as EnemyBase
+		if eb != null and not eb.is_dead and eb.in_combat:
+			n += 1
+	return n
 
 
 func engage() -> void:
@@ -83,12 +114,24 @@ func _process(delta: float) -> void:
 	_attack_timer -= delta
 	if _attack_timer <= 0.0 and dist <= data.attack_range + 0.8 and not is_casting():
 		_attack_timer = data.attack_interval
+		if is_frenzied():
+			_attack_timer /= 1.0 + _tuning().frenzy_attack_speed_bonus
 		_auto_attack(p)
 	_special_timer -= delta
 	_ward_cooldown -= delta
 	if _special_timer <= 0.0 and not is_casting() and not auras.has(&"locked_out"):
 		_special_timer = data.special_interval
 		_do_special(p)
+	# D30: Drowning Hush (interruptible silence).
+	if data.silence_interval > 0.0:
+		_silence_timer -= delta
+		if _silence_timer <= 0.0 and not is_casting() and not auras.has(&"locked_out"):
+			_silence_timer = data.silence_interval
+			start_cast(data.silence_name, data.silence_cast_time, true, _silence_done)
+	# D29: show Frenzy on the target frame.
+	if is_frenzied() and not auras.has(&"frenzy"):
+		auras.apply(&"frenzy", INF)
+		Game.log_text("%s frenzies!" % display_name)
 
 
 func desired_velocity() -> Vector3:
@@ -110,6 +153,8 @@ func _auto_attack(p: Player) -> void:
 		var color := Fx.LIGHTNING_COLOR if data.special == &"brine_bolt" else Color(0.7, 0.5, 1.0)
 		Fx.lightning(get_parent(), center() + Vector3(0, 0.3, 0), p.center(), color, 0.05)
 	p.take_damage(dmg(data.attack_damage), &"physical", display_name)
+	if data.on_hit_threat != &"":
+		p.add_threat_stack(data.on_hit_threat)
 	if data.special == &"grave_chill":
 		var stacks := minf(p.auras.value(&"grave_chill") + 1.0, 5.0) if p.auras.has(&"grave_chill") else 1.0
 		p.auras.apply(&"grave_chill", 6.0, stacks)
@@ -185,14 +230,14 @@ func _keen_done() -> void:
 	var p := player()
 	if p != null and global_position.distance_to(p.global_position) <= data.special_radius:
 		Fx.burst(get_parent(), center(), Color(0.6, 0.3, 0.9), data.special_radius, 0.6)
-		p.stun(2.0, "Feared")
+		p.trash_cc(&"stun", 2.0, "Feared")
 
 
 func _strangle_done() -> void:
 	var p := player()
 	if p != null and WaterZone.any_contains(get_tree(), p.global_position):
-		p.root(3.0)
-		p.auras.apply(&"strangled", 3.0)
+		if p.trash_cc(&"root", 3.0, "Strangled"):
+			p.auras.apply(&"strangled", 3.0)
 		p.take_damage(dmg(data.special_damage), &"physical", "%s's %s" % [display_name, data.special_name])
 
 
@@ -230,7 +275,22 @@ func _allies() -> Array[EnemyBase]:
 	return list
 
 
+func _silence_done() -> void:
+	var p := player()
+	if p == null or p.is_dead:
+		return
+	Fx.burst(get_parent(), p.center(), Fx.WATER_COLOR, 1.5, 0.5)
+	p.trash_cc(&"silence", p.tuning.trash_silence_seconds, data.silence_name)
+
+
 func _die() -> void:
+	# D33 (Hard): Death Throes hurt every player close by.
+	if is_trash and Game.difficulty == &"hard" and Game.dungeon_data() != null:
+		var dd: DungeonData = Game.dungeon_data()
+		var p := player()
+		if p != null and not p.is_dead and p.global_position.distance_to(global_position) <= dd.death_throes_radius:
+			p.add_death_throes(dd.death_throes_damage_per_second * Game.enemy_damage_scale(), dd.death_throes_seconds)
+			Fx.burst(get_parent(), center(), Color(0.5, 0.2, 0.6), dd.death_throes_radius * 0.5, 0.4)
 	if _glyph != null:
 		_break_glyph()
 	if _active_telegraph != null and is_instance_valid(_active_telegraph):
@@ -259,5 +319,7 @@ func reset_enemy() -> void:
 	super.reset_enemy()
 	_attack_timer = 1.0
 	_special_timer = randf_range(3.0, 6.0)
+	_silence_timer = data.silence_interval * randf_range(0.4, 0.7)
+	auras.remove(&"frenzy")
 	if data.lifetime > 0.0:
 		_fade()

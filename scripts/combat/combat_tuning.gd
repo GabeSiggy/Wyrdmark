@@ -64,3 +64,24 @@ extends Resource
 ## Stormcaller at party size 1: +20% damage reduction, +50% self-heal and absorb.
 @export var lone_path_damage_reduction: Array[float] = [0.20, 0.10, 0.0]
 @export var lone_path_heal_bonus: Array[float] = [0.50, 0.0, 0.0]
+
+@export_group("Pull pressure (dungeon spec D27 to D31)")
+## Bleed: damage per second per stack, stack cap, seconds (refreshed by every new stack). [Guess]
+@export var bleed_damage_per_stack: float = 30.0
+@export var bleed_max_stacks: int = 10
+@export var bleed_seconds: float = 8.0
+## Rot: healing taken reduced by this much per stack. [Guess]
+@export var rot_per_stack: float = 0.05
+@export var rot_max_stacks: int = 8
+@export var rot_seconds: float = 8.0
+## Sunder: damage taken raised by this much per stack. [Guess]
+@export var sunder_per_stack: float = 0.05
+@export var sunder_max_stacks: int = 6
+@export var sunder_seconds: float = 10.0
+## Frenzy: enemies below their data's frenzy_below fraction deal more damage and attack faster.
+@export var frenzy_damage_bonus: float = 0.5
+@export var frenzy_attack_speed_bonus: float = 0.3
+## Silence from trash (Drowning Hush) lasts this long.
+@export var trash_silence_seconds: float = 3.0
+## After a trash stun, fear, root or silence ends, more trash CC does nothing for this long.
+@export var cc_immunity_seconds: float = 6.0

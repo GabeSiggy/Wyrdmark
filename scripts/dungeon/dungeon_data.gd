@@ -24,3 +24,13 @@ extends Resource
 @export var social_aggro_cone_degrees: float = 90.0
 ## Stonecircle: this many wrong stones ends the event for the run with no Seer's Blessing.
 @export var stonecircle_max_mistakes: int = 2
+
+## Hard mode curse "Warband" (dungeon spec D32, D33). [Guess]
+## Pack Fury: enemy damage +per_enemy for every enemy in combat beyond `free`, capped.
+@export var pack_fury_free_enemies: int = 3
+@export var pack_fury_per_enemy: float = 0.06
+@export var pack_fury_cap: float = 0.36
+## Death Throes: a dying trash enemy hurts every player within this radius, per second, for this long.
+@export var death_throes_radius: float = 10.0
+@export var death_throes_damage_per_second: float = 150.0
+@export var death_throes_seconds: float = 4.0
