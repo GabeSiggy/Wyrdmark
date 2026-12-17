@@ -47,5 +47,6 @@ extends Resource
 
 @export_group("Lone Path (solo bonus)")
 ## Damage dealt bonus by party size 1, 2, 3. In groups a healer deals about 20% of a DPS class's damage (Gabriel,
-## 2026-12-17), so alone it needs a big boost to clear content: solo about 90% of the Stormcaller. [Guess] duo value.
-@export var lone_path_damage_bonus: Array[float] = [3.5, 1.5, 0.0]
+## 2026-12-17). Solo, a healer kills slowly but safely: this lifts solo damage to about half the
+## Stormcaller's on one target (less in packs), so clears take about 2x as long. [Guess] duo value.
+@export var lone_path_damage_bonus: Array[float] = [1.1, 0.5, 0.0]
