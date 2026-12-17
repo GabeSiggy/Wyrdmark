@@ -28,6 +28,7 @@ func _initialize() -> void:
 	test_wave_shelter()
 	test_ward_needs_aimed_damage()
 	test_arc_to_soaked()
+	test_water_douses_fire()
 	test_bag()
 	print("\n%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -156,6 +157,14 @@ func test_social_aggro_view() -> void:
 	check(not SocialAggro.can_see(Vector3.ZERO, look, Vector3(0, 0, -10), 18.0, cone), "a pack doesn't see a fight behind it")
 	check(not SocialAggro.can_see(Vector3.ZERO, look, Vector3(0, 0, 25), 18.0, cone), "a pack doesn't see a fight 25m away")
 	check(not SocialAggro.can_see(Vector3.ZERO, look, Vector3(15, 0, 5), 18.0, cone), "a pack doesn't see a fight off to its side")
+
+
+func test_water_douses_fire() -> void:
+	var a := AuraSet.new()
+	a.apply(&"burning", 10.0, 5.0)
+	a.apply(&"grave_chill", 10.0)
+	var fire: Array[StringName] = [&"burning"]
+	check(a.douse(fire) == 1 and not a.has(&"burning") and a.has(&"grave_chill"), "D25 being Soaked removes Burning stacks and nothing else")
 
 
 func test_arc_to_soaked() -> void:

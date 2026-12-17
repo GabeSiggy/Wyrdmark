@@ -41,6 +41,9 @@ extends Resource
 ## Arc to Soaked: chance for each arc. [Guess]
 @export var arc_chance: float = 0.5
 @export var water_seconds_to_soak: float = 2.0
+## Water douses fire (dungeon spec D25): becoming Soaked removes these auras, and they can't be
+## applied while Soaked. Burning is the Phoenix rune's stack; future fire debuffs go here too.
+@export var fire_auras: Array[StringName] = [&"burning"]
 
 @export_group("Call the Thunderhead (Slate spender)")
 @export var spark_strike_damage: float = 1200.0

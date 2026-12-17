@@ -140,6 +140,11 @@ func apply_soaked(seconds: float) -> void:
 	if is_dead:
 		return
 	auras.apply(&"soaked", seconds)
+	auras.douse(_tuning().fire_auras)
+
+
+func _tuning() -> CombatTuning:
+	return load("res://data/tuning/combat_tuning.tres") as CombatTuning
 
 
 ## Multiplier on damage this enemy takes. Bosses and shields override it.
@@ -300,8 +305,8 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if WaterZone.any_contains(get_tree(), global_position):
 		water_seconds += delta
-		if water_seconds >= 2.0:
-			apply_soaked(15.0)
+		if water_seconds >= _tuning().water_seconds_to_soak:
+			apply_soaked(_tuning().soaked_duration)
 	else:
 		water_seconds = 0.0
 	if global_position.y < -20.0:

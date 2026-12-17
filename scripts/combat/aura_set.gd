@@ -40,6 +40,16 @@ func remove(id: StringName) -> void:
 	_value.erase(id)
 
 
+## Water douses fire: remove every listed aura. Returns how many were removed.
+func douse(fire_ids: Array[StringName]) -> int:
+	var n := 0
+	for id in fire_ids:
+		if has(id):
+			remove(id)
+			n += 1
+	return n
+
+
 func clear() -> void:
 	_remaining.clear()
 	_duration.clear()

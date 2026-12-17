@@ -385,6 +385,8 @@ func is_soaked() -> bool:
 
 func apply_soaked(seconds: float) -> void:
 	auras.apply(&"soaked", seconds)
+	if auras.douse(tuning.fire_auras) > 0:
+		Game.log_text("The water douses your flames.")
 
 
 func lone_path_damage_reduction() -> float:
