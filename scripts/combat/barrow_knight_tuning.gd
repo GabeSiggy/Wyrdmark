@@ -64,7 +64,10 @@ extends Resource
 
 @export_group("Lone Path (solo bonus)")
 ## Damage dealt bonus by party size 1, 2, 3. In groups a tank deals about 30% of a DPS class's damage (Gabriel,
-## 2026-12-17), so alone it needs a big boost: solo about 90% of the Stormcaller. [Guess] duo value.
-@export var lone_path_damage_bonus: Array[float] = [2.0, 1.0, 0.0]
+## 2026-12-17). Solo, a tank should still clear about 1.5x slower than a DPS class but die less,
+## so this lifts solo damage to about 67% of the Stormcaller's. [Guess] duo value.
+@export var lone_path_damage_bonus: Array[float] = [0.9, 0.4, 0.0]
+## Damage reduction by party size: the solo tank is the hardest class to kill. [Guess]
+@export var lone_path_damage_reduction: Array[float] = [0.45, 0.2, 0.0]
 ## Threat multiplier for groups (threat isn't built yet; solo it does nothing).
 @export var threat_multiplier: float = 5.0

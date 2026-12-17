@@ -61,11 +61,11 @@ A passive **Lone Path** buff scales each class by party size, so solo play is vi
 
 | Party size | Barrow Knight | Ogham Seer | Stormcaller |
 | --- | --- | --- | --- |
-| 1 (solo) | +200% damage dealt \[Guess\] | +350% damage dealt, damage heals self \[Guess\] | +20% damage reduction, +50% self-heal and absorb \[Guess\] |
-| 2 | +100% damage dealt \[Guess\] | +150% damage dealt \[Guess\] | +10% damage reduction |
+| 1 (solo) | +90% damage dealt, 45% damage reduction \[Guess\] | +110% damage dealt, damage heals self \[Guess\] | +20% damage reduction, +50% self-heal and absorb \[Guess\] |
+| 2 | +40% damage dealt, 20% damage reduction \[Guess\] | +50% damage dealt \[Guess\] | +10% damage reduction |
 | 3 | None | None | None |
 
-**Role damage (decided by Gabriel, 2026-12-17).** At base, DPS classes deal the most damage, the tank a little more than the healer, and the healer the least, unless their gear is built for damage instead of mana, cast speed or healing power. Tanks get competitive in large AoE pulls; on single targets they fall behind but add a damage buff for teammates or a damage-taken debuff on the enemy (the Knight's Marrow Rend makes its target take 5% more damage from everyone \[Guess\]). Like WoW group content, in a group a tank deals about 30% and a healer about 20% of a DPS class's damage (Gabriel, 2026-12-17). Lone Path's solo damage bonus is raised to match, so a solo tank or healer still clears at roughly the DPS pace.
+**Role damage (decided by Gabriel, 2026-12-17).** At base, DPS classes deal the most damage, the tank a little more than the healer, and the healer the least, unless their gear is built for damage instead of mana, cast speed or healing power. Tanks get competitive in large AoE pulls; on single targets they fall behind but add a damage buff for teammates or a damage-taken debuff on the enemy (the Knight's Marrow Rend makes its target take 5% more damage from everyone \[Guess\]). Like WoW group content, in a group a tank deals about 30% and a healer about 20% of a DPS class's damage (Gabriel, 2026-12-17). Solo, kill times stay proportionate to the role (Gabriel, 2026-12-17): a tank clears about 1.5x slower than a DPS class but dies less, and a healer clears about 2x slower but rarely dies. Lone Path is tuned for that.
 
 **Death and failure:** as in the gearing spec, an encounter fails only when everyone is dead with no resurrect left. In solo content, a death reversed by a life-saving proc (Phoenix Rebirth, the Knight's Unquiet Rest) never fails the encounter.
 

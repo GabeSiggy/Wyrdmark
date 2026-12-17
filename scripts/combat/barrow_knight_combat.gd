@@ -112,6 +112,10 @@ func lone_path_damage_bonus() -> float:
 	return kt.lone_path_damage_bonus[clampi(Game.party_size, 1, 3) - 1]
 
 
+func lone_path_damage_reduction() -> float:
+	return kt.lone_path_damage_reduction[clampi(Game.party_size, 1, 3) - 1]
+
+
 func max_health_multiplier() -> float:
 	return kt.max_health_multiplier
 

@@ -95,17 +95,20 @@ func knight(p: Player, c: BarrowKnightCombat) -> void:
 	check(is_equal_approx(p.max_health, p.tuning.max_health * c.kt.max_health_multiplier), "the Knight has more health (%d)" % int(p.max_health))
 	# C6: lose 10% of max health, gain 10 Grit.
 	var g0 := c.grit
+	var hp0 := p.health
 	p.take_damage(p.max_health * 0.10, &"physical", "test")
-	check(absf(c.grit - g0 - 10.0) < 0.5, "C6 losing 10%% health gives 10 Grit (got %.1f)" % (c.grit - g0))
+	var lost_pct := (hp0 - p.health) / p.max_health * 100.0
+	check(absf(c.grit - g0 - lost_pct) < 0.5, "C6 losing %.0f%% health gives that much Grit (got %.1f)" % [lost_pct, c.grit - g0])
 	# C7: Death's Toll heals the larger of 25% of recent damage or 8% max health.
 	c.grit = 40.0
 	p.health = p.max_health * 0.9
 	p.take_damage(p.max_health * 0.4, &"physical", "test")
 	var grit_before := c.grit
 	var before := p.health
+	var expected := maxf(c.damage_taken_recently() * c.kt.deaths_toll_fraction, p.max_health * c.kt.deaths_toll_min_fraction)
 	await use_now(&"deaths_toll")
 	var healed := p.health - before
-	check(healed >= p.max_health * 0.099, "C7 Death's Toll heals 25%% of the last 5s of damage (healed %d)" % int(healed))
+	check(healed >= expected * 0.99 and healed > p.max_health * 0.079, "C7 Death's Toll heals the larger of 25%% of the last 5s of damage or 8%% (healed %d)" % int(healed))
 	check(absf(grit_before - c.grit - 40.0) < 0.5, "C7 Death's Toll spends 40 Grit")
 	# Barrow Cleave builds Grave, Grit and hits up to 3 enemies in front.
 	var pack := dummy_named("Training Dummy")
