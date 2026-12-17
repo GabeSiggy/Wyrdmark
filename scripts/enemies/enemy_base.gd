@@ -157,6 +157,9 @@ func incoming_damage_multiplier(_hit: HitInfo) -> float:
 		m *= 0.25
 	if auras.has(&"shelled"):
 		m *= 0.2
+	# Marrow Rend: takes more damage from everyone while it bleeds.
+	if auras.has(&"rended"):
+		m *= 1.0 + auras.value(&"rended")
 	return m
 
 

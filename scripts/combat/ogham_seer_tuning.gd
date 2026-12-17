@@ -18,6 +18,8 @@ extends Resource
 @export_group("Aimed shots")
 ## A Pebble hits the first ally or enemy within this many metres of its line. [Guess]
 @export var shot_width: float = 1.0
+## A Pebble that hits an enemy also heals you for this share of its heal (Gabriel, 2026-12-17). [Guess] 0.4
+@export var pebble_self_heal_fraction: float = 0.4
 
 @export_group("Living Stone (passive)")
 ## Share of damage you deal that heals the lowest-health ally (you, when solo), by party size 1, 2, 3.
@@ -32,7 +34,7 @@ extends Resource
 ## Per Rowan rune: damage reduction for allies inside.
 @export var rowan_damage_reduction: float = 0.05
 ## Per Hawthorn rune: damage on each pulse to every enemy inside.
-@export var hawthorn_damage_per_pulse: float = 200.0
+@export var hawthorn_damage_per_pulse: float = 160.0
 ## Triad of Birch: harmful effects one pulse can remove (one per pulse).
 @export var cleansable_auras: Array[StringName] = [&"blood_scrawl", &"grave_chill", &"strangled", &"soaked"]
 ## Triad of Hawthorn: roots enemies near the stone when it is raised.

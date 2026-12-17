@@ -222,6 +222,7 @@ func _execute_ability(a: AbilityData, target: EnemyBase) -> void:
 		&"marrow_rend":
 			deal_damage(target, a.damage, a.school, a)
 			target.apply_dot(&"marrow_rend", self, a, a.tick_damage, a.tick_seconds, a.buff_duration, a.school)
+			target.auras.apply(&"rended", a.buff_duration, kt.rend_vulnerability)
 			Fx.burst(parent, target.center(), Fx.BLOOD_COLOR, 0.8)
 		&"leeching_strike":
 			var hit := deal_damage(target, a.damage, a.school, a)
