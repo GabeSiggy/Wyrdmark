@@ -26,6 +26,8 @@ func _initialize() -> void:
 	test_social_aggro_view()
 	test_aimed_flag()
 	test_wave_shelter()
+	test_ward_needs_aimed_damage()
+	test_arc_to_soaked()
 	test_bag()
 	print("\n%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -156,6 +158,27 @@ func test_social_aggro_view() -> void:
 	check(not SocialAggro.can_see(Vector3.ZERO, look, Vector3(15, 0, 5), 18.0, cone), "a pack doesn't see a fight off to its side")
 
 
+func test_arc_to_soaked() -> void:
+	var pos: Array[Vector3] = [Vector3.ZERO, Vector3(3, 0, 0), Vector3(6, 0, 0), Vector3(0, 0, 4), Vector3(20, 0, 0)]
+	var soaked: Array[bool] = [false, true, true, false, true]
+	var hit_all: Array[float] = [0.0, 0.0, 0.0]
+	check(ChainLogic.pick_arcs(pos, soaked, 0, 2, 10.0, 0.5, hit_all) == [0, 1, 2], "C8 lightning on a dry target arcs to nearby Soaked enemies, nearest first")
+	check(ChainLogic.pick_arcs(pos, soaked, 0, 1, 10.0, 0.5, hit_all) == [0, 1], "C8 arcs stop at the spell's arc count")
+	var miss_first: Array[float] = [0.9, 0.1]
+	check(ChainLogic.pick_arcs(pos, soaked, 0, 2, 10.0, 0.5, miss_first) == [0, 2], "C8 each arc rolls its own chance")
+	check(not 4 in ChainLogic.pick_arcs(pos, soaked, 0, 9, 10.0, 1.0, hit_all), "C8 no arc to a Soaked enemy out of range")
+	check(not 3 in ChainLogic.pick_arcs(pos, soaked, 0, 9, 10.0, 1.0, hit_all), "C8 no arc to a dry enemy")
+
+
+func test_ward_needs_aimed_damage() -> void:
+	var aimed := HitInfo.make(500.0, &"water")
+	aimed.is_aimed = true
+	var targeted := HitInfo.make(500.0, &"lightning")
+	var aimed_zero := HitInfo.make(0.0, &"nature")
+	aimed_zero.is_aimed = true
+	check(aimed.breaks_ward() and not targeted.breaks_ward() and not aimed_zero.breaks_ward(), "only aimed damage breaks a Ward Glyph")
+
+
 func test_wave_shelter() -> void:
 	var boxes: Array[AABB] = [AABB(Vector3(-1.5, 0.4, -0.7), Vector3(3.0, 0.6, 1.4))]
 	check(ShelterCheck.stands_on(boxes, Vector3(0, 1.0, 0)), "standing on driftwood shelters you from a wave")
@@ -189,20 +212,26 @@ func test_bag() -> void:
 	var b := Bag.new()
 	b.slots = 3
 	check(b.add({"kind": "gear", "name": "Hawser Belt"}), "gear goes in the bag")
-	check(b.add({"kind": "material", "name": "Barrow Dust", "count": 3}), "materials go in the bag")
-	b.add({"kind": "material", "name": "Barrow Dust", "count": 2})
-	check(b.count_of("Barrow Dust") == 5 and b.used() == 2, "materials stack in one slot")
+	check(b.add({"kind": "material", "name": "Rune Dust", "count": 3}), "materials go in the bag")
+	b.add({"kind": "material", "name": "Rune Dust", "count": 2})
+	check(b.count_of("Rune Dust") == 5 and b.used() == 2, "materials stack in one slot")
 	check(b.add({"kind": "recipe", "name": "Recipe: X"}), "the last slot fills")
 	check(not b.add({"kind": "gear", "name": "Wreckwalker Boots"}) and b.used() == 3, "a full bag refuses new items")
-	check(b.add({"kind": "material", "name": "Barrow Dust", "count": 1}), "a full bag still stacks materials it already holds")
+	check(b.add({"kind": "material", "name": "Rune Dust", "count": 1}), "a full bag still stacks materials it already holds")
 	var copy := Bag.new()
 	copy.load_from(b.to_save())
-	check(copy.used() == 3 and copy.count_of("Barrow Dust") == 6, "the bag saves and loads")
+	check(copy.used() == 3 and copy.count_of("Rune Dust") == 6, "the bag saves and loads")
 	var table := load("res://data/dungeons/saltgrave/loot.tres") as LootTable
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
 	var res := LootRoller.roll(table, "brannoc", false, 0, 0, [], rng)
 	check((res["items"] as Array).size() >= 1, "a boss kill gives at least one item for the bag")
+	var found_salt := false
+	for i in 50:
+		for it: Dictionary in LootRoller.roll(table, "brannoc", false, 0, 0, [], rng)["items"]:
+			if it.get("name") == "Drowned Salt":
+				found_salt = true
+	check(found_salt, "Saltgrave bosses drop the dungeon's own material, Drowned Salt")
 
 
 func test_key_bindings() -> void:

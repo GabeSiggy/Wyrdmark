@@ -49,8 +49,9 @@ func engage() -> void:
 
 func _on_damaged(hit: HitInfo) -> void:
 	engage()
-	# Aimed abilities break a Runeward Sentinel's Ward Glyph.
-	if hit.is_aimed and _glyph != null:
+	# Aimed damage abilities break a Runeward Sentinel's Ward Glyph. Every v1 class has one
+	# (Tidal Surge, Barrow Cleave, Pebble Shot); a later class without one would need CC or interrupts here.
+	if hit.breaks_ward() and _glyph != null:
 		_break_glyph()
 
 

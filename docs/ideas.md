@@ -13,3 +13,5 @@ Liked, but not being built yet.
 - **Key rebinding** screen so players can move every ability.
 - **Feats and collections screen** (like Destiny 2's Triumphs and Collections): every feat per dungeon with lifetime progress, plus items and rune fusions found.
 - **More wave shelters**: debris, logs and wreckage around the dungeon that players can use to dodge water mechanics.
+- **Metal shards class idea** (benched): a class that drives steel or metal shards into enemies, which also lets lightning chain or arc through them. A cross-class combo with the Stormcaller.
+

@@ -14,6 +14,11 @@ var is_aimed: bool = false
 var source: Node = null
 
 
+## Only aimed hits that deal damage break a Ward Glyph (an aimed heal hitting an enemy won't).
+func breaks_ward() -> bool:
+	return is_aimed and amount > 0.0
+
+
 static func make(p_amount: float, p_school: StringName, p_ability_id: StringName = &"", p_name: String = "", p_source: Node = null) -> HitInfo:
 	var h := HitInfo.new()
 	h.amount = p_amount

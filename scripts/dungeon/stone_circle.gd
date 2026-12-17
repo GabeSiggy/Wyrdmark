@@ -2,15 +2,17 @@ class_name StoneCircle
 extends Node3D
 ## Optional Stonecircle event (Hall of Standing Stones): watch the stones glow in order,
 ## then touch them in the same order. Success grants Seer's Blessing for Morrigh.
+## A wrong stone replays the order; a second wrong stone ends the event with no blessing.
 ## Solo: 3 stones. Duo: 4. Trio: 5 (paired touches not built yet).
 
 signal completed(perfect: bool)
 signal wrong_stone
+signal failed
 
 var stones: Array[OghamStone] = []
 var order: Array[int] = []
 var _step: int = 0
-var state: StringName = &"idle"  # idle, showing, input, done
+var state: StringName = &"idle"  # idle, showing, input, cooldown, done, failed
 var _mistakes: int = 0
 
 
@@ -68,7 +70,17 @@ func on_stone_touched(i: int) -> void:
 		wrong_stone.emit()
 		for s in stones:
 			s.flash(Color(1.0, 0.3, 0.3), 0.6)
-		Game.announce("Wrong stone! The sequence starts over.", Color(1.0, 0.4, 0.4))
+		if _mistakes >= _max_mistakes():
+			state = &"failed"
+			Game.announce("Wrong again! The stones go dark. No blessing this run.", Color(1.0, 0.4, 0.4))
+			failed.emit()
+			return
+		Game.announce("Wrong stone! Watch again. One more mistake and the stones go dark.", Color(1.0, 0.4, 0.4))
 		state = &"cooldown"
 		await get_tree().create_timer(2.0).timeout
 		_show_sequence()
+
+
+func _max_mistakes() -> int:
+	var dd := load("res://data/dungeons/saltgrave/dungeon.tres") as DungeonData
+	return dd.stonecircle_max_mistakes if dd != null else 2

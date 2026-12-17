@@ -131,4 +131,10 @@ Legend: **Spec** = the spec already said this as a [Guess], I just used it. **Ne
 28. A23: confirmed. Riptide dashes about 10m.
 29. A42: not answered directly; kept as is (a wrong stone replays the order and fails Seer's Path).
 30. A55: **changed.** After Hrafnkel an end-of-run screen shows the time, deaths, every feat done or failed this run (with what a failed one needed) and all loot from the run. Esc closes it. A separate lifetime feats screen (like Destiny 2's Triumphs and Collections) is in `docs/ideas.md`.
+31. A42: **changed.** A wrong stone replays the order. A second wrong stone ends the Stonecircle for the run: the stones go dark and there's no Seer's Blessing. `stonecircle_max_mistakes` in `dungeon.tres`.
+32. A54: **changed.** Materials mix shared and dungeon ones. Shared (gearing spec): Rune Dust 2 to 5, Sigil Shards 0 to 2. Saltgrave's own: **Drowned Salt** 1 to 3, meant for its enchants (the Tidebound set and its boss recipes). Polishing Grit 15%. Counts are **[Guess]**, in `loot.tres`.
+33. A19: confirmed. 10% crit for 150% damage.
+34. A21: confirmed. Tide Barrier absorbs 15% max health for 20s.
+35. A18 and C8: **changing, waiting on Gabriel's pick.** Built while waiting: lightning hits its target, then each Soaked enemy within 10m of it has a 50% chance (**[Guess]**) to take an arc, up to the spell's arc count (Bolt 2, Static Arc 1). Arcs go TO Soaked enemies, never onward from them. The alternative is Drench as a ground AoE. The old rule stays selectable in `combat_tuning.tres` (`chain_rule`).
+36. A40: confirmed, with a rule: only aimed **damage** breaks a Ward Glyph, never an aimed heal. All three v1 classes have an aimed damage ability (Tidal Surge, Barrow Cleave, Pebble Shot), so CC or interrupts aren't needed yet. A later class without one would need them.
 

@@ -4,6 +4,33 @@ extends RefCounted
 ## Pure function on positions so it can be unit tested without a scene.
 
 
+## Arc to Soaked (2026-12-17 rule): lightning hits `primary`, Soaked or not, then may arc TO each
+## other Soaked enemy within `radius` of it, nearest first. Each arc needs its roll in `rolls`
+## (one 0..1 number per candidate, in nearest-first order) to be below `chance`. Arcs never jump
+## onward from a Soaked enemy. Returns indices, starting with `primary`.
+static func pick_arcs(positions: Array[Vector3], soaked: Array[bool], primary: int, max_arcs: int, radius: float, chance: float, rolls: Array[float]) -> Array[int]:
+	var order: Array[int] = []
+	if primary < 0 or primary >= positions.size():
+		return order
+	order.append(primary)
+	var candidates: Array[int] = []
+	for i in positions.size():
+		if i != primary and soaked[i] and positions[primary].distance_to(positions[i]) <= radius:
+			candidates.append(i)
+	candidates.sort_custom(func(x: int, y: int) -> bool:
+		return positions[primary].distance_to(positions[x]) < positions[primary].distance_to(positions[y]))
+	var r := 0
+	for i in candidates:
+		if order.size() - 1 >= max_arcs:
+			break
+		var roll: float = rolls[r] if r < rolls.size() else 1.0
+		r += 1
+		if roll < chance:
+			order.append(i)
+	return order
+
+
+## Chain through Soaked (the first prototype rule, kept so both can be compared in playtests).
 ## Returns indices in hit order, starting with `primary`.
 ## Lightning only chains when the primary target is Soaked. Each jump goes to the nearest
 ## Soaked enemy not yet hit within `radius` of the last enemy hit.

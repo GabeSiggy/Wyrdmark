@@ -366,7 +366,7 @@ C: rest (eat and drink) out of combat
 B: open your bag
 
 1 Drench (Soak, Tide)
-2 Lightning Bolt (chains on Soaked, Spark)
+2 Lightning Bolt (arcs to Soaked, Spark)
 3 Static Arc (instant, Spark)
 4 Tidal Surge (aimed cone, Soak, Tide)
 5 Call the Thunderhead (spends the Slate)

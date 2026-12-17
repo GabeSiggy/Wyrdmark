@@ -15,6 +15,15 @@ extends Resource
 @export var recipe_base_chance: float = 0.05
 @export var feat_bonus_per_feat: float = 0.0125
 @export var clear_bonus_per_clear: float = 0.0005
+## Materials. Shared ones (gearing spec) are used by enchants everywhere; each dungeon also drops
+## its own material that its enchants (the Tidebound set and its boss recipes) need. [Guess] counts.
+@export var common_material: String = "Rune Dust"
+@export var common_count: Vector2i = Vector2i(2, 5)
+@export var uncommon_material: String = "Sigil Shards"
+@export var uncommon_count: Vector2i = Vector2i(0, 2)
+@export var dungeon_material: String = "Drowned Salt"
+@export var dungeon_count: Vector2i = Vector2i(1, 3)
+@export var polish_item: String = "Polishing Grit"
 @export var rune_stone_chance: float = 0.5
 @export var polish_chance: float = 0.15
 @export var rune_types: Array[String] = ["Fire", "Frost", "Storm", "Earth", "Haste", "Crit", "Mastery", "Versatility", "Stamina"]

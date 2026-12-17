@@ -10,7 +10,7 @@ ABILITIES = [
          tooltip="Instant. Douse the target: water damage and Soaked for 15s. Carves Tide. Restores a little mana.",
          mana_cost=0, mana_gain=6, school="water", damage=40, applies_soaked=True, carves_rune="tide"),
     dict(id="lightning_bolt", display_name="Lightning Bolt", key_label="2", color=(1.0, 0.95, 0.5),
-         tooltip="2s cast. Lightning on the target. On a Soaked target it chains to up to 2 more Soaked enemies. Carves Spark.",
+         tooltip="2s cast. Lightning on the target. Can arc to up to 2 Soaked enemies near the target. Carves Spark.",
          mana_cost=12, cast_time=2.0, school="lightning", damage=150, chain_targets=2, carves_rune="spark"),
     dict(id="static_arc", display_name="Static Arc", key_label="3", color=(0.95, 0.9, 0.4),
          tooltip="Instant, can be cast while moving. Quick lightning that chains once through Soaked enemies. Carves Spark.",

@@ -35,6 +35,11 @@ extends Resource
 @export var soaked_duration: float = 15.0
 @export var soaked_lightning_bonus: float = 0.20
 @export var chain_radius: float = 10.0
+## How lightning spreads. Arc to Soaked: any lightning hit may arc TO Soaked enemies near the target.
+## Chain through Soaked: the first rule, where lightning on a Soaked enemy hops between Soaked enemies.
+@export_enum("Arc to Soaked", "Chain through Soaked") var chain_rule: int = 0
+## Arc to Soaked: chance for each arc. [Guess]
+@export var arc_chance: float = 0.5
 @export var water_seconds_to_soak: float = 2.0
 
 @export_group("Call the Thunderhead (Slate spender)")

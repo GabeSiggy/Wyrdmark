@@ -118,16 +118,20 @@ static func _roll_stats(table: LootTable, rng: RandomNumberGenerator) -> String:
 
 static func _mats(table: LootTable, b: Dictionary, rng: RandomNumberGenerator) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	out.append({"kind": "material", "name": "Barrow Dust", "count": rng.randi_range(2, 5)})
-	var shards := rng.randi_range(0, 2)
-	if shards > 0:
-		out.append({"kind": "material", "name": "Salt Shards", "count": shards})
+	_add_mat(out, table.common_material, rng.randi_range(table.common_count.x, table.common_count.y))
+	_add_mat(out, table.uncommon_material, rng.randi_range(table.uncommon_count.x, table.uncommon_count.y))
+	_add_mat(out, table.dungeon_material, rng.randi_range(table.dungeon_count.x, table.dungeon_count.y))
 	if rng.randf() < table.rune_stone_chance:
 		for n in rng.randi_range(1, 2):
 			out.append({"kind": "material", "name": "Rune stone: " + pick_rune(table, b["favored_runes"], rng), "count": 1})
 	if rng.randf() < table.polish_chance:
-		out.append({"kind": "material", "name": "Polishing Grit", "count": 1})
+		_add_mat(out, table.polish_item, 1)
 	return out
+
+
+static func _add_mat(out: Array[Dictionary], mat_name: String, count: int) -> void:
+	if count > 0:
+		out.append({"kind": "material", "name": mat_name, "count": count})
 
 
 ## Favoured rune types are 3x as likely as the others.

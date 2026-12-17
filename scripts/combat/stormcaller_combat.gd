@@ -297,7 +297,7 @@ func _hit(target: EnemyBase, base: float, school: StringName, a: AbilityData) ->
 	return deal_damage(target, base, school, a)
 
 
-## Lightning on one enemy, then chaining through Soaked enemies (classes spec C8).
+## Lightning on one enemy, then arcs to nearby Soaked enemies (classes spec C8; rule in tuning).
 func lightning_hit(primary: EnemyBase, base: float, max_jumps: int, a: AbilityData, from: Vector3, ability_name: String = "") -> int:
 	var enemies := player.targeting.alive_enemies()
 	var positions: Array[Vector3] = []
@@ -309,13 +309,23 @@ func lightning_hit(primary: EnemyBase, base: float, max_jumps: int, a: AbilityDa
 	if idx == -1:
 		return 0
 	var jumps := 99 if has_maelstrom() else max_jumps
-	var order := ChainLogic.pick_chain(positions, soaked, idx, jumps, tuning.chain_radius)
+	var order: Array[int]
+	if tuning.chain_rule == 0:
+		var rolls: Array[float] = []
+		for i in enemies.size():
+			rolls.append(randf())
+		var chance := 1.0 if has_maelstrom() else tuning.arc_chance
+		order = ChainLogic.pick_arcs(positions, soaked, idx, jumps, tuning.chain_radius, chance, rolls)
+	else:
+		order = ChainLogic.pick_chain(positions, soaked, idx, jumps, tuning.chain_radius)
+	var arc_from := primary.center()
 	var last := from
 	for i in order:
 		var e := enemies[i]
 		Fx.lightning(player.get_parent(), last, e.center())
 		deal_damage(e, base, &"lightning", a, ability_name)
-		last = e.center()
+		# Arc to Soaked: every arc starts at the first target. Chain rule: hop from the last one.
+		last = arc_from if tuning.chain_rule == 0 else e.center()
 	if order.size() > 1:
 		meter_chain_hits += order.size() - 1
 		meter_best_chain = maxi(meter_best_chain, order.size())

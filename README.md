@@ -5,7 +5,7 @@ This repo holds both the **specs** (what the game should be) and the **game** (t
 
 Right now it contains a playable prototype:
 
-- **The Stormcaller**, the v1 DPS class: soak enemies with water, then chain lightning through them.
+- **The Stormcaller**, the v1 DPS class: soak enemies with water, then lightning arcs to them.
 - **A Training Yard** with Drenched training dummies, a tide pool, and a damage meter.
 - **Saltgrave Barrow**, the whole v1 dungeon as a greybox (plain shapes, no art yet): trash packs, the rising tide, the Stonecircle event, all three bosses (Brannoc, Morrigh, Hrafnkel), feats, Wyrd luck and loot rolls. Solo, Normal and Hard.
 
@@ -42,7 +42,7 @@ To stop the game, close its window or press **F8** in the editor.
 | C | Rest: sit down to eat and drink. Out of combat only; moving or getting hit stands you up |
 | B | Open your bag (boss loot is saved here) |
 | 1 | **Drench**: water, makes the target Soaked, carves a Tide rune |
-| 2 | **Lightning Bolt**: 2s cast; chains to 2 more Soaked enemies; carves Spark |
+| 2 | **Lightning Bolt**: 2s cast; each Soaked enemy near the target has a 50% chance to take an arc (up to 2); carves Spark |
 | 3 | **Static Arc**: instant, works while moving; carves Spark |
 | 4 | **Tidal Surge**: cone in front of you; Soaks everything hit; carves Tide; breaks Ward Glyphs |
 | 5 | **Call the Thunderhead**: spends your Rune Slate (see below) |
@@ -98,7 +98,7 @@ From the repo folder, with Godot on your PATH (or use the full path to the Godot
 godot --headless --path . -s tests/run_tests.gd
 ```
 
-This runs 37 checks on the Rune Slate, cooldowns, lightning chains, auras and loot odds. There are also self-playing runs that clear the whole dungeon with god mode on:
+This runs 69 checks on the Rune Slate, cooldowns, lightning chains, auras and loot odds. There are also self-playing runs that clear the whole dungeon with god mode on:
 
 ```
 godot --path . res://scenes/saltgrave_barrow.tscn -- --autotest=dungeon
