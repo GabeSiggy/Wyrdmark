@@ -43,6 +43,12 @@ func run_balance() -> void:
 		if p.is_dead:
 			await wait(3.5)
 		p.global_position = spots[i]
+		# A careful player waits for a patrol to walk past before pulling.
+		if smart:
+			var waited := 0.0
+			while waited < 25.0 and SmartBot.patrol_near(get_tree(), centers[i], 22.0):
+				await wait(0.5)
+				waited += 0.5
 		await wait(0.5)
 		var t0 := Game.time
 		await clear_enemies_near(centers[i], 12.0, 90.0)

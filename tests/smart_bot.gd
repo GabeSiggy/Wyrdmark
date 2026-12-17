@@ -16,6 +16,8 @@ static func step(p: Player, target: EnemyBase) -> void:
 		return
 	_interrupt_any(p)
 	_cooldowns(p, target)
+	if _kite(p):
+		return
 	ClassBot.step(p, target, true)
 
 
@@ -73,6 +75,48 @@ static func _dodge(p: Player) -> bool:
 					p.combat.interrupt_own_cast("dodged")
 				p.global_position = spot
 				return true
+	return false
+
+
+## Ranged classes back away from melee enemies now and then (a short step, every 3s at most).
+static var _last_kite: float = -10.0
+
+
+static func _kite(p: Player) -> bool:
+	if p.combat.class_id == &"barrow_knight" or Game.time - _last_kite < 3.0:
+		return false
+	if p.combat.casting != null and p.combat.cast_remaining < 0.6:
+		return false
+	var push := Vector3.ZERO
+	for n in p.get_tree().get_nodes_in_group(&"enemies"):
+		var e := n as EnemyBase
+		if e == null or e.is_dead or not e.in_combat or e.is_boss:
+			continue
+		var to := p.global_position - e.global_position
+		to.y = 0.0
+		if to.length() < 3.5:
+			push += to.normalized() if to.length() > 0.01 else Vector3.BACK
+	if push == Vector3.ZERO:
+		return false
+	var spot := p.global_position + push.normalized() * 6.0
+	for t in _telegraphs(p):
+		if t.contains(spot):
+			return false
+	_last_kite = Game.time
+	if p.combat.casting != null:
+		p.combat.interrupt_own_cast("kited")
+	p.global_position = spot
+	return true
+
+
+## True while a patrol pack is idle within `radius` of `point` (wait for it to walk past).
+static func patrol_near(tree: SceneTree, point: Vector3, radius: float) -> bool:
+	for n in tree.get_nodes_in_group(&"packs"):
+		var pk := n as Pack
+		if pk == null or pk.patrol_points.size() < 2 or pk.is_cleared or pk.is_engaged():
+			continue
+		if pk.global_position.distance_to(point) < radius:
+			return true
 	return false
 
 
