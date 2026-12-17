@@ -15,11 +15,15 @@ var difficulty: StringName = &"normal"
 
 var debug_god_mode: bool = false
 var debug_damage_multiplier: float = 1.0
+## Index into CombatTuning.gear_tier_names. Starts at best in slot.
+var gear_tier: int = 4
+signal gear_changed
 
 ## Saved progress
 var normal_clears: int = 0
 var hard_clears: int = 0
 var won_recipes: Array = []
+var bag := Bag.new()
 
 var _scaling: Resource = null
 ## Game clock in seconds. Use this instead of the wall clock so recordings and
@@ -47,7 +51,12 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"debug_god_mode"):
+	if event.is_action_pressed(&"debug_gear"):
+		var t := load("res://data/tuning/combat_tuning.tres") as CombatTuning
+		gear_tier = (gear_tier + 1) % t.gear_tier_names.size()
+		announce("Gear level: %s (%d%% power)" % [t.gear_tier_names[gear_tier], int(t.gear_tier_power[gear_tier] * 100)], Color.ORANGE)
+		gear_changed.emit()
+	elif event.is_action_pressed(&"debug_god_mode"):
 		debug_god_mode = not debug_god_mode
 		announce("God mode " + ("ON" if debug_god_mode else "OFF"), Color.ORANGE)
 	elif event.is_action_pressed(&"debug_damage"):
@@ -114,6 +123,7 @@ func save_progress() -> void:
 	cfg.set_value("progress", "normal_clears", normal_clears)
 	cfg.set_value("progress", "hard_clears", hard_clears)
 	cfg.set_value("progress", "won_recipes", won_recipes)
+	cfg.set_value("progress", "bag", bag.to_save())
 	cfg.save(SAVE_PATH)
 
 
@@ -124,3 +134,4 @@ func load_progress() -> void:
 	normal_clears = cfg.get_value("progress", "normal_clears", 0)
 	hard_clears = cfg.get_value("progress", "hard_clears", 0)
 	won_recipes = cfg.get_value("progress", "won_recipes", [])
+	bag.load_from(cfg.get_value("progress", "bag", []))

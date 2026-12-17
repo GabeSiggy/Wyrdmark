@@ -22,6 +22,7 @@ func _initialize() -> void:
 	test_loot_recipe_luck()
 	test_ability_files_load()
 	test_key_bindings()
+	test_bag()
 	print("\n%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -140,6 +141,26 @@ func test_loot_recipe_luck() -> void:
 	check(text.contains("20.00%"), "100 clears and 8 feats give a 20% recipe chance (dungeon spec example)")
 	var owned := LootRoller.roll(table, "hrafnkel", false, 8, 100, ["Enchant Head: Stormbrand Crown"], rng)
 	check("\n".join(owned["lines"]).contains("5.00%"), "an owned recipe drops back to the 5% base")
+
+
+func test_bag() -> void:
+	var b := Bag.new()
+	b.slots = 3
+	check(b.add({"kind": "gear", "name": "Hawser Belt"}), "gear goes in the bag")
+	check(b.add({"kind": "material", "name": "Barrow Dust", "count": 3}), "materials go in the bag")
+	b.add({"kind": "material", "name": "Barrow Dust", "count": 2})
+	check(b.count_of("Barrow Dust") == 5 and b.used() == 2, "materials stack in one slot")
+	check(b.add({"kind": "recipe", "name": "Recipe: X"}), "the last slot fills")
+	check(not b.add({"kind": "gear", "name": "Wreckwalker Boots"}) and b.used() == 3, "a full bag refuses new items")
+	check(b.add({"kind": "material", "name": "Barrow Dust", "count": 1}), "a full bag still stacks materials it already holds")
+	var copy := Bag.new()
+	copy.load_from(b.to_save())
+	check(copy.used() == 3 and copy.count_of("Barrow Dust") == 6, "the bag saves and loads")
+	var table := load("res://data/dungeons/saltgrave/loot.tres") as LootTable
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	var res := LootRoller.roll(table, "brannoc", false, 0, 0, [], rng)
+	check((res["items"] as Array).size() >= 1, "a boss kill gives at least one item for the bag")
 
 
 func test_key_bindings() -> void:

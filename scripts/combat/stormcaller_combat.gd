@@ -268,7 +268,7 @@ func _execute(a: AbilityData, target: EnemyBase) -> void:
 func deal_damage(target: EnemyBase, base: float, school: StringName, a: AbilityData, ability_name: String = "", is_aimed: bool = false) -> HitInfo:
 	if target == null or target.is_dead:
 		return null
-	var amount := base * Game.debug_damage_multiplier
+	var amount := base * Game.debug_damage_multiplier * player.gear_power()
 	if school == &"lightning" and target.is_soaked():
 		amount *= 1.0 + tuning.soaked_lightning_bonus
 	var hit := HitInfo.new()

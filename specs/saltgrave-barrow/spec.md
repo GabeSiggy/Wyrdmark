@@ -180,7 +180,7 @@ The drowned jarl, reborn as a demon queller in Norse form: the leader of the Wil
 - The tide drains. His runestone shows the empty grooves of his name, and glowing **Name Runes** appear around the room (the first one is the shattered Hunt Rune).
 - A player picks up a Name Rune by running over it (they can still fight, but cannot use their Slate spender while carrying it) and carves it into the stone with a 2s channel. Name Rune carriers are hunted by ghosts just like the Hunt Rune carrier.
 - Each carved rune lowers his damage by 10%. When the whole name is carved he is **Named**: he takes 50% more damage until he dies.
-- **Unwriting** enrage: if the name is not finished 75s after phase 3 starts \[Guess\], he scratches it off again, every carved rune is lost, and he deals 50% more damage.
+- **Unwriting** soft wipe (decided 2026-12-17): if the name is not finished 75s after phase 3 starts \[Guess\], he scratches it off for good. Carved runes are lost, no new Name Runes appear, he deals 50% more damage, and the Wild Hunt rises in growing waves every 5s (1 ghost, then 2, then 3...) until he dies or the party wipes.
 
 | Party size | Variant |
 | --- | --- |
@@ -285,7 +285,7 @@ Each requirement is a testable GIVEN / WHEN / THEN statement. IDs start with D t
 - **D10 Devour.** GIVEN Morrigh finishes Devour, WHEN the cast ends, THEN she eats the last ability that hit her and 1s later casts it at every player with the variant's empowerment.
 - **D11 Feast.** GIVEN a party of 2 or 3, WHEN players use abilities during Feast's 5s channel, THEN every one is eaten; when the channel ends, damage abilities hit every player empowered and heals heal every player at the variant's reduced amount.
 - **D12 Name Runes.** GIVEN phase 3, WHEN a player carves a Name Rune into the stone (2s channel), THEN Hrafnkel's damage drops 10%; when all are carved he is Named and takes 50% more damage.
-- **D13 Unwriting.** GIVEN the name is unfinished 75s into phase 3, WHEN the timer ends, THEN carved runes reset and he deals 50% more damage.
+- **D13 Unwriting.** GIVEN the name is unfinished 75s into phase 3, WHEN the timer ends, THEN carved runes reset, no more Name Runes can be carved, he deals 50% more damage, and every 5s a wave of N ghosts spawns where N goes up by 1 each wave.
 - **D14 Solo safety.** GIVEN a solo player carving a Name Rune, WHEN they take damage, THEN the channel is not interrupted.
 
 **Hrafnkel's demon-queller kit**

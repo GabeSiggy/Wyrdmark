@@ -49,8 +49,9 @@ var _carry_mat: StandardMaterial3D
 func _ready() -> void:
 	add_to_group(&"player")
 	tuning = load("res://data/tuning/combat_tuning.tres")
-	max_health = tuning.max_health
+	_apply_gear()
 	health = max_health
+	Game.gear_changed.connect(_apply_gear)
 	collision_layer = EnemyBase.LAYER_PLAYER
 	collision_mask = EnemyBase.LAYER_WORLD | EnemyBase.LAYER_ENEMY
 	respawn_point = global_position
@@ -292,6 +293,16 @@ func _process(delta: float) -> void:
 	elif carrying == &"name_rune":
 		_carry_mat.albedo_color = Color(1.0, 0.85, 0.3)
 	_body_mat.albedo_color = Color(0.22, 0.32, 0.5).lerp(Color(0.2, 0.5, 1.0), 0.5 if is_soaked() else 0.0)
+
+
+func gear_power() -> float:
+	return tuning.gear_tier_power[clampi(Game.gear_tier, 0, tuning.gear_tier_power.size() - 1)]
+
+
+func _apply_gear() -> void:
+	var frac := health / max_health if max_health > 0.0 else 1.0
+	max_health = tuning.max_health * (0.5 + 0.5 * gear_power())
+	health = max_health * frac
 
 
 # ---------------------------------------------------------------- resting

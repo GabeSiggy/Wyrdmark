@@ -40,6 +40,7 @@ To stop the game, close its window or press **F8** in the editor.
 | Y | Switch targeting: "locked target first" (default) or "crosshair first" |
 | Esc | Clear target / leave action camera |
 | C | Rest: sit down to eat and drink. Out of combat only; moving or getting hit stands you up |
+| B | Open your bag (boss loot is saved here) |
 | 1 | **Drench**: water, makes the target Soaked, carves a Tide rune |
 | 2 | **Lightning Bolt**: 2s cast; chains to 2 more Soaked enemies; carves Spark |
 | 3 | **Static Arc**: instant, works while moving; carves Spark |
@@ -59,7 +60,7 @@ To stop the game, close its window or press **F8** in the editor.
 
 **The Rune Slate.** Your builders carve runes into 3 slots (shown above the action bar). Call the Thunderhead (5) reads them in order: each Spark calls a sky strike that chains through Soaked enemies; each Tide spreads Soaked around the target. A full Slate also gives a bonus: **3 Sparks = Thunderstorm** (hits every Soaked enemy), **3 Tides = Whirlpool** (pulls enemies together), **a mix = Electrified Water** (a shocking puddle).
 
-**Testing keys:** F9 god mode, F10 damage ×5, F11 skip to the next dungeon section. Using any of them turns off the Low Tide feat for that run.
+**Testing keys:** F7 cycles a test gear level (White to best in slot), F9 god mode, F10 damage ×5, F11 skip to the next dungeon section. Using any of them turns off the Low Tide feat for that run.
 
 ## A quick tour of Saltgrave Barrow
 
@@ -69,7 +70,7 @@ To stop the game, close its window or press **F8** in the editor.
 4. **Hall of Standing Stones**: two packs, plus the optional Stonecircle: walk near the three stones on the left, watch which order they glow, then touch them in that order for Seer's Blessing.
 5. **Morrigh the Rune-Eater**: when she casts *Devour*, make your last hit a small one (Drench, Static Arc). If your last hit was Call the Thunderhead she throws it back at you. Step on Hungry Glyphs for free runes before she eats them.
 6. **The Unwritten Causeway**: a narrow path with waves every 12s that knock you into the water.
-7. **Hrafnkel the Unwritten**: pick up the green Hunt Rune (he takes +20% damage, but ghosts chase you; set it down in an empty grave to clear them; graves with hands steal it). When he stamps a *Bindrune Seal* on you, step onto any grave within 6s. In phase 2 stand on the raised stones before *Tidal Crown*. In phase 3 carry the gold Name Runes to his runestone, press E and hold still to carve them; when all 3 are carved he takes 50% more damage.
+7. **Hrafnkel the Unwritten**: pick up the green Hunt Rune (he takes +20% damage, but ghosts chase you; set it down in an empty grave to clear them; graves with hands steal it). When he stamps a *Bindrune Seal* on you, step onto any grave within 6s. In phase 2 stand on the raised stones before *Tidal Crown*. In phase 3 carry the gold Name Runes to his runestone, press E and hold still to carve them; when all 3 are carved he takes 50% more damage. Take longer than 75s and his name is lost for good: he enrages and ever-bigger waves of ghosts come every 5s, so burn him fast.
 
 ## Where things are
 

@@ -11,6 +11,12 @@ extends Resource
 @export var rune_fade_seconds: float = 10.0
 @export var out_of_combat_seconds: float = 5.0
 
+@export_group("Gear level (testing until real gear exists)")
+## F7 cycles these. Player damage is multiplied by the power; max health by 0.5 + 0.5 x power.
+## The boss kill times in the dungeon spec are aimed at BiS (power 1.0).
+@export var gear_tier_names: Array[String] = ["White", "Green", "Blue", "Purple", "Best in slot"]
+@export var gear_tier_power: Array[float] = [0.5, 0.6, 0.75, 0.9, 1.0]
+
 @export_group("Stormcaller")
 @export var max_health: float = 1000.0
 @export var max_mana: float = 200.0

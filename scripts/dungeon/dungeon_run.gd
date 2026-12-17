@@ -258,8 +258,14 @@ func _roll_loot(boss: BossBase) -> void:
 	var won: String = result["recipe_won"]
 	if won != "":
 		Game.won_recipes.append(won)
-		Game.save_progress()
-	var text := "[b]Loot from %s[/b]\n" % boss.display_name + "\n".join(result["lines"])
+	var lost := 0
+	for it: Dictionary in result["items"]:
+		if not Game.bag.add(it):
+			lost += 1
+	Game.save_progress()
+	var text := "[b]Loot from %s[/b]  (saved to your bag, B to open)\n" % boss.display_name + "\n".join(result["lines"])
+	if lost > 0:
+		text += "\n[color=#ff6060]Your bag is full: %d item%s left behind.[/color]" % [lost, "" if lost == 1 else "s"]
 	hud.show_loot(text)
 	for line: String in result["lines"]:
 		Game.log_text(_strip_bbcode(line))

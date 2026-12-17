@@ -19,6 +19,7 @@ var _phase3_time: float = 0.0
 var names_carved: int = 0
 var named: bool = false
 var unwritten: bool = false
+var _hunt_wave: int = 0
 var _name_pickups: Array[RunePickup] = []
 
 
@@ -72,7 +73,7 @@ func phase_name() -> String:
 			if named:
 				return "Phase 3: NAMED, +50% damage taken"
 			if unwritten:
-				return "Phase 3: UNWRITTEN (enraged). Names carved %d/%d" % [names_carved, name_rune_count()]
+				return "Phase 3: UNWRITTEN! Burn him down. Hunt wave %d" % _hunt_wave
 			return "Phase 3: Carve his name! %d/%d carved, Unwriting in %ds" % [names_carved, name_rune_count(), int(left)]
 
 
@@ -101,6 +102,11 @@ func _boss_tick(delta: float, p: Player) -> void:
 		_enter_phase_3()
 	if phase == 3 and not named and not unwritten and fight_time() - _phase3_time >= f("unwriting_seconds"):
 		_unwriting()
+	if unwritten and every(&"unwriting_wave", f("unwriting_wave_interval")):
+		_hunt_wave += 1
+		for i in _hunt_wave:
+			_spawn_ghost(p)
+		Game.log_text("The Wild Hunt grows: %d ghost%s." % [_hunt_wave, "" if _hunt_wave == 1 else "s"])
 	# Ghosts chase whoever carries a rune.
 	if p.carrying != &"" and every(&"ghost", f("ghost_interval")):
 		_spawn_ghost(p)
@@ -319,11 +325,14 @@ func on_name_carved() -> void:
 		Game.announce("Name Rune carved (%d/%d). His blows weaken." % [names_carved, name_rune_count()], Color(1.0, 0.85, 0.3))
 
 
+## Soft wipe: his name is gone for good. He rages, and the Wild Hunt comes in growing waves
+## (1 ghost, then 2, then 3...) every few seconds until he dies or you do.
 func _unwriting() -> void:
 	unwritten = true
 	names_carved = 0
 	runestone.reset_carving()
-	Game.announce("UNWRITING! Hrafnkel scratches his name away and rages. Carve it again!", Color(1.0, 0.3, 0.3))
+	runestone.active = false
+	Game.announce("UNWRITING! His name is lost. Hrafnkel rages and the Wild Hunt rises. Burn him down!", Color(1.0, 0.3, 0.3))
 	var p := player()
 	if p != null and p.carrying == &"name_rune":
 		p.carrying = &""
@@ -331,7 +340,8 @@ func _unwriting() -> void:
 		if is_instance_valid(r):
 			r.queue_free()
 	_name_pickups.clear()
-	_spawn_name_runes(name_rune_count())
+	_hunt_wave = 0
+	timers[&"unwriting_wave"] = 0.0
 
 
 func _on_reset() -> void:
@@ -345,6 +355,7 @@ func _on_reset() -> void:
 	names_carved = 0
 	named = false
 	unwritten = false
+	_hunt_wave = 0
 	_name_pickups.clear()
 	if water != null:
 		water.set_level(-0.6, 1.0)

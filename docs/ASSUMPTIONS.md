@@ -108,4 +108,9 @@ Legend: **Spec** = the spec already said this as a [Guess], I just used it. **Ne
 5. A10: **changed.** Targeted spells hit the locked (Tab or clicked) target and fall back to the crosshair; aimed spells go where you face. Y flips it (T is now the shield).
 6. A13: **changed.** WoW-style spell queue: press within the last 0.5s of a cast or GCD and it fires next. Off-GCD instants (interrupt, dash, defensives) fire mid-cast. Window in `combat_tuning.tres`.
 7. A15: **changed.** Out-of-combat regen is 2%/s. New **Rest** (C): sit to eat and drink, 10% health and mana per second, out of combat only, broken by moving, casting or damage. A stand-in until fishing, gathering and cooking exist.
+9. A43: the boss kill times (about 2.5, 3 and 5 min solo) are the target for **best-in-slot** gear. White gear should be much slower, and feats should need near-perfect play. Until real gear exists, **F7** cycles a test gear level (White 50% power up to BiS 100%, in `combat_tuning.tres`). Boss health may need raising after your first playtest.
+10. A45: confirmed. Devour eats the last ability that hit **Morrigh** and throws it back 25% stronger solo. The challenge is finding a hit that's big enough without killing yourself.
+11. A48: **changed.** Unwriting is a soft wipe: no new Name Runes, he enrages, and ghost waves grow (1, 2, 3...) every 5s until he dies or you do. `unwriting_wave_interval` in `hrafnkel.tres`.
+12. A30: confirmed. A death sends you back to the last checkpoint with cleared packs still dead, so you can change gear and food and pull again.
+13. A51: **changed.** A simple bag (30 slots, B to open) keeps boss loot between sessions. Materials stack. When it's full, extra items are left behind.
 8. A12: **changed.** R interrupt, Shift dash, T shield, F defensive, E interact, C rest, Y targeting toggle. Players will be able to rebind keys later (not built yet).

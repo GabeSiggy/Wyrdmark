@@ -47,6 +47,8 @@ var _death_text: Label
 var _loot: PanelContainer
 var _loot_text: RichTextLabel
 var _tooltip: Label
+var _bag: PanelContainer
+var _bag_text: RichTextLabel
 
 
 func _ready() -> void:
@@ -64,6 +66,7 @@ func _ready() -> void:
 	_build_help()
 	_build_death()
 	_build_loot()
+	_build_bag()
 	Game.announced.connect(_on_announce)
 	Game.log_line.connect(_on_log)
 
@@ -111,6 +114,8 @@ func _place(c: Control, anchor: int, offset: Vector2) -> void:
 			a = Vector2(1.0, 0.0)
 		Control.PRESET_BOTTOM_LEFT:
 			a = Vector2(0.0, 1.0)
+		Control.PRESET_BOTTOM_RIGHT:
+			a = Vector2(1.0, 1.0)
 		Control.PRESET_CENTER_BOTTOM:
 			a = Vector2(0.5, 1.0)
 		Control.PRESET_CENTER:
@@ -354,6 +359,7 @@ aimed spells (4) go where you face.
 Y: let the crosshair win instead
 Esc: clear target
 C: rest (eat and drink) out of combat
+B: open your bag
 
 1 Drench (Soak, Tide)
 2 Lightning Bolt (chains on Soaked, Spark)
@@ -369,7 +375,8 @@ Press a spell near the end of a cast to queue it
 Slate: 3 Spark = Thunderstorm,
 3 Tide = Whirlpool, mixed = Electrified Water
 
-Testing: F9 god mode, F10 damage x5,
+Testing: F7 gear level, F9 god mode,
+F10 damage x5,
 F11 skip to next section (dungeon)"""
 	_help.add_child(l)
 
@@ -393,9 +400,32 @@ func _build_loot() -> void:
 	_loot.visible = false
 
 
+func _build_bag() -> void:
+	_bag = _panel(Vector2(-476, -120), Vector2(460, 0), Control.PRESET_BOTTOM_RIGHT)
+	_bag_text = RichTextLabel.new()
+	_bag_text.bbcode_enabled = true
+	_bag_text.fit_content = true
+	_bag_text.custom_minimum_size = Vector2(440, 0)
+	_bag_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bag.add_child(_bag_text)
+	_bag.visible = false
+
+
+func _refresh_bag() -> void:
+	var b := Game.bag
+	var lines: Array[String] = ["[b]Bag[/b]  %d / %d slots   (B closes)" % [b.used(), b.slots]]
+	if b.items.is_empty():
+		lines.append("[color=#9aa]Empty. Kill bosses in Saltgrave Barrow to fill it.[/color]")
+	for it in b.items:
+		lines.append(LootRoller.describe(it))
+	_bag_text.text = "\n".join(lines)
+
+
 func show_loot(bbcode: String, seconds: float = 14.0) -> void:
 	_loot_text.text = bbcode
 	_loot.visible = true
+	if _bag.visible:
+		_refresh_bag()
 	get_tree().create_timer(seconds).timeout.connect(func() -> void: _loot.visible = false)
 
 
@@ -422,6 +452,10 @@ func _on_log(text: String) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"toggle_help"):
 		_help.visible = not _help.visible
+	elif event.is_action_pressed(&"toggle_bag"):
+		_bag.visible = not _bag.visible
+		if _bag.visible:
+			_refresh_bag()
 
 
 func _show_tooltip(i: int) -> void:
@@ -577,6 +611,7 @@ func _update_meter() -> void:
 	lines.append("Damage: %d   DPS: %d" % [int(combat.meter_total), int(combat.meter_dps())])
 	lines.append("Chain jumps: %d   Longest chain: %d" % [combat.meter_chain_hits, combat.meter_best_chain])
 	lines.append("Targeting: " + player.targeting.mode_name())
+	lines.append("Gear (F7): " + combat.tuning.gear_tier_names[Game.gear_tier])
 	var flags: Array[String] = []
 	if Game.debug_god_mode:
 		flags.append("GOD MODE")

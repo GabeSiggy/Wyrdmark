@@ -10,7 +10,7 @@ A first playable build to test whether the core loop feels good: soak enemies, c
 
 **In:** the Stormcaller's base kit (10 abilities), shared combat frame (GCD, cooldowns, casting, Rune Slate, Soaked, hybrid targeting), a Training Yard, all 7 areas of Saltgrave Barrow as greybox, 9 trash types plus adds, all 3 bosses with their solo variants, Normal and Hard, feats, Wyrd luck, loot rolls shown on screen, checkpoints and wipes.
 
-**Out:** multiplayer and the duo/trio variants, the Barrow Knight and Ogham Seer, an inventory (loot is shown but not kept), the gearing systems (enchanting, runes on gear, salvage), art and audio, the Stormcaller's extra abilities and combos.
+**Out:** multiplayer and the duo/trio variants, the Barrow Knight and Ogham Seer, equipping gear (loot goes into a simple bag but can't be worn yet), the gearing systems (enchanting, runes on gear, salvage), art and audio, the Stormcaller's extra abilities and combos.
 
 ## Requirements covered
 
@@ -74,4 +74,6 @@ From `specs/saltgrave-barrow/spec.md`:
 - [x] P10 Hrafnkel solo, all three phases (DT9)
 - [x] P11 Feats, Wyrd luck, loot rolls, run flow (DT10 to DT12)
 - [x] P12 Self-playing tests: full dungeon clear and a balance run
-- [ ] P13 Gabriel's playtest and tuning pass (DT13)
+- [x] P13 Assumption review batch 1 to 3: spell queue, Rest, new keys, locked-target default, solo ghost timer, Unwriting soft wipe, F7 test gear levels
+- [x] P14 Simple bag: boss loot is saved (30 slots, materials stack, B to open)
+- [ ] P15 Gabriel's playtest and tuning pass (DT13)

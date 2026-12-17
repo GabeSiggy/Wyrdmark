@@ -1,8 +1,8 @@
 class_name LootRoller
 extends RefCounted
 ## Rolls personal loot for one boss kill (dungeon spec D17 to D19, gearing spec loot split).
-## Returns lines of BBCode for the loot window. Pure apart from the random numbers, so tests
-## can pass a seeded RandomNumberGenerator.
+## Returns {"items": [...], "lines": [...BBCode...], "recipe_won": name or ""}. Items use the Bag format.
+## Pure apart from the random numbers, so tests can pass a seeded RandomNumberGenerator.
 
 const RARITY_COLORS := {
 	"White": "#e6e6e6", "Green": "#3ddc4a", "Blue": "#4aa3ff", "Purple": "#b46cff", "Orange": "#ff9a2e", "Cyan": "#3ff0f0",
@@ -11,14 +11,14 @@ const RARITY_COLORS := {
 
 static func roll(table: LootTable, boss_id: String, hard: bool, feats_done: int, clears: int, won_recipes: Array, rng: RandomNumberGenerator) -> Dictionary:
 	var b: Dictionary = table.bosses[boss_id]
-	var lines: Array[String] = []
+	var items: Array[Dictionary] = []
 	var r := rng.randf()
 	var give_gear := r < table.gear_chance + table.both_chance
 	var give_mats := r >= table.gear_chance
 	if give_gear:
-		lines.append(_gear_line(table, b, hard, rng))
+		items.append(_gear(table, b, hard, rng))
 	if give_mats:
-		lines.append_array(_mats_lines(table, b, rng))
+		items.append_array(_mats(table, b, rng))
 	# Rare best-in-slot enchant recipe for your class: group roll, boosted by Wyrd luck if not owned yet.
 	var recipe: String = b["recipe"]
 	var chance := table.recipe_base_chance
@@ -27,17 +27,33 @@ static func roll(table: LootTable, boss_id: String, hard: bool, feats_done: int,
 		chance += table.feat_bonus_per_feat * feats_done + table.clear_bonus_per_clear * clears
 	var won := rng.randf() < chance
 	if won:
-		lines.append("[color=#ff9a2e]Recipe: %s[/color] (you won the roll!)" % recipe)
+		items.append({"kind": "recipe", "name": "Recipe: " + recipe})
+	var lines: Array[String] = []
+	for it in items:
+		lines.append(describe(it))
 	lines.append("[color=#9aa]Recipe roll chance this kill: %.2f%%%s[/color]" % [chance * 100.0, " (already owned)" if owned else ""])
-	return {"lines": lines, "recipe_won": recipe if won else ""}
+	return {"items": items, "lines": lines, "recipe_won": recipe if won else ""}
 
 
-static func _gear_line(table: LootTable, b: Dictionary, hard: bool, rng: RandomNumberGenerator) -> String:
-	var items: Array = b["items"]
-	var slots: Array = b["slots"]
-	var i := rng.randi_range(0, items.size() - 1)
-	var item: String = items[i]
-	var slot: String = slots[i]
+## One line of BBCode for the loot window and the bag.
+static func describe(it: Dictionary) -> String:
+	match it.get("kind"):
+		"gear":
+			return "[color=%s]%s[/color] (%s %s, item level %d)  %s" % [RARITY_COLORS.get(it["rarity"], "#fff"), it["name"], it["rarity"], it["slot"], int(it["item_level"]), it["stats"]]
+		"material":
+			var color := "#7fd3ff" if String(it["name"]).begins_with("Rune stone") else "#ddd"
+			return "[color=%s]%s[/color] x%d" % [color, it["name"], int(it["count"])]
+		"recipe":
+			return "[color=#ff9a2e]%s[/color]" % it["name"]
+	return str(it.get("name", "?"))
+
+
+static func _gear(table: LootTable, b: Dictionary, hard: bool, rng: RandomNumberGenerator) -> Dictionary:
+	var item_names: Array = b["items"]
+	var slot_names: Array = b["slots"]
+	var i := rng.randi_range(0, item_names.size() - 1)
+	var item: String = item_names[i]
+	var slot: String = slot_names[i]
 	var rarity := _pick_rarity(b["rarity"], rng)
 	if hard:
 		var idx := table.rarity_order.find(rarity)
@@ -51,9 +67,8 @@ static func _gear_line(table: LootTable, b: Dictionary, hard: bool, rng: RandomN
 		item = b["cyan"]
 		slot = "Weapon"
 		rarity = "Cyan"
-	var ilvl := table.base_item_level + (5 if hard else 0)
-	var stats := _roll_stats(table, rng)
-	return "[color=%s]%s[/color] (%s %s, item level %d)  %s" % [RARITY_COLORS.get(rarity, "#fff"), item, rarity, slot, ilvl, stats]
+	return {"kind": "gear", "name": item, "rarity": rarity, "slot": slot,
+		"item_level": table.base_item_level + (5 if hard else 0), "stats": _roll_stats(table, rng)}
 
 
 static func _pick_rarity(odds: Dictionary, rng: RandomNumberGenerator) -> String:
@@ -89,16 +104,18 @@ static func _roll_stats(table: LootTable, rng: RandomNumberGenerator) -> String:
 	return ", ".join(parts)
 
 
-static func _mats_lines(table: LootTable, b: Dictionary, rng: RandomNumberGenerator) -> Array[String]:
-	var lines: Array[String] = []
-	lines.append("%d Barrow Dust, %d Salt Shards" % [rng.randi_range(2, 5), rng.randi_range(0, 2)])
+static func _mats(table: LootTable, b: Dictionary, rng: RandomNumberGenerator) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	out.append({"kind": "material", "name": "Barrow Dust", "count": rng.randi_range(2, 5)})
+	var shards := rng.randi_range(0, 2)
+	if shards > 0:
+		out.append({"kind": "material", "name": "Salt Shards", "count": shards})
 	if rng.randf() < table.rune_stone_chance:
-		var count := rng.randi_range(1, 2)
-		for n in count:
-			lines.append("[color=#7fd3ff]Rune stone: %s[/color]" % pick_rune(table, b["favored_runes"], rng))
+		for n in rng.randi_range(1, 2):
+			out.append({"kind": "material", "name": "Rune stone: " + pick_rune(table, b["favored_runes"], rng), "count": 1})
 	if rng.randf() < table.polish_chance:
-		lines.append("[color=#ddd]Polishing Grit (clears runes from a piece)[/color]")
-	return lines
+		out.append({"kind": "material", "name": "Polishing Grit", "count": 1})
+	return out
 
 
 ## Favoured rune types are 3x as likely as the others.

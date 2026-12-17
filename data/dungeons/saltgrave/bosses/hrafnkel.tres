@@ -26,7 +26,8 @@ values = {
 "stormbrand_interval": 18.0,
 "tidal_crown_damage": 120.0,
 "tidal_crown_interval": 25.0,
-"unwriting_seconds": 75.0
+"unwriting_seconds": 75.0,
+"unwriting_wave_interval": 5.0
 }
 variants = {
 1: {
