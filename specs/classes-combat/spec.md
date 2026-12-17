@@ -80,7 +80,7 @@ Added 2026-12-17. Every class works like Neverwinter: a big pool of abilities, b
 - The same class can play melee, ranged or hybrid depending on what you slot. No separate specs are needed for that.
 - Loadouts are how players answer a dungeon's environment (see the design rule in `CLAUDE.md`): swap to the build that the terrain favours.
 
-**The bar** (12 buttons plus 2 passives) \[Guess on the counts and keys\]
+**The bar** (12 buttons plus 2 passives, confirmed by Gabriel 2026-12-17; keys Q and G are still \[Guess\])
 
 | Slot | Key | How many | What fits |
 | --- | --- | --- | --- |
@@ -152,6 +152,22 @@ Each class gets a few new abilities so that its off-style is a real choice. Numb
 - **Combo, Blackthorn Staff and Seed Pebble:** a staff hit makes every Seed Pebble you placed bloom 1s sooner.
 - **Combo, Root Sweep and Ogham Stone:** Root Sweep next to your stone gives it one extra pulse.
 
+### Extra passives (new)
+
+Each class has 6 passives and picks 2, so passives are a real choice. Most bend the class toward one style or trade one strength for another.
+
+| Class | Passive | Effect |
+| --- | --- | --- |
+| Stormcaller | Conductor | Arcs to Soaked enemies are 15 points more likely (50% becomes 65%). |
+| Stormcaller | Tidecaller | Water builders cost no mana and restore twice as much. |
+| Stormcaller | Stormborn | Each lightning crit takes 1s off your Ultimate's cooldown. |
+| Barrow Knight | Gravebound | Grit decays half as fast out of combat and caps at 120. |
+| Barrow Knight | Bloodsworn | Blood runes heal 25% more, but Grave runes make 20% less threat. |
+| Barrow Knight | Cold Iron | Interrupting with Hollow Bash gives 15 Grit and carves **Bone**. |
+| Ogham Seer | Elder Grove | Up to 3 Ogham Stones at once, but each lasts 3s less. |
+| Ogham Seer | Swift Sling | Pebbles regrow 25% faster. |
+| Ogham Seer | Rowan's Shelter | Rowan Ward on an ally under 30% health is 50% bigger. |
+
 ### Ability pool by slot
 
 **Stormcaller** (default "Tempest" loadout in bold)
@@ -161,7 +177,7 @@ Each class gets a few new abilities so that its off-style is a real choice. Numb
 - Spender: **Call the Thunderhead**. Ultimate: **Maelstrom**, Thunderbird Form
 - Interrupt: **Thunderclap**. Movement: **Riptide**, Squall Step
 - Guard: **Tide Barrier**, **Rain Ward**, Fog Bank
-- Passives: **Static**, Stormcharged Skin, **Gale Runner**
+- Passives: **Static**, Stormcharged Skin, **Gale Runner**, Conductor, Tidecaller, Stormborn
 
 **Barrow Knight** (default "Barrow Warden" loadout in bold)
 
@@ -170,7 +186,7 @@ Each class gets a few new abilities so that its off-style is a real choice. Numb
 - Spender: **Barrow Verdict**. Ultimate: **Crown of the Barrow King**, Unquiet Rest (safety or power: pick one)
 - Interrupt: **Hollow Bash**. Role: **Grave Call**. Movement: **Barrow Chains**, Deathless Charge
 - Guard: **Death's Toll**, **Bone Wall**, Shroud of the Barrow
-- Passives: **Bone Armor**, **Chill of the Mound**, Long Shackle
+- Passives: **Bone Armor**, **Chill of the Mound**, Long Shackle, Gravebound, Bloodsworn, Cold Iron
 
 **Ogham Seer** (default "Stone Sling" loadout in bold)
 
@@ -179,7 +195,7 @@ Each class gets a few new abilities so that its off-style is a real choice. Numb
 - Spender: **Raise Ogham Stone**. Ultimate: **Grove Circle**, Sacred Grove
 - Interrupt: **Stone's Silence**. Role: **Return from the Mound**. Movement: **Willow Step**, Wayfinder Stone
 - Guard: **Barkskin Ward**, **Rowan Ward**, Hawthorn Hedge
-- Passives: **Ley Line**, Stonehide, **Deep Pouch**
+- Passives: **Ley Line**, Stonehide, **Deep Pouch**, Elder Grove, Swift Sling, Rowan's Shelter
 
 **Example builds** (to check that each style works in playtests)
 
@@ -473,7 +489,8 @@ Build order runs from the shared frame to one playable class, then the other two
 - [ ] Seer ammo names: keep Pebbles and Dust, or something more Celtic (for example Sling Stones and Cairn Dust)?
 - [ ] Should the Stormcaller have a fire interaction (steam when fire meets Soaked) for the Phoenix fusion, or stay pure storm and water?
 - [ ] One spec per class in v1, or a second spec each (for example a melee Barrow Knight DPS)? Loadouts now cover melee, ranged and hybrid styles inside one class; a role change (tank to DPS) would still need a second spec.
-- [ ] Loadout shape: are 12 buttons plus 2 passives right, and do Q (ultimate) and G (role) feel good as keys?
+- [x] Loadout shape: 12 buttons plus 2 passives, confirmed. Each class picks 2 of 6 passives.
+- [ ] Do Q (ultimate) and G (role) feel good as keys?
 - [ ] Should the Spender stay fixed, or could some builds swap it for a second spender later?
 - [ ] Which secondary stats from the gearing spec map to each class priority? Needs the final stat list.
 - [ ] Later: brainstorm the 200+ rare rune procs now that classes are set.
