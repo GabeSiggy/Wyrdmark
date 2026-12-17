@@ -348,9 +348,12 @@ WASD move, Space jump
 Hold right mouse: look around / steer
 V: action camera (mouse always steers)
 Mouse wheel: zoom
-Tab: next target   Left click: target
-T: reticle first / tab target first
+Tab: next target   Left click: lock target
+Targeted spells hit your locked target;
+aimed spells (4) go where you face.
+Y: let the crosshair win instead
 Esc: clear target
+C: rest (eat and drink) out of combat
 
 1 Drench (Soak, Tide)
 2 Lightning Bolt (chains on Soaked, Spark)
@@ -358,9 +361,10 @@ Esc: clear target
 4 Tidal Surge (aimed cone, Soak, Tide)
 5 Call the Thunderhead (spends the Slate)
 6 Maelstrom (chain to every Soaked enemy)
-Q Thunderclap (interrupt)   E Riptide (dash)
-Z Tide Barrier (shield)   X Rain Ward
-F interact
+R Thunderclap (interrupt)   Shift Riptide (dash)
+T Tide Barrier (shield)   F Rain Ward
+E interact
+Press a spell near the end of a cast to queue it
 
 Slate: 3 Spark = Thunderstorm,
 3 Tide = Whirlpool, mixed = Electrified Water
@@ -476,7 +480,7 @@ const PLAYER_AURAS := {
 	&"soaked": "Soaked", &"tide_barrier": "Tide Barrier", &"rain_ward": "Rain Ward", &"maelstrom": "Maelstrom",
 	&"stunned": "Stunned", &"rooted": "Rooted", &"silenced": "Silenced", &"grave_chill": "Grave Chill",
 	&"bindrune_seal": "BINDRUNE SEAL (step on a grave!)", &"blood_scrawl": "Blood Scrawl", &"seers_blessing": "Seer's Blessing",
-	&"judgment": "JUDGED (move!)", &"strangled": "Strangled",
+	&"judgment": "JUDGED (move!)", &"strangled": "Strangled", &"resting": "Resting",
 }
 const ENEMY_AURAS := {
 	&"soaked": "Soaked", &"warded": "Warded", &"shelled": "Shell Up", &"locked_out": "Locked out", &"named": "NAMED",
@@ -594,7 +598,7 @@ func _update_prompt() -> void:
 		if d <= it.use_radius and d < best_d and it.current_prompt(player) != "":
 			best = it
 			best_d = d
-	_prompt.text = ("F: " + best.current_prompt(player)) if best != null else ""
+	_prompt.text = ("E: " + best.current_prompt(player)) if best != null else ""
 	player.nearby_interactable = best
 
 

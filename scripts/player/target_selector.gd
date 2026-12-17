@@ -1,7 +1,8 @@
 class_name TargetSelector
 extends Node
-## Hybrid targeting (classes spec C2): a tab target plus a reticle target under the screen centre.
-## A setting decides which one wins when both exist.
+## Hybrid targeting (classes spec C2): a locked (tab or clicked) target plus a reticle target under
+## the screen centre. Targeted spells hit the locked target and fall back to the reticle when nothing
+## is locked. Aimed spells (cones, lines) always go where you face. Y flips the default.
 
 enum Mode { RETICLE_FIRST, TAB_FIRST }
 
@@ -9,7 +10,7 @@ const MAX_RANGE := 45.0
 ## How far from the screen centre (in degrees) the reticle still "sees" an enemy.
 const RETICLE_ANGLE := 4.0
 
-var mode: Mode = Mode.RETICLE_FIRST
+var mode: Mode = Mode.TAB_FIRST
 var current_target: EnemyBase = null
 var reticle_target: EnemyBase = null
 var player: Player
@@ -29,7 +30,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func mode_name() -> String:
-	return "reticle first" if mode == Mode.RETICLE_FIRST else "tab target first"
+	return "reticle first" if mode == Mode.RETICLE_FIRST else "locked target first"
 
 
 func _process(_delta: float) -> void:

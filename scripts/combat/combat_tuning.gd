@@ -15,8 +15,13 @@ extends Resource
 @export var max_health: float = 1000.0
 @export var max_mana: float = 200.0
 @export var mana_regen_per_second: float = 5.0
-## Out of combat the player heals this fraction of max health per second.
-@export var out_of_combat_heal_per_second: float = 0.08
+## Out of combat the player slowly heals this fraction of max health per second.
+@export var out_of_combat_heal_per_second: float = 0.02
+## Resting (C, a stand-in for eating and drinking): health and mana per second, as a fraction of max.
+@export var rest_heal_per_second: float = 0.10
+@export var rest_mana_per_second: float = 0.10
+## Press again within this window before a cast or GCD ends and the ability fires as soon as it can.
+@export var spell_queue_window: float = 0.5
 
 @export_group("Soaked")
 @export var soaked_duration: float = 15.0

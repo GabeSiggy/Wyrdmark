@@ -186,6 +186,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		var mm := event as InputEventMouseMotion
 		camera_yaw -= mm.relative.x * MOUSE_SENSITIVITY
 		camera_pitch = clampf(camera_pitch - mm.relative.y * MOUSE_SENSITIVITY, -1.3, 0.6)
+	elif event.is_action_pressed(&"rest"):
+		start_rest()
 	elif event.is_action_pressed(&"interact"):
 		if nearby_interactable != null and is_instance_valid(nearby_interactable) and not is_dead:
 			nearby_interactable.interact(self)
@@ -274,9 +276,10 @@ func _process(delta: float) -> void:
 	var expired := auras.tick(delta)
 	if &"bindrune_seal" in expired:
 		bound()
-	# Out-of-combat regen so the demo moves quickly between pulls.
+	# Slow out-of-combat regen; Rest (C) is the fast way back to full.
 	if not in_combat() and health < max_health:
 		health = minf(max_health, health + max_health * tuning.out_of_combat_heal_per_second * delta)
+	_tick_rest(delta)
 	# Rain Ward heals while standing still.
 	if auras.has(&"rain_ward") and not is_moving:
 		heal(max_health * 0.01 * delta * (1.0 + lone_path_heal_bonus()), false)
@@ -289,6 +292,43 @@ func _process(delta: float) -> void:
 	elif carrying == &"name_rune":
 		_carry_mat.albedo_color = Color(1.0, 0.85, 0.3)
 	_body_mat.albedo_color = Color(0.22, 0.32, 0.5).lerp(Color(0.2, 0.5, 1.0), 0.5 if is_soaked() else 0.0)
+
+
+# ---------------------------------------------------------------- resting
+
+## Sit down to eat and drink (placeholder until cooking exists). Out of combat only;
+## moving, casting or taking damage stands you back up.
+func start_rest() -> void:
+	if is_dead or auras.has(&"resting"):
+		return
+	if in_combat():
+		Game.announce("You can't rest while in combat.", Color(1.0, 0.5, 0.4))
+		return
+	if is_moving or (combat != null and combat.casting != null):
+		Game.announce("Stand still to rest.", Color(1.0, 0.5, 0.4))
+		return
+	auras.apply(&"resting", INF)
+	Game.log_text("You sit down to eat and drink.")
+
+
+func stop_rest() -> void:
+	if auras.has(&"resting"):
+		auras.remove(&"resting")
+
+
+func _tick_rest(delta: float) -> void:
+	if not auras.has(&"resting"):
+		rotation.x = 0.0
+		return
+	if is_moving or in_combat() or (combat != null and combat.casting != null):
+		stop_rest()
+		return
+	health = minf(max_health, health + max_health * tuning.rest_heal_per_second * delta)
+	if combat != null:
+		combat.mana = minf(tuning.max_mana, combat.mana + tuning.max_mana * tuning.rest_mana_per_second * delta)
+	if health >= max_health and (combat == null or combat.mana >= tuning.max_mana):
+		stop_rest()
+		Game.log_text("You are fully rested.")
 
 
 # ---------------------------------------------------------------- health
@@ -344,6 +384,8 @@ func take_damage(amount: float, school: StringName, source_name: String, show_te
 	if show_text or amount > 0.0:
 		last_damage_time = Game.time
 	health -= amount
+	if amount > 0.0:
+		stop_rest()
 	if show_text and amount >= 1.0:
 		Fx.floating_text(get_parent(), center() + Vector3(0, 1.4, 0), "-" + str(int(amount)), Color(1.0, 0.35, 0.3))
 		Game.log_text("%s hits you for %d." % [source_name, int(amount)])

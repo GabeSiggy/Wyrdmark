@@ -21,6 +21,7 @@ func _initialize() -> void:
 	test_d19_favored_runes_are_more_likely()
 	test_loot_recipe_luck()
 	test_ability_files_load()
+	test_key_bindings()
 	print("\n%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -139,6 +140,18 @@ func test_loot_recipe_luck() -> void:
 	check(text.contains("20.00%"), "100 clears and 8 feats give a 20% recipe chance (dungeon spec example)")
 	var owned := LootRoller.roll(table, "hrafnkel", false, 8, 100, ["Enchant Head: Stormbrand Crown"], rng)
 	check("\n".join(owned["lines"]).contains("5.00%"), "an owned recipe drops back to the 5% base")
+
+
+func test_key_bindings() -> void:
+	InputSetup.register()
+	var key_of := func(action: StringName) -> int:
+		return (InputMap.action_get_events(action)[0] as InputEventKey).physical_keycode
+	check(key_of.call(&"dash") == KEY_SHIFT, "Shift dashes")
+	check(key_of.call(&"interrupt") == KEY_R, "R interrupts")
+	check(key_of.call(&"shield") == KEY_T, "T shields")
+	check(key_of.call(&"defensive") == KEY_F, "F is the defensive")
+	check(key_of.call(&"interact") == KEY_E, "E interacts")
+	check(key_of.call(&"toggle_target_mode") != KEY_T, "the targeting toggle no longer uses T")
 
 
 func test_ability_files_load() -> void:

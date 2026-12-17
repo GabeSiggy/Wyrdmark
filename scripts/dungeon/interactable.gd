@@ -35,7 +35,7 @@ func flat_distance(p: Vector3) -> float:
 	return Vector2(p.x - global_position.x, p.z - global_position.z).length()
 
 
-## Text for the "F:" prompt, or "" when it can't be used now.
+## Text for the "E:" prompt, or "" when it can't be used now.
 func current_prompt(_player: Player) -> String:
 	return prompt
 

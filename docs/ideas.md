@@ -9,3 +9,5 @@ Liked, but not being built yet.
 - **Multiplayer**: Godot host/join first, then a headless server, then Nakama for accounts and chat (see the tech stack research).
 - **Duo and trio boss variants**: Chained Harpoon (Brannoc), Feast (Morrigh), Soul Urn, hand graves with health and Rise (Hrafnkel).
 - **Real art**: stylised low-poly models, sound and music.
+- **Gathering and fishing professions** that feed **cooking**; food replaces the placeholder Rest button.
+- **Key rebinding** screen so players can move every ability.

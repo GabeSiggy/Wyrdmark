@@ -20,7 +20,7 @@ You only need to do steps 1 to 3 once.
 1. **Install Godot 4.8.** Go to <https://godotengine.org/download/windows/> and download **Godot Engine 4.8** (the normal version, not the ".NET" one). It is a zip with a single program inside. Unzip it anywhere, for example `C:\Godot`. There is no installer; you just run the `.exe`.
 2. **Get this repo onto your PC.** The easiest way is GitHub Desktop (<https://desktop.github.com/>): sign in, choose *File > Clone repository*, pick `GabeSiggy/Wyrdmark`, and choose a folder. Then switch to the branch of the pull request you want to try (top bar, *Current branch*). Without GitHub Desktop: on the GitHub page click the green **Code** button, then **Download ZIP**, and unzip it.
 3. **Open the project in Godot.** Start Godot. In the Project Manager click **Import**, browse to the repo folder, select the file `project.godot`, and click **Import** (or *Import & Edit*). The first open takes a minute while Godot prepares files.
-4. **Play.** Press **F5** (or the ▶ play button at the top right). The game starts in the Training Yard. Walk to a portal at the back of the yard and press **F** to enter Saltgrave Barrow.
+4. **Play.** Press **F5** (or the ▶ play button at the top right). The game starts in the Training Yard. Walk to a portal at the back of the yard and press **E** to enter Saltgrave Barrow.
 
 To stop the game, close its window or press **F8** in the editor.
 
@@ -36,21 +36,26 @@ To stop the game, close its window or press **F8** in the editor.
 | V | Action camera: the mouse always steers, aim with the centre reticle |
 | Mouse wheel | Zoom |
 | Tab | Next enemy in front of you |
-| Left click | Target what you click (or what's under the reticle in action camera) |
-| T | Switch targeting: "reticle first" or "tab target first" |
+| Left click | Lock onto what you click (or what's under the crosshair in action camera) |
+| Y | Switch targeting: "locked target first" (default) or "crosshair first" |
 | Esc | Clear target / leave action camera |
+| C | Rest: sit down to eat and drink. Out of combat only; moving or getting hit stands you up |
 | 1 | **Drench**: water, makes the target Soaked, carves a Tide rune |
 | 2 | **Lightning Bolt**: 2s cast; chains to 2 more Soaked enemies; carves Spark |
 | 3 | **Static Arc**: instant, works while moving; carves Spark |
 | 4 | **Tidal Surge**: cone in front of you; Soaks everything hit; carves Tide; breaks Ward Glyphs |
 | 5 | **Call the Thunderhead**: spends your Rune Slate (see below) |
 | 6 | **Maelstrom**: for 12s all lightning chains to every Soaked enemy |
-| Q | **Thunderclap**: interrupt |
-| E | **Riptide**: dash; the water trail Soaks enemies |
-| Z | **Tide Barrier**: shield |
-| X | **Rain Ward**: take 30% less damage, heal while standing still |
-| F | Use (portals, runestone) |
+| R | **Thunderclap**: interrupt (works mid-cast) |
+| Shift | **Riptide**: dash; the water trail Soaks enemies |
+| T | **Tide Barrier**: shield |
+| F | **Rain Ward**: take 30% less damage, heal while standing still |
+| E | Use (portals, runestone) |
 | H | Show or hide the controls panel |
+
+**Targeting.** Targeted spells (Drench, Lightning Bolt, Thunderclap) hit your locked target. If nothing is locked, they hit whatever is under the crosshair. Aimed spells (Tidal Surge) go where you face.
+
+**Spell queue.** Press your next spell in the last half second of a cast or global cooldown and it fires the moment it can.
 
 **The Rune Slate.** Your builders carve runes into 3 slots (shown above the action bar). Call the Thunderhead (5) reads them in order: each Spark calls a sky strike that chains through Soaked enemies; each Tide spreads Soaked around the target. A full Slate also gives a bonus: **3 Sparks = Thunderstorm** (hits every Soaked enemy), **3 Tides = Whirlpool** (pulls enemies together), **a mix = Electrified Water** (a shocking puddle).
 
@@ -64,7 +69,7 @@ To stop the game, close its window or press **F8** in the editor.
 4. **Hall of Standing Stones**: two packs, plus the optional Stonecircle: walk near the three stones on the left, watch which order they glow, then touch them in that order for Seer's Blessing.
 5. **Morrigh the Rune-Eater**: when she casts *Devour*, make your last hit a small one (Drench, Static Arc). If your last hit was Call the Thunderhead she throws it back at you. Step on Hungry Glyphs for free runes before she eats them.
 6. **The Unwritten Causeway**: a narrow path with waves every 12s that knock you into the water.
-7. **Hrafnkel the Unwritten**: pick up the green Hunt Rune (he takes +20% damage, but ghosts chase you; set it down in an empty grave to clear them; graves with hands steal it). When he stamps a *Bindrune Seal* on you, step onto any grave within 6s. In phase 2 stand on the raised stones before *Tidal Crown*. In phase 3 carry the gold Name Runes to his runestone and hold still while pressing F to carve them; when all 3 are carved he takes 50% more damage.
+7. **Hrafnkel the Unwritten**: pick up the green Hunt Rune (he takes +20% damage, but ghosts chase you; set it down in an empty grave to clear them; graves with hands steal it). When he stamps a *Bindrune Seal* on you, step onto any grave within 6s. In phase 2 stand on the raised stones before *Tidal Crown*. In phase 3 carry the gold Name Runes to his runestone, press E and hold still to carve them; when all 3 are carved he takes 50% more damage.
 
 ## Where things are
 

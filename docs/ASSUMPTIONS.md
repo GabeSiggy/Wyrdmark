@@ -105,3 +105,7 @@ Legend: **Spec** = the spec already said this as a [Guess], I just used it. **Ne
 2. A46: ghosts spawn every **5s solo** (3s in groups), so solo players have time to use the Hunt Rune damage boost and try the feats. Set in `hrafnkel.tres` `variants`.
 3. A28: Hard stays unlocked from the start while testing.
 4. A2: confirmed. The repo specs are the source of truth.
+5. A10: **changed.** Targeted spells hit the locked (Tab or clicked) target and fall back to the crosshair; aimed spells go where you face. Y flips it (T is now the shield).
+6. A13: **changed.** WoW-style spell queue: press within the last 0.5s of a cast or GCD and it fires next. Off-GCD instants (interrupt, dash, defensives) fire mid-cast. Window in `combat_tuning.tres`.
+7. A15: **changed.** Out-of-combat regen is 2%/s. New **Rest** (C): sit to eat and drink, 10% health and mana per second, out of combat only, broken by moving, casting or damage. A stand-in until fishing, gathering and cooking exist.
+8. A12: **changed.** R interrupt, Shift dash, T shield, F defensive, E interact, C rest, Y targeting toggle. Players will be able to rebind keys later (not built yet).

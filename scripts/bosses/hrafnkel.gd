@@ -278,7 +278,7 @@ func _enter_phase_3() -> void:
 	phase = 3
 	permanently_soaked = false
 	_phase3_time = fight_time()
-	Game.announce("Phase 3: The Unwritten Name! Carry the Name Runes to his runestone and carve them (F).", Color(1.0, 0.85, 0.3))
+	Game.announce("Phase 3: The Unwritten Name! Carry the Name Runes to his runestone and carve them (E).", Color(1.0, 0.85, 0.3))
 	if water != null:
 		water.set_level(-0.6, 2.5)
 	for g in graves:

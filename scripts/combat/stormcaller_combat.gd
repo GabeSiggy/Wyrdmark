@@ -15,7 +15,7 @@ const ABILITY_FILES: Array[String] = [
 ]
 const ACTIONS: Array[StringName] = [
 	&"ability_1", &"ability_2", &"ability_3", &"ability_4", &"ability_5", &"ability_6",
-	&"ability_q", &"ability_e", &"ability_z", &"ability_x",
+	&"interrupt", &"dash", &"shield", &"defensive",
 ]
 
 var tuning: CombatTuning
@@ -31,6 +31,8 @@ var cast_total: float = 0.0
 var cast_target: EnemyBase = null
 
 var _last_attack_time: float = -100.0
+## Bar slot waiting to fire when the current cast or GCD ends (-1 = none).
+var queued_index: int = -1
 var _rune_fade_timer: float = 0.0
 
 # Damage meter
@@ -86,6 +88,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	cooldowns.tick(delta)
+	_try_queued()
 	mana = minf(tuning.max_mana, mana + tuning.mana_regen_per_second * delta)
 	# Runes fade 10s after leaving combat.
 	if player.in_combat():
@@ -114,7 +117,28 @@ func _process(delta: float) -> void:
 					_execute(a, t)
 
 
+func _try_queued() -> void:
+	if queued_index < 0 or casting != null:
+		return
+	var a := abilities[queued_index]
+	if cooldowns.is_ready(a.id, a.on_gcd):
+		var i := queued_index
+		queued_index = -1
+		try_use(i)
+
+
+## True if pressing this ability now should queue it instead of failing (WoW-style spell queue).
+func _should_queue(a: AbilityData) -> bool:
+	var wait := cooldowns.remaining(a.id)
+	if a.on_gcd:
+		wait = maxf(wait, cooldowns.gcd_remaining)
+	if casting != null:
+		wait = maxf(wait, cast_remaining)
+	return wait > 0.0 and wait <= tuning.spell_queue_window
+
+
 func interrupt_own_cast(reason: String) -> void:
+	queued_index = -1
 	if casting == null:
 		return
 	casting = null
@@ -146,11 +170,13 @@ func try_use(index: int) -> bool:
 	if player.auras.has(&"silenced") and a.id != &"riptide":
 		error.emit("Silenced")
 		return false
-	if casting != null:
-		error.emit("Already casting")
-		return false
-	if not cooldowns.is_ready(a.id, a.on_gcd):
-		error.emit("Not ready yet")
+	# Off-GCD abilities (interrupt, dash, defensives) fire even mid-cast without stopping it.
+	var instant_off_gcd := not a.on_gcd and a.cast_time <= 0.0 and cooldowns.remaining(a.id) <= 0.0
+	if (casting != null and not instant_off_gcd) or not cooldowns.is_ready(a.id, a.on_gcd):
+		if _should_queue(a):
+			queued_index = index
+			return false
+		error.emit("Already casting" if casting != null else "Not ready yet")
 		return false
 	if mana < a.mana_cost:
 		error.emit("Not enough mana")

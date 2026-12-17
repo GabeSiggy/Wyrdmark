@@ -1,6 +1,6 @@
 class_name Runestone
 extends Interactable
-## Hrafnkel's defaced runestone. In phase 3, carry a Name Rune here and hold F to carve it (2s).
+## Hrafnkel's defaced runestone. In phase 3, carry a Name Rune here and press E to carve it (2s).
 
 signal carved
 
