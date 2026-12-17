@@ -10,7 +10,7 @@ A first playable build to test whether the core loop feels good: soak enemies, c
 
 **In:** the Stormcaller's base kit (10 abilities), shared combat frame (GCD, cooldowns, casting, Rune Slate, Soaked, hybrid targeting), a Training Yard, all 7 areas of Saltgrave Barrow as greybox, 9 trash types plus adds, all 3 bosses with their solo variants, Normal and Hard, feats, Wyrd luck, loot rolls shown on screen, checkpoints and wipes.
 
-**Out:** multiplayer and the duo/trio variants, the Barrow Knight and Ogham Seer, equipping gear (loot goes into a simple bag but can't be worn yet), the gearing systems (enchanting, runes on gear, salvage), art and audio, the Stormcaller's extra abilities and combos.
+**Out:** multiplayer and the duo/trio variants, equipping gear (loot goes into a simple bag but can't be worn yet), the gearing systems (enchanting, runes on gear, salvage), art and audio, every class's extra abilities and combos. (The Barrow Knight and Ogham Seer base kits were added on 2026-12-17: classes spec T8 and T9.)
 
 ## Requirements covered
 

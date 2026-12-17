@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"grind"
+display_name = "Grind"
+tooltip = "Off the global cooldown. Grind 2 Pebbles into 1 Dust (up to 3 Dust)."
+key_label = "3"
+color = Color(0.7, 0.65, 0.55, 1)
+resource_cost = 0.0
+resource_gain = 0.0
+ammo = &""
+ammo_cost = 0
+cooldown = 1.0
+cast_time = 0.0
+on_gcd = false
+castable_while_moving = false
+usable_while_silenced = false
+targeting = 2
+max_range = 40.0
+cone_angle_degrees = 90.0
+spends_slate = false
+snaps_action_camera = true
+max_targets = 0
+radius = 0.0
+school = &"none"
+damage = 0.0
+heal = 0.0
+applies_soaked = false
+chain_targets = 0
+carves_rune = &""
+interrupts = false
+absorb_fraction = 0.0
+damage_reduction = 0.0
+heal_per_second_fraction = 0.0
+buff_duration = 0.0
+tick_damage = 0.0
+tick_seconds = 1.0
+dash_distance = 0.0
+is_builder_or_filler = true

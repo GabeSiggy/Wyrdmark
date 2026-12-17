@@ -131,3 +131,63 @@ func click_target(screen_pos: Vector2) -> void:
 	var e := hit.collider as EnemyBase
 	if e != null:
 		set_target(e)
+
+
+## Tests and bots can set this to place ground abilities without aiming the camera.
+var ground_override: Variant = null
+
+
+## Where a Ground ability lands: the ground under the reticle, pulled in to max range.
+## If the reticle points at the sky, it lands max range ahead of you.
+func ground_point(max_range: float) -> Vector3:
+	if ground_override != null:
+		return ground_override
+	var from := player.global_position
+	var point := from + player.facing() * minf(max_range, 8.0)
+	var cam := player.camera
+	if cam != null and cam.is_inside_tree():
+		var origin := cam.global_position
+		var dir := -cam.global_basis.z
+		var query := PhysicsRayQueryParameters3D.create(origin, origin + dir * 200.0, EnemyBase.LAYER_WORLD)
+		var hit := player.get_world_3d().direct_space_state.intersect_ray(query)
+		if not hit.is_empty():
+			point = hit.position
+		else:
+			point = from + Vector3(dir.x, 0, dir.z).normalized() * max_range
+	var flat := Vector3(point.x - from.x, 0, point.z - from.z)
+	if flat.length() > max_range:
+		flat = flat.normalized() * max_range
+		point = Vector3(from.x + flat.x, point.y, from.z + flat.z)
+	return point
+
+
+## The first friendly unit or enemy on a straight line where you face (aimed shots such as
+## Pebble Shot). The line is flat, `width` metres either side. Returns null when nothing is hit.
+func first_on_line(range_m: float, width: float, include_allies: bool, include_enemies: bool) -> Node3D:
+	var origin := player.global_position
+	var fwd := player.facing()
+	fwd.y = 0.0
+	fwd = fwd.normalized()
+	var best: Node3D = null
+	var best_along := INF
+	var units: Array[Node3D] = []
+	if include_enemies:
+		for e in alive_enemies():
+			units.append(e)
+	if include_allies:
+		for n in get_tree().get_nodes_in_group(&"allies"):
+			var u := n as Node3D
+			if u != null and u != player and u.visible:
+				units.append(u)
+	for u in units:
+		var to := u.global_position - origin
+		to.y = 0.0
+		var along := to.dot(fwd)
+		if along < 0.0 or along > range_m:
+			continue
+		var side := (to - fwd * along).length()
+		var r: float = u.get(&"body_radius") if u.get(&"body_radius") != null else 0.5
+		if side <= width + r and along < best_along:
+			best = u
+			best_along = along
+	return best

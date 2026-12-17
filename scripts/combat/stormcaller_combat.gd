@@ -1,228 +1,125 @@
 class_name StormcallerCombat
-extends Node
-## The Stormcaller's whole kit: mana, GCD, cooldowns, casting, the Rune Slate and every ability.
+extends ClassCombat
+## The Stormcaller's kit: mana, Soaked, lightning arcs and the Tide/Spark Slate.
+## Shared rules (GCD, casting, queue, Slate, meter) live in ClassCombat.
 ## Numbers come from res://data/abilities/stormcaller/*.tres and res://data/tuning/combat_tuning.tres.
 
-signal error(text: String)
-signal ability_used(ability: AbilityData)
-## Fired for every hit the player lands (damage meter, feats).
-signal dealt_damage(hit: HitInfo, target: EnemyBase)
-
-## Action bar order. Index = slot on the bar.
-const ABILITY_FILES: Array[String] = [
-	"drench", "lightning_bolt", "static_arc", "tidal_surge", "call_the_thunderhead", "maelstrom",
-	"thunderclap", "riptide", "tide_barrier", "rain_ward",
-]
-const ACTIONS: Array[StringName] = [
-	&"ability_1", &"ability_2", &"ability_3", &"ability_4", &"ability_5", &"ability_6",
-	&"interrupt", &"dash", &"shield", &"defensive",
-]
-
-var tuning: CombatTuning
-var abilities: Array[AbilityData] = []
 var mana: float = 200.0
-var slate := RuneSlate.new()
-var cooldowns := CooldownTracker.new()
-var player: Player
-
-var casting: AbilityData = null
-var cast_remaining: float = 0.0
-var cast_total: float = 0.0
-var cast_target: EnemyBase = null
-
-var _last_attack_time: float = -100.0
-## Bar slot waiting to fire when the current cast or GCD ends (-1 = none).
-var queued_index: int = -1
-var _rune_fade_timer: float = 0.0
-
-# Damage meter
-var meter_total: float = 0.0
-var meter_start: float = -1.0
-var meter_last: float = -1.0
 var meter_chain_hits: int = 0
 var meter_best_chain: int = 0
 
 
-func _ready() -> void:
-	player = get_parent() as Player
-	tuning = load("res://data/tuning/combat_tuning.tres")
+func _init() -> void:
+	class_id = &"stormcaller"
+
+
+func _class_ready() -> void:
 	mana = tuning.max_mana
-	for file in ABILITY_FILES:
-		var a := load("res://data/abilities/stormcaller/%s.tres" % file) as AbilityData
-		assert(a != null, "Missing ability file " + file)
-		abilities.append(a)
 
 
-func ability(id: StringName) -> AbilityData:
-	for a in abilities:
-		if a.id == id:
-			return a
-	return null
+func _class_process(delta: float) -> void:
+	mana = minf(tuning.max_mana, mana + tuning.mana_regen_per_second * delta)
+	# Rain Ward heals 1% max health per second while standing still.
+	if player.auras.has(&"rain_ward") and not player.is_moving and not player.is_dead:
+		player.receive_heal(player.max_health * 0.01 * delta * (1.0 + lone_path_heal_bonus()), false)
 
 
-func now() -> float:
-	return Game.time
+func resource_value() -> float:
+	return mana
 
 
-func recently_attacked() -> bool:
-	return now() - _last_attack_time < tuning.out_of_combat_seconds
+func resource_max() -> float:
+	return tuning.max_mana
 
 
-func gcd_length() -> float:
-	return CooldownTracker.gcd_length(tuning.base_gcd, tuning.haste, tuning.gcd_floor)
+func resource_name() -> String:
+	return "mana"
+
+
+func _set_resource(v: float) -> void:
+	mana = v
 
 
 func has_maelstrom() -> bool:
 	return player.auras.has(&"maelstrom")
 
 
-# ---------------------------------------------------------------- input and loop
-
-func _unhandled_input(event: InputEvent) -> void:
-	for i in ACTIONS.size():
-		if event.is_action_pressed(ACTIONS[i]):
-			try_use(i)
-			get_viewport().set_input_as_handled()
-			return
-
-
-func _process(delta: float) -> void:
-	cooldowns.tick(delta)
-	_try_queued()
-	mana = minf(tuning.max_mana, mana + tuning.mana_regen_per_second * delta)
-	# Runes fade 10s after leaving combat.
-	if player.in_combat():
-		_rune_fade_timer = 0.0
-	else:
-		_rune_fade_timer += delta
-		if _rune_fade_timer >= tuning.rune_fade_seconds and not slate.is_empty():
-			slate.clear()
-	if casting != null:
-		if player.is_moving and not casting.castable_while_moving:
-			interrupt_own_cast("moved")
-		elif not player.can_act() or player.auras.has(&"silenced"):
-			interrupt_own_cast("stopped")
-		else:
-			cast_remaining -= delta
-			if cast_remaining <= 0.0:
-				var a := casting
-				var t := cast_target
-				casting = null
-				cast_target = null
-				if t != null and (not is_instance_valid(t) or t.is_dead):
-					t = null
-				if a.targeting == AbilityData.Targeting.TARGETED and t == null:
-					error.emit("Your target is gone")
-				else:
-					_execute(a, t)
-
-
-func _try_queued() -> void:
-	if queued_index < 0 or casting != null:
-		return
-	var a := abilities[queued_index]
-	if cooldowns.is_ready(a.id, a.on_gcd):
-		var i := queued_index
-		queued_index = -1
-		try_use(i)
-
-
-## True if pressing this ability now should queue it instead of failing (WoW-style spell queue).
-func _should_queue(a: AbilityData) -> bool:
-	var wait := cooldowns.remaining(a.id)
-	if a.on_gcd:
-		wait = maxf(wait, cooldowns.gcd_remaining)
-	if casting != null:
-		wait = maxf(wait, cast_remaining)
-	return wait > 0.0 and wait <= tuning.spell_queue_window
-
-
-func interrupt_own_cast(reason: String) -> void:
-	queued_index = -1
-	if casting == null:
-		return
-	casting = null
-	cast_target = null
-	error.emit("Cast stopped (%s)" % reason)
-
-
-func on_player_died() -> void:
-	casting = null
-	slate.clear()
+func slot_highlighted(a: AbilityData) -> bool:
+	return a.id == &"maelstrom" and has_maelstrom()
 
 
 func reset_for_respawn() -> void:
+	super.reset_for_respawn()
 	mana = tuning.max_mana
-	cooldowns.reset_all()
-	slate.clear()
 
 
-# ---------------------------------------------------------------- using abilities
-
-## Tries to use the ability in bar slot `index`. Returns true if it started or fired.
-func try_use(index: int) -> bool:
-	if index < 0 or index >= abilities.size():
-		return false
-	var a := abilities[index]
-	if not player.can_act():
-		error.emit("You can't do that right now")
-		return false
-	if player.auras.has(&"silenced") and a.id != &"riptide":
-		error.emit("Silenced")
-		return false
-	# Off-GCD abilities (interrupt, dash, defensives) fire even mid-cast without stopping it.
-	var instant_off_gcd := not a.on_gcd and a.cast_time <= 0.0 and cooldowns.remaining(a.id) <= 0.0
-	if (casting != null and not instant_off_gcd) or not cooldowns.is_ready(a.id, a.on_gcd):
-		if _should_queue(a):
-			queued_index = index
-			return false
-		error.emit("Already casting" if casting != null else "Not ready yet")
-		return false
-	if mana < a.mana_cost:
-		error.emit("Not enough mana")
-		return false
-	var target: EnemyBase = null
-	if a.targeting == AbilityData.Targeting.SLATE_SPENDER:
-		if slate.is_empty():
-			error.emit("Your Rune Slate is empty")
-			return false
-		if player.carrying == &"name_rune":
-			error.emit("You can't read the Slate while carrying a Name Rune")
-			return false
-	if a.targeting == AbilityData.Targeting.TARGETED or a.targeting == AbilityData.Targeting.SLATE_SPENDER:
-		target = player.targeting.resolve_enemy()
-		if target == null:
-			error.emit("No target")
-			return false
-		if player.global_position.distance_to(target.global_position) > a.max_range:
-			error.emit("Out of range")
-			return false
-		if player.targeting.current_target == null:
-			player.targeting.set_target(target)
-	if a.cast_time > 0.0:
-		if player.is_moving and not a.castable_while_moving:
-			error.emit("Can't cast while moving")
-			return false
-		casting = a
-		cast_total = a.cast_time / (1.0 + tuning.haste)
-		cast_remaining = cast_total
-		cast_target = target
-		if a.on_gcd:
-			cooldowns.start_gcd(gcd_length())
-		return true
-	if a.on_gcd:
-		cooldowns.start_gcd(gcd_length())
-	_execute(a, target)
-	return true
+func rest_tick(delta: float) -> void:
+	mana = minf(tuning.max_mana, mana + tuning.max_mana * tuning.rest_mana_per_second * delta)
 
 
-func _execute(a: AbilityData, target: EnemyBase) -> void:
-	if mana < a.mana_cost:
-		error.emit("Not enough mana")
-		return
-	mana = clampf(mana - a.mana_cost + a.mana_gain, 0.0, tuning.max_mana)
-	cooldowns.start(a.id, a.cooldown)
-	_last_attack_time = now()
+func resource_rested() -> bool:
+	return mana >= tuning.max_mana
+
+
+func lone_path_damage_reduction() -> float:
+	return tuning.lone_path_damage_reduction[clampi(Game.party_size, 1, 3) - 1]
+
+
+func lone_path_heal_bonus() -> float:
+	return tuning.lone_path_heal_bonus[clampi(Game.party_size, 1, 3) - 1]
+
+
+func damage_taken_multiplier() -> float:
+	return 1.0 - 0.3 if player.auras.has(&"rain_ward") else 1.0
+
+
+func _class_damage_multiplier(target: EnemyBase, school: StringName) -> float:
+	if school == &"lightning" and target.is_soaked():
+		return 1.0 + tuning.soaked_lightning_bonus
+	return 1.0
+
+
+func _on_meter_reset() -> void:
+	meter_chain_hits = 0
+	meter_best_chain = 0
+
+
+func rune_letter(r: StringName) -> String:
+	return "S" if r == &"spark" else "T"
+
+
+func rune_color(r: StringName) -> Color:
+	return Color(0.85, 0.75, 0.2, 0.95) if r == &"spark" else Color(0.2, 0.45, 0.9, 0.95)
+
+
+func pattern_hint() -> String:
+	match pattern():
+		&"triad":
+			return "Triad: " + ("Thunderstorm" if slate.runes[0] == &"spark" else "Whirlpool")
+		&"weave":
+			return "Weave: Electrified Water"
+	return "Rune Slate" if slate.is_empty() else ""
+
+
+func meter_lines() -> Array[String]:
+	return ["Chain jumps: %d   Longest chain: %d" % [meter_chain_hits, meter_best_chain]]
+
+
+func help_text() -> String:
+	return """1 Drench (Soak, Tide)
+2 Lightning Bolt (arcs to Soaked, Spark)
+3 Static Arc (instant, Spark)
+4 Tidal Surge (aimed cone, Soak, Tide)
+5 Call the Thunderhead (spends the Slate)
+6 Maelstrom (chain to every Soaked enemy)
+R Thunderclap (interrupt)   Shift Riptide (dash)
+T Tide Barrier (shield)   F Rain Ward
+
+Slate: 3 Spark = Thunderstorm,
+3 Tide = Whirlpool, mixed = Electrified Water"""
+
+
+func _execute_ability(a: AbilityData, target: EnemyBase) -> void:
 	match a.id:
 		&"drench":
 			_hit(target, a.damage, &"water", a)
@@ -255,43 +152,12 @@ func _execute(a: AbilityData, target: EnemyBase) -> void:
 		&"rain_ward":
 			player.auras.apply(&"rain_ward", a.buff_duration)
 			Fx.burst(player.get_parent(), player.center() + Vector3(0, 2, 0), Fx.WATER_COLOR, 2.0, 0.8)
-	slate.carve(a.carves_rune)
 	# Spec: each Drench while Tide Barrier holds restores 2% of max health to it.
 	if a.id == &"drench" and player.auras.has(&"tide_barrier"):
 		player.auras.set_value(&"tide_barrier", player.auras.value(&"tide_barrier") + player.max_health * 0.02)
-	ability_used.emit(a)
 
 
 # ---------------------------------------------------------------- damage
-
-## Deals damage from the player to an enemy, adding Soaked bonus and crits.
-func deal_damage(target: EnemyBase, base: float, school: StringName, a: AbilityData, ability_name: String = "", is_aimed: bool = false) -> HitInfo:
-	if target == null or target.is_dead:
-		return null
-	var amount := base * Game.debug_damage_multiplier * player.gear_power()
-	if school == &"lightning" and target.is_soaked():
-		amount *= 1.0 + tuning.soaked_lightning_bonus
-	var hit := HitInfo.new()
-	hit.is_crit = randf() < tuning.crit_chance
-	if hit.is_crit:
-		amount *= tuning.crit_multiplier
-	hit.amount = amount
-	hit.school = school
-	hit.source = player
-	hit.is_aimed = is_aimed
-	if a != null:
-		hit.ability_id = a.id
-		hit.ability_name = a.display_name if ability_name == "" else ability_name
-		hit.is_small = a.is_builder_or_filler
-	else:
-		hit.ability_name = ability_name
-		hit.is_small = true
-	target.take_hit(hit)
-	_record_meter(hit.amount)
-	_last_attack_time = now()
-	dealt_damage.emit(hit, target)
-	return hit
-
 
 func _hit(target: EnemyBase, base: float, school: StringName, a: AbilityData) -> HitInfo:
 	return deal_damage(target, base, school, a)
@@ -425,23 +291,3 @@ func _electrified_water(a: AbilityData, at: Vector3) -> void:
 	puddle.duration = tuning.puddle_duration
 	player.get_parent().add_child(puddle)
 	puddle.global_position = Vector3(at.x, at.y, at.z)
-
-
-# ---------------------------------------------------------------- damage meter
-
-func _record_meter(amount: float) -> void:
-	var t := now()
-	if meter_start < 0.0 or t - meter_last > tuning.out_of_combat_seconds:
-		meter_start = t
-		meter_total = 0.0
-		meter_chain_hits = 0
-		meter_best_chain = 0
-	meter_total += amount
-	meter_last = t
-
-
-func meter_dps() -> float:
-	if meter_start < 0.0:
-		return 0.0
-	var end := now() if now() - meter_last <= tuning.out_of_combat_seconds else meter_last
-	return meter_total / maxf(end - meter_start, 1.0)
