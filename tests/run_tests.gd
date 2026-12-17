@@ -39,6 +39,7 @@ func _initialize() -> void:
 	test_d29_frenzy()
 	test_d32_pack_fury()
 	test_pull_pressure_data()
+	test_d34_rolled_packs()
 	print("\n%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -331,10 +332,10 @@ func test_d27_d28_threat_stacks() -> void:
 	var stacks := 0.0
 	for i in 15:
 		stacks = ThreatMath.add_stack(stacks, t.bleed_max_stacks)
-	check(is_equal_approx(stacks, 10.0), "D27 Bleed stacks stop at the cap (10)")
-	check(is_equal_approx(ThreatMath.bleed_per_second(4.0, t.bleed_damage_per_stack), 120.0), "D28 4 Bleed stacks deal 120 per second")
-	check(is_equal_approx(ThreatMath.rot_heal_multiplier(8.0, t.rot_per_stack), 0.6), "D28 8 Rot stacks cut healing by 40%")
-	check(is_equal_approx(ThreatMath.sunder_damage_multiplier(6.0, t.sunder_per_stack), 1.3), "D28 6 Sunder stacks add 30% damage taken")
+	check(is_equal_approx(stacks, 8.0), "D27 Bleed stacks stop at the cap (8)")
+	check(is_equal_approx(ThreatMath.bleed_per_second(4.0, 20.0), 80.0), "D28 4 Bleed stacks at 20 deal 80 per second")
+	check(is_equal_approx(ThreatMath.rot_heal_multiplier(6.0, 0.04), 0.76), "D28 6 Rot stacks at 4% cut healing by 24%")
+	check(is_equal_approx(ThreatMath.sunder_damage_multiplier(5.0, 0.04), 1.2), "D28 5 Sunder stacks at 4% add 20% damage taken")
 
 
 func test_d29_frenzy() -> void:
@@ -359,3 +360,14 @@ func test_pull_pressure_data() -> void:
 	check(raider.on_hit_threat == &"bleed" and wight.on_hit_threat == &"rot" and sentinel.on_hit_threat == &"sunder", "D27 each family has its threat")
 	check(is_equal_approx(crab.frenzy_below, 0.3), "D29 tide beasts frenzy at 30%")
 	check(tidecaller.silence_interval > 0.0, "D30 Tidecallers cast Drowning Hush")
+
+
+func test_d34_rolled_packs() -> void:
+	var swaps := {"ebbwalker_raider": ["ebbwalker_harpooner"]}
+	var ids: Array[StringName] = [&"ebbwalker_raider", &"ebbwalker_tidecaller"]
+	var kept := PackRoll.roll_members(ids, swaps, 0.35, [0.9, 0.0, 0.0, 0.0] as Array[float])
+	check(kept == ids, "D34 a high roll keeps the pack as written")
+	var swapped := PackRoll.roll_members(ids, swaps, 0.35, [0.1, 0.0, 0.1, 0.0] as Array[float])
+	check(swapped[0] == &"ebbwalker_harpooner" and swapped[1] == &"ebbwalker_tidecaller", "D34 a low roll swaps a Raider for a Harpooner; Tidecallers never swap")
+	var d := load("res://data/dungeons/saltgrave/dungeon.tres") as DungeonData
+	check(d.member_swaps.has("barrow_wight") and is_equal_approx(d.member_swap_chance, 0.35), "D34 Saltgrave has its swap list")

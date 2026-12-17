@@ -67,16 +67,16 @@ extends Resource
 
 @export_group("Pull pressure (dungeon spec D27 to D31)")
 ## Bleed: damage per second per stack, stack cap, seconds (refreshed by every new stack). [Guess]
-@export var bleed_damage_per_stack: float = 30.0
-@export var bleed_max_stacks: int = 10
+@export var bleed_damage_per_stack: float = 20.0
+@export var bleed_max_stacks: int = 8
 @export var bleed_seconds: float = 8.0
 ## Rot: healing taken reduced by this much per stack. [Guess]
-@export var rot_per_stack: float = 0.05
-@export var rot_max_stacks: int = 8
+@export var rot_per_stack: float = 0.04
+@export var rot_max_stacks: int = 6
 @export var rot_seconds: float = 8.0
 ## Sunder: damage taken raised by this much per stack. [Guess]
-@export var sunder_per_stack: float = 0.05
-@export var sunder_max_stacks: int = 6
+@export var sunder_per_stack: float = 0.04
+@export var sunder_max_stacks: int = 5
 @export var sunder_seconds: float = 10.0
 ## Frenzy: enemies below their data's frenzy_below fraction deal more damage and attack faster.
 @export var frenzy_damage_bonus: float = 0.5
@@ -85,3 +85,8 @@ extends Resource
 @export var trash_silence_seconds: float = 3.0
 ## After a trash stun, fear, root or silence ends, more trash CC does nothing for this long.
 @export var cc_immunity_seconds: float = 6.0
+
+@export_group("Enemy crits (dungeon spec D36)")
+## Trash hits can crit, like players do. [Guess]
+@export var enemy_crit_chance: float = 0.05
+@export var enemy_crit_multiplier: float = 1.5

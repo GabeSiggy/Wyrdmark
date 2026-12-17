@@ -34,3 +34,19 @@ extends Resource
 @export var death_throes_radius: float = 10.0
 @export var death_throes_damage_per_second: float = 150.0
 @export var death_throes_seconds: float = 4.0
+
+## Run-to-run variety (dungeon spec D34, D35). [Guess]
+## Chance each trash member swaps for another enemy of its family, and the swap list
+## (enemy id -> enemies it may become).
+@export var member_swap_chance: float = 0.35
+@export var member_swaps: Dictionary = {
+	"ebbwalker_raider": ["ebbwalker_harpooner"],
+	"ebbwalker_harpooner": ["ebbwalker_raider"],
+	"barrow_wight": ["barrow_skeleton"],
+	"barrow_skeleton": ["barrow_wight"],
+	"skerry_crab": ["kelp_strangler"],
+	"kelp_strangler": ["skerry_crab"],
+}
+## Each trash enemy spawns up to this many metres from its usual spot, turned up to this many degrees.
+@export var spawn_jitter_metres: float = 2.0
+@export var spawn_jitter_degrees: float = 45.0

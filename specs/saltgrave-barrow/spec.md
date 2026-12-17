@@ -118,10 +118,10 @@ Added 2026-12-17, picked by Gabriel. Big pulls must be earned. Pulling a whole a
 
 | Family | Threat | Where it comes from | Numbers |
 | --- | --- | --- | --- |
-| Ebbwalkers | Bleed: **Salt Wound** | Raider and Harpooner auto-attacks | 30 damage per second per stack, up to 10 stacks, 8s |
+| Ebbwalkers | Bleed: **Salt Wound** | Raider auto-attacks | 20 damage per second per stack, up to 8 stacks, 8s |
 | Ebbwalkers | Silence: **Drowning Hush** | Tidecaller, 2.5s interruptible cast every 14s | Silenced for 3s |
-| Barrow dead | Rot: **Barrow Rot** | Skeleton, Wight and Huscarl auto-attacks | -5% healing taken per stack, up to 8 stacks (-40%), 8s |
-| Rune constructs | Sunder: **Rune Sunder** | Runeward Sentinel auto-attacks | +5% damage taken per stack, up to 6 stacks (+30%), 10s |
+| Barrow dead | Rot: **Barrow Rot** | Skeleton, Wight and Huscarl auto-attacks | -4% healing taken per stack, up to 6 stacks (-24%), 8s |
+| Rune constructs | Sunder: **Rune Sunder** | Runeward Sentinel auto-attacks | +4% damage taken per stack, up to 5 stacks (+20%), 10s |
 | Tide beasts | Frenzy | Skerry Crab, Saltwyrm Hatchling, Kelp Strangler | Below 30% health: +50% damage, attacks 30% faster |
 
 **CC immunity.** After a stun, fear, root or silence from trash ends, the player is immune to trash CC for 6s (boss mechanics ignore it) \[Guess\] (`cc_immunity_seconds` in `combat_tuning.tres`). A big pull can't chain-lock you forever.
@@ -131,6 +131,13 @@ Added 2026-12-17, picked by Gabriel. Big pulls must be earned. Pulling a whole a
 - **Pack Fury:** every enemy deals +6% damage for each enemy in combat with you beyond the first 3, up to +36%.
 - **Death Throes:** each trash enemy that dies deals 150 damage per second for 4s to every player within 10m. Stacks with itself, so killing a whole pull at once hurts.
 - Numbers live in `dungeon.tres` (`pack_fury_*`, `death_throes_*`).
+
+**Run-to-run variety** (added 2026-12-17, Gabriel's idea) \[Guess on every number, in `dungeon.tres` and `combat_tuning.tres`\]
+
+- **Rolled packs:** each trash member has a 35% chance to swap for another enemy of its family: Raider ↔ Harpooner, Barrow Wight ↔ Barrow Skeleton, Skerry Crab ↔ Kelp Strangler. Casters and elites stay, so each pack keeps its job but a melee pack can turn ranged.
+- **Spawn wiggle:** each trash enemy spawns up to 2m from its usual spot and turned up to 45 degrees.
+- **Enemy crits:** trash hits crit 5% of the time for 1.5x damage, like players.
+- **Patrols:** each area has one patrol of 2 enemies walking a loop at 2m/s, starting at a random point. Social aggro makes it join any fight it walks past, so big pulls also mean timing the patrol. Patrols don't block an area's gate. Cove: Raider and Harpooner across the beach. Stair: Skeleton and Wight up and down the right side. Hall: Skeleton and Keener across the hall. Causeway: two Skerry Crabs along the causeway.
 
 **What "earned" means (test targets with the bot at best gear, solo)**
 
@@ -327,6 +334,10 @@ Each requirement is a testable GIVEN / WHEN / THEN statement. IDs start with D t
 - **D31 CC immunity.** GIVEN a stun, fear, root or silence from trash on the player ends, WHEN more trash CC hits within 6s, THEN it has no effect.
 - **D32 Pack Fury (Hard).** GIVEN Hard mode and N enemies in combat with the player, THEN each enemy's damage is multiplied by 1 + 0.06 × max(0, N − 3), capped at +36%. On Normal it does nothing.
 - **D33 Death Throes (Hard).** GIVEN Hard mode, WHEN a trash enemy dies, THEN every player within 10m takes 150 damage per second for 4s, stacking per death. Bosses and boss adds don't trigger it.
+- **D34 Rolled packs.** GIVEN a trash pack spawning, WHEN each member rolls under `member_swap_chance` and has a swap list, THEN it becomes one of the enemies on that list; otherwise it stays as written.
+- **D35 Spawn wiggle.** GIVEN a trash enemy spawning, THEN its position is within `spawn_jitter_metres` of its usual spot on each axis and it faces within `spawn_jitter_degrees` of the usual way.
+- **D36 Enemy crits.** GIVEN a trash enemy dealing damage, THEN it has `enemy_crit_chance` (5%) to deal `enemy_crit_multiplier` (1.5x).
+- **D37 Patrols.** GIVEN an idle patrol pack, THEN it walks its loop from a random starting point. WHEN it sees a fight within social aggro range, THEN it joins. GIVEN it resets, THEN it goes back to where it was on its path.
 - **D6 Enemy lightning on Soaked players.** GIVEN two Soaked players within 10m, WHEN enemy lightning hits one, THEN it chains to the other. A player's own lightning never chains to allies.
 - **D7 Tide stages.** GIVEN a Rising area, WHEN a pack in it dies, THEN the water rises one step.
 
@@ -405,7 +416,8 @@ Build order assumes the classes spec's tasks T1 to T7 exist (movement, combat co
 13. **DT14** Shared threat system: Bleed, Rot, Sunder stacks on the player, Frenzy on enemies, CC immunity; data fields on `EnemyData`. Unit tests. (D27, D28, D29, D31)
 14. **DT15** Saltgrave threats in enemy data, plus the Tidecaller's Drowning Hush. (D27 to D30)
 15. **DT16** Hard curse Warband: Pack Fury and Death Throes. (D32, D33)
-16. **DT17** Smarter test bot: interrupts, kill order, dodging telegraphs, movement and ultimates; chain-pull test against the "earned" targets.
+16. **DT18** Run-to-run variety: rolled packs, spawn wiggle, enemy crits, patrols. (D34 to D37)
+17. **DT17** Smarter test bot: interrupts, kill order, dodging telegraphs, movement and ultimates; chain-pull test against the "earned" targets.
 17. **DT13** Playtests: solo with each class, then a duo and a trio; tune .tres numbers and the \[Guess\] values.
 
 ## Open questions

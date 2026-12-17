@@ -45,6 +45,9 @@ func player() -> Player:
 
 func dmg(amount: float) -> float:
 	var m := Game.enemy_damage_scale()
+	# D36: trash hits can crit.
+	if randf() < _tuning().enemy_crit_chance:
+		m *= _tuning().enemy_crit_multiplier
 	if is_frenzied():
 		m *= 1.0 + _tuning().frenzy_damage_bonus
 	if Game.difficulty == &"hard" and Game.dungeon_data() != null:

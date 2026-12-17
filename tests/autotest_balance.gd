@@ -9,8 +9,23 @@ func _ready() -> void:
 	run_balance.call_deferred()
 
 
+const SmartBot = preload("res://tests/smart_bot.gd")
+
+## `-- --smart` plays the better bot: dodges, interrupts anything, kill order, earlier cooldowns.
+var smart: bool = "--smart" in OS.get_cmdline_user_args()
+
+
 func fight_step(target: EnemyBase) -> void:
-	ClassBot.step(player(), target, true)
+	if smart:
+		SmartBot.step(player(), target)
+	else:
+		ClassBot.step(player(), target, true)
+
+
+func choose_target(candidates: Array[EnemyBase]) -> EnemyBase:
+	if smart and player() != null:
+		return SmartBot.pick_target(candidates, player())
+	return super.choose_target(candidates)
 
 
 var damage_taken: float = 0.0
