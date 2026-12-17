@@ -110,7 +110,7 @@ func _build_class_corner() -> void:
 		add_child(stone)
 		stone.position = Vector3(x, 0, 20)
 		x -= 6.0
-	Greybox.label(self, "CLASS STONES (E to switch)", Vector3(-18, 5.5, 20), 48)
+	Greybox.label(self, "CLASS STONES (E to switch)", Vector3(-18, 5.2, 20), 36)
 	for p: Vector3 in [Vector3(-24, 0, 4), Vector3(-27, 0, 7)]:
 		var d := _dummy(p, "Sparring Dummy")
 		d.hit_back_damage = 450.0

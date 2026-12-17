@@ -19,7 +19,7 @@ func _ready() -> void:
 	glow.position.y = 3.15
 	glow.material_override = Greybox.material(color, 2.5)
 	add_child(glow)
-	Greybox.label(self, Game.class_title(class_id), Vector3(0, 4.0, 0), 48)
+	Greybox.label(self, Game.class_title(class_id), Vector3(0, 3.9, 0), 30)
 
 
 func current_prompt(_player: Player) -> String:
