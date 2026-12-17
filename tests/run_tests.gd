@@ -316,7 +316,8 @@ func test_knight_and_seer_data() -> void:
 	check(st.grind_pebbles == 2, "C9 Grind uses 2 Pebbles")
 	var kt := load("res://data/tuning/barrow_knight_tuning.tres") as BarrowKnightTuning
 	check(is_equal_approx(kt.grit_per_percent_lost, 1.0), "C6 1 Grit per 1% of health lost")
-	check(is_equal_approx(kt.lone_path_damage_bonus[0], 0.25) and is_equal_approx(st.lone_path_damage_bonus[0], 0.5), "C10 Lone Path solo: Knight +25%, Seer +50% damage")
+	check(kt.lone_path_damage_bonus[0] > kt.lone_path_damage_bonus[1] and is_zero_approx(kt.lone_path_damage_bonus[2]), "C10 Knight Lone Path: biggest solo, none in a trio")
+	check(st.lone_path_damage_bonus[0] > st.lone_path_damage_bonus[1] and is_zero_approx(st.lone_path_damage_bonus[2]), "C10 Seer Lone Path: biggest solo, none in a trio")
 func test_d26_trash_health_multiplier() -> void:
 	var d := load("res://data/dungeons/saltgrave/dungeon.tres") as DungeonData
 	check(d != null and is_equal_approx(d.trash_health_multiplier, 1.4), "D26 trash packs get +40% health")

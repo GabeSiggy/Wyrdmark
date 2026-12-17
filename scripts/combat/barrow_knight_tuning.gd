@@ -63,7 +63,8 @@ extends Resource
 @export var unquiet_rest_survive_fraction: float = 0.3
 
 @export_group("Lone Path (solo bonus)")
-## Damage dealt bonus by party size 1, 2, 3 (spec: +25%, +10%, none).
-@export var lone_path_damage_bonus: Array[float] = [0.25, 0.10, 0.0]
+## Damage dealt bonus by party size 1, 2, 3. In groups a tank deals about 30% of a DPS class's damage (Gabriel,
+## 2026-12-17), so alone it needs a big boost: solo about 90% of the Stormcaller. [Guess] duo value.
+@export var lone_path_damage_bonus: Array[float] = [2.0, 1.0, 0.0]
 ## Threat multiplier for groups (threat isn't built yet; solo it does nothing).
 @export var threat_multiplier: float = 5.0
