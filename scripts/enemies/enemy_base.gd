@@ -32,6 +32,9 @@ var cast_remaining: float = 0.0
 var cast_interruptible: bool = false
 var _cast_callback: Callable
 
+## Damage over time from players (Marrow Rend's bleed). id -> Dictionary, see apply_dot().
+var dots: Dictionary = {}
+
 var external_velocity: Vector3 = Vector3.ZERO
 var _pull_point: Vector3
 var _pull_remaining: float = 0.0
@@ -154,6 +157,9 @@ func incoming_damage_multiplier(_hit: HitInfo) -> float:
 		m *= 0.25
 	if auras.has(&"shelled"):
 		m *= 0.2
+	# Marrow Rend: takes more damage from everyone while it bleeds.
+	if auras.has(&"rended"):
+		m *= 1.0 + auras.value(&"rended")
 	return m
 
 
@@ -165,7 +171,7 @@ func take_hit(hit: HitInfo) -> void:
 	var text := str(int(round(hit.amount)))
 	if hit.is_crit:
 		text += "!"
-	var color := Fx.LIGHTNING_COLOR if hit.school == &"lightning" else (Fx.WATER_COLOR if hit.school == &"water" else Color.WHITE)
+	var color := Fx.school_color(hit.school)
 	Fx.floating_text(get_parent(), center() + Vector3(0, 0.8, 0), text, color, hit.is_crit)
 	damaged.emit(self, hit)
 	_on_damaged(hit)
@@ -190,6 +196,7 @@ func _die() -> void:
 	is_dead = true
 	cancel_cast()
 	auras.clear()
+	dots.clear()
 	collision_layer = 0
 	set_targeted(false)
 	set_reticle_hover(false)
@@ -291,6 +298,8 @@ func _physics_process(delta: float) -> void:
 		var to := _pull_point - global_position
 		to.y = 0.0
 		v = to.normalized() * minf(to.length() * 3.0, 8.0) if to.length() > 0.8 else Vector3.ZERO
+	elif auras.has(&"rooted"):
+		v = Vector3.ZERO
 	velocity.x = v.x + external_velocity.x
 	velocity.z = v.z + external_velocity.z
 	if not is_on_floor():
@@ -317,6 +326,7 @@ func _process(delta: float) -> void:
 	if is_dead:
 		return
 	auras.tick(delta)
+	_tick_dots(delta)
 	_tick_cast(delta)
 	_update_tint()
 
@@ -336,12 +346,58 @@ func _update_tint() -> void:
 	_body_mat.emission = Color(0.05, 0.15, 0.4)
 
 
+# ---------------------------------------------------------------- damage over time
+
+## Starts (or refreshes) a damage-over-time effect. Each tick goes through the player's
+## combat.deal_damage, so gear, Lone Path and crits apply, and the meter counts it.
+func apply_dot(id: StringName, combat: ClassCombat, ability: AbilityData, tick_damage: float, tick_seconds: float, seconds: float, school: StringName) -> void:
+	if is_dead:
+		return
+	dots[id] = {"combat": combat, "ability": ability, "damage": tick_damage, "every": tick_seconds,
+		"timer": tick_seconds, "left": seconds, "school": school}
+
+
+func has_dot(id: StringName) -> bool:
+	return dots.has(id)
+
+
+## Damage the effect would still deal if left to run.
+func dot_remaining_damage(id: StringName) -> float:
+	if not dots.has(id):
+		return 0.0
+	var d: Dictionary = dots[id]
+	return d["damage"] * floorf(d["left"] / d["every"])
+
+
+func remove_dot(id: StringName) -> void:
+	dots.erase(id)
+
+
+func _tick_dots(delta: float) -> void:
+	for id: StringName in dots.keys():
+		if not dots.has(id):
+			continue
+		var d: Dictionary = dots[id]
+		d["left"] -= delta
+		d["timer"] -= delta
+		if d["timer"] <= 0.0:
+			d["timer"] += d["every"]
+			var c: ClassCombat = d["combat"]
+			if c != null and is_instance_valid(c):
+				c.deal_damage(self, d["damage"], d["school"], d["ability"], (d["ability"] as AbilityData).display_name if d["ability"] != null else String(id))
+			if is_dead:
+				return
+		if d["left"] <= 0.0:
+			dots.erase(id)
+
+
 ## Called when the player wipes: heal up and go home.
 func reset_enemy() -> void:
 	if is_dead:
 		return
 	health = max_health
 	auras.clear()
+	dots.clear()
 	cancel_cast()
 	in_combat = false
 	external_velocity = Vector3.ZERO

@@ -99,6 +99,32 @@ Legend: **Spec** = the spec already said this as a [Guess], I just used it. **Ne
 | A54 | Materials: 2 to 5 Barrow Dust, 0 to 2 Salt Shards, 50% for 1 to 2 rune stones (the boss's two favoured types are 3× as likely), 15% for Polishing Grit. | Spec rates, names New |
 | A55 | After Hrafnkel a portal home opens and the clear time shows; the clear counts toward Wyrd. | Spec |
 
+## Barrow Knight and Ogham Seer (added 2026-12-17)
+
+Ability numbers are in `data/abilities/barrow_knight/` and `data/abilities/ogham_seer/`; class numbers in `data/tuning/barrow_knight_tuning.tres` and `data/tuning/ogham_seer_tuning.tres`. **Role damage (Gabriel, 2026-12-17):** DPS does the most damage, the tank a little more than the healer, the healer the least (unless gear is built for damage). Like WoW group content, a tank deals about **30%** and a healer about **20%** of a DPS class's damage in a group. The tank catches up in big AoE pulls and adds a damage debuff. **Solo pace by role (Gabriel picked 2026-12-17):** solo kill times stay proportionate to the role. The Knight clears about **1.5x** slower than the Stormcaller but dies less; the Seer clears about **2x** slower and rarely dies. **Lone Path** sets this: Knight +90% damage and 45% damage reduction solo (+40% and 20% duo); Seer +110% damage solo (+50% duo) **[Guess for the duo values]**. Test bot at best in slot: in a trio on one dummy, Stormcaller about 1,630 damage per second, Knight about 515 (31%), Seer about 305 (19%). Solo through all 9 trash packs: Stormcaller 14 to 28s per pack and 4 deaths, Knight 14 to 43s and 2 deaths, Seer 29 to 46s and 0 deaths.
+
+| ID | Assumption | Kind |
+| --- | --- | --- |
+| A56 | **Switching class:** three class stones in the Training Yard (press E). They stand in for a character screen. Your pick is saved. | Confirmed for playtesting |
+| A57 | **Keys** stay the same for every class: 1-6 rotation, R interrupt, Shift movement, T shield or taunt, F defensive. Knight: T is Grave Call (taunt). Seer: T is Rowan Ward. | New |
+| A58 | **Knight health:** 20% more max health than other classes (12,000 at best in slot). | Confirmed by Gabriel |
+| A59 | **Knight damage:** Barrow Cleave 520 to up to 3 enemies in a 120° cone, 5m. Marrow Rend 270 + 70 per second bleed for 12s (6s cooldown); while it bleeds the target takes **5% more damage from everyone** (Rended, the tank's group contribution). Leeching Strike 660 (8s cooldown), heals half. Rot Field 150 per second for 10s, 6m. Melee range 5 to 6m. | New, Rended asked for by Gabriel |
+| A60 | **Barrow Verdict:** each Grave rune is a 750 hit; Bone is a shield of 5% max health (lasts 15s, stacks); Blood heals 6%. Triad of Grave hits everything in a 120° cone, 8m. Triad of Bone: +20% damage reduction for 4s. Triad of Blood: another 6% over 6s. Weave (one of each) refunds 20 Grit. A Slate with two of one rune and one other has **no** pattern for the Knight and Seer (the Stormcaller's "any mix" rule stays). | Spec, numbers New |
+| A61 | **Grit:** 0 to 100, drains 2 per second out of combat, counts damage after mitigation and shields. Death's Toll is on the global cooldown. | Spec, details New |
+| A62 | **Unquiet Rest** is passive (no key). It triggers on any killing blow when off cooldown (3 min). The HUD shows its timer. Dying again while a shade is impossible; ending below 30% kills you. | Spec, details New |
+| A63 | **Barrow Chains** drags trash to you; bosses can't be moved, so it drags you to them. Off the global cooldown. | New |
+| A64 | **Grave Call** solo just pulls the enemy into the fight (threat isn't built until groups). | New |
+| A65 | **Seer Sap:** 100, regrows 2 per second. Stone costs 20, Rowan Ward 15. A stone every 6s drains you in about 75s, like the Stormcaller's mana. | New |
+| A66 | **Pebble Shot** is instant and hits along a flat line straight ahead, the first ally or enemy within 1m of the line, up to 30m. It does not fly over time yet. A Pebble that hits an enemy also heals you for 40% of its heal **[Guess]** (Gabriel: an enemy hit should heal the Seer, an ally hit heals the ally). Damage 480, heal 3,000. | New |
+| A67 | **Dust Scatter:** 330 damage and 2,400 healing in a 90° cone, 15m. | New |
+| A68 | **Ogham Stone:** placed under the crosshair, up to 30m. Pulses every 2s for 12s within 8m: Birch heals 300 per rune, Rowan cuts damage 5% per rune, Hawthorn deals 55 per rune. Triad of Birch removes one of: Blood Scrawl, Grave Chill, Strangled, Soaked per pulse. A third stone removes the oldest. | Spec, numbers New |
+| A69 | **Grove Circle:** heals 6% max health per second for 8s within 8m of where you stood. **Return from the Mound:** once per fight, within 30m. **Rowan Ward:** shield of 12% max health for 12s on the first ally straight ahead, or you. | New |
+| A70 | **Aimed camera:** the Seer's Pebble Shot, Dust Scatter and Stone's Silence turn on the action camera like Tidal Surge. Barrow Cleave doesn't (melee already swings where you face). | Confirmed by Gabriel |
+| A71 | **Hungry Glyphs** (Morrigh) give a random rune of your own class. | Spec |
+| A72 | **Training Yard:** two sparring dummies hit back for 450 every 2s while you're close and attacking them (for Grit practice). A sparring partner loses 8% health every 1.5s and can die, for heal and resurrect practice. | New |
+| A73 | **Test bot result to watch:** a solo Seer never dropped low in the bot run, because Living Stone (30% of damage as healing) is strong solo. The Knight died twice in the same run and the Stormcaller four times. Playtest before changing it. | Observation |
+| A74 | Not built yet: every class's "more abilities" table and combos, threat tables and taunt in groups, Gravel Storm and the Ley Line. | Scope |
+
 ## Answered by Gabriel (2026-12-17)
 
 1. A8: confirmed. The character faces the camera and A/D strafe.

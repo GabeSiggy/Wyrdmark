@@ -8,6 +8,20 @@ const SAVE_PATH := "user://wyrdmark_save.cfg"
 const TRAINING_YARD := "res://scenes/training_yard.tscn"
 const SALTGRAVE := "res://scenes/saltgrave_barrow.tscn"
 
+## The playable classes. One class per character is the plan (classes spec); until characters
+## exist, the Training Yard's class stones switch this, and it is saved.
+const CLASSES: Array[StringName] = [&"stormcaller", &"barrow_knight", &"ogham_seer"]
+var player_class: StringName = &"stormcaller"
+## The class in the save file (autotests never overwrite it).
+var _saved_class: StringName = &"stormcaller"
+
+
+func _is_autotest() -> bool:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--autotest="):
+			return true
+	return false
+
 ## 1 to 3. The demo is solo, so this stays 1, but every scaling table reads it.
 var party_size: int = 1
 ## &"normal" or &"hard"
@@ -34,6 +48,16 @@ var time: float = 0.0
 func _ready() -> void:
 	InputSetup.register()
 	load_progress()
+	# Developer hook: `-- --class=barrow_knight` picks a class for this run. Autotests play
+	# the Stormcaller unless they name a class, whatever class is saved.
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--autotest="):
+			player_class = &"stormcaller"
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--class="):
+			var c := StringName(arg.trim_prefix("--class="))
+			if c in CLASSES:
+				player_class = c
 	_scaling = load("res://data/dungeons/saltgrave/dungeon.tres")
 	# Developer hook: `godot -- --autotest=NAME` runs res://tests/autotest_NAME.gd,
 	# a script that plays the game by itself and takes screenshots.
@@ -62,6 +86,44 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"debug_damage"):
 		debug_damage_multiplier = 5.0 if debug_damage_multiplier == 1.0 else 1.0
 		announce("Damage x%d" % int(debug_damage_multiplier), Color.ORANGE)
+
+
+## Makes the combat node for the current class.
+func make_combat() -> ClassCombat:
+	match player_class:
+		&"barrow_knight":
+			return BarrowKnightCombat.new()
+		&"ogham_seer":
+			return OghamSeerCombat.new()
+	return StormcallerCombat.new()
+
+
+func class_title(c: StringName) -> String:
+	match c:
+		&"barrow_knight":
+			return "Barrow Knight"
+		&"ogham_seer":
+			return "Ogham Seer"
+	return "Stormcaller"
+
+
+## Greybox colours per class: body, trim and the HUD name colour.
+func class_look(c: StringName) -> Dictionary:
+	match c:
+		&"barrow_knight":
+			return {"body": Color(0.28, 0.3, 0.3), "trim": Color(0.45, 0.48, 0.45), "ui": Color(0.6, 0.95, 0.75)}
+		&"ogham_seer":
+			return {"body": Color(0.25, 0.42, 0.25), "trim": Color(0.35, 0.3, 0.18), "ui": Color(0.7, 1.0, 0.55)}
+	return {"body": Color(0.22, 0.32, 0.5), "trim": Color(0.12, 0.18, 0.3), "ui": Color(0.7, 0.85, 1.0)}
+
+
+## Switches class and reloads the Training Yard.
+func switch_class(c: StringName) -> void:
+	if c == player_class or not (c in CLASSES):
+		return
+	player_class = c
+	save_progress()
+	go_to_training_yard()
 
 
 func announce(text: String, color: Color = Color(1.0, 0.85, 0.3)) -> void:
@@ -124,6 +186,8 @@ func save_progress() -> void:
 	cfg.set_value("progress", "hard_clears", hard_clears)
 	cfg.set_value("progress", "won_recipes", won_recipes)
 	cfg.set_value("progress", "bag", bag.to_save())
+	# Autotests keep whatever class you picked yourself.
+	cfg.set_value("progress", "player_class", String(_saved_class if _is_autotest() else player_class))
 	cfg.save(SAVE_PATH)
 
 
@@ -135,3 +199,7 @@ func load_progress() -> void:
 	hard_clears = cfg.get_value("progress", "hard_clears", 0)
 	won_recipes = cfg.get_value("progress", "won_recipes", [])
 	bag.load_from(cfg.get_value("progress", "bag", []))
+	var c := StringName(cfg.get_value("progress", "player_class", "stormcaller"))
+	if c in CLASSES:
+		player_class = c
+		_saved_class = c

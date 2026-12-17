@@ -61,9 +61,11 @@ A passive **Lone Path** buff scales each class by party size, so solo play is vi
 
 | Party size | Barrow Knight | Ogham Seer | Stormcaller |
 | --- | --- | --- | --- |
-| 1 (solo) | +25% damage dealt \[Guess\] | +50% damage dealt, damage heals self \[Guess\] | +20% damage reduction, +50% self-heal and absorb \[Guess\] |
-| 2 | +10% damage dealt | +20% damage dealt | +10% damage reduction |
+| 1 (solo) | +90% damage dealt, 45% damage reduction \[Guess\] | +110% damage dealt, damage heals self \[Guess\] | +20% damage reduction, +50% self-heal and absorb \[Guess\] |
+| 2 | +40% damage dealt, 20% damage reduction \[Guess\] | +50% damage dealt \[Guess\] | +10% damage reduction |
 | 3 | None | None | None |
+
+**Role damage (decided by Gabriel, 2026-12-17).** At base, DPS classes deal the most damage, the tank a little more than the healer, and the healer the least, unless their gear is built for damage instead of mana, cast speed or healing power. Tanks get competitive in large AoE pulls; on single targets they fall behind but add a damage buff for teammates or a damage-taken debuff on the enemy (the Knight's Marrow Rend makes its target take 5% more damage from everyone \[Guess\]). Like WoW group content, in a group a tank deals about 30% and a healer about 20% of a DPS class's damage (Gabriel, 2026-12-17). Solo, kill times stay proportionate to the role (Gabriel, 2026-12-17): a tank clears about 1.5x slower than a DPS class but dies less, and a healer clears about 2x slower but rarely dies. Lone Path is tuned for that.
 
 **Death and failure:** as in the gearing spec, an encounter fails only when everyone is dead with no resurrect left. In solo content, a death reversed by a life-saving proc (Phoenix Rebirth, the Knight's Unquiet Rest) never fails the encounter.
 
@@ -80,7 +82,7 @@ The Barrow Knight is a two-handed tank who gets stronger the more it is hit: dam
 | Ability | Type | Cost / cooldown | Effect |
 | --- | --- | --- | --- |
 | Barrow Cleave | Builder | GCD | Strike up to 3 enemies in front. Carves **Grave**. +10 Grit. |
-| Marrow Rend | Builder | 6s CD | Bleed for 12s. Carves **Bone**. |
+| Marrow Rend | Builder | 6s CD | Bleed for 12s; while it bleeds, the target takes 5% more damage from everyone \[Guess\]. Carves **Bone**. |
 | Leeching Strike | Builder | 8s CD | Strike and heal for 50% of damage dealt. Carves **Blood**. |
 | Barrow Verdict | Slate spender | GCD | Per Grave: heavy hit with high threat. Per Bone: absorb shield 5% max HP. Per Blood: heal 6% max HP. |
 | Death's Toll | Grit spender | 40 Grit | Heal for 25% of damage taken in the last 5s (minimum 8% max HP). The core survival button. |
@@ -141,7 +143,7 @@ The Ogham Seer heals by aiming: a sling fires Pebbles at single targets and scat
 
 | Ability | Type | Cost / cooldown | Effect |
 | --- | --- | --- | --- |
-| Pebble Shot | Builder, aimed | 1 Pebble, GCD | Fast projectile. Ally: heal. Enemy: damage. Carves **Birch** on an ally hit, **Hawthorn** on an enemy hit. |
+| Pebble Shot | Builder, aimed | 1 Pebble, GCD | Fast projectile. Ally: heal. Enemy: damage, and the Seer heals a little (decided 2026-12-17). Carves **Birch** on an ally hit, **Hawthorn** on an enemy hit. |
 | Dust Scatter | Builder, aimed | 1 Dust, GCD | 90 degree cone, 15m. Heals allies, damages enemies. Carves **Rowan**. |
 | Grind | Utility | Off GCD, 1s | Turn 2 Pebbles into 1 Dust. |
 | Raise Ogham Stone | Slate spender | 20 Sap | Plant a stone at the reticle for 12s; it pulses every 2s within 8m. Per Birch: heal pulse. Per Rowan: 5% damage reduction aura. Per Hawthorn: damage pulse to enemies. Up to 2 stones. |
@@ -259,7 +261,7 @@ Each requirement is a testable GIVEN / WHEN / THEN statement. IDs start at C1 to
 
 - **C1 Global cooldown.** GIVEN a player used an on-GCD ability, WHEN they press another on-GCD ability within 1.5s divided by (1 + Haste), THEN it is queued or refused, with a 0.75s floor. Off-GCD abilities always fire.
 - **C2 Tab-target.** GIVEN enemies in view, WHEN the player presses Tab, THEN the target cycles to the nearest enemy in front not already targeted. WHEN a Targeted ability is used with a valid target under the reticle, THEN it hits that target instead of the tab target (or the reverse, per the player's setting).
-- **C3 Aimed shots.** GIVEN the Seer uses Pebble Shot, WHEN the projectile meets an ally first, THEN it heals that ally; WHEN it meets an enemy first, THEN it damages that enemy; it carves Birch or Hawthorn to match.
+- **C3 Aimed shots.** GIVEN the Seer uses Pebble Shot, WHEN the projectile meets an ally first, THEN it heals that ally; WHEN it meets an enemy first, THEN it damages that enemy and heals the Seer for part of its heal; it carves Birch or Hawthorn to match.
 - **C4 Carving.** GIVEN a Slate with fewer than 3 runes, WHEN a builder lands, THEN its rune fills the next empty slot. GIVEN a full Slate, THEN the oldest rune is pushed out.
 - **C5 Spending.** GIVEN a Slate with at least 1 rune, WHEN the class spender lands, THEN each rune applies its effect once, any Triad or Weave bonus applies, and the Slate empties.
 - **C6 Grit.** GIVEN a Barrow Knight in combat, WHEN it loses X% of max health, THEN it gains X Grit, capped at 100.
@@ -305,6 +307,8 @@ Combat is built from small Godot nodes on each character, and every ability is a
 - `tuning/lone_path.tres`: bonuses by class and party size.
 - `tuning/combat_globals.tres`: base GCD, GCD floor, threat multiplier, out-of-combat rune fade.
 
+**As built (2026-12-17).** Shared rules live in `scripts/combat/class_combat.gd` (`ClassCombat`); each class extends it (`StormcallerCombat`, `BarrowKnightCombat`, `OghamSeerCombat`). Each class has a `data/classes/<class>.tres` file whose `bar` lists the 10 abilities in slot order, so a later loadout system (pick some abilities from a bigger pool) only changes that list. Class-wide numbers (Grit rules, Ogham Stone pulses, Lone Path) are in `data/tuning/<class>_tuning.tres`. Threat tables, the taunt's group effect and party members are not built (solo only); the Training Yard has a sparring partner to practise healing on.
+
 **Flow of one ability press:** input → `AbilityCaster` checks GCD, cooldown and cost → `TargetSelector` picks or aims → cast or instant → effects apply through `AuraHandler` and `CombatStats` → `RuneSlate` carves or spends → UI updates.
 
 ## Tasks
@@ -318,8 +322,8 @@ Build order runs from the shared frame to one playable class, then the other two
 - [ ] **T5** `RuneSlate`: carve, spend, Triad and Weave. (C4, C5)
 - [ ] **T6** Stormcaller full kit, Soaked and chaining, against 3 dummies. (C8)
 - [ ] **T7** Basic enemy AI with `ThreatTable`, interrupts and an interruptible cast. (C13, C14)
-- [ ] **T8** Barrow Knight full kit, Grit, Death's Toll, Unquiet Rest. (C6, C7, C11)
-- [ ] **T9** Reticle aiming and Ogham Seer full kit, Stone Pouch and Grind. (C3, C9)
+- [x] **T8** Barrow Knight base kit (the 11 abilities in the main table), Grit, Death's Toll, Unquiet Rest. (C6, C7, C11) Built 2026-12-17; the "more abilities" table and combos are not built yet.
+- [x] **T9** Aimed shots and Ogham Seer base kit (the 10 abilities in the main table), Stone Pouch and Grind. (C3, C9) Built 2026-12-17; the "more abilities" table and combos are not built yet.
 - [ ] **T10** Lone Path party scaling and encounter fail/reset rules. (C10, C11, C12)
 - [ ] **T11** Combat UI: action bar, Slate display, resource bars, target frame, cast bar.
 - [ ] **T12** Solo playtest of each class on one trash pack and one boss; tune `.tres` numbers.

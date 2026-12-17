@@ -5,8 +5,11 @@ This repo holds both the **specs** (what the game should be) and the **game** (t
 
 Right now it contains a playable prototype:
 
-- **The Stormcaller**, the v1 DPS class: soak enemies with water, then lightning arcs to them.
-- **A Training Yard** with Drenched training dummies, a tide pool, and a damage meter.
+- **All three v1 classes:**
+  - **Stormcaller** (DPS): soak enemies with water, then lightning arcs to them.
+  - **Barrow Knight** (tank): getting hit builds Grit; spend it to heal. Big two-handed swings and lifesteal.
+  - **Ogham Seer** (healer): aim sling stones that heal allies and hurt enemies, and raise standing stones that pulse.
+- **A Training Yard** with training dummies, sparring dummies that hit back, a sparring partner who needs healing, a tide pool, class stones for switching class, and a damage and healing meter.
 - **Saltgrave Barrow**, the whole v1 dungeon as a greybox (plain shapes, no art yet): trash packs, the rising tide, the Stonecircle event, all three bosses (Brannoc, Morrigh, Hrafnkel), feats, Wyrd luck and loot rolls. Solo, Normal and Hard.
 
 Everything is built from simple coloured shapes on purpose. Art comes later; the goal now is to see if the combat and the dungeon feel fun.
@@ -21,6 +24,7 @@ You only need to do steps 1 to 3 once.
 2. **Get this repo onto your PC.** The easiest way is GitHub Desktop (<https://desktop.github.com/>): sign in, choose *File > Clone repository*, pick `GabeSiggy/Wyrdmark`, and choose a folder. Then switch to the branch of the pull request you want to try (top bar, *Current branch*). Without GitHub Desktop: on the GitHub page click the green **Code** button, then **Download ZIP**, and unzip it.
 3. **Open the project in Godot.** Start Godot. In the Project Manager click **Import**, browse to the repo folder, select the file `project.godot`, and click **Import** (or *Import & Edit*). The first open takes a minute while Godot prepares files.
 4. **Play.** Press **F5** (or the ▶ play button at the top right). The game starts in the Training Yard. Walk to a portal at the back of the yard and press **E** to enter Saltgrave Barrow.
+5. **Pick a class.** Behind you as the yard loads (to the left of the portals) stand three glowing **class stones**. Walk up to one and press **E** to become that class. The game remembers your pick. (This stands in for a character screen until characters exist.)
 
 To stop the game, close its window or press **F8** in the editor.
 
@@ -41,6 +45,7 @@ To stop the game, close its window or press **F8** in the editor.
 | Esc | Clear target / leave action camera |
 | C | Rest: sit down to eat and drink. Out of combat only; moving or getting hit stands you up |
 | B | Open your bag (boss loot is saved here) |
+| | **Stormcaller keys** (other classes below) |
 | 1 | **Drench**: water, makes the target Soaked, carves a Tide rune |
 | 2 | **Lightning Bolt**: 2s cast; each Soaked enemy near the target has a 50% chance to take an arc (up to 2); carves Spark |
 | 3 | **Static Arc**: instant, works while moving; carves Spark |
@@ -53,6 +58,41 @@ To stop the game, close its window or press **F8** in the editor.
 | F | **Rain Ward**: take 30% less damage, heal while standing still |
 | E | Use (portals, runestone) |
 | H | Show or hide the controls panel |
+
+### Barrow Knight keys
+
+| Key | What it does |
+| --- | --- |
+| 1 | **Barrow Cleave**: hits up to 3 enemies in front of you, +10 Grit, carves Grave; breaks Ward Glyphs |
+| 2 | **Marrow Rend**: the target bleeds for 12s and takes 5% more damage from everyone meanwhile; carves Bone |
+| 3 | **Leeching Strike**: hit and heal for half the damage; carves Blood |
+| 4 | **Rot Field**: cursed ground where the crosshair points; each enemy inside gives Grit |
+| 5 | **Barrow Verdict**: spends your Rune Slate (see below) |
+| 6 | **Death's Toll**: costs 40 Grit; heals you for a quarter of the damage you took in the last 5s (at least 8% of your health) |
+| R | **Hollow Bash**: interrupt |
+| Shift | **Barrow Chains**: drag an enemy to you (bosses drag you to them instead) |
+| T | **Grave Call**: taunt |
+| F | **Bone Wall**: take 30% less damage for 8s |
+| (passive) | **Unquiet Rest**: once every 3 minutes, a killing blow turns you into a shade for 6s instead. Get healed above 30% before it ends or you die |
+
+**Grit** (red bar) fills when you get hit: 1 Grit per 1% of your health lost. It drains out of combat. **Verdict** reads the Slate: Grave = a heavy hit, Bone = a shield, Blood = a heal. 3 Grave hits everything in front of you, 3 Bone adds 20% damage reduction, 3 Blood heals again over 6s, and one of each refunds 20 Grit.
+
+### Ogham Seer keys
+
+| Key | What it does |
+| --- | --- |
+| 1 | **Pebble Shot** (aimed): a sling stone straight ahead. It heals the first ally it hits (carves Birch), or hurts the first enemy and heals you a little (carves Hawthorn). Uses 1 Pebble |
+| 2 | **Dust Scatter** (aimed cone): heals allies and hurts enemies in front; carves Rowan. Uses 1 Dust |
+| 3 | **Grind**: turn 2 Pebbles into 1 Dust |
+| 4 | **Grove Circle**: a ring that heals everyone inside for 8s |
+| 5 | **Raise Ogham Stone**: spends your Slate; plants a stone where the crosshair points (up to 2) |
+| 6 | **Return from the Mound**: bring a fallen ally back (once per fight) |
+| R | **Stone's Silence**: aimed interrupt |
+| Shift | **Willow Step**: dash; your next Pebble is free |
+| T | **Rowan Ward**: shield the ally in front of you, or yourself |
+| F | **Barkskin Ward**: take 40% less damage for 8s |
+
+**Stone Pouch:** you hold up to 8 Pebbles (one regrows every 1.5s) and 3 Dust. **Sap** (green bar) pays for stones and shields. **Living Stone** (passive): 30% of the damage you deal heals the ally with the lowest health, which is you when you play alone. A stone pulses every 2s: each Birch heals, each Rowan cuts damage taken by 5%, each Hawthorn hurts enemies. 3 Birch also removes a harmful effect each pulse, 3 Rowan stops knockbacks (handy against Saltgrave's waves), 3 Hawthorn roots nearby enemies, and one of each makes the stone last 18s.
 
 **Targeting.** Targeted spells (Drench, Lightning Bolt, Thunderclap) hit your locked target. If nothing is locked, they hit whatever is under the crosshair. Aimed spells (Tidal Surge) go where you face, and using one turns the action camera on while it casts and for a second after, then gives you the mouse back.
 

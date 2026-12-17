@@ -103,7 +103,9 @@ func _spawn_glyphs() -> void:
 	Game.announce("Hungry Glyphs appear! Grab them before Morrigh does.", Color(0.9, 0.8, 1.0))
 	for i in 3:
 		var g := HungryGlyph.new()
-		g.rune = &"spark" if randf() < 0.5 else &"tide"
+		# A free rune of your own class (dungeon spec: "a free rune of your class").
+		var p := player()
+		g.rune = p.combat.rune_types.pick_random() if p != null else &"spark"
 		get_parent().add_child(g)
 		var a := randf() * TAU
 		var r := randf_range(5.0, 11.0)

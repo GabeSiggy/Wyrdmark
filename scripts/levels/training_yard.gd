@@ -1,6 +1,7 @@
 extends Node3D
-## The Training Yard: a practice ground with Drenched training dummies,
-## a tide pool and the portals into Saltgrave Barrow.
+## The Training Yard: a practice ground with Drenched training dummies, a tide pool,
+## class stones to switch class, sparring dummies that hit back, a sparring partner to heal,
+## and the portals into Saltgrave Barrow.
 
 var player: Player
 var hud: Hud
@@ -11,6 +12,7 @@ func _ready() -> void:
 	_build_ground()
 	_spawn_dummies()
 	_build_portals()
+	_build_class_corner()
 	player = Player.new()
 	player.name = "Player"
 	add_child(player)
@@ -20,7 +22,13 @@ func _ready() -> void:
 	add_child(hud)
 	hud.bind(player)
 	player.died.connect(_on_player_died)
-	Game.announce("Training Yard. Drench the dummies (1), then chain Lightning Bolt (2) through them.", Color(0.7, 0.9, 1.0))
+	var hint := "Drench the dummies (1), then chain Lightning Bolt (2) through them."
+	match Game.player_class:
+		&"barrow_knight":
+			hint = "Let the sparring dummies hit you to build Grit, then spend it on Death's Toll (6)."
+		&"ogham_seer":
+			hint = "Aim Pebble Shot (1) at the sparring partner to heal, or at dummies to hurt them."
+	Game.announce("Training Yard (%s). %s" % [Game.class_title(Game.player_class), hint], Color(0.7, 0.9, 1.0))
 
 
 func _build_ground() -> void:
@@ -88,6 +96,29 @@ func _build_portals() -> void:
 	hard.color = Color(0.9, 0.35, 0.3)
 	add_child(hard)
 	hard.position = Vector3(8, 0, 24)
+
+
+## West side: the three class stones, two sparring dummies that hit back and a sparring partner
+## who keeps taking damage, for tank and healer practice.
+func _build_class_corner() -> void:
+	var looks := {&"stormcaller": Color(0.5, 0.75, 1.0), &"barrow_knight": Color(0.5, 1.0, 0.65), &"ogham_seer": Color(0.75, 1.0, 0.5)}
+	var x := -12.0
+	for c: StringName in Game.CLASSES:
+		var stone := ClassStone.new()
+		stone.class_id = c
+		stone.color = looks[c]
+		add_child(stone)
+		stone.position = Vector3(x, 0, 20)
+		x -= 6.0
+	Greybox.label(self, "CLASS STONES (E to switch)", Vector3(-18, 5.2, 20), 36)
+	for p: Vector3 in [Vector3(-24, 0, 4), Vector3(-27, 0, 7)]:
+		var d := _dummy(p, "Sparring Dummy")
+		d.hit_back_damage = 450.0
+		d.body_color = Color(0.6, 0.35, 0.3)
+	var ally := TrainingAlly.new()
+	add_child(ally)
+	ally.position = Vector3(-20, 0, 12)
+	Greybox.label(self, "Sparring dummies hit back (tanks)\nThe partner needs healing (healers)", Vector3(-24, 3.6, 9), 36)
 
 
 func _on_player_died() -> void:

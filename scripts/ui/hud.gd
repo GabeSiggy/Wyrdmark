@@ -6,13 +6,17 @@ extends CanvasLayer
 const SLOT_SIZE := 64
 
 var player: Player
-var combat: StormcallerCombat
+var combat: ClassCombat
 var run: Node = null  # DungeonRun when inside Saltgrave Barrow
 
 var _root: Control
 var _player_hp: ProgressBar
 var _player_hp_text: Label
 var _player_mana: ProgressBar
+var _player_mana_text: Label
+var _player_title: Label
+var _player_extra: Label
+var _help_text: Label
 var _player_auras: Label
 var _target_panel: PanelContainer
 var _target_name: Label
@@ -62,7 +66,6 @@ func _ready() -> void:
 	_build_player_frame()
 	_build_target_frame()
 	_build_boss_frame()
-	_build_action_bar()
 	_build_center()
 	_build_side_panels()
 	_build_help()
@@ -79,6 +82,12 @@ func bind(p: Player, show_help: bool = true) -> void:
 	player = p
 	combat = p.combat
 	combat.error.connect(_on_error)
+	_build_action_bar()
+	_player_title.text = combat.class_title
+	_player_title.add_theme_color_override("font_color", Game.class_look(combat.class_id)["ui"])
+	var fill := _player_mana.get_theme_stylebox("fill") as StyleBoxFlat
+	fill.bg_color = combat.resource_color()
+	_help_text.text = HELP_TOP + combat.help_text() + HELP_BOTTOM
 	player.died.connect(func() -> void: _death.visible = true)
 	player.respawned.connect(func() -> void: _death.visible = false)
 
@@ -181,12 +190,17 @@ func _build_player_frame() -> void:
 	var p := _panel(Vector2(16, 16), Vector2(300, 0))
 	var v := VBoxContainer.new()
 	p.add_child(v)
-	v.add_child(_label("Stormcaller", 17, Color(0.7, 0.85, 1.0)))
+	_player_title = _label("", 17, Color(0.7, 0.85, 1.0))
+	v.add_child(_player_title)
 	_player_hp = _bar(Color(0.2, 0.75, 0.3), 20)
 	_player_hp_text = _overlay_label(_player_hp)
 	v.add_child(_player_hp)
-	_player_mana = _bar(Color(0.25, 0.45, 0.95), 12)
+	_player_mana = _bar(Color(0.25, 0.45, 0.95), 14)
+	_player_mana_text = _overlay_label(_player_mana)
+	_player_mana_text.add_theme_font_size_override("font_size", 11)
 	v.add_child(_player_mana)
+	_player_extra = _label("", 13, Color(0.9, 0.9, 0.8))
+	v.add_child(_player_extra)
 	_player_auras = _label("", 13, Color(0.8, 0.9, 1.0))
 	_player_auras.autowrap_mode = TextServer.AUTOWRAP_WORD
 	_player_auras.custom_minimum_size = Vector2(280, 0)
@@ -225,7 +239,7 @@ func _build_boss_frame() -> void:
 
 
 func _build_action_bar() -> void:
-	var count := StormcallerCombat.ABILITY_FILES.size()
+	var count := combat.abilities.size()
 	var width := count * (SLOT_SIZE + 6)
 	var bar := Control.new()
 	_place(bar, Control.PRESET_CENTER_BOTTOM, Vector2(-width / 2.0, -SLOT_SIZE - 20))
@@ -304,8 +318,8 @@ func _build_action_bar() -> void:
 		_slate_boxes.append(box)
 		_slate_letters.append(letter)
 	_slate_hint = _label("", 13, Color(0.85, 0.85, 1.0))
-	_slate_hint.position = Vector2(-80, -22)
-	_slate_hint.size = Vector2(310, 20)
+	_slate_hint.position = Vector2(-125, -22)
+	_slate_hint.size = Vector2(400, 20)
 	_slate_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	slate.add_child(_slate_hint)
 
@@ -348,41 +362,24 @@ func _build_side_panels() -> void:
 	tp.add_child(_tracker)
 
 
+const HELP_TOP := """CONTROLS  (H hides this)
+WASD move, Space jump, hold right mouse to look
+V action camera, wheel zoom, Esc clear target
+Tab next target, left click lock target, Y crosshair first
+Targeted spells hit your target; aimed ones go where you face
+C rest, B bag, E interact
+
+"""
+const HELP_BOTTOM := """
+
+Class stones in the Training Yard switch class
+Testing: F7 gear, F9 god mode, F10 damage x5, F11 skip"""
+
+
 func _build_help() -> void:
-	_help = _panel(Vector2(16, 175), Vector2(360, 0))
-	var l := _label("", 13)
-	l.text = """CONTROLS  (H hides this)
-WASD move, Space jump
-Hold right mouse: look around / steer
-V: action camera (mouse always steers)
-Mouse wheel: zoom
-Tab: next target   Left click: lock target
-Targeted spells hit your locked target;
-aimed spells (4) go where you face and
-switch on the action camera for a moment.
-Y: let the crosshair win instead
-Esc: clear target
-C: rest (eat and drink) out of combat
-B: open your bag
-
-1 Drench (Soak, Tide)
-2 Lightning Bolt (arcs to Soaked, Spark)
-3 Static Arc (instant, Spark)
-4 Tidal Surge (aimed cone, Soak, Tide)
-5 Call the Thunderhead (spends the Slate)
-6 Maelstrom (chain to every Soaked enemy)
-R Thunderclap (interrupt)   Shift Riptide (dash)
-T Tide Barrier (shield)   F Rain Ward
-E interact
-Press a spell near the end of a cast to queue it
-
-Slate: 3 Spark = Thunderstorm,
-3 Tide = Whirlpool, mixed = Electrified Water
-
-Testing: F7 gear level, F9 god mode,
-F10 damage x5,
-F11 skip to next section (dungeon)"""
-	_help.add_child(l)
+	_help = _panel(Vector2(16, 190), Vector2(360, 0))
+	_help_text = _label("", 12)
+	_help.add_child(_help_text)
 
 
 func _build_death() -> void:
@@ -493,8 +490,10 @@ func _show_tooltip(i: int) -> void:
 	var a := combat.abilities[i]
 	var info := "%s  [%s]\n%s" % [a.display_name, a.key_label, a.tooltip]
 	var bits: Array[String] = []
-	if a.mana_cost > 0:
-		bits.append("%d mana" % int(a.mana_cost))
+	if a.resource_cost > 0:
+		bits.append("%d %s" % [int(a.resource_cost), combat.resource_name()])
+	if a.ammo_cost > 0:
+		bits.append("%d %s" % [a.ammo_cost, String(a.ammo).capitalize()])
 	if a.cast_time > 0:
 		bits.append("%.1fs cast" % a.cast_time)
 	if a.cooldown > 0:
@@ -531,7 +530,7 @@ func _aura_text(auras: AuraSet, names: Dictionary) -> String:
 		if names.has(id):
 			var left := auras.remaining(id)
 			var label: String = names[id]
-			if id == &"tide_barrier":
+			if id in Player.ABSORB_AURAS:
 				label += " %d" % int(auras.value(id))
 			if id == &"grave_chill":
 				label += " x%d" % int(auras.value(id))
@@ -544,17 +543,23 @@ const PLAYER_AURAS := {
 	&"stunned": "Stunned", &"rooted": "Rooted", &"silenced": "Silenced", &"grave_chill": "Grave Chill",
 	&"bindrune_seal": "BINDRUNE SEAL (step on a grave!)", &"blood_scrawl": "Blood Scrawl", &"seers_blessing": "Seer's Blessing",
 	&"judgment": "JUDGED (move!)", &"strangled": "Strangled", &"resting": "Resting",
+	&"bone_wall": "Bone Wall", &"bone_ward": "Bone Ward", &"bone_shield": "Bone shield", &"blood_mend": "Blood Mend",
+	&"unquiet_rest": "SHADE (get healed!)", &"barkskin_ward": "Barkskin Ward", &"rowan_ward": "Rowan Ward",
 }
 const ENEMY_AURAS := {
 	&"soaked": "Soaked", &"warded": "Warded", &"shelled": "Shell Up", &"locked_out": "Locked out", &"named": "NAMED",
+	&"rooted": "Rooted", &"taunted": "Taunted", &"rended": "Rended",
 }
 
 
 func _update_player() -> void:
 	_player_hp.value = player.health / player.max_health
-	var shield := player.auras.value(&"tide_barrier") if player.auras.has(&"tide_barrier") else 0.0
+	var shield := player.shield_total()
 	_player_hp_text.text = "%d / %d%s" % [int(player.health), int(player.max_health), ("  (+%d shield)" % int(shield)) if shield > 0 else ""]
-	_player_mana.value = combat.mana / combat.tuning.max_mana
+	_player_mana.value = combat.resource_value() / maxf(combat.resource_max(), 0.01)
+	_player_mana_text.text = "%s %d / %d" % [combat.resource_name().capitalize(), int(combat.resource_value()), int(combat.resource_max())]
+	_player_extra.text = combat.extra_resource_text()
+	_player_extra.visible = _player_extra.text != ""
 	var t := _aura_text(player.auras, PLAYER_AURAS)
 	if player.carrying == &"hunt_rune":
 		t = "Carrying the HUNT RUNE  " + t
@@ -579,7 +584,7 @@ func _update_target() -> void:
 	if t.is_casting():
 		_target_cast.value = 1.0 - t.cast_remaining / maxf(t.cast_total, 0.01)
 		_target_cast_text.text = t.cast_name + ("" if t.cast_interruptible else "  (can't interrupt)")
-	_target_auras.text = _aura_text(t.auras, ENEMY_AURAS) + ("  Soaked (water)" if t.permanently_soaked else "")
+	_target_auras.text = _aura_text(t.auras, ENEMY_AURAS) + ("  Soaked (water)" if t.permanently_soaked else "") + ""
 
 
 func _update_bar() -> void:
@@ -602,11 +607,11 @@ func _update_bar() -> void:
 		shade.position = Vector2(0, SLOT_SIZE * (1.0 - frac))
 		(s["cd"] as Label).text = text
 		var sb := s["style"] as StyleBoxFlat
-		var usable := combat.mana >= a.mana_cost
-		if a.targeting == AbilityData.Targeting.SLATE_SPENDER and combat.slate.is_empty():
+		var usable := combat.can_afford(a)
+		if a.is_spender() and combat.slate.is_empty():
 			usable = false
 		sb.border_color = a.color if usable else Color(0.3, 0.3, 0.35)
-		if a.id == &"maelstrom" and combat.has_maelstrom():
+		if combat.slot_highlighted(a):
 			sb.border_color = Color.WHITE
 	_cast_bar.visible = combat.casting != null
 	if combat.casting != null:
@@ -619,26 +624,19 @@ func _update_slate() -> void:
 	for i in RuneSlate.SIZE:
 		var sb := _slate_boxes[i].get_theme_stylebox("panel") as StyleBoxFlat
 		if i < runes.size():
-			var spark := runes[i] == &"spark"
-			sb.bg_color = Color(0.85, 0.75, 0.2, 0.95) if spark else Color(0.2, 0.45, 0.9, 0.95)
-			_slate_letters[i].text = "S" if spark else "T"
+			sb.bg_color = combat.rune_color(runes[i])
+			_slate_letters[i].text = combat.rune_letter(runes[i])
 		else:
 			sb.bg_color = Color(0.15, 0.15, 0.18, 0.85)
 			_slate_letters[i].text = ""
-	match combat.slate.pattern():
-		&"triad":
-			_slate_hint.text = "Triad: " + ("Thunderstorm" if runes[0] == &"spark" else "Whirlpool")
-		&"weave":
-			_slate_hint.text = "Weave: Electrified Water"
-		_:
-			_slate_hint.text = "Rune Slate" if runes.is_empty() else ""
+	_slate_hint.text = combat.pattern_hint()
 
 
 func _update_meter() -> void:
 	var lines: Array[String] = []
-	lines.append("DAMAGE METER")
+	lines.append("METER")
 	lines.append("Damage: %d   DPS: %d" % [int(combat.meter_total), int(combat.meter_dps())])
-	lines.append("Chain jumps: %d   Longest chain: %d" % [combat.meter_chain_hits, combat.meter_best_chain])
+	lines.append_array(combat.meter_lines())
 	lines.append("Targeting: " + player.targeting.mode_name())
 	lines.append("Gear (F7): " + combat.tuning.gear_tier_names[Game.gear_tier])
 	var flags: Array[String] = []

@@ -1,0 +1,562 @@
+class_name ClassCombat
+extends Node
+## The combat frame every class shares (classes spec "Core combat rules"): global cooldown,
+## cooldowns, cast bar, spell queue, the Rune Slate, damage and healing, and the meter.
+## Each class (StormcallerCombat, BarrowKnightCombat, OghamSeerCombat) extends this and adds
+## its own resource, abilities and Slate effects. Numbers come from res://data/.
+
+signal error(text: String)
+signal ability_used(ability: AbilityData)
+## Fired for every hit the player lands (damage meter, feats).
+signal dealt_damage(hit: HitInfo, target: EnemyBase)
+
+## Keys for bar slots 1 to 10, in order (see scripts/core/input_setup.gd).
+const SLOT_ACTIONS: Array[StringName] = [
+	&"ability_1", &"ability_2", &"ability_3", &"ability_4", &"ability_5", &"ability_6",
+	&"interrupt", &"dash", &"shield", &"defensive",
+]
+
+## Set by each class in _init(); the rest comes from res://data/classes/<class_id>.tres.
+var class_id: StringName = &""
+var class_data: ClassData
+var class_title: String = ""
+## Rune types this class carves.
+var rune_types: Array[StringName] = []
+## Weave rule: false = any full mix counts (Stormcaller, two rune types);
+## true = one of each rune is needed (Barrow Knight, Ogham Seer).
+var weave_needs_one_of_each: bool = false
+
+var tuning: CombatTuning
+var abilities: Array[AbilityData] = []
+var slate := RuneSlate.new()
+var cooldowns := CooldownTracker.new()
+var player: Player
+
+var casting: AbilityData = null
+var cast_remaining: float = 0.0
+var cast_total: float = 0.0
+var cast_target: EnemyBase = null
+var cast_point: Vector3 = Vector3.ZERO
+
+var _last_attack_time: float = -100.0
+## Bar slot waiting to fire when the current cast or GCD ends (-1 = none).
+var queued_index: int = -1
+var _rune_fade_timer: float = 0.0
+
+# Damage and healing meter
+var meter_total: float = 0.0
+var meter_heal_total: float = 0.0
+var meter_start: float = -1.0
+var meter_last: float = -1.0
+
+
+func _ready() -> void:
+	player = get_parent() as Player
+	tuning = load("res://data/tuning/combat_tuning.tres")
+	class_data = load("res://data/classes/%s.tres" % class_id) as ClassData
+	assert(class_data != null, "Missing class file for " + class_id)
+	class_title = class_data.title
+	rune_types = class_data.rune_types
+	for file in class_data.bar:
+		var a := load("res://data/abilities/%s/%s.tres" % [class_data.ability_dir, file]) as AbilityData
+		assert(a != null, "Missing ability file " + file)
+		abilities.append(a)
+	_class_ready()
+
+
+func ability(id: StringName) -> AbilityData:
+	for a in abilities:
+		if a.id == id:
+			return a
+	return null
+
+
+func now() -> float:
+	return Game.time
+
+
+func recently_attacked() -> bool:
+	return now() - _last_attack_time < tuning.out_of_combat_seconds
+
+
+func gcd_length() -> float:
+	return CooldownTracker.gcd_length(tuning.base_gcd, tuning.haste, tuning.gcd_floor)
+
+
+# ---------------------------------------------------------------- things each class fills in
+
+func _class_ready() -> void:
+	pass
+
+
+## Per-frame class upkeep (Grit decay, Pebbles regrowing, Ogham Stones).
+func _class_process(_delta: float) -> void:
+	pass
+
+
+## Main resource for the HUD bar and costs.
+func resource_value() -> float:
+	return 0.0
+
+
+func resource_max() -> float:
+	return 1.0
+
+
+func resource_name() -> String:
+	return ""
+
+
+func resource_color() -> Color:
+	return Color(0.25, 0.45, 0.95)
+
+
+func _set_resource(_v: float) -> void:
+	pass
+
+
+## A second line under the resource bar (the Seer's Stone Pouch). Empty for none.
+func extra_resource_text() -> String:
+	return ""
+
+
+## True when the ability's cost can be paid right now.
+func can_afford(a: AbilityData) -> bool:
+	return resource_value() >= a.resource_cost
+
+
+func _pay(a: AbilityData) -> void:
+	_set_resource(clampf(resource_value() - a.resource_cost + a.resource_gain, 0.0, resource_max()))
+
+
+## Class-only reasons an ability can't be used now. Return "" when it can.
+func _check_use(_a: AbilityData, _target: EnemyBase) -> String:
+	return ""
+
+
+## True for abilities that need an enemy target picked by tab or reticle.
+func _needs_enemy_target(a: AbilityData) -> bool:
+	return a.targeting == AbilityData.Targeting.TARGETED or a.targeting == AbilityData.Targeting.SLATE_SPENDER
+
+
+## Does the ability's work. Cost, cooldown and carving are handled around it.
+func _execute_ability(_a: AbilityData, _target: EnemyBase) -> void:
+	pass
+
+
+## Called after every hit the player lands (Leeching Strike, Living Stone).
+func _on_dealt_damage(_hit: HitInfo, _target: EnemyBase) -> void:
+	pass
+
+
+## Short letter and colour for a rune on the HUD Slate.
+func rune_letter(r: StringName) -> String:
+	return String(r).substr(0, 1).to_upper()
+
+
+func rune_color(_r: StringName) -> Color:
+	return Color(0.6, 0.6, 0.7)
+
+
+func rune_display_name(r: StringName) -> String:
+	return String(r).capitalize()
+
+
+## Text over the Slate saying what spending now would do.
+func pattern_hint() -> String:
+	return ""
+
+
+func pattern() -> StringName:
+	return slate.pattern(weave_needs_one_of_each)
+
+
+## The class's lines in the CONTROLS help panel.
+func help_text() -> String:
+	return ""
+
+
+## Extra lines in the meter panel.
+func meter_lines() -> Array[String]:
+	return []
+
+
+## Highlight a bar slot (a major cooldown running). Default: none.
+func slot_highlighted(_a: AbilityData) -> bool:
+	return false
+
+
+# Lone Path (classes spec C10): the party-size bonus for this class. Index = party size - 1.
+func lone_path_damage_bonus() -> float:
+	return 0.0
+
+
+func lone_path_damage_reduction() -> float:
+	return 0.0
+
+
+func lone_path_heal_bonus() -> float:
+	return 0.0
+
+
+## Multiplier on the player's max health (the tank has more). [Guess] per class tuning.
+func max_health_multiplier() -> float:
+	return 1.0
+
+
+## Multiplier on damage the player takes from class buffs (Rain Ward, Bone Wall, Barkskin Ward).
+func damage_taken_multiplier() -> float:
+	return 1.0
+
+
+## Multiplier on healing the player receives (Unquiet Rest doubles it).
+func healing_taken_multiplier() -> float:
+	return 1.0
+
+
+## After damage lands on the player (Grit, Death's Toll's memory).
+func on_damage_taken(_amount: float) -> void:
+	pass
+
+
+## The player would die. Return true to stop it (Unquiet Rest). Solo, a stopped death never
+## fails the encounter (classes spec C11): the player simply doesn't die.
+func prevent_death() -> bool:
+	return false
+
+
+## The player knockback hook: return true to shrug it off (a Triad of Rowan stone).
+func ignores_knockback() -> bool:
+	return false
+
+
+## Rest (C): refill the class resource a little each second.
+func rest_tick(_delta: float) -> void:
+	pass
+
+
+func resource_rested() -> bool:
+	return true
+
+
+## Which bar slot a bot or test should use for an ability id (-1 if missing).
+func slot_of(id: StringName) -> int:
+	for i in abilities.size():
+		if abilities[i].id == id:
+			return i
+	return -1
+
+
+# ---------------------------------------------------------------- input and loop
+
+func _unhandled_input(event: InputEvent) -> void:
+	for i in mini(SLOT_ACTIONS.size(), abilities.size()):
+		if event.is_action_pressed(SLOT_ACTIONS[i]):
+			try_use(i)
+			get_viewport().set_input_as_handled()
+			return
+
+
+func _process(delta: float) -> void:
+	cooldowns.tick(delta)
+	_try_queued()
+	# Runes fade 10s after leaving combat.
+	if player.in_combat():
+		_rune_fade_timer = 0.0
+	else:
+		_rune_fade_timer += delta
+		if _rune_fade_timer >= tuning.rune_fade_seconds and not slate.is_empty():
+			slate.clear()
+	_class_process(delta)
+	if casting != null:
+		if player.is_moving and not casting.castable_while_moving:
+			interrupt_own_cast("moved")
+		elif not player.can_act() or (player.auras.has(&"silenced") and not casting.usable_while_silenced):
+			interrupt_own_cast("stopped")
+		else:
+			cast_remaining -= delta
+			if cast_remaining <= 0.0:
+				var a := casting
+				var t := cast_target
+				casting = null
+				cast_target = null
+				if t != null and (not is_instance_valid(t) or t.is_dead):
+					t = null
+				if _needs_enemy_target(a) and t == null:
+					error.emit("Your target is gone")
+				else:
+					_execute(a, t)
+
+
+func _try_queued() -> void:
+	if queued_index < 0 or casting != null:
+		return
+	var a := abilities[queued_index]
+	if cooldowns.is_ready(a.id, a.on_gcd):
+		var i := queued_index
+		queued_index = -1
+		try_use(i)
+
+
+## True if pressing this ability now should queue it instead of failing (WoW-style spell queue).
+func _should_queue(a: AbilityData) -> bool:
+	var wait := cooldowns.remaining(a.id)
+	if a.on_gcd:
+		wait = maxf(wait, cooldowns.gcd_remaining)
+	if casting != null:
+		wait = maxf(wait, cast_remaining)
+	return wait > 0.0 and wait <= tuning.spell_queue_window
+
+
+func interrupt_own_cast(reason: String) -> void:
+	queued_index = -1
+	if casting == null:
+		return
+	casting = null
+	cast_target = null
+	error.emit("Cast stopped (%s)" % reason)
+
+
+func on_player_died() -> void:
+	casting = null
+	slate.clear()
+
+
+func reset_for_respawn() -> void:
+	cooldowns.reset_all()
+	slate.clear()
+
+
+# ---------------------------------------------------------------- using abilities
+
+## Tries to use the ability in bar slot `index`. Returns true if it started or fired.
+func try_use(index: int) -> bool:
+	if index < 0 or index >= abilities.size():
+		return false
+	var a := abilities[index]
+	if not player.can_act():
+		error.emit("You can't do that right now")
+		return false
+	if player.auras.has(&"silenced") and not a.usable_while_silenced:
+		error.emit("Silenced")
+		return false
+	# Off-GCD abilities (interrupt, dash, defensives) fire even mid-cast without stopping it.
+	var instant_off_gcd := not a.on_gcd and a.cast_time <= 0.0 and cooldowns.remaining(a.id) <= 0.0
+	if (casting != null and not instant_off_gcd) or not cooldowns.is_ready(a.id, a.on_gcd):
+		if _should_queue(a):
+			queued_index = index
+			return false
+		error.emit("Already casting" if casting != null else "Not ready yet")
+		return false
+	if not can_afford(a):
+		error.emit("Not enough " + _cost_word(a))
+		return false
+	var target: EnemyBase = null
+	if a.is_spender():
+		if slate.is_empty():
+			error.emit("Your Rune Slate is empty")
+			return false
+		if player.carrying == &"name_rune":
+			error.emit("You can't read the Slate while carrying a Name Rune")
+			return false
+	if _needs_enemy_target(a):
+		target = player.targeting.resolve_enemy()
+		if target == null:
+			error.emit("No target")
+			return false
+		if player.global_position.distance_to(target.global_position) > a.max_range + target.body_radius:
+			error.emit("Out of range")
+			return false
+		if player.targeting.current_target == null:
+			player.targeting.set_target(target)
+	var why := _check_use(a, target)
+	if why != "":
+		error.emit(why)
+		return false
+	if a.targeting == AbilityData.Targeting.GROUND:
+		cast_point = player.targeting.ground_point(a.max_range)
+	if a.cast_time > 0.0:
+		if player.is_moving and not a.castable_while_moving:
+			error.emit("Can't cast while moving")
+			return false
+		casting = a
+		cast_total = a.cast_time / (1.0 + tuning.haste)
+		cast_remaining = cast_total
+		cast_target = target
+		if a.on_gcd:
+			cooldowns.start_gcd(gcd_length())
+		return true
+	if a.on_gcd:
+		cooldowns.start_gcd(gcd_length())
+	_execute(a, target)
+	return true
+
+
+func _cost_word(a: AbilityData) -> String:
+	if a.ammo_cost > 0 and resource_value() >= a.resource_cost:
+		return rune_display_name(a.ammo) + "s"
+	return resource_name()
+
+
+func _execute(a: AbilityData, target: EnemyBase) -> void:
+	if not can_afford(a):
+		error.emit("Not enough " + _cost_word(a))
+		return
+	_pay(a)
+	cooldowns.start(a.id, a.cooldown)
+	_last_attack_time = now()
+	_execute_ability(a, target)
+	slate.carve(a.carves_rune)
+	ability_used.emit(a)
+
+
+# ---------------------------------------------------------------- damage and healing
+
+## Extra damage multiplier from the class for this hit (the Stormcaller's Soaked bonus).
+func _class_damage_multiplier(_target: EnemyBase, _school: StringName) -> float:
+	return 1.0
+
+
+## Deals damage from the player to an enemy, adding gear, Lone Path, class bonuses and crits.
+## Aimed abilities mark the hit as aimed (it breaks Ward Glyphs).
+func deal_damage(target: EnemyBase, base: float, school: StringName, a: AbilityData, ability_name: String = "", is_aimed: bool = false) -> HitInfo:
+	if target == null or target.is_dead:
+		return null
+	var amount := base * Game.debug_damage_multiplier * player.gear_power() * (1.0 + lone_path_damage_bonus())
+	amount *= _class_damage_multiplier(target, school)
+	var hit := HitInfo.new()
+	hit.is_crit = randf() < tuning.crit_chance
+	if hit.is_crit:
+		amount *= tuning.crit_multiplier
+	hit.amount = amount
+	hit.school = school
+	hit.source = player
+	hit.is_aimed = is_aimed or (a != null and a.is_aimed())
+	if a != null:
+		hit.ability_id = a.id
+		hit.ability_name = a.display_name if ability_name == "" else ability_name
+		hit.is_small = a.is_builder_or_filler
+	else:
+		hit.ability_name = ability_name
+		hit.is_small = true
+	target.take_hit(hit)
+	_record_meter(hit.amount, 0.0)
+	_last_attack_time = now()
+	dealt_damage.emit(hit, target)
+	_on_dealt_damage(hit, target)
+	return hit
+
+
+## Heals the player (or a training ally). Flat heals scale with gear like damage does; heals that
+## are already a share of max health or of damage dealt pass scale_with_gear = false.
+## Returns the healing actually done (overhealing doesn't count).
+func heal_unit(unit: Node3D, base: float, show_text: bool = true, scale_with_gear: bool = true) -> float:
+	if unit == null or not is_instance_valid(unit):
+		return 0.0
+	var amount := base * (player.gear_power() if scale_with_gear else 1.0)
+	if unit == player:
+		amount *= 1.0 + lone_path_heal_bonus()
+	var done := 0.0
+	if unit.has_method(&"receive_heal"):
+		done = unit.call(&"receive_heal", amount, show_text)
+	_record_meter(0.0, done)
+	return done
+
+
+## The player plus any friendly units nearby (training allies now, party members later).
+func friendly_units() -> Array[Node3D]:
+	var list: Array[Node3D] = [player]
+	for n in get_tree().get_nodes_in_group(&"allies"):
+		var u := n as Node3D
+		if u != null and u != player and u.visible:
+			list.append(u)
+	return list
+
+
+static func unit_health_fraction(u: Node3D) -> float:
+	var mh: float = u.get(&"max_health")
+	return (u.get(&"health") as float) / maxf(mh, 1.0)
+
+
+static func unit_is_dead(u: Node3D) -> bool:
+	return u.get(&"is_dead") == true
+
+
+static func unit_center(u: Node3D) -> Vector3:
+	return u.call(&"center")
+
+
+## Living friendly unit with the lowest health fraction (the player if alone).
+func lowest_health_friend() -> Node3D:
+	var best: Node3D = player
+	var best_frac := 2.0
+	for u in friendly_units():
+		if unit_is_dead(u):
+			continue
+		var f := unit_health_fraction(u)
+		if f < best_frac:
+			best_frac = f
+			best = u
+	return best
+
+
+## Enemies in a cone in front of the player.
+func enemies_in_cone(range_m: float, angle_degrees: float, limit: int = 0) -> Array[EnemyBase]:
+	var origin := player.global_position
+	var fwd := player.facing()
+	var found: Array[EnemyBase] = []
+	for e in player.targeting.alive_enemies():
+		var to := e.global_position - origin
+		to.y = 0.0
+		if to.length() > range_m + e.body_radius:
+			continue
+		if to.length() > 0.8 and rad_to_deg(fwd.angle_to(to.normalized())) > angle_degrees * 0.5:
+			continue
+		found.append(e)
+	found.sort_custom(func(x: EnemyBase, y: EnemyBase) -> bool:
+		return origin.distance_to(x.global_position) < origin.distance_to(y.global_position))
+	if limit > 0 and found.size() > limit:
+		found.resize(limit)
+	return found
+
+
+func enemies_within(at: Vector3, radius_m: float) -> Array[EnemyBase]:
+	var found: Array[EnemyBase] = []
+	for e in player.targeting.alive_enemies():
+		var d := Vector2(e.global_position.x - at.x, e.global_position.z - at.z).length()
+		if d <= radius_m + e.body_radius * 0.5:
+			found.append(e)
+	return found
+
+
+# ---------------------------------------------------------------- meter
+
+func _record_meter(damage: float, healing: float) -> void:
+	var t := now()
+	if meter_start < 0.0 or t - meter_last > tuning.out_of_combat_seconds:
+		meter_start = t
+		meter_total = 0.0
+		meter_heal_total = 0.0
+		_on_meter_reset()
+	meter_total += damage
+	meter_heal_total += healing
+	meter_last = t
+
+
+func _on_meter_reset() -> void:
+	pass
+
+
+func _meter_seconds() -> float:
+	if meter_start < 0.0:
+		return 1.0
+	var end := now() if now() - meter_last <= tuning.out_of_combat_seconds else meter_last
+	return maxf(end - meter_start, 1.0)
+
+
+func meter_dps() -> float:
+	return 0.0 if meter_start < 0.0 else meter_total / _meter_seconds()
+
+
+func meter_hps() -> float:
+	return 0.0 if meter_start < 0.0 else meter_heal_total / _meter_seconds()

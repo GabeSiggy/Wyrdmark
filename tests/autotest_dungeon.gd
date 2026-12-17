@@ -2,6 +2,9 @@ extends Node
 ## Plays Saltgrave Barrow by itself with god mode on, to check that every section, boss and
 ## mechanic runs without script errors. Saves screenshots to user://screenshots.
 ## Run with:  godot --path . res://scenes/saltgrave_barrow.tscn -- --autotest=dungeon
+## Add --class=barrow_knight or --class=ogham_seer to play another class.
+
+const ClassBot = preload("res://tests/class_bot.gd")
 
 var shots_dir := "user://screenshots"
 var errors: Array[String] = []
@@ -38,24 +41,9 @@ func alive_enemies() -> Array[EnemyBase]:
 	return player().targeting.alive_enemies()
 
 
-## Simple rotation: Tidal Surge, Drench if dry, spend at 3 runes, Lightning Bolt, Static Arc.
+## Each class's simple rotation lives in tests/class_bot.gd. Pick a class with -- --class=NAME.
 func fight_step(target: EnemyBase) -> void:
-	var p := player()
-	var c := p.combat
-	p.targeting.set_target(target)
-	if c.casting != null:
-		return
-	var to := target.global_position - p.global_position
-	p.camera_yaw = atan2(-to.x, -to.z)
-	if c.slate.runes.size() >= 3 and c.try_use(4):
-		return
-	if to.length() < 14.0 and c.try_use(3):
-		return
-	if not target.is_soaked() and c.try_use(0):
-		return
-	if c.try_use(1):
-		return
-	c.try_use(2)
+	ClassBot.step(player(), target, false)
 
 
 func clear_enemies_near(center: Vector3, radius: float, max_seconds: float) -> void:

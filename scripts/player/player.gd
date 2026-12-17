@@ -1,7 +1,8 @@
 class_name Player
 extends CharacterBody3D
 ## The player character: movement, camera, health, water and crowd control.
-## Combat lives in the StormcallerCombat child, targeting in TargetSelector.
+## Combat lives in a ClassCombat child (one per class, picked by Game.player_class),
+## targeting in TargetSelector.
 
 signal died
 signal respawned
@@ -39,12 +40,13 @@ var _aim_camera_was_on: bool = false
 var pivot: Node3D
 var spring: SpringArm3D
 var camera: Camera3D
-var combat: StormcallerCombat
+var combat: ClassCombat
 var targeting: TargetSelector
 var _gravity: float = 20.0
 var _pull_point: Vector3
 var _pull_remaining: float = 0.0
 var _body_mat: StandardMaterial3D
+var _base_color: Color = Color(0.22, 0.32, 0.5)
 var _carry_orb: MeshInstance3D
 var _carry_mat: StandardMaterial3D
 
@@ -52,25 +54,29 @@ var _carry_mat: StandardMaterial3D
 func _ready() -> void:
 	add_to_group(&"player")
 	tuning = load("res://data/tuning/combat_tuning.tres")
-	_apply_gear()
-	health = max_health
-	Game.gear_changed.connect(_apply_gear)
 	collision_layer = EnemyBase.LAYER_PLAYER
 	collision_mask = EnemyBase.LAYER_WORLD | EnemyBase.LAYER_ENEMY
 	respawn_point = global_position
 	camera_yaw = rotation.y
-	_build_body()
 	_build_camera()
 	targeting = TargetSelector.new()
 	targeting.name = "TargetSelector"
 	add_child(targeting)
-	combat = StormcallerCombat.new()
-	combat.name = "StormcallerCombat"
+	combat = Game.make_combat()
+	combat.name = "Combat"
 	add_child(combat)
 	combat.ability_used.connect(_on_ability_used)
+	_build_body()
+	_apply_gear()
+	health = max_health
+	Game.gear_changed.connect(_apply_gear)
 
 
+## Greybox look per class: a hooded Stormcaller with a staff, a broad armoured Barrow Knight
+## with a greatsword, or a green-robed Ogham Seer with a sling and a stone pouch.
 func _build_body() -> void:
+	var look := Game.class_look(Game.player_class)
+	_base_color = look["body"]
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.4
@@ -85,9 +91,94 @@ func _build_body() -> void:
 	body.mesh = mesh
 	body.position.y = 0.9
 	_body_mat = StandardMaterial3D.new()
-	_body_mat.albedo_color = Color(0.22, 0.32, 0.5)
+	_body_mat.albedo_color = _base_color
 	body.material_override = _body_mat
 	add_child(body)
+	match Game.player_class:
+		&"barrow_knight":
+			_build_knight_gear(look)
+		&"ogham_seer":
+			_build_seer_gear(look)
+		_:
+			_build_stormcaller_gear()
+	# Glowing orb overhead while carrying a rune
+	_carry_orb = MeshInstance3D.new()
+	var orb := SphereMesh.new()
+	orb.radius = 0.25
+	orb.height = 0.5
+	_carry_orb.mesh = orb
+	_carry_mat = StandardMaterial3D.new()
+	_carry_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_carry_mat.albedo_color = Color(0.5, 1.0, 0.6)
+	_carry_orb.material_override = _carry_mat
+	_carry_orb.position.y = 2.6
+	_carry_orb.visible = false
+	add_child(_carry_orb)
+
+
+func _part(mesh: Mesh, at: Vector3, color: Color, glow: float = 0.0) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.position = at
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	if glow > 0.0:
+		mat.emission_enabled = true
+		mat.emission = color
+		mat.emission_energy_multiplier = glow
+	mi.material_override = mat
+	add_child(mi)
+	return mi
+
+
+func _build_knight_gear(look: Dictionary) -> void:
+	# Helm with a glowing grave-light visor.
+	var helm := SphereMesh.new()
+	helm.radius = 0.32
+	helm.height = 0.62
+	_part(helm, Vector3(0, 1.66, 0), look["trim"])
+	var visor := BoxMesh.new()
+	visor.size = Vector3(0.36, 0.07, 0.1)
+	_part(visor, Vector3(0, 1.7, -0.28), Color(0.5, 1.0, 0.7), 2.5)
+	# Pauldrons.
+	for side in [-1.0, 1.0]:
+		var pauldron := SphereMesh.new()
+		pauldron.radius = 0.2
+		pauldron.height = 0.3
+		_part(pauldron, Vector3(0.42 * side, 1.4, 0), look["trim"])
+	# Two-handed greatsword on the back, blade pointing down.
+	var blade := BoxMesh.new()
+	blade.size = Vector3(0.12, 1.7, 0.04)
+	_part(blade, Vector3(0.15, 1.1, 0.35), Color(0.6, 0.7, 0.65))
+	var hilt := BoxMesh.new()
+	hilt.size = Vector3(0.45, 0.08, 0.08)
+	_part(hilt, Vector3(0.15, 1.95, 0.35), Color(0.3, 0.25, 0.2))
+
+
+func _build_seer_gear(look: Dictionary) -> void:
+	# Hood of leaves.
+	var hood := SphereMesh.new()
+	hood.radius = 0.31
+	hood.height = 0.58
+	_part(hood, Vector3(0, 1.62, 0.05), look["trim"])
+	# A staff carved with Ogham notches and a sling stone glowing at the top.
+	var staff := CylinderMesh.new()
+	staff.top_radius = 0.035
+	staff.bottom_radius = 0.045
+	staff.height = 1.7
+	_part(staff, Vector3(0.5, 0.95, -0.1), Color(0.45, 0.35, 0.2))
+	var stone := SphereMesh.new()
+	stone.radius = 0.1
+	stone.height = 0.2
+	_part(stone, Vector3(0.5, 1.85, -0.1), Color(0.7, 1.0, 0.6), 2.0)
+	# Stone pouch at the hip.
+	var pouch := SphereMesh.new()
+	pouch.radius = 0.15
+	pouch.height = 0.25
+	_part(pouch, Vector3(-0.38, 0.9, 0), Color(0.5, 0.42, 0.3))
+
+
+func _build_stormcaller_gear() -> void:
 	# Hood
 	var hood := MeshInstance3D.new()
 	var hood_mesh := SphereMesh.new()
@@ -124,19 +215,6 @@ func _build_body() -> void:
 	tip_mat.emission_energy_multiplier = 2.0
 	tip.material_override = tip_mat
 	add_child(tip)
-	# Glowing orb overhead while carrying a rune
-	_carry_orb = MeshInstance3D.new()
-	var orb := SphereMesh.new()
-	orb.radius = 0.25
-	orb.height = 0.5
-	_carry_orb.mesh = orb
-	_carry_mat = StandardMaterial3D.new()
-	_carry_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_carry_mat.albedo_color = Color(0.5, 1.0, 0.6)
-	_carry_orb.material_override = _carry_mat
-	_carry_orb.position.y = 2.6
-	_carry_orb.visible = false
-	add_child(_carry_orb)
 
 
 func _build_camera() -> void:
@@ -217,11 +295,11 @@ func _update_mouse_mode() -> void:
 func aim_camera_active() -> bool:
 	if Game.time < _aim_camera_until:
 		return true
-	return combat != null and combat.casting != null and combat.casting.is_aimed()
+	return combat != null and combat.casting != null and combat.casting.is_aimed() and combat.casting.snaps_action_camera
 
 
 func _on_ability_used(a: AbilityData) -> void:
-	if a.is_aimed():
+	if a.is_aimed() and a.snaps_action_camera:
 		_aim_camera_until = Game.time + tuning.aimed_camera_hold_seconds
 		_update_mouse_mode()
 
@@ -304,9 +382,6 @@ func _process(delta: float) -> void:
 	if not in_combat() and health < max_health:
 		health = minf(max_health, health + max_health * tuning.out_of_combat_heal_per_second * delta)
 	_tick_rest(delta)
-	# Rain Ward heals while standing still.
-	if auras.has(&"rain_ward") and not is_moving:
-		heal(max_health * 0.01 * delta * (1.0 + lone_path_heal_bonus()), false)
 	# Blood Scrawl bleed (Morrigh).
 	if auras.has(&"blood_scrawl"):
 		take_damage(max_health * 0.012 * delta * Game.enemy_damage_scale(), &"physical", "Blood Scrawl", false)
@@ -315,7 +390,7 @@ func _process(delta: float) -> void:
 		_carry_mat.albedo_color = Color(0.4, 1.0, 0.5)
 	elif carrying == &"name_rune":
 		_carry_mat.albedo_color = Color(1.0, 0.85, 0.3)
-	_body_mat.albedo_color = Color(0.22, 0.32, 0.5).lerp(Color(0.2, 0.5, 1.0), 0.5 if is_soaked() else 0.0)
+	_body_mat.albedo_color = _base_color.lerp(Color(0.2, 0.5, 1.0), 0.5 if is_soaked() else 0.0)
 
 
 func gear_power() -> float:
@@ -324,7 +399,7 @@ func gear_power() -> float:
 
 func _apply_gear() -> void:
 	var frac := health / max_health if max_health > 0.0 else 1.0
-	max_health = tuning.max_health * (0.5 + 0.5 * gear_power())
+	max_health = tuning.max_health * (0.5 + 0.5 * gear_power()) * (combat.max_health_multiplier() if combat != null else 1.0)
 	health = max_health * frac
 
 
@@ -359,8 +434,8 @@ func _tick_rest(delta: float) -> void:
 		return
 	health = minf(max_health, health + max_health * tuning.rest_heal_per_second * delta)
 	if combat != null:
-		combat.mana = minf(tuning.max_mana, combat.mana + tuning.max_mana * tuning.rest_mana_per_second * delta)
-	if health >= max_health and (combat == null or combat.mana >= tuning.max_mana):
+		combat.rest_tick(delta)
+	if health >= max_health and (combat == null or combat.resource_rested()):
 		stop_rest()
 		Game.log_text("You are fully rested.")
 
@@ -389,12 +464,13 @@ func apply_soaked(seconds: float) -> void:
 		Game.log_text("The water douses your flames.")
 
 
+## Lone Path (classes spec C10) depends on the class, so the combat node answers.
 func lone_path_damage_reduction() -> float:
-	return tuning.lone_path_damage_reduction[clampi(Game.party_size, 1, 3) - 1]
+	return combat.lone_path_damage_reduction() if combat != null else 0.0
 
 
 func lone_path_heal_bonus() -> float:
-	return tuning.lone_path_heal_bonus[clampi(Game.party_size, 1, 3) - 1]
+	return combat.lone_path_heal_bonus() if combat != null else 0.0
 
 
 ## All damage to the player goes through here.
@@ -406,17 +482,20 @@ func take_damage(amount: float, school: StringName, source_name: String, show_te
 	if school == &"lightning" and is_soaked():
 		amount *= 1.0 + tuning.soaked_lightning_bonus
 	amount *= 1.0 - lone_path_damage_reduction()
-	if auras.has(&"rain_ward"):
-		amount *= 1.0 - 0.3
-	if auras.has(&"tide_barrier"):
-		var shield := auras.value(&"tide_barrier")
+	if combat != null:
+		amount *= combat.damage_taken_multiplier()
+	# Shields soak damage before health does (Tide Barrier, Bone shield, Rowan Ward).
+	for shield_id in ABSORB_AURAS:
+		if amount <= 0.0 or not auras.has(shield_id):
+			continue
+		var shield := auras.value(shield_id)
 		var absorbed := minf(shield, amount)
 		shield -= absorbed
 		amount -= absorbed
 		if shield <= 0.0:
-			auras.remove(&"tide_barrier")
+			auras.remove(shield_id)
 		else:
-			auras.set_value(&"tide_barrier", shield)
+			auras.set_value(shield_id, shield)
 	if show_text or amount > 0.0:
 		last_damage_time = Game.time
 	health -= amount
@@ -426,18 +505,41 @@ func take_damage(amount: float, school: StringName, source_name: String, show_te
 		Fx.floating_text(get_parent(), center() + Vector3(0, 1.4, 0), "-" + str(int(amount)), Color(1.0, 0.35, 0.3))
 		Game.log_text("%s hits you for %d." % [source_name, int(amount)])
 	damaged.emit(amount)
+	if combat != null and amount > 0.0:
+		combat.on_damage_taken(amount)
 	if health <= 0.0:
-		health = 0.0
-		die(source_name)
+		# A cheat death (Unquiet Rest, later rune procs) keeps you up instead (classes spec C11).
+		if combat != null and combat.prevent_death():
+			health = 1.0
+		else:
+			health = 0.0
+			die(source_name)
 	return amount
 
 
-func heal(amount: float, show_text: bool = true) -> void:
-	if is_dead:
-		return
+## Shield auras, used up in this order. Their value is the shield left.
+const ABSORB_AURAS: Array[StringName] = [&"tide_barrier", &"bone_shield", &"rowan_ward"]
+
+
+func shield_total() -> float:
+	var total := 0.0
+	for id in ABSORB_AURAS:
+		if auras.has(id):
+			total += auras.value(id)
+	return total
+
+
+## Heals the player. Returns how much health was actually restored (overhealing doesn't count).
+func receive_heal(amount: float, show_text: bool = true) -> float:
+	if is_dead or amount <= 0.0:
+		return 0.0
+	if combat != null:
+		amount *= combat.healing_taken_multiplier()
+	var before := health
 	health = minf(max_health, health + amount)
-	if show_text:
+	if show_text and amount >= 1.0:
 		Fx.floating_text(get_parent(), center() + Vector3(0, 1.4, 0), "+" + str(int(amount)), Color(0.4, 1.0, 0.4))
+	return health - before
 
 
 func die(source_name: String) -> void:
@@ -476,6 +578,9 @@ func pull_toward(point: Vector3, seconds: float) -> void:
 
 
 func knockback(from: Vector3, strength: float) -> void:
+	if combat != null and combat.ignores_knockback():
+		Fx.floating_text(get_parent(), center() + Vector3(0, 1.4, 0), "Rooted by Rowan", Color(0.7, 1.0, 0.6))
+		return
 	var dir := global_position - from
 	dir.y = 0.0
 	if dir.length() < 0.01:
