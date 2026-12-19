@@ -96,6 +96,13 @@ func _build_portals() -> void:
 	hard.color = Color(0.9, 0.35, 0.3)
 	add_child(hard)
 	hard.position = Vector3(8, 0, 24)
+	# Test room for dungeon 2's bog rules (Wispmire spec WT1).
+	var bog := Portal.new()
+	bog.destination = &"bog_yard"
+	bog.title = "Bog Yard (Wispmire test)"
+	bog.color = Color(0.55, 0.8, 0.45)
+	add_child(bog)
+	bog.position = Vector3(22, 0, 18)
 
 
 ## West side: the three class stones, two sparring dummies that hit back and a sparring partner

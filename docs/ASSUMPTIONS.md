@@ -125,6 +125,18 @@ Ability numbers are in `data/abilities/barrow_knight/` and `data/abilities/ogham
 | A73 | **Test bot result to watch:** a solo Seer never dropped low in the bot run, because Living Stone (30% of damage as healing) is strong solo. The Knight died twice in the same run and the Stormcaller four times. Playtest before changing it. | Observation |
 | A74 | Not built yet: every class's "more abilities" table and combos, threat tables and taunt in groups, Gravel Storm and the Ley Line. | Scope |
 
+## Wispmire Hollow bog rules, WT1 (added 2026-12-19)
+
+Numbers are in `data/dungeons/wispmire/bog.tres`. Code is in `scripts/dungeon/bog/`. Try it in the Bog Yard (green portal in the Training Yard).
+
+| ID | Assumption | Kind |
+| --- | --- | --- |
+| A75 | **Fog drops your lock:** a locked enemy that moves out of your sight range is un-targeted, so you must Tab again when it comes back. The spec only says you can't lock past sight range. Code: `target_selector.gd` `can_see()`. | New |
+| A76 | **Bog pools ground lightning** (the spec's open question): a Soaked enemy in a bog pool still counts as on peat. A stone causeway over peat counts as stone. Code: `bog_rules.gd`. | Spec guess |
+| A77 | **Mire Grip** counts any movement, including knockbacks, pulls and dashes, toward the 3m that frees you. While gripped you see "Mire Grip" on your buff line. | New |
+| A78 | **Fog look:** plain distance fog that thickens or thins over about a second when you walk between areas. Inside a clear patch you see out to 60m. The fog colour comes from the level's sky. | New |
+| A79 | Not built yet in WT1: enemies that glow through fog, Mire Grip on enemies, the +10% Earth damage on Grounded targets (no ability deals Earth damage yet), and Glamour's "enemies look like something else". | Scope |
+
 ## Answered by Gabriel (2026-12-17)
 
 1. A8: confirmed. The character faces the camera and A/D strafe.

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BogTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dungeon/bog/bog_tuning.gd" id="1_bog"]
+
+[resource]
+script = ExtResource("1_bog")
+light_sight = 25.0
+heavy_sight = 15.0
+glamour_sight = 15.0
+hard_heavy_sight = 10.0
+clear_patch_radius = 6.0
+ogham_stone_peat_bonus = 4.0
+rot_field_peat_bonus = 3.0
+mire_grip_still_seconds = 4.0
+mire_grip_slow = 0.3
+mire_grip_free_distance = 3.0
+fog_blend_speed = 12.0
