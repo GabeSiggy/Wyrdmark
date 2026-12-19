@@ -54,6 +54,9 @@ func _ready() -> void:
 		if arg.begins_with("--autotest="):
 			player_class = &"stormcaller"
 	for arg in OS.get_cmdline_user_args():
+		# Developer hook: `-- --difficulty=hard` starts this run on Hard (chain-pull tests).
+		if arg == "--difficulty=hard":
+			difficulty = &"hard"
 		if arg.begins_with("--class="):
 			var c := StringName(arg.trim_prefix("--class="))
 			if c in CLASSES:
@@ -137,6 +140,19 @@ func log_text(text: String) -> void:
 
 func enemy_health_scale() -> float:
 	return _scale_value(&"health")
+
+
+## The current dungeon's scaling and curse data (Saltgrave in v1), or null.
+func dungeon_data() -> DungeonData:
+	return _scaling as DungeonData
+
+
+## Health scale for trash pack enemies: enemy_health_scale() times the dungeon's trash multiplier.
+func trash_health_scale() -> float:
+	var m: float = 1.0
+	if _scaling != null:
+		m = _scaling.trash_health_multiplier
+	return enemy_health_scale() * m
 
 
 func enemy_damage_scale() -> float:

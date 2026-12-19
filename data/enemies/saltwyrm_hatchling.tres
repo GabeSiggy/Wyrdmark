@@ -9,6 +9,7 @@ display_name = "Saltwyrm Hatchling"
 family = "Tide beasts"
 role = &"elite"
 max_health = 25000.0
+frenzy_below = 0.3
 move_speed = 3.5
 attack_range = 3.0
 attack_damage = 400.0

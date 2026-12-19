@@ -545,10 +545,11 @@ const PLAYER_AURAS := {
 	&"judgment": "JUDGED (move!)", &"strangled": "Strangled", &"resting": "Resting",
 	&"bone_wall": "Bone Wall", &"bone_ward": "Bone Ward", &"bone_shield": "Bone shield", &"blood_mend": "Blood Mend",
 	&"unquiet_rest": "SHADE (get healed!)", &"barkskin_ward": "Barkskin Ward", &"rowan_ward": "Rowan Ward",
+	&"bleed": "Bleed", &"rot": "Rot (less healing)", &"sunder": "Sunder (more damage taken)", &"cc_immune": "CC immune",
 }
 const ENEMY_AURAS := {
 	&"soaked": "Soaked", &"warded": "Warded", &"shelled": "Shell Up", &"locked_out": "Locked out", &"named": "NAMED",
-	&"rooted": "Rooted", &"taunted": "Taunted", &"rended": "Rended",
+	&"rooted": "Rooted", &"taunted": "Taunted", &"frenzy": "FRENZY", &"rended": "Rended",
 }
 
 

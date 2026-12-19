@@ -81,6 +81,15 @@ func _pack(pack_name: String, at: Vector3, core: Array[StringName], extras: Arra
 	return p
 
 
+## D37: a patrolling pack that walks a loop and starts at a random point on it. Patrols aren't
+## part of an area's clear (gates don't wait for them).
+func _patrol_pack(pack_name: String, points: Array[Vector3], members: Array[StringName]) -> Pack:
+	var p := _pack(pack_name, points[0], members)
+	p.patrol_points = points
+	p.start_patrol_at_random_point()
+	return p
+
+
 func _torch(at: Vector3, color: Color = Color(1.0, 0.7, 0.4)) -> void:
 	var light := OmniLight3D.new()
 	light.light_color = color
@@ -129,6 +138,7 @@ func _build_cove() -> void:
 	var p1 := _pack("Cove pack 1", Vector3(-4, 0.2, -20), [&"ebbwalker_raider", &"ebbwalker_tidecaller"], [&"ebbwalker_raider", &"ebbwalker_harpooner"])
 	var p2 := _pack("Cove pack 2", Vector3(5, 0.2, -38), [&"ebbwalker_raider", &"ebbwalker_harpooner"], [&"ebbwalker_tidecaller", &"ebbwalker_raider"])
 	run.add_section("Wreckers' Cove", 10.0, -50.0, [p1, p2])
+	_patrol_pack("Cove patrol", [Vector3(-8, 0.2, -29), Vector3(10, 0.2, -29)] as Array[Vector3], [&"ebbwalker_raider", &"ebbwalker_harpooner"])
 	_gate(-50, 40, 12)
 
 
@@ -175,6 +185,7 @@ func _build_stair() -> void:
 	Greybox.label(self, "THE DROWNING STAIR\nThe tide rises as each pack falls.\nThe side ledges stay dry.", Vector3(0, 4.5, -100), 48)
 	var p1 := _pack("Stair pack 1", Vector3(0, 0.2, -110), [&"barrow_wight", &"ebbwalker_raider"], [&"ebbwalker_tidecaller", &"barrow_wight"])
 	var p2 := _pack("Stair pack 2", Vector3(0, 0.2, -126), [&"runeward_sentinel", &"ebbwalker_tidecaller"], [&"ebbwalker_harpooner", &"barrow_wight"])
+	_patrol_pack("Stair patrol", [Vector3(5, 0.2, -104), Vector3(5, 0.2, -146)] as Array[Vector3], [&"barrow_skeleton", &"barrow_wight"])
 	var p3 := _pack("Stair pack 3", Vector3(0, 0.2, -142), [&"barrow_wight", &"ebbwalker_harpooner", &"ebbwalker_raider"], [&"ebbwalker_tidecaller", &"barrow_wight"])
 	for pk in [p1, p2, p3]:
 		pk.cleared.connect(_on_stair_pack_cleared)
@@ -201,6 +212,7 @@ func _build_hall() -> void:
 		Greybox.pillar(self, 0.8, 4.5, Vector3(16, 0, z), STONE)
 	Greybox.label(self, "HALL OF STANDING STONES", Vector3(0, 6, -152), 64)
 	var p1 := _pack("Hall pack 1", Vector3(9, 0.2, -160), [&"wight_keener", &"barrow_wight"], [&"wight_keener", &"runeward_sentinel"])
+	_patrol_pack("Hall patrol", [Vector3(-10, 0.2, -168), Vector3(10, 0.2, -184)] as Array[Vector3], [&"barrow_skeleton", &"wight_keener"])
 	var p2 := _pack("Hall pack 2", Vector3(-6, 0.2, -192), [&"runeward_sentinel", &"ebbwalker_tidecaller"], [&"wight_keener", &"barrow_wight"])
 	var circle := StoneCircle.new()
 	add_child(circle)
@@ -264,6 +276,7 @@ func _build_causeway() -> void:
 		Greybox.box(self, size, center, WOOD.darkened(0.1))
 		run.wave_shelters.append(AABB(center - size * 0.5, size))
 	var p1 := _pack("Causeway pack 1", Vector3(0, 0.6, -258), [&"skerry_crab", &"skerry_crab", &"kelp_strangler"], [&"skerry_crab", &"barrow_wight"])
+	_patrol_pack("Causeway patrol", [Vector3(3, 0.6, -252), Vector3(3, 0.6, -288)] as Array[Vector3], [&"skerry_crab", &"skerry_crab"])
 	var p2 := _pack("Causeway pack 2", Vector3(0, 0.6, -282), [&"saltwyrm_hatchling", &"barrow_wight"], [&"skerry_crab", &"kelp_strangler"])
 	run.add_section("The Unwritten Causeway", -242.0, -300.0, [p1, p2])
 	_torch(Vector3(-13, 3, -260), Color(0.6, 0.8, 1.0))

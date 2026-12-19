@@ -4,3 +4,4 @@
 
 [resource]
 script = ExtResource("1_tuning")
+living_stone_fraction_by_party_size = Array[float]([0.1, 0.3, 0.3])

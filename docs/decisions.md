@@ -28,3 +28,4 @@ Short notes on choices already made, so they aren't argued again. Newest at the 
 | 2026-12-17 | Lightning arcs TO Soaked enemies near the target (chance per arc), never onward from them. Enemies in the dungeon's water count as Soaked. Water douses fire: becoming Soaked removes Burning and other fire stacks, so fire builds struggle in watery dungeons. |
 | 2026-12-17 | Design rule: dungeon environments favour some classes, elements and set bonuses and hinder others (example: Saltgrave's water helps lightning and shuts down fire). Consider this for every new class, set bonus and dungeon. |
 
+| 2026-12-17 | Every class uses a Neverwinter-style loadout: a big ability pool, only some slotted at once. Abilities interact with clear combos, but none is make-or-break. Builds can lean melee, ranged or hybrid. 12 buttons plus 2 passives (picked from 6 per class) confirmed; keys Q and G are still guesses. |

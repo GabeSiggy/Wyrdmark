@@ -382,6 +382,19 @@ func _process(delta: float) -> void:
 	if not in_combat() and health < max_health:
 		health = minf(max_health, health + max_health * tuning.out_of_combat_heal_per_second * delta)
 	_tick_rest(delta)
+	# Pull pressure (dungeon spec D28, D33): Bleed stacks and Death Throes tick every frame.
+	if auras.has(&"bleed"):
+		var bleed := ThreatMath.bleed_per_second(auras.value(&"bleed"), tuning.bleed_damage_per_stack)
+		take_damage(bleed * delta * Game.enemy_damage_scale(), &"physical", "Bleed", false)
+	if not _death_throes.is_empty():
+		var dps := 0.0
+		var keep: Array[Vector2] = []
+		for t in _death_throes:
+			dps += t.x
+			if t.y - delta > 0.0:
+				keep.append(Vector2(t.x, t.y - delta))
+		_death_throes = keep
+		take_damage(dps * delta, &"shadow", "Death Throes", false)
 	# Blood Scrawl bleed (Morrigh).
 	if auras.has(&"blood_scrawl"):
 		take_damage(max_health * 0.012 * delta * Game.enemy_damage_scale(), &"physical", "Blood Scrawl", false)
@@ -482,6 +495,8 @@ func take_damage(amount: float, school: StringName, source_name: String, show_te
 	if school == &"lightning" and is_soaked():
 		amount *= 1.0 + tuning.soaked_lightning_bonus
 	amount *= 1.0 - lone_path_damage_reduction()
+	if auras.has(&"sunder"):
+		amount *= ThreatMath.sunder_damage_multiplier(auras.value(&"sunder"), tuning.sunder_per_stack)
 	if combat != null:
 		amount *= combat.damage_taken_multiplier()
 	# Shields soak damage before health does (Tide Barrier, Bone shield, Rowan Ward).
@@ -535,6 +550,8 @@ func receive_heal(amount: float, show_text: bool = true) -> float:
 		return 0.0
 	if combat != null:
 		amount *= combat.healing_taken_multiplier()
+	if auras.has(&"rot"):
+		amount *= ThreatMath.rot_heal_multiplier(auras.value(&"rot"), tuning.rot_per_stack)
 	var before := health
 	health = minf(max_health, health + amount)
 	if show_text and amount >= 1.0:
@@ -551,6 +568,7 @@ func die(source_name: String) -> void:
 		combat.on_player_died()
 	carrying = &""
 	auras.clear()
+	_death_throes.clear()
 	rotation.z = deg_to_rad(80)
 	died.emit()
 
@@ -599,6 +617,61 @@ func stun(seconds: float, label: String = "Stunned") -> void:
 
 func root(seconds: float) -> void:
 	auras.apply(&"rooted", seconds)
+
+
+# ---------------------------------------------------------------- pull pressure (dungeon spec D27 to D33)
+
+## Death Throes stacks: x = damage per second, y = seconds left.
+var _death_throes: Array[Vector2] = []
+
+
+## D27: one more stack of a trash threat (&"bleed", &"rot" or &"sunder"); all stacks refresh.
+func add_threat_stack(threat: StringName) -> void:
+	if is_dead:
+		return
+	var cap := 0
+	var seconds := 0.0
+	match threat:
+		&"bleed":
+			cap = tuning.bleed_max_stacks
+			seconds = tuning.bleed_seconds
+		&"rot":
+			cap = tuning.rot_max_stacks
+			seconds = tuning.rot_seconds
+		&"sunder":
+			cap = tuning.sunder_max_stacks
+			seconds = tuning.sunder_seconds
+		_:
+			return
+	auras.apply(threat, seconds, ThreatMath.add_stack(auras.value(threat), cap))
+
+
+## D31: crowd control from trash. Does nothing while CC immune; afterwards you are immune for a while.
+## kind: &"stun", &"root" or &"silence". Returns true if it landed.
+func trash_cc(kind: StringName, seconds: float, label: String) -> bool:
+	if is_dead:
+		return false
+	if auras.has(&"cc_immune"):
+		Fx.floating_text(get_parent(), center() + Vector3(0, 1.4, 0), "Immune", Color(0.9, 0.9, 0.6))
+		return false
+	match kind:
+		&"stun":
+			stun(seconds, label)
+		&"root":
+			root(seconds)
+		&"silence":
+			auras.apply(&"silenced", seconds)
+			Game.announce(label + "!", Color(1.0, 0.5, 0.3))
+			if combat:
+				combat.interrupt_own_cast("silenced")
+	auras.apply(&"cc_immune", seconds + tuning.cc_immunity_seconds)
+	return true
+
+
+## D33: a Death Throes stack (Hard mode).
+func add_death_throes(damage_per_second: float, seconds: float) -> void:
+	if not is_dead:
+		_death_throes.append(Vector2(damage_per_second, seconds))
 
 
 ## Hrafnkel's Bindrune Seal ran out: rooted and silenced for 4s.

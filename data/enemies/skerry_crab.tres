@@ -9,6 +9,7 @@ display_name = "Skerry Crab"
 family = "Tide beasts"
 role = &"swarm"
 max_health = 6000.0
+frenzy_below = 0.3
 move_speed = 4.0
 attack_range = 2.0
 attack_damage = 140.0
