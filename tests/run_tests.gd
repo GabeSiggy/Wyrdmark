@@ -33,6 +33,10 @@ func _initialize() -> void:
 	test_class_files()
 	test_weave_rules()
 	test_knight_and_seer_data()
+	test_w1_w2_fog_sight()
+	test_w3_grounded_lightning()
+	test_w4_taking_root()
+	test_w5_mire_grip()
 	print("\n%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -311,3 +315,75 @@ func test_knight_and_seer_data() -> void:
 	check(is_equal_approx(kt.grit_per_percent_lost, 1.0), "C6 1 Grit per 1% of health lost")
 	check(kt.lone_path_damage_bonus[0] > kt.lone_path_damage_bonus[1] and is_zero_approx(kt.lone_path_damage_bonus[2]), "C10 Knight Lone Path: biggest solo, none in a trio")
 	check(st.lone_path_damage_bonus[0] > st.lone_path_damage_bonus[1] and is_zero_approx(st.lone_path_damage_bonus[2]), "C10 Seer Lone Path: biggest solo, none in a trio")
+
+
+# ---------------------------------------------------------------- Wispmire Hollow bog (WT1)
+
+func _bog() -> BogTuning:
+	return load("res://data/dungeons/wispmire/bog.tres") as BogTuning
+
+
+func test_w1_w2_fog_sight() -> void:
+	var t := _bog()
+	check(t != null, "W1 bog.tres loads")
+	check(BogRules.sight_range(BogRules.Fog.LIGHT, t, false) == 25.0, "W1 Light fog: 25m sight")
+	check(BogRules.sight_range(BogRules.Fog.HEAVY, t, false) == 15.0, "W1 Heavy fog: 15m sight")
+	check(BogRules.sight_range(BogRules.Fog.GLAMOUR, t, false) == 15.0, "W1 Glamour fog: 15m sight")
+	check(is_inf(BogRules.sight_range(BogRules.Fog.NONE, t, false)), "W1 no fog: unlimited sight")
+	check(BogRules.sight_range(BogRules.Fog.LIGHT, t, true) == 15.0 and BogRules.sight_range(BogRules.Fog.HEAVY, t, true) == 10.0,
+		"W1 Hard mode: fog one step thicker (Light 15m, Heavy 10m)")
+	check(BogRules.can_lock(14.0, 15.0, false) and not BogRules.can_lock(16.0, 15.0, false), "W1 lock only inside sight range")
+	check(BogRules.can_lock(40.0, 15.0, true), "W2 a clear patch lifts the fog limit")
+
+
+func test_w3_grounded_lightning() -> void:
+	# Five Soaked enemies in a row, 3m apart. Arcs always land (chance 1).
+	var pos: Array[Vector3] = [Vector3(0, 0, 0), Vector3(3, 0, 0), Vector3(6, 0, 0), Vector3(9, 0, 0), Vector3(-3, 0, 0)]
+	var soaked: Array[bool] = [true, true, true, true, true]
+	var rolls: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0]
+	var none: Array[bool] = []
+	check(ChainLogic.pick_arcs(pos, soaked, 0, 4, 10.0, 1.0, rolls, none).size() == 5, "W3 nothing Grounded: arcs as in Saltgrave")
+	var primary_on_peat: Array[bool] = [true, false, false, false, false]
+	check(ChainLogic.pick_arcs(pos, soaked, 0, 4, 10.0, 1.0, rolls, primary_on_peat) == [0], "W3 no arc starts from a Grounded target")
+	var two_on_peat: Array[bool] = [false, true, false, true, false]
+	var order := ChainLogic.pick_arcs(pos, soaked, 0, 4, 10.0, 1.0, rolls, two_on_peat)
+	check(order.size() == 3 and not (1 in order) and not (3 in order), "W3 no arc jumps to a Grounded enemy")
+	check(ChainLogic.pick_chain(pos, soaked, 0, 4, 10.0, primary_on_peat) == [0], "W3 old chain rule: Grounded primary doesn't chain")
+	var chain := ChainLogic.pick_chain(pos, soaked, 0, 4, 10.0, two_on_peat)
+	check(not (1 in chain) and not (3 in chain), "W3 old chain rule: skips Grounded enemies")
+	var g: Array[int] = [BogRules.Ground.PEAT, BogRules.Ground.STONE]
+	check(BogRules.resolve_ground(g, BogRules.Ground.PEAT) == BogRules.Ground.STONE, "W3 a stone causeway over peat counts as stone")
+	var empty: Array[int] = []
+	check(BogRules.resolve_ground(empty, BogRules.Ground.PEAT) == BogRules.Ground.PEAT, "W3 untagged bog floor is peat")
+	check(BogRules.is_grounded(BogRules.Ground.PEAT) and BogRules.is_grounded(BogRules.Ground.POOL) and not BogRules.is_grounded(BogRules.Ground.STONE),
+		"W3 peat and bog pools ground lightning, stone doesn't")
+
+
+func test_w4_taking_root() -> void:
+	var t := _bog()
+	check(BogRules.peat_bonus(BogRules.Ground.PEAT, t.ogham_stone_peat_bonus) == 4.0, "W4 Ogham Stone on peat: +4s")
+	check(BogRules.peat_bonus(BogRules.Ground.PEAT, t.rot_field_peat_bonus) == 3.0, "W4 Rot Field on peat: +3s")
+	check(BogRules.peat_bonus(BogRules.Ground.STONE, t.ogham_stone_peat_bonus) == 0.0, "W4 no bonus on stone")
+
+
+func test_w5_mire_grip() -> void:
+	var t := _bog()
+	var m := MireGrip.new()
+	for i in 39:
+		m.update(0.1, true, 0.0, t)
+	check(not m.gripped, "W5 not gripped before 4s still on peat")
+	m.update(0.1, true, 0.0, t)
+	m.update(0.1, true, 0.0, t)
+	check(m.gripped, "W5 gripped after 4s still on peat")
+	m.update(0.1, true, 2.0, t)
+	check(m.gripped, "W5 still slowed after moving 2m")
+	m.update(0.1, true, 1.5, t)
+	check(not m.gripped, "W5 freed after moving 3m")
+	var s := MireGrip.new()
+	for i in 60:
+		s.update(0.1, false, 0.0, t)
+	check(not s.gripped, "W5 standing still on stone never grips")
+	var shuffle := MireGrip.new()
+	for i in 60:
+		shuffle.update(0.1, true, 0.3 if i % 10 == 0 else 0.0, t)
+	check(not shuffle.gripped, "W5 shuffling every second keeps you free")

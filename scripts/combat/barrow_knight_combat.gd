@@ -262,7 +262,8 @@ func _execute_ability(a: AbilityData, target: EnemyBase) -> void:
 func _rot_field(a: AbilityData) -> void:
 	var zone := GroundZone.new()
 	zone.radius = a.radius
-	zone.duration = a.buff_duration
+	# Wispmire W4: a Rot Field on peat lingers longer.
+	zone.duration = a.buff_duration + BogController.root_bonus(player.get_tree(), cast_point, &"rot_field")
 	zone.pulse_seconds = a.tick_seconds
 	zone.color = Color(0.35, 0.7, 0.3)
 	zone.on_pulse = func(z: GroundZone) -> void:

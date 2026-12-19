@@ -2,7 +2,7 @@ class_name Portal
 extends Interactable
 ## A glowing ring that loads another scene when used.
 
-## &"saltgrave_normal", &"saltgrave_hard" or &"training_yard"
+## &"saltgrave_normal", &"saltgrave_hard", &"bog_yard" or &"training_yard"
 @export var destination: StringName = &"training_yard"
 @export var title: String = "Portal"
 @export var color: Color = Color(0.4, 0.8, 1.0)
@@ -47,5 +47,7 @@ func interact(_player: Player) -> void:
 			Game.go_to_dungeon(&"normal")
 		&"saltgrave_hard":
 			Game.go_to_dungeon(&"hard")
+		&"bog_yard":
+			Game.go_to_bog_yard()
 		_:
 			Game.go_to_training_yard()
