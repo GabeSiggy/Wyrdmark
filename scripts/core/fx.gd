@@ -1,6 +1,7 @@
 class_name Fx
 extends RefCounted
 ## Placeholder visual effects built from simple shapes. Swap for real art later.
+## Online, every effect except floating text is also drawn on friends' screens (co-op spec N17).
 
 const LIGHTNING_COLOR := Color(1.0, 0.95, 0.55)
 const WATER_COLOR := Color(0.3, 0.65, 1.0)
@@ -46,6 +47,7 @@ static func _fade_and_free(node: Node3D, mat: StandardMaterial3D, seconds: float
 
 ## A jagged bolt of lightning between two points.
 static func lightning(parent: Node, from: Vector3, to: Vector3, color: Color = LIGHTNING_COLOR, thickness: float = 0.09) -> void:
+	Net.mirror_fx(&"lightning", [from, to, color, thickness])
 	if parent == null or not parent.is_inside_tree():
 		return
 	var root := Node3D.new()
@@ -82,6 +84,7 @@ static func _segment(parent: Node3D, a: Vector3, b: Vector3, thickness: float, m
 
 ## A sphere that grows and fades: splashes, impacts, pickups.
 static func burst(parent: Node, at: Vector3, color: Color, radius: float = 1.0, seconds: float = 0.4) -> void:
+	Net.mirror_fx(&"burst", [at, color, radius, seconds])
 	if parent == null or not parent.is_inside_tree():
 		return
 	var mi := MeshInstance3D.new()
@@ -103,6 +106,7 @@ static func burst(parent: Node, at: Vector3, color: Color, radius: float = 1.0, 
 
 ## A flat fan on the ground, used for cones (Tidal Surge, cleaves).
 static func cone(parent: Node, origin: Vector3, forward: Vector3, angle_degrees: float, radius: float, color: Color, seconds: float = 0.4) -> void:
+	Net.mirror_fx(&"cone", [origin, forward, angle_degrees, radius, color, seconds])
 	if parent == null or not parent.is_inside_tree():
 		return
 	var mi := MeshInstance3D.new()
@@ -136,6 +140,7 @@ static func cone_mesh(angle_degrees: float, radius: float) -> ArrayMesh:
 
 ## A flat disc on the ground.
 static func disc(parent: Node, at: Vector3, radius: float, color: Color, seconds: float = 0.4) -> void:
+	Net.mirror_fx(&"disc", [at, radius, color, seconds])
 	if parent == null or not parent.is_inside_tree():
 		return
 	var mi := MeshInstance3D.new()
@@ -174,6 +179,7 @@ static func floating_text(parent: Node, at: Vector3, text: String, color: Color,
 
 ## A straight streak that fades: sling stones, chains.
 static func streak(parent: Node, from: Vector3, to: Vector3, color: Color, thickness: float = 0.12, seconds: float = 0.25) -> void:
+	Net.mirror_fx(&"streak", [from, to, color, thickness, seconds])
 	if parent == null or not parent.is_inside_tree():
 		return
 	var root := Node3D.new()

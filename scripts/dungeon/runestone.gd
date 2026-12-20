@@ -15,6 +15,7 @@ var _groove_meshes: Array[MeshInstance3D] = []
 
 func _ready() -> void:
 	super._ready()
+	host_only = true
 	use_radius = 4.0
 	touch_radius = 0.0
 	var stone := StaticBody3D.new()

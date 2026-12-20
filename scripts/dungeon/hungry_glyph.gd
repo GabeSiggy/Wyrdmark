@@ -10,6 +10,7 @@ var _mesh: MeshInstance3D
 
 func _ready() -> void:
 	super._ready()
+	host_only = true
 	touch_radius = 1.3
 	_mesh = MeshInstance3D.new()
 	var cyl := CylinderMesh.new()

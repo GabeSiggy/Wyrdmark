@@ -58,6 +58,7 @@ To stop the game, close its window or press **F8** in the editor.
 | F | **Rain Ward**: take 30% less damage, heal while standing still |
 | E | Use (portals, runestone) |
 | H | Show or hide the controls panel |
+| P | Party panel: host or join friends (see "Play with friends") |
 
 ### Barrow Knight keys
 
@@ -116,6 +117,26 @@ To stop the game, close its window or press **F8** in the editor.
 6. **The Unwritten Causeway**: a narrow path with waves every 12s that knock you into the water. Jump onto a driftwood log and the wave washes under you.
 7. **Hrafnkel the Unwritten**: pick up the green Hunt Rune (he takes +20% damage, but ghosts chase you; set it down in an empty grave to clear them; graves with hands steal it). When he stamps a *Bindrune Seal* on you, step onto any grave within 6s. In phase 2 stand on the raised stones before *Tidal Crown*. In phase 3 carry the gold Name Runes to his runestone, press E and hold still to carve them; when all 3 are carved he takes 50% more damage. Take longer than 75s and his name is lost for good: he enrages and ever-bigger waves of ghosts come every 5s, so burn him fast. When he dies, an end screen shows your time, which feats you got or missed this run, and your loot. Esc closes it.
 
+## Play with friends (online co-op, up to 3)
+
+One of you **hosts**; up to two friends **join**. Everyone needs the same version of the game (the same branch).
+
+1. **Host:** in the Training Yard press **P** to open the Party panel, type your name, and click **Host**. The panel shows your address (for example `192.168.1.20`).
+2. **Friends:** press **P**, type your name and the host's address in *Host address*, and click **Join**. Within a few seconds you appear next to each other and a small health list of the party shows on the left.
+3. **Go in together:** the host walks into a dungeon portal and everyone goes in. Only the host (the party leader) can open a dungeon, skip with F11, or take the party home.
+4. **Leave:** press **P** and click **Leave**. If the host leaves, everyone goes back to the Training Yard.
+
+**On the same home network** the address in the host's panel just works. **Over the internet** the host's router must forward **UDP port 24680** to the host's PC, or all of you can install a free virtual LAN such as Tailscale or ZeroTier and use the address it gives the host. (Steam lobbies, which need none of this, come later.) If Windows asks whether Godot may use the network, click **Allow**.
+
+**Try it alone on one PC:** start two copies from a terminal in the repo folder:
+
+```
+godot --path . -- --host --name=Gabe
+godot --path . -- --join=127.0.0.1 --name=Friend
+```
+
+What works in a party today, and what doesn't yet, is in `specs/online-coop/spec.md` ("Known gaps"). In short: fights, damage, heals, warnings, deaths, wipes and personal loot all work for everyone; boss objects (Hungry Glyphs, Hunt and Name Runes, graves, the Stonecircle) work for the host only for now.
+
 ## Where things are
 
 | Folder | What's in it |
@@ -143,6 +164,13 @@ This runs 69 checks on the Rune Slate, cooldowns, lightning chains, auras and lo
 ```
 godot --path . res://scenes/saltgrave_barrow.tscn -- --autotest=dungeon
 godot --path . -- --autotest=yard
+```
+
+Online co-op has its own check, which starts a host and a friend (or a full party of three plus a fourth who must be turned away) on one PC with no windows:
+
+```
+bash tests/coop_test.sh
+bash tests/coop_test.sh trio
 ```
 
 ## How we work (Spec Driven Development)

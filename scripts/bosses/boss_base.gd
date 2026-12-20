@@ -44,8 +44,14 @@ func dmg(amount: float) -> float:
 	return amount * Game.enemy_damage_scale()
 
 
+## The player boss mechanics aim at: you while you live (the host in a party), else a living
+## friend. Mechanics for every party member are online co-op task N-T8.
 func player() -> Player:
-	return get_tree().get_first_node_in_group(&"player") as Player
+	var local := get_tree().get_first_node_in_group(&"player") as Player
+	if local != null and not local.is_dead:
+		return local
+	var t := attack_target()
+	return t if t != null else local
 
 
 func fight_time() -> float:
@@ -134,12 +140,20 @@ func _process(delta: float) -> void:
 	super._process(delta)
 	if is_dead:
 		return
+	if is_puppet():
+		# A friend's copy: the host runs the fight, but the arena wall holds you in (spec N18).
+		var me := get_tree().get_first_node_in_group(&"player") as Player
+		if is_engaged and me != null and not me.is_dead:
+			_hold_in_arena(me)
+		return
 	var p := player()
 	if p == null:
 		return
 	if not is_engaged:
-		if not p.is_dead and _flat(p.global_position, arena_center) <= arena_radius * 0.75:
-			engage()
+		for m in Party.alive(get_tree()):
+			if _flat(m.global_position, arena_center) <= arena_radius * 0.75:
+				engage()
+				break
 		return
 	if p.is_dead:
 		return
@@ -158,7 +172,10 @@ func _flat(a: Vector3, b: Vector3) -> float:
 
 
 ## Walk toward the player and swing when close.
-func melee(delta: float, p: Player, damage: float, interval: float = 2.0) -> void:
+func melee(delta: float, _p: Player, damage: float, interval: float = 2.0) -> void:
+	var p := attack_target()
+	if p == null:
+		return
 	if not is_casting():
 		face_toward(p.global_position)
 	_attack_timer -= delta
@@ -170,7 +187,7 @@ func melee(delta: float, p: Player, damage: float, interval: float = 2.0) -> voi
 func desired_velocity() -> Vector3:
 	if not is_engaged or is_dead or is_casting() or not _wants_to_move():
 		return Vector3.ZERO
-	var p := player()
+	var p := attack_target()
 	if p == null or p.is_dead:
 		return Vector3.ZERO
 	var to := p.global_position - global_position

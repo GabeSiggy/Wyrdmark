@@ -40,6 +40,11 @@ var _pull_point: Vector3
 var _pull_remaining: float = 0.0
 var spawn_position: Vector3
 
+## Online co-op (spec N11): this enemy's id on every machine, and where the host last said it was.
+var net_id: int = 0
+var net_target_pos: Vector3
+var net_target_yaw: float = 0.0
+
 var _body_mesh: MeshInstance3D
 var _body_mat: StandardMaterial3D
 var _target_ring: MeshInstance3D
@@ -54,8 +59,25 @@ func _ready() -> void:
 	collision_mask = LAYER_WORLD | LAYER_PLAYER
 	health = max_health
 	spawn_position = global_position
+	net_target_pos = global_position
+	net_target_yaw = rotation.y
+	Net.register_enemy(self)
+	if is_puppet():
+		auras = NetAuraSet.new(func(kind: StringName, args: Array) -> void: Net.send_enemy_call(self, &"aura_" + kind, args))
 	_build_body()
 	_build_rings()
+
+
+## True on a friend's machine: this is a copy of the host's enemy. Its AI is off; the host's
+## snapshots move it, and hits and effects on it are sent to the host (online co-op spec N11 to N13).
+func is_puppet() -> bool:
+	return Net.is_client()
+
+
+## Who this enemy attacks: the nearest living party member. Placeholder until threat
+## (group roles spec) replaces it.
+func attack_target() -> Player:
+	return Party.nearest_alive(get_tree(), global_position)
 
 
 func _build_body() -> void:
@@ -142,6 +164,10 @@ func is_soaked() -> bool:
 func apply_soaked(seconds: float) -> void:
 	if is_dead:
 		return
+	if is_puppet():
+		(auras as NetAuraSet).apply_local(&"soaked", seconds)
+		Net.send_enemy_call(self, &"apply_soaked", [seconds])
+		return
 	auras.apply(&"soaked", seconds)
 	auras.douse(_tuning().fire_auras)
 
@@ -166,6 +192,14 @@ func incoming_damage_multiplier(_hit: HitInfo) -> float:
 func take_hit(hit: HitInfo) -> void:
 	if is_dead:
 		return
+	if is_puppet():
+		# Send the hit as dealt; the host applies shields and debuffs to the real enemy.
+		Net.send_hit(self, hit)
+		hit.amount *= incoming_damage_multiplier(hit)
+		health = maxf(health - hit.amount, 1.0)
+		Fx.floating_text(get_parent(), center() + Vector3(0, 0.8, 0), str(int(round(hit.amount))) + ("!" if hit.is_crit else ""), Fx.school_color(hit.school), hit.is_crit)
+		damaged.emit(self, hit)
+		return
 	hit.amount *= incoming_damage_multiplier(hit)
 	# Testing switch (F10 one-shot): the player's hits take all remaining health.
 	if Game.debug_one_shot and hit.source is Player:
@@ -175,7 +209,9 @@ func take_hit(hit: HitInfo) -> void:
 	if hit.is_crit:
 		text += "!"
 	var color := Fx.school_color(hit.school)
-	Fx.floating_text(get_parent(), center() + Vector3(0, 0.8, 0), text, color, hit.is_crit)
+	# You only see your own damage numbers (spec N17), not a friend's.
+	if not (hit.source is RemotePlayer):
+		Fx.floating_text(get_parent(), center() + Vector3(0, 0.8, 0), text, color, hit.is_crit)
 	damaged.emit(self, hit)
 	_on_damaged(hit)
 	if health <= 0.0:
@@ -240,6 +276,11 @@ func cancel_cast() -> void:
 func interrupt() -> bool:
 	if not is_casting() or not cast_interruptible:
 		return false
+	if is_puppet():
+		Net.send_enemy_call(self, &"interrupt", [])
+		Fx.floating_text(get_parent(), center() + Vector3(0, 1.2, 0), "Interrupted", Color(0.6, 0.9, 1.0), true)
+		cancel_cast()
+		return true
 	Fx.floating_text(get_parent(), center() + Vector3(0, 1.2, 0), "Interrupted", Color(0.6, 0.9, 1.0), true)
 	Game.log_text("Interrupted %s's %s." % [display_name, cast_name])
 	cancel_cast()
@@ -264,11 +305,17 @@ func _tick_cast(delta: float) -> void:
 
 ## Pull toward a point over a few seconds (Whirlpool, Undertow).
 func pull_toward(point: Vector3, seconds: float) -> void:
+	if is_puppet():
+		Net.send_enemy_call(self, &"pull_toward", [point, seconds])
+		return
 	_pull_point = point
 	_pull_remaining = seconds
 
 
 func knockback(from: Vector3, strength: float) -> void:
+	if is_puppet():
+		Net.send_enemy_call(self, &"knockback", [from, strength])
+		return
 	var dir := global_position - from
 	dir.y = 0.0
 	if dir.length() < 0.01:
@@ -294,6 +341,14 @@ func desired_velocity() -> Vector3:
 
 func _physics_process(delta: float) -> void:
 	if is_dead:
+		return
+	if is_puppet():
+		# Glide toward where the host says this enemy is; snap after a teleport.
+		if global_position.distance_to(net_target_pos) > 8.0:
+			global_position = net_target_pos
+		else:
+			global_position = global_position.lerp(net_target_pos, minf(1.0, 12.0 * delta))
+		rotation.y = lerp_angle(rotation.y, net_target_yaw, minf(1.0, 12.0 * delta))
 		return
 	var v := desired_velocity()
 	if _pull_remaining > 0.0:

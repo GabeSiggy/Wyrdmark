@@ -12,6 +12,11 @@ const SPEED := 6.5
 const JUMP_VELOCITY := 6.0
 const MOUSE_SENSITIVITY := 0.005
 
+## Which class this character is. Your own Player takes Game.player_class; a friend's copy
+## (RemotePlayer) is told theirs.
+var class_id: StringName = &""
+## Network id of the machine that controls this character (1 offline and for the host).
+var peer_id: int = 1
 var tuning: CombatTuning
 var max_health: float = 10000.0
 var health: float = 10000.0
@@ -53,6 +58,10 @@ var _carry_mat: StandardMaterial3D
 
 func _ready() -> void:
 	add_to_group(&"player")
+	add_to_group(&"party")
+	if class_id == &"":
+		class_id = Game.player_class
+	peer_id = Net.local_peer_id()
 	tuning = load("res://data/tuning/combat_tuning.tres")
 	collision_layer = EnemyBase.LAYER_PLAYER
 	collision_mask = EnemyBase.LAYER_WORLD | EnemyBase.LAYER_ENEMY
@@ -75,7 +84,7 @@ func _ready() -> void:
 ## Greybox look per class: a hooded Stormcaller with a staff, a broad armoured Barrow Knight
 ## with a greatsword, or a green-robed Ogham Seer with a sling and a stone pouch.
 func _build_body() -> void:
-	var look := Game.class_look(Game.player_class)
+	var look := Game.class_look(class_id)
 	_base_color = look["body"]
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
@@ -94,7 +103,7 @@ func _build_body() -> void:
 	_body_mat.albedo_color = _base_color
 	body.material_override = _body_mat
 	add_child(body)
-	match Game.player_class:
+	match class_id:
 		&"barrow_knight":
 			_build_knight_gear(look)
 		&"ogham_seer":

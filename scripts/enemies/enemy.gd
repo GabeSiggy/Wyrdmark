@@ -32,8 +32,9 @@ func _ready() -> void:
 	_life_left = data.lifetime
 
 
+## The party member this enemy fights (online co-op spec N15).
 func player() -> Player:
-	return get_tree().get_first_node_in_group(&"player") as Player
+	return attack_target()
 
 
 func dmg(amount: float) -> float:
@@ -57,7 +58,7 @@ func _on_damaged(hit: HitInfo) -> void:
 
 func _process(delta: float) -> void:
 	super._process(delta)
-	if is_dead:
+	if is_dead or is_puppet():
 		return
 	var p := player()
 	if p == null:
@@ -151,22 +152,22 @@ func _do_special(p: Player) -> void:
 				_special_timer = 1.5
 
 
+# Ground warnings hit every party member standing in them (online co-op spec N14).
 func _cone_hit(t: Telegraph) -> void:
-	var p := player()
-	if p != null and t.contains(p.global_position):
+	for p in Party.in_telegraph(get_tree(), t):
 		p.take_damage(dmg(data.special_damage), &"physical", "%s's %s" % [display_name, data.special_name])
 
 
 func _spray_hit(t: Telegraph) -> void:
-	var p := player()
-	if p != null and t.contains(p.global_position):
+	for p in Party.in_telegraph(get_tree(), t):
 		p.take_damage(dmg(data.special_damage), &"water", "%s's %s" % [display_name, data.special_name])
 		p.apply_soaked(15.0)
 
 
 func _harpoon_hit(t: Telegraph) -> void:
-	var p := player()
-	if p != null and not is_dead and t.contains(p.global_position):
+	if is_dead:
+		return
+	for p in Party.in_telegraph(get_tree(), t):
 		p.take_damage(dmg(data.special_damage), &"physical", "%s's %s" % [display_name, data.special_name])
 		p.pull_toward(global_position + forward() * 2.5, 0.6)
 
@@ -180,9 +181,10 @@ func _brine_bolt_done() -> void:
 
 
 func _keen_done() -> void:
-	var p := player()
-	if p != null and global_position.distance_to(p.global_position) <= data.special_radius:
+	var feared := Party.within(get_tree(), global_position, data.special_radius)
+	if not feared.is_empty():
 		Fx.burst(get_parent(), center(), Color(0.6, 0.3, 0.9), data.special_radius, 0.6)
+	for p in feared:
 		p.stun(2.0, "Feared")
 
 

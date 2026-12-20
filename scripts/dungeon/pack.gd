@@ -45,7 +45,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_look_timer -= delta
-	if _look_timer > 0.0 or is_cleared or is_engaged():
+	# Social aggro is world logic: only the host (or solo) runs it.
+	if not Net.is_authority() or _look_timer > 0.0 or is_cleared or is_engaged():
 		return
 	_look_timer = 0.25
 	if sees_a_fight():

@@ -30,6 +30,7 @@ static func circle(parent: Node, at: Vector3, p_radius: float, seconds: float, d
 	t.color = p_color
 	parent.add_child(t)
 	t.global_position = Vector3(at.x, at.y, at.z)
+	Net.mirror_telegraph(t)
 	return t
 
 
@@ -43,6 +44,7 @@ static func cone(parent: Node, at: Vector3, forward: Vector3, p_radius: float, p
 	parent.add_child(t)
 	t.global_position = at
 	t.face(forward)
+	Net.mirror_telegraph(t)
 	return t
 
 
@@ -57,6 +59,7 @@ static func line(parent: Node, at: Vector3, forward: Vector3, length: float, p_w
 	parent.add_child(t)
 	t.global_position = at
 	t.face(forward)
+	Net.mirror_telegraph(t)
 	return t
 
 

@@ -27,6 +27,7 @@ const KEYS := {
 	&"toggle_target_mode": [KEY_Y],
 	&"toggle_action_camera": [KEY_V],
 	&"toggle_help": [KEY_H],
+	&"toggle_party": [KEY_P],
 	&"debug_gear": [KEY_F7],
 	&"debug_god_mode": [KEY_F9],
 	&"debug_damage": [KEY_F10],
