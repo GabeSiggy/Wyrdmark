@@ -37,5 +37,5 @@ Draft, 2026-12-20. Item 2 of the lead-designer list Gabriel approved: "game feel
 
 ## Open questions
 
-1. Should there be any air control at all (WoW has none; some games allow a little)? Set to 0 for now.
-2. Are the generated sounds good enough for playtests, or should we pick a free sound pack (CC0) next?
+1. ~~Any air control at all?~~ **Answered (Gabriel, 2026-12-20): none, like WoW.**
+2. ~~Generated sounds or a free sound pack?~~ **Answered (Gabriel, 2026-12-20): use the generated sounds for now.**
