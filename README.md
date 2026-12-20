@@ -10,7 +10,7 @@ Right now it contains a playable prototype:
   - **Barrow Knight** (tank): getting hit builds Grit; spend it to heal. Big two-handed swings and lifesteal.
   - **Ogham Seer** (healer): aim sling stones that heal allies and hurt enemies, and raise standing stones that pulse.
 - **A Training Yard** with training dummies, sparring dummies that hit back, a sparring partner who needs healing, a tide pool, class stones for switching class, and a damage and healing meter.
-- **Saltgrave Barrow**, the whole v1 dungeon as a greybox (plain shapes, no art yet): trash packs, the rising tide, the Stonecircle event, all three bosses (Brannoc, Morrigh, Hrafnkel), feats, Wyrd luck and loot rolls. Solo, Normal and Hard.
+- **Saltgrave Barrow**, the whole v1 dungeon as a greybox (plain shapes, no art yet): trash packs, the rising tide, the Stonecircle event, all three bosses (Brannoc, Morrigh, Hrafnkel), feats, Wyrd luck and loot rolls. Solo, Normal or a Mark (difficulty tiers 1 to 10 with a par timer and weekly affixes; pick one at the Mark Stone next to the red portal).
 
 Everything is built from simple coloured shapes on purpose. Art comes later; the goal now is to see if the combat and the dungeon feel fun.
 
@@ -143,7 +143,10 @@ This runs 69 checks on the Rune Slate, cooldowns, lightning chains, auras and lo
 ```
 godot --path . res://scenes/saltgrave_barrow.tscn -- --autotest=dungeon
 godot --path . -- --autotest=yard
+godot --path . res://scenes/saltgrave_barrow.tscn -- --autotest=marks --mark=7 --affixes=hardened,rallying,runeburst,wyrdfall,downpour
 ```
+
+Add `--mark=N` to any dungeon run to start at Mark N, and `--affixes=a,b` to force affixes whatever the week.
 
 ## How we work (Spec Driven Development)
 

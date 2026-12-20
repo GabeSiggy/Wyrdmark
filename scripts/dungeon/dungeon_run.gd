@@ -33,6 +33,11 @@ var seers_blessing: bool = false
 var current_section: int = -1
 var stair_water: WaterZone
 var _wave_timer: float = 12.0
+## Mark ladder (specs/mark-ladder/spec.md): par time, the Mark gain when the run ends, the live affixes.
+var par_seconds: float = 0.0
+var upgrade: int = 0
+var timed: bool = false
+var affix_director: AffixDirector
 var _rng := RandomNumberGenerator.new()
 
 
@@ -45,6 +50,11 @@ func _ready() -> void:
 		feats[id] = &"open"
 	if Game.party_size == 1:
 		feats[&"restless_no_more"] = &"n/a"
+	par_seconds = Game.ladder.par_for(&"saltgrave")
+	affix_director = AffixDirector.new()
+	affix_director.name = "AffixDirector"
+	affix_director.run = self
+	add_child(affix_director)
 
 
 func now() -> float:
@@ -53,6 +63,25 @@ func now() -> float:
 
 func elapsed() -> float:
 	return (end_time if end_time > 0.0 else now()) - start_time
+
+
+## Time on the Mark clock: elapsed time plus the death penalty for each death (L5). Normal has no penalty.
+func mark_elapsed() -> float:
+	if Game.mark <= 0:
+		return elapsed()
+	return elapsed() + deaths * Game.ladder.death_penalty_seconds
+
+
+func _clock(t: float) -> String:
+	return "%d:%02d" % [int(t) / 60, int(t) % 60]
+
+
+## One line naming this run's affixes, or "".
+func affix_names() -> String:
+	var names: Array[String] = []
+	for a in Game.active_affixes:
+		names.append(Game.ladder.affix_name(a))
+	return ", ".join(names)
 
 
 func bind(p: Player, h: Hud) -> void:
@@ -104,7 +133,14 @@ func active_boss() -> EnemyBase:
 func tracker_text() -> String:
 	var t := elapsed()
 	var lines: Array[String] = []
-	lines.append("SALTGRAVE BARROW (%s)  %d:%02d" % ["Hard" if Game.difficulty == &"hard" else "Normal", int(t) / 60, int(t) % 60])
+	if Game.mark >= 1:
+		var mt := mark_elapsed()
+		lines.append("SALTGRAVE BARROW (%s)  %s / %s%s" % [Game.mark_title(), _clock(mt), _clock(par_seconds),
+			"  OVER PAR" if mt > par_seconds else ""])
+		if not Game.active_affixes.is_empty():
+			lines.append("Affixes: " + affix_names())
+	else:
+		lines.append("SALTGRAVE BARROW (Normal)  %s" % _clock(t))
 	if current_section >= 0:
 		lines.append(sections[current_section]["name"])
 	if end_time > 0.0:
@@ -126,7 +162,7 @@ func tracker_text() -> String:
 	lines.append("")
 	lines.append("Wyrd: %d clears (+%.2f%%)  Deaths: %d" % [Game.total_clears(), Game.total_clears() * 0.05, deaths])
 	if assisted:
-		lines.append("(skip used: Low Tide is off)")
+		lines.append("(testing keys used: Low Tide and the Mark timer are off)")
 	return "\n".join(lines)
 
 
@@ -260,13 +296,26 @@ func _on_boss_defeated(boss: BossBase) -> void:
 			else:
 				fail_feat(&"low_tide")
 			Game.record_clear()
+			_finish_mark()
 	_roll_loot(boss)
 	if boss.data.id == &"hrafnkel":
 		_finish_run(boss)
 
 
+## Works out the Mark gain (L6, L7) and reports the result (L16).
+func _finish_mark() -> void:
+	timed = Game.mark >= 1 and not assisted and mark_elapsed() < par_seconds
+	upgrade = Game.ladder.upgrade_for(mark_elapsed(), par_seconds) if timed else 0
+	Game.finish_run(&"saltgrave", timed, upgrade)
+	if Game.mark >= 1:
+		if timed:
+			Game.announce("In time! Mark %d +%d: Mark %d is open." % [Game.mark, upgrade, mini(Game.mark + upgrade, Game.ladder.max_mark)], Color(0.6, 1.0, 0.6))
+		else:
+			Game.announce("Over time. Your loot is yours, but the Mark doesn't go up.", Color(1.0, 0.7, 0.4))
+
+
 func _roll_loot(boss: BossBase) -> void:
-	var result := LootRoller.roll(loot_table, String(boss.data.id), Game.difficulty == &"hard", feats_done(), Game.total_clears(), Game.won_recipes, _rng, Game.party_size)
+	var result := LootRoller.roll(loot_table, String(boss.data.id), Game.mark, feats_done(), Game.total_clears(), Game.won_recipes, _rng, Game.party_size)
 	var won: String = result["recipe_won"]
 	if won != "":
 		Game.won_recipes.append(won)
@@ -307,8 +356,9 @@ func summary_text() -> String:
 	var lines: Array[String] = []
 	lines.append("[b][font_size=22]Saltgrave Barrow cleared[/font_size][/b]")
 	lines.append("Time %d:%02d    Deaths %d    %s, %d player%s%s" % [int(t) / 60, int(t) % 60, deaths,
-		"Hard" if Game.difficulty == &"hard" else "Normal", Game.party_size, "" if Game.party_size == 1 else "s",
+		Game.mark_title(), Game.party_size, "" if Game.party_size == 1 else "s",
 		"    [color=#ff9a2e](testing keys used)[/color]" if assisted else ""])
+	lines.append_array(mark_summary_lines())
 	lines.append("")
 	lines.append("[b]Feats this run[/b]  (%d done, +%.2f%% recipe luck)" % [feats_done(), feats_done() * 1.25])
 	for id in FEATS:
@@ -328,6 +378,24 @@ func summary_text() -> String:
 	lines.append("")
 	lines.append("[color=#9aa]Walk into the portal to go home. Esc closes this.[/color]")
 	return "\n".join(lines)
+
+
+## End-screen lines for the Mark (L17): affixes, time against par and the gain.
+func mark_summary_lines() -> Array[String]:
+	var lines: Array[String] = []
+	if Game.mark <= 0:
+		return lines
+	lines.append("%s    Affixes: %s" % [Game.mark_title(), affix_names() if not Game.active_affixes.is_empty() else "none"])
+	var result := ""
+	if assisted:
+		result = "[color=#ff9a2e]untimed (testing keys)[/color]"
+	elif timed:
+		result = "[color=#7fe07f]IN TIME  +%d[/color]" % upgrade
+	else:
+		result = "[color=#ff7070]OVER TIME  +0[/color]"
+	lines.append("Mark clock %s / par %s (%d death%s × %ds)    %s" % [_clock(mark_elapsed()), _clock(par_seconds), deaths,
+		"" if deaths == 1 else "s", int(Game.ladder.death_penalty_seconds), result])
+	return lines
 
 
 # ---------------------------------------------------------------- developer skip (F11)

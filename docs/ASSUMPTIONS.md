@@ -168,3 +168,20 @@ Ability numbers are in `data/abilities/barrow_knight/` and `data/abilities/ogham
 38. A53: confirmed, with a naming rule: only a dungeon's own loot, materials and enchants carry its theme. Shared systems, classes and materials get world-wide names, because there will be many classes and dungeons.
 39. Not asked one by one (A16, A17, A27, A29, A31, A36, A39, A44, A47, A50): kept as is until the first playtest.
 40. Enemies standing in the tide for 2s are Soaked, so the rising water feeds lightning arcs. New D25: water douses fire. Becoming Soaked removes Burning and future fire stacks (list in `combat_tuning.tres` `fire_auras`).
+
+## Mark ladder (added 2026-12-20, `specs/mark-ladder/spec.md`)
+
+Hard mode became a ladder of numbered tiers. All numbers are in `data/difficulty/marks.tres`.
+
+| ID | Assumption | Where | Kind |
+| --- | --- | --- | --- |
+| A130 | The tiers are called **Marks** (Mark 1 to Mark 10). Normal stays Normal. | `specs/mark-ladder/spec.md` | New |
+| A131 | Mark 1 = old Hard (+40% health, +25% damage). Each Mark above adds ×1.10 health and ×1.08 damage, compounding. Cap Mark 10 for v1. | `marks.tres` | New |
+| A132 | Par time 25:00 for Saltgrave (any party size), +10s per death. Under 60% / 80% / 100% of par gives +3 / +2 / +1. | `marks.tres` | New |
+| A133 | Running out of time does **not** lower your Mark (Mythic+ would lower it by 1). You still get your loot. | `scripts/core/game.gd` `finish_run` | New |
+| A134 | Testing keys (F9, F10, F11) make a run untimed, like Low Tide. | `scripts/dungeon/dungeon_run.gd` | New |
+| A135 | Affixes: one weekly focus affix at Mark 2+ (Hardened or Crowned), one rotating at Mark 4+, a second at Mark 7+. A 4-week loop that changes on Tuesday 00:00 UTC. | `marks.tres` `schedule` | New |
+| A136 | Four rotating affixes: Rallying (trash heals nearby trash 15% on death), Runeburst (4m burst where trash dies, 600 damage after 2.5s), Wyrdfall (3m strike under you every 12s, 800 damage), Downpour (everyone Soaked every 6s). Only pack trash sets off death affixes, never summoned adds; bosses never heal from Rallying. | `marks.tres` `affixes`, `scripts/dungeon/marks/affix_director.gd` | New |
+| A137 | Loot: item level +5 at Mark 1 and +2 per Mark after (Mark 10 = item level 123). Rarity step up, Cyan 0.1% and the clear streak start at Mark 1 and don't grow with the Mark. | `marks.tres`, `scripts/dungeon/loot_roller.gd` | New |
+| A138 | Mark 1 is open from the start while testing. The Mark Stone next to the red portal in the Training Yard picks the Mark (E steps up, wraps to 1). | `scripts/levels/mark_stone.gd` | New |
+| A139 | Hard's per-boss extras (not built yet) move to Mark 3+. Old saves' Hard clears count as Mark clears. | `specs/saltgrave-barrow/spec.md`, `scripts/core/game.gd` | New |

@@ -27,4 +27,4 @@ Short notes on choices already made, so they aren't argued again. Newest at the 
 | 2026-12-17 | Naming rule: there will be many classes and dungeons. Only a dungeon's own loot, materials and enchants are themed and named after it; shared systems, classes, abilities and materials use world-wide names. |
 | 2026-12-17 | Lightning arcs TO Soaked enemies near the target (chance per arc), never onward from them. Enemies in the dungeon's water count as Soaked. Water douses fire: becoming Soaked removes Burning and other fire stacks, so fire builds struggle in watery dungeons. |
 | 2026-12-17 | Design rule: dungeon environments favour some classes, elements and set bonuses and hinder others (example: Saltgrave's water helps lightning and shuts down fire). Consider this for every new class, set bonus and dungeon. |
-
+| 2026-12-20 | Hard mode is replaced by a difficulty ladder: numbered Marks (Mark 1 = old Hard, up to Mark 10) with a par timer and weekly rotating affixes, like Mythic+ and Fellowship leagues. Gabriel asked for the lead-designer list ("swarm and handle all of the above"). Spec: `specs/mark-ladder/spec.md`; its numbers and names are still [Guess]. |

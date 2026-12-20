@@ -25,7 +25,7 @@ var _wall: MeshInstance3D = null
 func setup(d: BossData) -> void:
 	data = d
 	display_name = d.display_name
-	max_health = d.max_health * Game.enemy_health_scale()
+	max_health = d.max_health * Game.enemy_health_scale() * Game.affix_scale(&"boss_health")
 	body_color = d.body_color
 	body_height = d.body_height
 	body_radius = d.body_radius
@@ -41,7 +41,7 @@ func f(key: String) -> float:
 
 
 func dmg(amount: float) -> float:
-	return amount * Game.enemy_damage_scale()
+	return amount * Game.enemy_damage_scale() * Game.affix_scale(&"boss_damage")
 
 
 func player() -> Player:

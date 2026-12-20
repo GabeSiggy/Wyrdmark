@@ -19,7 +19,7 @@ static func from_data(d: EnemyData) -> Enemy:
 	var e := Enemy.new()
 	e.data = d
 	e.display_name = d.display_name
-	e.max_health = d.max_health * Game.enemy_health_scale()
+	e.max_health = d.max_health * Game.enemy_health_scale() * Game.affix_scale(&"trash_health")
 	e.body_color = d.body_color
 	e.body_height = d.body_height
 	e.body_radius = d.body_radius
@@ -37,7 +37,7 @@ func player() -> Player:
 
 
 func dmg(amount: float) -> float:
-	return amount * Game.enemy_damage_scale()
+	return amount * Game.enemy_damage_scale() * Game.affix_scale(&"trash_damage")
 
 
 func engage() -> void:

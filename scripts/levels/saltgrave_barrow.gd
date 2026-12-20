@@ -35,8 +35,13 @@ func _ready() -> void:
 	add_child(hud)
 	hud.bind(player, false)
 	run.bind(player, hud)
-	if Game.difficulty == &"hard":
-		Game.announce("Saltgrave Barrow (Hard): enemies have +40% health and +25% damage.", Color(1.0, 0.5, 0.4))
+	if Game.mark >= 1:
+		var affixes := run.affix_names()
+		Game.announce("Saltgrave Barrow, %s: enemies %d%% health, %d%% damage. Par %s.%s" % [Game.mark_title(),
+			roundi(Game.ladder.health_scale(Game.mark) * 100.0), roundi(Game.ladder.damage_scale(Game.mark) * 100.0),
+			run._clock(run.par_seconds), (" Affixes: " + affixes) if affixes != "" else ""], Color(1.0, 0.5, 0.4))
+		for a in Game.active_affixes:
+			Game.log_text("%s: %s" % [Game.ladder.affix_name(a), Game.ladder.affix_text(a)])
 	else:
 		Game.announce("Saltgrave Barrow. Fight down through the cove to the drowned king. (H shows controls)", Color(0.8, 0.9, 1.0))
 

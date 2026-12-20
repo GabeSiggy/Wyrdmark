@@ -34,6 +34,7 @@ func _initialize() -> void:
 	test_weave_rules()
 	test_knight_and_seer_data()
 	test_debug_damage_cycle()
+	test_mark_ladder()
 	print("\n%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -147,10 +148,10 @@ func test_loot_recipe_luck() -> void:
 	var table := load("res://data/dungeons/saltgrave/loot.tres") as LootTable
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
-	var res := LootRoller.roll(table, "hrafnkel", false, 8, 100, [], rng)
+	var res := LootRoller.roll(table, "hrafnkel", 0, 8, 100, [], rng)
 	var text := "\n".join(res["lines"])
 	check(text.contains("20.00%"), "100 clears and 8 feats give a 20% recipe chance (dungeon spec example)")
-	var owned := LootRoller.roll(table, "hrafnkel", false, 8, 100, ["Enchant Head: Stormbrand Crown"], rng)
+	var owned := LootRoller.roll(table, "hrafnkel", 0, 8, 100, ["Enchant Head: Stormbrand Crown"], rng)
 	check("\n".join(owned["lines"]).contains("5.00%"), "an owned recipe drops back to the 5% base")
 
 
@@ -237,11 +238,11 @@ func test_bag() -> void:
 	var table := load("res://data/dungeons/saltgrave/loot.tres") as LootTable
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
-	var res := LootRoller.roll(table, "brannoc", false, 0, 0, [], rng)
+	var res := LootRoller.roll(table, "brannoc", 0, 0, 0, [], rng)
 	check((res["items"] as Array).size() >= 1, "a boss kill gives at least one item for the bag")
 	var found_salt := false
 	for i in 50:
-		for it: Dictionary in LootRoller.roll(table, "brannoc", false, 0, 0, [], rng)["items"]:
+		for it: Dictionary in LootRoller.roll(table, "brannoc", 0, 0, 0, [], rng)["items"]:
 			if it.get("name") == "Drowned Salt":
 				found_salt = true
 	check(found_salt, "Saltgrave bosses drop the dungeon's own material, Drowned Salt")
@@ -325,3 +326,45 @@ func test_debug_damage_cycle() -> void:
 	g.cycle_debug_damage()
 	check(g.debug_damage_multiplier == 1.0 and not g.debug_one_shot, "A80 third F10 press goes back to normal")
 	g.free()
+
+
+## Mark ladder spec (specs/mark-ladder/spec.md).
+func test_mark_ladder() -> void:
+	var l := MarkLadder.load_default()
+	check(l != null and l.max_mark == 10, "L3 marks.tres loads with 10 Marks")
+	check(is_equal_approx(l.health_scale(0), 1.0) and is_equal_approx(l.damage_scale(0), 1.0), "L3 Normal has no Mark scaling")
+	check(is_equal_approx(l.health_scale(1), 1.4) and is_equal_approx(l.damage_scale(1), 1.25), "L3 Mark 1 matches old Hard (+40% health, +25% damage)")
+	check(is_equal_approx(l.health_scale(5), 1.4 * pow(1.1, 4)), "L3 health grows 10% per Mark, compounding")
+	check(l.health_scale(12) == l.health_scale(10), "L3 Marks above the cap scale like the cap")
+	var par := l.par_for(&"saltgrave")
+	check(is_equal_approx(par, 1500.0), "L6 Saltgrave par is 25:00")
+	check(l.upgrade_for(par * 0.5, par) == 3, "L6 under 60% of par gives +3")
+	check(l.upgrade_for(par * 0.7, par) == 2, "L6 under 80% of par gives +2")
+	check(l.upgrade_for(par * 0.95, par) == 1, "L6 under par gives +1")
+	check(l.upgrade_for(par + 1.0, par) == 0, "L6 over par gives +0")
+	# 2026-12-22 is a Tuesday. One second before midnight UTC is still the old week.
+	var tue := 1797897600.0
+	check(MarkLadder.week_index(tue) == MarkLadder.week_index(tue - 1.0) + 1, "L8 the week changes at Tuesday 00:00 UTC")
+	check(MarkLadder.week_index(tue + 6.9 * 86400.0) == MarkLadder.week_index(tue), "L8 the week lasts until next Tuesday")
+	check(l.schedule_row(0) == l.schedule_row(l.schedule.size()), "L8 the schedule loops")
+	check(l.affixes_for(1, 0).is_empty(), "L9 Mark 1 has no affixes")
+	check(l.affixes_for(2, 0) == [&"hardened"], "L9 Mark 2 has the week's focus affix")
+	check(l.affixes_for(4, 0) == [&"hardened", &"rallying"], "L9 Mark 4 adds the first rotating affix")
+	check(l.affixes_for(7, 0) == [&"hardened", &"rallying", &"wyrdfall"], "L9 Mark 7 adds the second rotating affix")
+	var hardened: Array[StringName] = [&"hardened"]
+	var crowned: Array[StringName] = [&"crowned"]
+	check(is_equal_approx(l.affix_scale(hardened, &"trash_health"), 1.2) and is_equal_approx(l.affix_scale(hardened, &"boss_health"), 1.0), "L10 Hardened toughens trash, not bosses")
+	check(is_equal_approx(l.affix_scale(crowned, &"boss_health"), 1.3) and is_equal_approx(l.affix_scale(crowned, &"trash_damage"), 1.0), "L10 Crowned toughens bosses, not trash")
+	for id in [&"hardened", &"crowned", &"rallying", &"runeburst", &"wyrdfall", &"downpour"]:
+		check(l.affix_name(id) != "" and l.affix_text(id) != "", "L9 affix %s has a name and text" % id)
+	check(l.item_level_bonus(0) == 0 and l.item_level_bonus(1) == 5 and l.item_level_bonus(10) == 23, "L15 item level +5 at Mark 1, +2 per Mark after")
+	var table := load("res://data/dungeons/saltgrave/loot.tres") as LootTable
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var gear_ilvl := -1
+	for n in 40:
+		for it: Dictionary in LootRoller.roll(table, "brannoc", 4, 0, 0, [], rng)["items"]:
+			if it["kind"] == "gear":
+				gear_ilvl = int(it["item_level"])
+	check(gear_ilvl == table.base_item_level + 11, "L15 Mark 4 gear is base item level + 11")
+	check(MarkLadder.next_mark(1, 3) == 2 and MarkLadder.next_mark(3, 3) == 1 and MarkLadder.next_mark(1, 1) == 1, "L1 the Mark Stone steps up and wraps to Mark 1")
