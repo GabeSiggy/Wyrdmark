@@ -373,7 +373,8 @@ C rest, B bag, E interact
 const HELP_BOTTOM := """
 
 Class stones in the Training Yard switch class
-Testing: F7 gear, F9 god mode, F10 damage x5 / one-shot, F11 skip"""
+Weekly Board (Training Yard): goals, Wyrd Cache, gear track
+Testing: F7 gear, F8 next week, F9 god mode, F10 damage x5 / one-shot, F11 skip"""
 
 
 func _build_help() -> void:
@@ -429,18 +430,40 @@ func _build_bag() -> void:
 	_bag_text.bbcode_enabled = true
 	_bag_text.fit_content = true
 	_bag_text.custom_minimum_size = Vector2(440, 0)
-	_bag_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bag_text.mouse_filter = Control.MOUSE_FILTER_STOP
+	_bag_text.meta_clicked.connect(_on_bag_clicked)
 	_bag.add_child(_bag_text)
 	_bag.visible = false
+	Game.gear_changed.connect(func() -> void:
+		if _bag.visible:
+			_refresh_bag())
+
+
+## WG2.1: clicking a gear line in the bag wears it.
+func _on_bag_clicked(meta: Variant) -> void:
+	var s := str(meta)
+	if s.begins_with("equip:"):
+		Game.equip_from_bag(int(s.trim_prefix("equip:")))
+		_refresh_bag()
 
 
 func _refresh_bag() -> void:
 	var b := Game.bag
-	var lines: Array[String] = ["[b]Bag[/b]  %d / %d slots   (B closes)" % [b.used(), b.slots]]
+	var eq := Game.equipment
+	var lines: Array[String] = ["[b]Worn gear[/b]  Gear score [b]%.1f[/b] (%d%% power)" % [eq.gear_score(), int(eq.power() * 100)]]
+	for slot in Game.progression.slots:
+		var w := eq.item_in(slot)
+		lines.append("  [color=#9aa]%s:[/color] [color=%s]%s[/color] %d" % [slot, LootRoller.RARITY_COLORS.get(w.get("rarity", "White"), "#fff"), w.get("name", "-"), int(w.get("item_level", 0))])
+	lines.append("")
+	lines.append("[b]Bag[/b]  %d / %d slots   (B closes, click gear to wear it)" % [b.used(), b.slots])
 	if b.items.is_empty():
 		lines.append("[color=#9aa]Empty. Kill bosses in Saltgrave Barrow to fill it.[/color]")
-	for it in b.items:
-		lines.append(LootRoller.describe(it))
+	for i in b.items.size():
+		var it := b.items[i]
+		if it.get("kind") == "gear":
+			lines.append("[url=equip:%d]%s[/url]%s" % [i, LootRoller.describe(it), Game.upgrade_tag(it)])
+		else:
+			lines.append(LootRoller.describe(it))
 	_bag_text.text = "\n".join(lines)
 
 
@@ -638,7 +661,8 @@ func _update_meter() -> void:
 	lines.append("Damage: %d   DPS: %d" % [int(combat.meter_total), int(combat.meter_dps())])
 	lines.append_array(combat.meter_lines())
 	lines.append("Targeting: " + player.targeting.mode_name())
-	lines.append("Gear (F7): " + combat.tuning.gear_tier_names[Game.gear_tier])
+	lines.append("Gear (F7): " + Game.gear_label(combat.tuning))
+	lines.append("Gear score: %.1f" % Game.gear_score())
 	var flags: Array[String] = []
 	if Game.debug_god_mode:
 		flags.append("GOD MODE")

@@ -9,7 +9,8 @@ const RARITY_COLORS := {
 }
 
 
-static func roll(table: LootTable, boss_id: String, hard: bool, feats_done: int, clears: int, won_recipes: Array, rng: RandomNumberGenerator, party_size: int = 1) -> Dictionary:
+## bonus_chance: extra super rare recipe luck on top of feats and clears (weekly goals, WG7).
+static func roll(table: LootTable, boss_id: String, hard: bool, feats_done: int, clears: int, won_recipes: Array, rng: RandomNumberGenerator, party_size: int = 1, bonus_chance: float = 0.0) -> Dictionary:
 	var b: Dictionary = table.bosses[boss_id]
 	var items: Array[Dictionary] = []
 	# Every drop uses the gear / materials / both split. 1 to 2 players get 1 drop, 3 get 2,
@@ -27,7 +28,7 @@ static func roll(table: LootTable, boss_id: String, hard: bool, feats_done: int,
 	var chance := table.recipe_base_chance
 	var owned := recipe in won_recipes
 	if not owned:
-		chance += table.feat_bonus_per_feat * feats_done + table.clear_bonus_per_clear * clears
+		chance += table.feat_bonus_per_feat * feats_done + table.clear_bonus_per_clear * clears + bonus_chance
 	var won := rng.randf() < chance
 	if won:
 		items.append({"kind": "recipe", "name": "Recipe: " + recipe})
@@ -80,7 +81,7 @@ static func _gear(table: LootTable, b: Dictionary, hard: bool, rng: RandomNumber
 		slot = "Weapon"
 		rarity = "Cyan"
 	return {"kind": "gear", "name": item, "rarity": rarity, "slot": slot,
-		"item_level": table.base_item_level + (5 if hard else 0), "stats": _roll_stats(table, rng)}
+		"item_level": table.base_item_level + (5 if hard else 0), "stats": roll_stats(table, rng)}
 
 
 static func _pick_rarity(odds: Dictionary, rng: RandomNumberGenerator) -> String:
@@ -95,7 +96,8 @@ static func _pick_rarity(odds: Dictionary, rng: RandomNumberGenerator) -> String
 	return last
 
 
-static func _roll_stats(table: LootTable, rng: RandomNumberGenerator) -> String:
+## Two random secondary stats from the table's weighted pool, as text.
+static func roll_stats(table: LootTable, rng: RandomNumberGenerator) -> String:
 	var pool: Dictionary = table.stat_weights.duplicate()
 	var parts: Array[String] = []
 	for n in 2:

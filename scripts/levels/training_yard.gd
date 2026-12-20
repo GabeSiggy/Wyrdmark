@@ -13,6 +13,7 @@ func _ready() -> void:
 	_spawn_dummies()
 	_build_portals()
 	_build_class_corner()
+	_build_weekly_board()
 	player = Player.new()
 	player.name = "Player"
 	add_child(player)
@@ -119,6 +120,15 @@ func _build_class_corner() -> void:
 	add_child(ally)
 	ally.position = Vector3(-20, 0, 12)
 	Greybox.label(self, "Sparring dummies hit back (tanks)\nThe partner needs healing (healers)", Vector3(-24, 3.6, 9), 36)
+
+
+## WG9.2: the Weekly Board, beside the path to the portals (the hub town takes it over later).
+func _build_weekly_board() -> void:
+	var board := WeeklyBoard.new()
+	board.name = "WeeklyBoard"
+	add_child(board)
+	board.position = Vector3(6, 0, 18)
+	board.rotation_degrees.y = 180.0
 
 
 func _on_player_died() -> void:

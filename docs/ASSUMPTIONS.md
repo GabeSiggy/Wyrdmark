@@ -126,6 +126,20 @@ Ability numbers are in `data/abilities/barrow_knight/` and `data/abilities/ogham
 | A74 | Not built yet: every class's "more abilities" table and combos, threat tables and taunt in groups, Gravel Storm and the Ley Line. | Scope |
 | A80 | **One-shot testing mode:** pressing F10 cycles damage normal, then ×5, then one-shot (every hit from you kills any enemy or boss outright, skipping its later phases), then normal again. Like the other testing keys it turns off Low Tide. `scripts/core/game.gd` (`cycle_debug_damage`), `scripts/enemies/enemy_base.gd` (`take_hit`). | New (Gabriel asked) |
 
+## Weekly goals and gear progression (added 2026-12-20, `specs/weekly-progression`, numbers in `data/progression/progression.tres`)
+
+| ID | Assumption | Where | Kind |
+| --- | --- | --- | --- |
+| A120 | The week resets Tuesday 00:00 UTC, the same moment as the difficulty ladder's weekly affixes. | `reset_weekday`, `reset_hour_utc` | New |
+| A121 | 3 weekly goals a week, picked from a pool of 5 by the week number, so friends share them. Each pays materials plus +0.25 points of super rare recipe luck (the same as 5 clears). Testing keys don't stop goals counting. | `goal_pool`, `wyrd_points_per_goal` | New |
+| A122 | Wyrd Cache: 1 / 3 / 6 clears in a week unlock 1 / 2 / 3 choices for next week. Choice N uses your Nth best clear: Hard = item level 110 Purple, Normal = 105 Blue (5 above a drop). | `cache_thresholds`, `cache_item_level_by_tier` | New |
+| A123 | Choice 1 is always for your lowest item level slot ("Wyrd's pick"); the others are random different slots, named after Saltgrave items for that slot. An unopened cache waits through an empty week but is replaced by a newer one. | `scripts/progression/weekly_goals.gd` | New |
+| A124 | Everyone starts in a White "Wanderer's" set at item level 95. Gear score = average item level of 8 slots. Power curve 95 = 50%, 100 = 60%, 105 = 75%, 110 = 90%, 115 = 100% (the old F7 tier numbers). Item level alone tops out at 90%; enchants and runes are meant to fill the rest. | `starter_*`, `power_curve_*` | New |
+| A125 | **Worn gear is now the default power source**, so a fresh save plays at 50% power (White). F7 still forces White to Best in slot, then back to Worn gear. Autotests start at Best in slot. | `scripts/core/game.gd` | New |
+| A126 | F8 (testing key) pretends a week has passed, so you can open the cache without waiting. | `scripts/core/input_setup.gd` | New |
+| A127 | Names: Weekly Board, Wyrd Cache, Wanderer's gear. Milestones: Starter 95, Normal geared 100, Ready for Hard 105, Hard geared 110, Best in slot 115. | `track_names` | New |
+| A128 | Click gear in the bag (B) to wear it; the old piece takes its bag slot, and starter gear is thrown away. Upgrades show a green "▲ +N" in the bag, loot window and cache. | `scripts/items/equipment.gd`, `scripts/ui/hud.gd` | New |
+
 ## Answered by Gabriel (2026-12-17)
 
 1. A8: confirmed. The character faces the camera and A/D strafe.

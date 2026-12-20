@@ -260,13 +260,17 @@ func _on_boss_defeated(boss: BossBase) -> void:
 			else:
 				fail_feat(&"low_tide")
 			Game.record_clear()
+	Game.record_weekly_boss()
+	if boss.data.id == &"hrafnkel":
+		# Weekly goals and the Wyrd Cache. Tier: 0 Normal, 1 Hard (becomes the Mark with the difficulty ladder).
+		Game.record_weekly_run({"tier": 1 if Game.difficulty == &"hard" else 0, "feats": feats_done(), "deaths": deaths})
 	_roll_loot(boss)
 	if boss.data.id == &"hrafnkel":
 		_finish_run(boss)
 
 
 func _roll_loot(boss: BossBase) -> void:
-	var result := LootRoller.roll(loot_table, String(boss.data.id), Game.difficulty == &"hard", feats_done(), Game.total_clears(), Game.won_recipes, _rng, Game.party_size)
+	var result := LootRoller.roll(loot_table, String(boss.data.id), Game.difficulty == &"hard", feats_done(), Game.total_clears(), Game.won_recipes, _rng, Game.party_size, Game.wyrd_bonus_chance())
 	var won: String = result["recipe_won"]
 	if won != "":
 		Game.won_recipes.append(won)
@@ -276,7 +280,11 @@ func _roll_loot(boss: BossBase) -> void:
 		if not Game.bag.add(it):
 			lost += 1
 	Game.save_progress()
-	var text := "[b]Loot from %s[/b]  (saved to your bag, B to open)\n" % boss.display_name + "\n".join(result["lines"])
+	var lines: Array = result["lines"].duplicate()
+	var items: Array = result["items"]
+	for i in items.size():
+		lines[i] += Game.upgrade_tag(items[i])
+	var text := "[b]Loot from %s[/b]  (saved to your bag, B to open, click gear to wear it)\n" % boss.display_name + "\n".join(lines)
 	if lost > 0:
 		text += "\n[color=#ff6060]Your bag is full: %d item%s left behind.[/color]" % [lost, "" if lost == 1 else "s"]
 	hud.show_loot(text)

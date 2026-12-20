@@ -34,6 +34,11 @@ func _initialize() -> void:
 	test_weave_rules()
 	test_knight_and_seer_data()
 	test_debug_damage_cycle()
+	test_wg1_wg3_gear_score_and_power()
+	test_wg2_equip_from_bag()
+	test_wg5_weekly_reset()
+	test_wg6_wg7_goals()
+	test_wg8_wyrd_cache()
 	print("\n%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -325,3 +330,161 @@ func test_debug_damage_cycle() -> void:
 	g.cycle_debug_damage()
 	check(g.debug_damage_multiplier == 1.0 and not g.debug_one_shot, "A80 third F10 press goes back to normal")
 	g.free()
+
+
+# ---------------------------------------------------------------- weekly goals and gear progression
+
+func _prog() -> ProgressionTuning:
+	return load("res://data/progression/progression.tres") as ProgressionTuning
+
+
+func _gear(slot: String, ilvl: int, gear_name: String = "Test Piece") -> Dictionary:
+	return {"kind": "gear", "name": gear_name, "rarity": "Blue", "slot": slot, "item_level": ilvl, "stats": ""}
+
+
+func test_wg1_wg3_gear_score_and_power() -> void:
+	var t := _prog()
+	var eq := Equipment.new(t)
+	eq.fill_starter()
+	check(eq.slots.size() == 8 and eq.item_level_in("Feet") == 95, "WG1.1 a new save wears the 95 starter set in all 8 slots")
+	check(is_equal_approx(eq.gear_score(), 95.0), "WG3.1 gear score is the average item level")
+	check(is_equal_approx(eq.power(), 0.5), "WG3.2 score 95 gives 50% power")
+	for s in t.slots:
+		eq.wear(_gear(s, 100))
+	check(is_equal_approx(eq.power(), 0.6), "WG3.2 score 100 gives 60% power")
+	check(is_equal_approx(Equipment.power_for_score(t, 107.5), 0.825), "WG3.2 power is a straight line between points")
+	check(is_equal_approx(Equipment.power_for_score(t, 130.0), 1.0), "WG3.2 power is flat past the top")
+	eq.wear(_gear("Chest", 110))
+	check(is_equal_approx(eq.gear_score(), 101.25), "WG3.1 one 110 chest raises the score to 101.25")
+	check(eq.lowest_slot() == "Head", "Wyrd's pick finds the lowest slot (first in order on a tie)")
+	var saved := eq.to_save()
+	var eq2 := Equipment.new(t)
+	eq2.load_from(saved)
+	check(eq2.item_level_in("Chest") == 110, "WG2.4 worn gear survives save and load")
+
+
+func test_wg2_equip_from_bag() -> void:
+	var t := _prog()
+	var eq := Equipment.new(t)
+	eq.fill_starter()
+	var bag := Bag.new()
+	bag.add({"kind": "material", "name": "Rune Dust", "count": 3})
+	bag.add(_gear("Hands", 100, "Barnacle-Grip Gauntlets"))
+	check(eq.upgrade_amount(bag.items[1]) == 5, "WG2.3 a 100 piece over a 95 one is a +5 upgrade")
+	check(not eq.equip_from_bag(bag, 0), "WG2.1 materials can't be worn")
+	check(eq.equip_from_bag(bag, 1), "WG2.1 clicking gear wears it")
+	check(eq.item_in("Hands")["name"] == "Barnacle-Grip Gauntlets", "WG2.1 the piece is now worn")
+	check(bag.used() == 1, "WG2.2 swapped-out starter gear is thrown away")
+	bag.add(_gear("Hands", 105, "Better Gauntlets"))
+	eq.equip_from_bag(bag, 1)
+	check(bag.items[1]["name"] == "Barnacle-Grip Gauntlets", "WG2.1 the old piece takes the new one's bag slot")
+	check(eq.upgrade_amount(bag.items[1]) < 0, "WG2.3 a worse piece is not marked as an upgrade")
+
+
+## Tuesday 2026-12-29 00:00 UTC.
+const TUE := 1798502400
+
+
+func test_wg5_weekly_reset() -> void:
+	var w := WeeklyGoals.new(_prog())
+	check(w.week_id(TUE) == w.week_id(TUE - 1) + 1, "WG5.1 the week changes at Tuesday 00:00 UTC")
+	check(w.week_id(TUE + 604799) == w.week_id(TUE), "WG5.1 a week lasts 7 days")
+	w.clock_override = TUE - 3600
+	check(w.seconds_until_reset() == 3600, "WG9.1 time until reset")
+	w.refresh()
+	w.record_boss()
+	w.clock_override = TUE + 10
+	check(w.refresh(), "WG5.1 passing the reset starts a new week")
+	check(int(w.counts.get("bosses", 0)) == 0, "WG5.1 progress is zero in the new week")
+	w.debug_week_offset = 1
+	check(w.refresh() and w.week == w.week_id(TUE) + 1, "WG5.2 F8 pretends a week has passed")
+
+
+func test_wg6_wg7_goals() -> void:
+	var w := WeeklyGoals.new(_prog())
+	w.clock_override = TUE
+	w.refresh()
+	w.bag = Bag.new()
+	var a := w.goal_defs(100)
+	check(a.size() == 3, "WG6.1 3 goals a week")
+	check(a == w.goal_defs(100), "WG6.1 the same week always gets the same goals")
+	var ids := {}
+	for g in a:
+		ids[g["id"]] = true
+	check(ids.size() == 3, "WG6.1 no goal twice in one week")
+	var differs := false
+	for k in range(101, 110):
+		if w.goal_defs(k) != a:
+			differs = true
+	check(differs, "WG6.1 goals change from week to week")
+	# Make every goal this week reachable with a few hard, clean, feat-heavy clears.
+	var paid := 0
+	for i in 4:
+		for b in 3:
+			paid += w.record_boss().size()
+		paid += w.record_run({"tier": 1, "feats": 3, "deaths": 0}).size()
+	check(paid == 3, "WG6.3 every goal pays out exactly once")
+	check(w.goals().all(func(g: Dictionary) -> bool: return g["done"] and g["progress"] == g["target"]), "WG6.2 goals show full progress and done")
+	check(is_equal_approx(w.wyrd_points, 0.75), "WG7.1 each goal adds +0.25 Wyrd points")
+	check(is_equal_approx(w.wyrd_bonus_chance(), 0.0075), "WG7.1 Wyrd points become recipe chance")
+	check(w.bag.used() > 0, "WG6.3 goal materials go into the bag")
+	var table := load("res://data/dungeons/saltgrave/loot.tres") as LootTable
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1
+	var r := LootRoller.roll(table, "brannoc", false, 0, 0, [], rng, 1, 0.0075)
+	check(str(r["lines"][-1]).contains("5.75%"), "WG7.1 goal luck adds to the super rare recipe roll")
+
+
+func test_wg8_wyrd_cache() -> void:
+	var t := _prog()
+	var w := WeeklyGoals.new(t)
+	var eq := Equipment.new(t)
+	eq.fill_starter()
+	for s in t.slots:
+		eq.wear(_gear(s, 105))
+	eq.wear(_gear("Feet", 100))
+	w.equipment = eq
+	w.bag = Bag.new()
+	w.loot_table = load("res://data/dungeons/saltgrave/loot.tres") as LootTable
+	w.clock_override = TUE
+	w.refresh()
+	check(w.unlocked_choices(0) == 0 and w.unlocked_choices(1) == 1 and w.unlocked_choices(3) == 2 and w.unlocked_choices(6) == 3, "WG8.1 1 / 3 / 6 clears unlock 1 / 2 / 3 choices")
+	w.record_run({"tier": 0})
+	w.record_run({"tier": 1})
+	w.record_run({"tier": 0})
+	check(not w.cache_ready(), "WG8.2 the cache waits for the reset")
+	w.clock_override = TUE + 604800
+	var opts := w.vault_options()
+	check(w.cache_ready() and opts.size() == 3, "WG8.2 after the reset the cache is ready")
+	check(opts[0]["unlocked"] and opts[1]["unlocked"] and not opts[2]["unlocked"], "WG8.1 3 clears unlock 2 choices")
+	check(opts[0]["item"]["slot"] == "Feet" and opts[0]["item"].get("wyrd_pick", false), "WG8.3 choice 1 is Wyrd's pick for the lowest slot")
+	check(opts[1]["item"]["slot"] != "Feet", "WG8.3 choice 2 is another slot")
+	check(int(opts[0]["item"]["item_level"]) == 110 and opts[0]["item"]["rarity"] == "Purple", "WG8.4 the best clear (Hard) gives 110 Purple")
+	check(int(opts[1]["item"]["item_level"]) == 105, "WG8.4 the 2nd best clear (Normal) gives 105")
+	check(w.vault_options()[1]["item"] == opts[1]["item"], "WG8.5 choices don't reroll")
+	var saved := w.to_save()
+	var w2 := WeeklyGoals.new(t)
+	w2.load_from(saved)
+	w2.clock_override = w.clock_override
+	w2.equipment = eq
+	check(w2.vault_options()[0]["item"] == opts[0]["item"], "WG8.5 choices survive save and load")
+	var full := Bag.new()
+	full.slots = 0
+	w.bag = full
+	check(w.claim_vault(0).is_empty() and w.cache_ready(), "WG8.7 a full bag spends nothing")
+	w.bag = Bag.new()
+	check(w.claim_vault(2).is_empty(), "WG8.2 a locked choice can't be taken")
+	var got := w.claim_vault(1)
+	check(got.get("item_level") == 105 and w.bag.used() == 1, "WG8.2 picking a choice puts it in the bag")
+	check(not w.cache_ready() and w.claim_vault(0).is_empty(), "WG8.2 only one choice per cache")
+	# WG8.6: a week with no clears keeps an old unopened cache; a week with clears replaces it.
+	var w3 := WeeklyGoals.new(t)
+	w3.equipment = eq
+	w3.clock_override = TUE
+	w3.refresh()
+	w3.record_run({"tier": 0})
+	w3.clock_override = TUE + 604800 * 2
+	check(w3.cache_ready() and int(w3.cache["from_week"]) == w3.week_id(TUE), "WG8.6 an unopened cache waits through an empty week")
+	w3.record_run({"tier": 1})
+	w3.clock_override = TUE + 604800 * 3
+	check(w3.cache_ready() and w3.cache["tiers"] == [1], "WG8.6 a newer cache replaces an unopened one")

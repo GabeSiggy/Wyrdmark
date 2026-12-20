@@ -104,7 +104,13 @@ To stop the game, close its window or press **F8** in the editor.
 
 **The Rune Slate.** Your builders carve runes into 3 slots (shown above the action bar). Call the Thunderhead (5) reads them in order: each Spark calls a sky strike that can arc to Soaked enemies near the target; each Tide spreads Soaked around the target. A full Slate also gives a bonus: **3 Sparks = Thunderstorm** (hits every Soaked enemy), **3 Tides = Whirlpool** (pulls enemies together), **a mix = Electrified Water** (a shocking puddle).
 
-**Testing keys:** F7 cycles a test gear level (White to best in slot), F9 god mode, F10 damage ×5 (press again for one-shot: every hit kills, press a third time for normal), F11 skip to the next dungeon section. Using any of them turns off the Low Tide feat for that run.
+**Testing keys:** F7 cycles a test gear level (Worn gear, then White to best in slot), F8 pretends a week has passed (to test the Weekly Board), F9 god mode, F10 damage ×5 (press again for one-shot: every hit kills, press a third time for normal), F11 skip to the next dungeon section. Using any of them turns off the Low Tide feat for that run.
+
+## Gear and the week
+
+**Gear score.** You start in a White starter set (item level 95). Press **B**: the top of the bag lists what you wear and your gear score (the average item level). Click any gear line in the bag to wear it. A green "▲ +5" means it beats what you wear. A higher gear score gives you more health and damage right away.
+
+**Weekly Board.** In the Training Yard, walk to the board beside the path and press **E**. It shows this week's 3 goals (each pays materials and a bit of Wyrd luck), how many clears you have toward the **Wyrd Cache**, and your gear track. The cache opens after the weekly reset (Tuesday 00:00 UTC): 1, 3 and 6 clears unlock 1, 2 and 3 choices, and you pick one. Choice 1 always fills your weakest slot. To test it now, press **F8** to jump a week.
 
 ## A quick tour of Saltgrave Barrow
 
@@ -143,6 +149,7 @@ This runs 69 checks on the Rune Slate, cooldowns, lightning chains, auras and lo
 ```
 godot --path . res://scenes/saltgrave_barrow.tscn -- --autotest=dungeon
 godot --path . -- --autotest=yard
+godot --path . res://scenes/training_yard.tscn -- --autotest=weekly
 ```
 
 ## How we work (Spec Driven Development)
