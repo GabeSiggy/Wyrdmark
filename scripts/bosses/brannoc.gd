@@ -16,19 +16,12 @@ func _init() -> void:
 	move_speed = 3.2
 
 
-func _ready() -> void:
-	super._ready()
-	# Rope and barnacle "hat" so he reads as a wreck giant.
-	var mast := MeshInstance3D.new()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 0.15
-	cyl.bottom_radius = 0.2
-	cyl.height = 3.0
-	mast.mesh = cyl
-	mast.material_override = Greybox.material(Color(0.4, 0.3, 0.2))
-	mast.position = Vector3(-1.4, body_height * 0.7, 0)
-	mast.rotation_degrees.z = 20
-	add_child(mast)
+func _make_model() -> CharacterModel:
+	return BrannocModel.new().build(body_color)
+
+
+func _model() -> BrannocModel:
+	return model as BrannocModel
 
 
 func place_start_piles(points: Array[Vector3]) -> void:
@@ -80,21 +73,24 @@ func _boss_tick(delta: float, p: Player) -> void:
 		face_toward(p.global_position)
 		var t := Telegraph.cone(get_parent(), global_position, forward(), 9.0, 100.0, 1.8, _hullsmash_hit)
 		track(t)
+		_model().windup_hullsmash(1.8)
 		start_cast("Hullsmash", 1.8, false, Callable())
 		return
 	if every(&"wreck_toss", f("wreck_toss_interval")):
 		var at := p.global_position
 		var t := Telegraph.circle(get_parent(), at, 4.0, 2.0, _wreck_toss_hit)
 		track(t)
-		Fx.lightning(get_parent(), center() + Vector3(0, 2, 0), at + Vector3(0, 6, 0), Color(0.6, 0.45, 0.3), 0.3)
+		_model().toss_wreck(at, 2.0)
 		return
 	if every(&"harpoon_volley", f("harpoon_volley_interval")):
 		Game.announce("Brannoc readies a Harpoon Volley! Hide behind a Wreckage pile!", Color(1.0, 0.5, 0.3))
 		start_cast("Harpoon Volley", 3.0, false, _harpoon_volley)
+		_model().windup_harpoon(3.0, p)
 		return
 	if every(&"undertow", f("undertow_interval")):
 		Game.announce("Undertow! Brannoc drags you through the water.", Color(0.4, 0.7, 1.0))
 		Fx.disc(get_parent(), global_position, 12.0, Fx.WATER_COLOR, 1.0)
+		_model().undertow_sweep()
 		var to := (global_position - p.global_position)
 		to.y = 0
 		var dist := minf(to.length() - reach, f("undertow_distance"))
@@ -113,6 +109,7 @@ func _boss_tick(delta: float, p: Player) -> void:
 
 
 func _hullsmash_hit(t: Telegraph) -> void:
+	_model().slam(global_position + forward() * 4.5)
 	var p := player()
 	if p != null and t.contains(p.global_position):
 		p.take_damage(dmg(f("hullsmash_damage")), &"physical", "Hullsmash")
@@ -129,16 +126,26 @@ func _wreck_toss_hit(t: Telegraph) -> void:
 func _harpoon_volley() -> void:
 	var p := player()
 	if p == null or p.is_dead:
+		_model().cancel_tells()
 		return
-	for i in 7:
-		var off := Vector3(randf_range(-10, 10), 0, randf_range(-10, 10))
-		Fx.lightning(get_parent(), center() + Vector3(0, 1.5, 0), p.global_position + off + Vector3(0, 0.5, 0), Color(0.75, 0.7, 0.6), 0.08)
+	# Seven harpoons: one at you, the rest scattered around you.
+	var aim := p.global_position + Vector3(0, 1.0, 0)
+	var blocker: Wreckage = null
 	for n in get_tree().get_nodes_in_group(&"wreckage"):
 		var w := n as Wreckage
 		if w.blocks(global_position, p.global_position):
-			Game.announce("The Wreckage pile takes the volley and breaks.", Color(0.8, 0.9, 0.8))
-			w.break_apart()
-			return
+			blocker = w
+			break
+	if blocker != null:
+		aim = blocker.global_position + Vector3(0, 1.0, 0)
+	var targets: Array[Vector3] = [aim]
+	for i in 6:
+		targets.append(p.global_position + Vector3(randf_range(-10, 10), 0.1, randf_range(-10, 10)))
+	_model().throw_harpoons(targets)
+	if blocker != null:
+		Game.announce("The Wreckage pile takes the volley and breaks.", Color(0.8, 0.9, 0.8))
+		blocker.break_apart()
+		return
 	p.take_damage(dmg(f("harpoon_volley_damage")), &"physical", "Harpoon Volley")
 
 

@@ -125,6 +125,9 @@ Ability numbers are in `data/abilities/barrow_knight/` and `data/abilities/ogham
 | A73 | **Test bot result to watch:** a solo Seer never dropped low in the bot run, because Living Stone (30% of damage as healing) is strong solo. The Knight died twice in the same run and the Stormcaller four times. Playtest before changing it. | Observation |
 | A74 | Not built yet: every class's "more abilities" table and combos, threat tables and taunt in groups, Gravel Storm and the Ley Line. | Scope |
 | A80 | **One-shot testing mode:** pressing F10 cycles damage normal, then ×5, then one-shot (every hit from you kills any enemy or boss outright, skipping its later phases), then normal again. Like the other testing keys it turns off Low Tide. `scripts/core/game.gd` (`cycle_debug_damage`), `scripts/enemies/enemy_base.gd` (`take_hit`). | New (Gabriel asked) |
+| A90 | **Models are built from simple shapes in code** (boxes, balls, rods, rings), chunky and low-poly, like the levels (A4). No imported art yet. Bosses first; trash and classes follow (models spec VT2, VT3). `scripts/models/`. IDs A81 to A89 are left free for the bug-fix work running at the same time. | New |
+| A91 | **Devour's room-suck is only visual.** Streaks and runes fly into Morrigh's mouth, but players are not pulled. Making it a real pull would change the fight, so it waits for your call (models spec, open question 1). `scripts/models/devour_vortex.gd`. | New |
+| A92 | **Tells are the same on Normal and Hard**, including Brannoc's orange harpoon aim line. | New |
 
 ## Answered by Gabriel (2026-12-17)
 
