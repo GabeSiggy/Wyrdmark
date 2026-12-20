@@ -51,6 +51,8 @@ var _drift_point: Vector3
 var _drift_speed: float = 0.0
 var _drift_stop: float = 0.0
 var _drift_remaining: float = 0.0
+## Sideways speed kept while airborne (WoW-style jumps, game feel spec G1).
+var _air_lock: Vector3 = Vector3.ZERO
 var _body_mat: StandardMaterial3D
 ## The class model (models spec V13).
 var model: ClassModel
@@ -74,6 +76,7 @@ func _ready() -> void:
 	combat.name = "Combat"
 	add_child(combat)
 	combat.ability_used.connect(_on_ability_used)
+	Feel.attach(self)
 	_build_body()
 	add_child(Nameplate.new())
 	Cosmetics.look_changed.connect(_rebuild_model)
@@ -233,6 +236,12 @@ func _physics_process(delta: float) -> void:
 	var dir := (global_basis * Vector3(input.x, 0.0, input.y)).normalized()
 	var speed := SPEED * slow_multiplier()
 	var v := dir * speed
+	# WoW-style jumps: on the ground your keys set your speed; in the air you keep the
+	# speed you took off with (game feel spec G1). Turning the camera still turns you.
+	if is_on_floor():
+		_air_lock = v
+	else:
+		v = AirMotion.horizontal(_air_lock, v, tuning.air_control)
 	if _pull_remaining > 0.0:
 		_pull_remaining -= delta
 		var to := _pull_point - global_position
@@ -479,6 +488,7 @@ func respawn() -> void:
 	external_velocity = Vector3.ZERO
 	_pull_remaining = 0.0
 	_drift_remaining = 0.0
+	_air_lock = Vector3.ZERO
 	velocity = Vector3.ZERO
 	rotation.z = 0.0
 	global_position = respawn_point

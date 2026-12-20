@@ -105,6 +105,7 @@ func build(coat: Color) -> BrannocModel:
 ## Harpoon Volley wind-up: raise the harpoon behind his head, point it at the target,
 ## heat the barbs and sight a line to them. Lasts the whole cast.
 func windup_harpoon(seconds: float, target: Node3D) -> void:
+	_sound("boss_windup")
 	pose(&"harpoon_windup", {
 		&"arm_r": Vector3(-155, 0, -15),
 		&"harpoon": Vector3(65, 0, 0),
@@ -124,6 +125,7 @@ func windup_harpoon(seconds: float, target: Node3D) -> void:
 
 ## Release: the arm snaps forward and harpoons fly to every point in `targets`.
 func throw_harpoons(targets: Array[Vector3]) -> void:
+	_sound("harpoon_throw")
 	_stop_aim()
 	var from := marker_position(&"harpoon_tip")
 	strike(&"harpoon_throw", {
@@ -169,6 +171,7 @@ func _fly_harpoon(from: Vector3, to: Vector3, seconds: float) -> void:
 
 ## Hullsmash wind-up: both arms lift the anchor high overhead.
 func windup_hullsmash(seconds: float) -> void:
+	_sound("boss_windup")
 	pose(&"hullsmash_windup", {
 		&"arm_l": Vector3(-165, 0, 20),
 		&"arm_r": Vector3(-165, 0, -20),
@@ -180,6 +183,7 @@ func windup_hullsmash(seconds: float) -> void:
 
 ## The anchor comes down. `at` is where the dust flies.
 func slam(at: Vector3) -> void:
+	_sound("slam")
 	strike(&"slam", {
 		&"arm_l": Vector3(70, 0, 10),
 		&"arm_r": Vector3(70, 0, -10),
@@ -193,6 +197,7 @@ func slam(at: Vector3) -> void:
 
 ## Wreck Toss: hoist a chunk of hull overhead and lob it so it lands when the telegraph ends.
 func toss_wreck(at: Vector3, seconds: float) -> void:
+	_sound("harpoon_throw")
 	strike(&"toss", {
 		&"arm_l": Vector3(-170, 0, 25),
 		&"arm_r": Vector3(-170, 0, -25),

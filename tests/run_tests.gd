@@ -34,6 +34,8 @@ func _initialize() -> void:
 	test_weave_rules()
 	test_knight_and_seer_data()
 	test_debug_damage_cycle()
+	test_g1_air_motion()
+	test_g2_g3_feel()
 	test_k2_name_rules()
 	test_k4_random_keeps_name_and_class()
 	test_k9_k11_wardrobe_per_class()
@@ -331,6 +333,32 @@ func test_debug_damage_cycle() -> void:
 	g.cycle_debug_damage()
 	check(g.debug_damage_multiplier == 1.0 and not g.debug_one_shot, "A80 third F10 press goes back to normal")
 	g.free()
+
+
+func test_g1_air_motion() -> void:
+	var fwd := Vector3(0, 0, -6.5)
+	var back := Vector3(0, 0, 6.5)
+	check(AirMotion.horizontal(fwd, back, 0.0) == fwd, "G1 no air control: pressing back mid-jump keeps your forward speed")
+	check(AirMotion.horizontal(fwd, Vector3.ZERO, 0.0) == fwd, "G1 letting go of the keys mid-jump keeps your speed")
+	check(AirMotion.horizontal(Vector3.ZERO, fwd, 0.0) == Vector3.ZERO, "G1 a standing jump can't be steered forward")
+	check(AirMotion.horizontal(fwd, back, 1.0) == back, "G1 full air control steers like the ground")
+	var tuning := load("res://data/tuning/combat_tuning.tres") as CombatTuning
+	check(is_zero_approx(tuning.air_control), "G1 the game ships with WoW-style jumps (air_control 0)")
+
+
+func test_g2_g3_feel() -> void:
+	var t := load("res://data/tuning/feel_tuning.tres") as FeelTuning
+	check(t != null, "G2 feel_tuning.tres loads")
+	check(is_equal_approx(t.hurt_shake(0.1), t.hurt_shake_per_10_percent), "G2 losing 10% health shakes by the per-10% amount")
+	check(is_equal_approx(t.hurt_shake(5.0), t.max_shake), "G2 shake never goes past max_shake")
+	check(Sfx.hit_id(&"lightning") == "hit_lightning" and Sfx.hit_id(&"none") == "hit_physical", "G3 each damage school has a hit sound")
+	var all_load := true
+	for id in ["hit_physical", "hit_stone", "hit_shadow", "hit_lightning", "hit_water", "hit_nature", "crit", "player_hurt",
+			"cast_start", "release_storm", "release_knight", "release_seer", "boss_windup", "devour_inhale", "slam", "harpoon_throw"]:
+		if Sfx.stream(id) == null:
+			all_load = false
+			print("    missing sound ", id)
+	check(all_load, "G3 all 16 sounds load")
 
 
 # ---------------------------------------------------------------- cosmetics spec

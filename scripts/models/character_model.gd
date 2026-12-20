@@ -30,6 +30,7 @@ var _time: float = 0.0
 var _walk: float = 0.0
 var _root_y: float = 0.0
 var current_pose: StringName = &"rest"
+var _hit_base_scale: Vector3 = Vector3.ZERO
 
 
 static func mat(color: Color, glow: float = 0.0, roughness: float = 0.85) -> StandardMaterial3D:
@@ -209,3 +210,27 @@ func melee_swing() -> void:
 ## Drop any wind-up in progress (cast cancelled, wipe, death).
 func cancel_tells() -> void:
 	relax(0.3)
+
+
+## Hit reaction (game feel spec G2): freeze for a moment and swell slightly, then carry on.
+func hit_react(freeze_seconds: float, pop: float) -> void:
+	if not is_inside_tree():
+		return
+	var base := scale
+	if _hit_base_scale != Vector3.ZERO:
+		base = _hit_base_scale
+	_hit_base_scale = base
+	set_process(false)
+	scale = base * (1.0 + pop)
+	get_tree().create_timer(freeze_seconds).timeout.connect(func() -> void:
+		if is_instance_valid(self):
+			set_process(true)
+			var tw := create_tween()
+			tw.tween_property(self, "scale", base, 0.08))
+
+
+## Play a sound from this model's position (game feel spec G3).
+func _sound(id: String) -> void:
+	var level := get_parent().get_parent() if get_parent() != null else null
+	if level != null:
+		Sfx.play(level, id, global_position + Vector3(0, 2, 0), Sfx.tuning().boss_volume_db)

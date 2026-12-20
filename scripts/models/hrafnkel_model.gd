@@ -71,6 +71,7 @@ func build(mail: Color) -> HrafnkelModel:
 
 ## Unwritten Blade wind-up: the sword rises over his right shoulder, glowing brighter.
 func windup_blade(seconds: float) -> void:
+	_sound("boss_windup")
 	pose(&"blade_windup", {
 		&"arm_r": Vector3(-160, 0, -35),
 		&"sword": Vector3(-30, 0, 0),
@@ -94,6 +95,7 @@ func sweep_blade() -> void:
 
 ## Stormbrand: left hand raised to the sky, crackling.
 func call_storm() -> void:
+	_sound("hit_lightning")
 	strike(&"storm", {&"arm_l": Vector3(-175, 0, 10), &"head": Vector3(-25, 0, 0)}, 0.2, 1.0)
 	var parent := get_parent().get_parent()
 	if parent != null:
@@ -108,6 +110,7 @@ func point_judgment() -> void:
 
 ## Tidal Crown: both arms raised, the crown blazes.
 func raise_tide(seconds: float) -> void:
+	_sound("boss_windup")
 	strike(&"tidal_crown", {&"arm_l": Vector3(-150, 0, 35), &"arm_r": Vector3(-150, 0, -35), &"head": Vector3(-20, 0, 0)}, 0.4, seconds)
 	var tw := create_tween()
 	tw.tween_property(crown_mat, "emission_energy_multiplier", 8.0, seconds)
