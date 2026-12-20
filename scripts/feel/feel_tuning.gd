@@ -1,0 +1,38 @@
+class_name FeelTuning
+extends Resource
+## Numbers for game feel (game feel spec G2 to G4): hit reactions, screen shake and sound.
+## Lives in res://data/tuning/feel_tuning.tres. All values are [Guess] until playtested.
+
+@export_group("Hit reaction (G2)")
+## How long an enemy's model freezes when your hit lands (a tiny "hit stop").
+@export var hit_freeze_seconds: float = 0.05
+## Longer freeze for crits and spenders.
+@export var big_hit_freeze_seconds: float = 0.1
+## How much the enemy's model swells for a moment when hit (0.06 = 6%).
+@export var hit_pop: float = 0.06
+
+@export_group("Screen shake (G2)")
+## Shake when you land a crit or a spender, in metres of camera offset.
+@export var big_hit_shake: float = 0.05
+## Shake per 10% of your max health lost in one hit.
+@export var hurt_shake_per_10_percent: float = 0.06
+## The most the camera ever shakes.
+@export var max_shake: float = 0.25
+## How fast shake fades, per second.
+@export var shake_decay: float = 4.0
+## Turns all screen shake off (for players who get motion sick).
+@export var shake_enabled: bool = true
+
+@export_group("Sound (G3)")
+@export var sound_enabled: bool = true
+@export var hit_volume_db: float = -6.0
+@export var cast_volume_db: float = -10.0
+@export var hurt_volume_db: float = -4.0
+@export var boss_volume_db: float = 0.0
+## Hurt sound only plays for hits above this share of your max health.
+@export var hurt_sound_min_fraction: float = 0.03
+
+
+## How much to shake for a hit that took `fraction` of your max health.
+func hurt_shake(fraction: float) -> float:
+	return minf(fraction * 10.0 * hurt_shake_per_10_percent, max_shake)

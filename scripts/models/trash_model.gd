@@ -222,6 +222,8 @@ func windup_special(seconds: float) -> void:
 
 
 func release_special() -> void:
+	if _special in [&"cleave", &"spray"]:
+		_sound("hit_physical")
 	_cool()
 	match _special:
 		&"cleave":

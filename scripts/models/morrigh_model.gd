@@ -71,6 +71,7 @@ func build(robe: Color) -> MorrighModel:
 
 ## Devour (3s cast): arms flung wide, jaw gaping, the room pulled into her mouth.
 func devour_inhale(seconds: float, room_radius: float) -> void:
+	_sound("devour_inhale")
 	pose(&"devour", {
 		&"arm_l": Vector3(-35, 0, -95),
 		&"arm_r": Vector3(-35, 0, 95),
@@ -91,6 +92,7 @@ func devour_inhale(seconds: float, room_radius: float) -> void:
 
 ## The jaw snaps shut on what she ate.
 func devour_snap() -> void:
+	_sound("slam")
 	strike(&"devour_snap", {
 		&"arm_l": Vector3(-70, 0, 35),
 		&"arm_r": Vector3(-70, 0, -35),
