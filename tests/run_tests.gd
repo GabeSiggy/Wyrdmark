@@ -37,6 +37,7 @@ func _initialize() -> void:
 	test_w3_grounded_lightning()
 	test_w4_taking_root()
 	test_w5_mire_grip()
+	test_debug_damage_cycle()
 	print("\n%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -387,3 +388,16 @@ func test_w5_mire_grip() -> void:
 	for i in 60:
 		shuffle.update(0.1, true, 0.3 if i % 10 == 0 else 0.0, t)
 	check(not shuffle.gripped, "W5 shuffling every second keeps you free")
+
+
+## A80: F10 cycles normal damage, x5, then one-shot, then back to normal.
+func test_debug_damage_cycle() -> void:
+	var g: Node = (load("res://scripts/core/game.gd") as GDScript).new()
+	check(g.debug_damage_multiplier == 1.0 and not g.debug_one_shot, "A80 damage starts normal")
+	g.cycle_debug_damage()
+	check(g.debug_damage_multiplier == 5.0 and not g.debug_one_shot, "A80 first F10 press is damage x5")
+	g.cycle_debug_damage()
+	check(g.debug_damage_multiplier == 1.0 and g.debug_one_shot, "A80 second F10 press is one-shot")
+	g.cycle_debug_damage()
+	check(g.debug_damage_multiplier == 1.0 and not g.debug_one_shot, "A80 third F10 press goes back to normal")
+	g.free()

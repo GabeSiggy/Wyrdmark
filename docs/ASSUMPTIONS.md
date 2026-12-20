@@ -124,6 +124,7 @@ Ability numbers are in `data/abilities/barrow_knight/` and `data/abilities/ogham
 | A72 | **Training Yard:** two sparring dummies hit back for 450 every 2s while you're close and attacking them (for Grit practice). A sparring partner loses 8% health every 1.5s and can die, for heal and resurrect practice. | New |
 | A73 | **Test bot result to watch:** a solo Seer never dropped low in the bot run, because Living Stone (30% of damage as healing) is strong solo. The Knight died twice in the same run and the Stormcaller four times. Playtest before changing it. | Observation |
 | A74 | Not built yet: every class's "more abilities" table and combos, threat tables and taunt in groups, Gravel Storm and the Ley Line. | Scope |
+| A80 | **One-shot testing mode:** pressing F10 cycles damage normal, then ×5, then one-shot (every hit from you kills any enemy or boss outright, skipping its later phases), then normal again. Like the other testing keys it turns off Low Tide. `scripts/core/game.gd` (`cycle_debug_damage`), `scripts/enemies/enemy_base.gd` (`take_hit`). | New (Gabriel asked) |
 
 ## Wispmire Hollow bog rules, WT1 (added 2026-12-19)
 

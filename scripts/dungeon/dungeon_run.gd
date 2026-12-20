@@ -136,7 +136,7 @@ func _process(delta: float) -> void:
 	if player == null:
 		return
 	# Testing switches count as help, so the Low Tide feat is off for this run.
-	if not assisted and (Game.debug_god_mode or Game.debug_damage_multiplier != 1.0):
+	if not assisted and (Game.debug_god_mode or Game.debug_damage_multiplier != 1.0 or Game.debug_one_shot):
 		assisted = true
 		fail_feat(&"low_tide")
 	_update_section()
