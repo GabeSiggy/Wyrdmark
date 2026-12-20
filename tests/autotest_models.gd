@@ -65,6 +65,43 @@ func frame(b: BossBase, side: float, back: float, height: float, look_height: fl
 	cam.look_at(b.global_position + Vector3(0, look_height, 0), Vector3.UP)
 
 
+## V12: every trash type in two rows, at rest and then all winding up their specials.
+func trash_lineup() -> void:
+	var mo := boss_of(Morrigh)
+	player().global_position = (boss_of(Hrafnkel) as BossBase).arena_center + Vector3(0, 0.5, 30)
+	var ids := ["ebbwalker_raider", "ebbwalker_harpooner", "ebbwalker_tidecaller", "drowned_huscarl", "barrow_wight", "barrow_skeleton",
+		"wight_keener", "runeward_sentinel", "kelp_strangler", "saltwyrm_hatchling", "skerry_crab", "hunt_ghost"]
+	var base := mo.arena_center + Vector3(-8.0, 0.0, 8.0)
+	var lineup: Array[Enemy] = []
+	for i in ids.size():
+		var e := Enemy.from_data(load("res://data/enemies/%s.tres" % ids[i]) as EnemyData)
+		get_tree().current_scene.add_child(e)
+		var row := i / 6
+		e.global_position = base + Vector3((i % 6) * 3.2 + row * 1.6, 0.1, row * -4.0)
+		e.face_toward(e.global_position + Vector3(0, 0, 10))
+		e.process_mode = Node.PROCESS_MODE_DISABLED
+		e.model.process_mode = Node.PROCESS_MODE_ALWAYS
+		check_budget(ids[i], e.model, 60)
+		lineup.append(e)
+	cam.global_position = base + Vector3(8.0, 3.2, 9.5)
+	cam.look_at(base + Vector3(8.0, 1.0, -2.0), Vector3.UP)
+	await wait(0.6)
+	await shot("trash_lineup")
+	for e in lineup:
+		(e.model as TrashModel).windup_special(1.5)
+	await wait(1.3)
+	await shot("trash_lineup_tells")
+	# Close-ups: raider axe and harpooner draw.
+	cam.global_position = base + Vector3(1.6, 1.7, 3.6)
+	cam.look_at(base + Vector3(1.6, 1.2, 0.0), Vector3.UP)
+	await shot("trash_ebbwalkers_tells")
+	for e in lineup:
+		(e.model as TrashModel).release_special()
+	await wait(0.6)
+	for e in lineup:
+		e.queue_free()
+
+
 ## V3: count the shapes in a node and everything under it.
 func count_meshes(n: Node) -> int:
 	var c := 1 if n is MeshInstance3D else 0
@@ -180,6 +217,7 @@ func run() -> void:
 	await shot("hrafnkel_tidal_crown")
 	hr.reset_boss()
 	await wait(0.3)
+	await trash_lineup()
 	for e in errors:
 		print("FAIL ", e)
 	print("AUTOTEST DONE")
