@@ -40,3 +40,5 @@ tick_damage = 0.0
 tick_seconds = 1.0
 dash_distance = 0.0
 is_builder_or_filler = false
+slot_kind = "ultimate"
+range_style = "any"

@@ -10,11 +10,10 @@ signal ability_used(ability: AbilityData)
 ## Fired for every hit the player lands (damage meter, feats).
 signal dealt_damage(hit: HitInfo, target: EnemyBase)
 
-## Keys for bar slots 1 to 10, in order (see scripts/core/input_setup.gd).
-const SLOT_ACTIONS: Array[StringName] = [
-	&"ability_1", &"ability_2", &"ability_3", &"ability_4", &"ability_5", &"ability_6",
-	&"interrupt", &"dash", &"shield", &"defensive",
-]
+## Keys for the 12 bar slots, in Loadout order (see scripts/core/input_setup.gd).
+const SLOT_ACTIONS: Array[StringName] = Loadout.SLOT_ACTIONS
+
+signal loadout_changed
 
 ## Set by each class in _init(); the rest comes from res://data/classes/<class_id>.tres.
 var class_id: StringName = &""
@@ -27,7 +26,13 @@ var rune_types: Array[StringName] = []
 var weave_needs_one_of_each: bool = false
 
 var tuning: CombatTuning
+## The bar: always 12 entries in Loadout slot order, null where a slot is empty (B1).
 var abilities: Array[AbilityData] = []
+## Slotted passives (ability ids). Class code asks has_passive() (B2).
+var passive_ids: Array[StringName] = []
+## Every ability the class can slot, by file name (the loadout pool).
+var pool: Dictionary = {}
+var loadout: Loadout
 var slate := RuneSlate.new()
 var cooldowns := CooldownTracker.new()
 var player: Player
@@ -57,15 +62,53 @@ func _ready() -> void:
 	assert(class_data != null, "Missing class file for " + class_id)
 	class_title = class_data.title
 	rune_types = class_data.rune_types
-	for file in class_data.bar:
+	for file in class_data.pool:
 		var a := load("res://data/abilities/%s/%s.tres" % [class_data.ability_dir, file]) as AbilityData
 		assert(a != null, "Missing ability file " + file)
-		abilities.append(a)
+		pool[file] = a
+	apply_loadout(Game.loadout_book(class_id).current())
 	_class_ready()
 
 
+## file -> slot kind, for Loadout checks.
+func pool_kinds() -> Dictionary:
+	return Loadout.kinds_of(pool)
+
+
+## Puts a loadout on the bar (B2). Cooldowns are kept by ability id, so they carry over (C20).
+## Swap timing (C19) is checked by the caller: see Player.loadout_swap_blocked().
+func apply_loadout(l: Loadout) -> void:
+	loadout = l.copy()
+	abilities.clear()
+	for f in loadout.bar():
+		abilities.append(pool.get(f) as AbilityData if f != "" else null)
+	passive_ids.clear()
+	for f in loadout.passives():
+		if f != "" and pool.has(f):
+			passive_ids.append((pool[f] as AbilityData).id)
+	queued_index = -1
+	_on_loadout_applied()
+	loadout_changed.emit()
+
+
+## A class hook after the bar changes (passives that change resource caps).
+func _on_loadout_applied() -> void:
+	pass
+
+
+func has_passive(id: StringName) -> bool:
+	return passive_ids.has(id)
+
+
+## True when the ability is on the bar right now (combos need both halves slotted, C21).
+func is_slotted(id: StringName) -> bool:
+	return slot_of(id) >= 0 or has_passive(id)
+
+
+## The ability with this id from the class pool (slotted or not).
 func ability(id: StringName) -> AbilityData:
-	for a in abilities:
+	for f: String in pool:
+		var a := pool[f] as AbilityData
 		if a.id == id:
 			return a
 	return null
@@ -171,8 +214,34 @@ func pattern() -> StringName:
 	return slate.pattern(weave_needs_one_of_each)
 
 
-## The class's lines in the CONTROLS help panel.
+## The class's lines in the CONTROLS help panel: the current bar, then class notes.
 func help_text() -> String:
+	var lines: Array[String] = []
+	for i in abilities.size():
+		if abilities[i] != null:
+			lines.append("%s %s" % [Loadout.KEY_LABELS[i], abilities[i].display_name])
+	var row: Array[String] = []
+	var out: Array[String] = []
+	for l in lines:
+		row.append(l)
+		if row.size() == 2:
+			out.append("   ".join(row))
+			row.clear()
+	if not row.is_empty():
+		out.append("   ".join(row))
+	var passive_names: Array[String] = []
+	for id in passive_ids:
+		passive_names.append(ability(id).display_name)
+	if not passive_names.is_empty():
+		out.append("Passives: " + ", ".join(passive_names))
+	var notes := help_notes()
+	if notes != "":
+		out.append(notes)
+	return "\n".join(out)
+
+
+## Class rules worth a reminder in the help panel.
+func help_notes() -> String:
 	return ""
 
 
@@ -242,7 +311,7 @@ func resource_rested() -> bool:
 ## Which bar slot a bot or test should use for an ability id (-1 if missing).
 func slot_of(id: StringName) -> int:
 	for i in abilities.size():
-		if abilities[i].id == id:
+		if abilities[i] != null and abilities[i].id == id:
 			return i
 	return -1
 
@@ -251,7 +320,7 @@ func slot_of(id: StringName) -> int:
 
 func _unhandled_input(event: InputEvent) -> void:
 	for i in mini(SLOT_ACTIONS.size(), abilities.size()):
-		if event.is_action_pressed(SLOT_ACTIONS[i]):
+		if abilities[i] != null and event.is_action_pressed(SLOT_ACTIONS[i]):
 			try_use(i)
 			get_viewport().set_input_as_handled()
 			return
@@ -290,6 +359,9 @@ func _process(delta: float) -> void:
 
 func _try_queued() -> void:
 	if queued_index < 0 or casting != null:
+		return
+	if queued_index >= abilities.size() or abilities[queued_index] == null:
+		queued_index = -1
 		return
 	var a := abilities[queued_index]
 	if cooldowns.is_ready(a.id, a.on_gcd):
@@ -331,7 +403,7 @@ func reset_for_respawn() -> void:
 
 ## Tries to use the ability in bar slot `index`. Returns true if it started or fired.
 func try_use(index: int) -> bool:
-	if index < 0 or index >= abilities.size():
+	if index < 0 or index >= abilities.size() or abilities[index] == null:
 		return false
 	var a := abilities[index]
 	if not player.can_act():
@@ -560,3 +632,47 @@ func meter_dps() -> float:
 
 func meter_hps() -> float:
 	return 0.0 if meter_start < 0.0 else meter_heal_total / _meter_seconds()
+
+
+# ---------------------------------------------------------------- loadout swaps (C19)
+
+## Why the loadout can't change right now, or "" when it can: never in combat, never inside a
+## locked boss arena.
+func swap_blocked_reason() -> String:
+	for n in get_tree().get_nodes_in_group(&"enemies"):
+		var b := n as BossBase
+		if b != null and b.is_engaged and not b.is_dead:
+			return "You can't change your loadout inside a locked boss arena"
+	if player != null and player.in_combat():
+		return "You can't change your loadout in combat"
+	return ""
+
+
+## Makes `l` the active loadout of this class and saves it (B2, B4). Returns "" or why not.
+func set_loadout(l: Loadout) -> String:
+	var why := swap_blocked_reason()
+	if why != "":
+		return why
+	var bad := l.invalid_slots(pool_kinds())
+	if not bad.is_empty():
+		return "Fill the empty %s slot first" % Loadout.slot_label(bad[0])
+	var book := Game.loadout_book(class_id)
+	var keep_name := book.current().name
+	book.loadouts[book.active] = l.copy()
+	if book.current().name == "":
+		book.current().name = keep_name
+	apply_loadout(l)
+	Game.save_progress()
+	return ""
+
+
+## Switches to saved loadout 0, 1 or 2 (C22).
+func switch_saved_loadout(index: int) -> String:
+	var why := swap_blocked_reason()
+	if why != "":
+		return why
+	var book := Game.loadout_book(class_id)
+	book.active = clampi(index, 0, LoadoutBook.SAVED_COUNT - 1)
+	apply_loadout(book.current())
+	Game.save_progress()
+	return ""

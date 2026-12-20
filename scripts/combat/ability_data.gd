@@ -29,6 +29,15 @@ func is_spender() -> bool:
 @export var key_label: String = ""
 @export var color: Color = Color.WHITE
 
+@export_group("Loadout")
+## Which loadout slot it fits (classes spec C16): core, flex, spender, ultimate, interrupt,
+## movement, guard, role or passive. Core abilities also fit Flex slots.
+@export_enum("core", "flex", "spender", "ultimate", "interrupt", "movement", "guard", "role", "passive") var slot_kind: String = "flex"
+## melee, ranged or any. Shown as a tag in the loadout screen.
+@export_enum("melee", "ranged", "any") var range_style: String = "any"
+## Ability ids it combos with (C21). Shown as "Pairs with" in the tooltip.
+@export var pairs_with: Array[StringName] = []
+
 @export_group("Cost and timing")
 ## Cost in the class's main resource: Mana (Stormcaller), Grit (Barrow Knight) or Sap (Ogham Seer).
 @export var resource_cost: float = 0.0

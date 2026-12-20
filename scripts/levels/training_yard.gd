@@ -13,6 +13,10 @@ func _ready() -> void:
 	_spawn_dummies()
 	_build_portals()
 	_build_class_corner()
+	var bench := CarvingBench.new()
+	add_child(bench)
+	bench.position = Vector3(12, 0, 14)
+	bench.rotation.y = -PI / 2.0
 	player = Player.new()
 	player.name = "Player"
 	add_child(player)
@@ -25,7 +29,7 @@ func _ready() -> void:
 	var hint := "Drench the dummies (1), then chain Lightning Bolt (2) through them."
 	match Game.player_class:
 		&"barrow_knight":
-			hint = "Let the sparring dummies hit you to build Grit, then spend it on Death's Toll (6)."
+			hint = "Let the sparring dummies hit you to build Grit, then spend it on Death's Toll (T)."
 		&"ogham_seer":
 			hint = "Aim Pebble Shot (1) at the sparring partner to heal, or at dummies to hurt them."
 	Game.announce("Training Yard (%s). %s" % [Game.class_title(Game.player_class), hint], Color(0.7, 0.9, 1.0))

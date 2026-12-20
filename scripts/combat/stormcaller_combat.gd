@@ -105,18 +105,8 @@ func meter_lines() -> Array[String]:
 	return ["Chain jumps: %d   Longest chain: %d" % [meter_chain_hits, meter_best_chain]]
 
 
-func help_text() -> String:
-	return """1 Drench (Soak, Tide)
-2 Lightning Bolt (arcs to Soaked, Spark)
-3 Static Arc (instant, Spark)
-4 Tidal Surge (aimed cone, Soak, Tide)
-5 Call the Thunderhead (spends the Slate)
-6 Maelstrom (chain to every Soaked enemy)
-R Thunderclap (interrupt)   Shift Riptide (dash)
-T Tide Barrier (shield)   F Rain Ward
-
-Slate: 3 Spark = Thunderstorm,
-3 Tide = Whirlpool, mixed = Electrified Water"""
+func help_notes() -> String:
+	return """Drench Soaks; lightning arcs to Soaked enemies."""
 
 
 func _execute_ability(a: AbilityData, target: EnemyBase) -> void:

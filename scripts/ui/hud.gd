@@ -59,6 +59,7 @@ var _bag_text: RichTextLabel
 
 func _ready() -> void:
 	layer = 10
+	add_to_group(&"hud")
 	_root = Control.new()
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -83,11 +84,13 @@ func bind(p: Player, show_help: bool = true) -> void:
 	combat = p.combat
 	combat.error.connect(_on_error)
 	_build_action_bar()
+	_build_windows()
 	_player_title.text = combat.class_title
 	_player_title.add_theme_color_override("font_color", Game.class_look(combat.class_id)["ui"])
 	var fill := _player_mana.get_theme_stylebox("fill") as StyleBoxFlat
 	fill.bg_color = combat.resource_color()
 	_help_text.text = HELP_TOP + combat.help_text() + HELP_BOTTOM
+	combat.loadout_changed.connect(func() -> void: _help_text.text = HELP_TOP + combat.help_text() + HELP_BOTTOM)
 	player.died.connect(func() -> void: _death.visible = true)
 	player.respawned.connect(func() -> void: _death.visible = false)
 
@@ -368,6 +371,7 @@ V action camera, wheel zoom, Esc clear target
 Tab next target, left click lock target, Y crosshair first
 Targeted spells hit your target; aimed ones go where you face
 C rest, B bag, E interact
+P loadout (pick abilities, share build codes), J rune recipe book
 
 """
 const HELP_BOTTOM := """
@@ -439,8 +443,10 @@ func _refresh_bag() -> void:
 	var lines: Array[String] = ["[b]Bag[/b]  %d / %d slots   (B closes)" % [b.used(), b.slots]]
 	if b.items.is_empty():
 		lines.append("[color=#9aa]Empty. Kill bosses in Saltgrave Barrow to fill it.[/color]")
+	var fusion := RuneFusion.new()
 	for it in b.items:
-		lines.append(LootRoller.describe(it))
+		var runes := fusion.describe(it) if it.get("kind") == "gear" else ""
+		lines.append(LootRoller.describe(it) + ("  [color=#7fd3ff](%s)[/color]" % runes if runes != "" else ""))
 	_bag_text.text = "\n".join(lines)
 
 
@@ -484,11 +490,45 @@ func _unhandled_input(event: InputEvent) -> void:
 			_refresh_bag()
 
 
+# ---------------------------------------------------------------- windows (build-discovery spec)
+
+var loadout_screen: LoadoutScreen
+var carving_panel: CarvingPanel
+var recipe_book_panel: RecipeBookPanel
+
+
+func _build_windows() -> void:
+	loadout_screen = LoadoutScreen.new()
+	_root.add_child(loadout_screen)
+	loadout_screen.setup(combat)
+	carving_panel = CarvingPanel.new()
+	_root.add_child(carving_panel)
+	carving_panel.setup()
+	carving_panel.closed.connect(func() -> void:
+		if _bag.visible:
+			_refresh_bag())
+	recipe_book_panel = RecipeBookPanel.new()
+	_root.add_child(recipe_book_panel)
+	recipe_book_panel.setup()
+
+
+func open_carving_bench() -> void:
+	carving_panel.open()
+
+
+func toggle_recipe_book() -> void:
+	recipe_book_panel.toggle()
+
+
 func _show_tooltip(i: int) -> void:
 	if combat == null:
 		return
 	var a := combat.abilities[i]
-	var info := "%s  [%s]\n%s" % [a.display_name, a.key_label, a.tooltip]
+	if a == null:
+		_tooltip.text = "Empty %s slot. Press P to open your loadout." % Loadout.slot_label(i)
+		_tooltip.visible = true
+		return
+	var info := "%s  [%s]\n%s" % [a.display_name, Loadout.KEY_LABELS[i], a.tooltip]
 	var bits: Array[String] = []
 	if a.resource_cost > 0:
 		bits.append("%d %s" % [int(a.resource_cost), combat.resource_name()])
@@ -500,6 +540,7 @@ func _show_tooltip(i: int) -> void:
 		bits.append("%ds cooldown" % int(a.cooldown))
 	if not bits.is_empty():
 		info += "\n" + ", ".join(bits)
+	info += LoadoutScreen.pairs_line(combat, a)
 	_tooltip.text = info
 	_tooltip.visible = true
 
@@ -592,8 +633,14 @@ func _update_bar() -> void:
 	for i in _slots.size():
 		var a := combat.abilities[i]
 		var s := _slots[i]
+		(s["key"] as Label).text = Loadout.KEY_LABELS[i]
+		if a == null:
+			(s["name"] as Label).text = ""
+			(s["cd"] as Label).text = ""
+			(s["shade"] as ColorRect).size = Vector2(SLOT_SIZE, 0)
+			(s["style"] as StyleBoxFlat).border_color = Color(0.22, 0.22, 0.26)
+			continue
 		(s["name"] as Label).text = a.display_name
-		(s["key"] as Label).text = a.key_label
 		var cd_left := combat.cooldowns.remaining(a.id)
 		var gcd_left := combat.cooldowns.gcd_remaining if a.on_gcd else 0.0
 		var frac := 0.0

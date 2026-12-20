@@ -219,24 +219,11 @@ func meter_lines() -> Array[String]:
 		"Stones up: %d" % stones.size()]
 
 
-func help_text() -> String:
-	return """1 Pebble Shot (aimed: heals the first ally
-  it hits, or hurts the first enemy and heals you)
-2 Dust Scatter (aimed cone, heals and hurts)
-3 Grind (2 Pebbles -> 1 Dust)
-4 Grove Circle (big heal ring)
-5 Raise Ogham Stone (spends the Slate, placed
-  at the reticle)
-6 Return from the Mound (revive an ally)
-R Stone's Silence (aimed interrupt)
-Shift Willow Step   T Rowan Ward (shield)
-F Barkskin Ward
-Passive: Living Stone, 30% of your damage
-heals the lowest-health ally (you, solo)
-
-Pebble on an ally = Birch, on an enemy =
-Hawthorn. Dust = Rowan. Stone pulses: Birch
-heals, Rowan shields, Hawthorn hurts"""
+func help_notes() -> String:
+	return """Pebbles heal the first ally they hit, or hurt
+the first enemy and heal you. Grind: 2 Pebbles -> 1 Dust.
+Living Stone: 30% of your damage heals the
+lowest-health ally (you, solo)"""
 
 
 func slot_highlighted(a: AbilityData) -> bool:

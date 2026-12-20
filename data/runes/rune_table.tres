@@ -1,0 +1,190 @@
+[gd_resource type="Resource" script_class="RuneTable" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/rune_table.gd" id="1_runes"]
+
+[resource]
+script = ExtResource("1_runes")
+runes = Array[Dictionary]([{
+"name": "Fire",
+"kind": "element",
+"min": 2.0,
+"max": 4.0,
+"unit": "%"
+}, {
+"name": "Frost",
+"kind": "element",
+"min": 2.0,
+"max": 4.0,
+"unit": "%"
+}, {
+"name": "Storm",
+"kind": "element",
+"min": 2.0,
+"max": 4.0,
+"unit": "%"
+}, {
+"name": "Earth",
+"kind": "element",
+"min": 2.0,
+"max": 4.0,
+"unit": "%"
+}, {
+"name": "Stamina",
+"kind": "stat",
+"min": 50.0,
+"max": 100.0,
+"unit": ""
+}, {
+"name": "Might",
+"kind": "stat",
+"min": 50.0,
+"max": 100.0,
+"unit": ""
+}, {
+"name": "Crit",
+"kind": "stat",
+"min": 50.0,
+"max": 100.0,
+"unit": ""
+}, {
+"name": "Haste",
+"kind": "stat",
+"min": 50.0,
+"max": 100.0,
+"unit": ""
+}, {
+"name": "Mastery",
+"kind": "stat",
+"min": 50.0,
+"max": 100.0,
+"unit": ""
+}, {
+"name": "Versatility",
+"kind": "stat",
+"min": 50.0,
+"max": 100.0,
+"unit": ""
+}])
+tiers = Array[Dictionary]([{
+"id": "plain",
+"name": "Plain",
+"chance": 0.6,
+"low": 0.4,
+"high": 0.8
+}, {
+"id": "twisted",
+"name": "Twisted",
+"chance": 0.3,
+"low": 0.6,
+"high": 1.0
+}, {
+"id": "overcharged",
+"name": "Overcharged",
+"chance": 0.06,
+"low": 1.0,
+"high": 1.0
+}, {
+"id": "blessed",
+"name": "Blessed",
+"chance": 0.03,
+"low": 1.0,
+"high": 1.0
+}, {
+"id": "mythic",
+"name": "Mythic",
+"chance": 0.01,
+"low": 1.0,
+"high": 1.0
+}])
+pure_tiers = Array[Dictionary]([{
+"id": "pure",
+"name": "Pure",
+"chance": 0.6,
+"note": "The rune's stat, boosted, no twist."
+}, {
+"id": "pure_drained",
+"name": "Pure, drained",
+"chance": 0.3,
+"note": "Boosted, but a random other secondary stat drops a little."
+}, {
+"id": "pure_fluctuating",
+"name": "Pure, fluctuating",
+"chance": 0.1,
+"note": "Boosted, plus a bonus that climbs from +10 to +30 and back, 1 per second."
+}])
+pure_boost = 1.5
+pure_drain_fraction = 0.05
+families = {
+"Fire+Fire": "Pure Fire",
+"Fire+Frost": "Thawfire",
+"Fire+Storm": "Firestorm",
+"Earth+Fire": "Magma",
+"Fire+Stamina": "Kindled Heart",
+"Fire+Might": "Blazing Arm",
+"Crit+Fire": "Ember Eye",
+"Fire+Haste": "Phoenix",
+"Fire+Mastery": "Forgemaster",
+"Fire+Versatility": "Hearthfire",
+"Frost+Frost": "Pure Frost",
+"Frost+Storm": "Blizzard",
+"Earth+Frost": "Permafrost",
+"Frost+Stamina": "Glacier",
+"Frost+Might": "Frostfist",
+"Crit+Frost": "Icicle",
+"Frost+Haste": "Hailrunner",
+"Frost+Mastery": "Rimecraft",
+"Frost+Versatility": "Winterborn",
+"Storm+Storm": "Pure Storm",
+"Earth+Storm": "Thunderstone",
+"Stamina+Storm": "Stormwall",
+"Might+Storm": "Thunderarm",
+"Crit+Storm": "Skystrike",
+"Haste+Storm": "Gale",
+"Mastery+Storm": "Stormcraft",
+"Storm+Versatility": "Weathervane",
+"Earth+Earth": "Pure Earth",
+"Earth+Stamina": "Mountain",
+"Earth+Might": "Quake",
+"Crit+Earth": "Shardstone",
+"Earth+Haste": "Landslide",
+"Earth+Mastery": "Deep Root",
+"Earth+Versatility": "Bedrock",
+"Stamina+Stamina": "Pure Stamina",
+"Might+Stamina": "Giant",
+"Crit+Stamina": "Duelist",
+"Haste+Stamina": "Long Stride",
+"Mastery+Stamina": "Elder",
+"Stamina+Versatility": "Survivor",
+"Might+Might": "Pure Might",
+"Crit+Might": "Executioner",
+"Haste+Might": "Berserker",
+"Mastery+Might": "Champion",
+"Might+Versatility": "Warden",
+"Crit+Crit": "Pure Crit",
+"Crit+Haste": "Flurry",
+"Crit+Mastery": "Keen Mind",
+"Crit+Versatility": "Opportunist",
+"Haste+Haste": "Pure Haste",
+"Haste+Mastery": "Swift Hand",
+"Haste+Versatility": "Wanderer",
+"Mastery+Mastery": "Pure Mastery",
+"Mastery+Versatility": "Sage",
+"Versatility+Versatility": "Pure Versatility"
+}
+twists = {
+"Fire+Haste": {
+"plain": "Fire and haste blended.",
+"twisted": "Each spell cast adds a Burning stack on you. Stacks fade 1 per second while moving, 0.5 standing still.",
+"overcharged": "Max stats, plus Burning.",
+"blessed": "Max stats, plus a stacking fire buff on crit.",
+"mythic": "Rebirth: a random proc opens a 20s window. Dying to fire in it revives you at full health and mana with a 10s crit damage buff. 15 min cooldown."
+}
+}
+default_twists = {
+"plain": "A steady blend of both runes.",
+"twisted": "Stronger, with a drawback tied to the pair (not designed yet).",
+"overcharged": "Max stats, with the same drawback.",
+"blessed": "Max stats and a buff, no drawback (not designed yet).",
+"mythic": "Max stats and a unique proc (not designed yet)."
+}
+class_specific = {}

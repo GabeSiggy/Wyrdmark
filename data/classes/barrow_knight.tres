@@ -8,5 +8,6 @@ id = &"barrow_knight"
 title = "Barrow Knight"
 role = 0
 ability_dir = "barrow_knight"
-bar = Array[String](["barrow_cleave", "marrow_rend", "leeching_strike", "rot_field", "barrow_verdict", "deaths_toll", "hollow_bash", "barrow_chains", "grave_call", "bone_wall"])
+pool = Array[String](["barrow_cleave", "marrow_rend", "leeching_strike", "rot_field", "barrow_verdict", "deaths_toll", "hollow_bash", "barrow_chains", "grave_call", "bone_wall"])
+default_loadout = Array[String](["barrow_cleave", "leeching_strike", "marrow_rend", "rot_field", "", "barrow_verdict", "", "hollow_bash", "barrow_chains", "deaths_toll", "bone_wall", "grave_call", "", ""])
 rune_types = Array[StringName]([&"grave", &"bone", &"blood"])

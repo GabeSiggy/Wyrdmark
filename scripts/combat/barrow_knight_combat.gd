@@ -192,22 +192,9 @@ func _on_meter_reset() -> void:
 	meter_grit_gained = 0.0
 
 
-func help_text() -> String:
-	return """1 Barrow Cleave (3 in front, +10 Grit, Grave)
-2 Marrow Rend (bleed, Bone)
-3 Leeching Strike (heals you, Blood)
-4 Rot Field (cursed ground at the reticle)
-5 Barrow Verdict (spends the Slate)
-6 Death's Toll (40 Grit: heal from damage taken)
-R Hollow Bash (interrupt)  Shift Barrow Chains
-T Grave Call (taunt)   F Bone Wall
-Passive: Unquiet Rest cheats death (3 min)
-Getting hit builds Grit.
-
-Slate (Verdict): Grave = big hit, Bone = shield,
-Blood = heal. 3 Grave hits all in front,
-3 Bone = less damage, 3 Blood = more healing,
-one of each refunds Grit"""
+func help_notes() -> String:
+	return """Getting hit builds Grit. Death's Toll spends 40 Grit.
+Unquiet Rest cheats death (3 min)."""
 
 
 func slot_highlighted(a: AbilityData) -> bool:

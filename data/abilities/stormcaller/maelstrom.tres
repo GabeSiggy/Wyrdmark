@@ -30,3 +30,5 @@ heal_per_second_fraction = 0.0
 buff_duration = 12.0
 dash_distance = 0.0
 is_builder_or_filler = false
+slot_kind = "ultimate"
+range_style = "any"

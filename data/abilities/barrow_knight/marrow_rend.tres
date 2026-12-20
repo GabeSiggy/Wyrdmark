@@ -40,3 +40,5 @@ tick_damage = 70.0
 tick_seconds = 1.0
 dash_distance = 0.0
 is_builder_or_filler = true
+slot_kind = "core"
+range_style = "melee"

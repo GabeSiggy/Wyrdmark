@@ -26,7 +26,7 @@ extends Resource
 @export var polish_item: String = "Polishing Grit"
 @export var rune_stone_chance: float = 0.5
 @export var polish_chance: float = 0.15
-@export var rune_types: Array[String] = ["Fire", "Frost", "Storm", "Earth", "Haste", "Crit", "Mastery", "Versatility", "Stamina"]
+@export var rune_types: Array[String] = ["Fire", "Frost", "Storm", "Earth", "Haste", "Crit", "Mastery", "Versatility", "Stamina", "Might"]
 ## Secondary stat weights for random rolls.
 @export var stat_weights: Dictionary = {"Crit": 30, "Haste": 30, "Mastery": 20, "Versatility": 20}
 ## boss id -> {items, slots, rarity: {name: chance}, recipe, favored_runes, orange, cyan}
