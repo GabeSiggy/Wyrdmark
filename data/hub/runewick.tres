@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="HubData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/hub/hub_data.gd" id="1_hub"]
+
+[resource]
+script = ExtResource("1_hub")
+vendors = {
+"materials": {
+"items": [{"count": 5, "kind": "material", "name": "Rune Dust", "price": 25}, {"count": 1, "kind": "material", "name": "Sigil Shards", "price": 40}, {"count": 1, "kind": "material", "name": "Polishing Grit", "price": 120}],
+"title": "Ingrid, Material Merchant"
+},
+"recipes": {
+"items": [{"count": 1, "kind": "recipe", "name": "Recipe: Enchant Chest: Tidebound", "price": 50}, {"count": 1, "kind": "recipe", "name": "Recipe: Enchant Legs: Tidebound", "price": 50}, {"count": 1, "kind": "recipe", "name": "Recipe: Enchant Hands: Tidebound", "price": 50}, {"count": 1, "kind": "recipe", "name": "Recipe: Enchant Feet: Tidebound", "price": 50}],
+"title": "Old Cathal, Recipe Seller"
+}
+}
+sell_price_by_rarity = {
+"Blue": 12,
+"Cyan": 200,
+"Green": 5,
+"Orange": 80,
+"Purple": 30,
+"White": 2
+}
+recipe_sell_price = 10
+salvage_yields = {
+"Blue": {"Rune Dust": Vector2i(4, 6), "Sigil Shards": Vector2i(1, 2)},
+"Cyan": {"Rune Dust": Vector2i(8, 10), "Sigil Shards": Vector2i(3, 4), "Threadlight": Vector2i(1, 2)},
+"Green": {"Rune Dust": Vector2i(3, 5)},
+"Orange": {"Rune Dust": Vector2i(8, 10), "Sigil Shards": Vector2i(3, 4), "Threadlight": Vector2i(1, 2)},
+"Purple": {"Rune Dust": Vector2i(5, 8), "Sigil Shards": Vector2i(2, 3)},
+"White": {"Rune Dust": Vector2i(1, 2)}
+}
+salvage_bonus_chance = {
+"Purple": {"Threadlight": 0.25}
+}
+enchant_recipes = {
+"Enchant Chest: Tidebound": {"cost": {"Rune Dust": 5}, "effect": "+40 Versatility. Tidebound set piece.", "slot": "Chest"},
+"Enchant Feet: Tidebound": {"cost": {"Rune Dust": 5}, "effect": "+40 Haste. Tidebound set piece.", "slot": "Feet"},
+"Enchant Hands: Tidebound": {"cost": {"Rune Dust": 5}, "effect": "+40 Crit. Tidebound set piece.", "slot": "Hands"},
+"Enchant Legs: Tidebound": {"cost": {"Rune Dust": 5}, "effect": "+40 Mastery. Tidebound set piece.", "slot": "Legs"},
+"Enchant Waist: Undertow Coil": {"cost": {"Drowned Salt": 2, "Rune Dust": 15, "Sigil Shards": 3, "Threadlight": 1}, "effect": "Brannoc's best-in-slot recipe (effect not designed yet).", "slot": "Waist"},
+"Enchant Weapon: Rune-Eater's Hunger": {"cost": {"Drowned Salt": 2, "Rune Dust": 15, "Sigil Shards": 3, "Threadlight": 1}, "effect": "Morrigh's best-in-slot recipe (effect not designed yet).", "slot": "Weapon"},
+"Enchant Head: Stormbrand Crown": {"cost": {"Drowned Salt": 2, "Rune Dust": 15, "Sigil Shards": 3, "Threadlight": 1}, "effect": "Hrafnkel's best-in-slot recipe (effect not designed yet).", "slot": "Head"}
+}
+default_enchant_cost = {
+"Rune Dust": 10,
+"Sigil Shards": 2
+}
+trial_seconds = 60.0
+recent_fights_kept = 5

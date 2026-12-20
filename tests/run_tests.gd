@@ -34,6 +34,11 @@ func _initialize() -> void:
 	test_weave_rules()
 	test_knight_and_seer_data()
 	test_debug_damage_cycle()
+	test_h9_h10_shop()
+	test_h13_salvage()
+	test_h14_h15_learn_and_enchant()
+	test_h18_h20_meter_board()
+	test_hub_data_loads()
 	print("\n%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -325,3 +330,121 @@ func test_debug_damage_cycle() -> void:
 	g.cycle_debug_damage()
 	check(g.debug_damage_multiplier == 1.0 and not g.debug_one_shot, "A80 third F10 press goes back to normal")
 	g.free()
+
+
+func _hub_data() -> HubData:
+	return load("res://data/hub/runewick.tres") as HubData
+
+
+func test_h9_h10_shop() -> void:
+	var data := _hub_data()
+	var bag := Bag.new()
+	var dust: Dictionary = data.vendors["materials"]["items"][0]
+	var r := Shop.buy(bag, 10, dust)
+	check(not r["ok"] and r["gold"] == 10 and bag.used() == 0, "H10 can't buy without enough gold")
+	r = Shop.buy(bag, 100, dust)
+	check(r["ok"] and r["gold"] == 100 - int(dust["price"]) and bag.count_of("Rune Dust") == int(dust["count"]), "H10 buying spends gold and fills the bag")
+	bag.slots = 1
+	r = Shop.buy(bag, 500, data.vendors["recipes"]["items"][0])
+	check(not r["ok"] and r["gold"] == 500, "H10 a full bag refuses the purchase and keeps the gold")
+	bag.slots = 30
+	bag.add({"kind": "gear", "name": "Hawser Belt", "rarity": "Blue", "slot": "Waist", "item_level": 100, "stats": ""})
+	r = Shop.sell(data, bag, 0, 0)
+	check(not r["ok"], "H9 vendors don't buy materials")
+	r = Shop.sell(data, bag, 0, 1)
+	check(r["ok"] and r["gold"] == int(data.sell_price_by_rarity["Blue"]) and bag.used() == 1, "H9 selling gear pays gold by rarity")
+	bag.add({"kind": "gear", "name": "Hawser Belt", "rarity": "Blue", "slot": "Waist", "item_level": 100, "enchant": "Enchant Waist: Undertow Coil"})
+	r = Shop.sell(data, bag, 0, 1)
+	check(not r["ok"] and r.get("confirm", false) and bag.used() == 2, "H9 enchanted gear asks to confirm before selling")
+	r = Shop.sell(data, bag, 0, 1, true)
+	check(r["ok"] and bag.used() == 1, "H9 confirmed sale goes through")
+
+
+func test_h13_salvage() -> void:
+	var data := _hub_data()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var bag := Bag.new()
+	bag.add({"kind": "gear", "name": "Wreckwalker Boots", "rarity": "Blue", "slot": "Feet", "item_level": 100})
+	var r := Workshop.salvage(data, bag, 0, rng)
+	var dust := bag.count_of("Rune Dust")
+	var shards := bag.count_of("Sigil Shards")
+	check(r["ok"] and dust >= 4 and dust <= 6 and shards >= 1 and shards <= 2, "H13 Blue salvage gives 4-6 Rune Dust and 1-2 Sigil Shards (R5.1)")
+	check(bag.count_of("Wreckwalker Boots") == 0, "H13 the salvaged piece is gone")
+	bag.add({"kind": "gear", "name": "Hawser Belt", "rarity": "Green", "slot": "Waist", "item_level": 100, "runes": ["Fire"]})
+	var idx := bag.items.size() - 1
+	r = Workshop.salvage(data, bag, idx, rng)
+	check(not r["ok"] and r.get("confirm", false), "H13 runed gear needs a second confirm (R5.2)")
+	r = Workshop.salvage(data, bag, idx, rng, true)
+	check(r["ok"], "H13 confirmed salvage of runed gear works")
+	r = Workshop.salvage(data, bag, 0, rng)
+	check(not r["ok"], "H13 materials can't be salvaged")
+
+
+func test_h14_h15_learn_and_enchant() -> void:
+	var data := _hub_data()
+	var bag := Bag.new()
+	var known: Array = []
+	bag.add({"kind": "recipe", "name": "Recipe: Enchant Chest: Tidebound"})
+	var r := Workshop.learn(bag, known, 0)
+	check(r["ok"] and known == ["Enchant Chest: Tidebound"] and bag.used() == 0, "H14 learning moves the recipe into the book")
+	bag.add({"kind": "recipe", "name": "Recipe: Enchant Chest: Tidebound"})
+	r = Workshop.learn(bag, known, 0)
+	check(not r["ok"] and bag.used() == 1, "H14 a known recipe stays in the bag")
+	bag.remove_at(0)
+	bag.add({"kind": "gear", "name": "Barrow King's Hauberk", "rarity": "Purple", "slot": "Chest", "item_level": 100})
+	bag.add({"kind": "gear", "name": "Hawser Belt", "rarity": "Blue", "slot": "Waist", "item_level": 100})
+	r = Workshop.enchant(data, bag, known, 0, "Enchant Chest: Tidebound")
+	check(not r["ok"] and not bag.items[0].has("enchant"), "H15 no materials, no enchant")
+	bag.add({"kind": "material", "name": "Rune Dust", "count": 12})
+	r = Workshop.enchant(data, bag, known, 1, "Enchant Chest: Tidebound")
+	check(not r["ok"], "H15 a recipe only fits its own slot")
+	r = Workshop.enchant(data, bag, known, 0, "Enchant Chest: Tidebound")
+	check(r["ok"] and bag.items[0]["enchant"] == "Enchant Chest: Tidebound" and bag.count_of("Rune Dust") == 7, "H15 enchanting spends 5 Rune Dust and marks the gear")
+	r = Workshop.enchant(data, bag, known, 0, "Enchant Head: Stormbrand Crown")
+	check(not r["ok"], "H15 unknown recipes can't be used")
+	check(Workshop.recipe_slot(data, "Enchant Shoulders: Runeproof") == "Shoulders", "H16 slot is read from the name for recipes not in the data")
+	bag.add({"kind": "material", "name": "Rune Dust", "count": 3})
+	bag.add({"kind": "material", "name": "Sigil Shards", "count": 2})
+	known.append("Enchant Chest: Other")
+	r = Workshop.enchant(data, bag, known, 0, "Enchant Chest: Other")
+	check(not r["ok"] and r.get("confirm", false), "H15 replacing an enchant asks first (R6.3)")
+	r = Workshop.enchant(data, bag, known, 0, "Enchant Chest: Other", true)
+	check(r["ok"] and bag.items[0]["enchant"] == "Enchant Chest: Other" and bag.count_of("Rune Dust") == 0 and bag.count_of("Sigil Shards") == 0, "H15 confirmed replace spends the default cost")
+
+
+func test_h18_h20_meter_board() -> void:
+	var b := MeterBoard.new()
+	b.out_of_combat_seconds = 5.0
+	b.trial_seconds = 60.0
+	b.class_title = "Stormcaller"
+	b.gear_name = "BiS"
+	b.record(0.0, 1000.0)
+	b.record(10.0, 1000.0, 500.0)
+	check(is_equal_approx(b.dps(10.0), 200.0) and is_equal_approx(b.hps(10.0), 50.0), "H18 live DPS and HPS over the fight")
+	b.tick(14.0)
+	check(b.in_fight(), "H19 the fight keeps going inside the out-of-combat time")
+	b.tick(16.0)
+	check(not b.in_fight() and b.recent.size() == 1 and is_equal_approx(b.recent[0]["dps"], 200.0), "H19 a finished fight is listed")
+	var results: Array = []
+	b.trial_finished.connect(func(r: Dictionary) -> void: results.append(r))
+	b.arm_trial()
+	b.record(100.0, 6000.0)
+	check(b.trial_running, "H20 the first hit after arming starts the trial")
+	b.record(130.0, 6000.0)
+	b.tick(159.0)
+	check(results.is_empty(), "H20 the trial runs its full length")
+	b.tick(160.0)
+	check(results.size() == 1 and is_equal_approx(results[0]["dps"], 200.0) and results[0]["new_best"], "H20 trial DPS = damage / trial length, first one is a best")
+	check(is_equal_approx(b.best_for("Stormcaller", "BiS"), 200.0), "H20 best trial is kept per class and gear level")
+
+
+func test_hub_data_loads() -> void:
+	var data := _hub_data()
+	check(data != null and data.vendors.has("materials") and data.vendors.has("recipes"), "H11 H12 both vendors are in runewick.tres")
+	var ok := true
+	for entry: Dictionary in data.vendors["recipes"]["items"]:
+		var r := String(entry["name"]).trim_prefix("Recipe: ")
+		ok = ok and data.enchant_recipes.has(r)
+	check(ok, "H12 every recipe the seller stocks has a slot, effect and cost")
+	check(data.salvage_yields.has("White") and data.salvage_yields.has("Orange"), "H13 salvage yields cover every rarity")

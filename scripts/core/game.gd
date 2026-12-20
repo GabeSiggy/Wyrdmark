@@ -7,6 +7,8 @@ signal log_line(text: String)
 const SAVE_PATH := "user://wyrdmark_save.cfg"
 const TRAINING_YARD := "res://scenes/training_yard.tscn"
 const SALTGRAVE := "res://scenes/saltgrave_barrow.tscn"
+## The hub town (specs/hub-town): every session starts here and every run ends here.
+const RUNEWICK := "res://scenes/runewick.tscn"
 
 ## The playable classes. One class per character is the plan (classes spec); until characters
 ## exist, the Training Yard's class stones switch this, and it is saved.
@@ -38,8 +40,13 @@ signal gear_changed
 ## Saved progress
 var normal_clears: int = 0
 var hard_clears: int = 0
+## Enchant recipes the player knows (their enchant book, gearing spec R6).
 var won_recipes: Array = []
 var bag := Bag.new()
+## Gold from selling to hub vendors (hub spec H8).
+var gold: int = 0
+## Best timed dummy trial DPS by "<class>|<gear level>" (hub spec H20).
+var best_trials: Dictionary = {}
 
 var _scaling: Resource = null
 ## Game clock in seconds. Use this instead of the wall clock so recordings and
@@ -65,11 +72,21 @@ func _ready() -> void:
 	# a script that plays the game by itself and takes screenshots.
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--autotest="):
+			# Older autotests were written for the Training Yard, which used to be the first
+			# scene. Runewick is first now, so those start in the yard unless they name a scene.
+			if arg.trim_prefix("--autotest=") != "hub":
+				_autotest_in_yard.call_deferred()
 			var script := load("res://tests/autotest_%s.gd" % arg.trim_prefix("--autotest=")) as GDScript
 			if script != null:
 				var bot: Node = script.new()
 				bot.name = "Autotest"
 				add_child(bot)
+
+
+func _autotest_in_yard() -> void:
+	var scene := get_tree().current_scene
+	if scene != null and scene.scene_file_path == RUNEWICK:
+		get_tree().change_scene_to_file(TRAINING_YARD)
 
 
 func _process(delta: float) -> void:
@@ -191,6 +208,14 @@ func go_to_training_yard() -> void:
 	get_tree().call_deferred(&"change_scene_to_file", TRAINING_YARD)
 
 
+func go_to_hub() -> void:
+	# Co-op routes scene changes through change_level so the party moves together.
+	if has_method(&"change_level"):
+		call(&"change_level", RUNEWICK)
+		return
+	get_tree().call_deferred(&"change_scene_to_file", RUNEWICK)
+
+
 func go_to_dungeon(p_difficulty: StringName) -> void:
 	difficulty = p_difficulty
 	get_tree().call_deferred(&"change_scene_to_file", SALTGRAVE)
@@ -202,6 +227,8 @@ func save_progress() -> void:
 	cfg.set_value("progress", "hard_clears", hard_clears)
 	cfg.set_value("progress", "won_recipes", won_recipes)
 	cfg.set_value("progress", "bag", bag.to_save())
+	cfg.set_value("progress", "gold", gold)
+	cfg.set_value("progress", "best_trials", best_trials)
 	# Autotests keep whatever class you picked yourself.
 	cfg.set_value("progress", "player_class", String(_saved_class if _is_autotest() else player_class))
 	cfg.save(SAVE_PATH)
@@ -215,6 +242,8 @@ func load_progress() -> void:
 	hard_clears = cfg.get_value("progress", "hard_clears", 0)
 	won_recipes = cfg.get_value("progress", "won_recipes", [])
 	bag.load_from(cfg.get_value("progress", "bag", []))
+	gold = int(cfg.get_value("progress", "gold", 0))
+	best_trials = cfg.get_value("progress", "best_trials", {})
 	var c := StringName(cfg.get_value("progress", "player_class", "stormcaller"))
 	if c in CLASSES:
 		player_class = c

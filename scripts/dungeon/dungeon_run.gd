@@ -294,8 +294,8 @@ func _finish_run(boss: BossBase) -> void:
 	var t := elapsed()
 	Game.announce("Saltgrave Barrow cleared in %d:%02d! A portal home has opened." % [int(t) / 60, int(t) % 60], Color(0.6, 1.0, 0.6))
 	var portal := Portal.new()
-	portal.destination = &"training_yard"
-	portal.title = "Return to the Training Yard"
+	portal.destination = &"runewick"
+	portal.title = "Return to Runewick"
 	get_parent().add_child(portal)
 	portal.global_position = boss.arena_center + Vector3(0, 0, 6)
 	hud.show_summary(summary_text())
