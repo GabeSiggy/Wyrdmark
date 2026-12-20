@@ -167,6 +167,9 @@ func take_hit(hit: HitInfo) -> void:
 	if is_dead:
 		return
 	hit.amount *= incoming_damage_multiplier(hit)
+	# Testing switch (F10 one-shot): the player's hits take all remaining health.
+	if Game.debug_one_shot and hit.source is Player:
+		hit.amount = maxf(hit.amount, health)
 	health -= hit.amount
 	var text := str(int(round(hit.amount)))
 	if hit.is_crit:

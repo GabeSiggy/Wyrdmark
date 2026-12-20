@@ -29,6 +29,8 @@ var difficulty: StringName = &"normal"
 
 var debug_god_mode: bool = false
 var debug_damage_multiplier: float = 1.0
+## Testing switch (F10, third press): any hit from the player kills the enemy or boss outright.
+var debug_one_shot: bool = false
 ## Index into CombatTuning.gear_tier_names. Starts at best in slot.
 var gear_tier: int = 4
 signal gear_changed
@@ -84,8 +86,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		debug_god_mode = not debug_god_mode
 		announce("God mode " + ("ON" if debug_god_mode else "OFF"), Color.ORANGE)
 	elif event.is_action_pressed(&"debug_damage"):
-		debug_damage_multiplier = 5.0 if debug_damage_multiplier == 1.0 else 1.0
-		announce("Damage x%d" % int(debug_damage_multiplier), Color.ORANGE)
+		cycle_debug_damage()
 
 
 ## Makes the combat node for the current class.
@@ -124,6 +125,21 @@ func switch_class(c: StringName) -> void:
 	player_class = c
 	save_progress()
 	go_to_training_yard()
+
+
+## F10 cycles: normal damage, then x5, then one-shot (every hit kills), then back to normal.
+func cycle_debug_damage() -> void:
+	if debug_one_shot:
+		debug_one_shot = false
+		debug_damage_multiplier = 1.0
+		announce("Damage normal", Color.ORANGE)
+	elif debug_damage_multiplier == 1.0:
+		debug_damage_multiplier = 5.0
+		announce("Damage x5", Color.ORANGE)
+	else:
+		debug_damage_multiplier = 1.0
+		debug_one_shot = true
+		announce("One-shot ON: every hit kills", Color.ORANGE)
 
 
 func announce(text: String, color: Color = Color(1.0, 0.85, 0.3)) -> void:

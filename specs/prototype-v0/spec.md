@@ -76,4 +76,5 @@ From `specs/saltgrave-barrow/spec.md`:
 - [x] P12 Self-playing tests: full dungeon clear and a balance run
 - [x] P13 Assumption review batch 1 to 3: spell queue, Rest, new keys, locked-target default, solo ghost timer, Unwriting soft wipe, F7 test gear levels
 - [x] P14 Simple bag: boss loot is saved (30 slots, materials stack, B to open)
+- [x] P16 One-shot testing mode on F10 so bosses can be skipped through (A80)
 - [ ] P15 Gabriel's playtest and tuning pass (DT13)
