@@ -1,0 +1,500 @@
+[gd_resource type="Resource" script_class="CosmeticCatalog" load_steps=43 format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_item.gd" id="1_item"]
+[ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_catalog.gd" id="2_cat"]
+
+[sub_resource type="Resource" id="head_class"]
+script = ExtResource("1_item")
+id = &"head_class"
+kind = 0
+slot = &"head"
+classes = Array[StringName]([])
+display_name = "Class helm or hood"
+model_key = &"class"
+source = 0
+source_id = ""
+source_count = 0
+
+[sub_resource type="Resource" id="head_bare"]
+script = ExtResource("1_item")
+id = &"head_bare"
+kind = 0
+slot = &"head"
+classes = Array[StringName]([])
+display_name = "Bare head"
+model_key = &"bare"
+source = 0
+source_id = ""
+source_count = 0
+
+[sub_resource type="Resource" id="head_circlet"]
+script = ExtResource("1_item")
+id = &"head_circlet"
+kind = 0
+slot = &"head"
+classes = Array[StringName]([])
+display_name = "Rune Circlet"
+model_key = &"circlet"
+source = 3
+source_id = ""
+source_count = 1
+
+[sub_resource type="Resource" id="head_jarl"]
+script = ExtResource("1_item")
+id = &"head_jarl"
+kind = 0
+slot = &"head"
+classes = Array[StringName]([])
+display_name = "Drowned Jarl's Helm"
+model_key = &"jarl_helm"
+source = 1
+source_id = "Drowned Jarl's Helm"
+source_count = 0
+
+[sub_resource type="Resource" id="head_crown"]
+script = ExtResource("1_item")
+id = &"head_crown"
+kind = 0
+slot = &"head"
+classes = Array[StringName]([])
+display_name = "Crown of the Unwritten"
+model_key = &"unwritten_crown"
+source = 1
+source_id = "Crown of the Unwritten"
+source_count = 0
+
+[sub_resource type="Resource" id="outfit_class"]
+script = ExtResource("1_item")
+id = &"outfit_class"
+kind = 0
+slot = &"outfit"
+classes = Array[StringName]([])
+display_name = "Class armour"
+model_key = &"class"
+source = 0
+source_id = ""
+source_count = 0
+
+[sub_resource type="Resource" id="outfit_traveller"]
+script = ExtResource("1_item")
+id = &"outfit_traveller"
+kind = 0
+slot = &"outfit"
+classes = Array[StringName]([])
+display_name = "Traveller's Garb"
+model_key = &"traveller"
+source = 0
+source_id = ""
+source_count = 0
+
+[sub_resource type="Resource" id="outfit_wreckwalker"]
+script = ExtResource("1_item")
+id = &"outfit_wreckwalker"
+kind = 0
+slot = &"outfit"
+classes = Array[StringName]([])
+display_name = "Wreckwalker Gear"
+model_key = &"wreckwalker"
+source = 1
+source_id = "Wreckwalker Boots"
+source_count = 0
+
+[sub_resource type="Resource" id="outfit_mantle"]
+script = ExtResource("1_item")
+id = &"outfit_mantle"
+kind = 0
+slot = &"outfit"
+classes = Array[StringName]([])
+display_name = "Rune-Gnawed Mantle"
+model_key = &"rune_mantle"
+source = 1
+source_id = "Rune-Gnawed Mantle"
+source_count = 0
+
+[sub_resource type="Resource" id="outfit_hauberk"]
+script = ExtResource("1_item")
+id = &"outfit_hauberk"
+kind = 0
+slot = &"outfit"
+classes = Array[StringName]([])
+display_name = "Barrow King's Hauberk"
+model_key = &"king_hauberk"
+source = 1
+source_id = "Barrow King's Hauberk"
+source_count = 0
+
+[sub_resource type="Resource" id="weapon_class"]
+script = ExtResource("1_item")
+id = &"weapon_class"
+kind = 0
+slot = &"weapon"
+classes = Array[StringName]([])
+display_name = "Class weapon"
+model_key = &"class"
+source = 0
+source_id = ""
+source_count = 0
+
+[sub_resource type="Resource" id="weapon_witchbone"]
+script = ExtResource("1_item")
+id = &"weapon_witchbone"
+kind = 0
+slot = &"weapon"
+classes = Array[StringName]([&"ogham_seer", &"stormcaller"])
+display_name = "Witchbone Staff"
+model_key = &"witchbone_staff"
+source = 1
+source_id = "Witchbone Staff"
+source_count = 0
+
+[sub_resource type="Resource" id="weapon_unwritten"]
+script = ExtResource("1_item")
+id = &"weapon_unwritten"
+kind = 0
+slot = &"weapon"
+classes = Array[StringName]([&"ogham_seer", &"stormcaller"])
+display_name = "Unwritten Staff"
+model_key = &"unwritten_staff"
+source = 1
+source_id = "Unwritten Staff"
+source_count = 0
+
+[sub_resource type="Resource" id="weapon_cleaver"]
+script = ExtResource("1_item")
+id = &"weapon_cleaver"
+kind = 0
+slot = &"weapon"
+classes = Array[StringName]([&"barrow_knight"])
+display_name = "Wreck-Warden's Cleaver"
+model_key = &"wreck_cleaver"
+source = 5
+source_id = "brannoc"
+source_count = 0
+
+[sub_resource type="Resource" id="weapon_tideforged"]
+script = ExtResource("1_item")
+id = &"weapon_tideforged"
+kind = 0
+slot = &"weapon"
+classes = Array[StringName]([&"barrow_knight"])
+display_name = "Tide-Forged Greatsword"
+model_key = &"tide_greatsword"
+source = 4
+source_id = ""
+source_count = 1
+
+[sub_resource type="Resource" id="dye_class"]
+script = ExtResource("1_item")
+id = &"dye_class"
+kind = 1
+slot = &""
+classes = Array[StringName]([])
+display_name = "Class colours"
+color = Color(1, 1, 1, 1)
+model_key = &""
+source = 0
+source_id = ""
+source_count = 0
+
+[sub_resource type="Resource" id="dye_ash"]
+script = ExtResource("1_item")
+id = &"dye_ash"
+kind = 1
+slot = &""
+classes = Array[StringName]([])
+display_name = "Ash Grey"
+color = Color(0.42, 0.42, 0.44, 1)
+model_key = &""
+source = 0
+source_id = ""
+source_count = 0
+
+[sub_resource type="Resource" id="dye_peat"]
+script = ExtResource("1_item")
+id = &"dye_peat"
+kind = 1
+slot = &""
+classes = Array[StringName]([])
+display_name = "Peat Brown"
+color = Color(0.33, 0.22, 0.14, 1)
+model_key = &""
+source = 0
+source_id = ""
+source_count = 0
+
+[sub_resource type="Resource" id="dye_woad"]
+script = ExtResource("1_item")
+id = &"dye_woad"
+kind = 1
+slot = &""
+classes = Array[StringName]([])
+display_name = "Woad Blue"
+color = Color(0.18, 0.28, 0.62, 1)
+model_key = &""
+source = 0
+source_id = ""
+source_count = 0
+
+[sub_resource type="Resource" id="dye_heather"]
+script = ExtResource("1_item")
+id = &"dye_heather"
+kind = 1
+slot = &""
+classes = Array[StringName]([])
+display_name = "Heather Purple"
+color = Color(0.45, 0.3, 0.52, 1)
+model_key = &""
+source = 0
+source_id = ""
+source_count = 0
+
+[sub_resource type="Resource" id="dye_moss"]
+script = ExtResource("1_item")
+id = &"dye_moss"
+kind = 1
+slot = &""
+classes = Array[StringName]([])
+display_name = "Moss Green"
+color = Color(0.3, 0.42, 0.2, 1)
+model_key = &""
+source = 0
+source_id = ""
+source_count = 0
+
+[sub_resource type="Resource" id="dye_bone"]
+script = ExtResource("1_item")
+id = &"dye_bone"
+kind = 1
+slot = &""
+classes = Array[StringName]([])
+display_name = "Bone White"
+color = Color(0.85, 0.82, 0.72, 1)
+model_key = &""
+source = 0
+source_id = ""
+source_count = 0
+
+[sub_resource type="Resource" id="dye_drowned_teal"]
+script = ExtResource("1_item")
+id = &"dye_drowned_teal"
+kind = 1
+slot = &""
+classes = Array[StringName]([])
+display_name = "Drowned Teal"
+color = Color(0.12, 0.45, 0.45, 1)
+model_key = &""
+source = 5
+source_id = "brannoc"
+source_count = 0
+
+[sub_resource type="Resource" id="dye_rune_eater"]
+script = ExtResource("1_item")
+id = &"dye_rune_eater"
+kind = 1
+slot = &""
+classes = Array[StringName]([])
+display_name = "Rune-Eater Violet"
+color = Color(0.38, 0.12, 0.45, 1)
+model_key = &""
+source = 5
+source_id = "morrigh"
+source_count = 0
+
+[sub_resource type="Resource" id="dye_barrow_gold"]
+script = ExtResource("1_item")
+id = &"dye_barrow_gold"
+kind = 1
+slot = &""
+classes = Array[StringName]([])
+display_name = "Barrow King Gold"
+color = Color(0.85, 0.66, 0.2, 1)
+model_key = &""
+source = 5
+source_id = "hrafnkel"
+source_count = 0
+
+[sub_resource type="Resource" id="dye_brine_silver"]
+script = ExtResource("1_item")
+id = &"dye_brine_silver"
+kind = 1
+slot = &""
+classes = Array[StringName]([])
+display_name = "Brine Silver"
+color = Color(0.7, 0.76, 0.78, 1)
+model_key = &""
+source = 3
+source_id = ""
+source_count = 5
+
+[sub_resource type="Resource" id="dye_saltgrave_black"]
+script = ExtResource("1_item")
+id = &"dye_saltgrave_black"
+kind = 1
+slot = &""
+classes = Array[StringName]([])
+display_name = "Saltgrave Black"
+color = Color(0.08, 0.09, 0.1, 1)
+model_key = &""
+source = 4
+source_id = ""
+source_count = 1
+
+[sub_resource type="Resource" id="title_shipshape"]
+script = ExtResource("1_item")
+id = &"title_shipshape"
+kind = 2
+slot = &""
+classes = Array[StringName]([])
+display_name = "Wreck-Breaker"
+model_key = &""
+source = 2
+source_id = "shipshape"
+source_count = 0
+
+[sub_resource type="Resource" id="title_seers_path"]
+script = ExtResource("1_item")
+id = &"title_seers_path"
+kind = 2
+slot = &""
+classes = Array[StringName]([])
+display_name = "Stone-Reader"
+model_key = &""
+source = 2
+source_id = "seers_path"
+source_count = 0
+
+[sub_resource type="Resource" id="title_starved"]
+script = ExtResource("1_item")
+id = &"title_starved"
+kind = 2
+slot = &""
+classes = Array[StringName]([])
+display_name = "Rune-Starver"
+model_key = &""
+source = 2
+source_id = "starved"
+source_count = 0
+
+[sub_resource type="Resource" id="title_unbroken_hunt"]
+script = ExtResource("1_item")
+id = &"title_unbroken_hunt"
+kind = 2
+slot = &""
+classes = Array[StringName]([])
+display_name = "Huntmaster"
+model_key = &""
+source = 2
+source_id = "unbroken_hunt"
+source_count = 0
+
+[sub_resource type="Resource" id="title_restless"]
+script = ExtResource("1_item")
+id = &"title_restless"
+kind = 2
+slot = &""
+classes = Array[StringName]([])
+display_name = "Gravekeeper"
+model_key = &""
+source = 2
+source_id = "restless_no_more"
+source_count = 0
+
+[sub_resource type="Resource" id="title_grounded"]
+script = ExtResource("1_item")
+id = &"title_grounded"
+kind = 2
+slot = &""
+classes = Array[StringName]([])
+display_name = "Stormproof"
+model_key = &""
+source = 2
+source_id = "grounded"
+source_count = 0
+
+[sub_resource type="Resource" id="title_written"]
+script = ExtResource("1_item")
+id = &"title_written"
+kind = 2
+slot = &""
+classes = Array[StringName]([])
+display_name = "Namewright"
+model_key = &""
+source = 2
+source_id = "written_in_time"
+source_count = 0
+
+[sub_resource type="Resource" id="title_low_tide"]
+script = ExtResource("1_item")
+id = &"title_low_tide"
+kind = 2
+slot = &""
+classes = Array[StringName]([])
+display_name = "Tide-Racer"
+model_key = &""
+source = 2
+source_id = "low_tide"
+source_count = 0
+
+[sub_resource type="Resource" id="title_clear_1"]
+script = ExtResource("1_item")
+id = &"title_clear_1"
+kind = 2
+slot = &""
+classes = Array[StringName]([])
+display_name = "Barrow-Breaker"
+model_key = &""
+source = 3
+source_id = ""
+source_count = 1
+
+[sub_resource type="Resource" id="title_clear_10"]
+script = ExtResource("1_item")
+id = &"title_clear_10"
+kind = 2
+slot = &""
+classes = Array[StringName]([])
+display_name = "Barrow-Delver"
+model_key = &""
+source = 3
+source_id = ""
+source_count = 10
+
+[sub_resource type="Resource" id="title_clear_50"]
+script = ExtResource("1_item")
+id = &"title_clear_50"
+kind = 2
+slot = &""
+classes = Array[StringName]([])
+display_name = "Saltworn"
+model_key = &""
+source = 3
+source_id = ""
+source_count = 50
+
+[sub_resource type="Resource" id="title_clear_100"]
+script = ExtResource("1_item")
+id = &"title_clear_100"
+kind = 2
+slot = &""
+classes = Array[StringName]([])
+display_name = "Tidebound"
+model_key = &""
+source = 3
+source_id = ""
+source_count = 100
+
+[sub_resource type="Resource" id="title_hard_1"]
+script = ExtResource("1_item")
+id = &"title_hard_1"
+kind = 2
+slot = &""
+classes = Array[StringName]([])
+display_name = "Brine-Hardened"
+model_key = &""
+source = 4
+source_id = ""
+source_count = 1
+
+[resource]
+script = ExtResource("2_cat")
+items = Array[ExtResource("1_item")]([SubResource("head_class"), SubResource("head_bare"), SubResource("head_circlet"), SubResource("head_jarl"), SubResource("head_crown"), SubResource("outfit_class"), SubResource("outfit_traveller"), SubResource("outfit_wreckwalker"), SubResource("outfit_mantle"), SubResource("outfit_hauberk"), SubResource("weapon_class"), SubResource("weapon_witchbone"), SubResource("weapon_unwritten"), SubResource("weapon_cleaver"), SubResource("weapon_tideforged"), SubResource("dye_class"), SubResource("dye_ash"), SubResource("dye_peat"), SubResource("dye_woad"), SubResource("dye_heather"), SubResource("dye_moss"), SubResource("dye_bone"), SubResource("dye_drowned_teal"), SubResource("dye_rune_eater"), SubResource("dye_barrow_gold"), SubResource("dye_brine_silver"), SubResource("dye_saltgrave_black"), SubResource("title_shipshape"), SubResource("title_seers_path"), SubResource("title_starved"), SubResource("title_unbroken_hunt"), SubResource("title_restless"), SubResource("title_grounded"), SubResource("title_written"), SubResource("title_low_tide"), SubResource("title_clear_1"), SubResource("title_clear_10"), SubResource("title_clear_50"), SubResource("title_clear_100"), SubResource("title_hard_1")])

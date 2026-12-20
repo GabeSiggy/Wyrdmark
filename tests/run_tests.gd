@@ -34,6 +34,12 @@ func _initialize() -> void:
 	test_weave_rules()
 	test_knight_and_seer_data()
 	test_debug_damage_cycle()
+	test_k2_name_rules()
+	test_k4_random_keeps_name_and_class()
+	test_k9_k11_wardrobe_per_class()
+	test_k14_every_cosmetic_has_a_source()
+	test_k15_cosmetics_carry_no_stats()
+	test_k12_k16_unlocks()
 	print("\n%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -325,3 +331,111 @@ func test_debug_damage_cycle() -> void:
 	g.cycle_debug_damage()
 	check(g.debug_damage_multiplier == 1.0 and not g.debug_one_shot, "A80 third F10 press goes back to normal")
 	g.free()
+
+
+# ---------------------------------------------------------------- cosmetics spec
+
+
+func test_k2_name_rules() -> void:
+	check(CharacterLook.name_problem("Sigrun") == "", "K2 a plain name is fine")
+	check(CharacterLook.name_problem("Ó Briain") == "", "K2 accented letters and one space are fine")
+	check(CharacterLook.name_problem("Ka") != "", "K2 too short")
+	check(CharacterLook.name_problem("Abcdefghijklmnopq") != "", "K2 too long (17)")
+	check(CharacterLook.name_problem("Thor2") != "", "K2 no digits")
+	check(CharacterLook.name_problem("-Bran") != "" and CharacterLook.name_problem("Bran'") != "", "K2 no leading or trailing join")
+	check(CharacterLook.name_problem("Mac an-Rí") != "", "K2 only one space, ' or -")
+	check(CharacterLook.name_problem("Bjo_rn") != "", "K2 no symbols")
+
+
+func test_k4_random_keeps_name_and_class() -> void:
+	var opts := load(CreationOptions.PATH) as CreationOptions
+	var l := CharacterLook.new()
+	l.char_name = "Aife"
+	l.set_slot(&"ogham_seer", "outfit", &"outfit_traveller")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var seen := {}
+	for i in 40:
+		l.randomize_body(opts, rng)
+		seen[l.hair_style] = true
+		var counts := opts.counts()
+		for f in CharacterLook.BODY_FIELDS:
+			if int(l.get(f)) < 0 or int(l.get(f)) >= int(counts[f]):
+				check(false, "K4 %s stays inside its list" % f)
+				return
+	check(seen.size() > 3, "K4 random rolls different hair styles")
+	check(l.char_name == "Aife" and l.get_slot(&"ogham_seer", "outfit") == &"outfit_traveller", "K4 random keeps the name and wardrobe")
+	var back := CharacterLook.from_save(l.to_save())
+	check(back.to_save() == l.to_save(), "K5 a look saves and loads unchanged")
+
+
+func test_k9_k11_wardrobe_per_class() -> void:
+	var cat := load(CosmeticCatalog.PATH) as CosmeticCatalog
+	var opts := load(CreationOptions.PATH) as CreationOptions
+	var staffs := cat.looks_for(&"weapon", &"ogham_seer").map(func(it): return it.id)
+	var swords := cat.looks_for(&"weapon", &"barrow_knight").map(func(it): return it.id)
+	check(&"weapon_witchbone" in staffs and not (&"weapon_witchbone" in swords), "K9 staffs are not listed for the Barrow Knight")
+	var l := CharacterLook.new()
+	l.set_slot(&"stormcaller", "outfit", &"outfit_traveller")
+	l.set_slot(&"barrow_knight", "outfit", &"outfit_hauberk")
+	check(l.get_slot(&"stormcaller", "outfit") == &"outfit_traveller" and l.get_slot(&"barrow_knight", "outfit") == &"outfit_hauberk", "K11 each class keeps its own outfit")
+	check(l.get_slot(&"ogham_seer", "head") == &"head_class", "K11 a class with no choice wears its class look")
+	l.set_slot(&"barrow_knight", "weapon", &"weapon_witchbone")
+	var m := l.model_look(&"barrow_knight", {"body": Color.RED, "trim": Color.BLUE}, opts, cat)
+	check(m["weapon"] == &"class", "K9 a look the class can't wear falls back to the class look")
+	l.set_slot(&"barrow_knight", "dye_main", &"dye_woad")
+	m = l.model_look(&"barrow_knight", {"body": Color.RED, "trim": Color.BLUE}, opts, cat)
+	check(m["body"] == cat.find(&"dye_woad").color and m["trim"] == Color.BLUE, "K10 the main dye paints the body, trim keeps class colours")
+
+
+func test_k14_every_cosmetic_has_a_source() -> void:
+	var cat := load(CosmeticCatalog.PATH) as CosmeticCatalog
+	var loot := load("res://data/dungeons/saltgrave/loot.tres") as LootTable
+	var names: Array = []
+	for b in loot.bosses.values():
+		names.append_array(b.get("items", []))
+		for k in ["orange", "cyan"]:
+			if b.has(k):
+				names.append(b[k])
+	var problems := cat.problems(names, DungeonRun.FEATS.keys())
+	for p in problems:
+		print("       ", p)
+	check(problems.is_empty(), "K14 every cosmetic has a real in-game source (%d cosmetics)" % cat.items.size())
+	var feat_titles := 0
+	for it in cat.of_kind(CosmeticItem.Kind.TITLE):
+		if it.source == CosmeticItem.Source.FEAT:
+			feat_titles += 1
+	check(feat_titles == DungeonRun.FEATS.size(), "K12 every Saltgrave feat has a title")
+	for slot in CosmeticCatalog.SLOTS:
+		for c in Game.CLASSES:
+			var starters := cat.looks_for(slot, c).filter(func(it): return it.source == CosmeticItem.Source.STARTER)
+			if starters.is_empty():
+				check(false, "K7 %s has a starter %s look" % [c, slot])
+
+
+func test_k15_cosmetics_carry_no_stats() -> void:
+	var allowed := ["id", "kind", "slot", "classes", "display_name", "color", "model_key", "source", "source_id", "source_count"]
+	var extra: Array = []
+	for p in CosmeticItem.new().get_property_list():
+		if p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and not (p["name"] in allowed):
+			extra.append(p["name"])
+	check(extra.is_empty(), "K15 cosmetic data has no stat fields %s" % [extra])
+
+
+func test_k12_k16_unlocks() -> void:
+	var cat := load(CosmeticCatalog.PATH) as CosmeticCatalog
+	var c := CosmeticCollection.new()
+	var fresh := c.refresh(cat, 0, 0)
+	check(c.is_unlocked(&"outfit_traveller") and not c.is_unlocked(&"title_shipshape"), "K14 starters unlock at once, earned ones don't")
+	check(fresh.size() == c.unlocked.size(), "K16 refresh reports each new unlock")
+	c.feats_done["shipshape"] = true
+	fresh = c.refresh(cat, 0, 0)
+	check(fresh.size() == 1 and fresh[0].id == &"title_shipshape", "K12 a feat unlocks its title")
+	c.looted["Drowned Jarl's Helm"] = true
+	c.bosses_killed["brannoc"] = true
+	c.refresh(cat, 0, 0)
+	check(c.is_unlocked(&"head_jarl") and c.is_unlocked(&"dye_drowned_teal") and c.is_unlocked(&"weapon_cleaver"), "K14 loot and boss kills unlock looks and dyes")
+	c.refresh(cat, 9, 1)
+	check(c.is_unlocked(&"title_clear_10") and c.is_unlocked(&"title_hard_1") and not c.is_unlocked(&"title_clear_50"), "K14 clear counts include Hard clears")
+	var back := CosmeticCollection.from_save(c.to_save())
+	check(back.unlocked.size() == c.unlocked.size() and back.refresh(cat, 0, 0).is_empty(), "K16 unlocks survive a save and are never taken away")

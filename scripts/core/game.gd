@@ -108,8 +108,15 @@ func class_title(c: StringName) -> String:
 	return "Stormcaller"
 
 
-## Greybox colours per class: body, trim and the HUD name colour.
+## Colours per class (body, trim and the HUD name colour), plus your character's look and
+## wardrobe from the Cosmetics autoload (cosmetics spec).
 func class_look(c: StringName) -> Dictionary:
+	var base := base_class_look(c)
+	var cosmetics := get_node_or_null(^"/root/Cosmetics")
+	return cosmetics.model_look(c, base) if cosmetics != null else base
+
+
+func base_class_look(c: StringName) -> Dictionary:
 	match c:
 		&"barrow_knight":
 			return {"body": Color(0.28, 0.3, 0.3), "trim": Color(0.45, 0.48, 0.45), "ui": Color(0.6, 0.95, 0.75)}

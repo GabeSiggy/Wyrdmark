@@ -15,6 +15,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 Game="*res://scripts/core/game.gd"
+Cosmetics="*res://scripts/cosmetics/cosmetics.gd"
 
 [display]
 
