@@ -111,7 +111,7 @@ func help_text() -> String:
 3 Static Arc (instant, Spark)
 4 Tidal Surge (aimed cone, Soak, Tide)
 5 Call the Thunderhead (spends the Slate)
-6 Maelstrom (chain to every Soaked enemy)
+6 Maelstrom (every arc lands, up to 4)
 R Thunderclap (interrupt)   Shift Riptide (dash)
 T Tide Barrier (shield)   F Rain Ward
 
@@ -135,7 +135,7 @@ func _execute_ability(a: AbilityData, target: EnemyBase) -> void:
 		&"maelstrom":
 			player.auras.apply(&"maelstrom", a.buff_duration)
 			Fx.burst(player.get_parent(), player.center(), Fx.LIGHTNING_COLOR, 3.0, 0.6)
-			Game.announce("Maelstrom! Every lightning hit chains to all Soaked enemies.", Fx.LIGHTNING_COLOR)
+			Game.announce("Maelstrom! Lightning arcs to every Soaked enemy next to your target.", Fx.LIGHTNING_COLOR)
 		&"thunderclap":
 			_hit(target, a.damage, &"lightning", a)
 			Fx.lightning(player.get_parent(), player.hand_position(), target.center())
@@ -170,11 +170,12 @@ func lightning_hit(primary: EnemyBase, base: float, max_jumps: int, a: AbilityDa
 	var soaked: Array[bool] = []
 	for e in enemies:
 		positions.append(e.global_position)
-		soaked.append(e.is_soaked())
+		# Only Soaked enemies that are already fighting can take an arc; idle packs stay asleep.
+		soaked.append(ChainLogic.can_arc_to(e.is_soaked(), e == primary, e.can_take_arcs()))
 	var idx := enemies.find(primary)
 	if idx == -1:
 		return 0
-	var jumps := 99 if has_maelstrom() else max_jumps
+	var jumps := maxi(max_jumps, tuning.maelstrom_max_arcs) if has_maelstrom() else max_jumps
 	var order: Array[int]
 	if tuning.chain_rule == 0:
 		var rolls: Array[float] = []
@@ -221,7 +222,7 @@ func _riptide(a: AbilityData) -> void:
 		dir = player.facing()
 	dir = dir.normalized()
 	var start := player.global_position
-	player.external_velocity = dir * a.dash_distance * 4.0 + Vector3(0, 2.0, 0)
+	player.dash(dir, a.dash_distance, a.dash_seconds)
 	var end := start + dir * a.dash_distance
 	for i in 5:
 		Fx.burst(player.get_parent(), start.lerp(end, i / 4.0) + Vector3(0, 0.3, 0), Fx.WATER_COLOR, 0.8, 0.6)
@@ -261,7 +262,7 @@ func _thunderstorm(a: AbilityData, target: EnemyBase) -> void:
 	Game.log_text("Thunderstorm!")
 	var hits := 0
 	for e in player.targeting.alive_enemies():
-		if e.is_soaked() and e.global_position.distance_to(target.global_position) <= tuning.thunderstorm_radius:
+		if ChainLogic.can_arc_to(e.is_soaked(), e == target, e.can_take_arcs()) and e.global_position.distance_to(target.global_position) <= tuning.thunderstorm_radius:
 			Fx.lightning(player.get_parent(), e.center() + Vector3(0, 14, 0), e.center(), Color(0.8, 0.9, 1.0), 0.16)
 			deal_damage(e, tuning.thunderstorm_damage, &"lightning", a, "Thunderstorm")
 			hits += 1

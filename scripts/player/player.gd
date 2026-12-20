@@ -23,6 +23,9 @@ var carrying: StringName = &""
 var last_damage_time: float = -100.0
 var respawn_point: Vector3
 var external_velocity: Vector3 = Vector3.ZERO
+## A dash moves at a fixed speed for a fixed time, then stops (Riptide, Willow Step).
+var _dash_velocity: Vector3 = Vector3.ZERO
+var _dash_remaining: float = 0.0
 var is_moving: bool = false
 ## Set by the HUD each frame: the closest thing F would use.
 var nearby_interactable: Interactable = null
@@ -330,6 +333,11 @@ func _physics_process(delta: float) -> void:
 		v = to.normalized() * 14.0 if to.length() > 1.0 else Vector3.ZERO
 	velocity.x = v.x + external_velocity.x
 	velocity.z = v.z + external_velocity.z
+	if _dash_remaining > 0.0:
+		# The dash replaces normal movement while it lasts, then ends with no slide.
+		_dash_remaining -= delta
+		velocity.x = _dash_velocity.x
+		velocity.z = _dash_velocity.z
 	if is_on_floor():
 		if Input.is_action_just_pressed(&"jump") and can_move():
 			velocity.y = JUMP_VELOCITY
@@ -561,6 +569,7 @@ func respawn() -> void:
 	auras.clear()
 	water_seconds = 0.0
 	external_velocity = Vector3.ZERO
+	_dash_remaining = 0.0
 	_pull_remaining = 0.0
 	velocity = Vector3.ZERO
 	rotation.z = 0.0
@@ -575,6 +584,22 @@ func pull_toward(point: Vector3, seconds: float) -> void:
 	_pull_remaining = seconds
 	if combat:
 		combat.interrupt_own_cast("pulled")
+
+
+## Dash `distance` metres along `dir` over `seconds`, then stop. Pulls and knockbacks are separate.
+func dash(dir: Vector3, distance: float, seconds: float) -> void:
+	var flat := Vector3(dir.x, 0.0, dir.z)
+	if flat.length() < 0.01 or distance <= 0.0:
+		return
+	seconds = maxf(seconds, 0.05)
+	_dash_velocity = AbilityData.dash_velocity(flat, distance, seconds)
+	_dash_remaining = seconds
+
+
+
+## Stop any pull in progress (used when a boss is skipped).
+func cancel_pull() -> void:
+	_pull_remaining = 0.0
 
 
 func knockback(from: Vector3, strength: float) -> void:

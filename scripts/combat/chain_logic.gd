@@ -30,6 +30,12 @@ static func pick_arcs(positions: Array[Vector3], soaked: Array[bool], primary: i
 	return order
 
 
+## Who an arc may land on (C8): Soaked, and either the main target or an enemy already
+## fighting, so an arc never wakes an idle pack.
+static func can_arc_to(soaked: bool, is_primary: bool, awake: bool) -> bool:
+	return soaked and (is_primary or awake)
+
+
 ## Chain through Soaked (the first prototype rule, kept so both can be compared in playtests).
 ## Returns indices in hit order, starting with `primary`.
 ## Lightning only chains when the primary target is Soaked. Each jump goes to the nearest

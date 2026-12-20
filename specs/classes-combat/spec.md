@@ -199,7 +199,7 @@ The Ogham Seer heals by aiming: a sling fires Pebbles at single targets and scat
 The Stormcaller soaks enemies with water, then strikes them with lightning that hits harder and jumps between soaked targets, because water conducts. Fantasy: a sea-storm caller from the northern coasts.
 
 - **Class resource:** Mana. Lightning costs Mana; water spells are cheap and restore a little.
-- **Key debuff, Soaked:** lasts 15s. Lightning deals +20% damage to a Soaked target \[Guess\], and lightning that hits a Soaked target chains to other Soaked enemies within 10m.
+- **Key debuff, Soaked:** lasts 15s. Lightning deals +20% damage to a Soaked target \[Guess\]. Lightning on any target can arc to Soaked enemies next to it (within 6m) that are already fighting (C8).
 - **Slate runes:** Tide (water) and Spark (lightning). Only two types, so the order and mix carry the choice.
 - **Values:** Haste (more casts, more chains), then Crit, then Mastery that boosts chain damage \[Guess\].
 
@@ -207,10 +207,10 @@ The Stormcaller soaks enemies with water, then strikes them with lightning that 
 | --- | --- | --- | --- |
 | Drench | Builder | Instant, GCD | Apply Soaked to the target. Carves **Tide**. |
 | Tidal Surge | Builder, AoE | 12s CD | Wave in a cone; applies Soaked to every enemy hit. Carves **Tide**. |
-| Lightning Bolt | Builder | 2s cast | Single-target lightning. On a Soaked target, chains to up to 2 more Soaked enemies. Carves **Spark**. |
+| Lightning Bolt | Builder | 2s cast | Single-target lightning. Can arc to up to 2 Soaked enemies next to the target (C8). Carves **Spark**. |
 | Static Arc | Builder | Instant, 6s CD | Quick lightning that can be cast while moving. Carves **Spark**. |
 | Call the Thunderhead | Slate spender | GCD | Per Spark: a lightning strike on the target that chains through Soaked enemies. Per Tide: spreads Soaked to every enemy within 8m and refreshes it. |
-| Maelstrom | Major cooldown | 2 min CD | For 12s, every lightning hit chains to all Soaked enemies. |
+| Maelstrom | Major cooldown | 2 min CD | For 12s, every lightning arc lands (no roll), up to 4 per hit, to Soaked enemies next to the target. |
 | Thunderclap | Interrupt | 15s CD | Interrupt a cast and knock the target back. |
 | Riptide | Movement | 15s CD | Dash forward, leaving a water trail that Soaks enemies it touches. |
 | Tide Barrier | Defensive / sustain | 30s CD | Water shield absorbing 15% max HP. Each Drench while it holds restores 2% of it. |
@@ -266,7 +266,8 @@ Each requirement is a testable GIVEN / WHEN / THEN statement. IDs start at C1 to
 - **C5 Spending.** GIVEN a Slate with at least 1 rune, WHEN the class spender lands, THEN each rune applies its effect once, any Triad or Weave bonus applies, and the Slate empties.
 - **C6 Grit.** GIVEN a Barrow Knight in combat, WHEN it loses X% of max health, THEN it gains X Grit, capped at 100.
 - **C7 Death's Toll.** GIVEN 40 Grit, WHEN Death's Toll is used, THEN the Knight heals for the larger of 25% of damage taken in the last 5s or 8% max health.
-- **C8 Soaked arcs** (changed 2026-12-17, picked by Gabriel). GIVEN 2 Soaked enemies within 10m of the target, WHEN Lightning Bolt hits the target (Soaked or not), THEN each of them has a chance ([Guess] 50%) to take an arc of the same lightning, up to the spell's arc count, nearest first. Arcs go TO Soaked enemies and never onward from them. Soaked enemies still take the Soaked bonus. The old rule (lightning on a Soaked enemy hops through Soaked enemies) stays as a playtest option in `combat_tuning.tres` `chain_rule`.
+- **C8 Soaked arcs** (changed 2026-12-17, picked by Gabriel; tightened 2026-12-20 after playtest). GIVEN Soaked enemies within 6m of the target ([Guess], `combat_tuning.tres` `chain_radius`) that are already in combat, WHEN lightning hits the target (Soaked or not), THEN each of them has a chance ([Guess] 50%) to take an arc of the same lightning, up to the spell's arc count (Bolt 2, Static Arc 1), nearest first. Arcs go TO Soaked enemies and never onward from them. GIVEN only the target is Soaked, THEN nothing arcs; it just takes the Soaked damage bonus. GIVEN an idle enemy (not in a fight yet), THEN an arc never reaches it, so lightning can't pull a new pack. GIVEN Maelstrom is up, THEN every arc lands, up to `maelstrom_max_arcs` (4 [Guess]) per hit, still within 6m. The old rule (lightning on a Soaked enemy hops through Soaked enemies) stays as a playtest option in `combat_tuning.tres` `chain_rule`.
+- **C25 Dashes stop.** GIVEN a dash ability (Riptide, Willow Step), WHEN it is used, THEN the player moves exactly its `dash_distance` over `dash_seconds` (0.25s) and then stops with no slide, on any floor.
 - **C9 Stone ammo.** GIVEN a Seer with 2 or more Pebbles and fewer than 3 Dust, WHEN Grind is used, THEN 2 Pebbles become 1 Dust.
 - **C10 Lone Path.** GIVEN a party of N players (1 to 3), WHEN combat starts, THEN each member gets the Lone Path bonus for their class at size N, updated if the party size changes.
 - **C11 Solo cheat death.** GIVEN a solo player, WHEN Unquiet Rest or a rune proc saves them from death, THEN the encounter does not fail.

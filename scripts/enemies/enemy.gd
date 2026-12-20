@@ -40,6 +40,11 @@ func dmg(amount: float) -> float:
 	return amount * Game.enemy_damage_scale()
 
 
+## Arcs never pull an idle pack (classes spec C8).
+func can_take_arcs() -> bool:
+	return in_combat
+
+
 func engage() -> void:
 	if in_combat or is_dead:
 		return

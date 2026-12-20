@@ -151,6 +151,9 @@ func _build_brannoc() -> void:
 	b.spawn_position = b.global_position
 	b.arena_center = Vector3(0, 0, -74)
 	b.arena_radius = 20.0
+	b.door_centers = [Vector3(0, 0, -50), Vector3(0, 0, -96)] as Array[Vector3]
+	b.door_widths = [12.0, 10.0] as Array[float]
+	b.arena_z_range = Vector2(-50, -96)
 	b.water = flood
 	b.face_toward(Vector3(0, 0, -50))
 	b.place_start_piles([Vector3(-7, 0, -66), Vector3(7, 0, -66)] as Array[Vector3])
@@ -230,6 +233,9 @@ func _build_morrigh() -> void:
 	m.spawn_position = m.global_position
 	m.arena_center = Vector3(0, 0, -221)
 	m.arena_radius = 16.0
+	m.door_centers = [Vector3(0, 0, -200), Vector3(0, 0, -242)] as Array[Vector3]
+	m.door_widths = [10.0, 8.0] as Array[float]
+	m.arena_z_range = Vector2(-200, -242)
 	m.face_toward(Vector3(0, 0, -200))
 	run.add_section("Morrigh's Carving Room", -200.0, -242.0, [], m)
 	_torch(Vector3(-15, 4, -210), Color(0.8, 0.4, 1.0))
@@ -285,6 +291,10 @@ func _build_tomb() -> void:
 	h.spawn_position = h.global_position
 	h.arena_center = center
 	h.arena_radius = 22.0
+	# The tomb has one way in; the back wall is solid.
+	h.door_centers = [Vector3(0, 0, -300)] as Array[Vector3]
+	h.door_widths = [10.0] as Array[float]
+	h.arena_z_range = Vector2(-300, -354)
 	h.face_toward(Vector3(0, 0, -300))
 	h.water = _water(center, Vector3(50, 0, 54), -0.6)
 	# Three raised stones that stay dry in phase 2.

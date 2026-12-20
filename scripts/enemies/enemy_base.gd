@@ -139,6 +139,12 @@ func is_soaked() -> bool:
 	return permanently_soaked or auras.has(&"soaked")
 
 
+## Whether lightning may arc to this enemy (classes spec C8). Trash overrides this so an arc
+## never wakes an enemy that isn't already fighting.
+func can_take_arcs() -> bool:
+	return true
+
+
 func apply_soaked(seconds: float) -> void:
 	if is_dead:
 		return

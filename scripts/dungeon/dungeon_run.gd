@@ -347,6 +347,10 @@ func skip_section() -> void:
 	for pk: Pack in sections[i]["packs"]:
 		pk.skip()
 	if i + 1 < sections.size():
+		# Skipping past a boss takes it out of the run, so its pulls and walls can't drag you back.
+		var boss: BossBase = sections[i]["boss"]
+		if boss != null:
+			boss.skip_boss()
 		var z: float = sections[i + 1]["z_start"] - 2.0
 		player.global_position = Vector3(0, 1.0, z)
 		Game.announce("Skipped to " + sections[i + 1]["name"], Color.ORANGE)

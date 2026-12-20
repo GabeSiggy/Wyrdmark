@@ -276,6 +276,8 @@ Each requirement is a testable GIVEN / WHEN / THEN statement. IDs start with D t
 
 - **D5 Soaked from water.** GIVEN any player or enemy stands in water for 2s, WHEN the check runs, THEN it gains Soaked for 15s, refreshed while it stays in water. Enemies standing in the rising tide count as Soaked for lightning arcs.
 - **D25 Water douses fire** (Gabriel, 2026-12-17). GIVEN a player or enemy with Burning or other fire stacks, WHEN it becomes Soaked, THEN all of them are removed. So lightning classes shine in watery dungeons and fire builds (such as the Phoenix rune) struggle there. Not testable in play until a fire class or the Phoenix rune exists.
+- **D38 Doorway walls** (Gabriel, 2026-12-20). GIVEN a boss engages, THEN see-through rune walls seal only the room's doorways (entrance and exit; Hrafnkel's tomb has only an entrance), not a ring around the boss. WHEN the boss dies or the party wipes, THEN the walls come down. A player outside the room when the fight starts is moved just inside.
+- **D39 Developer skip past a boss.** GIVEN the F11 testing skip is used in a boss room, WHEN the player is moved to the next section, THEN that boss leaves the run with no kill and no loot: its walls, adds and pulls stop, and nothing drags the player back.
 - **D6 Enemy lightning on Soaked players.** GIVEN two Soaked players within 10m, WHEN enemy lightning hits one, THEN it chains to the other. A player's own lightning never chains to allies.
 - **D7 Tide stages.** GIVEN a Rising area, WHEN a pack in it dies, THEN the water rises one step.
 

@@ -34,6 +34,8 @@ func _initialize() -> void:
 	test_weave_rules()
 	test_knight_and_seer_data()
 	test_debug_damage_cycle()
+	test_arcs_stay_close_and_awake()
+	test_dash_has_no_slide()
 	print("\n%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -181,6 +183,31 @@ func test_arc_to_soaked() -> void:
 	check(ChainLogic.pick_arcs(pos, soaked, 0, 2, 10.0, 0.5, miss_first) == [0, 2], "C8 each arc rolls its own chance")
 	check(not 4 in ChainLogic.pick_arcs(pos, soaked, 0, 9, 10.0, 1.0, hit_all), "C8 no arc to a Soaked enemy out of range")
 	check(not 3 in ChainLogic.pick_arcs(pos, soaked, 0, 9, 10.0, 1.0, hit_all), "C8 no arc to a dry enemy")
+
+
+func test_arcs_stay_close_and_awake() -> void:
+	var t := load("res://data/tuning/combat_tuning.tres") as CombatTuning
+	check(t.chain_radius <= 6.0, "C8 arcs only reach enemies next to the target (6m or less)")
+	check(t.maelstrom_max_arcs > 0 and t.maelstrom_max_arcs <= 6, "C8 Maelstrom arcs are capped, never the whole room")
+	# A Soaked target with no Soaked neighbours: the lightning stays on the target.
+	var pos: Array[Vector3] = [Vector3.ZERO, Vector3(3, 0, 0)]
+	var only_target: Array[bool] = [true, false]
+	var hit_all: Array[float] = [0.0, 0.0]
+	check(ChainLogic.pick_arcs(pos, only_target, 0, 2, 6.0, 1.0, hit_all) == [0], "C8 Drench on the target alone makes no arcs")
+	# An arc can't hop onward: a Soaked enemy 5m past the first Soaked neighbour (8m from the target) is never hit.
+	var line: Array[Vector3] = [Vector3.ZERO, Vector3(3, 0, 0), Vector3(8, 0, 0)]
+	var all_soaked: Array[bool] = [true, true, true]
+	check(ChainLogic.pick_arcs(line, all_soaked, 0, 9, 6.0, 1.0, [0.0, 0.0, 0.0] as Array[float]) == [0, 1], "C8 arcs never jump onward from a Soaked enemy")
+	check(not ChainLogic.can_arc_to(true, false, false), "C8 an idle Soaked enemy can't take an arc (no pulling packs)")
+	check(ChainLogic.can_arc_to(true, false, true), "C8 a Soaked enemy already fighting can take an arc")
+	check(ChainLogic.can_arc_to(true, true, false), "C8 the main target is always hit")
+
+
+func test_dash_has_no_slide() -> void:
+	for path in ["res://data/abilities/stormcaller/riptide.tres", "res://data/abilities/ogham_seer/willow_step.tres"]:
+		var a := load(path) as AbilityData
+		var v := AbilityData.dash_velocity(Vector3(0, 0, -1), a.dash_distance, a.dash_seconds)
+		check(is_equal_approx(v.length() * a.dash_seconds, a.dash_distance) and a.dash_seconds <= 0.5, "C25 %s covers exactly its dash distance, quickly" % a.id)
 
 
 func test_ward_needs_aimed_damage() -> void:

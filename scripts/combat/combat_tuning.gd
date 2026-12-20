@@ -34,12 +34,15 @@ extends Resource
 @export_group("Soaked")
 @export var soaked_duration: float = 15.0
 @export var soaked_lightning_bonus: float = 0.20
-@export var chain_radius: float = 10.0
+## Arcs reach Soaked enemies this close to the target ("next to it"). [Guess]
+@export var chain_radius: float = 6.0
 ## How lightning spreads. Arc to Soaked: any lightning hit may arc TO Soaked enemies near the target.
 ## Chain through Soaked: the first rule, where lightning on a Soaked enemy hops between Soaked enemies.
 @export_enum("Arc to Soaked", "Chain through Soaked") var chain_rule: int = 0
 ## Arc to Soaked: chance for each arc. [Guess]
 @export var arc_chance: float = 0.5
+## Maelstrom: every arc succeeds and up to this many arcs leave each lightning hit. [Guess]
+@export var maelstrom_max_arcs: int = 4
 @export var water_seconds_to_soak: float = 2.0
 ## Water douses fire (dungeon spec D25): becoming Soaked removes these auras, and they can't be
 ## applied while Soaked. Burning is the Phoenix rune's stack; future fire debuffs go here too.

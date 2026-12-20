@@ -41,7 +41,7 @@ Legend: **Spec** = the spec already said this as a [Guess], I just used it. **Ne
 | A21 | Tide Barrier lasts 20s and absorbs 15% max health (+50% solo). Rain Ward heals 1%/s while standing still. | Spec numbers, duration New |
 | A22 | Maelstrom is off the global cooldown. Thunderclap knocks back trash but not bosses. | New |
 | A23 | Riptide dashes about 10m the way you're moving and Soaks enemies within 3m of the path. | New |
-| A24 | Soaked: +20% lightning damage, 15s, chains within 10m, 2s in water to get Soaked. | Spec |
+| A24 | Soaked: +20% lightning damage, 15s, arcs within 6m (A81), 2s in water to get Soaked. | Spec |
 | A25 | Lone Path solo: +20% damage reduction and +50% self-heal and absorb. | Spec |
 | A26 | Not built yet from the class kit: Downpour, Ball Lightning, Static/Overload, Brine Lance, Undertow, Waterspout, Fog Bank, Thunderbird Form and the 5 combos. | Scope |
 
@@ -125,6 +125,10 @@ Ability numbers are in `data/abilities/barrow_knight/` and `data/abilities/ogham
 | A73 | **Test bot result to watch:** a solo Seer never dropped low in the bot run, because Living Stone (30% of damage as healing) is strong solo. The Knight died twice in the same run and the Stormcaller four times. Playtest before changing it. | Observation |
 | A74 | Not built yet: every class's "more abilities" table and combos, threat tables and taunt in groups, Gravel Storm and the Ley Line. | Scope |
 | A80 | **One-shot testing mode:** pressing F10 cycles damage normal, then ×5, then one-shot (every hit from you kills any enemy or boss outright, skipping its later phases), then normal again. Like the other testing keys it turns off Low Tide. `scripts/core/game.gd` (`cycle_debug_damage`), `scripts/enemies/enemy_base.gd` (`take_hit`). | New (Gabriel asked) |
+| A81 | **Arcs (C8, tightened after playtest):** arcs reach Soaked enemies within 6m of the target (was 10m), only enemies already fighting, and Maelstrom lands up to 4 arcs per hit instead of every Soaked enemy. Thunderstorm also skips idle enemies. `data/tuning/combat_tuning.tres` (`chain_radius`, `maelstrom_max_arcs`), `scripts/combat/stormcaller_combat.gd`, `scripts/combat/chain_logic.gd` (`can_arc_to`). | New |
+| A82 | **Dashes (C25):** Riptide and Willow Step cover their distance in 0.25s and stop. Before, they launched you and slid for about 3x the distance. `dash_seconds` in each ability's `.tres`, `scripts/player/player.gd` (`dash`). | New |
+| A83 | **Boss doorway walls (D38):** walls are 5m tall, the gap's width plus 1m. The room's length along the route (`arena_z_range`) keeps you inside. Positions in `scripts/levels/saltgrave_barrow.gd`, logic in `scripts/bosses/boss_base.gd`. | New |
+| A84 | **F11 past a boss (D39):** the boss is removed from the run with no loot, not killed. `BossBase.skip_boss()`. | New |
 
 ## Answered by Gabriel (2026-12-17)
 
@@ -151,7 +155,7 @@ Ability numbers are in `data/abilities/barrow_knight/` and `data/abilities/ogham
 21. A20: confirmed. Call the Thunderhead reads runes in carve order, so the order you carve matters.
 22. A22: confirmed. Thunderclap knocks back trash, not bosses.
 23. A41: **changed.** A pack still pulls together. New **social aggro**: an idle pack joins when an enemy from a fight is within 12m and in front of it (90° view cone). Both numbers are **[Guess]** in `dungeon.tres`. Pull fights back the way you came to take packs one at a time, or drag a fight toward the next pack to chain-pull on purpose. At 15m or more the Drowning Stair packs (16m apart) always pulled each other, so 12m was chosen.
-24. A34: **changed.** Boss arenas lock: when a boss engages, a see-through rune wall seals the arena until the boss dies or you die. The old "run 30m away to reset" is gone.
+24. A34: **changed.** Boss arenas lock: when a boss engages, see-through rune walls seal the arena until the boss dies or you die. (2026-12-20: walls now block only the entrance and exit doorways, D38.) The old "run 30m away to reset" is gone.
 25. A33: confirmed. A wipe keeps the Stonecircle done and you keep Seer's Blessing.
 26. A35: confirmed. Testing keys turn off Low Tide. They won't exist in a real release.
 27. A32: **changed.** Waves stay (every 12s, knock you into the water, Soak you). New: 4 driftwood logs on the Causeway path. Stand on one and the wave washes under you, but you fight from a small perch. Idea for later: more debris like this around the dungeon.

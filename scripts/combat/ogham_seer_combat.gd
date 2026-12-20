@@ -415,7 +415,7 @@ func _willow_step(a: AbilityData) -> void:
 	if dir.length() < 0.1:
 		dir = player.facing()
 	dir = dir.normalized()
-	player.external_velocity = dir * a.dash_distance * 4.0 + Vector3(0, 2.0, 0)
+	player.dash(dir, a.dash_distance, a.dash_seconds)
 	free_pebble = true
 	for i in 4:
 		Fx.burst(player.get_parent(), player.global_position + dir * a.dash_distance * i / 3.0 + Vector3(0, 0.3, 0), Fx.NATURE_COLOR, 0.6, 0.5)
