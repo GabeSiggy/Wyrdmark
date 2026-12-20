@@ -16,6 +16,8 @@ var grit: float = 0.0
 var _damage_log: Array = []
 var _shade: bool = false
 var meter_grit_gained: float = 0.0
+var _chill_timer: float = 0.0
+var _crown_was_on: bool = false
 
 
 func _init() -> void:
@@ -57,16 +59,34 @@ func gain_grit(amount: float) -> void:
 
 
 func extra_resource_text() -> String:
-	var left := cooldowns.remaining(&"unquiet_rest")
 	if _shade:
 		return "SHADE: heal above %d%% or die!" % int(kt.unquiet_rest_survive_fraction * 100)
-	return "Unquiet Rest: " + ("ready" if left <= 0.0 else "%d:%02d" % [int(left) / 60, int(left) % 60])
+	var bits: Array[String] = []
+	if is_slotted(&"unquiet_rest"):
+		var left := cooldowns.remaining(&"unquiet_rest")
+		bits.append("Unquiet Rest: " + ("ready" if left <= 0.0 else "%d:%02d" % [int(left) / 60, int(left) % 60]))
+	if has_passive(&"bone_armor") and bone_armor_stacks() > 0:
+		bits.append("Bone Armor %d" % bone_armor_stacks())
+	if player.auras.has(&"barrow_crown"):
+		bits.append("CROWNED")
+	return "   ".join(bits)
+
+
+func bone_armor_stacks() -> int:
+	return int(player.auras.value(&"bone_armor")) if player.auras.has(&"bone_armor") else 0
 
 
 ## Spec C6: 1 Grit per 1% of max health lost. Also remembers the hit for Death's Toll.
 func on_damage_taken(amount: float) -> void:
 	gain_grit(amount / player.max_health * 100.0 * kt.grit_per_percent_lost)
 	_damage_log.append([now(), amount])
+	# Bone Armor: a big hit breaks one stack.
+	if bone_armor_stacks() > 0 and amount > player.max_health * lt.bone_armor_break_fraction:
+		var left := bone_armor_stacks() - 1
+		if left <= 0:
+			player.auras.remove(&"bone_armor")
+		else:
+			player.auras.set_value(&"bone_armor", left)
 
 
 func damage_taken_recently() -> float:
@@ -85,6 +105,18 @@ func _class_process(delta: float) -> void:
 	# Triad of Blood: heal over time.
 	if player.auras.has(&"blood_mend") and not player.is_dead:
 		player.receive_heal(player.auras.value(&"blood_mend") * delta, false)
+	# Crown of the Barrow King: max health goes up while it lasts.
+	var crown_on := player.auras.has(&"barrow_crown")
+	if crown_on != _crown_was_on:
+		_crown_was_on = crown_on
+		player.call(&"_apply_gear")
+	# Chill of the Mound: nearby enemies move slower.
+	if has_passive(&"chill_of_the_mound"):
+		_chill_timer -= delta
+		if _chill_timer <= 0.0:
+			_chill_timer = 0.25
+			for e in enemies_within(player.global_position, lt.chill_radius):
+				e.auras.apply(&"slowed", 0.5, lt.chill_slow)
 	# Unquiet Rest ends: back above 30% or die.
 	if _shade and not player.auras.has(&"unquiet_rest"):
 		_shade = false
@@ -117,7 +149,21 @@ func lone_path_damage_reduction() -> float:
 
 
 func max_health_multiplier() -> float:
-	return kt.max_health_multiplier
+	var m := kt.max_health_multiplier
+	if player != null and player.auras.has(&"barrow_crown"):
+		m *= 1.0 + lt.crown_health_bonus
+	return m
+
+
+## Cairn Slam's Grave Mark: marked enemies take more damage from you.
+func _class_damage_multiplier(target: EnemyBase, _school: StringName) -> float:
+	return 1.0 + lt.grave_mark_bonus if target.auras.has(&"grave_mark") else 1.0
+
+
+func _check_use(a: AbilityData, _target: EnemyBase) -> String:
+	if a.id == &"unquiet_rest":
+		return "Unquiet Rest works by itself when you would die"
+	return ""
 
 
 func damage_taken_multiplier() -> float:
@@ -126,6 +172,7 @@ func damage_taken_multiplier() -> float:
 		m *= 1.0 - ability(&"bone_wall").damage_reduction
 	if player.auras.has(&"bone_ward"):
 		m *= 1.0 - kt.triad_bone_damage_reduction
+	m *= 1.0 - lt.bone_armor_per_stack * bone_armor_stacks()
 	return m
 
 
@@ -137,7 +184,7 @@ func healing_taken_multiplier() -> float:
 func prevent_death() -> bool:
 	if _shade:
 		return true
-	if cooldowns.remaining(&"unquiet_rest") > 0.0:
+	if not is_slotted(&"unquiet_rest") or cooldowns.remaining(&"unquiet_rest") > 0.0:
 		return false
 	_shade = true
 	cooldowns.start(&"unquiet_rest", kt.unquiet_rest_cooldown)
@@ -244,6 +291,15 @@ func _execute_ability(a: AbilityData, target: EnemyBase) -> void:
 		&"bone_wall":
 			player.auras.apply(&"bone_wall", a.buff_duration)
 			Fx.burst(parent, player.center(), Fx.STONE_COLOR, 1.6, 0.6)
+		&"cairn_slam":
+			Fx.disc(parent, player.global_position, a.radius, Fx.GRAVE_COLOR, 0.5)
+			for e in enemies_within(player.global_position, a.radius):
+				deal_damage(e, a.damage, a.school, a)
+				e.auras.apply(&"grave_mark", lt.grave_mark_seconds)
+		&"crown_of_the_barrow_king":
+			player.auras.apply(&"barrow_crown", a.buff_duration)
+			Fx.burst(parent, player.center() + Vector3(0, 1.2, 0), Color(0.9, 0.85, 0.4), 2.2, 0.8)
+			Game.announce("Crown of the Barrow King! Every Verdict is a Triad.", Color(0.9, 0.85, 0.4))
 
 
 func _rot_field(a: AbilityData) -> void:
@@ -262,7 +318,17 @@ func _rot_field(a: AbilityData) -> void:
 
 func _barrow_verdict(a: AbilityData, target: EnemyBase) -> void:
 	var pat := pattern()
+	var most := slate.most_common()
 	var runes := slate.spend()
+	# Crown of the Barrow King: the Verdict counts as a full Triad of its most common rune.
+	if player.auras.has(&"barrow_crown") and not runes.is_empty():
+		var crowned: Array[StringName] = [most, most, most]
+		runes = crowned
+		pat = &"triad"
+	# Bone Armor: each Bone rune spent adds a stack.
+	var bones := runes.count(&"bone")
+	if has_passive(&"bone_armor") and bones > 0:
+		player.auras.apply(&"bone_armor", lt.bone_armor_seconds, mini(lt.bone_armor_max_stacks, bone_armor_stacks() + bones))
 	var parent := player.get_parent()
 	var targets: Array[EnemyBase] = [target]
 	if pat == &"triad" and runes[0] == &"grave":

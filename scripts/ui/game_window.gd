@@ -101,7 +101,11 @@ static func button(text: String, on_press: Callable, min_width: float = 0.0) -> 
 
 
 static func centre(c: Control, size: Vector2) -> void:
-	c.set_anchors_preset(Control.PRESET_CENTER)
 	c.custom_minimum_size = size
-	c.position = -size / 2.0
-	c.size = size
+	c.set_anchors_preset(Control.PRESET_CENTER)
+	c.offset_left = -size.x / 2.0
+	c.offset_right = size.x / 2.0
+	c.offset_top = -size.y / 2.0
+	c.offset_bottom = size.y / 2.0
+	c.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	c.grow_vertical = Control.GROW_DIRECTION_BOTH

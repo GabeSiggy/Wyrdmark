@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"unquiet_rest"
+display_name = "Unquiet Rest"
+tooltip = "Ultimate, 3 min cooldown, works by itself. When you would die, become a shade for 6s instead: you can't die and healing on you is doubled. If you are not back above 30% health when it ends, you die. Pick this for safety, or the Crown for power."
+color = Color(0.55, 0.7, 0.65, 1)
+cooldown = 180.0
+on_gcd = false
+targeting = 2
+slot_kind = "ultimate"
+range_style = "any"
+is_builder_or_filler = false

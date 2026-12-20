@@ -24,6 +24,13 @@ var _grove: GroundZone = null
 var resurrect_used: bool = false
 ## Willow Step: the next Pebble Shot costs no ammo.
 var free_pebble: bool = false
+## Seed Pebbles waiting to bloom: {"unit": Node3D, "left": seconds}.
+var seeds: Array[Dictionary] = []
+## Gravel Storm channel: seconds left and time to the next pebble.
+var gravel_left: float = 0.0
+var _gravel_timer: float = 0.0
+var _ley_timer: float = 0.0
+var _ley_mesh: MeshInstance3D = null
 
 
 func _init() -> void:
@@ -34,8 +41,8 @@ func _init() -> void:
 func _class_ready() -> void:
 	st = load("res://data/tuning/ogham_seer_tuning.tres")
 	sap = st.max_sap
-	pebbles = st.max_pebbles
-	dust = st.max_dust
+	pebbles = pebble_cap()
+	dust = dust_cap()
 
 
 # ---------------------------------------------------------------- resources
@@ -61,10 +68,26 @@ func _set_resource(v: float) -> void:
 
 
 func extra_resource_text() -> String:
-	var t := "Pebbles %d/%d   Dust %d/%d" % [pebbles, st.max_pebbles, dust, st.max_dust]
+	var t := "Pebbles %d/%d   Dust %d/%d" % [pebbles, pebble_cap(), dust, dust_cap()]
 	if free_pebble:
 		t += "   (next Pebble free)"
 	return t
+
+
+## Stone Pouch size (Deep Pouch makes it bigger).
+func pebble_cap() -> int:
+	return lt.deep_pouch_pebbles if has_passive(&"deep_pouch") else st.max_pebbles
+
+
+func dust_cap() -> int:
+	return lt.deep_pouch_dust if has_passive(&"deep_pouch") else st.max_dust
+
+
+func _on_loadout_applied() -> void:
+	if st == null:
+		return
+	pebbles = mini(pebbles, pebble_cap())
+	dust = mini(dust, dust_cap())
 
 
 func ammo_count(kind: StringName) -> int:
@@ -97,7 +120,7 @@ func _check_use(a: AbilityData, _target: EnemyBase) -> String:
 		&"grind":
 			if pebbles < st.grind_pebbles:
 				return "Not enough Pebbles to grind"
-			if dust >= st.max_dust:
+			if dust >= dust_cap():
 				return "Your Dust pouch is full"
 		&"return_from_the_mound":
 			if resurrect_used:
@@ -109,7 +132,7 @@ func _check_use(a: AbilityData, _target: EnemyBase) -> String:
 
 func _class_process(delta: float) -> void:
 	sap = minf(st.max_sap, sap + st.sap_regen_per_second * delta)
-	if pebbles < st.max_pebbles:
+	if pebbles < pebble_cap():
 		_regrow_timer += delta
 		if _regrow_timer >= st.pebble_regrow_seconds:
 			_regrow_timer -= st.pebble_regrow_seconds
@@ -118,6 +141,9 @@ func _class_process(delta: float) -> void:
 		_regrow_timer = 0.0
 	if not player.in_combat():
 		resurrect_used = false
+	_process_seeds(delta)
+	_process_gravel(delta)
+	_process_ley_line(delta)
 	# Forget stones that have crumbled.
 	for i in range(stones.size() - 1, -1, -1):
 		if not is_instance_valid(stones[i]) or stones[i].is_queued_for_deletion():
@@ -135,9 +161,11 @@ func resource_rested() -> bool:
 func reset_for_respawn() -> void:
 	super.reset_for_respawn()
 	sap = st.max_sap
-	pebbles = st.max_pebbles
-	dust = st.max_dust
+	pebbles = pebble_cap()
+	dust = dust_cap()
 	free_pebble = false
+	seeds.clear()
+	gravel_left = 0.0
 	resurrect_used = false
 	for z in stones:
 		if is_instance_valid(z):
@@ -234,7 +262,15 @@ func slot_highlighted(a: AbilityData) -> bool:
 
 func _execute_ability(a: AbilityData, _target: EnemyBase) -> void:
 	var parent := player.get_parent()
+	if a.id != &"gravel_storm":
+		gravel_left = 0.0
 	match a.id:
+		&"seed_pebble":
+			_seed_pebble(a)
+		&"gravel_storm":
+			gravel_left = lt.gravel_duration
+			_gravel_timer = lt.gravel_interval
+			_gravel_shot(a)
 		&"pebble_shot":
 			_pebble_shot(a)
 		&"dust_scatter":
@@ -419,3 +455,132 @@ func _fallen_ally() -> Node3D:
 		if u != null and u != player and unit_is_dead(u) and u.global_position.distance_to(player.global_position) <= st.resurrect_range:
 			return u
 	return null
+
+
+# ---------------------------------------------------------------- loadout pool abilities (BT8)
+
+## Seed Pebble: the first ally on the line (or you) gets a seed that blooms into a big heal.
+## An enemy hit gets a seed that blooms for damage.
+func _seed_pebble(a: AbilityData) -> void:
+	var hit := player.targeting.first_on_line(a.max_range, st.shot_width, true, true)
+	Fx.streak(player.get_parent(), player.hand_position(), _line_end(a.max_range, hit), Color(0.75, 0.95, 0.6), 0.1)
+	var who: Node3D = hit if hit != null else player
+	seeds.append({"unit": who, "left": lt.seed_bloom_seconds, "ability": a})
+	Fx.burst(player.get_parent(), unit_center(who), Color(0.75, 0.95, 0.6), 0.5, 0.4)
+
+
+func _process_seeds(delta: float) -> void:
+	for i in range(seeds.size() - 1, -1, -1):
+		var s: Dictionary = seeds[i]
+		s["left"] = float(s["left"]) - delta
+		var u: Node3D = s["unit"]
+		if not is_instance_valid(u):
+			seeds.remove_at(i)
+			continue
+		if float(s["left"]) <= 0.0:
+			seeds.remove_at(i)
+			bloom(s)
+
+
+## A seed blooms: heal an ally, or hurt an enemy.
+func bloom(s: Dictionary, power: float = 1.0) -> void:
+	var u: Node3D = s["unit"]
+	var a: AbilityData = s["ability"]
+	if not is_instance_valid(u):
+		return
+	Fx.burst(player.get_parent(), unit_center(u), Color(0.75, 1.0, 0.55), 1.4, 0.5)
+	if u is EnemyBase:
+		deal_damage(u as EnemyBase, a.damage * power, a.school, a, "Seed bloom")
+	elif not unit_is_dead(u):
+		heal_unit(u, a.heal * power)
+
+
+func _process_gravel(delta: float) -> void:
+	if gravel_left <= 0.0:
+		return
+	if not player.can_act() or casting != null:
+		gravel_left = 0.0
+		return
+	gravel_left -= delta
+	_gravel_timer -= delta
+	if _gravel_timer <= 0.0:
+		_gravel_timer += lt.gravel_interval
+		if pebbles <= 0:
+			gravel_left = 0.0
+			return
+		pebbles -= 1
+		_gravel_shot(ability(&"gravel_storm"))
+
+
+## One Gravel Storm pebble: half a Pebble Shot to the first ally or enemy where you face.
+func _gravel_shot(a: AbilityData) -> void:
+	var shot := ability(&"pebble_shot")
+	var hit := player.targeting.first_on_line(a.max_range, st.shot_width, true, true)
+	Fx.streak(player.get_parent(), player.hand_position(), _line_end(a.max_range, hit), Fx.STONE_COLOR, 0.06)
+	if hit == null:
+		return
+	if hit is EnemyBase:
+		deal_damage(hit as EnemyBase, shot.damage * lt.gravel_power, a.school, a, "Gravel Storm", true)
+		heal_unit(player, shot.heal * st.pebble_self_heal_fraction * lt.gravel_power, false)
+	else:
+		heal_unit(hit, shot.heal * lt.gravel_power)
+
+
+## Ley Line: two stones close enough are joined by a line that heals allies and hurts enemies on it.
+func _process_ley_line(delta: float) -> void:
+	var pair := ley_pair()
+	if pair.is_empty():
+		if _ley_mesh != null and is_instance_valid(_ley_mesh):
+			_ley_mesh.queue_free()
+		_ley_mesh = null
+		return
+	var a: Vector3 = pair[0].global_position
+	var b: Vector3 = pair[1].global_position
+	_draw_ley(a, b)
+	_ley_timer -= delta
+	if _ley_timer > 0.0:
+		return
+	_ley_timer = 1.0
+	for u in friendly_units():
+		if not unit_is_dead(u) and _near_segment(u.global_position, a, b):
+			heal_unit(u, lt.ley_heal_per_second, false)
+	for e in player.targeting.alive_enemies():
+		if _near_segment(e.global_position, a, b):
+			deal_damage(e, lt.ley_damage_per_second, &"nature", ability(&"raise_ogham_stone"), "Ley Line")
+
+
+## The two stones a Ley Line joins, or [] when there is no line.
+func ley_pair() -> Array[GroundZone]:
+	var out: Array[GroundZone] = []
+	if not has_passive(&"ley_line") or stones.size() < 2:
+		return out
+	var s1 := stones[stones.size() - 2]
+	var s2 := stones[stones.size() - 1]
+	if not is_instance_valid(s1) or not is_instance_valid(s2):
+		return out
+	if s1.global_position.distance_to(s2.global_position) > lt.ley_max_distance:
+		return out
+	out.append(s1)
+	out.append(s2)
+	return out
+
+
+func _near_segment(p: Vector3, a: Vector3, b: Vector3) -> bool:
+	var c := Geometry3D.get_closest_point_to_segment(Vector3(p.x, a.y, p.z), a, Vector3(b.x, a.y, b.z))
+	return Vector2(c.x - p.x, c.z - p.z).length() <= lt.ley_width
+
+
+func _draw_ley(a: Vector3, b: Vector3) -> void:
+	if _ley_mesh == null or not is_instance_valid(_ley_mesh):
+		_ley_mesh = MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(0.25, 0.08, 1.0)
+		_ley_mesh.mesh = box
+		_ley_mesh.material_override = Greybox.material(Color(0.6, 1.0, 0.7), 2.5)
+		player.get_parent().add_child(_ley_mesh)
+	var mid := (a + b) * 0.5 + Vector3(0, 0.15, 0)
+	_ley_mesh.global_position = mid
+	var flat := Vector3(b.x - a.x, 0, b.z - a.z)
+	if flat.length() > 0.01:
+		_ley_mesh.look_at(mid + flat, Vector3.UP)
+	_ley_mesh.scale = Vector3(1, 1, flat.length())

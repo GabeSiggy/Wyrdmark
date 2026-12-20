@@ -142,7 +142,7 @@ func carve(gear: Dictionary, rune_name: String, book: RecipeBook, rng: RandomNum
 	gear["fused"] = {"pair": key, "family": family(first, rune_name), "tier": tier["id"], "tier_name": tier["name"],
 		"a": first, "b": rune_name, "values": values}
 	var is_new := book.record(key, String(tier["id"]), owner)
-	var msg := "%s fused: %s (%s)" % [key, family(first, rune_name), tier["name"]]
+	var msg := "%s + %s fused: %s (%s)" % [first, rune_name, family(first, rune_name), tier["name"]]
 	return {"ok": true, "message": msg, "new_tier": is_new, "tier": String(tier["id"])}
 
 

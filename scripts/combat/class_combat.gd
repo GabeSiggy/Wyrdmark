@@ -26,6 +26,8 @@ var rune_types: Array[StringName] = []
 var weave_needs_one_of_each: bool = false
 
 var tuning: CombatTuning
+## Numbers for loadout pool abilities and passives (data/tuning/loadout_tuning.tres).
+var lt: LoadoutTuning
 ## The bar: always 12 entries in Loadout slot order, null where a slot is empty (B1).
 var abilities: Array[AbilityData] = []
 ## Slotted passives (ability ids). Class code asks has_passive() (B2).
@@ -58,6 +60,7 @@ var meter_last: float = -1.0
 func _ready() -> void:
 	player = get_parent() as Player
 	tuning = load("res://data/tuning/combat_tuning.tres")
+	lt = load("res://data/tuning/loadout_tuning.tres")
 	class_data = load("res://data/classes/%s.tres" % class_id) as ClassData
 	assert(class_data != null, "Missing class file for " + class_id)
 	class_title = class_data.title
@@ -175,6 +178,16 @@ func _pay(a: AbilityData) -> void:
 ## Class-only reasons an ability can't be used now. Return "" when it can.
 func _check_use(_a: AbilityData, _target: EnemyBase) -> String:
 	return ""
+
+
+## Cast time right now, before Haste. Passives change it (Static makes a Bolt instant).
+func cast_time_for(a: AbilityData) -> float:
+	return a.cast_time
+
+
+## Passives can let a cast go on while moving (Gale Runner).
+func castable_while_moving(a: AbilityData) -> bool:
+	return a.castable_while_moving
 
 
 ## True for abilities that need an enemy target picked by tab or reticle.
@@ -338,7 +351,7 @@ func _process(delta: float) -> void:
 			slate.clear()
 	_class_process(delta)
 	if casting != null:
-		if player.is_moving and not casting.castable_while_moving:
+		if player.is_moving and not castable_while_moving(casting):
 			interrupt_own_cast("moved")
 		elif not player.can_act() or (player.auras.has(&"silenced") and not casting.usable_while_silenced):
 			interrupt_own_cast("stopped")
@@ -447,12 +460,13 @@ func try_use(index: int) -> bool:
 		return false
 	if a.targeting == AbilityData.Targeting.GROUND:
 		cast_point = player.targeting.ground_point(a.max_range)
-	if a.cast_time > 0.0:
-		if player.is_moving and not a.castable_while_moving:
+	var cast_time := cast_time_for(a)
+	if cast_time > 0.0:
+		if player.is_moving and not castable_while_moving(a):
 			error.emit("Can't cast while moving")
 			return false
 		casting = a
-		cast_total = a.cast_time / (1.0 + tuning.haste)
+		cast_total = cast_time / (1.0 + tuning.haste)
 		cast_remaining = cast_total
 		cast_target = target
 		if a.on_gcd:

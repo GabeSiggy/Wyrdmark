@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"seed_pebble"
+display_name = "Seed Pebble"
+tooltip = "Aimed. 1 Pebble, 6s cooldown. Lodges a seed in the first ally it meets (or you, if it meets nothing) that blooms after 4s for a big heal. On an enemy it blooms for damage instead. Carves Birch."
+color = Color(0.75, 0.95, 0.6, 1)
+ammo = &"pebble"
+ammo_cost = 1
+cooldown = 6.0
+targeting = 4
+max_range = 30.0
+school = &"nature"
+damage = 900.0
+heal = 6000.0
+carves_rune = &"birch"
+slot_kind = "core"
+range_style = "ranged"
+pairs_with = Array[StringName]([&"dust_scatter", &"blackthorn_staff"])

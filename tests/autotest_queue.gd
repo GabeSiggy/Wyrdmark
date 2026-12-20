@@ -27,7 +27,7 @@ func go() -> void:
 	await wait(1.6)
 	c.try_use(1)
 	await wait(0.3)
-	c.try_use(6)  # Thunderclap mid-cast, off the GCD
+	c.try_use(c.slot_of(&"thunderclap"))  # Thunderclap mid-cast, off the GCD
 	print("interrupt fired mid-cast without stopping it: ", c.cooldowns.remaining(&"thunderclap") > 0.0, " still casting: ", c.casting != null)
 	# Resting
 	await wait(8.0)
