@@ -108,6 +108,11 @@ func on_player_died() -> void:
 
 # ---------------------------------------------------------------- defences and Lone Path
 
+## The tank makes far more threat than anyone else (group roles spec G1). [Guess] 5x.
+func threat_multiplier() -> float:
+	return kt.threat_multiplier
+
+
 func lone_path_damage_bonus() -> float:
 	return kt.lone_path_damage_bonus[clampi(Game.party_size, 1, 3) - 1]
 
@@ -252,6 +257,8 @@ func _execute_ability(a: AbilityData, target: EnemyBase) -> void:
 			target.auras.apply(&"taunted", kt.taunt_seconds)
 			if target.has_method(&"engage"):
 				target.call(&"engage")
+			# Group roles spec G6: top of the threat table and forced onto the Knight for a while.
+			target.taunt_by(player, kt.taunt_seconds)
 			Fx.streak(parent, player.center(), target.center(), Fx.GRAVE_COLOR, 0.06, 0.4)
 			Fx.floating_text(parent, target.center() + Vector3(0, 1.4, 0), "Taunted", Fx.GRAVE_COLOR)
 		&"bone_wall":

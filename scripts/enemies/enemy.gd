@@ -59,19 +59,21 @@ func _process(delta: float) -> void:
 	super._process(delta)
 	if is_dead:
 		return
-	var p := player()
-	if p == null:
-		return
 	if data.lifetime > 0.0:
 		_life_left -= delta
 		if _life_left <= 0.0:
 			_fade()
 			return
 	if not in_combat:
-		if not p.is_dead and global_position.distance_to(p.global_position) <= data.aggro_radius:
-			engage()
+		# Walking into aggro range pulls it (any party member, group roles spec G4).
+		for m in party_members():
+			if global_position.distance_to(m.global_position) <= data.aggro_radius:
+				engage()
+				break
 		return
-	if p.is_dead:
+	# Who to attack comes from the threat table (group roles spec G3); solo that is the player.
+	var p := attack_target()
+	if p == null:
 		return
 	if auras.has(&"stunned"):
 		return
@@ -92,8 +94,8 @@ func _process(delta: float) -> void:
 func desired_velocity() -> Vector3:
 	if not in_combat or is_dead or is_casting() or auras.has(&"stunned"):
 		return Vector3.ZERO
-	var p := player()
-	if p == null or p.is_dead:
+	var p := attack_target()
+	if p == null:
 		return Vector3.ZERO
 	var to := p.global_position - global_position
 	to.y = 0.0
@@ -103,17 +105,28 @@ func desired_velocity() -> Vector3:
 	return Vector3.ZERO
 
 
-func _auto_attack(p: Player) -> void:
+func _auto_attack(p: Node3D) -> void:
 	if data.role in [&"ranged", &"caster"]:
 		var color := Fx.LIGHTNING_COLOR if data.special == &"brine_bolt" else Color(0.7, 0.5, 1.0)
-		Fx.lightning(get_parent(), center() + Vector3(0, 0.3, 0), p.center(), color, 0.05)
-	p.take_damage(dmg(data.attack_damage), &"physical", display_name)
+		Fx.lightning(get_parent(), center() + Vector3(0, 0.3, 0), p.call(&"center"), color, 0.05)
+	p.call(&"take_damage", dmg(data.attack_damage), &"physical", display_name)
 	if data.special == &"grave_chill":
-		var stacks := minf(p.auras.value(&"grave_chill") + 1.0, 5.0) if p.auras.has(&"grave_chill") else 1.0
-		p.auras.apply(&"grave_chill", 6.0, stacks)
+		var pa: AuraSet = p.get(&"auras")
+		if pa != null:
+			var stacks := minf(pa.value(&"grave_chill") + 1.0, 5.0) if pa.has(&"grave_chill") else 1.0
+			pa.apply(&"grave_chill", 6.0, stacks)
 
 
-func _do_special(p: Player) -> void:
+## Party members standing inside a telegraph when it lands (everyone, not just the target).
+func _party_in(t: Telegraph) -> Array[Node3D]:
+	var list: Array[Node3D] = []
+	for m in party_members():
+		if t.contains(m.global_position):
+			list.append(m)
+	return list
+
+
+func _do_special(p: Node3D) -> void:
 	var dist := global_position.distance_to(p.global_position)
 	match data.special:
 		&"cleave":
@@ -152,46 +165,48 @@ func _do_special(p: Player) -> void:
 
 
 func _cone_hit(t: Telegraph) -> void:
-	var p := player()
-	if p != null and t.contains(p.global_position):
-		p.take_damage(dmg(data.special_damage), &"physical", "%s's %s" % [display_name, data.special_name])
+	for m in _party_in(t):
+		m.call(&"take_damage", dmg(data.special_damage), &"physical", "%s's %s" % [display_name, data.special_name])
 
 
 func _spray_hit(t: Telegraph) -> void:
-	var p := player()
-	if p != null and t.contains(p.global_position):
-		p.take_damage(dmg(data.special_damage), &"water", "%s's %s" % [display_name, data.special_name])
-		p.apply_soaked(15.0)
+	for m in _party_in(t):
+		m.call(&"take_damage", dmg(data.special_damage), &"water", "%s's %s" % [display_name, data.special_name])
+		if m.has_method(&"apply_soaked"):
+			m.call(&"apply_soaked", 15.0)
 
 
 func _harpoon_hit(t: Telegraph) -> void:
-	var p := player()
-	if p != null and not is_dead and t.contains(p.global_position):
-		p.take_damage(dmg(data.special_damage), &"physical", "%s's %s" % [display_name, data.special_name])
-		p.pull_toward(global_position + forward() * 2.5, 0.6)
+	if is_dead:
+		return
+	for m in _party_in(t):
+		m.call(&"take_damage", dmg(data.special_damage), &"physical", "%s's %s" % [display_name, data.special_name])
+		if m.has_method(&"pull_toward"):
+			m.call(&"pull_toward", global_position + forward() * 2.5, 0.6)
 
 
 func _brine_bolt_done() -> void:
-	var p := player()
-	if p == null or p.is_dead:
+	var p := attack_target()
+	if p == null:
 		return
-	Fx.lightning(get_parent(), center() + Vector3(0, 0.5, 0), p.center(), Fx.LIGHTNING_COLOR, 0.12)
-	p.take_damage(dmg(data.special_damage), &"lightning", "%s's %s" % [display_name, data.special_name])
+	Fx.lightning(get_parent(), center() + Vector3(0, 0.5, 0), p.call(&"center"), Fx.LIGHTNING_COLOR, 0.12)
+	p.call(&"take_damage", dmg(data.special_damage), &"lightning", "%s's %s" % [display_name, data.special_name])
 
 
 func _keen_done() -> void:
-	var p := player()
-	if p != null and global_position.distance_to(p.global_position) <= data.special_radius:
-		Fx.burst(get_parent(), center(), Color(0.6, 0.3, 0.9), data.special_radius, 0.6)
-		p.stun(2.0, "Feared")
+	Fx.burst(get_parent(), center(), Color(0.6, 0.3, 0.9), data.special_radius, 0.6)
+	for m in party_members():
+		if global_position.distance_to(m.global_position) <= data.special_radius and m.has_method(&"stun"):
+			m.call(&"stun", 2.0, "Feared")
 
 
 func _strangle_done() -> void:
-	var p := player()
-	if p != null and WaterZone.any_contains(get_tree(), p.global_position):
-		p.root(3.0)
-		p.auras.apply(&"strangled", 3.0)
-		p.take_damage(dmg(data.special_damage), &"physical", "%s's %s" % [display_name, data.special_name])
+	for m in party_members():
+		if WaterZone.any_contains(get_tree(), m.global_position):
+			if m.has_method(&"root"):
+				m.call(&"root", 3.0)
+			(m.get(&"auras") as AuraSet).apply(&"strangled", 3.0)
+			m.call(&"take_damage", dmg(data.special_damage), &"physical", "%s's %s" % [display_name, data.special_name])
 
 
 func _make_glyph() -> void:

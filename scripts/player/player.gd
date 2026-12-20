@@ -53,6 +53,8 @@ var _carry_mat: StandardMaterial3D
 
 func _ready() -> void:
 	add_to_group(&"player")
+	# Every party member, local or not, is in "party" (group roles spec: threat, party buffs).
+	add_to_group(&"party")
 	tuning = load("res://data/tuning/combat_tuning.tres")
 	collision_layer = EnemyBase.LAYER_PLAYER
 	collision_mask = EnemyBase.LAYER_WORLD | EnemyBase.LAYER_ENEMY
@@ -373,6 +375,10 @@ func _process(delta: float) -> void:
 	pivot.global_position = global_position + Vector3(0, 1.7, 0)
 	pivot.rotation = Vector3(camera_pitch, camera_yaw, 0.0)
 	spring.spring_length = lerpf(spring.spring_length, zoom, 10.0 * delta)
+	_party_check -= delta
+	if _party_check <= 0.0:
+		_party_check = 0.5
+		_refresh_party_buffs()
 	if is_dead:
 		return
 	var expired := auras.tick(delta)
@@ -393,6 +399,37 @@ func _process(delta: float) -> void:
 	_body_mat.albedo_color = _base_color.lerp(Color(0.2, 0.5, 1.0), 0.5 if is_soaked() else 0.0)
 
 
+# ---------------------------------------------------------------- group roles (party buffs, threat)
+
+## Party buff multipliers (group roles spec G9), refreshed every half second.
+var party_buffs: Array[StringName] = []
+var _party_mults: Dictionary = {}
+var _party_check: float = 0.0
+
+
+func party_class_id() -> StringName:
+	return combat.class_id if combat != null else Game.player_class
+
+
+func threat_multiplier() -> float:
+	return combat.threat_multiplier() if combat != null else 1.0
+
+
+## "max_health", "healing_taken" or "damage_dealt" multiplier from party buffs (1.0 solo).
+func party_buff(key: String) -> float:
+	return float(_party_mults.get(key, 1.0))
+
+
+func _refresh_party_buffs() -> void:
+	var gt := GroupRolesTuning.load_default()
+	var buffs := GroupBuffs.active(GroupBuffs.party_classes(get_tree()), Game.party_size, gt)
+	if buffs == party_buffs:
+		return
+	party_buffs = buffs
+	_party_mults = GroupBuffs.multipliers(buffs, gt)
+	_apply_gear()
+
+
 func gear_power() -> float:
 	return tuning.gear_tier_power[clampi(Game.gear_tier, 0, tuning.gear_tier_power.size() - 1)]
 
@@ -400,6 +437,7 @@ func gear_power() -> float:
 func _apply_gear() -> void:
 	var frac := health / max_health if max_health > 0.0 else 1.0
 	max_health = tuning.max_health * (0.5 + 0.5 * gear_power()) * (combat.max_health_multiplier() if combat != null else 1.0)
+	max_health *= party_buff("max_health")
 	health = max_health * frac
 
 
@@ -535,6 +573,7 @@ func receive_heal(amount: float, show_text: bool = true) -> float:
 		return 0.0
 	if combat != null:
 		amount *= combat.healing_taken_multiplier()
+	amount *= party_buff("healing_taken")
 	var before := health
 	health = minf(max_health, health + amount)
 	if show_text and amount >= 1.0:

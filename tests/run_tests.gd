@@ -34,6 +34,9 @@ func _initialize() -> void:
 	test_weave_rules()
 	test_knight_and_seer_data()
 	test_debug_damage_cycle()
+	test_threat_table()
+	test_taunt()
+	test_group_buffs()
 	print("\n%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -325,3 +328,68 @@ func test_debug_damage_cycle() -> void:
 	g.cycle_debug_damage()
 	check(g.debug_damage_multiplier == 1.0 and not g.debug_one_shot, "A80 third F10 press goes back to normal")
 	g.free()
+
+
+## Group roles spec G1, G3, G5: the threat table picks the top, sticks unless beaten by 10%, drops the dead.
+func test_threat_table() -> void:
+	var a := RefCounted.new()
+	var b := RefCounted.new()
+	var t := ThreatTable.new()
+	t.switch_margin = 0.1
+	check(t.pick() == null, "G3 an empty table has no target")
+	t.add(a, 1000.0)
+	check(t.pick() == a, "G1 damage puts you on the table and makes you the target")
+	t.add(b, 1050.0)
+	check(t.pick() == a, "G3 5% more threat doesn't take the target over")
+	t.add(b, 100.0)
+	check(t.pick() == b, "G3 more than 10% more threat takes the target over")
+	var knight := RefCounted.new()
+	var dps := RefCounted.new()
+	var t2 := ThreatTable.new()
+	for i in 10:
+		t2.add(knight, 1000.0 * 5.0)
+		t2.add(dps, 1000.0)
+	check(t2.pick() == knight, "G7 equal damage: the 5x tank holds the enemy")
+	var dead := {b: true}
+	check(t.pick(func(w: Object) -> bool: return not dead.has(w)) == a, "G5 a dead member drops off and the next highest is attacked")
+	check(not t.has(b), "G5 the dead member is removed from the table")
+	t.clear()
+	check(t.is_empty() and t.pick() == null, "G5 a reset empties the table")
+
+
+## Group roles spec G6: taunt goes 10% above the top and forces the target for its duration.
+func test_taunt() -> void:
+	var tank := RefCounted.new()
+	var dps := RefCounted.new()
+	var t := ThreatTable.new()
+	t.add(dps, 10000.0)
+	t.add(tank, 2000.0)
+	check(t.pick() == dps, "before the taunt the DPS has the enemy")
+	t.taunt(tank, 3.0, 0.1)
+	check(is_equal_approx(t.threat_of(tank), 11000.0), "G6 taunt puts the tank 10% above the top threat")
+	check(t.pick() == tank, "G6 the taunted enemy attacks the tank")
+	t.add(dps, 50000.0)
+	check(t.pick() == tank, "G6 the taunt holds even if the DPS pulls far ahead")
+	t.tick(3.1)
+	check(t.pick() == dps, "G6 after the taunt, threat decides again")
+	check(is_equal_approx(t.share(tank), 11000.0 / 60000.0), "G11 share of the top threat")
+
+
+## Group roles spec G9: party buffs, once each, only in a party of 2 or more.
+func test_group_buffs() -> void:
+	var gt := load("res://data/tuning/group_roles.tres") as GroupRolesTuning
+	check(gt != null, "G14 group_roles.tres loads")
+	check(GroupBuffs.active([&"barrow_knight"], 1, gt).is_empty(), "G8 solo: no party buff")
+	var trio := GroupBuffs.active([&"barrow_knight", &"ogham_seer", &"stormcaller"], 3, gt)
+	check(trio.size() == 3, "G9 a full trio has all three party buffs")
+	var two_storms := GroupBuffs.active([&"stormcaller", &"stormcaller"], 2, gt)
+	check(two_storms.size() == 1 and two_storms[0] == &"charged_air", "G9 the same buff never stacks")
+	var m := GroupBuffs.multipliers(trio, gt)
+	check(is_equal_approx(m["max_health"], 1.05) and is_equal_approx(m["healing_taken"], 1.05) and is_equal_approx(m["damage_dealt"], 1.03), "G9 Barrow Oath +5% health, Grove Blessing +5% healing, Charged Air +3% damage")
+	var none := GroupBuffs.multipliers([] as Array[StringName], gt)
+	check(is_equal_approx(none["max_health"], 1.0) and is_equal_approx(none["damage_dealt"], 1.0), "G8 no buffs, no change")
+	for f in ["shieldbearer", "mender", "striker"]:
+		var d := load("res://data/party/%s.tres" % f) as PartyBotData
+		check(d != null and d.max_health > 0.0, "G14 party bot %s loads" % f)
+	var tank := load("res://data/party/shieldbearer.tres") as PartyBotData
+	check(tank.role == &"tank" and is_equal_approx(tank.threat_multiplier, 5.0) and tank.taunt_cooldown > 0.0, "G12 the Shieldbearer is a 5x threat tank that taunts")

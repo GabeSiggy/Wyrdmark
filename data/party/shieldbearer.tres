@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="PartyBotData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/party/party_bot_data.gd" id="1_bot"]
+
+[resource]
+script = ExtResource("1_bot")
+id = &"shieldbearer"
+display_name = "Shieldbearer"
+role = &"tank"
+class_id = &"barrow_knight"
+max_health = 12000.0
+damage_reduction = 0.3
+damage_per_second = 490.0
+attack_seconds = 1.5
+threat_multiplier = 5.0
+preferred_range = 2.5
+move_speed = 7.0
+taunt_cooldown = 8.0
+taunt_seconds = 3.0
+body_color = Color(0.28, 0.3, 0.3, 1)

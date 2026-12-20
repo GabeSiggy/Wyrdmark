@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GroupRolesTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/group_roles_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+heal_threat_per_point = 0.5
+switch_margin = 0.1
+taunt_bonus = 0.1
+pull_threat = 1.0
+threat_warning_share = 0.9
+party_buff_min_party_size = 2
+barrow_oath_max_health = 0.05
+grove_blessing_healing_taken = 0.05
+charged_air_damage = 0.03

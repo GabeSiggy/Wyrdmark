@@ -126,6 +126,22 @@ Ability numbers are in `data/abilities/barrow_knight/` and `data/abilities/ogham
 | A74 | Not built yet: every class's "more abilities" table and combos, threat tables and taunt in groups, Gravel Storm and the Ley Line. | Scope |
 | A80 | **One-shot testing mode:** pressing F10 cycles damage normal, then ×5, then one-shot (every hit from you kills any enemy or boss outright, skipping its later phases), then normal again. Like the other testing keys it turns off Low Tide. `scripts/core/game.gd` (`cycle_debug_damage`), `scripts/enemies/enemy_base.gd` (`take_hit`). | New (Gabriel asked) |
 
+## Group roles (added 2026-12-20, spec `specs/group-roles/spec.md`)
+
+Numbers are in `data/tuning/group_roles.tres` and `data/party/*.tres`. The Knight's 5x threat and 3s taunt stay in `barrow_knight_tuning.tres`.
+
+| ID | Assumption | Kind |
+| --- | --- | --- |
+| A140 | **Threat:** 1 threat per point of damage, Barrow Knight 5x. Healing makes 0.5 threat per point healed, split across every enemy in combat. Code: `ThreatTable`, `EnemyBase._add_damage_threat()`, `EnemyBase.add_heal_threat()`. | Guess |
+| A141 | **Switching targets:** someone must beat the current target's threat by 10% to take it over. One rule for melee and range (WoW uses 110% and 130%). `switch_margin`. | Guess |
+| A142 | **Taunt:** Grave Call puts the Knight 10% above the top threat and forces the enemy onto the Knight for 3s. Bosses can be taunted. `taunt_bonus`, `BarrowKnightCombat` `grave_call`. | Guess |
+| A143 | **Party buffs:** Barrow Oath +5% max health, Grove Blessing +5% healing received, Charged Air +3% damage. Only in a party of 2 or more, so solo tuning stays as it is. `GroupBuffs`, `Player._refresh_party_buffs()`. | Guess |
+| A144 | **Party bots** stand in for friends: Shieldbearer (tank, 490 damage per second at 5x threat, taunts every 8s, takes 30% less damage), Mender (heals the lowest member for 900 every 1.5s), Striker (1,600 damage per second). Their damage matches the class bots' trio numbers. `scripts/party/party_bot.gd`. | Guess |
+| A145 | **Group Drill** stone on the east side of the Training Yard: E starts it (bots for the roles your class doesn't fill, party size 3, a respawning pack of a Huscarl, a Harpooner and a Skeleton). E again ends it. Bots don't go into the dungeon yet. `scripts/levels/group_drill.gd`. | New |
+| A146 | **HUD:** party frames under your own frame; the target frame says who the enemy is attacking, and a non-tank sees "THREAT 90%" when close to pulling it. `hud.gd` `_update_party()`, `_threat_text()`. | New |
+| A147 | **Enemy hits in groups:** trash cones, sprays, harpoons, fears and strangles hit every party member standing in them, not just the target. Boss mechanics still aim at you; co-op will widen them. `enemy.gd`. | Guess |
+| A148 | **Healing matters (first check):** a Knight tanking Brannoc in a trio with a Striker died 10 times in 5 minutes without a healer and once with the Mender (bot plays without dodging). Boss numbers are not retuned yet: that waits for a hand playtest. `--autotest=group_boss`. | Measured |
+
 ## Answered by Gabriel (2026-12-17)
 
 1. A8: confirmed. The character faces the camera and A/D strafe.
