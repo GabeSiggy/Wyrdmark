@@ -15,6 +15,8 @@ Draft, 2026-12-20. Gabriel asked for "some models for the classes, the enemies, 
 - Every boss ability you must react to has a tell you can read without looking at the cast bar.
 - Stay cheap enough for the weak laptop (constitution rule): simple shapes, no textures, no extra lights, no heavy shaders.
 
+**Trash and classes (VT2, VT3):** every trash type gets its own look (Ebbwalker raiders with axe and shield, harpooners, tidecallers with a water-orb staff, Drowned Huscarls with a Dane axe, wights, wailing keeners, skeletons, stone Runeward Sentinels, kelp stranglers, saltwyrm hatchlings, skerry crabs, see-through Wild Hunt hounds). Their specials get small tells: the axe rises and glows before Boarding Axe or Huscarl Chop, the harpoon is drawn back before Harpoon, the staff is raised before Brine Bolt, keeners spread their arms to Keen, stranglers reach out, hatchlings rear back to Spray, crabs pull their claws in to Shell Up. The player sees their class: Barrow Knight in grave-iron plate with a glowing visor and greatsword, Ogham Seer in a green robe and leaf hood with an Ogham-notched staff, Stormcaller in a blue hooded robe with a storm-glass staff.
+
 **Out of scope for now:** imported 3D art, skeletal animation files, sound, the group-only mechanics that aren't built yet (Chained Harpoon, Feast; their tells come with them).
 
 ## Look
@@ -72,9 +74,12 @@ Every tell starts when the ability's cast or red telegraph starts, and its relea
 | `scripts/models/character_model.gd` (`CharacterModel`) | Base for every model. Joints, markers (points such as a harpoon tip or a mouth), `pose()` to turn joints over time and hold, `strike()` for a quick pose that relaxes by itself, idle sway, walk swing, floating. Mesh and material shortcuts. |
 | `scripts/models/brannoc_model.gd`, `morrigh_model.gd`, `hrafnkel_model.gd` | Build each boss and hold its tells as named functions (`windup_harpoon`, `devour_inhale` and so on). |
 | `scripts/models/devour_vortex.gd` (`DevourVortex`) | The Devour room-suck effect: thin glowing boxes and rune tiles spiralling into her mouth, and three shrinking floor rings. Frees itself when done. |
-| `EnemyBase._make_model()` | Returns a model or `null`. `null` keeps the old capsule, so trash is unchanged until VT2. |
+| `scripts/models/humanoid_model.gd` (`HumanoidModel`) | Shared people-shaped body plus helms, hoods, beards and weapons. |
+| `scripts/models/trash_model.gd` (`TrashModel`) | One look per trash type, `windup_special()` when a special's cast starts and `release_special()` when it lands (V12). |
+| `scripts/models/class_model.gd` (`ClassModel`) | The player's class model: a casting pose while a cast bar runs, a short strike when an ability fires (V13). |
+| `EnemyBase._make_model()` | Returns a model or `null`. `null` keeps the old capsule (training dummies). |
 | Boss scripts | Call the tell at the start of each ability and the release when its damage lands. `BossBase` swings on auto attacks and stops tells on reset and death. |
-| `tests/autotest_models.gd` | The V11 screenshot run. |
+| `tests/autotest_models.gd` | The V11 screenshot run, plus a lineup of every trash type and the three classes. |
 
 Tell sizes and angles are look-only values, so they live in the model scripts, not in `data/`. Everything that changes gameplay (cast times, damage, hit areas) still comes from the boss `.tres` files.
 

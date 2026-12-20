@@ -102,6 +102,34 @@ func trash_lineup() -> void:
 		e.queue_free()
 
 
+## V13: the three class models side by side, at rest and casting.
+func class_lineup() -> void:
+	var mo := boss_of(Morrigh)
+	var base := mo.arena_center + Vector3(-2.5, 0.0, 9.0)
+	var holder := Node3D.new()
+	get_tree().current_scene.add_child(holder)
+	var models: Array[ClassModel] = []
+	var classes: Array[StringName] = [&"barrow_knight", &"ogham_seer", &"stormcaller"]
+	for i in classes.size():
+		var m := ClassModel.new().build(classes[i], Game.class_look(classes[i]))
+		holder.add_child(m)
+		m.global_position = base + Vector3(i * 2.5, 0.0, 0.0)
+		m.rotation.y = PI
+		check_budget(String(classes[i]), m, 60)
+		models.append(m)
+	cam.global_position = base + Vector3(2.5, 1.6, 4.8)
+	cam.look_at(base + Vector3(2.5, 1.0, 0.0), Vector3.UP)
+	await wait(0.5)
+	await shot("classes_rest")
+	var swing := AbilityData.new()
+	models[0].use_ability(swing)
+	models[1].begin_cast()
+	models[2].begin_cast()
+	await wait(0.4)
+	await shot("classes_casting")
+	holder.queue_free()
+
+
 ## V3: count the shapes in a node and everything under it.
 func count_meshes(n: Node) -> int:
 	var c := 1 if n is MeshInstance3D else 0
@@ -218,6 +246,7 @@ func run() -> void:
 	hr.reset_boss()
 	await wait(0.3)
 	await trash_lineup()
+	await class_lineup()
 	for e in errors:
 		print("FAIL ", e)
 	print("AUTOTEST DONE")

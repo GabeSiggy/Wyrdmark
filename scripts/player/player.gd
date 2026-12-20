@@ -46,6 +46,8 @@ var _gravity: float = 20.0
 var _pull_point: Vector3
 var _pull_remaining: float = 0.0
 var _body_mat: StandardMaterial3D
+## The class model (models spec V13).
+var model: ClassModel
 var _base_color: Color = Color(0.22, 0.32, 0.5)
 var _carry_orb: MeshInstance3D
 var _carry_mat: StandardMaterial3D
@@ -72,8 +74,8 @@ func _ready() -> void:
 	Game.gear_changed.connect(_apply_gear)
 
 
-## Greybox look per class: a hooded Stormcaller with a staff, a broad armoured Barrow Knight
-## with a greatsword, or a green-robed Ogham Seer with a sling and a stone pouch.
+## Model per class (scripts/models/class_model.gd): a hooded Stormcaller with a staff, a broad
+## armoured Barrow Knight with a greatsword, or a green-robed Ogham Seer with a staff and stone pouch.
 func _build_body() -> void:
 	var look := Game.class_look(Game.player_class)
 	_base_color = look["body"]
@@ -84,23 +86,10 @@ func _build_body() -> void:
 	shape.shape = capsule
 	shape.position.y = 0.9
 	add_child(shape)
-	var body := MeshInstance3D.new()
-	var mesh := CapsuleMesh.new()
-	mesh.radius = 0.4
-	mesh.height = 1.8
-	body.mesh = mesh
-	body.position.y = 0.9
-	_body_mat = StandardMaterial3D.new()
-	_body_mat.albedo_color = _base_color
-	body.material_override = _body_mat
-	add_child(body)
-	match Game.player_class:
-		&"barrow_knight":
-			_build_knight_gear(look)
-		&"ogham_seer":
-			_build_seer_gear(look)
-		_:
-			_build_stormcaller_gear()
+	model = ClassModel.new().build(Game.player_class, look)
+	model.host = self
+	add_child(model)
+	_body_mat = model.body_material
 	# Glowing orb overhead while carrying a rune
 	_carry_orb = MeshInstance3D.new()
 	var orb := SphereMesh.new()
@@ -114,107 +103,6 @@ func _build_body() -> void:
 	_carry_orb.position.y = 2.6
 	_carry_orb.visible = false
 	add_child(_carry_orb)
-
-
-func _part(mesh: Mesh, at: Vector3, color: Color, glow: float = 0.0) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.position = at
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	if glow > 0.0:
-		mat.emission_enabled = true
-		mat.emission = color
-		mat.emission_energy_multiplier = glow
-	mi.material_override = mat
-	add_child(mi)
-	return mi
-
-
-func _build_knight_gear(look: Dictionary) -> void:
-	# Helm with a glowing grave-light visor.
-	var helm := SphereMesh.new()
-	helm.radius = 0.32
-	helm.height = 0.62
-	_part(helm, Vector3(0, 1.66, 0), look["trim"])
-	var visor := BoxMesh.new()
-	visor.size = Vector3(0.36, 0.07, 0.1)
-	_part(visor, Vector3(0, 1.7, -0.28), Color(0.5, 1.0, 0.7), 2.5)
-	# Pauldrons.
-	for side in [-1.0, 1.0]:
-		var pauldron := SphereMesh.new()
-		pauldron.radius = 0.2
-		pauldron.height = 0.3
-		_part(pauldron, Vector3(0.42 * side, 1.4, 0), look["trim"])
-	# Two-handed greatsword on the back, blade pointing down.
-	var blade := BoxMesh.new()
-	blade.size = Vector3(0.12, 1.7, 0.04)
-	_part(blade, Vector3(0.15, 1.1, 0.35), Color(0.6, 0.7, 0.65))
-	var hilt := BoxMesh.new()
-	hilt.size = Vector3(0.45, 0.08, 0.08)
-	_part(hilt, Vector3(0.15, 1.95, 0.35), Color(0.3, 0.25, 0.2))
-
-
-func _build_seer_gear(look: Dictionary) -> void:
-	# Hood of leaves.
-	var hood := SphereMesh.new()
-	hood.radius = 0.31
-	hood.height = 0.58
-	_part(hood, Vector3(0, 1.62, 0.05), look["trim"])
-	# A staff carved with Ogham notches and a sling stone glowing at the top.
-	var staff := CylinderMesh.new()
-	staff.top_radius = 0.035
-	staff.bottom_radius = 0.045
-	staff.height = 1.7
-	_part(staff, Vector3(0.5, 0.95, -0.1), Color(0.45, 0.35, 0.2))
-	var stone := SphereMesh.new()
-	stone.radius = 0.1
-	stone.height = 0.2
-	_part(stone, Vector3(0.5, 1.85, -0.1), Color(0.7, 1.0, 0.6), 2.0)
-	# Stone pouch at the hip.
-	var pouch := SphereMesh.new()
-	pouch.radius = 0.15
-	pouch.height = 0.25
-	_part(pouch, Vector3(-0.38, 0.9, 0), Color(0.5, 0.42, 0.3))
-
-
-func _build_stormcaller_gear() -> void:
-	# Hood
-	var hood := MeshInstance3D.new()
-	var hood_mesh := SphereMesh.new()
-	hood_mesh.radius = 0.33
-	hood_mesh.height = 0.6
-	hood.mesh = hood_mesh
-	hood.position = Vector3(0, 1.62, 0.05)
-	var hood_mat := StandardMaterial3D.new()
-	hood_mat.albedo_color = Color(0.12, 0.18, 0.3)
-	hood.material_override = hood_mat
-	add_child(hood)
-	# Staff with a storm-glass tip
-	var staff := MeshInstance3D.new()
-	var staff_mesh := CylinderMesh.new()
-	staff_mesh.top_radius = 0.04
-	staff_mesh.bottom_radius = 0.05
-	staff_mesh.height = 2.0
-	staff.mesh = staff_mesh
-	staff.position = Vector3(0.5, 1.0, -0.15)
-	var staff_mat := StandardMaterial3D.new()
-	staff_mat.albedo_color = Color(0.35, 0.25, 0.18)
-	staff.material_override = staff_mat
-	add_child(staff)
-	var tip := MeshInstance3D.new()
-	var tip_mesh := SphereMesh.new()
-	tip_mesh.radius = 0.12
-	tip_mesh.height = 0.24
-	tip.mesh = tip_mesh
-	tip.position = Vector3(0.5, 2.05, -0.15)
-	var tip_mat := StandardMaterial3D.new()
-	tip_mat.albedo_color = Color(0.6, 0.9, 1.0)
-	tip_mat.emission_enabled = true
-	tip_mat.emission = Color(0.4, 0.8, 1.0)
-	tip_mat.emission_energy_multiplier = 2.0
-	tip.material_override = tip_mat
-	add_child(tip)
 
 
 func _build_camera() -> void:
@@ -299,6 +187,8 @@ func aim_camera_active() -> bool:
 
 
 func _on_ability_used(a: AbilityData) -> void:
+	if model != null:
+		model.use_ability(a)
 	if a.is_aimed() and a.snaps_action_camera:
 		_aim_camera_until = Game.time + tuning.aimed_camera_hold_seconds
 		_update_mouse_mode()
