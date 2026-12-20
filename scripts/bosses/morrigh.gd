@@ -74,6 +74,8 @@ func _boss_tick(delta: float, p: Player) -> void:
 		Game.announce("Morrigh begins to Devour! Make your last hit a small one.", Color(0.85, 0.4, 1.0))
 		start_cast("Devour", 3.0, false, _devour)
 		_model().devour_inhale(3.0, arena_radius)
+		# A slow pull toward her that never interrupts casting (models spec V8).
+		p.drift_toward(global_position, f("devour_pull_speed"), f("devour_pull_stop_distance"), 3.0)
 		return
 	if every(&"glyphs", 30.0):
 		_spawn_glyphs()
@@ -140,7 +142,17 @@ func _gorge() -> void:
 		Game.announce("Morrigh gorges on %d glyph%s and heals!" % [eaten, "" if eaten == 1 else "s"], Color(0.85, 0.4, 1.0))
 
 
+func _die() -> void:
+	var p := player()
+	if p != null:
+		p.stop_drift()
+	super._die()
+
+
 func _on_reset() -> void:
+	var p := player()
+	if p != null:
+		p.stop_drift()
 	_glyphs.clear()
 	_gorge_started = false
 	_last_hit_name = ""

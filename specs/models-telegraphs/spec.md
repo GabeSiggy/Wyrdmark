@@ -41,7 +41,7 @@ Every tell starts when the ability's cast or red telegraph starts, and its relea
 | Brannoc | Hullsmash (1.8s cone) | He lifts the anchor high over his head with both hands, then slams it down in front of him as the cone fills. Dust bursts where it lands. |
 | Brannoc | Wreck Toss (2s circle) | He hoists a chunk of hull overhead and lobs it. You can watch it fly in an arc and land as the circle fills. |
 | Brannoc | Undertow | He reaches out with both arms and drags them back through the water as you are pulled in. |
-| Morrigh | Devour (3s cast) | She throws her arms wide, tips her head back and her jaw gapes open, glowing from inside. **The room is sucked in:** purple streaks and loose runes stream from the arena's edge, spiralling faster and faster into her mouth, while purple rings on the floor shrink in toward her. Her orbiting runes speed up and close in. When the cast ends her jaw snaps shut; 1s later she thrusts her claws at you to throw the ability back. |
+| Morrigh | Devour (3s cast) | She throws her arms wide, tips her head back and her jaw gapes open, glowing from inside. **The room is sucked in:** you drift slowly toward her (your casts keep going), purple streaks and loose runes stream from the arena's edge, spiralling faster and faster into her mouth, while purple rings on the floor shrink in toward her. Her orbiting runes speed up and close in. When the cast ends her jaw snaps shut; 1s later she thrusts her claws at you to throw the ability back. |
 | Morrigh | Rune-Hex | A claw flick; the bolt leaves from her mouth. |
 | Morrigh | Gorge | Jaw open, arms wide while the glyphs stream into her mouth. |
 | Hrafnkel | Unwritten Blade (1.6s cone) | The sword rises over his right shoulder and glows brighter, then sweeps across. |
@@ -59,7 +59,7 @@ Every tell starts when the ability's cast or red telegraph starts, and its relea
 - **V5 Tells match timing.** GIVEN a boss ability with a tell, WHEN the cast or telegraph starts, THEN the wind-up starts; WHEN the damage lands, THEN the release plays. Tells never change damage, timing, hit areas or targets.
 - **V6 Harpoon Volley tell.** GIVEN Brannoc starts Harpoon Volley, WHEN the cast runs, THEN he raises the harpoon behind his head, points it at the target, the barbs glow and an aim line to the target brightens; WHEN it fires, THEN harpoons fly to the target (or the blocking Wreckage pile) and around them.
 - **V7 Brannoc's other tells.** Hullsmash lifts the anchor overhead then slams; Wreck Toss lobs a visible piece of hull that lands when the circle fills; Undertow drags his arms back through the water.
-- **V8 Devour tell.** GIVEN Morrigh starts Devour, WHEN the cast runs, THEN her arms open, her jaw gapes and streaks and runes are pulled from across the arena into her mouth while rings shrink toward her; WHEN it ends, THEN her jaw snaps shut, and the throw-back thrusts her claws at the target. The pull is only visual: players are not moved. \[Guess\]
+- **V8 Devour tell.** GIVEN Morrigh starts Devour, WHEN the cast runs, THEN her arms open, her jaw gapes and streaks and runes are pulled from across the arena into her mouth while rings shrink toward her; WHEN it ends, THEN her jaw snaps shut, and the throw-back thrusts her claws at the target. During the cast players are also dragged slowly toward her (`devour_pull_speed`, 1.5m per second \[Guess\], stopping `devour_pull_stop_distance` 3m from her, in `morrigh.tres`). You can walk against it. The pull never interrupts a cast and does not count as moving, so casts that need you to stand still keep going (Gabriel, 2026-12-20).
 - **V9 Hrafnkel's tells.** Unwritten Blade raises then sweeps the sword; Stormbrand raises a crackling hand; Judgment points the blade at the judged; Tidal Crown raises both arms as the crown blazes.
 - **V10 Clean stop.** GIVEN a tell is playing, WHEN the boss resets (wipe) or dies, THEN the wind-up, aim line and Devour effect stop at once.
 - **V11 Screenshot check.** GIVEN `--autotest=models` runs with a window, THEN it saves a screenshot of every boss at rest and mid-tell; under `--headless` it plays every tell once to catch script errors.
@@ -92,6 +92,6 @@ Tell sizes and angles are look-only values, so they live in the model scripts, n
 
 ## Open questions
 
-1. **Devour pull:** should Devour also really drag players toward her a little, or stay visual only (V8)? A real pull would make positioning matter, but it changes the fight, so it needs a decision first.
+1. ~~**Devour pull:** real or only visual?~~ **Answered (Gabriel, 2026-12-20):** a very slow real pull that never interrupts casting. See V8.
 2. **Art direction later:** keep the chunky shapes-in-code look, or move to imported low-poly art (free CC0 packs, or commissioned) once the game is on the gaming PC? The model scripts can be swapped one character at a time.
 3. **Tell strength:** the harpoon aim line is bright orange. Should Hard mode hide some tells (for example no aim line) to make it harder? \[Guess\]: no, same tells on both.

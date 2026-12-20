@@ -5,6 +5,8 @@ extends Node
 ## Under --headless it still runs every tell once to catch script errors, but saves no pictures.
 ## Pictures go to user://screenshots/models/.
 
+const ClassBot = preload("res://tests/class_bot.gd")
+
 var shots_dir := "user://screenshots/models"
 var cam: Camera3D
 
@@ -45,6 +47,10 @@ func stage(b: BossBase, dist: float) -> void:
 	var spot := b.arena_center + Vector3(0, 0.3, dist)
 	p.global_position = spot
 	p.velocity = Vector3.ZERO
+	# Bosses we left behind would re-engage while we stood in their arena; reset them now we're gone.
+	for e in get_tree().get_nodes_in_group(&"enemies"):
+		if e is BossBase and e != b and (e as BossBase).is_engaged:
+			(e as BossBase).reset_boss()
 	b.global_position = Vector3(b.arena_center.x, b.global_position.y, b.arena_center.z - 2.0)
 	b.engage()
 	for k in b.timers.keys():
@@ -203,14 +209,26 @@ func run() -> void:
 	frame(mo, -2.0, -5.0, 1.5, 2.6)
 	await wait(0.5)
 	await shot("morrigh_idle")
+	var p := player()
+	var start_dist := p.global_position.distance_to(mo.global_position)
 	mo.timers[&"devour"] = 0.0
 	await wait(0.1)
 	mo.timers[&"devour"] = 999.0
+	# V8: Devour pulls you in slowly, but a cast keeps going (Stormcaller's 2s Lightning Bolt).
+	p.targeting.set_target(mo)
+	var cast_started := ClassBot.use(p.combat, &"lightning_bolt")
 	await wait(1.0)
+	if cast_started and p.combat.casting == null:
+		errors.append("Devour's pull interrupted a cast")
+	print("devour cast still going: ", cast_started and p.combat.casting != null)
 	cam.global_position = mo.arena_center + Vector3(9.0, 9.0, 15.0)
 	cam.look_at(mo.global_position + Vector3(0, 1.5, 0), Vector3.UP)
 	await shot("morrigh_devour_early")
 	await wait(1.3)
+	var pulled := start_dist - p.global_position.distance_to(mo.global_position)
+	print("devour pulled the player %.1fm" % pulled)
+	if pulled < 2.0:
+		errors.append("Devour pulled only %.1fm" % pulled)
 	for n in get_tree().current_scene.get_children():
 		if n is DevourVortex:
 			check_budget("Devour effect", n, 150)

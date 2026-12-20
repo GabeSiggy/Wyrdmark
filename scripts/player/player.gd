@@ -45,6 +45,12 @@ var targeting: TargetSelector
 var _gravity: float = 20.0
 var _pull_point: Vector3
 var _pull_remaining: float = 0.0
+## A slow drift (Morrigh's Devour). Unlike pull_toward it never interrupts casting
+## and does not count as moving, so casts keep going.
+var _drift_point: Vector3
+var _drift_speed: float = 0.0
+var _drift_stop: float = 0.0
+var _drift_remaining: float = 0.0
 var _body_mat: StandardMaterial3D
 ## The class model (models spec V13).
 var model: ClassModel
@@ -218,6 +224,12 @@ func _physics_process(delta: float) -> void:
 		var to := _pull_point - global_position
 		to.y = 0.0
 		v = to.normalized() * 14.0 if to.length() > 1.0 else Vector3.ZERO
+	if _drift_remaining > 0.0:
+		_drift_remaining -= delta
+		var dr := _drift_point - global_position
+		dr.y = 0.0
+		if dr.length() > _drift_stop:
+			v += dr.normalized() * _drift_speed
 	velocity.x = v.x + external_velocity.x
 	velocity.z = v.z + external_velocity.z
 	if is_on_floor():
@@ -452,6 +464,7 @@ func respawn() -> void:
 	water_seconds = 0.0
 	external_velocity = Vector3.ZERO
 	_pull_remaining = 0.0
+	_drift_remaining = 0.0
 	velocity = Vector3.ZERO
 	rotation.z = 0.0
 	global_position = respawn_point
@@ -465,6 +478,19 @@ func pull_toward(point: Vector3, seconds: float) -> void:
 	_pull_remaining = seconds
 	if combat:
 		combat.interrupt_own_cast("pulled")
+
+
+## Slowly drag the player toward a point, stopping `stop_distance` away from it.
+## Does not interrupt casts and does not count as moving (Devour, models spec V8).
+func drift_toward(point: Vector3, speed: float, stop_distance: float, seconds: float) -> void:
+	_drift_point = point
+	_drift_speed = speed
+	_drift_stop = stop_distance
+	_drift_remaining = seconds
+
+
+func stop_drift() -> void:
+	_drift_remaining = 0.0
 
 
 func knockback(from: Vector3, strength: float) -> void:
