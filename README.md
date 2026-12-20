@@ -104,7 +104,7 @@ To stop the game, close its window or press **F8** in the editor.
 
 **The Rune Slate.** Your builders carve runes into 3 slots (shown above the action bar). Call the Thunderhead (5) reads them in order: each Spark calls a sky strike that can arc to Soaked enemies near the target; each Tide spreads Soaked around the target. A full Slate also gives a bonus: **3 Sparks = Thunderstorm** (hits every Soaked enemy), **3 Tides = Whirlpool** (pulls enemies together), **a mix = Electrified Water** (a shocking puddle).
 
-**Testing keys:** F7 cycles a test gear level (White to best in slot), F9 god mode, F10 damage ×5, F11 skip to the next dungeon section. Using any of them turns off the Low Tide feat for that run.
+**Testing keys:** F7 cycles a test gear level (White to best in slot), F9 god mode, F10 damage ×5 (press again for one-shot: every hit kills, press a third time for normal), F11 skip to the next dungeon section. Using any of them turns off the Low Tide feat for that run.
 
 ## A quick tour of Saltgrave Barrow
 
