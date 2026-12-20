@@ -75,6 +75,8 @@ func _ready() -> void:
 	add_child(combat)
 	combat.ability_used.connect(_on_ability_used)
 	_build_body()
+	add_child(Nameplate.new())
+	Cosmetics.look_changed.connect(_rebuild_model)
 	_apply_gear()
 	health = max_health
 	Game.gear_changed.connect(_apply_gear)
@@ -109,6 +111,18 @@ func _build_body() -> void:
 	_carry_orb.position.y = 2.6
 	_carry_orb.visible = false
 	add_child(_carry_orb)
+
+
+## The wardrobe or Mirror changed your look (cosmetics spec K7): swap in a new model.
+func _rebuild_model() -> void:
+	var look := Game.class_look(Game.player_class)
+	_base_color = look["body"]
+	if model != null:
+		model.queue_free()
+	model = ClassModel.new().build(Game.player_class, look)
+	model.host = self
+	add_child(model)
+	_body_mat = model.body_material
 
 
 func _build_camera() -> void:

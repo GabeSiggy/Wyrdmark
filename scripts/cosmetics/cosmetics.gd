@@ -91,13 +91,15 @@ func record_loot(item_name: String) -> void:
 ## Unlocks everything now earned, announces it and saves (K12, K16).
 func refresh() -> void:
 	var fresh := collection.refresh(catalog, Game.normal_clears, Game.hard_clears)
-	for it in fresh:
-		if it.source == CosmeticItem.Source.STARTER:
-			continue
+	var earned := fresh.filter(func(it: CosmeticItem) -> bool: return it.source != CosmeticItem.Source.STARTER)
+	for it: CosmeticItem in earned:
 		var what := "Title" if it.kind == CosmeticItem.Kind.TITLE else ("Dye" if it.kind == CosmeticItem.Kind.DYE else "Look")
 		run_unlocks.append("%s: %s" % [what, it.display_name])
-		Game.announce("New %s unlocked: %s  (U to open your Wardrobe)" % [what.to_lower(), it.display_name], Color(1.0, 0.85, 0.3))
+		if earned.size() <= 2:
+			Game.announce("New %s unlocked: %s  (U to open your Wardrobe)" % [what.to_lower(), it.display_name], Color(1.0, 0.85, 0.3))
 		unlocked.emit(it)
+	if earned.size() > 2:
+		Game.announce("%d new cosmetics unlocked!  (U to open your Wardrobe)" % earned.size(), Color(1.0, 0.85, 0.3))
 	if not fresh.is_empty():
 		save_character()
 
@@ -115,8 +117,9 @@ func finish_creation(new_look: CharacterLook, player_class: StringName) -> void:
 		get_tree().change_scene_to_file(return_scene if return_scene != "" else Game.TRAINING_YARD)
 		return
 	Game.player_class = player_class
-	Game._saved_class = player_class
-	Game.save_progress()
+	if not _autotest:
+		Game._saved_class = player_class
+		Game.save_progress()
 	go_home()
 
 

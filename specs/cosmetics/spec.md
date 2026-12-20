@@ -130,3 +130,11 @@ Unlocking is driven by events the dungeon already has (feat complete, boss defea
 - [ ] One character per class (the 2026-12-15 decision) means the class stones should become a character select screen with several saved characters. When?
 - [ ] Are dyes unlimited once earned (GW2 style, the guess here), or a consumable you collect?
 - [ ] Should a few looks come only from Hard mode or from all 8 feats in one run, as a show-off reward?
+
+## How to test
+
+- Unit tests (K2, K4, K5, K9 to K12, K14 to K16): `godot --headless --path . -s tests/run_tests.gd`
+- Play-through check with screenshots (K2 to K5, K7, K9, K11, K13 to K15, K17, K19):
+  `godot --path . res://scenes/character_creation.tscn -- --autotest=cosmetics`
+  Screenshots land in `user://screenshots/cosmetics_*.png`. Copies are in `docs/screenshots/cosmetics/`.
+- By hand: delete `wyrdmark_character.cfg` from Godot's user folder (Project > Open User Data Folder) and run the game to see the first-launch screen. In the Training Yard, walk to the Mirror west of the class stones and press E, or press U for the Wardrobe.

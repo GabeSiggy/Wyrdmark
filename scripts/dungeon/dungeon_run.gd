@@ -41,6 +41,7 @@ func _ready() -> void:
 	_rng.randomize()
 	loot_table = load("res://data/dungeons/saltgrave/loot.tres")
 	start_time = now()
+	Cosmetics.start_run()
 	for id in FEATS:
 		feats[id] = &"open"
 	if Game.party_size == 1:
@@ -83,6 +84,7 @@ func feats_done() -> int:
 func complete_feat(id: StringName) -> void:
 	if feats.get(id) == &"open":
 		feats[id] = &"done"
+		Cosmetics.record_feat(id)
 		Game.announce("Feat complete: %s! (+1.25%% recipe luck this run)" % FEATS[id][0], Color(1.0, 0.85, 0.3))
 
 
@@ -239,6 +241,7 @@ func on_stone_circle(perfect: bool) -> void:
 
 
 func _on_boss_defeated(boss: BossBase) -> void:
+	Cosmetics.record_boss_kill(boss.data.id)
 	match boss.data.id:
 		&"brannoc":
 			complete_feat(&"shipshape")
@@ -260,6 +263,7 @@ func _on_boss_defeated(boss: BossBase) -> void:
 			else:
 				fail_feat(&"low_tide")
 			Game.record_clear()
+			Cosmetics.refresh()
 	_roll_loot(boss)
 	if boss.data.id == &"hrafnkel":
 		_finish_run(boss)
@@ -273,6 +277,7 @@ func _roll_loot(boss: BossBase) -> void:
 	var lost := 0
 	for it: Dictionary in result["items"]:
 		run_loot.append(LootRoller.describe(it))
+		Cosmetics.record_loot(str(it.get("name", "")))
 		if not Game.bag.add(it):
 			lost += 1
 	Game.save_progress()
@@ -325,6 +330,11 @@ func summary_text() -> String:
 	if run_loot.is_empty():
 		lines.append("[color=#9aa]Nothing this time.[/color]")
 	lines.append_array(run_loot)
+	if not Cosmetics.run_unlocks.is_empty():
+		lines.append("")
+		lines.append("[b]New in your wardrobe[/b]  (U to open)")
+		for u in Cosmetics.run_unlocks:
+			lines.append("[color=#ffd966]%s[/color]" % u)
 	lines.append("")
 	lines.append("[color=#9aa]Walk into the portal to go home. Esc closes this.[/color]")
 	return "\n".join(lines)
