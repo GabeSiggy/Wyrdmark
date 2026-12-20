@@ -3,6 +3,7 @@ extends Node
 ## mechanic runs without script errors. Saves screenshots to user://screenshots.
 ## Run with:  godot --path . res://scenes/saltgrave_barrow.tscn -- --autotest=dungeon
 ## Add --class=barrow_knight or --class=ogham_seer to play another class.
+## Add --one-shot to test the F10 one-shot mode (every hit kills; A80).
 
 const ClassBot = preload("res://tests/class_bot.gd")
 
@@ -14,6 +15,9 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(shots_dir)
 	Game.debug_god_mode = true
 	Game.debug_damage_multiplier = 4.0
+	if OS.get_cmdline_user_args().has("--one-shot"):
+		Game.debug_damage_multiplier = 1.0
+		Game.debug_one_shot = true
 	run.call_deferred()
 
 

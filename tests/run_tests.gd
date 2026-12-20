@@ -40,6 +40,7 @@ func _initialize() -> void:
 	test_d32_pack_fury()
 	test_pull_pressure_data()
 	test_d34_rolled_packs()
+	test_debug_damage_cycle()
 	print("\n%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -318,6 +319,8 @@ func test_knight_and_seer_data() -> void:
 	check(is_equal_approx(kt.grit_per_percent_lost, 1.0), "C6 1 Grit per 1% of health lost")
 	check(kt.lone_path_damage_bonus[0] > kt.lone_path_damage_bonus[1] and is_zero_approx(kt.lone_path_damage_bonus[2]), "C10 Knight Lone Path: biggest solo, none in a trio")
 	check(st.lone_path_damage_bonus[0] > st.lone_path_damage_bonus[1] and is_zero_approx(st.lone_path_damage_bonus[2]), "C10 Seer Lone Path: biggest solo, none in a trio")
+
+
 func test_d26_trash_health_multiplier() -> void:
 	var d := load("res://data/dungeons/saltgrave/dungeon.tres") as DungeonData
 	check(d != null and is_equal_approx(d.trash_health_multiplier, 1.4), "D26 trash packs get +40% health")
@@ -372,3 +375,18 @@ func test_d34_rolled_packs() -> void:
 	check(swapped[0] == &"ebbwalker_harpooner" and swapped[1] == &"ebbwalker_tidecaller", "D34 a low roll swaps a Raider for a Harpooner; Tidecallers never swap")
 	var d := load("res://data/dungeons/saltgrave/dungeon.tres") as DungeonData
 	check(d.member_swaps.has("barrow_wight") and is_equal_approx(d.member_swap_chance, 0.35), "D34 Saltgrave has its swap list")
+
+
+
+
+## A80: F10 cycles normal damage, x5, then one-shot, then back to normal.
+func test_debug_damage_cycle() -> void:
+	var g: Node = (load("res://scripts/core/game.gd") as GDScript).new()
+	check(g.debug_damage_multiplier == 1.0 and not g.debug_one_shot, "A80 damage starts normal")
+	g.cycle_debug_damage()
+	check(g.debug_damage_multiplier == 5.0 and not g.debug_one_shot, "A80 first F10 press is damage x5")
+	g.cycle_debug_damage()
+	check(g.debug_damage_multiplier == 1.0 and g.debug_one_shot, "A80 second F10 press is one-shot")
+	g.cycle_debug_damage()
+	check(g.debug_damage_multiplier == 1.0 and not g.debug_one_shot, "A80 third F10 press goes back to normal")
+	g.free()

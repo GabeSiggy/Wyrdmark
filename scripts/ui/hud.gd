@@ -373,7 +373,7 @@ C rest, B bag, E interact
 const HELP_BOTTOM := """
 
 Class stones in the Training Yard switch class
-Testing: F7 gear, F9 god mode, F10 damage x5, F11 skip"""
+Testing: F7 gear, F9 god mode, F10 damage x5 / one-shot, F11 skip"""
 
 
 func _build_help() -> void:
@@ -645,6 +645,8 @@ func _update_meter() -> void:
 		flags.append("GOD MODE")
 	if Game.debug_damage_multiplier != 1.0:
 		flags.append("DAMAGE x%d" % int(Game.debug_damage_multiplier))
+	if Game.debug_one_shot:
+		flags.append("ONE-SHOT")
 	if not flags.is_empty():
 		lines.append(" ".join(flags))
 	_meter.text = "\n".join(lines)
