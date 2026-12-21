@@ -5,6 +5,9 @@ extends CanvasLayer
 
 const SLOT_SIZE := 64
 
+## The player hovered a bar slot and its tooltip showed (the tutorial listens).
+signal tooltip_shown
+
 var player: Player
 var combat: ClassCombat
 var run: Node = null  # DungeonRun when inside Saltgrave Barrow
@@ -52,7 +55,8 @@ var _death: PanelContainer
 var _death_text: Label
 var _loot: PanelContainer
 var _loot_text: RichTextLabel
-var _tooltip: Label
+var _tooltip: PanelContainer
+var _tooltip_text: RichTextLabel
 var _bag: PanelContainer
 var _bag_text: RichTextLabel
 
@@ -78,7 +82,7 @@ func _ready() -> void:
 
 
 func bind(p: Player, show_help: bool = true) -> void:
-	_help.visible = show_help
+	_help.visible = show_help and Settings.data.show_help_on_start
 	player = p
 	combat = p.combat
 	combat.error.connect(_on_error)
@@ -281,12 +285,7 @@ func _build_action_bar() -> void:
 		slot.mouse_entered.connect(func() -> void: _show_tooltip(idx))
 		slot.mouse_exited.connect(func() -> void: _tooltip.visible = false)
 		_slots.append({"panel": slot, "style": sb, "name": name_label, "key": key, "shade": shade, "cd": cd})
-	_tooltip = _label("", 14)
-	_tooltip.autowrap_mode = TextServer.AUTOWRAP_WORD
-	_tooltip.custom_minimum_size = Vector2(420, 0)
-	_place(_tooltip, Control.PRESET_CENTER_BOTTOM, Vector2(-210, -SLOT_SIZE - 250))
-	_tooltip.visible = false
-	_root.add_child(_tooltip)
+	_build_tooltip()
 	# Cast bar
 	_cast_bar = _bar(Color(1.0, 0.85, 0.3), 18)
 	_place(_cast_bar, Control.PRESET_CENTER_BOTTOM, Vector2(-160, -SLOT_SIZE - 56))
@@ -322,6 +321,28 @@ func _build_action_bar() -> void:
 	_slate_hint.size = Vector2(400, 20)
 	_slate_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	slate.add_child(_slate_hint)
+
+
+## A solid panel for ability tooltips (settings spec S12), shown above the hovered slot.
+func _build_tooltip() -> void:
+	_tooltip = PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.04, 0.05, 0.08, 0.96)
+	sb.border_color = Color(0.55, 0.65, 0.85)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(6)
+	sb.set_content_margin_all(12)
+	_tooltip.add_theme_stylebox_override("panel", sb)
+	_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tooltip_text = RichTextLabel.new()
+	_tooltip_text.bbcode_enabled = true
+	_tooltip_text.fit_content = true
+	_tooltip_text.scroll_active = false
+	_tooltip_text.custom_minimum_size = Vector2(440, 0)
+	_tooltip_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tooltip.add_child(_tooltip_text)
+	_tooltip.visible = false
+	_root.add_child(_tooltip)
 
 
 func _build_center() -> void:
@@ -364,7 +385,7 @@ func _build_side_panels() -> void:
 
 const HELP_TOP := """CONTROLS  (H hides this)
 WASD move, Space jump, hold right mouse to look
-V action camera, wheel zoom, Esc clear target
+V action camera, wheel zoom, Esc clear target / menu
 Tab next target, left click lock target, Y crosshair first
 Targeted spells hit your target; aimed ones go where you face
 C rest, B bag, E interact
@@ -488,7 +509,9 @@ func _show_tooltip(i: int) -> void:
 	if combat == null:
 		return
 	var a := combat.abilities[i]
-	var info := "%s  [%s]\n%s" % [a.display_name, a.key_label, a.tooltip]
+	var size := Settings.tooltip_font_size()
+	var key := Settings.key_for(ClassCombat.SLOT_ACTIONS[i]) if i < ClassCombat.SLOT_ACTIONS.size() else a.key_label
+	var info := "[font_size=%d][b][color=#%s]%s[/color][/b]   [color=#ffe680]%s[/color][/font_size]\n%s" % [size + 3, a.color.lightened(0.3).to_html(false), a.display_name, key, a.tooltip]
 	var bits: Array[String] = []
 	if a.resource_cost > 0:
 		bits.append("%d %s" % [int(a.resource_cost), combat.resource_name()])
@@ -499,9 +522,24 @@ func _show_tooltip(i: int) -> void:
 	if a.cooldown > 0:
 		bits.append("%ds cooldown" % int(a.cooldown))
 	if not bits.is_empty():
-		info += "\n" + ", ".join(bits)
-	_tooltip.text = info
+		info += "\n[color=#9fb6d8]" + "   ".join(bits) + "[/color]"
+	_tooltip_text.add_theme_font_size_override("normal_font_size", size)
+	_tooltip_text.add_theme_font_size_override("bold_font_size", size)
+	_tooltip_text.text = info
 	_tooltip.visible = true
+	_place_tooltip.call_deferred(i)
+	tooltip_shown.emit()
+
+
+## Above the hovered slot, kept inside the screen (after the text has been measured).
+func _place_tooltip(i: int) -> void:
+	_tooltip.reset_size()
+	var slot := _slots[i]["panel"] as Control
+	var vp := get_viewport().get_visible_rect().size
+	var pos := slot.global_position + Vector2(SLOT_SIZE * 0.5 - _tooltip.size.x * 0.5, -_tooltip.size.y - 12)
+	pos.x = clampf(pos.x, 8.0, vp.x - _tooltip.size.x - 8.0)
+	pos.y = maxf(pos.y, 8.0)
+	_tooltip.position = pos
 
 
 # ---------------------------------------------------------------- per frame
@@ -592,7 +630,7 @@ func _update_bar() -> void:
 		var a := combat.abilities[i]
 		var s := _slots[i]
 		(s["name"] as Label).text = a.display_name
-		(s["key"] as Label).text = a.key_label
+		(s["key"] as Label).text = Settings.key_for(ClassCombat.SLOT_ACTIONS[i]) if i < ClassCombat.SLOT_ACTIONS.size() else a.key_label
 		var cd_left := combat.cooldowns.remaining(a.id)
 		var gcd_left := combat.cooldowns.gcd_remaining if a.on_gcd else 0.0
 		var frac := 0.0

@@ -34,6 +34,13 @@ func _initialize() -> void:
 	test_weave_rules()
 	test_knight_and_seer_data()
 	test_debug_damage_cycle()
+	test_s4_s5_s6_rebinding()
+	test_s7_saved_bindings()
+	test_s2_s3_settings_saved_and_clamped()
+	test_s13_telegraph_kinds()
+	test_s14_colour_blind_palette()
+	test_s16_s17_tutorial_tracker()
+	test_s17_tutorial_data()
 	print("\n%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -325,3 +332,170 @@ func test_debug_damage_cycle() -> void:
 	g.cycle_debug_damage()
 	check(g.debug_damage_multiplier == 1.0 and not g.debug_one_shot, "A80 third F10 press goes back to normal")
 	g.free()
+
+
+# ---------------------------------------------------------------- settings and onboarding spec
+
+func test_s4_s5_s6_rebinding() -> void:
+	var b := InputSetup.defaults()
+	var r := InputSetup.bind_key(b, &"jump", KEY_SHIFT)
+	check(r["ok"] and b[&"jump"]["keys"] == [KEY_SHIFT], "S4 jump can be rebound to Shift")
+	check(r["swapped_with"] == &"dash" and b[&"dash"]["keys"] == [KEY_SPACE], "S5 dash took jump's old key (swap, nothing left unbound)")
+	check(String(r["message"]).contains("(dash)"), "S5 the message names the swapped action")
+	check(not InputSetup.bind_key(b, &"jump", KEY_ESCAPE)["ok"], "S6 Esc can't be bound")
+	check(not InputSetup.bind_key(b, &"jump", KEY_F10)["ok"], "S6 testing keys can't be bound")
+	check(not InputSetup.bind_key(b, &"debug_gear", KEY_G)["ok"], "S6 testing actions aren't rebindable")
+	r = InputSetup.bind_key(b, &"ability_1", KEY_Q)
+	check(r["ok"] and r["swapped_with"] == &"" and b[&"ability_1"]["keys"] == [KEY_Q], "S4 a free key binds with no swap")
+	var p := InputSetup.bind_pad(b, &"ability_1", {"button": JOY_BUTTON_A})
+	check(p["ok"] and p["swapped_with"] == &"jump" and InputSetup.pad_equal(b[&"jump"]["pad"], {"button": JOY_BUTTON_X}), "S5 controller buttons swap too")
+	check(InputSetup.pad_name({"axis": JOY_AXIS_TRIGGER_RIGHT, "dir": 1.0}) == "RT", "S9 RT is named RT")
+	var ev := InputEventJoypadMotion.new()
+	ev.axis = JOY_AXIS_LEFT_X
+	ev.axis_value = 0.3
+	check(InputSetup.pad_from_event(ev).is_empty(), "S10 a small stick push is not a binding")
+	InputSetup.apply(b)
+	check(InputSetup.label(&"jump") == "Shift" and InputSetup.label(&"jump", true) == "X", "S4 labels read the live bindings")
+	InputSetup.register()
+	check(InputSetup.label(&"jump") == "Space", "S7 register() puts the defaults back")
+	var all_ok := true
+	# Same list as ClassCombat.SLOT_ACTIONS (ClassCombat needs the Game autoload, so it isn't loaded here).
+	for action: StringName in [&"ability_1", &"ability_2", &"ability_3", &"ability_4", &"ability_5", &"ability_6", &"interrupt", &"dash", &"shield", &"defensive"]:
+		if InputSetup.PAD.get(action, {}).is_empty():
+			all_ok = false
+	check(all_ok, "S9 all 10 bar slots have a controller button")
+
+
+func test_s7_saved_bindings() -> void:
+	var b := InputSetup.defaults()
+	InputSetup.bind_key(b, &"interact", KEY_G)
+	var saved := InputSetup.to_save(b)
+	check(not saved.has("debug_gear") and not saved.has("clear_target"), "S6 testing keys and Esc are not saved")
+	var back := InputSetup.from_save(saved)
+	check(back[&"interact"]["keys"] == [KEY_G], "S2 a rebound key survives save and load")
+	var junk := {"jump": {"keys": [KEY_ESCAPE, "x"], "pad": 5}, "nonsense": {"keys": [KEY_J]}}
+	var cleaned := InputSetup.from_save(junk)
+	check(cleaned[&"jump"]["keys"].is_empty() and InputSetup.pad_equal(cleaned[&"jump"]["pad"], {"button": JOY_BUTTON_A}), "S6 a saved reserved key or bad entry is ignored")
+	check(not cleaned.has(&"nonsense"), "S2 unknown actions in the file are ignored")
+
+
+func test_s2_s3_settings_saved_and_clamped() -> void:
+	var t := load("res://data/ui/settings_tuning.tres") as SettingsTuning
+	var s := SettingsData.from_defaults(t)
+	check(is_equal_approx(s.ui_scale, 1.0) and s.tooltip_size == 1, "S20 defaults come from settings_tuning.tres")
+	s.ui_scale = 1.25
+	s.mouse_sensitivity = 1.7
+	s.invert_pad_y = true
+	s.telegraph_palette = 1
+	s.tutorial_state = &"skipped"
+	InputSetup.bind_key(s.bindings, &"rest", KEY_Z)
+	var cfg := ConfigFile.new()
+	s.write_to(cfg)
+	var path := "user://test_settings.cfg"
+	cfg.save(path)
+	var cfg2 := ConfigFile.new()
+	cfg2.load(path)
+	var s2 := SettingsData.from_defaults(t)
+	s2.read_from(cfg2, t)
+	check(is_equal_approx(s2.ui_scale, 1.25) and is_equal_approx(s2.mouse_sensitivity, 1.7) and s2.invert_pad_y, "S2 settings survive save and load")
+	check(s2.telegraph_palette == 1 and s2.tutorial_state == &"skipped" and s2.bindings[&"rest"]["keys"] == [KEY_Z], "S2 palette, tutorial and keys survive save and load")
+	cfg2.set_value("display", "ui_scale", 9.0)
+	cfg2.set_value("controller", "deadzone", -1.0)
+	cfg2.set_value("accessibility", "telegraph_palette", 42)
+	s2.read_from(cfg2, t)
+	check(is_equal_approx(s2.ui_scale, t.ui_scale_max) and is_equal_approx(s2.deadzone, t.deadzone_min) and s2.telegraph_palette == t.palette_names.size() - 1, "S3 out-of-range values are clamped")
+	check(t.ui_scale_min <= 0.75 and t.ui_scale_max >= 1.3, "S8 UI scale covers 75% to 130%")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+func test_s13_telegraph_kinds() -> void:
+	check(Telegraph.kind_from_color(Color(1.0, 0.2, 0.1)) == Telegraph.Kind.DANGER, "S13 the old red is Danger")
+	check(Telegraph.kind_from_color(Color(1.0, 0.9, 0.3)) == Telegraph.Kind.SPREAD, "S13 the old yellow (Stormbrand) is Spread")
+	check(Telegraph.kind_from_color(Color(0.9, 0.9, 1.0)) == Telegraph.Kind.MARK, "S13 the old white (Judgment) is Mark")
+	check(Telegraph.kind_from_color(Color(0.3, 0.6, 1.0)) == Telegraph.Kind.HAZARD, "S13 the old blue (waves) is Hazard")
+	var t := load("res://data/ui/settings_tuning.tres") as SettingsTuning
+	var ok := true
+	for i in t.palette_names.size():
+		ok = ok and t.palette(i).size() == Telegraph.Kind.size()
+	check(ok and t.kind_symbols.size() == Telegraph.Kind.size(), "S13 every palette has a colour and a symbol for every kind")
+	var tg := Telegraph.new()
+	tg.radius = 3.0
+	var mesh := Telegraph.edge_mesh(tg.outline_points(), 0.2)
+	check(mesh.get_surface_count() == 1 and tg.outline_points().size() == 48, "S13 a circle telegraph gets an edge band")
+	tg.free()
+
+
+## Simulates colour blindness (Machado 2009, full strength) and checks every pair of telegraph
+## colours stays clearly apart (CIE Lab distance of at least 20).
+func test_s14_colour_blind_palette() -> void:
+	var t := load("res://data/ui/settings_tuning.tres") as SettingsTuning
+	var sims := {
+		"protanopia": [Vector3(0.152286, 1.052583, -0.204868), Vector3(0.114503, 0.786281, 0.099216), Vector3(-0.003882, -0.048116, 1.051998)],
+		"deuteranopia": [Vector3(0.367322, 0.860646, -0.227968), Vector3(0.280085, 0.672501, 0.047413), Vector3(-0.011820, 0.042940, 0.968881)],
+		"tritanopia": [Vector3(1.255528, -0.076749, -0.178779), Vector3(-0.078411, 0.930809, 0.147602), Vector3(0.004733, 0.691367, 0.303900)],
+	}
+	var pal := t.palette(1)
+	for name: String in sims:
+		var m: Array = sims[name]
+		var worst := INF
+		for i in pal.size():
+			for j in range(i + 1, pal.size()):
+				worst = minf(worst, _lab(_simulate(pal[i], m)).distance_to(_lab(_simulate(pal[j], m))))
+		check(worst >= 20.0, "S14 colour-blind palette stays apart under %s (closest pair %.0f)" % [name, worst])
+
+
+func _simulate(c: Color, m: Array) -> Color:
+	var l := c.srgb_to_linear()
+	var v := Vector3(l.r, l.g, l.b)
+	var o := Color(clampf((m[0] as Vector3).dot(v), 0, 1), clampf((m[1] as Vector3).dot(v), 0, 1), clampf((m[2] as Vector3).dot(v), 0, 1))
+	return o.linear_to_srgb()
+
+
+func _lab(c: Color) -> Vector3:
+	var l := c.srgb_to_linear()
+	var x := (0.4124 * l.r + 0.3576 * l.g + 0.1805 * l.b) / 0.95047
+	var y := 0.2126 * l.r + 0.7152 * l.g + 0.0722 * l.b
+	var z := (0.0193 * l.r + 0.1192 * l.g + 0.9505 * l.b) / 1.08883
+	var f := func(v: float) -> float: return pow(v, 1.0 / 3.0) if v > 0.008856 else 7.787 * v + 16.0 / 116.0
+	return Vector3(116.0 * f.call(y) - 16.0, 500.0 * (f.call(x) - f.call(y)), 200.0 * (f.call(y) - f.call(z)))
+
+
+func test_s16_s17_tutorial_tracker() -> void:
+	var steps: Array[Dictionary] = [{"goal": "jump", "text": "Press {key:jump}"}, {"goal": "read", "seconds": 2.0, "text": "Read"}, {"goal": "slot:0", "text": "Use {slot:0}"}]
+	var tr := TutorialTracker.new(steps)
+	var done := [false]
+	tr.finished.connect(func() -> void: done[0] = true)
+	check(not tr.active and tr.current().is_empty(), "S16 nothing shows before start")
+	tr.start()
+	check(tr.index == 0 and tr.progress_text() == "Step 1 of 3", "S16 starts at step 1")
+	check(not tr.notify("slot:0") and tr.index == 0, "S17 the wrong action doesn't move on")
+	check(tr.notify("jump") and tr.index == 1, "S17 doing what the step asks moves on")
+	tr.tick(1.0)
+	check(tr.index == 1, "S17 a read step waits for its time")
+	tr.tick(1.5)
+	check(tr.index == 2, "S17 a read step moves on by itself")
+	tr.notify("slot:0")
+	check(done[0] and tr.is_finished() and not tr.active, "S17 the last step finishes the tutorial")
+	tr.start()
+	check(tr.index == 0 and tr.active, "S16 restart goes back to step 1")
+	tr.stop()
+	check(not tr.notify("jump"), "S16 a skipped tutorial ignores actions")
+	var filled := TutorialTracker.fill("Press {key:jump} for {slot:0} {odd}", func(tok: String) -> String:
+		return {"key:jump": "Space", "slot:0": "Drench"}.get(tok, ""))
+	check(filled == "Press Space for Drench {odd}", "S17 step text fills in keys and ability names")
+
+
+func test_s17_tutorial_data() -> void:
+	var d := load("res://data/ui/tutorial.tres") as TutorialData
+	var known := ["reach", "look", "jump", "target", "tooltip", "spender", "dodge", "interrupt", "rest", "menu", "read"]
+	var ok := true
+	var reach_ok := true
+	for st: Dictionary in d.steps:
+		var g := String(st.get("goal", ""))
+		if not (g in known or g.begins_with("slot:")):
+			ok = false
+		if g == "reach" and not (st.get("marker") is Vector3):
+			reach_ok = false
+	check(d.steps.size() >= 12 and ok, "S17 every tutorial step has a goal the game knows")
+	check(reach_ok, "S17 every walk-to step has a beacon spot")
+	check(d.steps[0]["goal"] == "reach" and d.steps[d.steps.size() - 1]["goal"] == "reach", "S17 starts by walking and ends at the portal")

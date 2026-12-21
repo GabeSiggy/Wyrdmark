@@ -126,6 +126,21 @@ Ability numbers are in `data/abilities/barrow_knight/` and `data/abilities/ogham
 | A74 | Not built yet: every class's "more abilities" table and combos, threat tables and taunt in groups, Gravel Storm and the Ley Line. | Scope |
 | A80 | **One-shot testing mode:** pressing F10 cycles damage normal, then ×5, then one-shot (every hit from you kills any enemy or boss outright, skipping its later phases), then normal again. Like the other testing keys it turns off Low Tide. `scripts/core/game.gd` (`cycle_debug_damage`), `scripts/enemies/enemy_base.gd` (`take_hit`). | New (Gabriel asked) |
 
+## Settings, controls and the tutorial (added 2026-12-20, spec `specs/settings-onboarding/spec.md`)
+
+| ID | Guess | Where | Status |
+| --- | --- | --- | --- |
+| A150 | **Esc opens the menu** when you have no target and no action camera (Esc still clears those first, like WoW). Start opens it on a controller. | `scripts/player/player.gd`, `scripts/core/settings.gd` | New |
+| A151 | **Solo pauses** while the menu is open; a group game won't pause. | `scripts/core/settings.gd` (`open_menu`) | New |
+| A152 | **Controller layout:** A jump, B dash, X/Y slots 1-2, RB/LB slots 3-4, RT/LT slots 5-6, D-pad up/right/left slots 7/9/10, D-pad down interact, R3 target, L3 rest, Back bag, Start menu. | `scripts/core/input_setup.gd` (`PAD`) | New |
+| A153 | **One key and one controller input per action.** Binding a key another action uses swaps the two. Esc and F7 to F12 can't be bound. | `scripts/core/input_setup.gd` | New |
+| A154 | **UI scale 75% to 130%.** At 150% the HUD's fixed layout overlaps on a 1600x900 window, so the cap is 130% until the HUD is re-laid out. | `data/ui/settings_tuning.tres` | New |
+| A155 | **Tooltip sizes** Small 13, Normal 16 (default, was 14), Large 20. | `data/ui/settings_tuning.tres` | New |
+| A156 | **Telegraph kinds** from the old colours: red Danger, yellow Spread (Stormbrand), white Mark (Judgment), blue Hazard (waves). The colour-blind palette is Okabe-Ito (vermilion, yellow, pink-purple, blue), checked by a unit test under simulated protanopia, deuteranopia and tritanopia. Symbols `!`, `< >`, `v`, `~`. | `scripts/core/telegraph.gd`, `data/ui/settings_tuning.tres` | New |
+| A157 | **Tutorial lives in the Training Yard**, 15 steps, starts the first time you enter, skippable and restartable from the menu. Practice telegraphs and the Casting Dummy never deal damage. | `data/ui/tutorial.tres`, `scripts/levels/training_tutorial.gd` | New |
+| A158 | **Settings file is separate from progress** (`user://wyrdmark_settings.cfg`). Autotests use their own file and skip the tutorial unless they test it. | `scripts/core/settings.gd` | New |
+| A159 | Rest at full health ends at once, so the tutorial counts pressing Rest out of combat as done. | `scripts/levels/training_tutorial.gd` | New |
+
 ## Answered by Gabriel (2026-12-17)
 
 1. A8: confirmed. The character faces the camera and A/D strafe.

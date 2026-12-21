@@ -10,7 +10,6 @@ signal damaged(amount: float)
 
 const SPEED := 6.5
 const JUMP_VELOCITY := 6.0
-const MOUSE_SENSITIVITY := 0.005
 
 var tuning: CombatTuning
 var max_health: float = 10000.0
@@ -267,8 +266,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				targeting.click_target(mb.position)
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var mm := event as InputEventMouseMotion
-		camera_yaw -= mm.relative.x * MOUSE_SENSITIVITY
-		camera_pitch = clampf(camera_pitch - mm.relative.y * MOUSE_SENSITIVITY, -1.3, 0.6)
+		# Sensitivity and invert-Y come from the settings menu (settings spec S11).
+		var turn := Settings.mouse_turn_per_pixel()
+		var y_sign := -1.0 if Settings.data.invert_mouse_y else 1.0
+		camera_yaw -= mm.relative.x * turn
+		camera_pitch = clampf(camera_pitch - mm.relative.y * turn * y_sign, -1.3, 0.6)
 	elif event.is_action_pressed(&"rest"):
 		start_rest()
 	elif event.is_action_pressed(&"interact"):
@@ -282,8 +284,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if action_camera:
 			action_camera = false
 			_update_mouse_mode()
-		else:
+		elif targeting.current_target != null:
 			targeting.clear_target()
+		else:
+			# Nothing left to clear: Esc opens the settings menu (settings spec S1).
+			Settings.open_menu()
 
 
 func _update_mouse_mode() -> void:
@@ -369,6 +374,8 @@ func _process(delta: float) -> void:
 	if aim_on != _aim_camera_was_on:
 		_aim_camera_was_on = aim_on
 		_update_mouse_mode()
+	_controller_look(delta)
+	camera.fov = Settings.data.fov
 	# Camera follows smoothly.
 	pivot.global_position = global_position + Vector3(0, 1.7, 0)
 	pivot.rotation = Vector3(camera_pitch, camera_yaw, 0.0)
@@ -391,6 +398,17 @@ func _process(delta: float) -> void:
 	elif carrying == &"name_rune":
 		_carry_mat.albedo_color = Color(1.0, 0.85, 0.3)
 	_body_mat.albedo_color = _base_color.lerp(Color(0.2, 0.5, 1.0), 0.5 if is_soaked() else 0.0)
+
+
+## Right-stick camera (settings spec S9, S10). The stick deadzone is set on the look actions.
+func _controller_look(delta: float) -> void:
+	var look := Input.get_vector(&"look_left", &"look_right", &"look_up", &"look_down")
+	if look == Vector2.ZERO:
+		return
+	var rate := Settings.pad_turn_per_second() * delta
+	var y_sign := -1.0 if Settings.data.invert_pad_y else 1.0
+	camera_yaw -= look.x * rate
+	camera_pitch = clampf(camera_pitch - look.y * rate * y_sign, -1.3, 0.6)
 
 
 func gear_power() -> float:

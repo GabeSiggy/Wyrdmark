@@ -42,7 +42,7 @@ To stop the game, close its window or press **F8** in the editor.
 | Tab | Next enemy in front of you |
 | Left click | Lock onto what you click (or what's under the crosshair in action camera) |
 | Y | Switch targeting: "locked target first" (default) or "crosshair first" |
-| Esc | Clear target / leave action camera |
+| Esc | Clear target / leave action camera. With nothing to clear, opens the **menu**: settings, key rebinding, UI scale, controller, colour-blind telegraphs and the tutorial |
 | C | Rest: sit down to eat and drink. Out of combat only; moving or getting hit stands you up |
 | B | Open your bag (boss loot is saved here) |
 | | **Stormcaller keys** (other classes below) |
@@ -58,6 +58,12 @@ To stop the game, close its window or press **F8** in the editor.
 | F | **Rain Ward**: take 30% less damage, heal while standing still |
 | E | Use (portals, runestone) |
 | H | Show or hide the controls panel |
+
+**Change any key:** press Esc (twice if you have a target), open the **Controls** tab, click the key next to an action and press the new one. If another action used that key, the two swap. **Reset controls** puts the defaults back.
+
+**Controller:** plug in an Xbox-style pad and play. Left stick moves, right stick looks, A jumps, X Y RB LB RT LT are bar slots 1 to 6, D-pad up/right/left are slots 7/9/10, B dashes, D-pad down interacts, R3 targets, Start opens the menu.
+
+**Tutorial:** the first time you enter the Training Yard a short tutorial (about 5 minutes) walks you through moving, targeting, your rotation, dodging, interrupting and resting. Skip or restart it from Esc > Tutorial.
 
 ### Barrow Knight keys
 

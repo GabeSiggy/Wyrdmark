@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="TutorialData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/tutorial/tutorial_data.gd" id="1_tut"]
+
+[resource]
+script = ExtResource("1_tut")
+steps = Array[Dictionary]([{
+"id": "move",
+"goal": "reach",
+"marker": Vector3(0, 0, 7),
+"text": "Walk to the glowing beacon with {key:move_forward} {key:move_left} {key:move_back} {key:move_right} (left stick on a controller)."
+}, {
+"id": "look",
+"goal": "look",
+"text": "Hold the right mouse button and move the mouse to look around (right stick on a controller). Your character turns with the camera."
+}, {
+"id": "jump",
+"goal": "jump",
+"text": "Press {key:jump} to jump."
+}, {
+"id": "target",
+"goal": "target",
+"text": "Press {key:tab_target} to target the nearest training dummy in front of you, or left-click one."
+}, {
+"id": "ability_1",
+"goal": "slot:0",
+"text": "Press {slotkey:0} to use {slot:0}. Your abilities sit on the bar at the bottom."
+}, {
+"id": "ability_2",
+"goal": "slot:1",
+"text": "Now press {slotkey:1} to use {slot:1}."
+}, {
+"id": "tooltip",
+"goal": "tooltip",
+"seconds": 12.0,
+"text": "Hover the mouse over any ability on your bar to read what it does, its cost and cooldown."
+}, {
+"id": "spender",
+"goal": "spender",
+"text": "Abilities carve runes into your Rune Slate (the 3 circles above your bar). Carve some, then press {spenderkey} to spend them with {spender}. Different rune mixes do different things."
+}, {
+"id": "dodge",
+"goal": "dodge",
+"text": "Coloured shapes on the ground show where an attack will land. Step out before the shape fills. These practice ones do no damage."
+}, {
+"id": "interrupt",
+"goal": "interrupt",
+"marker": Vector3(9, 0, 6),
+"text": "The Casting Dummy keeps casting. Target it ({key:tab_target} or click) and press {slotkey:6} ({slot:6}) while the cast bar fills to interrupt it."
+}, {
+"id": "dash",
+"goal": "slot:7",
+"text": "Press {slotkey:7} to use {slot:7}, your movement ability. Use it to get out of danger fast."
+}, {
+"id": "rest",
+"goal": "rest",
+"text": "Out of combat, press {key:rest} to rest and refill health. Wait a few seconds after fighting first; moving or getting hit stands you up."
+}, {
+"id": "menu",
+"goal": "menu",
+"text": "Press Esc with no target (press it again to clear your target) to open the menu: rebind keys, change UI size, and pick colour-blind-safe telegraphs. Close it with Esc."
+}, {
+"id": "stones",
+"goal": "read",
+"seconds": 8.0,
+"text": "The glowing class stones behind you, to the left of the portals, switch class ({key:interact}). The sparring dummies on the left hit back, for tank and healer practice."
+}, {
+"id": "portal",
+"goal": "reach",
+"marker": Vector3(-8, 0, 22),
+"text": "When you're ready, walk to the Saltgrave Barrow (Normal) portal and press {key:interact} to enter the dungeon."
+}])
