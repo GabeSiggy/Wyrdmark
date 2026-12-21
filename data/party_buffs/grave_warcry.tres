@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PartyBuffData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/party_buff_data.gd" id="1_buff"]
+
+[resource]
+script = ExtResource("1_buff")
+id = &"grave_warcry"
+display_name = "Grave Warcry"
+class_id = &"barrow_knight"
+family = &"physical_damage"
+kind = &"party"
+description = "Party: +5% physical damage. Only helps weapon fighters; a caster gets nothing from it."
+physical_damage = 0.05

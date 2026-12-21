@@ -41,7 +41,7 @@ func f(key: String) -> float:
 
 
 func dmg(amount: float) -> float:
-	return amount * Game.enemy_damage_scale()
+	return amount * Game.enemy_damage_scale() * outgoing_damage_multiplier()
 
 
 func player() -> Player:

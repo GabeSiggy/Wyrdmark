@@ -7,7 +7,7 @@ extends Resource
 @export var display_name: String = "Party Bot"
 ## tank, healer or dps
 @export var role: StringName = &"dps"
-## The class it stands in for: decides its party buff (Barrow Oath, Grove Blessing, Charged Air).
+## The class it stands in for: brings that class's default party buff or curse.
 @export var class_id: StringName = &"stormcaller"
 @export var max_health: float = 10000.0
 ## Share of damage taken it ignores (the stand-in tank's armour). [Guess]

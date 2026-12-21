@@ -18,7 +18,7 @@ func _class_ready() -> void:
 
 
 func _class_process(delta: float) -> void:
-	mana = minf(tuning.max_mana, mana + tuning.mana_regen_per_second * delta)
+	mana = minf(tuning.max_mana, mana + tuning.mana_regen_per_second * player.party_buff("mana_regen") * delta)
 	# Rain Ward heals 1% max health per second while standing still.
 	if player.auras.has(&"rain_ward") and not player.is_moving and not player.is_dead:
 		player.receive_heal(player.max_health * 0.01 * delta * (1.0 + lone_path_heal_bonus()), false)

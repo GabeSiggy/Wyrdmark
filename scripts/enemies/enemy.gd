@@ -37,7 +37,7 @@ func player() -> Player:
 
 
 func dmg(amount: float) -> float:
-	return amount * Game.enemy_damage_scale()
+	return amount * Game.enemy_damage_scale() * outgoing_damage_multiplier()
 
 
 func engage() -> void:
@@ -127,30 +127,32 @@ func _party_in(t: Telegraph) -> Array[Node3D]:
 
 
 func _do_special(p: Node3D) -> void:
+	# Squall Hex (group roles spec G18) slows trash casts, telegraph and cast bar alike.
+	var cast_time := data.special_cast_time / maxf(slow_multiplier(), 0.1)
 	var dist := global_position.distance_to(p.global_position)
 	match data.special:
 		&"cleave":
 			if dist > data.special_radius:
 				_special_timer = 1.0
 				return
-			_active_telegraph = Telegraph.cone(get_parent(), global_position, forward(), data.special_radius, data.special_angle, data.special_cast_time, _cone_hit)
-			start_cast(data.special_name, data.special_cast_time, false, Callable())
+			_active_telegraph = Telegraph.cone(get_parent(), global_position, forward(), data.special_radius, data.special_angle, cast_time, _cone_hit)
+			start_cast(data.special_name, cast_time, false, Callable())
 		&"spray":
 			if dist > data.special_radius:
 				_special_timer = 1.0
 				return
-			_active_telegraph = Telegraph.cone(get_parent(), global_position, p.global_position - global_position, data.special_radius, data.special_angle, data.special_cast_time, _spray_hit)
-			start_cast(data.special_name, data.special_cast_time, false, Callable())
+			_active_telegraph = Telegraph.cone(get_parent(), global_position, p.global_position - global_position, data.special_radius, data.special_angle, cast_time, _spray_hit)
+			start_cast(data.special_name, cast_time, false, Callable())
 		&"harpoon":
 			if dist > data.special_radius:
 				_special_timer = 1.0
 				return
-			_active_telegraph = Telegraph.line(get_parent(), global_position, p.global_position - global_position, data.special_radius, 1.6, data.special_cast_time, _harpoon_hit)
-			start_cast(data.special_name, data.special_cast_time, false, Callable())
+			_active_telegraph = Telegraph.line(get_parent(), global_position, p.global_position - global_position, data.special_radius, 1.6, cast_time, _harpoon_hit)
+			start_cast(data.special_name, cast_time, false, Callable())
 		&"brine_bolt":
-			start_cast(data.special_name, data.special_cast_time, true, _brine_bolt_done)
+			start_cast(data.special_name, cast_time, true, _brine_bolt_done)
 		&"keen":
-			start_cast(data.special_name, data.special_cast_time, true, _keen_done)
+			start_cast(data.special_name, cast_time, true, _keen_done)
 		&"ward_glyph":
 			if _glyph == null and _ward_cooldown <= 0.0:
 				_make_glyph()
@@ -159,7 +161,7 @@ func _do_special(p: Node3D) -> void:
 			Fx.burst(get_parent(), center(), Color(0.7, 0.7, 0.7), 1.2)
 		&"strangle":
 			if WaterZone.any_contains(get_tree(), p.global_position) and dist <= data.special_radius:
-				start_cast(data.special_name, data.special_cast_time, false, _strangle_done)
+				start_cast(data.special_name, cast_time, false, _strangle_done)
 			else:
 				_special_timer = 1.5
 

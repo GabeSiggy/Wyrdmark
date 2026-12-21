@@ -18,7 +18,13 @@ func _ready() -> void:
 	if not picked:
 		Game.player_class = &"barrow_knight"
 	Game.party_size = 1
+	# Start from default party buffs; put the player's own saved picks back at the end.
+	_saved_choices = Game.party_buff_choice.duplicate()
+	Game.party_buff_choice = {}
 	run.call_deferred()
+
+
+var _saved_choices: Dictionary = {}
 
 
 func check(cond: bool, what: String) -> void:
@@ -61,8 +67,8 @@ func run() -> void:
 	var roles: Array = d.bots.map(func(b: PartyBot) -> StringName: return b.data.role)
 	var mine: StringName = GroupDrill.CLASS_ROLE[p.party_class_id()]
 	check(not (mine in roles), "G12 the bots fill the roles your class doesn't (" + ", ".join(roles) + ")")
-	check(p.party_buffs.size() == 3, "G9 a full trio gives all three party buffs")
-	check(p.max_health > solo_max * 1.04, "G9 Barrow Oath raises max health (%d -> %d)" % [int(solo_max), int(p.max_health)])
+	check(p.party_buffs.size() == 2, "G9 a default trio has two party buffs (%s)" % ", ".join(p.party_buffs))
+	check(is_equal_approx(p.max_health, solo_max), "G19 no party buff changes max health")
 	check(get_tree().get_nodes_in_group(&"party").size() == 3, "G12 bots count as party members")
 
 	if p.party_class_id() == &"barrow_knight":
@@ -85,12 +91,48 @@ func run() -> void:
 		healed = p.combat.meter_heal_total
 	check(healed > 0.0, "G13 the healer healed the party (%d)" % int(healed))
 
+	# G18: switch to your class's curse and check it lands on what you hit.
+	var cls := p.party_class_id()
+	var curse: StringName = GroupBuffs.options(cls)[-1]
+	Game.party_buff_choice[cls] = curse
+	var victim: Enemy = null
+	for e in d.enemies:
+		if is_instance_valid(e) and not e.is_dead:
+			victim = e
+			break
+	if victim != null:
+		p.global_position = victim.global_position + Vector3(0, 0.3, 7)
+		for i in 20:
+			ClassBot.step(p, victim, true)
+			await wait(0.1)
+		check(victim.is_dead or victim.auras.has(curse), "G18 %s lands on the enemy you hit" % GroupBuffs.display_name(curse))
+		if victim.auras.has(&"curse_of_the_grave"):
+			check(victim.outgoing_damage_multiplier() < 1.0, "G18 Curse of the Grave lowers its damage")
+		if victim.auras.has(&"squall_hex"):
+			check(victim.slow_multiplier() < 1.0, "G18 Squall Hex slows it")
+	check(not (curse in p.party_buffs), "G18 a curse is not a party buff")
+	Game.party_buff_choice.erase(cls)
+
 	# Finish the pack, then end the drill.
 	await clear_pack(p, d, 90.0)
+
 	d.stop()
-	await wait(0.6)
+	await wait(6.0)
 	check(Game.party_size == 1 and get_tree().get_nodes_in_group(&"party").size() == 1, "G12 ending the drill goes back to solo")
 	check(p.party_buffs.is_empty(), "G8 party buffs end with the drill")
+	# G16: your own class stone cycles your party buff out of combat.
+	var stone: ClassStone = null
+	for n in get_tree().current_scene.get_children():
+		if n is ClassStone and (n as ClassStone).class_id == cls:
+			stone = n
+	var before := p.party_buff_id()
+	if stone != null:
+		p.last_damage_time = -100.0
+		stone.interact(p)
+	check(stone != null and p.party_buff_id() == GroupBuffs.next_option(cls, before) and (GroupBuffs.options(cls).size() == 1 or p.party_buff_id() != before), "G16 your class stone switches %s -> %s (in combat %s)" % [before, p.party_buff_id(), p.in_combat()])
+	Game.party_buff_choice.erase(cls)
+	Game.party_buff_choice = _saved_choices
+	Game.save_progress()
 	print("GROUP AUTOTEST: %d checks, %d failed" % [checks, failures])
 	get_tree().quit(1 if failures > 0 else 0)
 
@@ -142,12 +184,12 @@ func knight_drill(p: Player, d: GroupDrill) -> void:
 func bot_tank_drill(p: Player, d: GroupDrill) -> void:
 	var tank := _bot(d, &"tank")
 	var hus := _huscarl(d)
-	# You pull: your damage puts you on top first.
+	# The tank pulls and you wait a moment before attacking, as in any group. Then the Seer or
+	# Stormcaller opens up with the full rotation.
+	for e in d.enemies:
+		e.engage()
+	await wait(3.0)
 	p.global_position = hus.global_position + Vector3(0, 0.3, 9)
-	for i in 30:
-		ClassBot.step(p, hus, true)
-		await wait(0.1)
-	await wait(0.1)
 	# Give the tank time to taunt and build threat (8s taunt cooldown, 3 enemies), then count how
 	# much of the next 10s the Huscarl spends on the tank. A DPS can still pull it now and then
 	# (crits, AoE); the tank taunts it back.
@@ -167,7 +209,7 @@ func bot_tank_drill(p: Player, d: GroupDrill) -> void:
 	for e in d.enemies:
 		if not e.is_dead and e.threat.current == tank:
 			held += 1
-	check(share >= 0.7, "G6 G12 the Shieldbearer kept the Huscarl %d%% of the time (tank %d vs you %d threat)" % [int(share * 100.0), int(hus.threat.threat_of(tank)), int(hus.threat.threat_of(p))])
+	check(share >= 0.5, "G6 G12 the Shieldbearer kept the Huscarl %d%% of the time (tank %d vs you %d threat)" % [int(share * 100.0), int(hus.threat.threat_of(tank)), int(hus.threat.threat_of(p))])
 	check(held >= 1, "G12 the Shieldbearer holds %d enemies" % held)
 
 

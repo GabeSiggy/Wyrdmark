@@ -384,6 +384,10 @@ func _process(delta: float) -> void:
 	var expired := auras.tick(delta)
 	if &"bindrune_seal" in expired:
 		bound()
+	# Birch Blessing (G15): a little healing every second in combat.
+	var regen := party_buff("regen_per_second")
+	if regen > 0.0 and in_combat() and health < max_health:
+		health = minf(max_health, health + max_health * regen * receive_heal_multiplier() * delta)
 	# Slow out-of-combat regen; Rest (C) is the fast way back to full.
 	if not in_combat() and health < max_health:
 		health = minf(max_health, health + max_health * tuning.out_of_combat_heal_per_second * delta)
@@ -415,18 +419,24 @@ func threat_multiplier() -> float:
 	return combat.threat_multiplier() if combat != null else 1.0
 
 
-## "max_health", "healing_taken" or "damage_dealt" multiplier from party buffs (1.0 solo).
+## The party buff or curse this player brings (picked at the class stone, G16).
+func party_buff_id() -> StringName:
+	var c := party_class_id()
+	return GroupBuffs.valid_choice(c, Game.party_buff_choice.get(c, &""))
+
+
+## "physical_damage", "mana_regen" (multipliers) or "regen_per_second" from party buffs (solo: none).
 func party_buff(key: String) -> float:
-	return float(_party_mults.get(key, 1.0))
+	return float(_party_mults.get(key, 0.0 if key == "regen_per_second" else 1.0))
 
 
 func _refresh_party_buffs() -> void:
 	var gt := GroupRolesTuning.load_default()
-	var buffs := GroupBuffs.active(GroupBuffs.party_classes(get_tree()), Game.party_size, gt)
+	var buffs := GroupBuffs.active(GroupBuffs.party_choices(get_tree()), Game.party_size, gt)
 	if buffs == party_buffs:
 		return
 	party_buffs = buffs
-	_party_mults = GroupBuffs.multipliers(buffs, gt)
+	_party_mults = GroupBuffs.multipliers(buffs)
 	_apply_gear()
 
 
@@ -437,7 +447,6 @@ func gear_power() -> float:
 func _apply_gear() -> void:
 	var frac := health / max_health if max_health > 0.0 else 1.0
 	max_health = tuning.max_health * (0.5 + 0.5 * gear_power()) * (combat.max_health_multiplier() if combat != null else 1.0)
-	max_health *= party_buff("max_health")
 	health = max_health * frac
 
 
@@ -567,13 +576,16 @@ func shield_total() -> float:
 	return total
 
 
+## Class multiplier on healing received (Unquiet Rest doubles it).
+func receive_heal_multiplier() -> float:
+	return combat.healing_taken_multiplier() if combat != null else 1.0
+
+
 ## Heals the player. Returns how much health was actually restored (overhealing doesn't count).
 func receive_heal(amount: float, show_text: bool = true) -> float:
 	if is_dead or amount <= 0.0:
 		return 0.0
-	if combat != null:
-		amount *= combat.healing_taken_multiplier()
-	amount *= party_buff("healing_taken")
+	amount *= receive_heal_multiplier()
 	var before := health
 	health = minf(max_health, health + amount)
 	if show_text and amount >= 1.0:

@@ -429,7 +429,9 @@ func deal_damage(target: EnemyBase, base: float, school: StringName, a: AbilityD
 		return null
 	var amount := base * Game.debug_damage_multiplier * player.gear_power() * (1.0 + lone_path_damage_bonus())
 	amount *= _class_damage_multiplier(target, school)
-	amount *= player.party_buff(&"damage_dealt")
+	# Grave Warcry (G15): only physical hits get stronger.
+	if school == &"physical":
+		amount *= player.party_buff("physical_damage")
 	var hit := HitInfo.new()
 	hit.is_crit = randf() < tuning.crit_chance
 	if hit.is_crit:

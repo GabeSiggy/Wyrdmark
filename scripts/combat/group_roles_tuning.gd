@@ -17,14 +17,9 @@ extends Resource
 @export var threat_warning_share: float = 0.9
 
 @export_group("Party buffs")
-## Party buffs only turn on in a party at least this big (G9). [Guess] 2: solo keeps Lone Path only.
+## Party buffs and curses only turn on in a party at least this big (G9). [Guess] 2: solo keeps
+## Lone Path only. The buffs themselves are in res://data/party_buffs/.
 @export var party_buff_min_party_size: int = 2
-## Barrow Oath (Barrow Knight): extra max health for the party. [Guess]
-@export var barrow_oath_max_health: float = 0.05
-## Grove Blessing (Ogham Seer): extra healing received for the party. [Guess]
-@export var grove_blessing_healing_taken: float = 0.05
-## Charged Air (Stormcaller): extra damage dealt for the party. [Guess]
-@export var charged_air_damage: float = 0.03
 
 
 static func load_default() -> GroupRolesTuning:

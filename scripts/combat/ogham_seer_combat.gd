@@ -108,7 +108,7 @@ func _check_use(a: AbilityData, _target: EnemyBase) -> String:
 
 
 func _class_process(delta: float) -> void:
-	sap = minf(st.max_sap, sap + st.sap_regen_per_second * delta)
+	sap = minf(st.max_sap, sap + st.sap_regen_per_second * player.party_buff("mana_regen") * delta)
 	if pebbles < st.max_pebbles:
 		_regrow_timer += delta
 		if _regrow_timer >= st.pebble_regrow_seconds:

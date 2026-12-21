@@ -572,6 +572,7 @@ const PLAYER_AURAS := {
 const ENEMY_AURAS := {
 	&"soaked": "Soaked", &"warded": "Warded", &"shelled": "Shell Up", &"locked_out": "Locked out", &"named": "NAMED",
 	&"rooted": "Rooted", &"taunted": "Taunted", &"rended": "Rended",
+	&"curse_of_the_grave": "Curse of the Grave", &"hawthorn_hex": "Hawthorn Hex", &"squall_hex": "Squall Hex",
 }
 
 
@@ -590,7 +591,7 @@ func _update_player() -> void:
 		t = "Carrying a NAME RUNE (carve it at the runestone)  " + t
 	var buffs: Array[String] = []
 	for b in player.party_buffs:
-		buffs.append(GroupBuffs.BUFF_NAMES.get(b, String(b)))
+		buffs.append(GroupBuffs.display_name(b))
 	if not buffs.is_empty():
 		t = "Party: " + ", ".join(buffs) + ("  " + t if t != "" else "")
 	_player_auras.text = t

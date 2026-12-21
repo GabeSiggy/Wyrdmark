@@ -79,6 +79,11 @@ func threat_multiplier() -> float:
 	return data.threat_multiplier
 
 
+## Bots bring their class's default party buff (G16).
+func party_buff_id() -> StringName:
+	return GroupBuffs.default_for(data.class_id)
+
+
 func center() -> Vector3:
 	return global_position + Vector3(0, 1.0, 0)
 
@@ -91,7 +96,7 @@ func apply_soaked(seconds: float) -> void:
 	auras.apply(&"soaked", seconds)
 
 
-func take_damage(amount: float, _school: StringName = &"physical", _source_name: String = "", show_text: bool = true) -> float:
+func take_damage(amount: float, school: StringName = &"physical", _source_name: String = "", show_text: bool = true) -> float:
 	if is_dead or amount <= 0.0:
 		return 0.0
 	if Game.debug_god_mode:
@@ -114,11 +119,10 @@ func take_damage(amount: float, _school: StringName = &"physical", _source_name:
 	return amount
 
 
-## Heals and returns how much health was restored (party buff Grove Blessing applies).
+## Heals and returns how much health was restored.
 func receive_heal(amount: float, show_text: bool = true) -> float:
 	if is_dead or amount <= 0.0:
 		return 0.0
-	amount *= float(_mults.get("healing_taken", 1.0))
 	var before := health
 	health = minf(max_health, health + amount)
 	if show_text and amount >= 1.0:
@@ -171,6 +175,9 @@ func _process(delta: float) -> void:
 	if is_dead:
 		return
 	auras.tick(delta)
+	var regen := float(_mults.get("regen_per_second", 0.0))
+	if regen > 0.0 and enemy != null:
+		health = minf(max_health, health + max_health * regen * delta)
 	if auras.has(&"stunned"):
 		return
 	_taunt_timer -= delta
@@ -186,11 +193,8 @@ func _process(delta: float) -> void:
 
 func _refresh_party_buffs() -> void:
 	var gt := GroupRolesTuning.load_default()
-	var buffs := GroupBuffs.active(GroupBuffs.party_classes(get_tree()), Game.party_size, gt)
-	_mults = GroupBuffs.multipliers(buffs, gt)
-	var frac := health / max_health if max_health > 0.0 else 1.0
-	max_health = _base_max_health * float(_mults.get("max_health", 1.0))
-	health = max_health * frac
+	var buffs := GroupBuffs.active(GroupBuffs.party_choices(get_tree()), Game.party_size, gt)
+	_mults = GroupBuffs.multipliers(buffs)
 
 
 static func fighting_enemies(tree: SceneTree) -> Array[EnemyBase]:
@@ -298,8 +302,11 @@ func _attack(delta: float) -> void:
 	_attack_timer = data.attack_seconds
 	if global_position.distance_to(enemy.global_position) > data.preferred_range + 3.0:
 		return
-	var amount := data.damage_per_second * data.attack_seconds * float(_mults.get("damage_dealt", 1.0))
-	var hit := HitInfo.make(amount, &"physical", data.id, display_name, self)
+	var amount := data.damage_per_second * data.attack_seconds
+	if data.class_id == &"barrow_knight":
+		amount *= float(_mults.get("physical_damage", 1.0))
+	var school := &"physical" if data.class_id == &"barrow_knight" else &"lightning"
+	var hit := HitInfo.make(amount, school, data.id, display_name, self)
 	if data.preferred_range > 5.0:
 		Fx.streak(get_parent(), center(), enemy.center(), data.body_color.lightened(0.5), 0.05, 0.15)
 	enemy.take_hit(hit)

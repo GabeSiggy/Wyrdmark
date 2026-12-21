@@ -166,6 +166,9 @@ func incoming_damage_multiplier(_hit: HitInfo) -> float:
 	# Marrow Rend: takes more damage from everyone while it bleeds.
 	if auras.has(&"rended"):
 		m *= 1.0 + auras.value(&"rended")
+	# Hawthorn Hex (group roles spec G18): takes more damage from everyone.
+	if auras.has(&"hawthorn_hex"):
+		m *= 1.0 + auras.value(&"hawthorn_hex")
 	return m
 
 
@@ -183,6 +186,7 @@ func take_hit(hit: HitInfo) -> void:
 	var color := Fx.school_color(hit.school)
 	Fx.floating_text(get_parent(), center() + Vector3(0, 0.8, 0), text, color, hit.is_crit)
 	_add_damage_threat(hit)
+	_apply_curse(hit)
 	damaged.emit(self, hit)
 	_on_damaged(hit)
 	if health <= 0.0:
@@ -201,6 +205,27 @@ func _add_damage_threat(hit: HitInfo) -> void:
 	if src.has_method(&"threat_multiplier"):
 		mult = src.call(&"threat_multiplier")
 	threat.add(src, hit.amount * mult)
+
+
+## A member whose chosen party buff is a curse puts it on enemies they hit (group roles spec G18).
+func _apply_curse(hit: HitInfo) -> void:
+	if is_dead or hit.source == null or not is_instance_valid(hit.source):
+		return
+	var d := GroupBuffs.curse_to_apply(hit.source, Game.party_size, GroupRolesTuning.load_default())
+	if d == null:
+		return
+	var value := d.curse_damage_dealt_reduction + d.curse_damage_taken + d.curse_slow
+	auras.apply(d.id, d.curse_seconds, value)
+
+
+## Curse of the Grave: a cursed enemy deals less damage. Enemy.dmg() and BossBase.dmg() use it.
+func outgoing_damage_multiplier() -> float:
+	return 1.0 - auras.value(&"curse_of_the_grave") if auras.has(&"curse_of_the_grave") else 1.0
+
+
+## Squall Hex: a cursed enemy moves and casts slower.
+func slow_multiplier() -> float:
+	return 1.0 - auras.value(&"squall_hex") if auras.has(&"squall_hex") else 1.0
 
 
 ## True while this enemy is fighting (trash in combat, a boss engaged).
@@ -385,7 +410,7 @@ func desired_velocity() -> Vector3:
 func _physics_process(delta: float) -> void:
 	if is_dead:
 		return
-	var v := desired_velocity()
+	var v := desired_velocity() * slow_multiplier()
 	if _pull_remaining > 0.0:
 		_pull_remaining -= delta
 		var to := _pull_point - global_position

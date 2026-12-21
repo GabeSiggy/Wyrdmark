@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PartyBuffData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/party_buff_data.gd" id="1_buff"]
+
+[resource]
+script = ExtResource("1_buff")
+id = &"squall_hex"
+display_name = "Squall Hex"
+class_id = &"stormcaller"
+family = &"enemy_slow"
+kind = &"curse"
+description = "Curse: enemies you hit move and cast 15% slower for 8s. Best for kiting, adds and catching casts to interrupt."
+curse_seconds = 8.0
+curse_slow = 0.15

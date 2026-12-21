@@ -10,6 +10,3 @@ taunt_bonus = 0.1
 pull_threat = 1.0
 threat_warning_share = 0.9
 party_buff_min_party_size = 2
-barrow_oath_max_health = 0.05
-grove_blessing_healing_taken = 0.05
-charged_air_damage = 0.03

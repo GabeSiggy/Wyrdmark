@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PartyBuffData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/party_buff_data.gd" id="1_buff"]
+
+[resource]
+script = ExtResource("1_buff")
+id = &"hawthorn_hex"
+display_name = "Hawthorn Hex"
+class_id = &"ogham_seer"
+family = &"enemy_damage_taken"
+kind = &"curse"
+description = "Curse: enemies you hit take 4% more damage from everyone for 8s. Best when a boss has to die fast. Stacks with Marrow Rend."
+curse_seconds = 8.0
+curse_damage_taken = 0.04
