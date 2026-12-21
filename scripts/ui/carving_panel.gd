@@ -96,7 +96,7 @@ func _refresh() -> void:
 	for c in _stone_box.get_children():
 		c.queue_free()
 	if gear.is_empty():
-		_gear_box.add_child(GameWindow.label("No gear in your bag.\nBoss loot lands here (F8 gives test items).", 14, Color(0.7, 0.7, 0.75)))
+		_gear_box.add_child(GameWindow.label("No gear in your bag.\nBoss loot lands here (F4 gives test items).", 14, Color(0.7, 0.7, 0.75)))
 	for i in gear:
 		var it := Game.bag.items[i]
 		var runes := fusion.describe(it)

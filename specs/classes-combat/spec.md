@@ -457,7 +457,7 @@ Combat is built from small Godot nodes on each character, and every ability is a
 - `tuning/lone_path.tres`: bonuses by class and party size.
 - `tuning/combat_globals.tres`: base GCD, GCD floor, threat multiplier, out-of-combat rune fade.
 
-**As built (2026-12-17).** Shared rules live in `scripts/combat/class_combat.gd` (`ClassCombat`); each class extends it (`StormcallerCombat`, `BarrowKnightCombat`, `OghamSeerCombat`). Each class has a `data/classes/<class>.tres` file whose `bar` lists the 10 abilities in slot order, so a later loadout system (pick some abilities from a bigger pool) only changes that list. Class-wide numbers (Grit rules, Ogham Stone pulses, Lone Path) are in `data/tuning/<class>_tuning.tres`. Threat tables, the taunt's group effect and party members are not built (solo only); the Training Yard has a sparring partner to practise healing on.
+**As built (2026-12-17).** Shared rules live in `scripts/combat/class_combat.gd` (`ClassCombat`); each class extends it (`StormcallerCombat`, `BarrowKnightCombat`, `OghamSeerCombat`). Each class has a `data/classes/<class>.tres` file with its ability `pool` and `default_loadout` (updated 2026-12-20, see `specs/build-discovery/spec.md`). Class-wide numbers (Grit rules, Ogham Stone pulses, Lone Path) are in `data/tuning/<class>_tuning.tres`. Threat tables, the taunt's group effect and party members are not built (solo only); the Training Yard has a sparring partner to practise healing on.
 
 **Flow of one ability press:** input → `AbilityCaster` checks GCD, cooldown and cost → `TargetSelector` picks or aims → cast or instant → effects apply through `AuraHandler` and `CombatStats` → `RuneSlate` carves or spends → UI updates.
 
@@ -477,12 +477,12 @@ Build order runs from the shared frame to one playable class, then the other two
 - [ ] **T10** Lone Path party scaling and encounter fail/reset rules. (C10, C11, C12)
 - [ ] **T11** Combat UI: action bar, Slate display, resource bars, target frame, cast bar.
 - [ ] **T12** Solo playtest of each class on one trash pack and one boss; tune `.tres` numbers.
-- [ ] **T13** `Loadout` pure class (no scene nodes): slot kinds, fixed slots, validation, cooldowns kept across swaps. Unit tests in `tests/run_tests.gd`. (C16, C17, C18, C20)
-- [ ] **T14** Data: add `slot_kind`, `range_style` and `pairs_with` to ability `.tres`; add `classes/<class>_loadout.tres` with slot layout and default loadout. (C15, C23)
-- [ ] **T15** Action bar and keys read from the loadout: 1 to 6, Q ultimate, G role, plus R, Shift, T, F. (C16)
-- [ ] **T16** Loadout screen (spellbook): pick abilities per slot, filter by melee or ranged, show "Pairs with" hints. (C21)
-- [ ] **T17** 3 saved loadouts per character and the swap timing rules. (C19, C22)
-- [ ] **T18** Stormcaller playstyle abilities (Thunder Fist, Breaker, Squall Step, Stormcharged Skin, Gale Runner), then the Knight's and Seer's.
+- [x] **T13** `Loadout` pure class (no scene nodes): slot kinds, fixed slots, validation, cooldowns kept across swaps. Unit tests in `tests/run_tests.gd`. (C16, C17, C18, C20)
+- [x] **T14** Data: add `slot_kind`, `range_style` and `pairs_with` to ability `.tres`; add `classes/<class>_loadout.tres` with slot layout and default loadout. (C15, C23) Built as `pool` and `default_loadout` inside `classes/<class>.tres`; the slot layout is in `scripts/combat/loadout.gd`.
+- [x] **T15** Action bar and keys read from the loadout: 1 to 6, Q ultimate, G role, plus R, Shift, T, F. (C16)
+- [x] **T16** Loadout screen (spellbook): pick abilities per slot, filter by melee or ranged, show "Pairs with" hints. (C21)
+- [x] **T17** 3 saved loadouts per character and the swap timing rules. (C19, C22)
+- [x] **T18** Stormcaller playstyle abilities (Thunder Fist, Breaker, Squall Step, Stormcharged Skin, Gale Runner), then the Knight's and Seer's. Built 2026-12-20 with the build-discovery spec (BT5 to BT9); see that spec for what is left.
 - [ ] **T19** Playtest Stormcaller ranged, melee and hybrid builds against dummies and in Saltgrave; tune combo bonuses. (C24)
 
 ## Open questions

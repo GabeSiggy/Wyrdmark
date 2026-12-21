@@ -60,7 +60,7 @@ Gearing spec R8 (carve), R9 (fuse, with ??? previews), R10 (recipe book), R11 (p
 ### Pool abilities
 
 - **B20 Defaults are complete.** GIVEN each class's default loadout from the classes spec (the bold names), WHEN the game loads, THEN every ability in it is built and the loadout passes C16 and C18.
-- **B21 Real choice.** GIVEN any class, WHEN the loadout screen opens, THEN at least one slot kind of Core, Flex, Ultimate, Movement and Guard offers more abilities than slots, and there are at least 4 passives to pick 2 from.
+- **B21 Real choice.** GIVEN any class, WHEN the loadout screen opens, THEN Core and Flex together offer more abilities than their 5 slots, Movement offers at least 2, and there are at least 4 passives to pick 2 from. (Second Ultimate and Guard picks for every class come with BT10.)
 
 ## Design
 
@@ -124,16 +124,22 @@ Fire + Haste is **Phoenix** (confirmed). The other 54 names are \[Guess\] and li
 
 Each task names the requirements it covers.
 
-- [ ] **BT1** `Loadout` and `LoadoutBook` pure classes with unit tests. (C16, C17, C18, C20, C22, B1)
-- [ ] **BT2** Data: `slot_kind`, `range_style`, `pairs_with` on every ability; `pool` and `default_loadout` on every class. (C23, B6, B20)
-- [ ] **BT3** Bar and keys read the loadout; Q and G keys; empty slots; `has_passive`. (B1, B2)
-- [ ] **BT4** Build codes: encode, decode, check letter, errors. Unit tests. (B7 to B11)
-- [ ] **BT5** Loadout screen with save slots, copy and load code. (B3, B4, B5, C19, C21)
-- [ ] **BT6** Rune table data, `RuneFusion` and `RecipeBook` with unit tests (every pair has a family, chances sum to 100%). (B13 to B16, B18, gearing T1, T9, T10)
-- [ ] **BT7** Carving bench and recipe book windows; a test key to get rune stones and a gear piece. (B12, B14, B15, B17, B18, B19, gearing T11)
-- [ ] **BT8** Default-loadout abilities: Stormcaller Downpour, Static, Gale Runner; Knight Cairn Slam, Crown of the Barrow King, Bone Armor, Chill of the Mound; Seer Seed Pebble, Gravel Storm, Ley Line, Deep Pouch. (B20)
-- [ ] **BT9** Playstyle abilities and passives (classes spec T18) so each class has real choices. (B21)
+- [x] **BT1** `Loadout` and `LoadoutBook` pure classes with unit tests. (C16, C17, C18, C20, C22, B1)
+- [x] **BT2** Data: `slot_kind`, `range_style`, `pairs_with` on every ability; `pool` and `default_loadout` on every class. (C23, B6, B20)
+- [x] **BT3** Bar and keys read the loadout; Q and G keys; empty slots; `has_passive`. (B1, B2)
+- [x] **BT4** Build codes: encode, decode, check letter, errors. Unit tests. (B7 to B11)
+- [x] **BT5** Loadout screen with save slots, copy and load code. (B3, B4, B5, C19, C21)
+- [x] **BT6** Rune table data, `RuneFusion` and `RecipeBook` with unit tests (every pair has a family, chances sum to 100%). (B13 to B16, B18, gearing T1, T9, T10)
+- [x] **BT7** Carving bench and recipe book windows; a test key to get rune stones and a gear piece. (B12, B14, B15, B17, B18, B19, gearing T11)
+- [x] **BT8** Default-loadout abilities: Stormcaller Downpour, Static, Gale Runner; Knight Cairn Slam, Crown of the Barrow King, Bone Armor, Chill of the Mound; Seer Seed Pebble, Gravel Storm, Ley Line, Deep Pouch. (B20)
+- [x] **BT9** Playstyle abilities and passives (classes spec T18) so each class has real choices, plus their 4 combos (Javelin + Chains, Lantern + Rot Field, Staff + Seed Pebble, Root Sweep + Ogham Stone). (B21)
 - [ ] **BT10** The rest of each class's "more abilities" table and the combos, a class at a time.
+
+## As built (2026-12-20)
+
+- Pools now: Stormcaller 20, Barrow Knight 22, Ogham Seer 21 (passives included). Still to build (BT10): Ball Lightning, Brine Lance, Undertow, Waterspout, Fog Bank, Thunderbird Form; Wight's Grasp, Grave Bargain, Hungering Blade, Shroud of the Barrow, Raise Thrall; Thorn Sling, Cairn Burst, Rootbind, Hawthorn Hedge, Sacred Grove; and the combos that need them.
+- Tests: `tests/run_tests.gd` (loadout rules, codes, fusion table, carving, book), `--autotest=builds` (windows, swaps, codes and carving in the real game, with screenshots), `--autotest=pool --class=<class>` (every pool ability fires, every passive runs).
+- Guesses are logged as A160 to A169 in `docs/ASSUMPTIONS.md`.
 
 ## Open questions
 

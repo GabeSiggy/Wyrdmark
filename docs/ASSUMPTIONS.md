@@ -126,6 +126,21 @@ Ability numbers are in `data/abilities/barrow_knight/` and `data/abilities/ogham
 | A74 | Not built yet: every class's "more abilities" table and combos, threat tables and taunt in groups, Gravel Storm and the Ley Line. | Scope |
 | A80 | **One-shot testing mode:** pressing F10 cycles damage normal, then ×5, then one-shot (every hit from you kills any enemy or boss outright, skipping its later phases), then normal again. Like the other testing keys it turns off Low Tide. `scripts/core/game.gd` (`cycle_debug_damage`), `scripts/enemies/enemy_base.gd` (`take_hit`). | New (Gabriel asked) |
 
+## Loadouts, rune fusions and build codes (added 2026-12-20, `specs/build-discovery/spec.md`)
+
+| ID | Assumption | Where | Kind |
+| --- | --- | --- | --- |
+| A160 | **Bar keys follow the loadout spec:** 1 2 Core, 3 4 5 Flex, 6 Spender, **Q Ultimate**, R Interrupt, Shift Movement, T F Guard, **G Role**. Some abilities moved: Maelstrom and the other ultimates go from 6 or 4 to Q, Call the Thunderhead from 5 to 6, the Knight's Death's Toll from 6 to T, Grave Call from T to G, the Seer's Return from the Mound from 6 to G. | `scripts/combat/loadout.gd`, `scripts/core/input_setup.gd` | Spec |
+| A161 | **Unquiet Rest is now an Ultimate pick.** The spec's default Knight loadout has Crown of the Barrow King, so a fresh Knight no longer cheats death. Slot Unquiet Rest on Q (press P) for the old safety. | `data/classes/barrow_knight.tres` | Spec |
+| A162 | **Build codes** look like `WM1-SC-12B4356789A0-CD-C`: version, class, one character per slot, then the passives and a check letter. They hold the loadout only (no gear or runes). Old codes keep working because new abilities only ever go at the end of a class's pool. | `scripts/combat/loadout.gd` | New |
+| A163 | **Carving bench in the Training Yard** (east of the start, E to use). It moves to the hub when there is one. **F4** gives a test gear piece, 4 random rune stone pairs and 2 Polishing Grit, so you can try fusions without farming. | `scripts/levels/carving_bench.gd`, `scripts/core/game.gd` | New |
+| A164 | **Runes don't change combat numbers yet.** Carving, fusing, the ??? previews, discovery and polishing all work, but rune stats and twists (Phoenix Burning, Rebirth) wait for the stat system (gearing T13 and T14). | `scripts/items/rune_fusion.gd` | New |
+| A165 | **A 10th rune, Might** (the main stat rune from the gearing spec), now drops in Saltgrave too. The 54 fusion family names other than Phoenix are guesses (Magma, Blizzard, Thunderstone, Berserker, Sage...). Rename any in `data/runes/rune_table.tres`. Pure (same rune twice) = 150% of one rune. | `data/runes/rune_table.tres`, `scripts/dungeon/loot_table.gd` | Spec numbers, New names |
+| A166 | **Fused values:** each of the two runes rolls between the tier's low and high share of its own best value (Plain 40 to 80%, Twisted 60 to 100%, higher tiers 100%). | `data/runes/rune_table.tres` | Spec |
+| A167 | **New ability numbers are first guesses**, all in data: Thunder Fist 700 damage for 6 mana, Breaker 400, Squall Step 500, Grave Javelin 600, Barrow Lantern 160 a second, Blackthorn Staff 420, Root Sweep 380 plus a 250/s heal for 6s, Seed Pebble 6,000 heal (900 damage if it hits an enemy), Gravel Storm half a Pebble Shot per stone and no rune. Passive numbers are in `loadout_tuning.tres`. Wayfinder Stone (Seer movement, 30s) was added early so the Seer has two movement picks. | `data/abilities/**`, `data/tuning/loadout_tuning.tres` | Spec says the effect, numbers New |
+| A168 | **Two passives are partial:** Bloodsworn's "Grave runes make 20% less threat" waits for threat tables (only the +25% Blood healing works). Stonehide's "+15% armor" is 15% less damage taken while an enemy is within 5m. | `scripts/combat/barrow_knight_combat.gd`, `ogham_seer_combat.gd` | New |
+| A169 | **Loadout screen rules:** a change goes on the bar the moment the loadout is valid, and is saved. You can open the screen in combat to look, but not change anything. Autotests always use the default loadout and never save loadouts or fusion discoveries. | `scripts/ui/loadout_screen.gd`, `scripts/core/game.gd` | New |
+
 ## Answered by Gabriel (2026-12-17)
 
 1. A8: confirmed. The character faces the camera and A/D strafe.

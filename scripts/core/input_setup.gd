@@ -32,7 +32,7 @@ const KEYS := {
 	&"toggle_action_camera": [KEY_V],
 	&"toggle_help": [KEY_H],
 	&"debug_gear": [KEY_F7],
-	&"debug_runes": [KEY_F8],
+	&"debug_runes": [KEY_F4],
 	&"debug_god_mode": [KEY_F9],
 	&"debug_damage": [KEY_F10],
 	&"debug_skip": [KEY_F11],

@@ -285,7 +285,7 @@ func _load_builds(cfg: ConfigFile) -> void:
 	recipe_book.load_from(_fusion_save)
 
 
-## Testing key F8: a plain test gear piece, a few rune stones and Polishing Grit, so the
+## Testing key F4: a plain test gear piece, a few rune stones and Polishing Grit, so the
 ## carving bench can be tried without farming bosses (A163).
 func give_test_rune_kit() -> void:
 	var rng := RandomNumberGenerator.new()
