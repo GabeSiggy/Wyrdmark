@@ -22,7 +22,7 @@ Wispmire Hollow is a Celtic fairy mound (a *sídhe*, the hills where the fair fo
 **Goals**
 
 - Make the melee and hybrid loadouts (classes spec, "Ability loadouts", PR #2) feel like a real choice, not a curiosity.
-- Give every class one strong tool and one problem to solve, so no class is shut out.
+- Some classes shine here and some struggle, and that is the point (class identity spec, I12). Every class can still clear it solo, maybe slower.
 - Reuse Saltgrave's systems (party-size variants, feats, Wyrd luck, loot rules) so this is mostly new content, not new code.
 
 **In scope:** one route, Normal and Hard, 4 enemy families, 3 bosses, one optional event, 8 feats, a full themed loot table.

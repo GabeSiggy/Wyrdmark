@@ -214,13 +214,13 @@ These become data files in the game (for example `data/gearing/*.json`), so tuni
 | Stat | Kind | Secondary pool weight |
 | --- | --- | --- |
 | Stamina | Base | Fixed share |
-| Main stat (per class) | Base | Fixed share |
+| Main stat (per class family) | Base | Fixed share |
 | Crit | Secondary | 30 \[Guess\] |
 | Haste | Secondary | 30 \[Guess\] |
 | Mastery | Secondary | 20 \[Guess\] |
 | Versatility | Secondary | 20 \[Guess\] |
 
-Stat names are placeholders until classes are designed. Secondary roll range: 80% to 120% of its share of the budget. \[Guess\]
+Stat names are placeholders until classes are designed. Main stats are shared by families of classes (for example physical and spell \[Guess\]), so a main-stat enchant, rune or buff can be useless to some classes (class identity spec, I8). Secondary roll range: 80% to 120% of its share of the budget. \[Guess\]
 
 ### Loot
 
