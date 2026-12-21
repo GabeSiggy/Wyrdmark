@@ -360,6 +360,9 @@ func slow_multiplier() -> float:
 		m *= 1.0 - 0.1 * auras.value(&"grave_chill")
 	if auras.has(&"fog_bank"):
 		m *= 1.3
+	# Waystone Stride (zone spec Z18): faster out of combat in Cairnmoor.
+	if auras.has(&"waystone_stride") and not in_combat():
+		m *= 1.0 + auras.value(&"waystone_stride")
 	return maxf(m, 0.3)
 
 

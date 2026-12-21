@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ZoneEventData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/zone/zone_event_data.gd" id="1_event"]
+
+[resource]
+script = ExtResource("1_event")
+id = &"carve_waystones"
+title = "Carve the Waystones"
+objective = "The ridge cairns have faded. Stand in each ring to carve it. Wights in the ring stop the carving."
+kind = &"capture"
+site = &"waystone_ridge"
+radius = 35.0
+time_limit = 150.0
+starts_on = &"timer"
+start_delay = 40.0
+cooldown = 120.0
+waves = 5
+wave_interval = 22.0
+wave_enemies = Array[StringName]([&"barrow_wight"])
+extras = Array[StringName]([&"barrow_skeleton", &"barrow_wight"])
+carve_seconds = 12.0
+carve_bonus_per_player = 0.5
+rings = 3
+stride_on_success = true
+full_score = 25000.0

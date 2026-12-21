@@ -7,6 +7,7 @@ signal log_line(text: String)
 const SAVE_PATH := "user://wyrdmark_save.cfg"
 const TRAINING_YARD := "res://scenes/training_yard.tscn"
 const SALTGRAVE := "res://scenes/saltgrave_barrow.tscn"
+const CAIRNMOOR := "res://scenes/cairnmoor.tscn"
 
 ## The playable classes. One class per character is the plan (classes spec); until characters
 ## exist, the Training Yard's class stones switch this, and it is saved.
@@ -189,6 +190,22 @@ func record_clear() -> void:
 
 func go_to_training_yard() -> void:
 	get_tree().call_deferred(&"change_scene_to_file", TRAINING_YARD)
+
+
+## The open zone between the hub and the dungeons (zone spec Z1). It has no Hard mode.
+func go_to_zone() -> void:
+	difficulty = &"normal"
+	get_tree().call_deferred(&"change_scene_to_file", CAIRNMOOR)
+
+
+## A level with its own scaling table (an open zone's ZoneData) swaps it in while it is loaded
+## (zone spec Z4) and calls reset_scaling() when it closes.
+func use_scaling(table: Resource) -> void:
+	_scaling = table
+
+
+func reset_scaling() -> void:
+	_scaling = load("res://data/dungeons/saltgrave/dungeon.tres")
 
 
 func go_to_dungeon(p_difficulty: StringName) -> void:

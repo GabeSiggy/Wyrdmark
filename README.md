@@ -23,7 +23,7 @@ You only need to do steps 1 to 3 once.
 1. **Install Godot 4.8.** Go to <https://godotengine.org/download/windows/> and download **Godot Engine 4.8** (the normal version, not the ".NET" one). It is a zip with a single program inside. Unzip it anywhere, for example `C:\Godot`. There is no installer; you just run the `.exe`.
 2. **Get this repo onto your PC.** The easiest way is GitHub Desktop (<https://desktop.github.com/>): sign in, choose *File > Clone repository*, pick `GabeSiggy/Wyrdmark`, and choose a folder. Then switch to the branch of the pull request you want to try (top bar, *Current branch*). Without GitHub Desktop: on the GitHub page click the green **Code** button, then **Download ZIP**, and unzip it.
 3. **Open the project in Godot.** Start Godot. In the Project Manager click **Import**, browse to the repo folder, select the file `project.godot`, and click **Import** (or *Import & Edit*). The first open takes a minute while Godot prepares files.
-4. **Play.** Press **F5** (or the ▶ play button at the top right). The game starts in the Training Yard. Walk to a portal at the back of the yard and press **E** to enter Saltgrave Barrow.
+4. **Play.** Press **F5** (or the ▶ play button at the top right). The game starts in the Training Yard. Walk to a portal at the back of the yard and press **E** to enter Saltgrave Barrow. The green portal in the middle leads to **Cairnmoor**, a small open zone with events that start on their own (spec: `specs/cairnmoor/spec.md`).
 5. **Pick a class.** Behind you as the yard loads (to the left of the portals) stand three glowing **class stones**. Walk up to one and press **E** to become that class. The game remembers your pick. (This stands in for a character screen until characters exist.)
 
 To stop the game, close its window or press **F8** in the editor.
@@ -143,6 +143,7 @@ This runs 69 checks on the Rune Slate, cooldowns, lightning chains, auras and lo
 ```
 godot --path . res://scenes/saltgrave_barrow.tscn -- --autotest=dungeon
 godot --path . -- --autotest=yard
+godot --path . res://scenes/cairnmoor.tscn -- --autotest=moor
 ```
 
 ## How we work (Spec Driven Development)

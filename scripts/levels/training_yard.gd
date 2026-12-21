@@ -96,6 +96,12 @@ func _build_portals() -> void:
 	hard.color = Color(0.9, 0.35, 0.3)
 	add_child(hard)
 	hard.position = Vector3(8, 0, 24)
+	var moor := Portal.new()
+	moor.destination = &"cairnmoor"
+	moor.title = "Cairnmoor (open zone)"
+	moor.color = Color(0.55, 0.85, 0.45)
+	add_child(moor)
+	moor.position = Vector3(0, 0, 29)
 
 
 ## West side: the three class stones, two sparring dummies that hit back and a sparring partner
