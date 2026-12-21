@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"sap_blessing"
+display_name = "Sap Blessing"
+tooltip = "Passive. Party: Mana and Sap come back 15% faster. Only helps casters; a Knight's Grit doesn't care. Works on you when solo too."
+color = Color(0.4, 0.8, 0.35, 1)
+on_gcd = false
+targeting = 2
+slot_kind = "passive"
+range_style = "any"

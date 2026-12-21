@@ -8,6 +8,6 @@ id = &"ogham_seer"
 title = "Ogham Seer"
 role = 1
 ability_dir = "ogham_seer"
-pool = Array[String](["pebble_shot", "dust_scatter", "grind", "grove_circle", "raise_ogham_stone", "return_from_the_mound", "stones_silence", "willow_step", "rowan_ward", "barkskin_ward", "seed_pebble", "gravel_storm", "ley_line", "deep_pouch", "blackthorn_staff", "root_sweep", "stonehide", "elder_grove", "swift_sling", "rowans_shelter", "wayfinder_stone"])
+pool = Array[String](["pebble_shot", "dust_scatter", "grind", "grove_circle", "raise_ogham_stone", "return_from_the_mound", "stones_silence", "willow_step", "rowan_ward", "barkskin_ward", "seed_pebble", "gravel_storm", "ley_line", "deep_pouch", "blackthorn_staff", "root_sweep", "stonehide", "elder_grove", "swift_sling", "rowans_shelter", "wayfinder_stone", "sap_blessing", "birch_blessing", "hawthorn_hex"])
 default_loadout = Array[String](["pebble_shot", "dust_scatter", "seed_pebble", "grind", "gravel_storm", "raise_ogham_stone", "grove_circle", "stones_silence", "willow_step", "barkskin_ward", "rowan_ward", "return_from_the_mound", "ley_line", "deep_pouch"])
 rune_types = Array[StringName]([&"birch", &"rowan", &"hawthorn"])

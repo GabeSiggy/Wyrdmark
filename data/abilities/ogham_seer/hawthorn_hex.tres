@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"hawthorn_hex"
+display_name = "Hawthorn Hex"
+tooltip = "Passive. Curse: enemies you hit take 4% more damage from everyone for 8s. Best when a boss has to die fast. Stacks with Marrow Rend. Works on you when solo too."
+color = Color(0.45, 0.75, 0.3, 1)
+on_gcd = false
+targeting = 2
+slot_kind = "passive"
+range_style = "any"

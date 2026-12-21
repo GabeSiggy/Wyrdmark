@@ -137,7 +137,7 @@ Each task names the requirements it covers.
 
 ## As built (2026-12-20)
 
-- Pools now: Stormcaller 20, Barrow Knight 22, Ogham Seer 21 (passives included). Still to build (BT10): Ball Lightning, Brine Lance, Undertow, Waterspout, Fog Bank, Thunderbird Form; Wight's Grasp, Grave Bargain, Hungering Blade, Shroud of the Barrow, Raise Thrall; Thorn Sling, Cairn Burst, Rootbind, Hawthorn Hedge, Sacred Grove; and the combos that need them.
+- Pools now: Stormcaller 21, Barrow Knight 24, Ogham Seer 24 (passives included). The last six (Grave Warcry, Curse of the Grave, Sap Blessing, Birch Blessing, Hawthorn Hex, Squall Hex) are the party buff and curse passives from the group roles work (PR 13); their effects live there. Still to build (BT10): Ball Lightning, Brine Lance, Undertow, Waterspout, Fog Bank, Thunderbird Form; Wight's Grasp, Grave Bargain, Hungering Blade, Shroud of the Barrow, Raise Thrall; Thorn Sling, Cairn Burst, Rootbind, Hawthorn Hedge, Sacred Grove; and the combos that need them.
 - Tests: `tests/run_tests.gd` (loadout rules, codes, fusion table, carving, book), `--autotest=builds` (windows, swaps, codes and carving in the real game, with screenshots), `--autotest=pool --class=<class>` (every pool ability fires, every passive runs).
 - Guesses are logged as A160 to A169 in `docs/ASSUMPTIONS.md`.
 
