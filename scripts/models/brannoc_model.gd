@@ -275,3 +275,25 @@ func _process(delta: float) -> void:
 		if dist > 0.1:
 			var dir := (b - a) / dist
 			_aim_line.global_transform = Transform3D(Basis.looking_at(dir, Vector3.UP if absf(dir.y) < 0.95 else Vector3.FORWARD) * Basis.from_scale(Vector3(1, 1, dist)), (a + b) * 0.5)
+
+
+func play_tell(id: StringName, info: Dictionary = {}) -> bool:
+	match id:
+		&"windup_harpoon":
+			windup_harpoon(float(info.get("seconds", 3.0)), info.get("target") as Node3D)
+		&"throw_harpoons":
+			var t: Array[Vector3] = []
+			for p in info.get("targets", []):
+				t.append(p)
+			throw_harpoons(t)
+		&"windup_hullsmash":
+			windup_hullsmash(float(info.get("seconds", 1.8)))
+		&"slam":
+			slam(info.get("at", global_position) as Vector3)
+		&"toss_wreck":
+			toss_wreck(info.get("at", global_position) as Vector3, float(info.get("seconds", 2.0)))
+		&"undertow_sweep":
+			undertow_sweep()
+		_:
+			return super.play_tell(id, info)
+	return true

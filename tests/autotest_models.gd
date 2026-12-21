@@ -261,6 +261,16 @@ func run() -> void:
 	(hr.model as HrafnkelModel).raise_tide(2.5)
 	await wait(1.5)
 	await shot("hrafnkel_tidal_crown")
+	# Co-op hook: every tell can be played by name.
+	for pair in [[br, [&"windup_harpoon", &"throw_harpoons", &"windup_hullsmash", &"slam", &"toss_wreck", &"undertow_sweep"]],
+			[mo, [&"devour_inhale", &"devour_snap", &"spit_back", &"hex_flick", &"gorge"]],
+			[hr, [&"windup_blade", &"sweep_blade", &"call_storm", &"point_judgment", &"raise_tide", &"melee_swing", &"cancel"]]]:
+		for id in pair[1]:
+			if not (pair[0] as BossBase).model.play_tell(id, {"target": player(), "targets": [player().global_position], "seconds": 0.5}):
+				errors.append("play_tell doesn't know %s" % id)
+	if hr.model.play_tell(&"no_such_tell"):
+		errors.append("play_tell accepted an unknown name")
+	await wait(1.0)
 	hr.reset_boss()
 	await wait(0.3)
 	await trash_lineup()

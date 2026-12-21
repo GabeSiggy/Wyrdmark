@@ -125,3 +125,20 @@ func cancel_tells() -> void:
 	blade_mat.emission_energy_multiplier = 1.5
 	crown_mat.emission_energy_multiplier = 1.0
 	relax(0.3)
+
+
+func play_tell(id: StringName, info: Dictionary = {}) -> bool:
+	match id:
+		&"windup_blade":
+			windup_blade(float(info.get("seconds", 1.6)))
+		&"sweep_blade":
+			sweep_blade()
+		&"call_storm":
+			call_storm()
+		&"point_judgment":
+			point_judgment()
+		&"raise_tide":
+			raise_tide(float(info.get("seconds", 2.5)))
+		_:
+			return super.play_tell(id, info)
+	return true

@@ -149,3 +149,20 @@ func _process(delta: float) -> void:
 	super._process(delta)
 	_orbit.rotation.y += orbit_speed * delta
 	_orbit.scale = Vector3(orbit_radius, 1.0, orbit_radius)
+
+
+func play_tell(id: StringName, info: Dictionary = {}) -> bool:
+	match id:
+		&"devour_inhale":
+			devour_inhale(float(info.get("seconds", 3.0)), float(info.get("radius", 16.0)))
+		&"devour_snap":
+			devour_snap()
+		&"spit_back":
+			spit_back()
+		&"hex_flick":
+			hex_flick()
+		&"gorge":
+			gorge()
+		_:
+			return super.play_tell(id, info)
+	return true

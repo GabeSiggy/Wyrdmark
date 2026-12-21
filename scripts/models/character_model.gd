@@ -234,3 +234,17 @@ func _sound(id: String) -> void:
 	var level := get_parent().get_parent() if get_parent() != null else null
 	if level != null:
 		Sfx.play(level, id, global_position + Vector3(0, 2, 0), Sfx.tuning().boss_volume_db)
+
+
+## Play a tell by name, for online co-op: the host sends the name and each friend's copy of the
+## model plays it. `info` can hold "seconds", "target" (Node3D), "at" (Vector3), "targets" (Array).
+## Returns false for a name this model doesn't know. Subclasses add their tells.
+func play_tell(id: StringName, _info: Dictionary = {}) -> bool:
+	match id:
+		&"melee_swing":
+			melee_swing()
+		&"cancel":
+			cancel_tells()
+		_:
+			return false
+	return true

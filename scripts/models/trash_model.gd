@@ -274,3 +274,14 @@ func _heat(seconds: float) -> void:
 func _cool() -> void:
 	if weapon_mat != null:
 		weapon_mat.emission_energy_multiplier = 1.0 if _special == &"brine_bolt" else 0.0
+
+
+func play_tell(id: StringName, info: Dictionary = {}) -> bool:
+	match id:
+		&"windup_special":
+			windup_special(float(info.get("seconds", 1.5)))
+		&"release_special":
+			release_special()
+		_:
+			return super.play_tell(id, info)
+	return true
