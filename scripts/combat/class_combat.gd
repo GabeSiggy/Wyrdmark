@@ -168,11 +168,30 @@ func extra_resource_text() -> String:
 
 ## True when the ability's cost can be paid right now.
 func can_afford(a: AbilityData) -> bool:
-	return resource_value() >= a.resource_cost
+	return resource_value() >= resource_cost_of(a)
 
 
 func _pay(a: AbilityData) -> void:
-	_set_resource(clampf(resource_value() - a.resource_cost + a.resource_gain, 0.0, resource_max()))
+	_set_resource(clampf(resource_value() - resource_cost_of(a) + resource_gain_of(a), 0.0, resource_max()))
+
+
+## Cost and gain after passives (Stormcharged Skin, Tidecaller).
+func resource_cost_of(a: AbilityData) -> float:
+	return a.resource_cost
+
+
+func resource_gain_of(a: AbilityData) -> float:
+	return a.resource_gain
+
+
+## Range after passives (Long Shackle).
+func ability_range(a: AbilityData) -> float:
+	return a.max_range
+
+
+## The rune an ability carves after passives (Long Shackle carves Grave).
+func rune_carved_by(a: AbilityData) -> StringName:
+	return a.carves_rune
 
 
 ## Class-only reasons an ability can't be used now. Return "" when it can.
@@ -449,7 +468,7 @@ func try_use(index: int) -> bool:
 		if target == null:
 			error.emit("No target")
 			return false
-		if player.global_position.distance_to(target.global_position) > a.max_range + target.body_radius:
+		if player.global_position.distance_to(target.global_position) > ability_range(a) + target.body_radius:
 			error.emit("Out of range")
 			return false
 		if player.targeting.current_target == null:
@@ -492,7 +511,7 @@ func _execute(a: AbilityData, target: EnemyBase) -> void:
 	cooldowns.start(a.id, a.cooldown)
 	_last_attack_time = now()
 	_execute_ability(a, target)
-	slate.carve(a.carves_rune)
+	slate.carve(rune_carved_by(a))
 	ability_used.emit(a)
 
 

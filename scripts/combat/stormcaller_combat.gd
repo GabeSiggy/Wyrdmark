@@ -104,7 +104,44 @@ func lone_path_heal_bonus() -> float:
 
 
 func damage_taken_multiplier() -> float:
-	return 1.0 - 0.3 if player.auras.has(&"rain_ward") else 1.0
+	var m := 1.0 - 0.3 if player.auras.has(&"rain_ward") else 1.0
+	if skin_active():
+		m *= 1.0 - lt.skin_damage_reduction
+	return m
+
+
+## Stormcharged Skin: on and within reach of your target.
+func skin_active() -> bool:
+	if not has_passive(&"stormcharged_skin"):
+		return false
+	var t := player.targeting.current_target
+	return t != null and is_instance_valid(t) and not t.is_dead and player.global_position.distance_to(t.global_position) <= lt.skin_range + t.body_radius
+
+
+func _is_water_builder(a: AbilityData) -> bool:
+	return a.carves_rune == &"tide" and a.school == &"water"
+
+
+func resource_cost_of(a: AbilityData) -> float:
+	if has_passive(&"tidecaller") and _is_water_builder(a):
+		return 0.0
+	if (a.id == &"thunder_fist" or a.id == &"static_arc") and skin_active():
+		return a.resource_cost * (1.0 - lt.skin_mana_discount)
+	return a.resource_cost
+
+
+func resource_gain_of(a: AbilityData) -> float:
+	if has_passive(&"tidecaller") and _is_water_builder(a):
+		return a.resource_gain * lt.tidecaller_gain_multiplier
+	return a.resource_gain
+
+
+## Stormborn: lightning crits shorten your Ultimate's cooldown.
+func _on_dealt_damage(hit: HitInfo, _target: EnemyBase) -> void:
+	if hit.is_crit and hit.school == &"lightning" and has_passive(&"stormborn"):
+		var ult := abilities[6]
+		if ult != null:
+			cooldowns.reduce(ult.id, lt.stormborn_seconds)
 
 
 func _class_damage_multiplier(target: EnemyBase, school: StringName) -> float:
@@ -164,6 +201,13 @@ func _execute_ability(a: AbilityData, target: EnemyBase) -> void:
 			lightning_hit(target, a.damage, a.chain_targets, a, player.hand_position())
 		&"downpour":
 			_downpour(a)
+		&"thunder_fist":
+			Fx.burst(player.get_parent(), target.center(), Fx.LIGHTNING_COLOR, 0.8, 0.25)
+			lightning_hit(target, a.damage, a.chain_targets, a, player.hand_position())
+		&"breaker":
+			_breaker(a)
+		&"squall_step":
+			_squall_step(a, target)
 		&"tidal_surge":
 			_tidal_surge(a)
 		&"call_the_thunderhead":
@@ -216,7 +260,7 @@ func lightning_hit(primary: EnemyBase, base: float, max_jumps: int, a: AbilityDa
 		var rolls: Array[float] = []
 		for i in enemies.size():
 			rolls.append(randf())
-		var chance := 1.0 if has_maelstrom() else tuning.arc_chance
+		var chance := 1.0 if has_maelstrom() else tuning.arc_chance + (lt.conductor_arc_bonus if has_passive(&"conductor") else 0.0)
 		order = ChainLogic.pick_arcs(positions, soaked, idx, jumps, tuning.chain_radius, chance, rolls)
 	else:
 		order = ChainLogic.pick_chain(positions, soaked, idx, jumps, tuning.chain_radius)
@@ -345,3 +389,28 @@ func _downpour(a: AbilityData) -> void:
 	player.get_parent().add_child(zone)
 	zone.global_position = cast_point
 	downpours.append(zone)
+
+
+## Breaker: a wave around you Soaks, hits and shoves trash back.
+func _breaker(a: AbilityData) -> void:
+	Fx.disc(player.get_parent(), player.global_position, a.radius, Fx.WATER_COLOR, 0.5)
+	for e in enemies_within(player.global_position, a.radius):
+		deal_damage(e, a.damage, &"water", a)
+		e.apply_soaked(tuning.soaked_duration)
+		if not e.is_boss:
+			e.knockback(player.global_position, lt.breaker_knockback)
+
+
+## Squall Step: blink next to the target and shock enemies where you land.
+func _squall_step(a: AbilityData, target: EnemyBase) -> void:
+	var from := player.global_position
+	var to := target.global_position - from
+	to.y = 0.0
+	var land := target.global_position - to.normalized() * (target.body_radius + 1.2) if to.length() > 0.5 else from
+	land.y = maxf(from.y, target.global_position.y)
+	Fx.lightning(player.get_parent(), player.center(), land + Vector3(0, 1.0, 0), Fx.LIGHTNING_COLOR, 0.2)
+	player.global_position = land
+	player.camera_yaw = atan2(-to.x, -to.z)
+	Fx.burst(player.get_parent(), land + Vector3(0, 0.5, 0), Fx.LIGHTNING_COLOR, lt.squall_radius, 0.4)
+	for e in enemies_within(land, lt.squall_radius):
+		deal_damage(e, a.damage, &"lightning", a)

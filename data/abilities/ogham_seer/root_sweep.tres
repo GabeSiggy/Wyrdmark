@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"root_sweep"
+display_name = "Root Sweep"
+tooltip = "Melee, 12s cooldown. Sweep around you: hurts enemies within 6m and puts a Birch heal over time on allies within 10m (you too). Next to your Ogham Stone, the stone pulses once more. Carves Birch."
+color = Color(0.6, 0.8, 0.45, 1)
+resource_cost = 10.0
+cooldown = 12.0
+targeting = 2
+radius = 6.0
+school = &"nature"
+damage = 380.0
+carves_rune = &"birch"
+snaps_action_camera = false
+slot_kind = "flex"
+range_style = "melee"
+pairs_with = Array[StringName]([&"raise_ogham_stone"])

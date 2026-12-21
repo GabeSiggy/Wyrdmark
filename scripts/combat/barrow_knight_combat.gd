@@ -17,6 +17,9 @@ var _damage_log: Array = []
 var _shade: bool = false
 var meter_grit_gained: float = 0.0
 var _chill_timer: float = 0.0
+## Grave Javelin hits: enemy instance id -> time, for the Barrow Chains combo.
+var _javelin_marks: Dictionary = {}
+var _lanterns: Array[GroundZone] = []
 var _crown_was_on: bool = false
 
 
@@ -37,7 +40,7 @@ func resource_value() -> float:
 
 
 func resource_max() -> float:
-	return kt.max_grit
+	return lt.gravebound_max_grit if has_passive(&"gravebound") else kt.max_grit
 
 
 func resource_name() -> String:
@@ -49,7 +52,7 @@ func resource_color() -> Color:
 
 
 func _set_resource(v: float) -> void:
-	grit = clampf(v, 0.0, kt.max_grit)
+	grit = clampf(v, 0.0, resource_max())
 
 
 func gain_grit(amount: float) -> void:
@@ -101,7 +104,7 @@ func _class_process(delta: float) -> void:
 	while not _damage_log.is_empty() and now() - (_damage_log[0][0] as float) > kt.deaths_toll_window:
 		_damage_log.pop_front()
 	if not player.in_combat() and grit > 0.0:
-		grit = maxf(0.0, grit - kt.grit_decay_per_second * delta)
+		grit = maxf(0.0, grit - kt.grit_decay_per_second * delta * (lt.gravebound_decay_multiplier if has_passive(&"gravebound") else 1.0))
 	# Triad of Blood: heal over time.
 	if player.auras.has(&"blood_mend") and not player.is_dead:
 		player.receive_heal(player.auras.value(&"blood_mend") * delta, false)
@@ -158,6 +161,22 @@ func max_health_multiplier() -> float:
 ## Cairn Slam's Grave Mark: marked enemies take more damage from you.
 func _class_damage_multiplier(target: EnemyBase, _school: StringName) -> float:
 	return 1.0 + lt.grave_mark_bonus if target.auras.has(&"grave_mark") else 1.0
+
+
+func _blood_multiplier() -> float:
+	return lt.bloodsworn_blood_multiplier if has_passive(&"bloodsworn") else 1.0
+
+
+func ability_range(a: AbilityData) -> float:
+	if a.id == &"barrow_chains" and has_passive(&"long_shackle"):
+		return a.max_range + lt.long_shackle_range
+	return a.max_range
+
+
+func rune_carved_by(a: AbilityData) -> StringName:
+	if a.id == &"barrow_chains" and has_passive(&"long_shackle"):
+		return &"grave"
+	return a.carves_rune
 
 
 func _check_use(a: AbilityData, _target: EnemyBase) -> String:
@@ -277,11 +296,31 @@ func _execute_ability(a: AbilityData, target: EnemyBase) -> void:
 			Fx.burst(parent, player.center(), Fx.BLOOD_COLOR, 1.6, 0.5)
 		&"hollow_bash":
 			deal_damage(target, a.damage, a.school, a)
-			if not target.interrupt() and target.is_casting():
+			var was_casting := target.is_casting()
+			if target.interrupt():
+				# Cold Iron: a real interrupt gives Grit and carves Bone.
+				if was_casting and has_passive(&"cold_iron"):
+					gain_grit(lt.cold_iron_grit)
+					slate.carve(&"bone")
+			elif target.is_casting():
 				error.emit("That cast can't be interrupted")
 			Fx.burst(parent, target.center(), Fx.STONE_COLOR, 0.8)
 		&"barrow_chains":
 			_barrow_chains(a, target)
+			# Combo with Grave Javelin: Chains on a target the Javelin hit in the last 4s refunds once.
+			if is_slotted(&"grave_javelin") and _javelin_marks.has(target.get_instance_id()):
+				if now() - float(_javelin_marks[target.get_instance_id()]) <= lt.javelin_chains_window:
+					cooldowns.clear(a.id)
+					Fx.floating_text(parent, player.center() + Vector3(0, 1.6, 0), "Chains refunded", Fx.GRAVE_COLOR)
+				_javelin_marks.erase(target.get_instance_id())
+		&"grave_javelin":
+			_grave_javelin(a)
+		&"barrow_lantern":
+			_barrow_lantern(a)
+		&"deathless_charge":
+			_barrow_chains(a, target, true)
+			target.auras.apply(&"rooted", lt.charge_root_seconds)
+			gain_grit(lt.charge_grit)
 		&"grave_call":
 			target.auras.apply(&"taunted", kt.taunt_seconds)
 			if target.has_method(&"engage"):
@@ -311,7 +350,8 @@ func _rot_field(a: AbilityData) -> void:
 	zone.on_pulse = func(z: GroundZone) -> void:
 		for e in enemies_within(z.global_position, z.radius):
 			deal_damage(e, a.tick_damage, a.school, a)
-			gain_grit(kt.rot_field_grit_per_enemy)
+			# Combo with Barrow Lantern: an enemy in both gives double Grit.
+			gain_grit(kt.rot_field_grit_per_enemy * (2.0 if _in_lantern(e) else 1.0))
 	player.get_parent().add_child(zone)
 	zone.global_position = cast_point
 
@@ -347,7 +387,7 @@ func _barrow_verdict(a: AbilityData, target: EnemyBase) -> void:
 				player.auras.apply(&"bone_shield", kt.bone_absorb_seconds, shield + player.max_health * kt.bone_absorb_fraction)
 				Fx.burst(parent, player.center(), Fx.STONE_COLOR, 1.0)
 			&"blood":
-				heal_unit(player, player.max_health * kt.blood_heal_fraction, true, false)
+				heal_unit(player, player.max_health * kt.blood_heal_fraction * _blood_multiplier(), true, false)
 				Fx.burst(parent, player.center(), Fx.BLOOD_COLOR, 1.0)
 	match pat:
 		&"triad":
@@ -355,24 +395,70 @@ func _barrow_verdict(a: AbilityData, target: EnemyBase) -> void:
 			if runes[0] == &"bone":
 				player.auras.apply(&"bone_ward", kt.triad_bone_seconds)
 			elif runes[0] == &"blood":
-				player.auras.apply(&"blood_mend", kt.triad_blood_seconds, player.max_health * kt.triad_blood_heal_fraction / kt.triad_blood_seconds)
+				player.auras.apply(&"blood_mend", kt.triad_blood_seconds, player.max_health * kt.triad_blood_heal_fraction * _blood_multiplier() / kt.triad_blood_seconds)
 		&"weave":
 			Game.log_text("Weave: Grit refunded.")
 			gain_grit(kt.weave_grit_refund)
 
 
 ## Pull trash to you; bosses are too heavy, so you leap to them instead.
-func _barrow_chains(_a: AbilityData, target: EnemyBase) -> void:
+func _barrow_chains(_a: AbilityData, target: EnemyBase, leap: bool = false) -> void:
 	var parent := player.get_parent()
 	Fx.streak(parent, player.center(), target.center(), Color(0.6, 0.6, 0.55), 0.08, 0.5)
 	var to := target.global_position - player.global_position
 	to.y = 0.0
 	if to.length() < 3.0:
 		return
-	if target.is_boss:
+	if target.is_boss or leap:
 		# The player is pulled at 14 m/s (Player._physics_process).
 		player.pull_toward(target.global_position - to.normalized() * (target.body_radius + 1.5), to.length() / 14.0 + 0.1)
 	else:
 		target.pull_toward(player.global_position + to.normalized() * 1.8, kt.chains_pull_seconds)
 		if target.has_method(&"engage"):
 			target.call(&"engage")
+
+
+## Grave Javelin: a spear at the first enemy where you face.
+func _grave_javelin(a: AbilityData) -> void:
+	var hit := player.targeting.first_on_line(a.max_range, 1.2, false, true) as EnemyBase
+	var end := hit.center() if hit != null else player.hand_position() + player.facing() * a.max_range
+	Fx.streak(player.get_parent(), player.hand_position(), end, Fx.GRAVE_COLOR, 0.08, 0.4)
+	if hit == null:
+		return
+	deal_damage(hit, a.damage, a.school, a)
+	_javelin_marks[hit.get_instance_id()] = now()
+	if hit.has_method(&"engage"):
+		hit.call(&"engage")
+
+
+## Barrow Lantern: drains enemies near it and heals you for what it takes.
+func _barrow_lantern(a: AbilityData) -> void:
+	var zone := GroundZone.new()
+	zone.radius = a.radius
+	zone.duration = a.buff_duration
+	zone.pulse_seconds = a.tick_seconds
+	zone.color = Color(0.6, 0.9, 0.5)
+	zone.has_stone = false
+	zone.on_pulse = func(z: GroundZone) -> void:
+		for e in enemies_within(z.global_position, z.radius):
+			var hit := deal_damage(e, a.tick_damage, a.school, a, "Barrow Lantern")
+			if hit != null:
+				heal_unit(player, hit.amount, false, false)
+	player.get_parent().add_child(zone)
+	zone.global_position = cast_point
+	var flame := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.35
+	sphere.height = 0.7
+	flame.mesh = sphere
+	flame.position.y = 1.4
+	flame.material_override = Greybox.material(Color(0.6, 1.0, 0.5), 3.0)
+	zone.add_child(flame)
+	_lanterns.append(zone)
+
+
+func _in_lantern(e: EnemyBase) -> bool:
+	for z in _lanterns:
+		if is_instance_valid(z) and not z.is_queued_for_deletion() and z.contains(e.global_position):
+			return true
+	return false

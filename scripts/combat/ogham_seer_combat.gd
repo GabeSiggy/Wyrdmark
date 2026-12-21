@@ -31,6 +31,8 @@ var gravel_left: float = 0.0
 var _gravel_timer: float = 0.0
 var _ley_timer: float = 0.0
 var _ley_mesh: MeshInstance3D = null
+## Root Sweep's Birch heals over time: {"unit", "left", "per_second"}.
+var hots: Array[Dictionary] = []
 
 
 func _init() -> void:
@@ -122,6 +124,9 @@ func _check_use(a: AbilityData, _target: EnemyBase) -> String:
 				return "Not enough Pebbles to grind"
 			if dust >= dust_cap():
 				return "Your Dust pouch is full"
+		&"wayfinder_stone":
+			if _newest_stone() == null:
+				return "You have no Ogham Stone standing"
 		&"return_from_the_mound":
 			if resurrect_used:
 				return "Already used this encounter"
@@ -134,14 +139,16 @@ func _class_process(delta: float) -> void:
 	sap = minf(st.max_sap, sap + st.sap_regen_per_second * delta)
 	if pebbles < pebble_cap():
 		_regrow_timer += delta
-		if _regrow_timer >= st.pebble_regrow_seconds:
-			_regrow_timer -= st.pebble_regrow_seconds
+		var regrow := st.pebble_regrow_seconds / (1.0 + (lt.swift_sling_speedup if has_passive(&"swift_sling") else 0.0))
+		if _regrow_timer >= regrow:
+			_regrow_timer -= regrow
 			pebbles += 1
 	else:
 		_regrow_timer = 0.0
 	if not player.in_combat():
 		resurrect_used = false
 	_process_seeds(delta)
+	_process_hots(delta)
 	_process_gravel(delta)
 	_process_ley_line(delta)
 	# Forget stones that have crumbled.
@@ -165,6 +172,7 @@ func reset_for_respawn() -> void:
 	dust = dust_cap()
 	free_pebble = false
 	seeds.clear()
+	hots.clear()
 	gravel_left = 0.0
 	resurrect_used = false
 	for z in stones:
@@ -192,7 +200,16 @@ func damage_taken_multiplier() -> float:
 	for z in stones:
 		if is_instance_valid(z) and z.contains(player.global_position):
 			m *= 1.0 - st.rowan_damage_reduction * z.runes.count(&"rowan")
+	# Stonehide: close to an enemy, the Seer's bark hardens. [Guess] applies to all damage.
+	if stonehide_active():
+		m *= 1.0 - lt.stonehide_reduction
 	return m
+
+
+func stonehide_active() -> bool:
+	if not has_passive(&"stonehide"):
+		return false
+	return not enemies_within(player.global_position, lt.stonehide_range).is_empty()
 
 
 ## A Triad of Rowan stone stops knockbacks (Saltgrave's waves, Tidal Crown) for anyone inside.
@@ -267,6 +284,16 @@ func _execute_ability(a: AbilityData, _target: EnemyBase) -> void:
 	match a.id:
 		&"seed_pebble":
 			_seed_pebble(a)
+		&"blackthorn_staff":
+			_blackthorn_staff(a, _target)
+		&"root_sweep":
+			_root_sweep(a)
+		&"wayfinder_stone":
+			var z := _newest_stone()
+			if z != null:
+				Fx.burst(parent, player.center(), Fx.NATURE_COLOR, 1.2, 0.4)
+				player.global_position = z.global_position + Vector3(1.2, 0.3, 0)
+				Fx.burst(parent, player.center(), Fx.NATURE_COLOR, 1.2, 0.4)
 		&"gravel_storm":
 			gravel_left = lt.gravel_duration
 			_gravel_timer = lt.gravel_interval
@@ -303,7 +330,11 @@ func _execute_ability(a: AbilityData, _target: EnemyBase) -> void:
 		&"rowan_ward":
 			var ally := player.targeting.first_on_line(a.max_range, st.shot_width, true, false)
 			var who: Node3D = ally if ally != null else player
-			_shield(who, unit_max_health(who) * a.absorb_fraction, a.buff_duration)
+			var size := unit_max_health(who) * a.absorb_fraction
+			# Rowan's Shelter: bigger on an ally in danger.
+			if has_passive(&"rowans_shelter") and unit_health_fraction(who) < lt.rowan_shelter_threshold:
+				size *= lt.rowan_shelter_multiplier
+			_shield(who, size, a.buff_duration)
 			Fx.burst(parent, unit_center(who), RUNE_COLORS[&"rowan"], 1.3, 0.5)
 		&"barkskin_ward":
 			player.auras.apply(&"barkskin_ward", a.buff_duration)
@@ -363,13 +394,13 @@ func _dust_scatter(a: AbilityData) -> void:
 func _raise_stone(a: AbilityData) -> void:
 	var pat := pattern()
 	var runes := slate.spend()
-	while stones.size() >= st.max_stones:
+	while stones.size() >= max_stones():
 		var old: GroundZone = stones.pop_front()
 		if is_instance_valid(old):
 			old.end()
 	var zone := GroundZone.new()
 	zone.radius = a.radius
-	zone.duration = st.weave_stone_seconds if pat == &"weave" else a.buff_duration
+	zone.duration = (st.weave_stone_seconds if pat == &"weave" else a.buff_duration) - (lt.elder_grove_seconds_less if has_passive(&"elder_grove") else 0.0)
 	zone.pulse_seconds = st.stone_pulse_seconds
 	zone.color = Color(0.6, 0.9, 0.5)
 	zone.runes = runes
@@ -584,3 +615,66 @@ func _draw_ley(a: Vector3, b: Vector3) -> void:
 	if flat.length() > 0.01:
 		_ley_mesh.look_at(mid + flat, Vector3.UP)
 	_ley_mesh.scale = Vector3(1, 1, flat.length())
+
+
+# ---------------------------------------------------------------- playstyle abilities (BT9)
+
+func max_stones() -> int:
+	return lt.elder_grove_stones if has_passive(&"elder_grove") else st.max_stones
+
+
+## Blackthorn Staff: a melee strike that heals the most hurt allies for the damage dealt.
+func _blackthorn_staff(a: AbilityData, target: EnemyBase) -> void:
+	var parent := player.get_parent()
+	Fx.streak(parent, player.hand_position(), target.center(), Color(0.45, 0.6, 0.3), 0.08, 0.3)
+	var hit := deal_damage(target, a.damage, a.school, a)
+	if hit == null:
+		return
+	var hurt: Array[Node3D] = []
+	for u in friendly_units():
+		if not unit_is_dead(u) and u.global_position.distance_to(player.global_position) <= lt.staff_heal_range:
+			hurt.append(u)
+	hurt.sort_custom(func(x: Node3D, y: Node3D) -> bool: return unit_health_fraction(x) < unit_health_fraction(y))
+	for i in mini(lt.staff_heal_targets, hurt.size()):
+		heal_unit(hurt[i], hit.amount, false, false)
+	# Stonehide: each staff hit regrows a Pebble.
+	if stonehide_active() and pebbles < pebble_cap():
+		pebbles += 1
+	# Combo with Seed Pebble: every seed you planted blooms sooner.
+	if is_slotted(&"seed_pebble"):
+		for sd in seeds:
+			sd["left"] = float(sd["left"]) - lt.staff_seed_speedup
+
+
+## Root Sweep: hurts enemies around you and puts a Birch heal over time on nearby allies.
+func _root_sweep(a: AbilityData) -> void:
+	var parent := player.get_parent()
+	Fx.disc(parent, player.global_position, a.radius, RUNE_COLORS[&"birch"], 0.5)
+	for e in enemies_within(player.global_position, a.radius):
+		deal_damage(e, a.damage, a.school, a)
+	for u in friendly_units():
+		if not unit_is_dead(u) and u.global_position.distance_to(player.global_position) <= lt.root_sweep_ally_range:
+			hots.append({"unit": u, "left": lt.root_sweep_hot_seconds, "per_second": lt.root_sweep_hot_per_second})
+	# Combo with Raise Ogham Stone: a stone you sweep next to pulses once more.
+	if is_slotted(&"raise_ogham_stone"):
+		for z in stones:
+			if is_instance_valid(z) and z.contains(player.global_position) and z.on_pulse.is_valid():
+				z.on_pulse.call(z)
+
+
+func _process_hots(delta: float) -> void:
+	for i in range(hots.size() - 1, -1, -1):
+		var h: Dictionary = hots[i]
+		var u: Node3D = h["unit"]
+		h["left"] = float(h["left"]) - delta
+		if not is_instance_valid(u) or unit_is_dead(u) or float(h["left"]) <= 0.0:
+			hots.remove_at(i)
+			continue
+		heal_unit(u, float(h["per_second"]) * delta, false)
+
+
+func _newest_stone() -> GroundZone:
+	for i in range(stones.size() - 1, -1, -1):
+		if is_instance_valid(stones[i]) and not stones[i].is_queued_for_deletion():
+			return stones[i]
+	return null
