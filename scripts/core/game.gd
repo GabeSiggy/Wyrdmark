@@ -24,8 +24,6 @@ func _is_autotest() -> bool:
 
 ## 1 to 3. The demo is solo, so this stays 1, but every scaling table reads it.
 var party_size: int = 1
-## Party buff or curse each class picked at its class stone (group roles spec G16). class id -> buff id.
-var party_buff_choice: Dictionary = {}
 ## &"normal" or &"hard"
 var difficulty: StringName = &"normal"
 
@@ -206,7 +204,6 @@ func save_progress() -> void:
 	cfg.set_value("progress", "bag", bag.to_save())
 	# Autotests keep whatever class you picked yourself.
 	cfg.set_value("progress", "player_class", String(_saved_class if _is_autotest() else player_class))
-	cfg.set_value("progress", "party_buff_choice", party_buff_choice)
 	cfg.save(SAVE_PATH)
 
 
@@ -218,7 +215,6 @@ func load_progress() -> void:
 	hard_clears = cfg.get_value("progress", "hard_clears", 0)
 	won_recipes = cfg.get_value("progress", "won_recipes", [])
 	bag.load_from(cfg.get_value("progress", "bag", []))
-	party_buff_choice = cfg.get_value("progress", "party_buff_choice", {})
 	var c := StringName(cfg.get_value("progress", "player_class", "stormcaller"))
 	if c in CLASSES:
 		player_class = c

@@ -6,6 +6,7 @@
 script = ExtResource("1_bot")
 id = &"shieldbearer"
 display_name = "Shieldbearer"
+party_buffs = Array[StringName]([&"grave_warcry"])
 role = &"tank"
 class_id = &"barrow_knight"
 max_health = 12000.0

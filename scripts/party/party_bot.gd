@@ -79,9 +79,9 @@ func threat_multiplier() -> float:
 	return data.threat_multiplier
 
 
-## Bots bring their class's default party buff (G16).
-func party_buff_id() -> StringName:
-	return GroupBuffs.default_for(data.class_id)
+## Bots bring the passives listed in their data file (G16).
+func party_buff_ids() -> Array[StringName]:
+	return data.party_buffs
 
 
 func center() -> Vector3:
@@ -193,7 +193,7 @@ func _process(delta: float) -> void:
 
 func _refresh_party_buffs() -> void:
 	var gt := GroupRolesTuning.load_default()
-	var buffs := GroupBuffs.active(GroupBuffs.party_choices(get_tree()), Game.party_size, gt)
+	var buffs := GroupBuffs.active(GroupBuffs.party_choices(get_tree()), gt)
 	_mults = GroupBuffs.multipliers(buffs)
 
 

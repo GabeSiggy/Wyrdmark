@@ -16,10 +16,6 @@ extends Resource
 ## A non-tank sees a threat warning at this share of the top threat (G11). [Guess]
 @export var threat_warning_share: float = 0.9
 
-@export_group("Party buffs")
-## Party buffs and curses only turn on in a party at least this big (G9). [Guess] 2: solo keeps
-## Lone Path only. The buffs themselves are in res://data/party_buffs/.
-@export var party_buff_min_party_size: int = 2
 
 
 static func load_default() -> GroupRolesTuning:

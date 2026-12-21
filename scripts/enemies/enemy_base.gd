@@ -207,15 +207,13 @@ func _add_damage_threat(hit: HitInfo) -> void:
 	threat.add(src, hit.amount * mult)
 
 
-## A member whose chosen party buff is a curse puts it on enemies they hit (group roles spec G18).
+## A member who slotted a curse passive puts it on enemies they hit, solo too (group roles spec G18).
 func _apply_curse(hit: HitInfo) -> void:
 	if is_dead or hit.source == null or not is_instance_valid(hit.source):
 		return
-	var d := GroupBuffs.curse_to_apply(hit.source, Game.party_size, GroupRolesTuning.load_default())
-	if d == null:
-		return
-	var value := d.curse_damage_dealt_reduction + d.curse_damage_taken + d.curse_slow
-	auras.apply(d.id, d.curse_seconds, value)
+	for d in GroupBuffs.curses_of(hit.source):
+		var value := d.curse_damage_dealt_reduction + d.curse_damage_taken + d.curse_slow
+		auras.apply(d.id, d.curse_seconds, value)
 
 
 ## Curse of the Grave: a cursed enemy deals less damage. Enemy.dmg() and BossBase.dmg() use it.

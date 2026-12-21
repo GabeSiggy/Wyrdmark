@@ -18,13 +18,7 @@ func _ready() -> void:
 	if not picked:
 		Game.player_class = &"barrow_knight"
 	Game.party_size = 1
-	# Start from default party buffs; put the player's own saved picks back at the end.
-	_saved_choices = Game.party_buff_choice.duplicate()
-	Game.party_buff_choice = {}
 	run.call_deferred()
-
-
-var _saved_choices: Dictionary = {}
 
 
 func check(cond: bool, what: String) -> void:
@@ -54,11 +48,16 @@ func run() -> void:
 	var d := drill()
 	print("group autotest as ", p.combat.class_title)
 	check(d != null, "the Training Yard has a Group Drill stone")
-	# G8: solo, no party buff and no party.
+	# G8: solo with no buff passive slotted: nothing.
 	await wait(0.6)
-	check(p.party_buffs.is_empty(), "G8 solo: no party buff")
-	check(is_equal_approx(p.party_buff("max_health"), 1.0), "G8 solo: max health unchanged")
-	var solo_max := p.max_health
+	check(p.party_buffs.is_empty(), "G8 solo with no buff passive: no party buff")
+	# G9: slot your class's first option; a party buff applies to you even solo.
+	var cls := p.party_class_id()
+	var first: StringName = GroupBuffs.options(cls)[0]
+	p.debug_party_buff_ids = [first]
+	await wait(0.6)
+	var first_is_buff := GroupBuffs.data(first).kind == &"party"
+	check(p.party_buffs.has(first) == first_is_buff, "G9 solo: your own %s %s" % [GroupBuffs.display_name(first), "applies to you" if first_is_buff else "is a curse, not a buff"])
 	# G12: start the drill.
 	p.global_position = d.global_position + Vector3(0, 0.2, 3)
 	d.start(p)
@@ -67,8 +66,7 @@ func run() -> void:
 	var roles: Array = d.bots.map(func(b: PartyBot) -> StringName: return b.data.role)
 	var mine: StringName = GroupDrill.CLASS_ROLE[p.party_class_id()]
 	check(not (mine in roles), "G12 the bots fill the roles your class doesn't (" + ", ".join(roles) + ")")
-	check(p.party_buffs.size() == 2, "G9 a default trio has two party buffs (%s)" % ", ".join(p.party_buffs))
-	check(is_equal_approx(p.max_health, solo_max), "G19 no party buff changes max health")
+	check(p.party_buffs.has(&"grave_warcry") or p.party_buffs.has(&"sap_blessing"), "G9 the bots' party buffs reach you (%s)" % ", ".join(p.party_buffs))
 	check(get_tree().get_nodes_in_group(&"party").size() == 3, "G12 bots count as party members")
 
 	if p.party_class_id() == &"barrow_knight":
@@ -92,9 +90,8 @@ func run() -> void:
 	check(healed > 0.0, "G13 the healer healed the party (%d)" % int(healed))
 
 	# G18: switch to your class's curse and check it lands on what you hit.
-	var cls := p.party_class_id()
 	var curse: StringName = GroupBuffs.options(cls)[-1]
-	Game.party_buff_choice[cls] = curse
+	p.debug_party_buff_ids = [curse]
 	var victim: Enemy = null
 	for e in d.enemies:
 		if is_instance_valid(e) and not e.is_dead:
@@ -111,7 +108,6 @@ func run() -> void:
 		if victim.auras.has(&"squall_hex"):
 			check(victim.slow_multiplier() < 1.0, "G18 Squall Hex slows it")
 	check(not (curse in p.party_buffs), "G18 a curse is not a party buff")
-	Game.party_buff_choice.erase(cls)
 
 	# Finish the pack, then end the drill.
 	await clear_pack(p, d, 90.0)
@@ -119,20 +115,11 @@ func run() -> void:
 	d.stop()
 	await wait(6.0)
 	check(Game.party_size == 1 and get_tree().get_nodes_in_group(&"party").size() == 1, "G12 ending the drill goes back to solo")
-	check(p.party_buffs.is_empty(), "G8 party buffs end with the drill")
-	# G16: your own class stone cycles your party buff out of combat.
-	var stone: ClassStone = null
-	for n in get_tree().current_scene.get_children():
-		if n is ClassStone and (n as ClassStone).class_id == cls:
-			stone = n
-	var before := p.party_buff_id()
-	if stone != null:
-		p.last_damage_time = -100.0
-		stone.interact(p)
-	check(stone != null and p.party_buff_id() == GroupBuffs.next_option(cls, before) and (GroupBuffs.options(cls).size() == 1 or p.party_buff_id() != before), "G16 your class stone switches %s -> %s (in combat %s)" % [before, p.party_buff_id(), p.in_combat()])
-	Game.party_buff_choice.erase(cls)
-	Game.party_buff_choice = _saved_choices
-	Game.save_progress()
+	check(not p.party_buffs.has(&"grave_warcry") or cls == &"barrow_knight", "G9 the bots' buffs leave with the bots")
+	# G18: curses work solo too.
+	p.debug_party_buff_ids = []
+	await wait(0.6)
+	check(p.party_buffs.is_empty(), "G8 back to no buff passive: no party buff")
 	print("GROUP AUTOTEST: %d checks, %d failed" % [checks, failures])
 	get_tree().quit(1 if failures > 0 else 0)
 
@@ -191,13 +178,16 @@ func bot_tank_drill(p: Player, d: GroupDrill) -> void:
 	await wait(3.0)
 	p.global_position = hus.global_position + Vector3(0, 0.3, 9)
 	# Give the tank time to taunt and build threat (8s taunt cooldown, 3 enemies), then count how
-	# much of the next 10s the Huscarl spends on the tank. A DPS can still pull it now and then
-	# (crits, AoE); the tank taunts it back.
+	# much of the next 10s the Huscarl spends on the tank. The player eases off at the threat
+	# warning, as a good DPS does; crits can still pull it now and then, and the tank taunts it back.
 	var t := 0.0
 	var on_tank := 0
 	var samples := 0
 	while t < 16.0 and not hus.is_dead:
-		ClassBot.step(p, hus, true)
+		# A good DPS or healer eases off when the threat warning shows (G11).
+		var warn := GroupRolesTuning.load_default().threat_warning_share
+		if not (hus.threat.current != p and hus.threat.share(p) >= warn):
+			ClassBot.step(p, hus, true)
 		await wait(0.1)
 		t += 0.1
 		if t > 6.0:

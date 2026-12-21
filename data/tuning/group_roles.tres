@@ -9,4 +9,3 @@ switch_margin = 0.1
 taunt_bonus = 0.1
 pull_threat = 1.0
 threat_warning_share = 0.9
-party_buff_min_party_size = 2

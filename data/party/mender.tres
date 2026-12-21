@@ -6,6 +6,7 @@
 script = ExtResource("1_bot")
 id = &"mender"
 display_name = "Mender"
+party_buffs = Array[StringName]([&"sap_blessing"])
 role = &"healer"
 class_id = &"ogham_seer"
 max_health = 10000.0

@@ -419,10 +419,19 @@ func threat_multiplier() -> float:
 	return combat.threat_multiplier() if combat != null else 1.0
 
 
-## The party buff or curse this player brings (picked at the class stone, G16).
-func party_buff_id() -> StringName:
-	var c := party_class_id()
-	return GroupBuffs.valid_choice(c, Game.party_buff_choice.get(c, &""))
+## Testing stand-in for slotted passives until the loadout pool (build discovery, PR 16) is in:
+## autotests put buff ids here.
+var debug_party_buff_ids: Array[StringName] = []
+
+
+## The party buffs and curses this player brings: its class options that are slotted as loadout
+## passives (group roles spec G16). Each also applies to the player, solo too (G9).
+func party_buff_ids() -> Array[StringName]:
+	var list: Array[StringName] = []
+	for id in GroupBuffs.options(party_class_id()):
+		if id in debug_party_buff_ids or (combat != null and combat.has_method(&"has_passive") and combat.call(&"has_passive", id)):
+			list.append(id)
+	return list
 
 
 ## "physical_damage", "mana_regen" (multipliers) or "regen_per_second" from party buffs (solo: none).
@@ -432,7 +441,7 @@ func party_buff(key: String) -> float:
 
 func _refresh_party_buffs() -> void:
 	var gt := GroupRolesTuning.load_default()
-	var buffs := GroupBuffs.active(GroupBuffs.party_choices(get_tree()), Game.party_size, gt)
+	var buffs := GroupBuffs.active(GroupBuffs.party_choices(get_tree()), gt)
 	if buffs == party_buffs:
 		return
 	party_buffs = buffs

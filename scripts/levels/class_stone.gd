@@ -22,22 +22,12 @@ func _ready() -> void:
 	Greybox.label(self, Game.class_title(class_id), Vector3(0, 3.9, 0), 30)
 
 
-func current_prompt(player: Player) -> String:
+func current_prompt(_player: Player) -> String:
 	if Game.player_class == class_id:
-		# Your own stone picks your party buff or curse (group roles spec G16).
-		return "Party buff: %s (E to change)" % GroupBuffs.display_name(player.party_buff_id())
+		return "You are a " + Game.class_title(class_id)
 	return "Become a " + Game.class_title(class_id)
 
 
-func interact(player: Player) -> void:
+func interact(_player: Player) -> void:
 	if Game.player_class != class_id:
 		Game.switch_class(class_id)
-		return
-	if player.in_combat():
-		Game.announce("You can't change your party buff in combat.", Color(1.0, 0.5, 0.4))
-		return
-	var next := GroupBuffs.next_option(class_id, player.party_buff_id())
-	Game.party_buff_choice[class_id] = next
-	Game.save_progress()
-	var d := GroupBuffs.data(next)
-	Game.announce("%s: %s" % [d.display_name, d.description], Color(1.0, 0.85, 0.5))

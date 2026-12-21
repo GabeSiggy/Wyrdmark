@@ -375,20 +375,17 @@ func test_taunt() -> void:
 	check(is_equal_approx(t.share(tank), 11000.0 / 60000.0), "G11 share of the top threat")
 
 
-## Group roles spec G9, G15 to G18: party buffs once each, only in a party of 2 or more, and
-## classes are not symmetric (different counts, a buff that only helps some classes).
+## Group roles spec G9, G15 to G19: party buffs are slotted passives, apply to their owner solo
+## too, never stack within a family, and classes are not symmetric.
 func test_group_buffs() -> void:
-	var gt := load("res://data/tuning/group_roles.tres") as GroupRolesTuning
-	check(gt != null, "G14 group_roles.tres loads")
-	check(GroupBuffs.active([&"grave_warcry"], 1, gt).is_empty(), "G8 solo: no party buff")
-	var trio := GroupBuffs.active([&"grave_warcry", &"sap_blessing", &"squall_hex"], 3, gt)
-	check(trio.size() == 2 and not (&"squall_hex" in trio), "G9 G18 a default trio has two party buffs; the Stormcaller brings a curse, not a buff")
-	var two := GroupBuffs.active([&"sap_blessing", &"sap_blessing"], 2, gt)
+	var solo := GroupBuffs.active([&"grave_warcry"])
+	check(solo.size() == 1, "G9 solo: your own party buff applies to you")
+	var trio := GroupBuffs.active([&"grave_warcry", &"sap_blessing", &"squall_hex"])
+	check(trio.size() == 2 and not (&"squall_hex" in trio), "G18 a curse is not a party buff")
+	var two := GroupBuffs.active([&"sap_blessing", &"sap_blessing"])
 	check(two.size() == 1, "G9 the same buff never stacks")
-	for id: StringName in [&"grave_warcry", &"sap_blessing", &"birch_blessing", &"curse_of_the_grave", &"hawthorn_hex", &"squall_hex"]:
-		check(GroupBuffs.data(id).family != &"", "G9 %s names its family" % id)
 	var m := GroupBuffs.multipliers(trio)
-	check(is_equal_approx(m["physical_damage"], 1.05) and is_equal_approx(m["mana_regen"], 1.15) and is_zero_approx(m["regen_per_second"]), "G15 Grave Warcry +5% physical, Sap Blessing +15% Mana and Sap regen")
+	check(is_equal_approx(m["physical_damage"], 1.05) and is_equal_approx(m["mana_regen"], 1.15) and is_zero_approx(m["regen_per_second"]), "G17 Grave Warcry +5% physical, Sap Blessing +15% Mana and Sap regen")
 	var none := GroupBuffs.multipliers([] as Array[StringName])
 	check(is_equal_approx(none["physical_damage"], 1.0) and is_equal_approx(none["mana_regen"], 1.0), "G8 no buffs, no change")
 	var counts := {}
@@ -397,12 +394,9 @@ func test_group_buffs() -> void:
 		counts[opts.size()] = true
 		for id: StringName in opts:
 			var d := GroupBuffs.data(id)
-			check(d != null and d.class_id == c and d.description != "", "G15 %s loads and belongs to %s" % [id, c])
+			check(d != null and d.class_id == c and d.description != "" and d.family != &"", "G15 %s loads, belongs to %s and names its family" % [id, c])
 	check(counts.size() > 1, "G19 classes don't all get the same number of options")
-	check(GroupBuffs.default_for(&"stormcaller") == &"squall_hex", "G19 the Stormcaller brings a curse, no party buff")
-	check(GroupBuffs.valid_choice(&"stormcaller", &"grave_warcry") == &"squall_hex", "G16 a choice from another class falls back to the default")
-	check(GroupBuffs.next_option(&"ogham_seer", &"hawthorn_hex") == &"sap_blessing", "G16 the class stone cycles back to the first option")
-	check(GroupBuffs.next_option(&"stormcaller", &"squall_hex") == &"squall_hex", "G16 one option: nothing to cycle")
+	check(GroupBuffs.active([&"squall_hex"]).is_empty(), "G19 the Stormcaller brings a curse, no party buff")
 	for f in ["shieldbearer", "mender", "striker"]:
 		var d := load("res://data/party/%s.tres" % f) as PartyBotData
 		check(d != null and d.max_health > 0.0, "G14 party bot %s loads" % f)
