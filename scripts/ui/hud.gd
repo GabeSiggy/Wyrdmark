@@ -417,7 +417,8 @@ func _refresh_help() -> void:
 
 const HELP_TOP := """CONTROLS  (H hides this)
 WASD move, Space jump, hold right mouse to look
-V action camera, wheel zoom, Esc clear target / menu
+Hold left + right mouse to run forward, steer with the mouse
+V action camera, wheel zoom, Esc clear target / menu (settings, exit to hub)
 Tab next target, left click lock target, Y crosshair first
 Targeted spells hit your target; aimed ones go where you face
 C rest, B bag, U wardrobe, E interact
