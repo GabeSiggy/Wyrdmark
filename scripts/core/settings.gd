@@ -59,7 +59,7 @@ func apply(save_too: bool = false) -> void:
 	data.clamp_all(tuning)
 	InputSetup.apply(data.bindings, data.deadzone)
 	var root := get_tree().root
-	root.content_scale_factor = data.ui_scale
+	root.content_scale_factor = data.ui_scale * tuning.ui_base_scale
 	if DisplayServer.get_name() != "headless":
 		var want := DisplayServer.WINDOW_MODE_FULLSCREEN if data.fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
 		var now := DisplayServer.window_get_mode()

@@ -116,7 +116,7 @@ Every telegraph has a **kind**, and the kind decides colour and symbol:
 - **S5 No silent conflicts.** GIVEN the pressed key already runs another action, WHEN it is bound, THEN the two actions swap, and the menu names both.
 - **S6 Reserved keys.** GIVEN the player tries to bind Esc or a testing key (F7, F9, F10, F11), THEN it is refused with a message.
 - **S7 Reset controls.** WHEN the player clicks Reset controls, THEN every binding goes back to the defaults in `scripts/core/input_setup.gd`.
-- **S8 UI scale.** GIVEN UI scale is set between 75% and 130%, THEN every HUD element and menu scales by it, stays inside the screen, and the 3D view is unchanged.
+- **S8 UI scale.** GIVEN UI scale is set between 75% and 130%, THEN every HUD element and menu scales by it, stays inside the screen, and the 3D view is unchanged. 100% is drawn at a base size of 80% (`ui_base_scale` in `data/ui/settings_tuning.tres`), because the old 100% was too big (Gabriel, 2026-12-24).
 - **S9 Controller play.** GIVEN a connected controller, THEN the player can move, look, jump, target, use every bar slot except Role, interact, rest and open the menu with the default layout above, and navigate the menu with the d-pad and A.
 - **S10 Stick deadzone and look speed.** GIVEN stick input smaller than the deadzone, THEN it is ignored; look speed and invert-Y settings change right-stick camera turning.
 - **S11 Mouse settings.** Mouse sensitivity and invert-Y change mouse look; field of view changes the camera.
