@@ -147,9 +147,9 @@ func wardrobe(p: Player) -> void:
 	for it in Cosmetics.catalog.items:
 		if it.source == CosmeticItem.Source.LOOT:
 			Cosmetics.record_loot(it.source_id)
-	Game.hard_clears = 100
+	Game.marked_clears = 100
 	Cosmetics.refresh()
-	Game.hard_clears = 0
+	Game.marked_clears = 0
 	var all := true
 	for it in Cosmetics.catalog.items:
 		all = all and Cosmetics.is_unlocked(it.id)

@@ -36,7 +36,7 @@ func source_text() -> String:
 		Source.LOOT:
 			return "Loot: %s" % source_id
 		Source.FEAT:
-			var feat: Array = DungeonRun.FEATS.get(StringName(source_id), [source_id.capitalize()])
+			var feat: Array = SaltgraveFeats.FEATS.get(StringName(source_id), [source_id.capitalize()])
 			return "Feat: %s" % feat[0]
 		Source.CLEARS:
 			return "Clear Saltgrave Barrow %d time%s" % [source_count, "" if source_count == 1 else "s"]

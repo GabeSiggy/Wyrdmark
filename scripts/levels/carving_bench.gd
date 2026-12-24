@@ -1,7 +1,7 @@
 class_name CarvingBench
 extends Interactable
 ## A rune-carver's workbench (build-discovery B12): press E to carve runes into gear.
-## In the Training Yard for now; it moves to the hub once there is one.
+## One stands by the Carver's Workshop in Runewick and one in the Training Yard.
 
 
 func _ready() -> void:

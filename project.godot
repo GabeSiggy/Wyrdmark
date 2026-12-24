@@ -8,7 +8,7 @@ config_version=5
 
 config/name="Wyrdmark"
 config/description="Prototype of Wyrdmark: the Stormcaller, a training yard and the Saltgrave Barrow dungeon."
-run/main_scene="res://scenes/training_yard.tscn"
+run/main_scene="res://scenes/runewick.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.svg"
 

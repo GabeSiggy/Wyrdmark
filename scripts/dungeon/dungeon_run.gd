@@ -3,16 +3,7 @@ extends Node
 ## Run state for Saltgrave Barrow: sections, checkpoints, wipes, the clear timer,
 ## feats and Wyrd luck, loot, the tide in each area and the Causeway waves.
 
-const FEATS := {
-	&"shipshape": ["Shipshape", "Kill Brannoc before any Wreckage pile floats away"],
-	&"seers_path": ["Seer's Path", "Finish the Stonecircle without a wrong stone"],
-	&"starved": ["Starved", "Morrigh's Devours only ever eat builders or fillers"],
-	&"unbroken_hunt": ["Unbroken Hunt", "Never set down or lose the Hunt Rune before phase 3"],
-	&"restless_no_more": ["Restless No More", "Groups only (no Barrow Skeleton rises)"],
-	&"grounded": ["Grounded", "No Stormbrand hits you while Soaked"],
-	&"written_in_time": ["Written in Time", "Carve Hrafnkel's whole name within 30s of phase 3"],
-	&"low_tide": ["Low Tide", "Full clear in under 20 minutes with no deaths"],
-}
+const FEATS := SaltgraveFeats.FEATS
 
 var sections: Array[Dictionary] = []
 var checkpoint: Vector3
@@ -417,8 +408,8 @@ func _finish_run(boss: BossBase) -> void:
 	var t := elapsed()
 	Game.announce("Saltgrave Barrow cleared in %d:%02d! A portal home has opened." % [int(t) / 60, int(t) % 60], Color(0.6, 1.0, 0.6))
 	var portal := Portal.new()
-	portal.destination = &"training_yard"
-	portal.title = "Return to the Training Yard"
+	portal.destination = &"runewick"
+	portal.title = "Return to Runewick"
 	get_parent().add_child(portal)
 	portal.global_position = boss.arena_center + Vector3(0, 0, 6)
 	hud.show_summary(summary_text())

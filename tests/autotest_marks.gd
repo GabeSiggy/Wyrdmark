@@ -29,7 +29,7 @@ func run() -> void:
 		if e is Enemy and (e as Enemy).pack != null:
 			trash = e as Enemy
 			break
-	var want := trash.data.max_health * Game.ladder.health_scale(7) * 1.2
+	var want := trash.data.max_health * Game.dungeon_data().trash_health_multiplier * Game.ladder.health_scale(7) * 1.2
 	expect(is_equal_approx(trash.max_health, want), "L3/L10 trash health %.0f = base x Mark 7 x Hardened (%.0f)" % [trash.max_health, want])
 	# Fight the cove packs; god mode is on, so the affixes can't kill the bot.
 	p.global_position = Vector3(0, 0.5, -8)

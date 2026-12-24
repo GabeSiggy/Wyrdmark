@@ -114,6 +114,12 @@ func _build_portals() -> void:
 	bog.color = Color(0.55, 0.8, 0.45)
 	add_child(bog)
 	bog.position = Vector3(22, 0, 18)
+	var home := Portal.new()
+	home.destination = &"runewick"
+	home.title = "Return to Runewick"
+	home.color = Color(1.0, 0.8, 0.45)
+	add_child(home)
+	home.position = Vector3(0, 0, 30)
 
 
 ## West side: the three class stones, two sparring dummies that hit back and a sparring partner

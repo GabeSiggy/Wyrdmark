@@ -219,6 +219,21 @@ Numbers are in `data/dungeons/wispmire/bog.tres`. Code is in `scripts/dungeon/bo
 | A127 | Names: Weekly Board, Wyrd Cache, Wanderer's gear. Milestones: Starter 95, Normal geared 100, Ready for Hard 105, Hard geared 110, Best in slot 115. | `track_names` | New |
 | A128 | Click gear in the bag (B) to wear it; the old piece takes its bag slot, and starter gear is thrown away. Upgrades show a green "▲ +N" in the bag, loot window and cache. | `scripts/items/equipment.gd`, `scripts/ui/hud.gd` | New |
 
+## Runewick hub town (added 2026-12-20, `specs/hub-town`)
+
+| ID | Assumption | Where | Kind |
+| --- | --- | --- | --- |
+| A110 | The hub is called **Runewick** (*rune* for the world's magic, *wick* from Norse *vík*, a bay). A harbour at dusk: quay south, Rune Square centre, Portal Circle north, Market Row east, Carver's Workshop west, Dummy Yard north-west. | `scripts/levels/runewick.gd` | New |
+| A111 | Runewick is now the **first scene**. Dungeon exit portals and a new Training Yard portal bring you back there. The Training Yard stays for class stones, the tide pool and sparring. | `project.godot`, `scripts/dungeon/dungeon_run.gd`, `scripts/levels/training_yard.gd` | New |
+| A112 | **Gold** comes only from selling gear (White 2 up to Cyan 200) and spare recipes (10) to vendors. Vendors don't buy materials. A new save starts with 0 gold. | `data/hub/runewick.tres` | New |
+| A113 | **Vendor stock:** Ingrid sells Rune Dust (5 for 25 gold), Sigil Shards (40) and Polishing Grit (120). Old Cathal sells four Tidebound recipes (Chest, Legs, Hands, Feet) at 50 gold each, the gearing spec's vendor price. | `data/hub/runewick.tres` | New |
+| A114 | **Enchant recipes:** each Tidebound piece gives +40 of one secondary stat and counts toward the set; it costs 5 Rune Dust (gearing spec). Boss recipes cost the gearing spec's boss cost plus 2 Drowned Salt (Saltgrave's own material); their effects aren't designed yet. Unknown recipes cost 10 Rune Dust and 2 Sigil Shards. | `data/hub/runewick.tres` | Spec + New |
+| A115 | **Enchants are stored on the gear** (an `enchant` key) and shown everywhere, but they don't change combat numbers yet, because combat still uses the F7 test gear level. | `scripts/hub/workshop.gd` | Scope |
+| A116 | A boss recipe you win is learned at once (as before), so the recipe item in your bag is a spare to sell. A bought recipe is learned at the workshop with **Learn**. | `scripts/hub/workshop.gd` | New |
+| A117 | **Dummy trial:** press E at the meter board, and your next hit starts a 60s trial. The best trial is saved per class and gear level. The board lists the last 5 fights. Fights end after the usual out-of-combat time. | `data/hub/runewick.tres` | New |
+| A118 | The Portal Circle shows **Wispmire Hollow** and **Cairnmoor** portals that stay dark until their scene files exist, then open by themselves. | `scripts/hub/hub_portal.gd` | New |
+| A119 | Autotests other than `hub` start in the Training Yard (as they used to) unless they name a scene, so old test commands still work. | `scripts/core/game.gd` | New |
+
 ## Answered by Gabriel (2026-12-17)
 
 1. A8: confirmed. The character faces the camera and A/D strafe.

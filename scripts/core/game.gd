@@ -11,6 +11,8 @@ const TRAINING_YARD := "res://scenes/training_yard.tscn"
 const SALTGRAVE := "res://scenes/saltgrave_barrow.tscn"
 ## Test room for Wispmire Hollow's bog rules (WT1).
 const BOG_YARD := "res://scenes/bog_yard.tscn"
+## The hub town (specs/hub-town): every session starts here and every run ends here.
+const RUNEWICK := "res://scenes/runewick.tscn"
 
 ## The playable classes. One class per character is the plan (classes spec); until characters
 ## exist, the Training Yard's class stones switch this, and it is saved.
@@ -59,6 +61,7 @@ var marked_clears: int = 0
 ## Per dungeon id: highest Mark unlocked, and highest Mark timed.
 var unlocked_marks: Dictionary = {}
 var best_timed_marks: Dictionary = {}
+## Enchant recipes the player knows (their enchant book, gearing spec R6).
 var won_recipes: Array = []
 var bag := Bag.new()
 ## Saved loadouts per class (build-discovery B4, B5): class id -> LoadoutBook.
@@ -72,6 +75,10 @@ var _fusion_save: Dictionary = {}
 var progression: ProgressionTuning = load("res://data/progression/progression.tres")
 var equipment := Equipment.new(progression)
 var weekly := WeeklyGoals.new(progression)
+## Gold from selling to hub vendors (hub spec H8).
+var gold: int = 0
+## Best timed dummy trial DPS by "<class>|<gear level>" (hub spec H20).
+var best_trials: Dictionary = {}
 
 var _scaling: Resource = null
 var _forced_affixes: Array[StringName] = []
@@ -121,11 +128,21 @@ func _ready() -> void:
 	# a script that plays the game by itself and takes screenshots.
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--autotest="):
+			# Older autotests were written for the Training Yard, which used to be the first
+			# scene. Runewick is first now, so those start in the yard unless they name a scene.
+			if arg.trim_prefix("--autotest=") != "hub":
+				_autotest_in_yard.call_deferred()
 			var script := load("res://tests/autotest_%s.gd" % arg.trim_prefix("--autotest=")) as GDScript
 			if script != null:
 				var bot: Node = script.new()
 				bot.name = "Autotest"
 				add_child(bot)
+
+
+func _autotest_in_yard() -> void:
+	var scene := get_tree().current_scene
+	if scene != null and scene.scene_file_path == RUNEWICK:
+		get_tree().change_scene_to_file(TRAINING_YARD)
 
 
 func _process(delta: float) -> void:
@@ -389,6 +406,10 @@ func go_to_training_yard() -> void:
 	change_level(TRAINING_YARD, 0)
 
 
+func go_to_hub() -> void:
+	change_level(RUNEWICK, 0)
+
+
 func go_to_bog_yard() -> void:
 	change_level(BOG_YARD, 0)
 
@@ -431,6 +452,8 @@ func save_progress() -> void:
 	cfg.set_value("progress", "bag", bag.to_save())
 	cfg.set_value("progress", "equipment", equipment.to_save())
 	cfg.set_value("progress", "weekly", weekly.to_save())
+	cfg.set_value("progress", "gold", gold)
+	cfg.set_value("progress", "best_trials", best_trials)
 	# Autotests keep whatever class you picked yourself.
 	cfg.set_value("progress", "player_class", String(_saved_class if _is_autotest() else player_class))
 	_save_builds(cfg)
@@ -451,6 +474,8 @@ func load_progress() -> void:
 	_load_builds(cfg)
 	equipment.load_from(cfg.get_value("progress", "equipment", {}))
 	weekly.load_from(cfg.get_value("progress", "weekly", {}))
+	gold = int(cfg.get_value("progress", "gold", 0))
+	best_trials = cfg.get_value("progress", "best_trials", {})
 	var c := StringName(cfg.get_value("progress", "player_class", "stormcaller"))
 	if c in CLASSES:
 		player_class = c

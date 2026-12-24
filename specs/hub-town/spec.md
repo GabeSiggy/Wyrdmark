@@ -1,0 +1,101 @@
+# Hub town spec: Runewick
+
+Built, 2026-12-20 (tasks HT1 to HT7 done). \[Guess\] marks a call made without Gabriel. Numbers live in `data/hub/runewick.tres`, not in this file.
+
+## Overview
+
+**Runewick** is the harbour town where every session starts and every run ends. Friends meet there, gear up, test their damage, check the weekly goals and step through a portal into a dungeon. It follows the vision's session loop: "gather in the hub town, pick a dungeon, run it, split the loot, spend it, log off" (`docs/vision.md`).
+
+The name is world-wide on purpose (naming rule in `CLAUDE.md`): *rune* for the world's core magic, *wick* from the Norse *vík*, a bay. It is not themed on any one dungeon. \[Guess: the name\]
+
+**Look.** A small Norse and Celtic harbour at dusk: a stone quay and wooden jetties, two moored longships, turf-roofed longhouses, a carved rune-stone in the square, a stone circle where the dungeon portals stand. Simple shapes and at most two lights, so the weak laptop runs it (code rules in `CLAUDE.md`).
+
+**Inspired by:** Fellowship's Stronghold (a hub you form up in before a dungeon), AQW's Battleon and Wizard101's Ravenwood commons (a town where everyone hangs out and shows off), WoW's target dummies with a damage meter, and WoW Retail's weekly vault board.
+
+**In scope:** the town layout, arrival and return, dungeon portals, two vendors, the enchanting workshop (salvage, learn, enchant), a dummy yard with a meter board, the weekly goals board, three spawn points for friends.
+
+**Out of scope:** the networking itself (the co-op thread owns it), weekly goal rules and gear equipping (the weekly goals and gear thread owns them), rune carving and polishing (gearing spec T6 and T7), housing, a bank, a mailbox, chat.
+
+## Town layout
+
+Players arrive on the **quay** facing north, into the square.
+
+| Place | Where | What it does |
+| --- | --- | --- |
+| The Quay (arrival) | South | Three spawn points for up to 3 friends. Two longships moored. |
+| Rune Square | Centre | The big carved rune-stone with a sign naming every place. Rest here. |
+| Portal Circle | North | A ring of standing stones with the dungeon portals. |
+| Market Row | East | Two vendor stalls: the material merchant and the recipe seller. |
+| Carver's Workshop | West | The enchanting bench (salvage, learn and enchant). |
+| Dummy Yard | North-west | Training dummies and the meter board. |
+| Weekly Board | Square, beside the rune-stone | This week's goals and the weekly cache. |
+
+The Training Yard stays as a separate practice scene (class stones, tide pool, sparring partner). A portal in the Portal Circle leads to it, and it gets a portal back to Runewick.
+
+## Requirements
+
+### Arrival and moving around
+
+- **H1 Start in town.** GIVEN the game starts, WHEN the first scene loads, THEN the player stands on the quay in Runewick with the HUD and a short welcome line naming the places.
+- **H2 Return home.** GIVEN a player uses a dungeon's exit portal or the Training Yard's town portal, WHEN it loads, THEN they arrive on the quay in Runewick.
+- **H3 Safe town.** GIVEN a player is in Runewick, WHEN anything runs, THEN no enemy can hurt them; only the dummies can be attacked, and Rest (C) works as anywhere else.
+- **H4 Spawn points.** GIVEN 1 to 3 players arrive together, WHEN they spawn, THEN each gets their own spawn point on the quay, so nobody spawns inside another player. The co-op work places remote players with the same list.
+
+### Dungeon portals
+
+- **H5 Portals.** GIVEN a player stands at a portal in the Portal Circle, WHEN they press E, THEN it loads that place: Saltgrave Barrow Normal, Saltgrave Barrow Hard, or the Training Yard.
+- **H6 Closed portal.** GIVEN a dungeon that is not built yet (Wispmire Hollow), WHEN a player presses E at its portal, THEN nothing loads and the prompt says it is not open yet.
+- **H7 Leader picks.** GIVEN a party of 2 or 3, WHEN anyone presses E at a dungeon portal, THEN only the leader's choice takes the party in (D1 in the Saltgrave spec). Until co-op lands, the solo player is the leader. \[Guess\]
+
+### Vendors and gold
+
+- **H8 Gold.** GIVEN a player, WHEN the game saves, THEN their gold is saved with the rest of their progress. A new character starts with 0 gold.
+- **H9 Sell.** GIVEN a vendor's window is open, WHEN the player sells a gear piece or recipe from their bag, THEN it leaves the bag and they gain gold by its rarity (data). Gear with runes or an enchant asks to confirm first, like salvage (gearing R5.2).
+- **H10 Buy.** GIVEN a vendor's window is open, WHEN the player buys an item they can afford and have room for, THEN the gold is spent and the item goes into the bag. If they can't afford it, or the bag is full, nothing changes and a line says why.
+- **H11 Material merchant.** GIVEN the material merchant, WHEN their window opens, THEN they sell Polishing Grit and Rune Dust for gold (vision decision: polish materials drop from bosses and sell at a material merchant).
+- **H12 Recipe seller.** GIVEN the recipe seller, WHEN their window opens, THEN they sell the vendor enchant recipes (the Tidebound set recipes, gearing spec "Enchant recipe sources": vendor, baseline power).
+
+### Carver's Workshop (enchanting)
+
+The workshop is the station the gearing spec's salvage and enchant rules (R5, R6) need. Rune carving and polishing come later.
+
+- **H13 Salvage.** GIVEN a gear piece in the bag, WHEN the player salvages it at the workshop and confirms, THEN it is destroyed and they get materials by its rarity from the gearing spec's yield table (R5.1). A piece with runes or an enchant needs a second confirm (R5.2).
+- **H14 Learn.** GIVEN a recipe item in the bag, WHEN the player learns it at the workshop, THEN it moves into their enchant book for good and the item is used up (R6.1). A recipe already known says so and stays in the bag (sell it instead).
+- **H15 Enchant.** GIVEN a known recipe and a gear piece in the bag whose slot matches, WHEN the player has the materials and confirms, THEN the materials are spent and the piece gets that enchant (R6.2). A piece that already has one asks to replace it (R6.3).
+- **H16 Enchant book.** GIVEN the workshop window, WHEN it opens, THEN it lists every known recipe with its slot, effect and cost, and greys out the ones the player can't pay for.
+
+### Dummy Yard and meter
+
+- **H17 Dummies.** GIVEN the Dummy Yard, WHEN a player attacks, THEN there is one lone dummy and a pack of three close together (for cleave and chains). Dummies never die and never hit back.
+- **H18 Live meter board.** GIVEN a player is hitting the dummies, WHEN the board updates, THEN it shows their damage, DPS, healing and fight time, live, in big text over the yard.
+- **H19 Fight results.** GIVEN a player stops attacking for the out-of-combat time, WHEN the fight ends, THEN the board keeps its result (class, DPS, time, gear level) in a short list of recent fights.
+- **H20 Timed trial.** GIVEN a player presses E at the board, WHEN they next hit a dummy, THEN a fixed-length trial (data, \[Guess: 60s\]) starts; when it ends the board shows the trial DPS and the player's best trial for that class and gear level, which is saved.
+
+### Weekly board
+
+- **H21 Weekly goals.** GIVEN the Weekly Board, WHEN a player presses E, THEN a window shows this week's goals with progress, rewards and done marks, and the weekly cache, using the weekly goals system (`Game.weekly`). If that system isn't in the build yet, the board says the goals arrive soon.
+
+## Design (Godot)
+
+- **Scene:** `scenes/runewick.tscn` with `scripts/levels/runewick.gd`, built in code like the other levels with `Greybox`. It becomes the project's main scene. `spawn_points` is an `Array[Vector3]` and `_spawn_local_player()` is the one place the local player is created, so the co-op work can hook in.
+- **Data:** `data/hub/runewick.tres` (`HubData`): vendor stock and prices, sell prices by rarity, salvage yields by rarity, enchant recipes (slot, effect, cost), trial length, recent fights kept.
+- **Pure logic, unit tested (no scene nodes):** `Shop` (buy and sell against the bag and gold), `Workshop` (salvage, learn, enchant), `MeterBoard` (fight and trial tracking from damage events and the clock).
+- **Scene pieces:** `HubStation` (an `Interactable` that opens a window), `HubWindow` (a CanvasLayer with buttons; Esc or walking away closes it), `MeterBoardSign` (the 3D board).
+- **Game:** `Game.gold`, saved; `Game.RUNEWICK` and `Game.go_to_hub()`; `Game.known_recipes` reuses `won_recipes`. The dungeon exit portal and the Training Yard return to Runewick.
+
+## Tasks
+
+1. **HT1** Runewick scene, layout, spawn points, main scene, return portals. (H1 to H4)
+2. **HT2** Portal Circle with open and closed portals. (H5 to H7)
+3. **HT3** Gold, `Shop` logic and the two vendors with their windows. (H8 to H12)
+4. **HT4** `Workshop` logic and the Carver's Workshop window. (H13 to H16)
+5. **HT5** Dummy Yard, `MeterBoard` logic and the board. (H17 to H20)
+6. **HT6** Weekly Board window reading `Game.weekly`. (H21)
+7. **HT7** `--autotest=hub` walks the town, uses each station and takes screenshots.
+
+## Open questions
+
+- [ ] Is Runewick a good name, or do you want another?
+- [ ] Gold comes only from selling to vendors for now. Should bosses drop gold too?
+- [ ] Enchants are stored on the gear but don't change combat numbers yet, because combat still uses the F7 test gear level. Wire them in when gear stats drive combat?
+- [ ] Should the Training Yard's class stones move into Runewick (until a character screen exists)?

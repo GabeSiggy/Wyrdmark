@@ -183,7 +183,7 @@ func leave(go_home: bool = true) -> void:
 	_set_status("Offline")
 	roster_changed.emit()
 	if was_client and go_home:
-		Game.go_to_training_yard()
+		Game.go_to_hub()
 
 
 func _my_info() -> Dictionary:

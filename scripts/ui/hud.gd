@@ -402,7 +402,7 @@ O party (play online with friends)
 const HELP_BOTTOM := """
 
 Class stones in the Training Yard switch class; the Mirror changes your look
-Weekly Board (Training Yard): goals, Wyrd Cache, gear track
+Weekly Board (Runewick or the yard): goals, Wyrd Cache, gear track
 Testing: F7 gear, F8 next week, F9 god mode, F10 damage x5 / one-shot, F11 skip"""
 
 
