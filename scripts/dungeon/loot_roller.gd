@@ -9,8 +9,9 @@ const RARITY_COLORS := {
 }
 
 
+## mark: 0 = Normal, 1+ = that Mark (mark ladder spec L15).
 ## bonus_chance: extra super rare recipe luck on top of feats and clears (weekly goals, WG7).
-static func roll(table: LootTable, boss_id: String, hard: bool, feats_done: int, clears: int, won_recipes: Array, rng: RandomNumberGenerator, party_size: int = 1, bonus_chance: float = 0.0) -> Dictionary:
+static func roll(table: LootTable, boss_id: String, mark: int, feats_done: int, clears: int, won_recipes: Array, rng: RandomNumberGenerator, party_size: int = 1, bonus_chance: float = 0.0) -> Dictionary:
 	var b: Dictionary = table.bosses[boss_id]
 	var items: Array[Dictionary] = []
 	# Every drop uses the gear / materials / both split. 1 to 2 players get 1 drop, 3 get 2,
@@ -20,7 +21,7 @@ static func roll(table: LootTable, boss_id: String, hard: bool, feats_done: int,
 		var give_gear := r < table.gear_chance + table.both_chance
 		var give_mats := r >= table.gear_chance
 		if give_gear:
-			items.append(_gear(table, b, hard, rng))
+			items.append(_gear(table, b, mark, rng))
 		if give_mats:
 			items.append_array(_mats(table, b, rng))
 	# Rare best-in-slot enchant recipe for your class: group roll, boosted by Wyrd luck if not owned yet.
@@ -61,14 +62,15 @@ static func describe(it: Dictionary) -> String:
 	return str(it.get("name", "?"))
 
 
-static func _gear(table: LootTable, b: Dictionary, hard: bool, rng: RandomNumberGenerator) -> Dictionary:
+static func _gear(table: LootTable, b: Dictionary, mark: int, rng: RandomNumberGenerator) -> Dictionary:
+	var marked := mark >= 1
 	var item_names: Array = b["items"]
 	var slot_names: Array = b["slots"]
 	var i := rng.randi_range(0, item_names.size() - 1)
 	var item: String = item_names[i]
 	var slot: String = slot_names[i]
 	var rarity := _pick_rarity(b["rarity"], rng)
-	if hard:
+	if marked:
 		var idx := table.rarity_order.find(rarity)
 		rarity = table.rarity_order[mini(idx + 1, 3)]
 	# Chase items (Hrafnkel only)
@@ -76,12 +78,18 @@ static func _gear(table: LootTable, b: Dictionary, hard: bool, rng: RandomNumber
 		item = b["orange"]
 		slot = "Head"
 		rarity = "Orange"
-	if hard and b.has("cyan") and rng.randf() < float(b.get("cyan_chance", 0.0)):
+	if marked and b.has("cyan") and rng.randf() < float(b.get("cyan_chance", 0.0)):
 		item = b["cyan"]
 		slot = "Weapon"
 		rarity = "Cyan"
 	return {"kind": "gear", "name": item, "rarity": rarity, "slot": slot,
-		"item_level": table.base_item_level + (5 if hard else 0), "stats": roll_stats(table, rng)}
+		"item_level": table.base_item_level + item_level_bonus(mark), "stats": roll_stats(table, rng)}
+
+
+## Extra item levels for a Mark: +5 at Mark 1, +2 per Mark above (numbers in data/difficulty/marks.tres).
+static func item_level_bonus(mark: int) -> int:
+	var ladder := MarkLadder.load_default()
+	return ladder.item_level_bonus(mark) if ladder != null else 0
 
 
 static func _pick_rarity(odds: Dictionary, rng: RandomNumberGenerator) -> String:

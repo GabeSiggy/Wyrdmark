@@ -17,9 +17,9 @@ Saltgrave Barrow is the one v1 dungeon: a flooding sea-cliff tomb with 3 bosses,
 - A loot table worth farming: personal gear, rare enchant recipes, rune stones, the Orange chase item and a sliver of Cyan.
 - Feats that give skilled or daring runs a better shot at rare recipes.
 
-**In scope for v1:** one dungeon, one route, Normal and Hard difficulty, 4 trash families, 3 bosses, 8 feats, the full loot table.
+**In scope for v1:** one dungeon, one route, Normal and the Mark ladder (replaces Hard, see `specs/mark-ladder/spec.md`), 4 trash families, 3 bosses, 8 feats, the full loot table.
 
-**Out of scope for v1:** alternate routes and starting spots by party size, 4+ players, more difficulty tiers or a leaderboard, the solo Tower challenge, voiced story.
+**Out of scope for v1:** alternate routes and starting spots by party size, 4+ players, a leaderboard, the solo Tower challenge, voiced story.
 
 ## Setting and route
 
@@ -64,7 +64,7 @@ Players choose between pulling enemies into the water (more Stormcaller damage) 
 
 Pack size and boss variant lock in when combat starts. If someone leaves mid-run, the next pull uses the new size \[Guess\].
 
-**Hard mode.** The same route and bosses, tougher, and the only home for Cyan drops and the lowest-slot clear streak from the gearing spec.
+**Hard mode (replaced 2026-12-20).** Hard is now Mark 1 of the Mark ladder (`specs/mark-ladder/spec.md`), which adds higher Marks, a par timer and weekly affixes. Wherever this spec says "Hard", read "Mark 1 or higher". The boss extras below move to Mark 3+ \[Guess\]. The table is kept for reference.
 
 | Change on Hard | Value |
 | --- | --- |
@@ -77,7 +77,7 @@ Pack size and boss variant lock in when combat starts. If someone leaves mid-run
 | Morrigh extra | Devour rebound gains +25% more, and Hungry Glyphs left on the floor explode when she Gorges \[Guess\] |
 | Hrafnkel extra | One more hand grave, and ghosts spawn every 2s instead of 3s on the Hunt Rune carrier \[Guess\] |
 
-Hard unlocks after one Normal clear \[Guess\].
+Mark 1 is open from the start while testing; higher Marks unlock by beating the par timer (mark ladder spec L2).
 
 ## Trash packs
 
@@ -287,7 +287,7 @@ Each boss drops 3 of the 8 slots, so one full clear can fill any slot, and the g
 | Hrafnkel | Head, Chest, Weapon | Drowned Jarl's Helm, Barrow King's Hauberk, Unwritten Weapon | Blue 50%, Purple 48%, Orange 2% (the chase item) |
 | Trash | Any slot | Unnamed Ebbwalker and barrow gear | White 70%, Green 30%; 5% chance per pack \[Guess\] |
 
-Hard difficulty raises item level by 5 and moves every rarity odds row one step up (Green becomes Blue, Blue becomes Purple) \[Guess\].
+Mark 1 and higher raise item level (+5 at Mark 1, +2 per Mark after, mark ladder spec L15) and move every rarity odds row one step up (Green becomes Blue, Blue becomes Purple) \[Guess\].
 
 **Chase item (Orange): Crown of the Unwritten.** Head slot, from Hrafnkel only, 2% of his gear drops. Unique effect: when your Slate spender reads a Triad, an echo of it fires again 1s later at 50% power. 20s internal cooldown \[Guess\]. It suits all three classes because all three use the Slate.
 

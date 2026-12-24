@@ -1,15 +1,13 @@
 class_name DungeonData
 extends Resource
-## Party-size scaling and difficulty numbers for one dungeon (dungeon spec "Party-size scaling").
+## Party-size scaling and run numbers for one dungeon (dungeon spec "Party-size scaling").
+## Difficulty tiers (Marks) live in data/difficulty/marks.tres.
 
 @export var display_name: String = ""
 ## Index 0 = 1 player, 1 = 2 players, 2 = 3 players.
 @export var health_by_party_size: Array[float] = [1.0, 1.75, 2.5]
 @export var damage_by_party_size: Array[float] = [1.0, 1.1, 1.2]
-@export var hard_health_bonus: float = 0.40
-@export var hard_damage_bonus: float = 0.25
-@export var hard_item_level_bonus: int = 5
-## Extra health for trash packs only (not bosses or boss adds), on top of party size and Hard.
+## Extra health for trash packs only (not bosses or boss adds), on top of party size and the Mark.
 ## 1.4 = +40%, so solo pulls last about 15 to 20s at best-in-slot gear and combos have time to land.
 ## Set 2026-12-17 from the loadout time-to-kill test. [Guess, tune in playtests]
 @export var trash_health_multiplier: float = 1.4

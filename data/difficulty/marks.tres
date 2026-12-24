@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="MarkLadder" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dungeon/marks/mark_ladder.gd" id="1_marks"]
+
+[resource]
+script = ExtResource("1_marks")
+max_mark = 10
+mark1_health = 1.4
+mark1_damage = 1.25
+health_growth = 1.1
+damage_growth = 1.08
+par_seconds = {
+&"saltgrave": 1500.0
+}
+death_penalty_seconds = 10.0
+upgrade_thresholds = Array[float]([0.6, 0.8, 1.0])
+mark1_item_levels = 5
+item_levels_per_mark = 2
+focus_affix_mark = 2
+rotating_affix_marks = Array[int]([4, 7])
+schedule = Array[Dictionary]([{
+"focus": &"hardened",
+"rotating": [&"rallying", &"wyrdfall"]
+}, {
+"focus": &"crowned",
+"rotating": [&"runeburst", &"downpour"]
+}, {
+"focus": &"hardened",
+"rotating": [&"wyrdfall", &"downpour"]
+}, {
+"focus": &"crowned",
+"rotating": [&"rallying", &"runeburst"]
+}])
+affixes = {
+&"crowned": {
+"boss_damage": 0.15,
+"boss_health": 0.3,
+"name": "Crowned",
+"text": "Bosses have +30% health and deal +15% damage."
+},
+&"downpour": {
+"interval": 6.0,
+"name": "Downpour",
+"radius": 30.0,
+"soak_seconds": 8.0,
+"text": "Every 6s in combat, every enemy and player is Soaked. Lightning loves it; fire hates it."
+},
+&"hardened": {
+"name": "Hardened",
+"text": "Trash has +20% health and deals +30% damage.",
+"trash_damage": 0.3,
+"trash_health": 0.2
+},
+&"rallying": {
+"heal_share": 0.15,
+"name": "Rallying",
+"radius": 10.0,
+"text": "When trash dies, enemies within 10m heal 15% of their health. Kill packs together."
+},
+&"runeburst": {
+"damage": 600.0,
+"delay": 2.5,
+"name": "Runeburst",
+"radius": 4.0,
+"text": "Trash leaves a rune circle where it dies that bursts after 2.5s. Step out."
+},
+&"wyrdfall": {
+"damage": 800.0,
+"delay": 2.0,
+"interval": 12.0,
+"name": "Wyrdfall",
+"radius": 3.0,
+"text": "Every 12s in combat, fate strikes the ground under you after 2s. Keep moving."
+}
+}

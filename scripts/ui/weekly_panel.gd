@@ -100,7 +100,7 @@ static func board_text() -> String:
 		var need := t.cache_thresholds[i]
 		steps.append(("[color=#6f6]%d clears ✔[/color]" if clears >= need else "[color=#888]%d clears[/color]") % need)
 	lines.append("\n[b][color=#c9a6ff]Wyrd Cache[/color][/b]  Clears this week: [b]%d[/b]   %s" % [clears, "   ".join(steps)])
-	lines.append("[color=#9aa]Each step unlocks one more choice in next week's cache. A Hard clear makes a choice item level %d instead of %d.[/color]" % [t.cache_item_level_by_tier[mini(1, t.cache_item_level_by_tier.size() - 1)], t.cache_item_level_by_tier[0]])
+	lines.append("[color=#9aa]Each step unlocks one more choice in next week's cache. A Mark clear makes a choice item level %d instead of %d.[/color]" % [t.cache_item_level_by_tier[mini(1, t.cache_item_level_by_tier.size() - 1)], t.cache_item_level_by_tier[0]])
 	if unlocked > 0:
 		lines.append("[color=#c9a6ff]Next week: %d choice%s waiting.[/color]" % [unlocked, "" if unlocked == 1 else "s"])
 	# Cache to open now

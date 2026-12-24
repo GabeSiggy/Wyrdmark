@@ -1,7 +1,7 @@
 class_name EnemyData
 extends Resource
 ## One enemy type (res://data/enemies/*.tres). Health and damage here are for 1 player on Normal;
-## Game.enemy_health_scale() and enemy_damage_scale() apply party size and Hard mode.
+## Game.enemy_health_scale() and enemy_damage_scale() apply party size and the Mark.
 
 @export var id: StringName
 @export var display_name: String = ""

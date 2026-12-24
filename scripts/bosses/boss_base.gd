@@ -30,7 +30,7 @@ var _walls: Array[StaticBody3D] = []
 func setup(d: BossData) -> void:
 	data = d
 	display_name = d.display_name
-	max_health = d.max_health * Game.enemy_health_scale()
+	max_health = d.max_health * Game.enemy_health_scale() * Game.affix_scale(&"boss_health")
 	body_color = d.body_color
 	body_height = d.body_height
 	body_radius = d.body_radius
@@ -46,7 +46,7 @@ func f(key: String) -> float:
 
 
 func dmg(amount: float) -> float:
-	return amount * Game.enemy_damage_scale() * outgoing_damage_multiplier()
+	return amount * Game.enemy_damage_scale() * Game.affix_scale(&"boss_damage") * outgoing_damage_multiplier()
 
 
 ## The player boss mechanics aim at: you while you live (the host in a party), else a living

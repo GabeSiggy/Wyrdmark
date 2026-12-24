@@ -2,10 +2,13 @@ class_name Portal
 extends Interactable
 ## A glowing ring that loads another scene when used.
 
-## &"saltgrave_normal", &"saltgrave_hard", &"bog_yard" or &"training_yard"
+## &"saltgrave_normal", &"saltgrave_mark" (the Mark picked at a MarkStone; &"saltgrave_hard" is the old name),
+## &"bog_yard" or &"training_yard"
 @export var destination: StringName = &"training_yard"
 @export var title: String = "Portal"
 @export var color: Color = Color(0.4, 0.8, 1.0)
+
+var _label: Label3D
 
 
 func _ready() -> void:
@@ -34,7 +37,13 @@ func _ready() -> void:
 	mat.albedo_color = Color(color, 0.35)
 	fill.material_override = mat
 	add_child(fill)
-	Greybox.label(self, title, Vector3(0, 4.3, 0), 48)
+	_label = Greybox.label(self, title, Vector3(0, 4.3, 0), 48)
+
+
+func set_title(t: String) -> void:
+	title = t
+	if _label != null:
+		_label.text = t
 
 
 func current_prompt(_player: Player) -> String:
@@ -44,9 +53,9 @@ func current_prompt(_player: Player) -> String:
 func interact(_player: Player) -> void:
 	match destination:
 		&"saltgrave_normal":
-			Game.go_to_dungeon(&"normal")
-		&"saltgrave_hard":
-			Game.go_to_dungeon(&"hard")
+			Game.go_to_dungeon(0)
+		&"saltgrave_mark", &"saltgrave_hard":
+			Game.go_to_dungeon(Game.picked_mark)
 		&"bog_yard":
 			Game.go_to_bog_yard()
 		_:

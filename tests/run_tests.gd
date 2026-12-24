@@ -75,6 +75,7 @@ func _initialize() -> void:
 	test_wg5_weekly_reset()
 	test_wg6_wg7_goals()
 	test_wg8_wyrd_cache()
+	test_mark_ladder()
 	print("\n%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -188,10 +189,10 @@ func test_loot_recipe_luck() -> void:
 	var table := load("res://data/dungeons/saltgrave/loot.tres") as LootTable
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
-	var res := LootRoller.roll(table, "hrafnkel", false, 8, 100, [], rng)
+	var res := LootRoller.roll(table, "hrafnkel", 0, 8, 100, [], rng)
 	var text := "\n".join(res["lines"])
 	check(text.contains("20.00%"), "100 clears and 8 feats give a 20% recipe chance (dungeon spec example)")
-	var owned := LootRoller.roll(table, "hrafnkel", false, 8, 100, ["Enchant Head: Stormbrand Crown"], rng)
+	var owned := LootRoller.roll(table, "hrafnkel", 0, 8, 100, ["Enchant Head: Stormbrand Crown"], rng)
 	check("\n".join(owned["lines"]).contains("5.00%"), "an owned recipe drops back to the 5% base")
 
 
@@ -303,11 +304,11 @@ func test_bag() -> void:
 	var table := load("res://data/dungeons/saltgrave/loot.tres") as LootTable
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
-	var res := LootRoller.roll(table, "brannoc", false, 0, 0, [], rng)
+	var res := LootRoller.roll(table, "brannoc", 0, 0, 0, [], rng)
 	check((res["items"] as Array).size() >= 1, "a boss kill gives at least one item for the bag")
 	var found_salt := false
 	for i in 50:
-		for it: Dictionary in LootRoller.roll(table, "brannoc", false, 0, 0, [], rng)["items"]:
+		for it: Dictionary in LootRoller.roll(table, "brannoc", 0, 0, 0, [], rng)["items"]:
 			if it.get("name") == "Drowned Salt":
 				found_salt = true
 	check(found_salt, "Saltgrave bosses drop the dungeon's own material, Drowned Salt")
@@ -923,7 +924,7 @@ func _prog() -> ProgressionTuning:
 	return load("res://data/progression/progression.tres") as ProgressionTuning
 
 
-func _gear(slot: String, ilvl: int, gear_name: String = "Test Piece") -> Dictionary:
+func _worn_piece(slot: String, ilvl: int, gear_name: String = "Test Piece") -> Dictionary:
 	return {"kind": "gear", "name": gear_name, "rarity": "Blue", "slot": slot, "item_level": ilvl, "stats": ""}
 
 
@@ -935,11 +936,11 @@ func test_wg1_wg3_gear_score_and_power() -> void:
 	check(is_equal_approx(eq.gear_score(), 95.0), "WG3.1 gear score is the average item level")
 	check(is_equal_approx(eq.power(), 0.5), "WG3.2 score 95 gives 50% power")
 	for s in t.slots:
-		eq.wear(_gear(s, 100))
+		eq.wear(_worn_piece(s, 100))
 	check(is_equal_approx(eq.power(), 0.6), "WG3.2 score 100 gives 60% power")
 	check(is_equal_approx(Equipment.power_for_score(t, 107.5), 0.825), "WG3.2 power is a straight line between points")
 	check(is_equal_approx(Equipment.power_for_score(t, 130.0), 1.0), "WG3.2 power is flat past the top")
-	eq.wear(_gear("Chest", 110))
+	eq.wear(_worn_piece("Chest", 110))
 	check(is_equal_approx(eq.gear_score(), 101.25), "WG3.1 one 110 chest raises the score to 101.25")
 	check(eq.lowest_slot() == "Head", "Wyrd's pick finds the lowest slot (first in order on a tie)")
 	var saved := eq.to_save()
@@ -954,13 +955,13 @@ func test_wg2_equip_from_bag() -> void:
 	eq.fill_starter()
 	var bag := Bag.new()
 	bag.add({"kind": "material", "name": "Rune Dust", "count": 3})
-	bag.add(_gear("Hands", 100, "Barnacle-Grip Gauntlets"))
+	bag.add(_worn_piece("Hands", 100, "Barnacle-Grip Gauntlets"))
 	check(eq.upgrade_amount(bag.items[1]) == 5, "WG2.3 a 100 piece over a 95 one is a +5 upgrade")
 	check(not eq.equip_from_bag(bag, 0), "WG2.1 materials can't be worn")
 	check(eq.equip_from_bag(bag, 1), "WG2.1 clicking gear wears it")
 	check(eq.item_in("Hands")["name"] == "Barnacle-Grip Gauntlets", "WG2.1 the piece is now worn")
 	check(bag.used() == 1, "WG2.2 swapped-out starter gear is thrown away")
-	bag.add(_gear("Hands", 105, "Better Gauntlets"))
+	bag.add(_worn_piece("Hands", 105, "Better Gauntlets"))
 	eq.equip_from_bag(bag, 1)
 	check(bag.items[1]["name"] == "Barnacle-Grip Gauntlets", "WG2.1 the old piece takes the new one's bag slot")
 	check(eq.upgrade_amount(bag.items[1]) < 0, "WG2.3 a worse piece is not marked as an upgrade")
@@ -1026,8 +1027,8 @@ func test_wg8_wyrd_cache() -> void:
 	var eq := Equipment.new(t)
 	eq.fill_starter()
 	for s in t.slots:
-		eq.wear(_gear(s, 105))
-	eq.wear(_gear("Feet", 100))
+		eq.wear(_worn_piece(s, 105))
+	eq.wear(_worn_piece("Feet", 100))
 	w.equipment = eq
 	w.bag = Bag.new()
 	w.loot_table = load("res://data/dungeons/saltgrave/loot.tres") as LootTable
@@ -1073,3 +1074,45 @@ func test_wg8_wyrd_cache() -> void:
 	w3.record_run({"tier": 1})
 	w3.clock_override = TUE + 604800 * 3
 	check(w3.cache_ready() and w3.cache["tiers"] == [1], "WG8.6 a newer cache replaces an unopened one")
+
+
+## Mark ladder spec (specs/mark-ladder/spec.md).
+func test_mark_ladder() -> void:
+	var l := MarkLadder.load_default()
+	check(l != null and l.max_mark == 10, "L3 marks.tres loads with 10 Marks")
+	check(is_equal_approx(l.health_scale(0), 1.0) and is_equal_approx(l.damage_scale(0), 1.0), "L3 Normal has no Mark scaling")
+	check(is_equal_approx(l.health_scale(1), 1.4) and is_equal_approx(l.damage_scale(1), 1.25), "L3 Mark 1 matches old Hard (+40% health, +25% damage)")
+	check(is_equal_approx(l.health_scale(5), 1.4 * pow(1.1, 4)), "L3 health grows 10% per Mark, compounding")
+	check(l.health_scale(12) == l.health_scale(10), "L3 Marks above the cap scale like the cap")
+	var par := l.par_for(&"saltgrave")
+	check(is_equal_approx(par, 1500.0), "L6 Saltgrave par is 25:00")
+	check(l.upgrade_for(par * 0.5, par) == 3, "L6 under 60% of par gives +3")
+	check(l.upgrade_for(par * 0.7, par) == 2, "L6 under 80% of par gives +2")
+	check(l.upgrade_for(par * 0.95, par) == 1, "L6 under par gives +1")
+	check(l.upgrade_for(par + 1.0, par) == 0, "L6 over par gives +0")
+	# 2026-12-22 is a Tuesday. One second before midnight UTC is still the old week.
+	var tue := 1797897600.0
+	check(MarkLadder.week_index(tue) == MarkLadder.week_index(tue - 1.0) + 1, "L8 the week changes at Tuesday 00:00 UTC")
+	check(MarkLadder.week_index(tue + 6.9 * 86400.0) == MarkLadder.week_index(tue), "L8 the week lasts until next Tuesday")
+	check(l.schedule_row(0) == l.schedule_row(l.schedule.size()), "L8 the schedule loops")
+	check(l.affixes_for(1, 0).is_empty(), "L9 Mark 1 has no affixes")
+	check(l.affixes_for(2, 0) == [&"hardened"], "L9 Mark 2 has the week's focus affix")
+	check(l.affixes_for(4, 0) == [&"hardened", &"rallying"], "L9 Mark 4 adds the first rotating affix")
+	check(l.affixes_for(7, 0) == [&"hardened", &"rallying", &"wyrdfall"], "L9 Mark 7 adds the second rotating affix")
+	var hardened: Array[StringName] = [&"hardened"]
+	var crowned: Array[StringName] = [&"crowned"]
+	check(is_equal_approx(l.affix_scale(hardened, &"trash_health"), 1.2) and is_equal_approx(l.affix_scale(hardened, &"boss_health"), 1.0), "L10 Hardened toughens trash, not bosses")
+	check(is_equal_approx(l.affix_scale(crowned, &"boss_health"), 1.3) and is_equal_approx(l.affix_scale(crowned, &"trash_damage"), 1.0), "L10 Crowned toughens bosses, not trash")
+	for id in [&"hardened", &"crowned", &"rallying", &"runeburst", &"wyrdfall", &"downpour"]:
+		check(l.affix_name(id) != "" and l.affix_text(id) != "", "L9 affix %s has a name and text" % id)
+	check(l.item_level_bonus(0) == 0 and l.item_level_bonus(1) == 5 and l.item_level_bonus(10) == 23, "L15 item level +5 at Mark 1, +2 per Mark after")
+	var table := load("res://data/dungeons/saltgrave/loot.tres") as LootTable
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var gear_ilvl := -1
+	for n in 40:
+		for it: Dictionary in LootRoller.roll(table, "brannoc", 4, 0, 0, [], rng)["items"]:
+			if it["kind"] == "gear":
+				gear_ilvl = int(it["item_level"])
+	check(gear_ilvl == table.base_item_level + 11, "L15 Mark 4 gear is base item level + 11")
+	check(MarkLadder.next_mark(1, 3) == 2 and MarkLadder.next_mark(3, 3) == 1 and MarkLadder.next_mark(1, 1) == 1, "L1 the Mark Stone steps up and wraps to Mark 1")

@@ -11,7 +11,7 @@ Right now it contains a playable prototype:
   - **Ogham Seer** (healer): aim sling stones that heal allies and hurt enemies, and raise standing stones that pulse.
 - **A Bog Yard** test room for dungeon 2 (Wispmire Hollow): fog that limits targeting, peat that stops lightning from arcing, and Mire Grip. Enter it from the green portal on the east side of the Training Yard.
 - **A Training Yard** with training dummies, sparring dummies that hit back, a sparring partner who needs healing, a tide pool, class stones for switching class, a **Group Drill** stone that adds stand-in party members so you can practise tanking or healing, and a damage and healing meter.
-- **Saltgrave Barrow**, the whole v1 dungeon as a greybox (plain shapes, no art yet): trash packs, the rising tide, the Stonecircle event, all three bosses (Brannoc, Morrigh, Hrafnkel), feats, Wyrd luck and loot rolls. Solo, Normal and Hard.
+- **Saltgrave Barrow**, the whole v1 dungeon as a greybox (plain shapes, no art yet): trash packs, the rising tide, the Stonecircle event, all three bosses (Brannoc, Morrigh, Hrafnkel), feats, Wyrd luck and loot rolls. Solo or online co-op, Normal or a Mark (difficulty tiers 1 to 10 with a par timer and weekly affixes; pick one at the Mark Stone next to the red portal).
 
 Everything is built from simple coloured shapes on purpose. Art comes later; the goal now is to see if the combat and the dungeon feel fun.
 
@@ -188,6 +188,7 @@ godot --path . -- --autotest=yard
 godot --headless --path . res://scenes/training_yard.tscn -- --autotest=group --class=ogham_seer
 godot --headless --path . res://scenes/saltgrave_barrow.tscn -- --autotest=group_boss --no-healer
 godot --path . res://scenes/training_yard.tscn -- --autotest=weekly
+godot --path . res://scenes/saltgrave_barrow.tscn -- --autotest=marks --mark=7 --affixes=hardened,rallying,runeburst,wyrdfall,downpour
 ```
 
 The `group` run checks threat, taunt, party buffs and the party bots (add `--class=` for each role). The `group_boss` run fights Brannoc as a party of 3 with and without a healer.
@@ -201,6 +202,8 @@ godot --headless --path . -- --autotest=bog --class=ogham_seer
 ```
 
 The `bog` run checks Wispmire's bog rules in the Bog Yard. Run it once per class (`stormcaller`, `ogham_seer`, `barrow_knight`), because each class checks its own part.
+
+Add `--mark=N` to any dungeon run to start at Mark N, and `--affixes=a,b` to force affixes whatever the week.
 
 ## How we work (Spec Driven Development)
 

@@ -96,12 +96,17 @@ func _build_portals() -> void:
 	normal.title = "Saltgrave Barrow (Normal)"
 	add_child(normal)
 	normal.position = Vector3(-8, 0, 24)
-	var hard := Portal.new()
-	hard.destination = &"saltgrave_hard"
-	hard.title = "Saltgrave Barrow (Hard)"
-	hard.color = Color(0.9, 0.35, 0.3)
-	add_child(hard)
-	hard.position = Vector3(8, 0, 24)
+	var marked := Portal.new()
+	marked.destination = &"saltgrave_mark"
+	marked.title = "Saltgrave Barrow (Mark %d)" % Game.picked_mark
+	marked.color = Color(0.9, 0.35, 0.3)
+	add_child(marked)
+	marked.position = Vector3(8, 0, 24)
+	# The Mark Stone picks which Mark the red portal opens (mark ladder spec L1).
+	var stone := MarkStone.new()
+	stone.portal = marked
+	add_child(stone)
+	stone.position = Vector3(12.5, 0, 22)
 	# Test room for dungeon 2's bog rules (Wispmire spec WT1).
 	var bog := Portal.new()
 	bog.destination = &"bog_yard"

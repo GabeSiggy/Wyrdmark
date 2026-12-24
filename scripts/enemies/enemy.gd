@@ -24,7 +24,7 @@ static func from_data(d: EnemyData, is_trash: bool = false) -> Enemy:
 	var e := Enemy.new()
 	e.data = d
 	e.display_name = d.display_name
-	e.max_health = d.max_health * (Game.trash_health_scale() if is_trash else Game.enemy_health_scale())
+	e.max_health = d.max_health * (Game.trash_health_scale() if is_trash else Game.enemy_health_scale()) * Game.affix_scale(&"trash_health")
 	e.is_trash = is_trash
 	e.body_color = d.body_color
 	e.body_height = d.body_height
@@ -48,7 +48,7 @@ func _tells() -> TrashModel:
 
 
 func dmg(amount: float) -> float:
-	var m := Game.enemy_damage_scale() * outgoing_damage_multiplier()
+	var m := Game.enemy_damage_scale() * Game.affix_scale(&"trash_damage") * outgoing_damage_multiplier()
 	# D36: trash hits can crit.
 	if randf() < _tuning().enemy_crit_chance:
 		m *= _tuning().enemy_crit_multiplier

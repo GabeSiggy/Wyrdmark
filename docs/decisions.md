@@ -30,3 +30,4 @@ Short notes on choices already made, so they aren't argued again. Newest at the 
 
 | 2026-12-17 | Every class uses a Neverwinter-style loadout: a big ability pool, only some slotted at once. Abilities interact with clear combos, but none is make-or-break. Builds can lean melee, ranged or hybrid. 12 buttons plus 2 passives (picked from 6 per class) confirmed; keys Q and G are still guesses. |
 | 2026-12-19 | Dungeon 2 is Wispmire Hollow (spec merged). Building starts now, before Saltgrave's hand playtest, one task at a time from WT1. |
+| 2026-12-20 | Hard mode is replaced by a difficulty ladder: numbered Marks (Mark 1 = old Hard, up to Mark 10) with a par timer and weekly rotating affixes, like Mythic+ and Fellowship leagues. Gabriel asked for the lead-designer list ("swarm and handle all of the above"). Spec: `specs/mark-ladder/spec.md`; its numbers and names are still [Guess]. |

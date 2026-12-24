@@ -249,7 +249,7 @@ func _rpc_hello(version: String, p_name: String, p_class: String) -> void:
 	Game.announce("%s joined the party." % roster[sender]["name"], Color(0.6, 1.0, 0.7))
 	_roster_updated()
 	_rpc_roster.rpc(roster)
-	_rpc_load_scene.rpc_id(sender, current_scene_path(), String(Game.difficulty), Game.party_size)
+	_rpc_load_scene.rpc_id(sender, current_scene_path(), Game.mark, Game.active_affixes, Game.party_size)
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -278,12 +278,15 @@ func _roster_updated() -> void:
 ## Host side of Game.change_level: every client loads the same scene.
 func broadcast_level(path: String) -> void:
 	if is_host():
-		_rpc_load_scene.rpc(path, String(Game.difficulty), Game.party_size)
+		_rpc_load_scene.rpc(path, Game.mark, Game.active_affixes, Game.party_size)
 
 
 @rpc("authority", "call_remote", "reliable")
-func _rpc_load_scene(path: String, difficulty: String, party_size: int) -> void:
-	Game.difficulty = StringName(difficulty)
+func _rpc_load_scene(path: String, mark: int, affixes: Array, party_size: int) -> void:
+	Game.mark = mark
+	Game.active_affixes.clear()
+	for a: Variant in affixes:
+		Game.active_affixes.append(StringName(a))
 	Game.party_size = party_size
 	_clear_remote_players()
 	get_tree().call_deferred(&"change_scene_to_file", path)

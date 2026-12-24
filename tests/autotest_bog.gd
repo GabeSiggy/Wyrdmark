@@ -113,7 +113,7 @@ func run() -> void:
 	look_at_point(p, far.global_position)
 	await wait(2.5)
 	await shot("bog_clear_patch")
-	Game.difficulty = &"hard"
+	Game.mark = 1
 	await place(p, Vector3(0, 0.3, -36))
 	check(is_equal_approx(bog.sight_from(p.global_position), 10.0), "W1 Hard mode: Heavy fog drops to 10m")
 	Game.difficulty = &"normal"
