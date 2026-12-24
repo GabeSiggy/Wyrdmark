@@ -323,3 +323,18 @@ Hard mode became a ladder of numbered tiers. All numbers are in `data/difficulty
 | A137 | Loot: item level +5 at Mark 1 and +2 per Mark after (Mark 10 = item level 123). Rarity step up, Cyan 0.1% and the clear streak start at Mark 1 and don't grow with the Mark. | `marks.tres`, `scripts/dungeon/loot_roller.gd` | New |
 | A138 | Mark 1 is open from the start while testing. The Mark Stone next to the red portal in the Training Yard picks the Mark (E steps up, wraps to 1). | `scripts/levels/mark_stone.gd` | New |
 | A139 | Hard's per-boss extras (not built yet) move to Mark 3+. Old saves' Hard clears count as Mark clears. | `specs/saltgrave-barrow/spec.md`, `scripts/core/game.gd` | New |
+
+## Putting the 14 pull requests together (2026-12-24)
+
+Fourteen features were built side by side, and some overlapped. These are the choices made while joining them.
+
+| ID | Assumption | Where | Kind |
+| --- | --- | --- | --- |
+| A190 | The party panel is on **O**. It was P, but P now opens your loadout. | `scripts/core/input_setup.gd` | New |
+| A191 | Anything that said "Hard" (weekly goals, the Wyrd Cache, cosmetic unlocks) now means **any Mark**. The Mark sets the reward tier. | `scripts/progression/`, `scripts/cosmetics/` | New |
+| A192 | The Mirror (change your look) doesn't open while you are in a party. | `scripts/levels/mirror.gd` | New |
+| A193 | The tutorial only runs when you play alone. A first-time player is told in Runewick where to find it. | `scripts/levels/training_tutorial.gd`, `scripts/levels/runewick.gd` | New |
+| A194 | In a party, weekly affixes and the Mark come from the host and hit everyone. Boss and trash specials can hit every party member. | `scripts/net/net.gd`, `scripts/dungeon/marks/` | New |
+| A195 | In Cairnmoor the host runs the events and weather. Each player gets their own reward. When someone dies in a party, the enemies keep fighting the others; alone, they reset. | `scripts/zone/zone_director.gd`, `scripts/levels/cairnmoor.gd` | New |
+| A196 | You reach Cairnmoor from Runewick's Portal Circle, not from the Training Yard. | `scripts/levels/runewick.gd` | New |
+| A197 | Selling or salvaging a fused piece asks you to confirm first, like other valuable gear. | `scripts/hub/shop.gd` | New |

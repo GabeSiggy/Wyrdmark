@@ -11,6 +11,8 @@ Right now it contains a playable prototype:
   - **Ogham Seer** (healer): aim sling stones that heal allies and hurt enemies, and raise standing stones that pulse.
 - **A Bog Yard** test room for dungeon 2 (Wispmire Hollow): fog that limits targeting, peat that stops lightning from arcing, and Mire Grip. Enter it from the green portal on the east side of the Training Yard.
 - **A Training Yard** with training dummies, sparring dummies that hit back, a sparring partner who needs healing, a tide pool, class stones for switching class, a **Group Drill** stone that adds stand-in party members so you can practise tanking or healing, and a damage and healing meter.
+- **Runewick**, the hub town where you start: shops, the workshop, damage dummies and portals to everything.
+- **Cairnmoor**, a small open zone where events start on their own and rain squalls Soak anyone in the open.
 - **Saltgrave Barrow**, the whole v1 dungeon as a greybox (plain shapes, no art yet): trash packs, the rising tide, the Stonecircle event, all three bosses (Brannoc, Morrigh, Hrafnkel), feats, Wyrd luck and loot rolls. Solo or online co-op, Normal or a Mark (difficulty tiers 1 to 10 with a par timer and weekly affixes; pick one at the Mark Stone next to the red portal).
 
 Everything is built from simple coloured shapes on purpose. Art comes later; the goal now is to see if the combat and the dungeon feel fun.
@@ -68,7 +70,7 @@ To stop the game, close its window or press **F8** in the editor.
 
 **Change any key:** press Esc (twice if you have a target), open the **Controls** tab, click the key next to an action and press the new one. If another action used that key, the two swap. **Reset controls** puts the defaults back.
 
-**Controller:** plug in an Xbox-style pad and play. Left stick moves, right stick looks, A jumps, X Y RB LB RT LT are bar slots 1 to 6, D-pad up/right/left are slots 7/9/10, B dashes, D-pad down interacts, R3 targets, Start opens the menu.
+**Controller:** plug in an Xbox-style pad and play. Left stick moves, right stick looks, A jumps, X Y RB LB RT LT are bar slots 1 to 6, clicking the left stick is your ultimate (Q), D-pad up interrupts, D-pad right and left are your guards (T and F), B dashes, D-pad down interacts, R3 targets, Back rests, Start opens the menu. The role ability (G) and the bag have no button to start with; pick one in the menu's Controls tab.
 
 **Tutorial:** the first time you enter the Training Yard a short tutorial (about 5 minutes) walks you through moving, targeting, your rotation, dodging, interrupting and resting. Skip or restart it from Esc > Tutorial.
 
@@ -125,7 +127,7 @@ To stop the game, close its window or press **F8** in the editor.
 
 **Loadouts and builds.** Press **P**. Click a slot on the left, then an ability on the right to put it there; right-click a slot to empty it. Core, Movement and Guard slots can't be left empty, and the Spender, Interrupt and Role slots always hold your class's own ability. Each class has more abilities than slots, so you can build for melee, ranged or a mix (try the Show: Melee filter). Changes save at once. You can't change your loadout in combat or inside a locked boss arena. **Copy build code** puts a short code like `WM1-SC-12B4356789A0-CD-C` on your clipboard for a friend; they paste it in the box and click **Load code**.
 
-**Carving runes.** Bosses drop rune stones. In the Training Yard, press **E** at the **carving bench** (to the right of where you start). Pick a gear piece from your bag and a rune stone. One rune just adds its stat. A second rune **fuses** with the first into something new, but you won't know what until you try: undiscovered results show as **???**. Each pair can roll 5 outcomes (Plain 60%, Twisted 30%, Overcharged 6%, Blessed 3%, Mythic 1%). Every outcome you roll goes into your recipe book (**J**) for all your characters. A fused piece is maxed until you **polish** it with Polishing Grit, which wipes its runes. Runes don't change your combat numbers yet; that comes with the stat system.
+**Carving runes.** Bosses drop rune stones. In Runewick or the Training Yard, press **E** at the **carving bench**. Pick a gear piece from your bag and a rune stone. One rune just adds its stat. A second rune **fuses** with the first into something new, but you won't know what until you try: undiscovered results show as **???**. Each pair can roll 5 outcomes (Plain 60%, Twisted 30%, Overcharged 6%, Blessed 3%, Mythic 1%). Every outcome you roll goes into your recipe book (**J**) for all your characters. A fused piece is maxed until you **polish** it with Polishing Grit, which wipes its runes. Runes don't change your combat numbers yet; that comes with the stat system.
 
 **Testing keys:** F4 adds a test gear piece, rune stones and Polishing Grit to your bag, F7 cycles a test gear level (Worn gear, then White to best in slot), F8 pretends a week has passed (to test the Weekly Board), F9 god mode, F10 damage ×5 (press again for one-shot: every hit kills, press a third time for normal), F11 skip to the next dungeon section. Using any of them turns off the Low Tide feat for that run.
 
@@ -133,7 +135,7 @@ To stop the game, close its window or press **F8** in the editor.
 
 **Gear score.** You start in a White starter set (item level 95). Press **B**: the top of the bag lists what you wear and your gear score (the average item level). Click any gear line in the bag to wear it. A green "▲ +5" means it beats what you wear. A higher gear score gives you more health and damage right away.
 
-**Weekly Board.** In the Training Yard, walk to the board beside the path and press **E**. It shows this week's 3 goals (each pays materials and a bit of Wyrd luck), how many clears you have toward the **Wyrd Cache**, and your gear track. The cache opens after the weekly reset (Tuesday 00:00 UTC): 1, 3 and 6 clears unlock 1, 2 and 3 choices, and you pick one. Choice 1 always fills your weakest slot. To test it now, press **F8** to jump a week.
+**Weekly Board.** In Runewick or the Training Yard, walk to the board and press **E**. It shows this week's 3 goals (each pays materials and a bit of Wyrd luck), how many clears you have toward the **Wyrd Cache**, and your gear track. The cache opens after the weekly reset (Tuesday 00:00 UTC): 1, 3 and 6 clears unlock 1, 2 and 3 choices, and you pick one. Choice 1 always fills your weakest slot. To test it now, press **F8** to jump a week.
 
 ## A quick tour of Saltgrave Barrow
 
@@ -149,10 +151,10 @@ To stop the game, close its window or press **F8** in the editor.
 
 One of you **hosts**; up to two friends **join**. Everyone needs the same version of the game (the same branch).
 
-1. **Host:** in the Training Yard press **O** to open the Party panel, type your name, and click **Host**. The panel shows your address (for example `192.168.1.20`).
+1. **Host:** in Runewick or the Training Yard press **O** to open the Party panel, type your name, and click **Host**. The panel shows your address (for example `192.168.1.20`).
 2. **Friends:** press **O**, type your name and the host's address in *Host address*, and click **Join**. Within a few seconds you appear next to each other and a small health list of the party shows on the left.
 3. **Go in together:** the host walks into a dungeon portal and everyone goes in. Only the host (the party leader) can open a dungeon, skip with F11, or take the party home.
-4. **Leave:** press **O** and click **Leave**. If the host leaves, everyone goes back to the Training Yard.
+4. **Leave:** press **O** and click **Leave**. If the host leaves, everyone goes back to Runewick.
 
 **On the same home network** the address in the host's panel just works. **Over the internet** the host's router must forward **UDP port 24680** to the host's PC, or all of you can install a free virtual LAN such as Tailscale or ZeroTier and use the address it gives the host. (Steam lobbies, which need none of this, come later.) If Windows asks whether Godot may use the network, click **Allow**.
 

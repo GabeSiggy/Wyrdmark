@@ -31,7 +31,7 @@ This is a feature spec in the SDD layout: overview, requirements, design, tasks,
 
 ## Core combat rules
 
-All three classes share one combat frame: tab-target with free movement, a global cooldown, and a 3-slot Rune Slate that turns builders into a spender.
+All three v1 classes share one combat frame: tab-target with free movement, a global cooldown, and a 3-slot Rune Slate that turns builders into a spender.
 
 **Targeting and timing**
 
