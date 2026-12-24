@@ -458,7 +458,7 @@ Combat is built from small Godot nodes on each character, and every ability is a
 - `tuning/lone_path.tres`: bonuses by class and party size.
 - `tuning/combat_globals.tres`: base GCD, GCD floor, threat multiplier, out-of-combat rune fade.
 
-**As built (2026-12-17).** Shared rules live in `scripts/combat/class_combat.gd` (`ClassCombat`); each class extends it (`StormcallerCombat`, `BarrowKnightCombat`, `OghamSeerCombat`). Each class has a `data/classes/<class>.tres` file with its ability `pool` and `default_loadout` (updated 2026-12-20, see `specs/build-discovery/spec.md`). Class-wide numbers (Grit rules, Ogham Stone pulses, Lone Path) are in `data/tuning/<class>_tuning.tres`. Threat tables, the taunt's group effect and party members are not built (solo only); the Training Yard has a sparring partner to practise healing on.
+**As built (2026-12-17).** Shared rules live in `scripts/combat/class_combat.gd` (`ClassCombat`); each class extends it (`StormcallerCombat`, `BarrowKnightCombat`, `OghamSeerCombat`). Each class has a `data/classes/<class>.tres` file with its ability `pool` and `default_loadout` (updated 2026-12-20, see `specs/build-discovery/spec.md`). Class-wide numbers (Grit rules, Ogham Stone pulses, Lone Path) are in `data/tuning/<class>_tuning.tres`. Threat tables, taunt, party buffs and stand-in party members are in the group roles spec (`specs/group-roles/spec.md`); the Training Yard has a sparring partner to practise healing on and a Group Drill stone.
 
 **Flow of one ability press:** input → `AbilityCaster` checks GCD, cooldown and cost → `TargetSelector` picks or aims → cast or instant → effects apply through `AuraHandler` and `CombatStats` → `RuneSlate` carves or spends → UI updates.
 

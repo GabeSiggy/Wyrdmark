@@ -66,6 +66,8 @@ var _carry_mat: StandardMaterial3D
 
 func _ready() -> void:
 	add_to_group(&"player")
+	# Every party member, local or not, is in "party" (group roles spec: threat, party buffs).
+	add_to_group(&"party")
 	tuning = load("res://data/tuning/combat_tuning.tres")
 	collision_layer = EnemyBase.LAYER_PLAYER
 	collision_mask = EnemyBase.LAYER_WORLD | EnemyBase.LAYER_ENEMY
@@ -293,11 +295,19 @@ func _process(delta: float) -> void:
 	pivot.global_position = global_position + Vector3(0, 1.7, 0)
 	pivot.rotation = Vector3(camera_pitch, camera_yaw, 0.0)
 	spring.spring_length = lerpf(spring.spring_length, zoom, 10.0 * delta)
+	_party_check -= delta
+	if _party_check <= 0.0:
+		_party_check = 0.5
+		_refresh_party_buffs()
 	if is_dead:
 		return
 	var expired := auras.tick(delta)
 	if &"bindrune_seal" in expired:
 		bound()
+	# Birch Blessing (G15): a little healing every second in combat.
+	var regen := party_buff("regen_per_second")
+	if regen > 0.0 and in_combat() and health < max_health:
+		health = minf(max_health, health + max_health * regen * receive_heal_multiplier() * delta)
 	# Slow out-of-combat regen; Rest (C) is the fast way back to full.
 	if not in_combat() and health < max_health:
 		health = minf(max_health, health + max_health * tuning.out_of_combat_heal_per_second * delta)
@@ -324,6 +334,52 @@ func _process(delta: float) -> void:
 	elif carrying == &"name_rune":
 		_carry_mat.albedo_color = Color(1.0, 0.85, 0.3)
 	_body_mat.albedo_color = _base_color.lerp(Color(0.2, 0.5, 1.0), 0.5 if is_soaked() else 0.0)
+
+
+# ---------------------------------------------------------------- group roles (party buffs, threat)
+
+## Party buff multipliers (group roles spec G9), refreshed every half second.
+var party_buffs: Array[StringName] = []
+var _party_mults: Dictionary = {}
+var _party_check: float = 0.0
+
+
+func party_class_id() -> StringName:
+	return combat.class_id if combat != null else Game.player_class
+
+
+func threat_multiplier() -> float:
+	return combat.threat_multiplier() if combat != null else 1.0
+
+
+## Testing stand-in for slotted passives until the loadout pool (build discovery, PR 16) is in:
+## autotests put buff ids here.
+var debug_party_buff_ids: Array[StringName] = []
+
+
+## The party buffs and curses this player brings: its class options that are slotted as loadout
+## passives (group roles spec G16). Each also applies to the player, solo too (G9).
+func party_buff_ids() -> Array[StringName]:
+	var list: Array[StringName] = []
+	for id in GroupBuffs.options(party_class_id()):
+		if id in debug_party_buff_ids or (combat != null and combat.has_method(&"has_passive") and combat.call(&"has_passive", id)):
+			list.append(id)
+	return list
+
+
+## "physical_damage", "mana_regen" (multipliers) or "regen_per_second" from party buffs (solo: none).
+func party_buff(key: String) -> float:
+	return float(_party_mults.get(key, 0.0 if key == "regen_per_second" else 1.0))
+
+
+func _refresh_party_buffs() -> void:
+	var gt := GroupRolesTuning.load_default()
+	var buffs := GroupBuffs.active(GroupBuffs.party_choices(get_tree()), gt)
+	if buffs == party_buffs:
+		return
+	party_buffs = buffs
+	_party_mults = GroupBuffs.multipliers(buffs)
+	_apply_gear()
 
 
 func gear_power() -> float:
@@ -464,14 +520,19 @@ func shield_total() -> float:
 	return total
 
 
+## Class multiplier on healing received (Unquiet Rest doubles it).
+func receive_heal_multiplier() -> float:
+	var m := combat.healing_taken_multiplier() if combat != null else 1.0
+	if auras.has(&"rot"):
+		m *= ThreatMath.rot_heal_multiplier(auras.value(&"rot"), tuning.rot_per_stack)
+	return m
+
+
 ## Heals the player. Returns how much health was actually restored (overhealing doesn't count).
 func receive_heal(amount: float, show_text: bool = true) -> float:
 	if is_dead or amount <= 0.0:
 		return 0.0
-	if combat != null:
-		amount *= combat.healing_taken_multiplier()
-	if auras.has(&"rot"):
-		amount *= ThreatMath.rot_heal_multiplier(auras.value(&"rot"), tuning.rot_per_stack)
+	amount *= receive_heal_multiplier()
 	var before := health
 	health = minf(max_health, health + amount)
 	if show_text and amount >= 1.0:

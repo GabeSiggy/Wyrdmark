@@ -9,7 +9,7 @@ Right now it contains a playable prototype:
   - **Stormcaller** (DPS): soak enemies with water, then lightning arcs to them.
   - **Barrow Knight** (tank): getting hit builds Grit; spend it to heal. Big two-handed swings and lifesteal.
   - **Ogham Seer** (healer): aim sling stones that heal allies and hurt enemies, and raise standing stones that pulse.
-- **A Training Yard** with training dummies, sparring dummies that hit back, a sparring partner who needs healing, a tide pool, class stones for switching class, and a damage and healing meter.
+- **A Training Yard** with training dummies, sparring dummies that hit back, a sparring partner who needs healing, a tide pool, class stones for switching class, a **Group Drill** stone that adds stand-in party members so you can practise tanking or healing, and a damage and healing meter.
 - **Saltgrave Barrow**, the whole v1 dungeon as a greybox (plain shapes, no art yet): trash packs, the rising tide, the Stonecircle event, all three bosses (Brannoc, Morrigh, Hrafnkel), feats, Wyrd luck and loot rolls. Solo, Normal and Hard.
 
 Everything is built from simple coloured shapes on purpose. Art comes later; the goal now is to see if the combat and the dungeon feel fun.
@@ -157,7 +157,11 @@ This runs 69 checks on the Rune Slate, cooldowns, lightning chains, auras and lo
 ```
 godot --path . res://scenes/saltgrave_barrow.tscn -- --autotest=dungeon
 godot --path . -- --autotest=yard
+godot --headless --path . res://scenes/training_yard.tscn -- --autotest=group --class=ogham_seer
+godot --headless --path . res://scenes/saltgrave_barrow.tscn -- --autotest=group_boss --no-healer
 ```
+
+The `group` run checks threat, taunt, party buffs and the party bots (add `--class=` for each role). The `group_boss` run fights Brannoc as a party of 3 with and without a healer.
 
 ## How we work (Spec Driven Development)
 

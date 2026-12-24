@@ -25,6 +25,11 @@ var _target_hp_text: Label
 var _target_cast: ProgressBar
 var _target_cast_text: Label
 var _target_auras: Label
+## "Attacking: you" and the threat warning (group roles spec G11).
+var _target_threat: Label
+## Party frames under the player frame (group roles spec G10): one row per other party member.
+var _party_box: VBoxContainer
+var _party_rows: Array[Dictionary] = []
 var _boss_panel: PanelContainer
 var _boss_name: Label
 var _boss_hp: ProgressBar
@@ -208,6 +213,22 @@ func _build_player_frame() -> void:
 	_player_auras.autowrap_mode = TextServer.AUTOWRAP_WORD
 	_player_auras.custom_minimum_size = Vector2(280, 0)
 	v.add_child(_player_auras)
+	_party_box = VBoxContainer.new()
+	_party_box.visible = false
+	v.add_child(_party_box)
+	_party_box.add_child(_label("Party", 13, Color(1.0, 0.85, 0.5)))
+	for i in 4:
+		var row := HBoxContainer.new()
+		var nm_label := _label("", 13)
+		nm_label.custom_minimum_size = Vector2(110, 0)
+		row.add_child(nm_label)
+		var bar := _bar(Color(0.2, 0.75, 0.3), 14)
+		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var text := _overlay_label(bar)
+		text.add_theme_font_size_override("font_size", 11)
+		row.add_child(bar)
+		_party_box.add_child(row)
+		_party_rows.append({"row": row, "name": nm_label, "bar": bar, "text": text})
 
 
 func _build_target_frame() -> void:
@@ -224,6 +245,8 @@ func _build_target_frame() -> void:
 	v.add_child(_target_cast)
 	_target_auras = _label("", 13, Color(0.7, 0.85, 1.0))
 	v.add_child(_target_auras)
+	_target_threat = _label("", 13, Color(1.0, 0.8, 0.6))
+	v.add_child(_target_threat)
 
 
 func _build_boss_frame() -> void:
@@ -591,6 +614,7 @@ const PLAYER_AURAS := {
 const ENEMY_AURAS := {
 	&"soaked": "Soaked", &"warded": "Warded", &"shelled": "Shell Up", &"locked_out": "Locked out", &"named": "NAMED",
 	&"rooted": "Rooted", &"taunted": "Taunted", &"frenzy": "FRENZY", &"rended": "Rended",
+	&"curse_of_the_grave": "Curse of the Grave", &"hawthorn_hex": "Hawthorn Hex", &"squall_hex": "Squall Hex",
 }
 
 
@@ -607,7 +631,36 @@ func _update_player() -> void:
 		t = "Carrying the HUNT RUNE  " + t
 	elif player.carrying == &"name_rune":
 		t = "Carrying a NAME RUNE (carve it at the runestone)  " + t
+	var buffs: Array[String] = []
+	for b in player.party_buffs:
+		buffs.append(GroupBuffs.display_name(b))
+	if not buffs.is_empty():
+		t = "Party: " + ", ".join(buffs) + ("  " + t if t != "" else "")
 	_player_auras.text = t
+	_update_party()
+
+
+## Party frames (group roles spec G10): every party member but you, solo none.
+func _update_party() -> void:
+	var others: Array[Node] = []
+	for n in get_tree().get_nodes_in_group(&"party"):
+		if n != player:
+			others.append(n)
+	_party_box.visible = not others.is_empty()
+	for i in _party_rows.size():
+		var r: Dictionary = _party_rows[i]
+		(r["row"] as Control).visible = i < others.size()
+		if i >= others.size():
+			continue
+		var m := others[i]
+		var cid: StringName = m.call(&"party_class_id") if m.has_method(&"party_class_id") else &""
+		var nm := r["name"] as Label
+		nm.text = String(m.get(&"display_name")) if m.get(&"display_name") != null else Game.class_title(cid)
+		nm.add_theme_color_override("font_color", Game.class_look(cid)["ui"])
+		var hp: float = m.get(&"health")
+		var mhp: float = maxf(m.get(&"max_health"), 1.0)
+		(r["bar"] as ProgressBar).value = hp / mhp
+		(r["text"] as Label).text = "DEAD" if m.get(&"is_dead") == true else "%d / %d" % [int(hp), int(mhp)]
 
 
 func _update_target() -> void:
@@ -627,6 +680,25 @@ func _update_target() -> void:
 		_target_cast.value = 1.0 - t.cast_remaining / maxf(t.cast_total, 0.01)
 		_target_cast_text.text = t.cast_name + ("" if t.cast_interruptible else "  (can't interrupt)")
 	_target_auras.text = _aura_text(t.auras, ENEMY_AURAS) + ("  Soaked (water)" if t.permanently_soaked else "") + ""
+	_target_threat.text = _threat_text(t)
+	_target_threat.visible = _target_threat.text != ""
+
+
+## Group roles spec G11: who the target is attacking, and a warning for a non-tank near the top.
+func _threat_text(t: EnemyBase) -> String:
+	if Game.party_size < 2 or not t.is_fighting() or t is TrainingDummy:
+		return ""
+	var on := t.threat.current as Node
+	if on == null or not is_instance_valid(on):
+		return ""
+	var who := "YOU" if on == player else String(on.get(&"display_name"))
+	var text := "Attacking: " + who
+	if on != player and combat.class_id != &"barrow_knight":
+		var gt := GroupRolesTuning.load_default()
+		var share := t.threat.share(player)
+		if gt != null and share >= gt.threat_warning_share:
+			text += "   THREAT %d%% (ease off!)" % int(share * 100.0)
+	return text
 
 
 func _update_bar() -> void:

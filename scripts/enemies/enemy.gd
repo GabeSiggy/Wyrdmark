@@ -52,7 +52,7 @@ func player() -> Player:
 
 
 func dmg(amount: float) -> float:
-	var m := Game.enemy_damage_scale()
+	var m := Game.enemy_damage_scale() * outgoing_damage_multiplier()
 	# D36: trash hits can crit.
 	if randf() < _tuning().enemy_crit_chance:
 		m *= _tuning().enemy_crit_multiplier
@@ -62,11 +62,6 @@ func dmg(amount: float) -> float:
 		var dd: DungeonData = Game.dungeon_data()
 		m *= ThreatMath.pack_fury_multiplier(enemies_fighting_player(), dd.pack_fury_free_enemies, dd.pack_fury_per_enemy, dd.pack_fury_cap)
 	return amount * m
-
-
-func _tuning() -> CombatTuning:
-	var p := player()
-	return p.tuning if p != null else CombatTuning.new()
 
 
 ## D29: below its Frenzy threshold.
@@ -108,19 +103,21 @@ func _process(delta: float) -> void:
 	super._process(delta)
 	if is_dead:
 		return
-	var p := player()
-	if p == null:
-		return
 	if data.lifetime > 0.0:
 		_life_left -= delta
 		if _life_left <= 0.0:
 			_fade()
 			return
 	if not in_combat:
-		if not p.is_dead and global_position.distance_to(p.global_position) <= data.aggro_radius:
-			engage()
+		# Walking into aggro range pulls it (any party member, group roles spec G4).
+		for m in party_members():
+			if global_position.distance_to(m.global_position) <= data.aggro_radius:
+				engage()
+				break
 		return
-	if p.is_dead:
+	# Who to attack comes from the threat table (group roles spec G3); solo that is the player.
+	var p := attack_target()
+	if p == null:
 		return
 	if auras.has(&"stunned"):
 		return
@@ -143,7 +140,7 @@ func _process(delta: float) -> void:
 		_silence_timer -= delta
 		if _silence_timer <= 0.0 and not is_casting() and not auras.has(&"locked_out"):
 			_silence_timer = data.silence_interval
-			start_cast(data.silence_name, data.silence_cast_time, true, _silence_done)
+			start_cast(data.silence_name, _slowed(data.silence_cast_time), true, _silence_done)
 	# D29: show Frenzy on the target frame.
 	if is_frenzied() and not auras.has(&"frenzy"):
 		auras.apply(&"frenzy", INF)
@@ -153,8 +150,8 @@ func _process(delta: float) -> void:
 func desired_velocity() -> Vector3:
 	if not in_combat or is_dead or is_casting() or auras.has(&"stunned"):
 		return Vector3.ZERO
-	var p := player()
-	if p == null or p.is_dead:
+	var p := attack_target()
+	if p == null:
 		return Vector3.ZERO
 	var to := p.global_position - global_position
 	to.y = 0.0
@@ -164,51 +161,64 @@ func desired_velocity() -> Vector3:
 	return Vector3.ZERO
 
 
-func _auto_attack(p: Player) -> void:
+func _auto_attack(p: Node3D) -> void:
 	if model != null:
 		model.melee_swing()
 	if data.role in [&"ranged", &"caster"]:
 		var color := Fx.LIGHTNING_COLOR if data.special == &"brine_bolt" else Color(0.7, 0.5, 1.0)
-		Fx.lightning(get_parent(), center() + Vector3(0, 0.3, 0), p.center(), color, 0.05)
-	p.take_damage(dmg(data.attack_damage), &"physical", display_name)
-	if data.on_hit_threat != &"":
-		p.add_threat_stack(data.on_hit_threat)
+		Fx.lightning(get_parent(), center() + Vector3(0, 0.3, 0), p.call(&"center"), color, 0.05)
+	p.call(&"take_damage", dmg(data.attack_damage), &"physical", display_name)
+	if data.on_hit_threat != &"" and p.has_method(&"add_threat_stack"):
+		p.call(&"add_threat_stack", data.on_hit_threat)
 	if data.special == &"grave_chill":
-		var stacks := minf(p.auras.value(&"grave_chill") + 1.0, 5.0) if p.auras.has(&"grave_chill") else 1.0
-		p.auras.apply(&"grave_chill", 6.0, stacks)
+		var pa: AuraSet = p.get(&"auras")
+		if pa != null:
+			var stacks := minf(pa.value(&"grave_chill") + 1.0, 5.0) if pa.has(&"grave_chill") else 1.0
+			pa.apply(&"grave_chill", 6.0, stacks)
 
 
-func _do_special(p: Player) -> void:
+## Party members standing inside a telegraph when it lands (everyone, not just the target).
+func _party_in(t: Telegraph) -> Array[Node3D]:
+	var list: Array[Node3D] = []
+	for m in party_members():
+		if t.contains(m.global_position):
+			list.append(m)
+	return list
+
+
+func _do_special(p: Node3D) -> void:
 	_special_body(p)
 	if model != null and (is_casting() or data.special in [&"shell_up", &"ward_glyph"]):
 		_tells().windup_special(cast_remaining)
 
 
-func _special_body(p: Player) -> void:
+func _special_body(p: Node3D) -> void:
+	# Squall Hex (group roles spec G18) slows trash casts, telegraph and cast bar alike.
+	var cast_time := _slowed(data.special_cast_time)
 	var dist := global_position.distance_to(p.global_position)
 	match data.special:
 		&"cleave":
 			if dist > data.special_radius:
 				_special_timer = 1.0
 				return
-			_active_telegraph = Telegraph.cone(get_parent(), global_position, forward(), data.special_radius, data.special_angle, data.special_cast_time, _cone_hit)
-			start_cast(data.special_name, data.special_cast_time, false, Callable())
+			_active_telegraph = Telegraph.cone(get_parent(), global_position, forward(), data.special_radius, data.special_angle, cast_time, _cone_hit)
+			start_cast(data.special_name, cast_time, false, Callable())
 		&"spray":
 			if dist > data.special_radius:
 				_special_timer = 1.0
 				return
-			_active_telegraph = Telegraph.cone(get_parent(), global_position, p.global_position - global_position, data.special_radius, data.special_angle, data.special_cast_time, _spray_hit)
-			start_cast(data.special_name, data.special_cast_time, false, Callable())
+			_active_telegraph = Telegraph.cone(get_parent(), global_position, p.global_position - global_position, data.special_radius, data.special_angle, cast_time, _spray_hit)
+			start_cast(data.special_name, cast_time, false, Callable())
 		&"harpoon":
 			if dist > data.special_radius:
 				_special_timer = 1.0
 				return
-			_active_telegraph = Telegraph.line(get_parent(), global_position, p.global_position - global_position, data.special_radius, 1.6, data.special_cast_time, _harpoon_hit)
-			start_cast(data.special_name, data.special_cast_time, false, Callable())
+			_active_telegraph = Telegraph.line(get_parent(), global_position, p.global_position - global_position, data.special_radius, 1.6, cast_time, _harpoon_hit)
+			start_cast(data.special_name, cast_time, false, Callable())
 		&"brine_bolt":
-			start_cast(data.special_name, data.special_cast_time, true, _brine_bolt_done)
+			start_cast(data.special_name, cast_time, true, _brine_bolt_done)
 		&"keen":
-			start_cast(data.special_name, data.special_cast_time, true, _keen_done)
+			start_cast(data.special_name, cast_time, true, _keen_done)
 		&"ward_glyph":
 			if _glyph == null and _ward_cooldown <= 0.0:
 				_make_glyph()
@@ -217,58 +227,69 @@ func _special_body(p: Player) -> void:
 			Fx.burst(get_parent(), center(), Color(0.7, 0.7, 0.7), 1.2)
 		&"strangle":
 			if WaterZone.any_contains(get_tree(), p.global_position) and dist <= data.special_radius:
-				start_cast(data.special_name, data.special_cast_time, false, _strangle_done)
+				start_cast(data.special_name, cast_time, false, _strangle_done)
 			else:
 				_special_timer = 1.5
 
 
 func _cone_hit(t: Telegraph) -> void:
 	_release()
-	var p := player()
-	if p != null and t.contains(p.global_position):
-		p.take_damage(dmg(data.special_damage), &"physical", "%s's %s" % [display_name, data.special_name])
+	for m in _party_in(t):
+		m.call(&"take_damage", dmg(data.special_damage), &"physical", "%s's %s" % [display_name, data.special_name])
 
 
 func _spray_hit(t: Telegraph) -> void:
 	_release()
-	var p := player()
-	if p != null and t.contains(p.global_position):
-		p.take_damage(dmg(data.special_damage), &"water", "%s's %s" % [display_name, data.special_name])
-		p.apply_soaked(15.0)
+	for m in _party_in(t):
+		m.call(&"take_damage", dmg(data.special_damage), &"water", "%s's %s" % [display_name, data.special_name])
+		if m.has_method(&"apply_soaked"):
+			m.call(&"apply_soaked", 15.0)
 
 
 func _harpoon_hit(t: Telegraph) -> void:
 	_release()
-	var p := player()
-	if p != null and not is_dead and t.contains(p.global_position):
-		p.take_damage(dmg(data.special_damage), &"physical", "%s's %s" % [display_name, data.special_name])
-		p.pull_toward(global_position + forward() * 2.5, 0.6)
+	if is_dead:
+		return
+	for m in _party_in(t):
+		m.call(&"take_damage", dmg(data.special_damage), &"physical", "%s's %s" % [display_name, data.special_name])
+		if m.has_method(&"pull_toward"):
+			m.call(&"pull_toward", global_position + forward() * 2.5, 0.6)
 
 
 func _brine_bolt_done() -> void:
 	_release()
-	var p := player()
-	if p == null or p.is_dead:
+	var p := attack_target()
+	if p == null:
 		return
-	Fx.lightning(get_parent(), center() + Vector3(0, 0.5, 0), p.center(), Fx.LIGHTNING_COLOR, 0.12)
-	p.take_damage(dmg(data.special_damage), &"lightning", "%s's %s" % [display_name, data.special_name])
+	Fx.lightning(get_parent(), center() + Vector3(0, 0.5, 0), p.call(&"center"), Fx.LIGHTNING_COLOR, 0.12)
+	p.call(&"take_damage", dmg(data.special_damage), &"lightning", "%s's %s" % [display_name, data.special_name])
 
 
 func _keen_done() -> void:
 	_release()
-	var p := player()
-	if p != null and global_position.distance_to(p.global_position) <= data.special_radius:
-		Fx.burst(get_parent(), center(), Color(0.6, 0.3, 0.9), data.special_radius, 0.6)
-		p.trash_cc(&"stun", 2.0, "Feared")
+	Fx.burst(get_parent(), center(), Color(0.6, 0.3, 0.9), data.special_radius, 0.6)
+	for m in party_members():
+		if global_position.distance_to(m.global_position) <= data.special_radius:
+			_cc(m, &"stun", 2.0, "Feared")
 
 
 func _strangle_done() -> void:
 	_release()
-	var p := player()
-	if p != null and WaterZone.any_contains(get_tree(), p.global_position):
-		if p.trash_cc(&"root", 3.0, "Strangled"):
-			p.auras.apply(&"strangled", 3.0)
-		p.take_damage(dmg(data.special_damage), &"physical", "%s's %s" % [display_name, data.special_name])
+	for m in party_members():
+		if WaterZone.any_contains(get_tree(), m.global_position):
+			if _cc(m, &"root", 3.0, "Strangled"):
+				(m.get(&"auras") as AuraSet).apply(&"strangled", 3.0)
+			m.call(&"take_damage", dmg(data.special_damage), &"physical", "%s's %s" % [display_name, data.special_name])
+
+
+## A cast time after Squall Hex.
+func _slowed(seconds: float) -> float:
+	return seconds / maxf(slow_multiplier(), 0.1)
+
+
+## Crowd control on one party member (dungeon spec D31). True if it landed.
+func _cc(m: Node3D, kind: StringName, seconds: float, label: String) -> bool:
+	return m.has_method(&"trash_cc") and m.call(&"trash_cc", kind, seconds, label) == true
 
 
 func _release() -> void:
@@ -311,21 +332,21 @@ func _allies() -> Array[EnemyBase]:
 
 
 func _silence_done() -> void:
-	var p := player()
-	if p == null or p.is_dead:
+	var p := attack_target()
+	if p == null:
 		return
-	Fx.burst(get_parent(), p.center(), Fx.WATER_COLOR, 1.5, 0.5)
-	p.trash_cc(&"silence", p.tuning.trash_silence_seconds, data.silence_name)
+	Fx.burst(get_parent(), p.call(&"center"), Fx.WATER_COLOR, 1.5, 0.5)
+	_cc(p, &"silence", _tuning().trash_silence_seconds, data.silence_name)
 
 
 func _die() -> void:
 	# D33 (Hard): Death Throes hurt every player close by.
 	if is_trash and Game.difficulty == &"hard" and Game.dungeon_data() != null:
 		var dd: DungeonData = Game.dungeon_data()
-		var p := player()
-		if p != null and not p.is_dead and p.global_position.distance_to(global_position) <= dd.death_throes_radius:
-			p.add_death_throes(dd.death_throes_damage_per_second * Game.enemy_damage_scale(), dd.death_throes_seconds)
-			Fx.burst(get_parent(), center(), Color(0.5, 0.2, 0.6), dd.death_throes_radius * 0.5, 0.4)
+		for m in party_members():
+			if m.global_position.distance_to(global_position) <= dd.death_throes_radius and m.has_method(&"add_death_throes"):
+				m.call(&"add_death_throes", dd.death_throes_damage_per_second * Game.enemy_damage_scale(), dd.death_throes_seconds)
+		Fx.burst(get_parent(), center(), Color(0.5, 0.2, 0.6), dd.death_throes_radius * 0.5, 0.4)
 	if _glyph != null:
 		_break_glyph()
 	if _active_telegraph != null and is_instance_valid(_active_telegraph):

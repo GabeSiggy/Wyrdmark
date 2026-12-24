@@ -22,7 +22,7 @@ func _class_ready() -> void:
 
 
 func _class_process(delta: float) -> void:
-	mana = minf(tuning.max_mana, mana + tuning.mana_regen_per_second * delta)
+	mana = minf(tuning.max_mana, mana + tuning.mana_regen_per_second * player.party_buff("mana_regen") * delta)
 	# Gale Runner: a Lightning Bolt cast on the move takes longer.
 	if casting != null and casting.id == &"lightning_bolt" and player.is_moving and has_passive(&"gale_runner"):
 		cast_remaining += delta * (1.0 - 1.0 / lt.gale_runner_cast_multiplier)

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PartyBuffData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/party_buff_data.gd" id="1_buff"]
+
+[resource]
+script = ExtResource("1_buff")
+id = &"curse_of_the_grave"
+display_name = "Curse of the Grave"
+class_id = &"barrow_knight"
+family = &"enemy_damage_dealt"
+kind = &"curse"
+description = "Curse: enemies you hit deal 6% less damage for 8s. Best against big melee hitters like Brannoc."
+curse_seconds = 8.0
+curse_damage_dealt_reduction = 0.06

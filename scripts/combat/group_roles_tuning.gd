@@ -1,0 +1,22 @@
+class_name GroupRolesTuning
+extends Resource
+## Group role numbers (group roles spec): threat, taunt and party buffs.
+## Lives in res://data/tuning/group_roles.tres. All are first guesses to tune in playtests.
+## The Barrow Knight's threat multiplier and taunt length stay in barrow_knight_tuning.tres.
+
+@export_group("Threat")
+## Threat per point of healing actually done, split evenly between every enemy in combat (G2). [Guess]
+@export var heal_threat_per_point: float = 0.5
+## Someone must beat the current target's threat by this share to take it over (G3). [Guess]
+@export var switch_margin: float = 0.1
+## A taunt puts the taunter this share above the current top threat (G6). [Guess]
+@export var taunt_bonus: float = 0.1
+## Threat given to the nearest party member when an enemy engages without being hit (G4).
+@export var pull_threat: float = 1.0
+## A non-tank sees a threat warning at this share of the top threat (G11). [Guess]
+@export var threat_warning_share: float = 0.9
+
+
+
+static func load_default() -> GroupRolesTuning:
+	return load("res://data/tuning/group_roles.tres") as GroupRolesTuning

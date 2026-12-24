@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PartyBuffData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/party_buff_data.gd" id="1_buff"]
+
+[resource]
+script = ExtResource("1_buff")
+id = &"sap_blessing"
+display_name = "Sap Blessing"
+class_id = &"ogham_seer"
+family = &"resource_regen"
+kind = &"party"
+description = "Party: Mana and Sap come back 15% faster. Only helps casters; a Knight's Grit doesn't care."
+mana_regen = 0.15

@@ -136,7 +136,7 @@ func _check_use(a: AbilityData, _target: EnemyBase) -> String:
 
 
 func _class_process(delta: float) -> void:
-	sap = minf(st.max_sap, sap + st.sap_regen_per_second * delta)
+	sap = minf(st.max_sap, sap + st.sap_regen_per_second * player.party_buff("mana_regen") * delta)
 	if pebbles < pebble_cap():
 		_regrow_timer += delta
 		var regrow := st.pebble_regrow_seconds / (1.0 + (lt.swift_sling_speedup if has_passive(&"swift_sling") else 0.0))

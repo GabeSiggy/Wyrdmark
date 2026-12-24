@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PartyBotData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/party/party_bot_data.gd" id="1_bot"]
+
+[resource]
+script = ExtResource("1_bot")
+id = &"mender"
+display_name = "Mender"
+party_buffs = Array[StringName]([&"sap_blessing"])
+role = &"healer"
+class_id = &"ogham_seer"
+max_health = 10000.0
+damage_per_second = 0.0
+preferred_range = 10.0
+move_speed = 6.0
+heal_amount = 900.0
+heal_seconds = 1.5
+body_color = Color(0.25, 0.42, 0.25, 1)

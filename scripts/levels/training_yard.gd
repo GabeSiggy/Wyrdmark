@@ -123,6 +123,11 @@ func _build_class_corner() -> void:
 	add_child(ally)
 	ally.position = Vector3(-20, 0, 12)
 	Greybox.label(self, "Sparring dummies hit back (tanks)\nThe partner needs healing (healers)", Vector3(-24, 3.6, 9), 36)
+	# East side: the Group Drill stone (group roles spec G12).
+	var drill := GroupDrill.new()
+	drill.name = "GroupDrill"
+	add_child(drill)
+	drill.position = Vector3(22, 0, 20)
 
 
 func _on_player_died() -> void:

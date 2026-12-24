@@ -151,6 +151,23 @@ Ability numbers are in `data/abilities/barrow_knight/` and `data/abilities/ogham
 | A168 | **Two passives are partial:** Bloodsworn's "Grave runes make 20% less threat" waits for threat tables (only the +25% Blood healing works). Stonehide's "+15% armor" is 15% less damage taken while an enemy is within 5m. | `scripts/combat/barrow_knight_combat.gd`, `ogham_seer_combat.gd` | New |
 | A169 | **Loadout screen rules:** a change goes on the bar the moment the loadout is valid, and is saved. You can open the screen in combat to look, but not change anything. Autotests always use the default loadout and never save loadouts or fusion discoveries. | `scripts/ui/loadout_screen.gd`, `scripts/core/game.gd` | New |
 
+## Group roles (added 2026-12-20, spec `specs/group-roles/spec.md`)
+
+Numbers are in `data/tuning/group_roles.tres` and `data/party/*.tres`. The Knight's 5x threat and 3s taunt stay in `barrow_knight_tuning.tres`.
+
+| ID | Assumption | Kind |
+| --- | --- | --- |
+| A140 | **Threat:** 1 threat per point of damage, Barrow Knight 5x. Healing makes 0.5 threat per point healed, split across every enemy in combat. Code: `ThreatTable`, `EnemyBase._add_damage_threat()`, `EnemyBase.add_heal_threat()`. | Guess |
+| A141 | **Switching targets:** someone must beat the current target's threat by 10% to take it over. One rule for melee and range (WoW uses 110% and 130%). `switch_margin`. | Guess |
+| A142 | **Taunt:** Grave Call puts the Knight 10% above the top threat and forces the enemy onto the Knight for 3s. Bosses can be taunted. `taunt_bonus`, `BarrowKnightCombat` `grave_call`. | Guess |
+| A143 | **Party buffs and curses** (identity over symmetry, Gabriel 2026-12-21): Knight Grave Warcry (+5% physical) or Curse of the Grave (enemies deal 6% less); Seer Sap Blessing (+15% Mana and Sap regen), Birch Blessing (0.4% health per second) or Hawthorn Hex (enemies take 4% more); Stormcaller only Squall Hex (enemies move and cast 15% slower). They also apply to you solo (Gabriel). `data/party_buffs/`, `GroupBuffs`. | Guess (numbers and picks) |
+| A149 | **Picking your option:** party buffs and curses are passives in the loadout pool (Gabriel's call 2026-12-21); slotting one uses one of your 2 passive slots. Until PR 16 merges nothing slots them in play; bots and autotests use `debug_party_buff_ids`. `Player.party_buff_ids()`. | Confirmed by Gabriel (passives), Guess (numbers) |
+| A144 | **Party bots** stand in for friends: Shieldbearer (tank, 490 damage per second at 5x threat, taunts every 8s, takes 30% less damage), Mender (heals the lowest member for 900 every 1.5s), Striker (1,600 damage per second). Their damage matches the class bots' trio numbers. `scripts/party/party_bot.gd`. | Guess |
+| A145 | **Group Drill** stone on the east side of the Training Yard: E starts it (bots for the roles your class doesn't fill, party size 3, a respawning pack of a Huscarl, a Harpooner and a Skeleton). E again ends it. Bots don't go into the dungeon yet. `scripts/levels/group_drill.gd`. | New |
+| A146 | **HUD:** party frames under your own frame; the target frame says who the enemy is attacking, and a non-tank sees "THREAT 90%" when close to pulling it. `hud.gd` `_update_party()`, `_threat_text()`. | New |
+| A147 | **Enemy hits in groups:** trash cones, sprays, harpoons, fears and strangles hit every party member standing in them, not just the target. Boss mechanics still aim at you; co-op will widen them. `enemy.gd`. | Guess |
+| A148 | **Healing matters (first check):** a Knight tanking Brannoc in a trio with a Striker died 10 times in 5 minutes without a healer and once with the Mender (bot plays without dodging). Boss numbers are not retuned yet: that waits for a hand playtest. `--autotest=group_boss`. | Measured |
+
 ## Answered by Gabriel (2026-12-17)
 
 1. A8: confirmed. The character faces the camera and A/D strafe.

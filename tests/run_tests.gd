@@ -59,6 +59,9 @@ func _initialize() -> void:
 	test_b18_polish()
 	test_b17_book_lists_only_found()
 	test_tier_roll_distribution()
+	test_threat_table()
+	test_taunt()
+	test_group_buffs()
 	print("\n%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -697,3 +700,77 @@ func test_tier_roll_distribution() -> void:
 	check(absf(counts.get("plain", 0) / 20000.0 - 0.60) < 0.02, "tier rolls: Plain about 60%")
 	check(absf(counts.get("twisted", 0) / 20000.0 - 0.30) < 0.02, "tier rolls: Twisted about 30%")
 	check(absf(counts.get("mythic", 0) / 20000.0 - 0.01) < 0.005, "tier rolls: Mythic about 1%")
+
+
+## Group roles spec G1, G3, G5: the threat table picks the top, sticks unless beaten by 10%, drops the dead.
+func test_threat_table() -> void:
+	var a := RefCounted.new()
+	var b := RefCounted.new()
+	var t := ThreatTable.new()
+	t.switch_margin = 0.1
+	check(t.pick() == null, "G3 an empty table has no target")
+	t.add(a, 1000.0)
+	check(t.pick() == a, "G1 damage puts you on the table and makes you the target")
+	t.add(b, 1050.0)
+	check(t.pick() == a, "G3 5% more threat doesn't take the target over")
+	t.add(b, 100.0)
+	check(t.pick() == b, "G3 more than 10% more threat takes the target over")
+	var knight := RefCounted.new()
+	var dps := RefCounted.new()
+	var t2 := ThreatTable.new()
+	for i in 10:
+		t2.add(knight, 1000.0 * 5.0)
+		t2.add(dps, 1000.0)
+	check(t2.pick() == knight, "G7 equal damage: the 5x tank holds the enemy")
+	var dead := {b: true}
+	check(t.pick(func(w: Object) -> bool: return not dead.has(w)) == a, "G5 a dead member drops off and the next highest is attacked")
+	check(not t.has(b), "G5 the dead member is removed from the table")
+	t.clear()
+	check(t.is_empty() and t.pick() == null, "G5 a reset empties the table")
+
+
+## Group roles spec G6: taunt goes 10% above the top and forces the target for its duration.
+func test_taunt() -> void:
+	var tank := RefCounted.new()
+	var dps := RefCounted.new()
+	var t := ThreatTable.new()
+	t.add(dps, 10000.0)
+	t.add(tank, 2000.0)
+	check(t.pick() == dps, "before the taunt the DPS has the enemy")
+	t.taunt(tank, 3.0, 0.1)
+	check(is_equal_approx(t.threat_of(tank), 11000.0), "G6 taunt puts the tank 10% above the top threat")
+	check(t.pick() == tank, "G6 the taunted enemy attacks the tank")
+	t.add(dps, 50000.0)
+	check(t.pick() == tank, "G6 the taunt holds even if the DPS pulls far ahead")
+	t.tick(3.1)
+	check(t.pick() == dps, "G6 after the taunt, threat decides again")
+	check(is_equal_approx(t.share(tank), 11000.0 / 60000.0), "G11 share of the top threat")
+
+
+## Group roles spec G9, G15 to G19: party buffs are slotted passives, apply to their owner solo
+## too, never stack within a family, and classes are not symmetric.
+func test_group_buffs() -> void:
+	var solo := GroupBuffs.active([&"grave_warcry"])
+	check(solo.size() == 1, "G9 solo: your own party buff applies to you")
+	var trio := GroupBuffs.active([&"grave_warcry", &"sap_blessing", &"squall_hex"])
+	check(trio.size() == 2 and not (&"squall_hex" in trio), "G18 a curse is not a party buff")
+	var two := GroupBuffs.active([&"sap_blessing", &"sap_blessing"])
+	check(two.size() == 1, "G9 the same buff never stacks")
+	var m := GroupBuffs.multipliers(trio)
+	check(is_equal_approx(m["physical_damage"], 1.05) and is_equal_approx(m["mana_regen"], 1.15) and is_zero_approx(m["regen_per_second"]), "G17 Grave Warcry +5% physical, Sap Blessing +15% Mana and Sap regen")
+	var none := GroupBuffs.multipliers([] as Array[StringName])
+	check(is_equal_approx(none["physical_damage"], 1.0) and is_equal_approx(none["mana_regen"], 1.0), "G8 no buffs, no change")
+	var counts := {}
+	for c: StringName in GroupBuffs.OPTIONS:
+		var opts: Array = GroupBuffs.options(c)
+		counts[opts.size()] = true
+		for id: StringName in opts:
+			var d := GroupBuffs.data(id)
+			check(d != null and d.class_id == c and d.description != "" and d.family != &"", "G15 %s loads, belongs to %s and names its family" % [id, c])
+	check(counts.size() > 1, "G19 classes don't all get the same number of options")
+	check(GroupBuffs.active([&"squall_hex"]).is_empty(), "G19 the Stormcaller brings a curse, no party buff")
+	for f in ["shieldbearer", "mender", "striker"]:
+		var d := load("res://data/party/%s.tres" % f) as PartyBotData
+		check(d != null and d.max_health > 0.0, "G14 party bot %s loads" % f)
+	var tank := load("res://data/party/shieldbearer.tres") as PartyBotData
+	check(tank.role == &"tank" and is_equal_approx(tank.threat_multiplier, 5.0) and tank.taunt_cooldown > 0.0, "G12 the Shieldbearer is a 5x threat tank that taunts")

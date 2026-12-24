@@ -300,6 +300,11 @@ func lone_path_heal_bonus() -> float:
 	return 0.0
 
 
+## Threat per point of damage, times this (group roles spec G1). The tank overrides it.
+func threat_multiplier() -> float:
+	return 1.0
+
+
 ## Multiplier on the player's max health (the tank has more). [Guess] per class tuning.
 func max_health_multiplier() -> float:
 	return 1.0
@@ -529,6 +534,9 @@ func deal_damage(target: EnemyBase, base: float, school: StringName, a: AbilityD
 		return null
 	var amount := base * Game.debug_damage_multiplier * player.gear_power() * (1.0 + lone_path_damage_bonus())
 	amount *= _class_damage_multiplier(target, school)
+	# Grave Warcry (G15): only physical hits get stronger.
+	if school == &"physical":
+		amount *= player.party_buff("physical_damage")
 	var hit := HitInfo.new()
 	hit.is_crit = randf() < tuning.crit_chance
 	if hit.is_crit:
@@ -565,6 +573,8 @@ func heal_unit(unit: Node3D, base: float, show_text: bool = true, scale_with_gea
 	if unit.has_method(&"receive_heal"):
 		done = unit.call(&"receive_heal", amount, show_text)
 	_record_meter(0.0, done)
+	# Healing makes a little threat on every enemy in the fight (group roles spec G2).
+	EnemyBase.add_heal_threat(get_tree(), player, done)
 	return done
 
 

@@ -46,7 +46,7 @@ func f(key: String) -> float:
 
 
 func dmg(amount: float) -> float:
-	return amount * Game.enemy_damage_scale()
+	return amount * Game.enemy_damage_scale() * outgoing_damage_multiplier()
 
 
 func player() -> Player:
@@ -193,8 +193,17 @@ func _flat(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
-## Walk toward the player and swing when close.
+## Walk toward the threat target and swing when close (group roles spec G3). Solo the target is
+## the player; p is the fallback when nobody is on the threat table.
 func melee(delta: float, p: Player, damage: float, interval: float = 2.0) -> void:
+	var t := attack_target()
+	if t != null:
+		_melee_at(delta, t, damage, interval)
+	elif p != null:
+		_melee_at(delta, p, damage, interval)
+
+
+func _melee_at(delta: float, p: Node3D, damage: float, interval: float) -> void:
 	if not is_casting():
 		face_toward(p.global_position)
 	_attack_timer -= delta
@@ -202,14 +211,14 @@ func melee(delta: float, p: Player, damage: float, interval: float = 2.0) -> voi
 		_attack_timer = interval
 		if model != null:
 			model.melee_swing()
-		p.take_damage(dmg(damage), &"physical", display_name)
+		p.call(&"take_damage", dmg(damage), &"physical", display_name)
 
 
 func desired_velocity() -> Vector3:
 	if not is_engaged or is_dead or is_casting() or not _wants_to_move():
 		return Vector3.ZERO
-	var p := player()
-	if p == null or p.is_dead:
+	var p := attack_target()
+	if p == null:
 		return Vector3.ZERO
 	var to := p.global_position - global_position
 	to.y = 0.0
