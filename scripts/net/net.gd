@@ -744,11 +744,11 @@ func _rpc_fx(path: String, kind: StringName, a: Array) -> void:
 func mirror_telegraph(t: Telegraph) -> void:
 	if not is_host() or t == null or not t.is_inside_tree():
 		return
-	_rpc_telegraph.rpc(current_scene_path(), int(t.shape), t.global_transform, t.radius, t.angle_degrees, t.width, t.duration, t.color)
+	_rpc_telegraph.rpc(current_scene_path(), int(t.shape), t.global_transform, t.radius, t.angle_degrees, t.width, t.duration, int(t.kind))
 
 
 @rpc("authority", "call_remote", "reliable")
-func _rpc_telegraph(path: String, shape: int, xform: Transform3D, radius: float, angle: float, width: float, duration: float, color: Color) -> void:
+func _rpc_telegraph(path: String, shape: int, xform: Transform3D, radius: float, angle: float, width: float, duration: float, kind: int) -> void:
 	var scene := get_tree().current_scene
 	if path != current_scene_path() or scene == null:
 		return
@@ -758,7 +758,8 @@ func _rpc_telegraph(path: String, shape: int, xform: Transform3D, radius: float,
 	t.angle_degrees = angle
 	t.width = width
 	t.duration = duration
-	t.color = color
+	# The kind, not the colour: each player sees it in their own palette.
+	t.set_kind(kind as Telegraph.Kind)
 	scene.add_child(t)
 	t.global_transform = xform
 

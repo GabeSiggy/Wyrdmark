@@ -38,6 +38,8 @@ func _ready() -> void:
 	add_child(window)
 	_spawn_local_player()
 	Game.announce("Runewick. Portals north, market east, Carver's Workshop west, dummies north-west, Weekly Board by the rune-stone.", Color(1.0, 0.85, 0.5))
+	if Settings.tutorial_active() and not Net.is_online():
+		Game.announce("New here? Take the Training Yard portal for a short tutorial.", Color(0.5, 0.95, 1.0))
 
 
 ## The one place the local player is made (H1, H4).

@@ -234,6 +234,21 @@ Numbers are in `data/dungeons/wispmire/bog.tres`. Code is in `scripts/dungeon/bo
 | A118 | The Portal Circle shows **Wispmire Hollow** and **Cairnmoor** portals that stay dark until their scene files exist, then open by themselves. | `scripts/hub/hub_portal.gd` | New |
 | A119 | Autotests other than `hub` start in the Training Yard (as they used to) unless they name a scene, so old test commands still work. | `scripts/core/game.gd` | New |
 
+## Settings, controls and the tutorial (added 2026-12-20, spec `specs/settings-onboarding/spec.md`)
+
+| ID | Guess | Where | Status |
+| --- | --- | --- | --- |
+| A150 | **Esc opens the menu** when you have no target and no action camera (Esc still clears those first, like WoW). Start opens it on a controller. | `scripts/player/player.gd`, `scripts/core/settings.gd` | New |
+| A151 | **Solo pauses** while the menu is open; a group game won't pause. | `scripts/core/settings.gd` (`open_menu`) | New |
+| A152 | **Controller layout:** A jump, B dash, X/Y slots 1-2, RB/LB slots 3-4, RT/LT slots 5-6, L3 ultimate, D-pad up/right/left slots 8/10/11, D-pad down interact, R3 target, Back rest, Start menu. The 12-slot bar needs more buttons than a controller has, so Role and the bag start unset; bind them in Esc > Controls. | `scripts/core/input_setup.gd` (`PAD`) | New |
+| A153 | **One key and one controller input per action.** Binding a key another action uses swaps the two. Esc and F7 to F12 can't be bound. | `scripts/core/input_setup.gd` | New |
+| A154 | **UI scale 75% to 130%.** At 150% the HUD's fixed layout overlaps on a 1600x900 window, so the cap is 130% until the HUD is re-laid out. | `data/ui/settings_tuning.tres` | New |
+| A155 | **Tooltip sizes** Small 13, Normal 16 (default, was 14), Large 20. | `data/ui/settings_tuning.tres` | New |
+| A156 | **Telegraph kinds** from the old colours: red Danger, yellow Spread (Stormbrand), white Mark (Judgment), blue Hazard (waves). The colour-blind palette is Okabe-Ito (vermilion, yellow, pink-purple, blue), checked by a unit test under simulated protanopia, deuteranopia and tritanopia. Symbols `!`, `< >`, `v`, `~`. | `scripts/core/telegraph.gd`, `data/ui/settings_tuning.tres` | New |
+| A157 | **Tutorial lives in the Training Yard**, 15 steps, starts the first time you enter, skippable and restartable from the menu. Practice telegraphs and the Casting Dummy never deal damage. | `data/ui/tutorial.tres`, `scripts/levels/training_tutorial.gd` | New |
+| A158 | **Settings file is separate from progress** (`user://wyrdmark_settings.cfg`). Autotests use their own file and skip the tutorial unless they test it. | `scripts/core/settings.gd` | New |
+| A159 | Rest at full health ends at once, so the tutorial counts pressing Rest out of combat as done. | `scripts/levels/training_tutorial.gd` | New |
+
 ## Answered by Gabriel (2026-12-17)
 
 1. A8: confirmed. The character faces the camera and A/D strafe.

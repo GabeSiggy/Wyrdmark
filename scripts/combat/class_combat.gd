@@ -251,7 +251,7 @@ func help_text() -> String:
 	var lines: Array[String] = []
 	for i in abilities.size():
 		if abilities[i] != null:
-			lines.append("%s %s" % [Loadout.KEY_LABELS[i], abilities[i].display_name])
+			lines.append("%s %s" % [Settings.key_for(SLOT_ACTIONS[i]), abilities[i].display_name])
 	var row: Array[String] = []
 	var out: Array[String] = []
 	for l in lines:

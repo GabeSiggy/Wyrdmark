@@ -28,6 +28,11 @@ func _ready() -> void:
 	add_child(hud)
 	hud.bind(player)
 	player.died.connect(_on_player_died)
+	# First-time tutorial (settings spec S16); it hides itself once done or skipped.
+	var tutorial := TrainingTutorial.new()
+	tutorial.name = "Tutorial"
+	tutorial.setup(player, hud)
+	add_child(tutorial)
 	var hint := "Drench the dummies (1), then chain Lightning Bolt (2) through them."
 	match Game.player_class:
 		&"barrow_knight":

@@ -24,7 +24,7 @@ Read this before changing anything. It applies to people and AI assistants alike
 
 - Engine: Godot 4.8, typed GDScript (`var x: int`, `-> void`). No C#.
 - Keep v1 runnable on a weak laptop: simple shapes, few lights, no heavy shaders.
-- One script per concept, `class_name` on reusable classes. Pure logic (Rune Slate, cooldowns, chains, loot) stays free of scene nodes so it can be unit tested in `tests/run_tests.gd`.
+- One script per concept, `class_name` on reusable classes. Pure logic (Rune Slate, cooldowns, chains, loot) stays free of scene nodes so it can be unit tested in `tests/unit_tests.gd` (`tests/run_tests.gd` runs it).
 - Enemy and boss numbers scale through `Game.enemy_health_scale()` and `Game.enemy_damage_scale()` (party size and Hard mode). Boss numbers that change by party size go in the boss `.tres` `variants` map.
 - Solo safety rule: a death reversed by a life-saving proc never fails a solo encounter.
 - Before opening a PR: run `godot --headless --path . -s tests/run_tests.gd` (must exit 0) and, for dungeon changes, `godot --headless --path . res://scenes/saltgrave_barrow.tscn -- --autotest=dungeon`.

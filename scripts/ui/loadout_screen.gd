@@ -115,7 +115,7 @@ func _refresh() -> void:
 	var bad := working.invalid_slots(combat.pool_kinds())
 	for i in _slot_buttons.size():
 		var a := _ability_in(i)
-		var key := Loadout.KEY_LABELS[i] if i < Loadout.SLOT_COUNT else "-"
+		var key := Settings.key_for(Loadout.SLOT_ACTIONS[i]) if i < Loadout.SLOT_COUNT else "-"
 		var lock := "  (fixed)" if Loadout.is_fixed(i) else ""
 		_slot_buttons[i].text = "%s  %s: %s%s" % [key, Loadout.slot_label(i), a.display_name if a != null else "empty", lock]
 		var col := Color.WHITE
@@ -138,7 +138,7 @@ func _refresh() -> void:
 		var in_slot := working.slots.find(f)
 		var where := ""
 		if in_slot >= 0:
-			where = "  (in %s)" % (Loadout.KEY_LABELS[in_slot] if in_slot < Loadout.SLOT_COUNT else "passive")
+			where = "  (in %s)" % (Settings.key_for(Loadout.SLOT_ACTIONS[in_slot]) if in_slot < Loadout.SLOT_COUNT else "passive")
 		var ff := f
 		var b := GameWindow.button("%s  [%s]%s" % [a.display_name, a.range_style.capitalize(), where], func() -> void: _place(ff), 0)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
