@@ -1,6 +1,6 @@
 # Dungeon 2 spec: Wispmire Hollow
 
-Draft, 2026-12-18. Not for building yet: Saltgrave Barrow (v1) comes first, and its playtests may change the dungeon template this spec copies. \[Guess\] marks a call made without Gabriel. Gabriel picked this concept over a fire forge and a frozen hall on 2026-12-18.
+Draft, 2026-12-18. Merged 2026-12-19, and Gabriel asked to start building it (WT1 first) before Saltgrave's hand playtest. \[Guess\] marks a call made without Gabriel. Gabriel picked this concept over a fire forge and a frozen hall on 2026-12-18.
 
 ## Overview
 
@@ -22,7 +22,7 @@ Wispmire Hollow is a Celtic fairy mound (a *sídhe*, the hills where the fair fo
 **Goals**
 
 - Make the melee and hybrid loadouts (classes spec, "Ability loadouts", PR #2) feel like a real choice, not a curiosity.
-- Give every class one strong tool and one problem to solve, so no class is shut out.
+- Some classes shine here and some struggle, and that is the point (class identity spec, I12). Every class can still clear it solo, maybe slower.
 - Reuse Saltgrave's systems (party-size variants, feats, Wyrd luck, loot rules) so this is mostly new content, not new code.
 
 **In scope:** one route, Normal and Hard, 4 enemy families, 3 bosses, one optional event, 8 feats, a full themed loot table.
@@ -262,7 +262,7 @@ Wispmire should need very little new code. It reuses Saltgrave's DungeonRun, Pac
 | Part | Job |
 | --- | --- |
 | BogController | Replaces TideController here: fog level per area, peat, pool and stone floor tags, Grounded checks, Mire Grip, wisps |
-| FogVolume | Limits sight and target lock per area; clear patches subtract from it. Uses Godot's built-in volumetric fog off, simple distance fog on, to stay laptop friendly |
+| FogArea | Limits sight and target lock per area; clear patches subtract from it. Uses Godot's built-in volumetric fog off, simple distance fog on, to stay laptop friendly. (Named FogArea because Godot already has a node called FogVolume.) |
 | Ground tag | Each floor mesh is tagged peat, pool or stone, so Grounded is one lookup |
 | Changeling | An enemy that reads a player's loadout `.tres` and runs it with the class bot (`tests/class_bot.gd`), so no new AI is needed |
 
@@ -272,9 +272,9 @@ The Grounded check goes into the Stormcaller's existing arc and chain code as on
 
 ## Tasks
 
-Do not start until Saltgrave has been playtested by hand. Order:
+Gabriel asked to start on 2026-12-19, before Saltgrave's hand playtest. Order:
 
-1. **WT1** BogController, ground tags and FogVolume in a test room; Grounded in the lightning code. (W1 to W5)
+1. **WT1** BogController, ground tags and FogArea in a test room; Grounded in the lightning code. (W1 to W5) *Built: the Bog Yard, `scripts/dungeon/bog/`, `data/dungeons/wispmire/bog.tres`.*
 2. **WT2** Fire burning fog and Smouldering peat, tested with the Phoenix rune's Burning. (W6)
 3. **WT3** Greybox the Mirefoot and Old Lanthorn; wisps and Will-o'-Wisps; Lanthorn solo. (W7, W8)
 4. **WT4** Lanthorn duo and trio. (W9)

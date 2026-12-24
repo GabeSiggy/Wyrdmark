@@ -214,13 +214,13 @@ These become data files in the game (for example `data/gearing/*.json`), so tuni
 | Stat | Kind | Secondary pool weight |
 | --- | --- | --- |
 | Stamina | Base | Fixed share |
-| Main stat (per class) | Base | Fixed share |
+| Main stat (per class family) | Base | Fixed share |
 | Crit | Secondary | 30 \[Guess\] |
 | Haste | Secondary | 30 \[Guess\] |
 | Mastery | Secondary | 20 \[Guess\] |
 | Versatility | Secondary | 20 \[Guess\] |
 
-Stat names are placeholders until classes are designed. Secondary roll range: 80% to 120% of its share of the budget. \[Guess\]
+Stat names are placeholders until classes are designed. Main stats are shared by families of classes (for example physical and spell \[Guess\]), so a main-stat enchant, rune or buff can be useless to some classes (class identity spec, I8). Secondary roll range: 80% to 120% of its share of the budget. \[Guess\]
 
 ### Loot
 
@@ -240,7 +240,7 @@ Stat names are placeholders until classes are designed. Secondary roll range: 80
 | Feats | All feats in a run add up to at most +10 points on that dungeon's super rare recipe chance (5% base), for that run only. Saltgrave Barrow has 8 feats, so +1.25 each. Feats do not affect the Orange chase item. |
 | Hidden slot weighting | +0.05% weight toward the lowest item level slot per repeat clear. Linear and uncapped, so even very bad luck ends eventually. Same reset rule. Never shown to players. |
 
-Super rare recipe luck also builds +0.05 points per clear, permanent and uncapped. Feat and clear bonuses only apply to super rare recipes you have not won yet; once won, that recipe drops back to its base chance. Hard mode is in v1, and the clear streak and Cyan drops live there. See the [Saltgrave Barrow dungeon spec](https://claude.ai/artifact/XP1amQDumrB5zmk9JfZonx).
+Super rare recipe luck also builds +0.05 points per clear, permanent and uncapped. Feat and clear bonuses only apply to super rare recipes you have not won yet; once won, that recipe drops back to its base chance. Hard mode is now the Mark ladder (`specs/mark-ladder/spec.md`); the clear streak and Cyan drops live at Mark 1 and higher. See the [Saltgrave Barrow dungeon spec](https://claude.ai/artifact/XP1amQDumrB5zmk9JfZonx).
 
 The math: bonuses add, they never multiply, so growth stays linear. 100 clears without an upgrade adds +5%; 200 clears adds +10%.
 

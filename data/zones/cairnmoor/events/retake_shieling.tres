@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ZoneEventData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/zone/zone_event_data.gd" id="1_event"]
+
+[resource]
+script = ExtResource("1_event")
+id = &"retake_shieling"
+title = "Retake the Shieling"
+objective = "The raiders hold the burning hut. Kill them all before they loot it bare."
+kind = &"kill"
+site = &"shieling"
+radius = 30.0
+time_limit = 150.0
+starts_on = &"chain"
+cooldown = 0.0
+waves = 1
+wave_enemies = Array[StringName]([&"ebbwalker_raider", &"ebbwalker_raider", &"ebbwalker_harpooner"])
+extras = Array[StringName]([&"ebbwalker_raider", &"ebbwalker_tidecaller"])
+full_score = 25000.0

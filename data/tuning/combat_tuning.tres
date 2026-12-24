@@ -4,3 +4,6 @@
 
 [resource]
 script = ExtResource("1_tuning")
+chain_radius = 6.0
+arc_chance = 0.5
+maelstrom_max_arcs = 4

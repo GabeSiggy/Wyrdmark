@@ -1,7 +1,7 @@
 class_name EnemyData
 extends Resource
 ## One enemy type (res://data/enemies/*.tres). Health and damage here are for 1 player on Normal;
-## Game.enemy_health_scale() and enemy_damage_scale() apply party size and Hard mode.
+## Game.enemy_health_scale() and enemy_damage_scale() apply party size and the Mark.
 
 @export var id: StringName
 @export var display_name: String = ""
@@ -28,6 +28,18 @@ extends Resource
 @export var special_radius: float = 6.0
 @export var special_angle: float = 90.0
 @export var special_interruptible: bool = false
+
+@export_group("Pull pressure threats (dungeon spec D27 to D30)")
+## Threat each auto-attack stacks on the player: &"bleed", &"rot", &"sunder" or &"" for none.
+@export var on_hit_threat: StringName = &""
+## Name players see for that threat (Salt Wound, Barrow Rot, Rune Sunder).
+@export var threat_name: String = ""
+## Frenzies below this share of health (0.3 = 30%). 0 = never.
+@export var frenzy_below: float = 0.0
+## Seconds between Drowning Hush silence casts (interruptible). 0 = never casts it.
+@export var silence_interval: float = 0.0
+@export var silence_cast_time: float = 2.5
+@export var silence_name: String = ""
 
 ## Seconds until it fades on its own (Hunt ghosts). 0 = never.
 @export var lifetime: float = 0.0

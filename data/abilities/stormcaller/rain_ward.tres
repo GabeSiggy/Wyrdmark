@@ -30,3 +30,5 @@ heal_per_second_fraction = 0.01
 buff_duration = 8.0
 dash_distance = 0.0
 is_builder_or_filler = true
+slot_kind = "guard"
+range_style = "any"

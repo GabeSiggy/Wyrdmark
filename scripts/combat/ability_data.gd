@@ -29,6 +29,15 @@ func is_spender() -> bool:
 @export var key_label: String = ""
 @export var color: Color = Color.WHITE
 
+@export_group("Loadout")
+## Which loadout slot it fits (classes spec C16): core, flex, spender, ultimate, interrupt,
+## movement, guard, role or passive. Core abilities also fit Flex slots.
+@export_enum("core", "flex", "spender", "ultimate", "interrupt", "movement", "guard", "role", "passive") var slot_kind: String = "flex"
+## melee, ranged or any. Shown as a tag in the loadout screen.
+@export_enum("melee", "ranged", "any") var range_style: String = "any"
+## Ability ids it combos with (C21). Shown as "Pairs with" in the tooltip.
+@export var pairs_with: Array[StringName] = []
+
 @export_group("Cost and timing")
 ## Cost in the class's main resource: Mana (Stormcaller), Grit (Barrow Knight) or Sap (Ogham Seer).
 @export var resource_cost: float = 0.0
@@ -79,7 +88,16 @@ func is_spender() -> bool:
 ## Damage over time: damage per tick and seconds between ticks (Marrow Rend, Rot Field). Lasts buff_duration.
 @export var tick_damage: float = 0.0
 @export var tick_seconds: float = 1.0
-## Dashes: distance in metres.
+## Dashes: distance in metres, covered in dash_seconds, then the dash stops dead (no sliding).
 @export var dash_distance: float = 0.0
+@export var dash_seconds: float = 0.25
 ## Cheap tag that tells Morrigh's Devour whether this was a small hit (builder or filler).
 @export var is_builder_or_filler: bool = true
+
+
+## The flat speed that covers `distance` in `seconds` (classes spec C25). Pure, for tests.
+static func dash_velocity(dir: Vector3, distance: float, seconds: float) -> Vector3:
+	var flat := Vector3(dir.x, 0.0, dir.z)
+	if flat.length() < 0.01 or seconds <= 0.0:
+		return Vector3.ZERO
+	return flat.normalized() * (distance / seconds)

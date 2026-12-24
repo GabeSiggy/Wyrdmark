@@ -24,6 +24,15 @@ var _grove: GroundZone = null
 var resurrect_used: bool = false
 ## Willow Step: the next Pebble Shot costs no ammo.
 var free_pebble: bool = false
+## Seed Pebbles waiting to bloom: {"unit": Node3D, "left": seconds}.
+var seeds: Array[Dictionary] = []
+## Gravel Storm channel: seconds left and time to the next pebble.
+var gravel_left: float = 0.0
+var _gravel_timer: float = 0.0
+var _ley_timer: float = 0.0
+var _ley_mesh: MeshInstance3D = null
+## Root Sweep's Birch heals over time: {"unit", "left", "per_second"}.
+var hots: Array[Dictionary] = []
 
 
 func _init() -> void:
@@ -34,8 +43,8 @@ func _init() -> void:
 func _class_ready() -> void:
 	st = load("res://data/tuning/ogham_seer_tuning.tres")
 	sap = st.max_sap
-	pebbles = st.max_pebbles
-	dust = st.max_dust
+	pebbles = pebble_cap()
+	dust = dust_cap()
 
 
 # ---------------------------------------------------------------- resources
@@ -61,10 +70,26 @@ func _set_resource(v: float) -> void:
 
 
 func extra_resource_text() -> String:
-	var t := "Pebbles %d/%d   Dust %d/%d" % [pebbles, st.max_pebbles, dust, st.max_dust]
+	var t := "Pebbles %d/%d   Dust %d/%d" % [pebbles, pebble_cap(), dust, dust_cap()]
 	if free_pebble:
 		t += "   (next Pebble free)"
 	return t
+
+
+## Stone Pouch size (Deep Pouch makes it bigger).
+func pebble_cap() -> int:
+	return lt.deep_pouch_pebbles if has_passive(&"deep_pouch") else st.max_pebbles
+
+
+func dust_cap() -> int:
+	return lt.deep_pouch_dust if has_passive(&"deep_pouch") else st.max_dust
+
+
+func _on_loadout_applied() -> void:
+	if st == null:
+		return
+	pebbles = mini(pebbles, pebble_cap())
+	dust = mini(dust, dust_cap())
 
 
 func ammo_count(kind: StringName) -> int:
@@ -97,8 +122,11 @@ func _check_use(a: AbilityData, _target: EnemyBase) -> String:
 		&"grind":
 			if pebbles < st.grind_pebbles:
 				return "Not enough Pebbles to grind"
-			if dust >= st.max_dust:
+			if dust >= dust_cap():
 				return "Your Dust pouch is full"
+		&"wayfinder_stone":
+			if _newest_stone() == null:
+				return "You have no Ogham Stone standing"
 		&"return_from_the_mound":
 			if resurrect_used:
 				return "Already used this encounter"
@@ -108,16 +136,21 @@ func _check_use(a: AbilityData, _target: EnemyBase) -> String:
 
 
 func _class_process(delta: float) -> void:
-	sap = minf(st.max_sap, sap + st.sap_regen_per_second * delta)
-	if pebbles < st.max_pebbles:
+	sap = minf(st.max_sap, sap + st.sap_regen_per_second * player.party_buff("mana_regen") * delta)
+	if pebbles < pebble_cap():
 		_regrow_timer += delta
-		if _regrow_timer >= st.pebble_regrow_seconds:
-			_regrow_timer -= st.pebble_regrow_seconds
+		var regrow := st.pebble_regrow_seconds / (1.0 + (lt.swift_sling_speedup if has_passive(&"swift_sling") else 0.0))
+		if _regrow_timer >= regrow:
+			_regrow_timer -= regrow
 			pebbles += 1
 	else:
 		_regrow_timer = 0.0
 	if not player.in_combat():
 		resurrect_used = false
+	_process_seeds(delta)
+	_process_hots(delta)
+	_process_gravel(delta)
+	_process_ley_line(delta)
 	# Forget stones that have crumbled.
 	for i in range(stones.size() - 1, -1, -1):
 		if not is_instance_valid(stones[i]) or stones[i].is_queued_for_deletion():
@@ -135,9 +168,12 @@ func resource_rested() -> bool:
 func reset_for_respawn() -> void:
 	super.reset_for_respawn()
 	sap = st.max_sap
-	pebbles = st.max_pebbles
-	dust = st.max_dust
+	pebbles = pebble_cap()
+	dust = dust_cap()
 	free_pebble = false
+	seeds.clear()
+	hots.clear()
+	gravel_left = 0.0
 	resurrect_used = false
 	for z in stones:
 		if is_instance_valid(z):
@@ -146,6 +182,11 @@ func reset_for_respawn() -> void:
 
 
 # ---------------------------------------------------------------- Lone Path and defences
+
+## Living Stone share for the current party size (smaller solo).
+func living_stone_fraction() -> float:
+	return st.living_stone_fraction_by_party_size[clampi(Game.party_size, 1, 3) - 1]
+
 
 func lone_path_damage_bonus() -> float:
 	return st.lone_path_damage_bonus[clampi(Game.party_size, 1, 3) - 1]
@@ -159,7 +200,16 @@ func damage_taken_multiplier() -> float:
 	for z in stones:
 		if is_instance_valid(z) and z.contains(player.global_position):
 			m *= 1.0 - st.rowan_damage_reduction * z.runes.count(&"rowan")
+	# Stonehide: close to an enemy, the Seer's bark hardens. [Guess] applies to all damage.
+	if stonehide_active():
+		m *= 1.0 - lt.stonehide_reduction
 	return m
+
+
+func stonehide_active() -> bool:
+	if not has_passive(&"stonehide"):
+		return false
+	return not enemies_within(player.global_position, lt.stonehide_range).is_empty()
 
 
 ## A Triad of Rowan stone stops knockbacks (Saltgrave's waves, Tidal Crown) for anyone inside.
@@ -174,7 +224,7 @@ func ignores_knockback() -> bool:
 func _on_dealt_damage(hit: HitInfo, _target: EnemyBase) -> void:
 	if hit.amount <= 0.0:
 		return
-	heal_unit(lowest_health_friend(), hit.amount * st.living_stone_fraction, false, false)
+	heal_unit(lowest_health_friend(), hit.amount * living_stone_fraction(), false, false)
 
 
 # ---------------------------------------------------------------- HUD
@@ -214,24 +264,11 @@ func meter_lines() -> Array[String]:
 		"Stones up: %d" % stones.size()]
 
 
-func help_text() -> String:
-	return """1 Pebble Shot (aimed: heals the first ally
-  it hits, or hurts the first enemy and heals you)
-2 Dust Scatter (aimed cone, heals and hurts)
-3 Grind (2 Pebbles -> 1 Dust)
-4 Grove Circle (big heal ring)
-5 Raise Ogham Stone (spends the Slate, placed
-  at the reticle)
-6 Return from the Mound (revive an ally)
-R Stone's Silence (aimed interrupt)
-Shift Willow Step   T Rowan Ward (shield)
-F Barkskin Ward
-Passive: Living Stone, 30% of your damage
-heals the lowest-health ally (you, solo)
-
-Pebble on an ally = Birch, on an enemy =
-Hawthorn. Dust = Rowan. Stone pulses: Birch
-heals, Rowan shields, Hawthorn hurts"""
+func help_notes() -> String:
+	return """Pebbles heal the first ally they hit, or hurt
+the first enemy and heal you. Grind: 2 Pebbles -> 1 Dust.
+Living Stone: 30% of your damage heals the
+lowest-health ally (you, solo)"""
 
 
 func slot_highlighted(a: AbilityData) -> bool:
@@ -242,7 +279,25 @@ func slot_highlighted(a: AbilityData) -> bool:
 
 func _execute_ability(a: AbilityData, _target: EnemyBase) -> void:
 	var parent := player.get_parent()
+	if a.id != &"gravel_storm":
+		gravel_left = 0.0
 	match a.id:
+		&"seed_pebble":
+			_seed_pebble(a)
+		&"blackthorn_staff":
+			_blackthorn_staff(a, _target)
+		&"root_sweep":
+			_root_sweep(a)
+		&"wayfinder_stone":
+			var z := _newest_stone()
+			if z != null:
+				Fx.burst(parent, player.center(), Fx.NATURE_COLOR, 1.2, 0.4)
+				player.global_position = z.global_position + Vector3(1.2, 0.3, 0)
+				Fx.burst(parent, player.center(), Fx.NATURE_COLOR, 1.2, 0.4)
+		&"gravel_storm":
+			gravel_left = lt.gravel_duration
+			_gravel_timer = lt.gravel_interval
+			_gravel_shot(a)
 		&"pebble_shot":
 			_pebble_shot(a)
 		&"dust_scatter":
@@ -275,7 +330,11 @@ func _execute_ability(a: AbilityData, _target: EnemyBase) -> void:
 		&"rowan_ward":
 			var ally := player.targeting.first_on_line(a.max_range, st.shot_width, true, false)
 			var who: Node3D = ally if ally != null else player
-			_shield(who, unit_max_health(who) * a.absorb_fraction, a.buff_duration)
+			var size := unit_max_health(who) * a.absorb_fraction
+			# Rowan's Shelter: bigger on an ally in danger.
+			if has_passive(&"rowans_shelter") and unit_health_fraction(who) < lt.rowan_shelter_threshold:
+				size *= lt.rowan_shelter_multiplier
+			_shield(who, size, a.buff_duration)
 			Fx.burst(parent, unit_center(who), RUNE_COLORS[&"rowan"], 1.3, 0.5)
 		&"barkskin_ward":
 			player.auras.apply(&"barkskin_ward", a.buff_duration)
@@ -335,13 +394,15 @@ func _dust_scatter(a: AbilityData) -> void:
 func _raise_stone(a: AbilityData) -> void:
 	var pat := pattern()
 	var runes := slate.spend()
-	while stones.size() >= st.max_stones:
+	while stones.size() >= max_stones():
 		var old: GroundZone = stones.pop_front()
 		if is_instance_valid(old):
 			old.end()
 	var zone := GroundZone.new()
 	zone.radius = a.radius
-	zone.duration = st.weave_stone_seconds if pat == &"weave" else a.buff_duration
+	zone.duration = (st.weave_stone_seconds if pat == &"weave" else a.buff_duration) - (lt.elder_grove_seconds_less if has_passive(&"elder_grove") else 0.0)
+	# Wispmire W4: a stone planted on peat takes root and lasts longer.
+	zone.duration += BogController.root_bonus(player.get_tree(), cast_point, &"ogham_stone")
 	zone.pulse_seconds = st.stone_pulse_seconds
 	zone.color = Color(0.6, 0.9, 0.5)
 	zone.runes = runes
@@ -415,7 +476,7 @@ func _willow_step(a: AbilityData) -> void:
 	if dir.length() < 0.1:
 		dir = player.facing()
 	dir = dir.normalized()
-	player.external_velocity = dir * a.dash_distance * 4.0 + Vector3(0, 2.0, 0)
+	player.dash(dir, a.dash_distance, a.dash_seconds)
 	free_pebble = true
 	for i in 4:
 		Fx.burst(player.get_parent(), player.global_position + dir * a.dash_distance * i / 3.0 + Vector3(0, 0.3, 0), Fx.NATURE_COLOR, 0.6, 0.5)
@@ -426,4 +487,196 @@ func _fallen_ally() -> Node3D:
 		var u := n as Node3D
 		if u != null and u != player and unit_is_dead(u) and u.global_position.distance_to(player.global_position) <= st.resurrect_range:
 			return u
+	return null
+
+
+# ---------------------------------------------------------------- loadout pool abilities (BT8)
+
+## Seed Pebble: the first ally on the line (or you) gets a seed that blooms into a big heal.
+## An enemy hit gets a seed that blooms for damage.
+func _seed_pebble(a: AbilityData) -> void:
+	var hit := player.targeting.first_on_line(a.max_range, st.shot_width, true, true)
+	Fx.streak(player.get_parent(), player.hand_position(), _line_end(a.max_range, hit), Color(0.75, 0.95, 0.6), 0.1)
+	var who: Node3D = hit if hit != null else player
+	seeds.append({"unit": who, "left": lt.seed_bloom_seconds, "ability": a})
+	Fx.burst(player.get_parent(), unit_center(who), Color(0.75, 0.95, 0.6), 0.5, 0.4)
+
+
+func _process_seeds(delta: float) -> void:
+	for i in range(seeds.size() - 1, -1, -1):
+		var s: Dictionary = seeds[i]
+		s["left"] = float(s["left"]) - delta
+		var u: Node3D = s["unit"]
+		if not is_instance_valid(u):
+			seeds.remove_at(i)
+			continue
+		if float(s["left"]) <= 0.0:
+			seeds.remove_at(i)
+			bloom(s)
+
+
+## A seed blooms: heal an ally, or hurt an enemy.
+func bloom(s: Dictionary, power: float = 1.0) -> void:
+	var u: Node3D = s["unit"]
+	var a: AbilityData = s["ability"]
+	if not is_instance_valid(u):
+		return
+	Fx.burst(player.get_parent(), unit_center(u), Color(0.75, 1.0, 0.55), 1.4, 0.5)
+	if u is EnemyBase:
+		deal_damage(u as EnemyBase, a.damage * power, a.school, a, "Seed bloom")
+	elif not unit_is_dead(u):
+		heal_unit(u, a.heal * power)
+
+
+func _process_gravel(delta: float) -> void:
+	if gravel_left <= 0.0:
+		return
+	if not player.can_act() or casting != null:
+		gravel_left = 0.0
+		return
+	gravel_left -= delta
+	_gravel_timer -= delta
+	if _gravel_timer <= 0.0:
+		_gravel_timer += lt.gravel_interval
+		if pebbles <= 0:
+			gravel_left = 0.0
+			return
+		pebbles -= 1
+		_gravel_shot(ability(&"gravel_storm"))
+
+
+## One Gravel Storm pebble: half a Pebble Shot to the first ally or enemy where you face.
+func _gravel_shot(a: AbilityData) -> void:
+	var shot := ability(&"pebble_shot")
+	var hit := player.targeting.first_on_line(a.max_range, st.shot_width, true, true)
+	Fx.streak(player.get_parent(), player.hand_position(), _line_end(a.max_range, hit), Fx.STONE_COLOR, 0.06)
+	if hit == null:
+		return
+	if hit is EnemyBase:
+		deal_damage(hit as EnemyBase, shot.damage * lt.gravel_power, a.school, a, "Gravel Storm", true)
+		heal_unit(player, shot.heal * st.pebble_self_heal_fraction * lt.gravel_power, false)
+	else:
+		heal_unit(hit, shot.heal * lt.gravel_power)
+
+
+## Ley Line: two stones close enough are joined by a line that heals allies and hurts enemies on it.
+func _process_ley_line(delta: float) -> void:
+	var pair := ley_pair()
+	if pair.is_empty():
+		if _ley_mesh != null and is_instance_valid(_ley_mesh):
+			_ley_mesh.queue_free()
+		_ley_mesh = null
+		return
+	var a: Vector3 = pair[0].global_position
+	var b: Vector3 = pair[1].global_position
+	_draw_ley(a, b)
+	_ley_timer -= delta
+	if _ley_timer > 0.0:
+		return
+	_ley_timer = 1.0
+	for u in friendly_units():
+		if not unit_is_dead(u) and _near_segment(u.global_position, a, b):
+			heal_unit(u, lt.ley_heal_per_second, false)
+	for e in player.targeting.alive_enemies():
+		if _near_segment(e.global_position, a, b):
+			deal_damage(e, lt.ley_damage_per_second, &"nature", ability(&"raise_ogham_stone"), "Ley Line")
+
+
+## The two stones a Ley Line joins, or [] when there is no line.
+func ley_pair() -> Array[GroundZone]:
+	var out: Array[GroundZone] = []
+	if not has_passive(&"ley_line") or stones.size() < 2:
+		return out
+	var s1 := stones[stones.size() - 2]
+	var s2 := stones[stones.size() - 1]
+	if not is_instance_valid(s1) or not is_instance_valid(s2):
+		return out
+	if s1.global_position.distance_to(s2.global_position) > lt.ley_max_distance:
+		return out
+	out.append(s1)
+	out.append(s2)
+	return out
+
+
+func _near_segment(p: Vector3, a: Vector3, b: Vector3) -> bool:
+	var c := Geometry3D.get_closest_point_to_segment(Vector3(p.x, a.y, p.z), a, Vector3(b.x, a.y, b.z))
+	return Vector2(c.x - p.x, c.z - p.z).length() <= lt.ley_width
+
+
+func _draw_ley(a: Vector3, b: Vector3) -> void:
+	if _ley_mesh == null or not is_instance_valid(_ley_mesh):
+		_ley_mesh = MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(0.25, 0.08, 1.0)
+		_ley_mesh.mesh = box
+		_ley_mesh.material_override = Greybox.material(Color(0.6, 1.0, 0.7), 2.5)
+		player.get_parent().add_child(_ley_mesh)
+	var mid := (a + b) * 0.5 + Vector3(0, 0.15, 0)
+	_ley_mesh.global_position = mid
+	var flat := Vector3(b.x - a.x, 0, b.z - a.z)
+	if flat.length() > 0.01:
+		_ley_mesh.look_at(mid + flat, Vector3.UP)
+	_ley_mesh.scale = Vector3(1, 1, flat.length())
+
+
+# ---------------------------------------------------------------- playstyle abilities (BT9)
+
+func max_stones() -> int:
+	return lt.elder_grove_stones if has_passive(&"elder_grove") else st.max_stones
+
+
+## Blackthorn Staff: a melee strike that heals the most hurt allies for the damage dealt.
+func _blackthorn_staff(a: AbilityData, target: EnemyBase) -> void:
+	var parent := player.get_parent()
+	Fx.streak(parent, player.hand_position(), target.center(), Color(0.45, 0.6, 0.3), 0.08, 0.3)
+	var hit := deal_damage(target, a.damage, a.school, a)
+	if hit == null:
+		return
+	var hurt: Array[Node3D] = []
+	for u in friendly_units():
+		if not unit_is_dead(u) and u.global_position.distance_to(player.global_position) <= lt.staff_heal_range:
+			hurt.append(u)
+	hurt.sort_custom(func(x: Node3D, y: Node3D) -> bool: return unit_health_fraction(x) < unit_health_fraction(y))
+	for i in mini(lt.staff_heal_targets, hurt.size()):
+		heal_unit(hurt[i], hit.amount, false, false)
+	# Stonehide: each staff hit regrows a Pebble.
+	if stonehide_active() and pebbles < pebble_cap():
+		pebbles += 1
+	# Combo with Seed Pebble: every seed you planted blooms sooner.
+	if is_slotted(&"seed_pebble"):
+		for sd in seeds:
+			sd["left"] = float(sd["left"]) - lt.staff_seed_speedup
+
+
+## Root Sweep: hurts enemies around you and puts a Birch heal over time on nearby allies.
+func _root_sweep(a: AbilityData) -> void:
+	var parent := player.get_parent()
+	Fx.disc(parent, player.global_position, a.radius, RUNE_COLORS[&"birch"], 0.5)
+	for e in enemies_within(player.global_position, a.radius):
+		deal_damage(e, a.damage, a.school, a)
+	for u in friendly_units():
+		if not unit_is_dead(u) and u.global_position.distance_to(player.global_position) <= lt.root_sweep_ally_range:
+			hots.append({"unit": u, "left": lt.root_sweep_hot_seconds, "per_second": lt.root_sweep_hot_per_second})
+	# Combo with Raise Ogham Stone: a stone you sweep next to pulses once more.
+	if is_slotted(&"raise_ogham_stone"):
+		for z in stones:
+			if is_instance_valid(z) and z.contains(player.global_position) and z.on_pulse.is_valid():
+				z.on_pulse.call(z)
+
+
+func _process_hots(delta: float) -> void:
+	for i in range(hots.size() - 1, -1, -1):
+		var h: Dictionary = hots[i]
+		var u: Node3D = h["unit"]
+		h["left"] = float(h["left"]) - delta
+		if not is_instance_valid(u) or unit_is_dead(u) or float(h["left"]) <= 0.0:
+			hots.remove_at(i)
+			continue
+		heal_unit(u, float(h["per_second"]) * delta, false)
+
+
+func _newest_stone() -> GroundZone:
+	for i in range(stones.size() - 1, -1, -1):
+		if is_instance_valid(stones[i]) and not stones[i].is_queued_for_deletion():
+			return stones[i]
 	return null

@@ -2,7 +2,7 @@ class_name BossBase
 extends EnemyBase
 ## Shared boss behaviour: engage when the player walks into the arena, ability timers,
 ## chasing and auto attacks, cleanup and reset on a wipe (dungeon spec EncounterDirector).
-## Once engaged, a rune wall locks the arena until the boss dies or the party wipes.
+## Once engaged, rune walls seal the arena's doorways until the boss dies or the party wipes.
 
 signal engaged
 signal defeated(boss: BossBase)
@@ -11,6 +11,11 @@ signal event(name: StringName, info: Dictionary)
 var data: BossData
 var arena_center: Vector3
 var arena_radius: float = 20.0
+## Doorways sealed by rune walls when the fight starts: centre of each gap and its width.
+var door_centers: Array[Vector3] = []
+var door_widths: Array[float] = []
+## The room's extent along the route (z of entrance and back), used to keep the player inside.
+var arena_z_range: Vector2 = Vector2.ZERO
 var is_engaged: bool = false
 var phase: int = 1
 var move_speed: float = 3.5
@@ -19,13 +24,13 @@ var timers: Dictionary = {}
 var _spawned: Array[Node] = []
 var _attack_timer: float = 2.0
 var _engage_time: float = 0.0
-var _wall: MeshInstance3D = null
+var _walls: Array[StaticBody3D] = []
 
 
 func setup(d: BossData) -> void:
 	data = d
 	display_name = d.display_name
-	max_health = d.max_health * Game.enemy_health_scale()
+	max_health = d.max_health * Game.enemy_health_scale() * Game.affix_scale(&"boss_health")
 	body_color = d.body_color
 	body_height = d.body_height
 	body_radius = d.body_radius
@@ -41,11 +46,17 @@ func f(key: String) -> float:
 
 
 func dmg(amount: float) -> float:
-	return amount * Game.enemy_damage_scale()
+	return amount * Game.enemy_damage_scale() * Game.affix_scale(&"boss_damage") * outgoing_damage_multiplier()
 
 
+## The player boss mechanics aim at: you while you live (the host in a party), else a living
+## friend. Mechanics for every party member are online co-op task N-T8.
 func player() -> Player:
-	return get_tree().get_first_node_in_group(&"player") as Player
+	var local := get_tree().get_first_node_in_group(&"player") as Player
+	if local != null and not local.is_dead:
+		return local
+	var t := attack_target() as Player
+	return t if t != null else local
 
 
 func fight_time() -> float:
@@ -71,44 +82,75 @@ func engage() -> void:
 	engaged.emit()
 
 
-## A see-through rune wall around the arena (simple shape, cheap on a laptop).
+## See-through rune walls across the arena's doorways (entrance and exit), not a ring
+## around the boss (dungeon spec D27). Each wall is a simple box with collision.
 func _raise_wall() -> void:
-	if _wall != null:
+	if not _walls.is_empty():
 		return
-	_wall = MeshInstance3D.new()
-	var m := CylinderMesh.new()
-	m.top_radius = arena_radius
-	m.bottom_radius = arena_radius
-	m.height = 5.0
-	m.cap_top = false
-	m.cap_bottom = false
-	m.radial_segments = 48
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.45, 0.85, 1.0, 0.18)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.material = mat
-	_wall.mesh = m
-	get_parent().add_child(_wall)
-	_wall.global_position = Vector3(arena_center.x, global_position.y + 2.0, arena_center.z)
+	for i in door_centers.size():
+		var width: float = door_widths[i] if i < door_widths.size() else 10.0
+		var size := Vector3(width + 1.0, 5.0, 0.6)
+		var body := StaticBody3D.new()
+		body.collision_layer = LAYER_WORLD
+		body.collision_mask = 0
+		var shape := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = size
+		shape.shape = bs
+		body.add_child(shape)
+		var mesh := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = size
+		mesh.mesh = bm
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.45, 0.85, 1.0, 0.3)
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mesh.material_override = mat
+		body.add_child(mesh)
+		get_parent().add_child(body)
+		body.global_position = Vector3(door_centers[i].x, global_position.y + 2.5, door_centers[i].z)
+		_walls.append(body)
 
 
 func _lower_wall() -> void:
-	if _wall != null and is_instance_valid(_wall):
-		_wall.queue_free()
-	_wall = null
+	for w in _walls:
+		if is_instance_valid(w):
+			w.queue_free()
+	_walls.clear()
 
 
-## Keep the player inside the sealed arena.
+## Keep the player inside the sealed room. The doorway walls block walking out; this catches
+## a player who was outside the room when the fight began, or who dashed through a wall.
 func _hold_in_arena(p: Player) -> void:
-	var to := Vector3(p.global_position.x - arena_center.x, 0.0, p.global_position.z - arena_center.z)
-	var limit := arena_radius - 0.6
-	if to.length() > limit:
-		var inside := arena_center + to.normalized() * limit
-		p.global_position = Vector3(inside.x, p.global_position.y, inside.z)
+	if arena_z_range == Vector2.ZERO:
+		return
+	var lo := minf(arena_z_range.x, arena_z_range.y) + 1.0
+	var hi := maxf(arena_z_range.x, arena_z_range.y) - 1.0
+	if p.global_position.z < lo or p.global_position.z > hi:
+		p.global_position.z = clampf(p.global_position.z, lo, hi)
 		p.external_velocity.x = 0.0
 		p.external_velocity.z = 0.0
+
+
+## Developer skip (F11): take the boss out of the run without a kill or loot, and stop
+## anything it was doing to the player (pulls, walls, adds).
+func skip_boss() -> void:
+	if is_dead:
+		return
+	_cleanup()
+	_lower_wall()
+	is_engaged = false
+	in_combat = false
+	timers.clear()
+	is_dead = true
+	visible = false
+	collision_layer = 0
+	process_mode = Node.PROCESS_MODE_DISABLED
+	var p := player()
+	if p != null:
+		p.cancel_pull()
 
 
 func _on_damaged(_hit: HitInfo) -> void:
@@ -134,12 +176,20 @@ func _process(delta: float) -> void:
 	super._process(delta)
 	if is_dead:
 		return
+	if is_puppet():
+		# A friend's copy: the host runs the fight, but the arena wall holds you in (spec N18).
+		var me := get_tree().get_first_node_in_group(&"player") as Player
+		if is_engaged and me != null and not me.is_dead:
+			_hold_in_arena(me)
+		return
 	var p := player()
 	if p == null:
 		return
 	if not is_engaged:
-		if not p.is_dead and _flat(p.global_position, arena_center) <= arena_radius * 0.75:
-			engage()
+		for m in Party.alive(get_tree()):
+			if _flat(m.global_position, arena_center) <= arena_radius * 0.75:
+				engage()
+				break
 		return
 	if p.is_dead:
 		return
@@ -157,21 +207,32 @@ func _flat(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
-## Walk toward the player and swing when close.
+## Walk toward the threat target and swing when close (group roles spec G3). Solo the target is
+## the player; p is the fallback when nobody is on the threat table.
 func melee(delta: float, p: Player, damage: float, interval: float = 2.0) -> void:
+	var t := attack_target()
+	if t != null:
+		_melee_at(delta, t, damage, interval)
+	elif p != null:
+		_melee_at(delta, p, damage, interval)
+
+
+func _melee_at(delta: float, p: Node3D, damage: float, interval: float) -> void:
 	if not is_casting():
 		face_toward(p.global_position)
 	_attack_timer -= delta
 	if _attack_timer <= 0.0 and _flat(global_position, p.global_position) <= reach + 0.8 and not is_casting():
 		_attack_timer = interval
-		p.take_damage(dmg(damage), &"physical", display_name)
+		if model != null:
+			model.melee_swing()
+		p.call(&"take_damage", dmg(damage), &"physical", display_name)
 
 
 func desired_velocity() -> Vector3:
 	if not is_engaged or is_dead or is_casting() or not _wants_to_move():
 		return Vector3.ZERO
-	var p := player()
-	if p == null or p.is_dead:
+	var p := attack_target()
+	if p == null:
 		return Vector3.ZERO
 	var to := p.global_position - global_position
 	to.y = 0.0
@@ -204,6 +265,8 @@ func _cleanup() -> void:
 
 
 func reset_boss() -> void:
+	if model != null:
+		model.cancel_tells()
 	_cleanup()
 	_lower_wall()
 	is_engaged = false
@@ -219,6 +282,8 @@ func _on_reset() -> void:
 
 
 func _die() -> void:
+	if model != null:
+		model.cancel_tells()
 	_cleanup()
 	_lower_wall()
 	super._die()

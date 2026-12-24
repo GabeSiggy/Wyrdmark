@@ -35,12 +35,22 @@ var _cast_callback: Callable
 ## Damage over time from players (Marrow Rend's bleed). id -> Dictionary, see apply_dot().
 var dots: Dictionary = {}
 
+## Who this enemy attacks (group roles spec G1 to G6). Solo it only ever holds the player.
+var threat := ThreatTable.new()
+
 var external_velocity: Vector3 = Vector3.ZERO
 var _pull_point: Vector3
 var _pull_remaining: float = 0.0
 var spawn_position: Vector3
 
+## Online co-op (spec N11): this enemy's id on every machine, and where the host last said it was.
+var net_id: int = 0
+var net_target_pos: Vector3
+var net_target_yaw: float = 0.0
+
 var _body_mesh: MeshInstance3D
+## The posable model, when this enemy has one (models spec). null = the old capsule.
+var model: CharacterModel = null
 var _body_mat: StandardMaterial3D
 var _target_ring: MeshInstance3D
 var _hover_ring: MeshInstance3D
@@ -54,8 +64,22 @@ func _ready() -> void:
 	collision_mask = LAYER_WORLD | LAYER_PLAYER
 	health = max_health
 	spawn_position = global_position
+	var gt := GroupRolesTuning.load_default()
+	if gt != null:
+		threat.switch_margin = gt.switch_margin
+	net_target_pos = global_position
+	net_target_yaw = rotation.y
+	Net.register_enemy(self)
+	if is_puppet():
+		auras = NetAuraSet.new(func(kind: StringName, args: Array) -> void: Net.send_enemy_call(self, &"aura_" + kind, args))
 	_build_body()
 	_build_rings()
+
+
+## True on a friend's machine: this is a copy of the host's enemy. Its AI is off; the host's
+## snapshots move it, and hits and effects on it are sent to the host (online co-op spec N11 to N13).
+func is_puppet() -> bool:
+	return Net.is_client()
 
 
 func _build_body() -> void:
@@ -66,6 +90,13 @@ func _build_body() -> void:
 	shape.shape = capsule
 	shape.position.y = body_height * 0.5
 	add_child(shape)
+	model = _make_model()
+	if model != null:
+		model.host = self
+		add_child(model)
+		_body_mat = model.body_material
+		_build_name_label()
+		return
 	_body_mesh = MeshInstance3D.new()
 	var mesh := CapsuleMesh.new()
 	mesh.radius = body_radius
@@ -88,6 +119,15 @@ func _build_body() -> void:
 	face.material_override = face_mat
 	face.position = Vector3(0, body_height * 0.82, -body_radius * 0.9)
 	add_child(face)
+	_build_name_label()
+
+
+## Subclasses return a model to use instead of the capsule (bosses, see scripts/models/).
+func _make_model() -> CharacterModel:
+	return null
+
+
+func _build_name_label() -> void:
 	_name_label = Label3D.new()
 	_name_label.text = display_name
 	_name_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -139,8 +179,18 @@ func is_soaked() -> bool:
 	return permanently_soaked or auras.has(&"soaked")
 
 
+## Whether lightning may arc to this enemy (classes spec C8). Trash overrides this so an arc
+## never wakes an enemy that isn't already fighting.
+func can_take_arcs() -> bool:
+	return true
+
+
 func apply_soaked(seconds: float) -> void:
 	if is_dead:
+		return
+	if is_puppet():
+		(auras as NetAuraSet).apply_local(&"soaked", seconds)
+		Net.send_enemy_call(self, &"apply_soaked", [seconds])
 		return
 	auras.apply(&"soaked", seconds)
 	auras.douse(_tuning().fire_auras)
@@ -160,11 +210,22 @@ func incoming_damage_multiplier(_hit: HitInfo) -> float:
 	# Marrow Rend: takes more damage from everyone while it bleeds.
 	if auras.has(&"rended"):
 		m *= 1.0 + auras.value(&"rended")
+	# Hawthorn Hex (group roles spec G18): takes more damage from everyone.
+	if auras.has(&"hawthorn_hex"):
+		m *= 1.0 + auras.value(&"hawthorn_hex")
 	return m
 
 
 func take_hit(hit: HitInfo) -> void:
 	if is_dead:
+		return
+	if is_puppet():
+		# Send the hit as dealt; the host applies shields and debuffs to the real enemy.
+		Net.send_hit(self, hit)
+		hit.amount *= incoming_damage_multiplier(hit)
+		health = maxf(health - hit.amount, 1.0)
+		Fx.floating_text(get_parent(), center() + Vector3(0, 0.8, 0), str(int(round(hit.amount))) + ("!" if hit.is_crit else ""), Fx.school_color(hit.school), hit.is_crit)
+		damaged.emit(self, hit)
 		return
 	hit.amount *= incoming_damage_multiplier(hit)
 	# Testing switch (F10 one-shot): the player's hits take all remaining health.
@@ -175,12 +236,121 @@ func take_hit(hit: HitInfo) -> void:
 	if hit.is_crit:
 		text += "!"
 	var color := Fx.school_color(hit.school)
-	Fx.floating_text(get_parent(), center() + Vector3(0, 0.8, 0), text, color, hit.is_crit)
+	# You only see your own damage numbers (spec N17), not a friend's.
+	if not (hit.source is RemotePlayer):
+		Fx.floating_text(get_parent(), center() + Vector3(0, 0.8, 0), text, color, hit.is_crit)
+	_add_damage_threat(hit)
+	_apply_curse(hit)
 	damaged.emit(self, hit)
 	_on_damaged(hit)
 	if health <= 0.0:
 		health = 0.0
 		_die()
+
+
+# ---------------------------------------------------------------- threat (group roles spec)
+
+## Damage makes threat for its source: damage times the source's class threat multiplier (G1).
+func _add_damage_threat(hit: HitInfo) -> void:
+	var src := hit.source
+	if src == null or not is_instance_valid(src) or not src.is_in_group(&"party"):
+		return
+	var mult := 1.0
+	if src.has_method(&"threat_multiplier"):
+		mult = src.call(&"threat_multiplier")
+	threat.add(src, hit.amount * mult)
+
+
+## A member who slotted a curse passive puts it on enemies they hit, solo too (group roles spec G18).
+func _apply_curse(hit: HitInfo) -> void:
+	if is_dead or hit.source == null or not is_instance_valid(hit.source):
+		return
+	for d in GroupBuffs.curses_of(hit.source):
+		var value := d.curse_damage_dealt_reduction + d.curse_damage_taken + d.curse_slow
+		auras.apply(d.id, d.curse_seconds, value)
+
+
+## Curse of the Grave: a cursed enemy deals less damage. Enemy.dmg() and BossBase.dmg() use it.
+func outgoing_damage_multiplier() -> float:
+	return 1.0 - auras.value(&"curse_of_the_grave") if auras.has(&"curse_of_the_grave") else 1.0
+
+
+## Squall Hex: a cursed enemy moves and casts slower.
+func slow_multiplier() -> float:
+	return 1.0 - auras.value(&"squall_hex") if auras.has(&"squall_hex") else 1.0
+
+
+## True while this enemy is fighting (trash in combat, a boss engaged).
+func is_fighting() -> bool:
+	return in_combat and not is_dead
+
+
+## Healing makes threat (G2): heal_threat_per_point per point healed, split evenly between
+## every enemy in combat. Call it with the healing actually done.
+static func add_heal_threat(tree: SceneTree, healer: Node, healed: float) -> void:
+	if tree == null or healer == null or healed <= 0.0 or not healer.is_in_group(&"party"):
+		return
+	var gt := GroupRolesTuning.load_default()
+	if gt == null or gt.heal_threat_per_point <= 0.0:
+		return
+	var fighting: Array[EnemyBase] = []
+	for n in tree.get_nodes_in_group(&"enemies"):
+		var e := n as EnemyBase
+		if e != null and e.is_fighting():
+			fighting.append(e)
+	if fighting.is_empty():
+		return
+	var each := healed * gt.heal_threat_per_point / fighting.size()
+	for e in fighting:
+		e.threat.add(healer, each)
+
+
+static func _is_valid_target(who: Object) -> bool:
+	var n := who as Node
+	return n != null and n.is_inside_tree() and n.is_in_group(&"party") and n.get(&"is_dead") != true
+
+
+## Living party members (each Player and PartyBot).
+func party_members() -> Array[Node3D]:
+	var list: Array[Node3D] = []
+	for n in get_tree().get_nodes_in_group(&"party"):
+		var u := n as Node3D
+		if u != null and u.get(&"is_dead") != true:
+			list.append(u)
+	return list
+
+
+func nearest_party_member() -> Node3D:
+	var best: Node3D = null
+	var best_d := INF
+	for u in party_members():
+		var d := global_position.distance_squared_to(u.global_position)
+		if d < best_d:
+			best_d = d
+			best = u
+	return best
+
+
+## Who to swing at and walk toward: the threat table's pick (G3 to G6). An enemy with an empty
+## table (pulled by walking close, or by social aggro) takes the nearest party member (G4).
+func attack_target() -> Node3D:
+	var t := threat.pick(_is_valid_target) as Node3D
+	if t == null and in_combat:
+		var near := nearest_party_member()
+		if near != null:
+			var gt := GroupRolesTuning.load_default()
+			threat.touch(near, gt.pull_threat if gt != null else 1.0)
+			t = threat.pick(_is_valid_target) as Node3D
+	return t
+
+
+## Taunt (G6): the taunter goes above the top threat and is forced as the target for a while.
+func taunt_by(who: Node, seconds: float) -> void:
+	if is_puppet():
+		Net.send_enemy_call(self, &"taunt_by", [seconds])
+		return
+	var gt := GroupRolesTuning.load_default()
+	threat.taunt(who, seconds, gt.taunt_bonus if gt != null else 0.1)
 
 
 ## Hook for subclasses (aggro, Devour tracking, glyph breaking).
@@ -240,6 +410,11 @@ func cancel_cast() -> void:
 func interrupt() -> bool:
 	if not is_casting() or not cast_interruptible:
 		return false
+	if is_puppet():
+		Net.send_enemy_call(self, &"interrupt", [])
+		Fx.floating_text(get_parent(), center() + Vector3(0, 1.2, 0), "Interrupted", Color(0.6, 0.9, 1.0), true)
+		cancel_cast()
+		return true
 	Fx.floating_text(get_parent(), center() + Vector3(0, 1.2, 0), "Interrupted", Color(0.6, 0.9, 1.0), true)
 	Game.log_text("Interrupted %s's %s." % [display_name, cast_name])
 	cancel_cast()
@@ -264,11 +439,17 @@ func _tick_cast(delta: float) -> void:
 
 ## Pull toward a point over a few seconds (Whirlpool, Undertow).
 func pull_toward(point: Vector3, seconds: float) -> void:
+	if is_puppet():
+		Net.send_enemy_call(self, &"pull_toward", [point, seconds])
+		return
 	_pull_point = point
 	_pull_remaining = seconds
 
 
 func knockback(from: Vector3, strength: float) -> void:
+	if is_puppet():
+		Net.send_enemy_call(self, &"knockback", [from, strength])
+		return
 	var dir := global_position - from
 	dir.y = 0.0
 	if dir.length() < 0.01:
@@ -295,7 +476,17 @@ func desired_velocity() -> Vector3:
 func _physics_process(delta: float) -> void:
 	if is_dead:
 		return
-	var v := desired_velocity()
+	if is_puppet():
+		# Glide toward where the host says this enemy is; snap after a teleport.
+		# The velocity is only for the model's walk animation.
+		velocity = (net_target_pos - global_position) * 12.0
+		if global_position.distance_to(net_target_pos) > 8.0:
+			global_position = net_target_pos
+		else:
+			global_position = global_position.lerp(net_target_pos, minf(1.0, 12.0 * delta))
+		rotation.y = lerp_angle(rotation.y, net_target_yaw, minf(1.0, 12.0 * delta))
+		return
+	var v := desired_velocity() * slow_multiplier()
 	if _pull_remaining > 0.0:
 		_pull_remaining -= delta
 		var to := _pull_point - global_position
@@ -303,6 +494,8 @@ func _physics_process(delta: float) -> void:
 		v = to.normalized() * minf(to.length() * 3.0, 8.0) if to.length() > 0.8 else Vector3.ZERO
 	elif auras.has(&"rooted"):
 		v = Vector3.ZERO
+	elif auras.has(&"slowed"):
+		v *= 1.0 - clampf(auras.value(&"slowed"), 0.0, 0.9)
 	velocity.x = v.x + external_velocity.x
 	velocity.z = v.z + external_velocity.z
 	if not is_on_floor():
@@ -329,6 +522,7 @@ func _process(delta: float) -> void:
 	if is_dead:
 		return
 	auras.tick(delta)
+	threat.tick(delta)
 	_tick_dots(delta)
 	_tick_cast(delta)
 	_update_tint()
@@ -401,6 +595,7 @@ func reset_enemy() -> void:
 	health = max_health
 	auras.clear()
 	dots.clear()
+	threat.clear()
 	cancel_cast()
 	in_combat = false
 	external_velocity = Vector3.ZERO

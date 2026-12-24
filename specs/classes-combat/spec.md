@@ -31,7 +31,7 @@ This is a feature spec in the SDD layout: overview, requirements, design, tasks,
 
 ## Core combat rules
 
-All three classes share one combat frame: tab-target with free movement, a global cooldown, and a 3-slot Rune Slate that turns builders into a spender.
+All three v1 classes share one combat frame: tab-target with free movement, a global cooldown, and a 3-slot Rune Slate that turns builders into a spender.
 
 **Targeting and timing**
 
@@ -40,7 +40,9 @@ All three classes share one combat frame: tab-target with free movement, a globa
 - Global cooldown (GCD) 1.5s \[Guess\], lowered by Haste to a floor of 0.75s. Defensives, interrupts and taunts are off the GCD.
 - Casts can be interrupted by moving, unless the ability says it can be cast while moving.
 
-**Rune Slate (shared class mechanic)**
+**Rune Slate (shared by the v1 classes)**
+
+The three v1 classes share the Slate. Future classes do not have to use it and may have their own unrelated mechanic (class identity spec, I10).
 
 1. Builders carve one rune into the next empty slot of the Slate (3 slots). Each class has 2 or 3 rune types.
 2. The class spender reads every carved rune, applies one effect per rune, then clears the Slate.
@@ -51,7 +53,9 @@ The optimal rotation is about which runes to carve, in what order, and when to s
 
 **Resources:** each class has one class resource (Grit, Sap and stone ammo, or Mana) next to the Slate. Details are in each class section.
 
-**Shared kit rules:** every class has one interrupt, one movement ability, at least one major defensive, and a self-heal or absorb it can use without a healer. The tank has a taunt; the healer has one combat resurrect per encounter.
+**Shared kit rules:** every v1 class has one interrupt, one movement ability, at least one major defensive, and a self-heal or absorb it can use without a healer. The tank has a taunt; the healer has one combat resurrect per encounter. This is a floor for solo play, not a template: how strong each tool is can differ a lot between classes, and a future class or spec may trade one away for something that defines it (class identity spec, I9).
+
+**Identity:** every class and spec has an identity card and does not have to match the others in tools, buffs or synergy. The v1 cards are in `specs/class-identity/spec.md`.
 
 **Threat:** the tank deals 5x threat \[Guess\]. In solo play threat does nothing.
 
@@ -69,7 +73,143 @@ A passive **Lone Path** buff scales each class by party size, so solo play is vi
 
 **Death and failure:** as in the gearing spec, an encounter fails only when everyone is dead with no resurrect left. In solo content, a death reversed by a life-saving proc (Phoenix Rebirth, the Knight's Unquiet Rest) never fails the encounter.
 
-**Stats:** classes use the stats defined in the gearing spec. Each class lists the secondary stats it values most so loot filtering and rune choices make sense.
+**Stats:** classes use the stats defined in the gearing spec. Main stats belong to families of classes, not to every class, so a main-stat buff or rune can be useless to some classes (class identity spec, I8). Each class lists the secondary stats it values most so loot filtering and rune choices make sense.
+
+## Ability loadouts (all classes)
+
+Added 2026-12-17. Every class works like Neverwinter: a big pool of abilities, but only a set number fit on your bar at once. What you slot decides how you play. You can lean melee, ranged or a mix of both, and each build still has its own optimal rotation to master.
+
+**Goals**
+
+- Every class has more abilities than bar slots, so choosing is part of the skill.
+- Abilities interact. There are clear combos to find, but none is make-or-break: every ability is worth slotting on its own.
+- The same class can play melee, ranged or hybrid depending on what you slot. No separate specs are needed for that.
+- Loadouts are how players answer a dungeon's environment (see the design rule in `CLAUDE.md`): swap to the build that the terrain favours.
+
+**The bar** (12 buttons plus 2 passives, confirmed by Gabriel 2026-12-17; keys Q and G are still \[Guess\])
+
+| Slot | Key | How many | What fits |
+| --- | --- | --- | --- |
+| Core | 1, 2 | 2 | Builders with no cooldown or a short one (8s or less). These feed the Rune Slate, so they can never be empty. |
+| Flex | 3, 4, 5 | 3 | Any Core or Flex ability: AoE, control, summons, utility, offensive cooldowns. |
+| Spender | 6 | 1, fixed | The class Slate spender. Always on the bar. |
+| Ultimate | Q | 1 | One major cooldown, picked from the class's ultimates. |
+| Interrupt | R | 1, fixed | The class interrupt. Always on the bar. |
+| Movement | Shift | 1 | One movement ability. |
+| Guard | T, F | 2 | Defensives and self-sustain. |
+| Role | G | 1, fixed | Tank taunt or healer combat resurrect. The Stormcaller has none. |
+| Passives | (none) | 2 | Two passives from the class's passive pool. |
+
+**Class traits** stay on whatever you slot: Grit, the Stone Pouch and Living Stone, Soaked, Lone Path and the Rune Slate itself.
+
+**Shared kit rules still hold:** the interrupt is fixed, the Movement slot is always filled, and any two Guard picks include a defensive and some self-sustain.
+
+**Combos**
+
+- A combo works only when both abilities are slotted. Each tooltip lists its "Pairs with" partners, so combos are easy to find.
+- A combo is a bonus, not a requirement: it should add at most about 10% to a build's damage or healing over a fight \[Guess\].
+- The combos already listed under each class stay. New playstyle abilities below add their own.
+
+**Swapping**
+
+- Change your loadout anywhere out of combat, but not inside a boss arena once it has locked.
+- Each character keeps 3 saved loadouts \[Guess\] and can switch between them out of combat.
+- Swapping an ability off the bar and back keeps its remaining cooldown, so swapping can't skip a cooldown.
+- In v1 every ability is unlocked from the start (no levels). Spell ranks and Mage Tower-style unlocks can add to the pool later.
+
+### Playstyle abilities (new)
+
+Each class gets a few new abilities so that its off-style is a real choice. Numbers are first guesses for the data files.
+
+**Stormcaller: melee "Stormfist" and hybrid**
+
+| Ability | Slot | Range | Effect |
+| --- | --- | --- | --- |
+| Thunder Fist | Core | Melee | Instant lightning punch, no cooldown, low mana. Arcs to Soaked enemies like Lightning Bolt. Carves **Spark**. |
+| Breaker | Flex | Melee | 10s CD. A wave bursts out around you: Soaks every enemy within 6m and knocks trash back a little. Carves **Tide**. |
+| Squall Step | Movement | Ranged to melee | 15s CD. Blink to your target (up to 20m) and shock enemies within 4m of where you land. Carves **Spark**. |
+| Stormcharged Skin | Passive | Melee | Within 5m of your target: take 10% less damage, and Thunder Fist and Static Arc cost 30% less mana. |
+| Gale Runner | Passive | Hybrid | Lightning Bolt can be cast while moving, but takes 50% longer. |
+
+- **Combo, Undertow and Breaker:** enemies pulled by Undertow into you are Soaked by Breaker for twice as long.
+- **Combo, Squall Step and Riptide:** blinking onto your own Riptide trail electrifies it, the same as Live Wire.
+
+**Barrow Knight: ranged "Gravecaller" and hybrid**
+
+| Ability | Slot | Range | Effect |
+| --- | --- | --- | --- |
+| Grave Javelin | Core | Ranged, aimed | 6s CD. Throw a spectral spear up to 25m with high threat. Carves **Grave**. Lets the Knight pull and hold enemies from range. |
+| Barrow Lantern | Flex | Ranged, ground | 20s CD. Place a grave-fire lantern for 10s. Enemies within 8m of it lose health to you each second, which heals you. Carves **Blood**. |
+| Deathless Charge | Movement | Ranged to melee | 15s CD. Charge an enemy, root it for 1s and gain 10 Grit. |
+| Long Shackle | Passive | Hybrid | Barrow Chains reaches 10m further and carves **Grave**. |
+
+- **Combo, Grave Javelin and Barrow Chains:** Chains on a target hit by Grave Javelin in the last 4s has no cooldown cost (it refunds fully once).
+- **Combo, Barrow Lantern and Rot Field:** an enemy standing in both gives double Grit.
+
+**Ogham Seer: melee "Thornward" and hybrid**
+
+| Ability | Slot | Range | Effect |
+| --- | --- | --- | --- |
+| Blackthorn Staff | Core | Melee | Staff strike, no ammo, no cooldown. Heals the 2 most hurt allies within 15m for 100% of the damage dealt (yourself when solo). Carves **Hawthorn**. |
+| Root Sweep | Flex | Melee | 12s CD. Sweep around you: damages enemies within 6m and puts a Birch heal over time on allies within 10m. Carves **Birch**. |
+| Stonehide | Passive | Melee | Within 5m of an enemy: +15% armor, and each staff hit regrows 1 Pebble. This links the melee and sling styles. |
+| Deep Pouch | Passive | Ranged | The Stone Pouch holds 12 Pebbles and 4 Dust. |
+
+- **Combo, Blackthorn Staff and Seed Pebble:** a staff hit makes every Seed Pebble you placed bloom 1s sooner.
+- **Combo, Root Sweep and Ogham Stone:** Root Sweep next to your stone gives it one extra pulse.
+
+### Extra passives (new)
+
+Each class has 6 passives and picks 2, so passives are a real choice. Most bend the class toward one style or trade one strength for another.
+
+| Class | Passive | Effect |
+| --- | --- | --- |
+| Stormcaller | Conductor | Arcs to Soaked enemies are 15 points more likely (50% becomes 65%). |
+| Stormcaller | Tidecaller | Water builders cost no mana and restore twice as much. |
+| Stormcaller | Stormborn | Each lightning crit takes 1s off your Ultimate's cooldown. |
+| Barrow Knight | Gravebound | Grit decays half as fast out of combat and caps at 120. |
+| Barrow Knight | Bloodsworn | Blood runes heal 25% more, but Grave runes make 20% less threat. |
+| Barrow Knight | Cold Iron | Interrupting with Hollow Bash gives 15 Grit and carves **Bone**. |
+| Ogham Seer | Elder Grove | Up to 3 Ogham Stones at once, but each lasts 3s less. |
+| Ogham Seer | Swift Sling | Pebbles regrow 25% faster. |
+| Ogham Seer | Rowan's Shelter | Rowan Ward on an ally under 30% health is 50% bigger. |
+
+### Ability pool by slot
+
+**Stormcaller** (default "Tempest" loadout in bold)
+
+- Core: **Drench**, **Lightning Bolt**, Static Arc, Thunder Fist
+- Flex: **Static Arc**, **Tidal Surge**, **Downpour**, Ball Lightning, Brine Lance, Undertow, Waterspout, Breaker
+- Spender: **Call the Thunderhead**. Ultimate: **Maelstrom**, Thunderbird Form
+- Interrupt: **Thunderclap**. Movement: **Riptide**, Squall Step
+- Guard: **Tide Barrier**, **Rain Ward**, Fog Bank
+- Passives: **Static**, Stormcharged Skin, **Gale Runner**, Conductor, Tidecaller, Stormborn
+
+**Barrow Knight** (default "Barrow Warden" loadout in bold)
+
+- Core: **Barrow Cleave**, **Leeching Strike**, Marrow Rend, Grave Javelin
+- Flex: **Marrow Rend**, **Rot Field**, **Cairn Slam**, Wight's Grasp, Grave Bargain, Hungering Blade, Raise Thrall, Barrow Lantern
+- Spender: **Barrow Verdict**. Ultimate: **Crown of the Barrow King**, Unquiet Rest (safety or power: pick one)
+- Interrupt: **Hollow Bash**. Role: **Grave Call**. Movement: **Barrow Chains**, Deathless Charge
+- Guard: **Death's Toll**, **Bone Wall**, Shroud of the Barrow
+- Passives: **Bone Armor**, **Chill of the Mound**, Long Shackle, Gravebound, Bloodsworn, Cold Iron
+
+**Ogham Seer** (default "Stone Sling" loadout in bold)
+
+- Core: **Pebble Shot**, **Dust Scatter**, Seed Pebble, Blackthorn Staff
+- Flex: **Seed Pebble**, **Grind**, **Gravel Storm**, Thorn Sling, Cairn Burst, Rootbind, Root Sweep
+- Spender: **Raise Ogham Stone**. Ultimate: **Grove Circle**, Sacred Grove
+- Interrupt: **Stone's Silence**. Role: **Return from the Mound**. Movement: **Willow Step**, Wayfinder Stone
+- Guard: **Barkskin Ward**, **Rowan Ward**, Hawthorn Hedge
+- Passives: **Ley Line**, Stonehide, **Deep Pouch**, Elder Grove, Swift Sling, Rowan's Shelter
+
+**Example builds** (to check that each style works in playtests)
+
+| Class | Ranged | Melee | Hybrid |
+| --- | --- | --- | --- |
+| Stormcaller | Tempest (default) | Stormfist: Thunder Fist, Drench, Breaker, Undertow, Static Arc, Squall Step, Stormcharged Skin | Bolt and Fist on Core, Riptide plus Squall Step style in and out, Gale Runner |
+| Barrow Knight | Gravecaller: Grave Javelin, Barrow Lantern, Long Shackle | Barrow Warden (default) | Javelin to pull, Cleave to hold, Deathless Charge |
+| Ogham Seer | Stone Sling (default) | Thornward: Blackthorn Staff, Root Sweep, Stonehide | Staff plus Pebble Shot, Stonehide feeding Pebbles |
 
 ## Barrow Knight (tank)
 
@@ -147,7 +287,7 @@ The Ogham Seer heals by aiming: a sling fires Pebbles at single targets and scat
 | Dust Scatter | Builder, aimed | 1 Dust, GCD | 90 degree cone, 15m. Heals allies, damages enemies. Carves **Rowan**. |
 | Grind | Utility | Off GCD, 1s | Turn 2 Pebbles into 1 Dust. |
 | Raise Ogham Stone | Slate spender | 20 Sap | Plant a stone at the reticle for 12s; it pulses every 2s within 8m. Per Birch: heal pulse. Per Rowan: 5% damage reduction aura. Per Hawthorn: damage pulse to enemies. Up to 2 stones. |
-| Living Stone | Passive |  | 30% of damage the Seer deals heals the lowest-health ally (the Seer when solo). |
+| Living Stone | Passive |  | 30% of damage the Seer deals heals the lowest-health ally. Solo it is 10% and heals the Seer \[Guess\], so a solo Seer can still die (changed 2026-12-17, picked by Gabriel). |
 | Grove Circle | Major cooldown | 2 min CD | Raise a ring of stones; heals everyone inside heavily for 8s. |
 | Return from the Mound | Combat resurrect | Once per encounter | Bring a dead ally back at 50% health. |
 | Stone's Silence | Interrupt | 15s CD, aimed | A pebble that interrupts the first enemy it hits. |
@@ -169,7 +309,7 @@ The Ogham Seer heals by aiming: a sling fires Pebbles at single targets and scat
 4. Grind during downtime so Dust is ready for big group damage.
 5. Grove Circle for planned big hits.
 
-**Solo sustain:** a solo Seer is a battle mage: Pebbles and Dust on enemies deal damage, Living Stone turns that damage into self-healing, and Lone Path adds 50% damage.
+**Solo sustain:** a solo Seer is a battle mage: Pebbles and Dust on enemies deal damage, Living Stone turns 10% of that damage into self-healing, and Lone Path adds 50% damage.
 
 ### Ogham Seer: more abilities
 
@@ -199,7 +339,7 @@ The Ogham Seer heals by aiming: a sling fires Pebbles at single targets and scat
 The Stormcaller soaks enemies with water, then strikes them with lightning that hits harder and jumps between soaked targets, because water conducts. Fantasy: a sea-storm caller from the northern coasts.
 
 - **Class resource:** Mana. Lightning costs Mana; water spells are cheap and restore a little.
-- **Key debuff, Soaked:** lasts 15s. Lightning deals +20% damage to a Soaked target \[Guess\], and lightning that hits a Soaked target chains to other Soaked enemies within 10m.
+- **Key debuff, Soaked:** lasts 15s. Lightning deals +20% damage to a Soaked target \[Guess\]. Lightning on any target can arc to Soaked enemies next to it (within 6m) that are already fighting (C8).
 - **Slate runes:** Tide (water) and Spark (lightning). Only two types, so the order and mix carry the choice.
 - **Values:** Haste (more casts, more chains), then Crit, then Mastery that boosts chain damage \[Guess\].
 
@@ -207,10 +347,10 @@ The Stormcaller soaks enemies with water, then strikes them with lightning that 
 | --- | --- | --- | --- |
 | Drench | Builder | Instant, GCD | Apply Soaked to the target. Carves **Tide**. |
 | Tidal Surge | Builder, AoE | 12s CD | Wave in a cone; applies Soaked to every enemy hit. Carves **Tide**. |
-| Lightning Bolt | Builder | 2s cast | Single-target lightning. On a Soaked target, chains to up to 2 more Soaked enemies. Carves **Spark**. |
+| Lightning Bolt | Builder | 2s cast | Single-target lightning. Can arc to up to 2 Soaked enemies next to the target (C8). Carves **Spark**. |
 | Static Arc | Builder | Instant, 6s CD | Quick lightning that can be cast while moving. Carves **Spark**. |
 | Call the Thunderhead | Slate spender | GCD | Per Spark: a lightning strike on the target that chains through Soaked enemies. Per Tide: spreads Soaked to every enemy within 8m and refreshes it. |
-| Maelstrom | Major cooldown | 2 min CD | For 12s, every lightning hit chains to all Soaked enemies. |
+| Maelstrom | Major cooldown | 2 min CD | For 12s, every lightning arc lands (no roll), up to 4 per hit, to Soaked enemies next to the target. |
 | Thunderclap | Interrupt | 15s CD | Interrupt a cast and knock the target back. |
 | Riptide | Movement | 15s CD | Dash forward, leaving a water trail that Soaks enemies it touches. |
 | Tide Barrier | Defensive / sustain | 30s CD | Water shield absorbing 15% max HP. Each Drench while it holds restores 2% of it. |
@@ -266,7 +406,8 @@ Each requirement is a testable GIVEN / WHEN / THEN statement. IDs start at C1 to
 - **C5 Spending.** GIVEN a Slate with at least 1 rune, WHEN the class spender lands, THEN each rune applies its effect once, any Triad or Weave bonus applies, and the Slate empties.
 - **C6 Grit.** GIVEN a Barrow Knight in combat, WHEN it loses X% of max health, THEN it gains X Grit, capped at 100.
 - **C7 Death's Toll.** GIVEN 40 Grit, WHEN Death's Toll is used, THEN the Knight heals for the larger of 25% of damage taken in the last 5s or 8% max health.
-- **C8 Soaked arcs** (changed 2026-12-17, picked by Gabriel). GIVEN 2 Soaked enemies within 10m of the target, WHEN Lightning Bolt hits the target (Soaked or not), THEN each of them has a chance ([Guess] 50%) to take an arc of the same lightning, up to the spell's arc count, nearest first. Arcs go TO Soaked enemies and never onward from them. Soaked enemies still take the Soaked bonus. The old rule (lightning on a Soaked enemy hops through Soaked enemies) stays as a playtest option in `combat_tuning.tres` `chain_rule`.
+- **C8 Soaked arcs** (changed 2026-12-17, picked by Gabriel; tightened 2026-12-20 after playtest). GIVEN Soaked enemies within 6m of the target ([Guess], `combat_tuning.tres` `chain_radius`) that are already in combat, WHEN lightning hits the target (Soaked or not), THEN each of them has a chance ([Guess] 50%) to take an arc of the same lightning, up to the spell's arc count (Bolt 2, Static Arc 1), nearest first. Arcs go TO Soaked enemies and never onward from them. GIVEN only the target is Soaked, THEN nothing arcs; it just takes the Soaked damage bonus. GIVEN an idle enemy (not in a fight yet), THEN an arc never reaches it, so lightning can't pull a new pack. GIVEN Maelstrom is up, THEN every arc lands, up to `maelstrom_max_arcs` (4 [Guess]) per hit, still within 6m. The old rule (lightning on a Soaked enemy hops through Soaked enemies) stays as a playtest option in `combat_tuning.tres` `chain_rule`.
+- **C25 Dashes stop.** GIVEN a dash ability (Riptide, Willow Step), WHEN it is used, THEN the player moves exactly its `dash_distance` over `dash_seconds` (0.25s) and then stops with no slide, on any floor.
 - **C9 Stone ammo.** GIVEN a Seer with 2 or more Pebbles and fewer than 3 Dust, WHEN Grind is used, THEN 2 Pebbles become 1 Dust.
 - **C10 Lone Path.** GIVEN a party of N players (1 to 3), WHEN combat starts, THEN each member gets the Lone Path bonus for their class at size N, updated if the party size changes.
 - **C11 Solo cheat death.** GIVEN a solo player, WHEN Unquiet Rest or a rune proc saves them from death, THEN the encounter does not fail.
@@ -274,6 +415,15 @@ Each requirement is a testable GIVEN / WHEN / THEN statement. IDs start at C1 to
 - **C13 Threat.** GIVEN a group with a Barrow Knight, WHEN all players deal equal damage, THEN enemies attack the Knight.
 - **C14 Interrupts.** GIVEN an enemy casting an interruptible spell, WHEN any class interrupt lands, THEN the cast stops and that spell school is locked for 3s.
 - **C15 Data-driven.** GIVEN a designer edits an ability's numbers in its data file, WHEN the game restarts, THEN the new numbers apply with no code change.
+- **C16 Slot rules.** GIVEN the loadout screen, WHEN the player puts an ability in a slot, THEN it is accepted only if its slot kind fits (Core takes Core; Flex takes Core or Flex; Ultimate, Movement, Guard and Passive take only their own kind). Spender, Interrupt and Role slots can't be changed.
+- **C17 No duplicates.** GIVEN an ability already on the bar, WHEN the player puts it in a second slot, THEN it moves there and leaves the first slot empty.
+- **C18 Core never empty.** GIVEN a loadout, WHEN the player tries to save it with an empty Core slot, Movement slot or Guard slot, THEN it is refused and the empty slot is highlighted.
+- **C19 Swap timing.** GIVEN a player in combat, or inside a locked boss arena, WHEN they try to change or switch a loadout, THEN it is refused with a message. Out of combat it works anywhere.
+- **C20 Cooldowns survive swaps.** GIVEN an ability with 20s of cooldown left, WHEN it is taken off the bar and put back, THEN it still has its remaining cooldown.
+- **C21 Combos need both.** GIVEN a combo of abilities A and B, WHEN only A is slotted, THEN the combo never triggers, and A's tooltip lists B under "Pairs with".
+- **C22 Saved loadouts.** GIVEN a character, WHEN the player saves to one of 3 loadout slots and later switches to it out of combat, THEN the whole bar and both passives change at once.
+- **C23 Default loadout.** GIVEN a new character of any class, WHEN it first enters the game, THEN it has that class's default loadout, which passes C16 and C18.
+- **C24 Combo cap (tuning goal).** GIVEN two builds of the same style, one using its combos and one with none, WHEN both run the same dummy test, THEN the combo build is ahead by no more than about 10% \[Guess\].
 
 ## Design and data model (Godot)
 
@@ -287,6 +437,7 @@ Combat is built from small Godot nodes on each character, and every ability is a
 | `ResourcePool` | One per resource (Grit, Sap, Mana, Pebbles, Dust): current, max, regen, decay. |
 | `RuneSlate` | 3 slots, carve, spend, pattern check (Triad, Weave). |
 | `AbilityCaster` | GCD, cooldowns, cast bars, movement interrupts, queueing. |
+| `Loadout` | Which abilities and passives sit in which slot; validates slot kinds and swap timing. Pure logic, unit tested. |
 | `AuraHandler` | Buffs and debuffs (Soaked, Bone Wall, Lone Path), stacks, durations, ticks. |
 | `TargetSelector` | Tab-target for most abilities; reticle aim for the Seer's shots. |
 | `ThreatTable` | On enemies only: who they attack. |
@@ -299,15 +450,19 @@ Combat is built from small Godot nodes on each character, and every ability is a
 - `carves_rune` (rune id or a rule like "Birch on ally, Hawthorn on enemy")
 - `effects`: a list of effect entries (damage, heal, absorb, apply aura, gain resource, spread aura, chain)
 - `slate_spender`: per-rune effects plus Triad and Weave bonus effects
+- `slot_kind`: `core`, `flex`, `spender`, `ultimate`, `interrupt`, `movement`, `guard`, `role` or `passive`
+- `range_style`: `melee`, `ranged` or `any` (used for the spellbook filter and build labels)
+- `pairs_with`: ability ids that combo with this one (shown in the tooltip)
 
 **Data tables**
 
 - `classes/*.tres`: class, role, resources, rune types, starting abilities, stat priorities.
 - `abilities/<class>/*.tres`: one per ability above.
+- `classes/<class>_loadout.tres`: slot layout (kinds, counts, keys) and the default loadout.
 - `tuning/lone_path.tres`: bonuses by class and party size.
 - `tuning/combat_globals.tres`: base GCD, GCD floor, threat multiplier, out-of-combat rune fade.
 
-**As built (2026-12-17).** Shared rules live in `scripts/combat/class_combat.gd` (`ClassCombat`); each class extends it (`StormcallerCombat`, `BarrowKnightCombat`, `OghamSeerCombat`). Each class has a `data/classes/<class>.tres` file whose `bar` lists the 10 abilities in slot order, so a later loadout system (pick some abilities from a bigger pool) only changes that list. Class-wide numbers (Grit rules, Ogham Stone pulses, Lone Path) are in `data/tuning/<class>_tuning.tres`. Threat tables, the taunt's group effect and party members are not built (solo only); the Training Yard has a sparring partner to practise healing on.
+**As built (2026-12-17).** Shared rules live in `scripts/combat/class_combat.gd` (`ClassCombat`); each class extends it (`StormcallerCombat`, `BarrowKnightCombat`, `OghamSeerCombat`). Each class has a `data/classes/<class>.tres` file with its ability `pool` and `default_loadout` (updated 2026-12-20, see `specs/build-discovery/spec.md`). Class-wide numbers (Grit rules, Ogham Stone pulses, Lone Path) are in `data/tuning/<class>_tuning.tres`. Threat tables, taunt, party buffs and stand-in party members are in the group roles spec (`specs/group-roles/spec.md`); the Training Yard has a sparring partner to practise healing on and a Group Drill stone.
 
 **Flow of one ability press:** input → `AbilityCaster` checks GCD, cooldown and cost → `TargetSelector` picks or aims → cast or instant → effects apply through `AuraHandler` and `CombatStats` → `RuneSlate` carves or spends → UI updates.
 
@@ -327,6 +482,13 @@ Build order runs from the shared frame to one playable class, then the other two
 - [ ] **T10** Lone Path party scaling and encounter fail/reset rules. (C10, C11, C12)
 - [ ] **T11** Combat UI: action bar, Slate display, resource bars, target frame, cast bar.
 - [ ] **T12** Solo playtest of each class on one trash pack and one boss; tune `.tres` numbers.
+- [x] **T13** `Loadout` pure class (no scene nodes): slot kinds, fixed slots, validation, cooldowns kept across swaps. Unit tests in `tests/run_tests.gd`. (C16, C17, C18, C20)
+- [x] **T14** Data: add `slot_kind`, `range_style` and `pairs_with` to ability `.tres`; add `classes/<class>_loadout.tres` with slot layout and default loadout. (C15, C23) Built as `pool` and `default_loadout` inside `classes/<class>.tres`; the slot layout is in `scripts/combat/loadout.gd`.
+- [x] **T15** Action bar and keys read from the loadout: 1 to 6, Q ultimate, G role, plus R, Shift, T, F. (C16)
+- [x] **T16** Loadout screen (spellbook): pick abilities per slot, filter by melee or ranged, show "Pairs with" hints. (C21)
+- [x] **T17** 3 saved loadouts per character and the swap timing rules. (C19, C22)
+- [x] **T18** Stormcaller playstyle abilities (Thunder Fist, Breaker, Squall Step, Stormcharged Skin, Gale Runner), then the Knight's and Seer's. Built 2026-12-20 with the build-discovery spec (BT5 to BT9); see that spec for what is left.
+- [ ] **T19** Playtest Stormcaller ranged, melee and hybrid builds against dummies and in Saltgrave; tune combo bonuses. (C24)
 
 ## Open questions
 
@@ -335,6 +497,10 @@ Build order runs from the shared frame to one playable class, then the other two
 - [ ] Does the shared Rune Slate idea feel right, or should each class have its own unrelated mechanic?
 - [ ] Seer ammo names: keep Pebbles and Dust, or something more Celtic (for example Sling Stones and Cairn Dust)?
 - [ ] Should the Stormcaller have a fire interaction (steam when fire meets Soaked) for the Phoenix fusion, or stay pure storm and water?
-- [ ] One spec per class in v1, or a second spec each (for example a melee Barrow Knight DPS)?
+- [ ] One spec per class in v1, or a second spec each (for example a melee Barrow Knight DPS)? Loadouts now cover melee, ranged and hybrid styles inside one class; a role change (tank to DPS) would still need a second spec.
+- [x] Loadout shape: 12 buttons plus 2 passives, confirmed. Each class picks 2 of 6 passives.
+- [ ] Do Q (ultimate) and G (role) feel good as keys?
+- [ ] Should the Spender stay fixed, or could some builds swap it for a second spender later?
 - [ ] Which secondary stats from the gearing spec map to each class priority? Needs the final stat list.
+- [ ] Main stat families: physical (Barrow Knight) and spell (Ogham Seer, Stormcaller) \[Guess\], or more? See the class identity spec.
 - [ ] Later: brainstorm the 200+ rare rune procs now that classes are set.

@@ -7,6 +7,10 @@ extends ClassCombat
 var mana: float = 200.0
 var meter_chain_hits: int = 0
 var meter_best_chain: int = 0
+## Static passive: arcs build it; at full, the next Lightning Bolt is instant and Overloads.
+var static_stacks: int = 0
+## Downpour circles standing now (combos read them).
+var downpours: Array[GroundZone] = []
 
 
 func _init() -> void:
@@ -18,7 +22,10 @@ func _class_ready() -> void:
 
 
 func _class_process(delta: float) -> void:
-	mana = minf(tuning.max_mana, mana + tuning.mana_regen_per_second * delta)
+	mana = minf(tuning.max_mana, mana + tuning.mana_regen_per_second * player.party_buff("mana_regen") * delta)
+	# Gale Runner: a Lightning Bolt cast on the move takes longer.
+	if casting != null and casting.id == &"lightning_bolt" and player.is_moving and has_passive(&"gale_runner"):
+		cast_remaining += delta * (1.0 - 1.0 / lt.gale_runner_cast_multiplier)
 	# Rain Ward heals 1% max health per second while standing still.
 	if player.auras.has(&"rain_ward") and not player.is_moving and not player.is_dead:
 		player.receive_heal(player.max_health * 0.01 * delta * (1.0 + lone_path_heal_bonus()), false)
@@ -40,12 +47,39 @@ func _set_resource(v: float) -> void:
 	mana = v
 
 
+func static_full() -> bool:
+	return has_passive(&"static") and static_stacks >= lt.static_max_stacks
+
+
+func cast_time_for(a: AbilityData) -> float:
+	if a.id == &"lightning_bolt" and static_full():
+		return 0.0
+	return a.cast_time
+
+
+func castable_while_moving(a: AbilityData) -> bool:
+	if a.id == &"lightning_bolt" and has_passive(&"gale_runner"):
+		return true
+	return a.castable_while_moving
+
+
+func extra_resource_text() -> String:
+	if not has_passive(&"static"):
+		return ""
+	return "Static %d/%d%s" % [static_stacks, lt.static_max_stacks, "  OVERLOAD ready" if static_full() else ""]
+
+
+func _on_loadout_applied() -> void:
+	if not has_passive(&"static"):
+		static_stacks = 0
+
+
 func has_maelstrom() -> bool:
 	return player.auras.has(&"maelstrom")
 
 
 func slot_highlighted(a: AbilityData) -> bool:
-	return a.id == &"maelstrom" and has_maelstrom()
+	return (a.id == &"maelstrom" and has_maelstrom()) or (a.id == &"lightning_bolt" and static_full())
 
 
 func reset_for_respawn() -> void:
@@ -70,7 +104,44 @@ func lone_path_heal_bonus() -> float:
 
 
 func damage_taken_multiplier() -> float:
-	return 1.0 - 0.3 if player.auras.has(&"rain_ward") else 1.0
+	var m := 1.0 - 0.3 if player.auras.has(&"rain_ward") else 1.0
+	if skin_active():
+		m *= 1.0 - lt.skin_damage_reduction
+	return m
+
+
+## Stormcharged Skin: on and within reach of your target.
+func skin_active() -> bool:
+	if not has_passive(&"stormcharged_skin"):
+		return false
+	var t := player.targeting.current_target
+	return t != null and is_instance_valid(t) and not t.is_dead and player.global_position.distance_to(t.global_position) <= lt.skin_range + t.body_radius
+
+
+func _is_water_builder(a: AbilityData) -> bool:
+	return a.carves_rune == &"tide" and a.school == &"water"
+
+
+func resource_cost_of(a: AbilityData) -> float:
+	if has_passive(&"tidecaller") and _is_water_builder(a):
+		return 0.0
+	if (a.id == &"thunder_fist" or a.id == &"static_arc") and skin_active():
+		return a.resource_cost * (1.0 - lt.skin_mana_discount)
+	return a.resource_cost
+
+
+func resource_gain_of(a: AbilityData) -> float:
+	if has_passive(&"tidecaller") and _is_water_builder(a):
+		return a.resource_gain * lt.tidecaller_gain_multiplier
+	return a.resource_gain
+
+
+## Stormborn: lightning crits shorten your Ultimate's cooldown.
+func _on_dealt_damage(hit: HitInfo, _target: EnemyBase) -> void:
+	if hit.is_crit and hit.school == &"lightning" and has_passive(&"stormborn"):
+		var ult := abilities[6]
+		if ult != null:
+			cooldowns.reduce(ult.id, lt.stormborn_seconds)
 
 
 func _class_damage_multiplier(target: EnemyBase, school: StringName) -> float:
@@ -105,18 +176,8 @@ func meter_lines() -> Array[String]:
 	return ["Chain jumps: %d   Longest chain: %d" % [meter_chain_hits, meter_best_chain]]
 
 
-func help_text() -> String:
-	return """1 Drench (Soak, Tide)
-2 Lightning Bolt (arcs to Soaked, Spark)
-3 Static Arc (instant, Spark)
-4 Tidal Surge (aimed cone, Soak, Tide)
-5 Call the Thunderhead (spends the Slate)
-6 Maelstrom (chain to every Soaked enemy)
-R Thunderclap (interrupt)   Shift Riptide (dash)
-T Tide Barrier (shield)   F Rain Ward
-
-Slate: 3 Spark = Thunderstorm,
-3 Tide = Whirlpool, mixed = Electrified Water"""
+func help_notes() -> String:
+	return """Drench Soaks; lightning arcs to Soaked enemies."""
 
 
 func _execute_ability(a: AbilityData, target: EnemyBase) -> void:
@@ -126,8 +187,27 @@ func _execute_ability(a: AbilityData, target: EnemyBase) -> void:
 			target.apply_soaked(tuning.soaked_duration)
 			Fx.lightning(player.get_parent(), player.hand_position(), target.center(), Fx.WATER_COLOR, 0.15)
 			Fx.burst(player.get_parent(), target.center(), Fx.WATER_COLOR, 1.2)
-		&"lightning_bolt", &"static_arc":
+		&"lightning_bolt":
+			var hits := 1
+			if static_full():
+				static_stacks = 0
+				hits = lt.overload_hits
+				Fx.burst(player.get_parent(), target.center(), Fx.LIGHTNING_COLOR, 1.8, 0.4)
+				Game.log_text("Overload!")
+			for i in hits:
+				if not target.is_dead:
+					lightning_hit(target, a.damage, a.chain_targets, a, player.hand_position(), "Overloaded Bolt" if hits > 1 else "")
+		&"static_arc":
 			lightning_hit(target, a.damage, a.chain_targets, a, player.hand_position())
+		&"downpour":
+			_downpour(a)
+		&"thunder_fist":
+			Fx.burst(player.get_parent(), target.center(), Fx.LIGHTNING_COLOR, 0.8, 0.25)
+			lightning_hit(target, a.damage, a.chain_targets, a, player.hand_position())
+		&"breaker":
+			_breaker(a)
+		&"squall_step":
+			_squall_step(a, target)
 		&"tidal_surge":
 			_tidal_surge(a)
 		&"call_the_thunderhead":
@@ -135,7 +215,7 @@ func _execute_ability(a: AbilityData, target: EnemyBase) -> void:
 		&"maelstrom":
 			player.auras.apply(&"maelstrom", a.buff_duration)
 			Fx.burst(player.get_parent(), player.center(), Fx.LIGHTNING_COLOR, 3.0, 0.6)
-			Game.announce("Maelstrom! Every lightning hit chains to all Soaked enemies.", Fx.LIGHTNING_COLOR)
+			Game.announce("Maelstrom! Lightning arcs to every Soaked enemy next to your target.", Fx.LIGHTNING_COLOR)
 		&"thunderclap":
 			_hit(target, a.damage, &"lightning", a)
 			Fx.lightning(player.get_parent(), player.hand_position(), target.center())
@@ -168,22 +248,28 @@ func lightning_hit(primary: EnemyBase, base: float, max_jumps: int, a: AbilityDa
 	var enemies := player.targeting.alive_enemies()
 	var positions: Array[Vector3] = []
 	var soaked: Array[bool] = []
+	# Wispmire W3: enemies on peat are Grounded. Outside the bog this stays empty.
+	var grounded: Array[bool] = []
+	var bog := BogController.active(player.get_tree())
 	for e in enemies:
 		positions.append(e.global_position)
-		soaked.append(e.is_soaked())
+		# Only Soaked enemies that are already fighting can take an arc; idle packs stay asleep.
+		soaked.append(ChainLogic.can_arc_to(e.is_soaked(), e == primary, e.can_take_arcs()))
+		if bog != null:
+			grounded.append(bog.is_grounded(e.global_position))
 	var idx := enemies.find(primary)
 	if idx == -1:
 		return 0
-	var jumps := 99 if has_maelstrom() else max_jumps
+	var jumps := maxi(max_jumps, tuning.maelstrom_max_arcs) if has_maelstrom() else max_jumps
 	var order: Array[int]
 	if tuning.chain_rule == 0:
 		var rolls: Array[float] = []
 		for i in enemies.size():
 			rolls.append(randf())
-		var chance := 1.0 if has_maelstrom() else tuning.arc_chance
-		order = ChainLogic.pick_arcs(positions, soaked, idx, jumps, tuning.chain_radius, chance, rolls)
+		var chance := 1.0 if has_maelstrom() else tuning.arc_chance + (lt.conductor_arc_bonus if has_passive(&"conductor") else 0.0)
+		order = ChainLogic.pick_arcs(positions, soaked, idx, jumps, tuning.chain_radius, chance, rolls, grounded)
 	else:
-		order = ChainLogic.pick_chain(positions, soaked, idx, jumps, tuning.chain_radius)
+		order = ChainLogic.pick_chain(positions, soaked, idx, jumps, tuning.chain_radius, grounded)
 	var arc_from := primary.center()
 	var last := from
 	for i in order:
@@ -192,6 +278,8 @@ func lightning_hit(primary: EnemyBase, base: float, max_jumps: int, a: AbilityDa
 		deal_damage(e, base, &"lightning", a, ability_name)
 		# Arc to Soaked: every arc starts at the first target. Chain rule: hop from the last one.
 		last = arc_from if tuning.chain_rule == 0 else e.center()
+	if order.size() > 1 and has_passive(&"static"):
+		static_stacks = mini(lt.static_max_stacks, static_stacks + order.size() - 1)
 	if order.size() > 1:
 		meter_chain_hits += order.size() - 1
 		meter_best_chain = maxi(meter_best_chain, order.size())
@@ -221,7 +309,7 @@ func _riptide(a: AbilityData) -> void:
 		dir = player.facing()
 	dir = dir.normalized()
 	var start := player.global_position
-	player.external_velocity = dir * a.dash_distance * 4.0 + Vector3(0, 2.0, 0)
+	player.dash(dir, a.dash_distance, a.dash_seconds)
 	var end := start + dir * a.dash_distance
 	for i in 5:
 		Fx.burst(player.get_parent(), start.lerp(end, i / 4.0) + Vector3(0, 0.3, 0), Fx.WATER_COLOR, 0.8, 0.6)
@@ -261,7 +349,7 @@ func _thunderstorm(a: AbilityData, target: EnemyBase) -> void:
 	Game.log_text("Thunderstorm!")
 	var hits := 0
 	for e in player.targeting.alive_enemies():
-		if e.is_soaked() and e.global_position.distance_to(target.global_position) <= tuning.thunderstorm_radius:
+		if ChainLogic.can_arc_to(e.is_soaked(), e == target, e.can_take_arcs()) and e.global_position.distance_to(target.global_position) <= tuning.thunderstorm_radius:
 			Fx.lightning(player.get_parent(), e.center() + Vector3(0, 14, 0), e.center(), Color(0.8, 0.9, 1.0), 0.16)
 			deal_damage(e, tuning.thunderstorm_damage, &"lightning", a, "Thunderstorm")
 			hits += 1
@@ -291,3 +379,44 @@ func _electrified_water(a: AbilityData, at: Vector3) -> void:
 	puddle.duration = tuning.puddle_duration
 	player.get_parent().add_child(puddle)
 	puddle.global_position = Vector3(at.x, at.y, at.z)
+
+
+## Downpour: rain at the reticle that keeps every enemy inside Soaked.
+func _downpour(a: AbilityData) -> void:
+	var zone := GroundZone.new()
+	zone.radius = a.radius
+	zone.duration = a.buff_duration
+	zone.pulse_seconds = a.tick_seconds
+	zone.color = Fx.WATER_COLOR
+	zone.on_pulse = func(z: GroundZone) -> void:
+		for e in enemies_within(z.global_position, z.radius):
+			e.apply_soaked(tuning.soaked_duration)
+		Fx.burst(player.get_parent(), z.global_position + Vector3(0, 3.0, 0), Fx.WATER_COLOR, z.radius * 0.6, 0.4)
+	player.get_parent().add_child(zone)
+	zone.global_position = cast_point
+	downpours.append(zone)
+
+
+## Breaker: a wave around you Soaks, hits and shoves trash back.
+func _breaker(a: AbilityData) -> void:
+	Fx.disc(player.get_parent(), player.global_position, a.radius, Fx.WATER_COLOR, 0.5)
+	for e in enemies_within(player.global_position, a.radius):
+		deal_damage(e, a.damage, &"water", a)
+		e.apply_soaked(tuning.soaked_duration)
+		if not e.is_boss:
+			e.knockback(player.global_position, lt.breaker_knockback)
+
+
+## Squall Step: blink next to the target and shock enemies where you land.
+func _squall_step(a: AbilityData, target: EnemyBase) -> void:
+	var from := player.global_position
+	var to := target.global_position - from
+	to.y = 0.0
+	var land := target.global_position - to.normalized() * (target.body_radius + 1.2) if to.length() > 0.5 else from
+	land.y = maxf(from.y, target.global_position.y)
+	Fx.lightning(player.get_parent(), player.center(), land + Vector3(0, 1.0, 0), Fx.LIGHTNING_COLOR, 0.2)
+	player.global_position = land
+	player.camera_yaw = atan2(-to.x, -to.z)
+	Fx.burst(player.get_parent(), land + Vector3(0, 0.5, 0), Fx.LIGHTNING_COLOR, lt.squall_radius, 0.4)
+	for e in enemies_within(land, lt.squall_radius):
+		deal_damage(e, a.damage, &"lightning", a)

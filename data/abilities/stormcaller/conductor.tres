@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"conductor"
+display_name = "Conductor"
+tooltip = "Passive. Arcs to Soaked enemies are 15 points more likely (50% becomes 65%)."
+color = Color(0.95, 0.9, 0.4, 1)
+on_gcd = false
+targeting = 2
+slot_kind = "passive"
+range_style = "ranged"
+pairs_with = Array[StringName]([])

@@ -5,6 +5,9 @@ extends CanvasLayer
 
 const SLOT_SIZE := 64
 
+## The player hovered a bar slot and its tooltip showed (the tutorial listens).
+signal tooltip_shown
+
 var player: Player
 var combat: ClassCombat
 var run: Node = null  # DungeonRun when inside Saltgrave Barrow
@@ -25,6 +28,11 @@ var _target_hp_text: Label
 var _target_cast: ProgressBar
 var _target_cast_text: Label
 var _target_auras: Label
+## "Attacking: you" and the threat warning (group roles spec G11).
+var _target_threat: Label
+## Party frames under the player frame (group roles spec G10): one row per other party member.
+var _party_box: VBoxContainer
+var _party_rows: Array[Dictionary] = []
 var _boss_panel: PanelContainer
 var _boss_name: Label
 var _boss_hp: ProgressBar
@@ -52,13 +60,15 @@ var _death: PanelContainer
 var _death_text: Label
 var _loot: PanelContainer
 var _loot_text: RichTextLabel
-var _tooltip: Label
+var _tooltip: PanelContainer
+var _tooltip_text: RichTextLabel
 var _bag: PanelContainer
 var _bag_text: RichTextLabel
 
 
 func _ready() -> void:
 	layer = 10
+	add_to_group(&"hud")
 	_root = Control.new()
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -73,21 +83,25 @@ func _ready() -> void:
 	_build_loot()
 	_build_bag()
 	_build_summary()
+	add_child(WardrobePanel.new())
 	Game.announced.connect(_on_announce)
 	Game.log_line.connect(_on_log)
 
 
 func bind(p: Player, show_help: bool = true) -> void:
-	_help.visible = show_help
+	_help.visible = show_help and Settings.data.show_help_on_start
 	player = p
 	combat = p.combat
 	combat.error.connect(_on_error)
 	_build_action_bar()
+	_build_windows()
 	_player_title.text = combat.class_title
 	_player_title.add_theme_color_override("font_color", Game.class_look(combat.class_id)["ui"])
 	var fill := _player_mana.get_theme_stylebox("fill") as StyleBoxFlat
 	fill.bg_color = combat.resource_color()
 	_help_text.text = HELP_TOP + combat.help_text() + HELP_BOTTOM
+	combat.loadout_changed.connect(_refresh_help)
+	Settings.changed.connect(_refresh_help)
 	player.died.connect(func() -> void: _death.visible = true)
 	player.respawned.connect(func() -> void: _death.visible = false)
 
@@ -205,6 +219,22 @@ func _build_player_frame() -> void:
 	_player_auras.autowrap_mode = TextServer.AUTOWRAP_WORD
 	_player_auras.custom_minimum_size = Vector2(280, 0)
 	v.add_child(_player_auras)
+	_party_box = VBoxContainer.new()
+	_party_box.visible = false
+	v.add_child(_party_box)
+	_party_box.add_child(_label("Party", 13, Color(1.0, 0.85, 0.5)))
+	for i in 4:
+		var row := HBoxContainer.new()
+		var nm_label := _label("", 13)
+		nm_label.custom_minimum_size = Vector2(110, 0)
+		row.add_child(nm_label)
+		var bar := _bar(Color(0.2, 0.75, 0.3), 14)
+		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var text := _overlay_label(bar)
+		text.add_theme_font_size_override("font_size", 11)
+		row.add_child(bar)
+		_party_box.add_child(row)
+		_party_rows.append({"row": row, "name": nm_label, "bar": bar, "text": text})
 
 
 func _build_target_frame() -> void:
@@ -221,6 +251,8 @@ func _build_target_frame() -> void:
 	v.add_child(_target_cast)
 	_target_auras = _label("", 13, Color(0.7, 0.85, 1.0))
 	v.add_child(_target_auras)
+	_target_threat = _label("", 13, Color(1.0, 0.8, 0.6))
+	v.add_child(_target_threat)
 
 
 func _build_boss_frame() -> void:
@@ -281,12 +313,7 @@ func _build_action_bar() -> void:
 		slot.mouse_entered.connect(func() -> void: _show_tooltip(idx))
 		slot.mouse_exited.connect(func() -> void: _tooltip.visible = false)
 		_slots.append({"panel": slot, "style": sb, "name": name_label, "key": key, "shade": shade, "cd": cd})
-	_tooltip = _label("", 14)
-	_tooltip.autowrap_mode = TextServer.AUTOWRAP_WORD
-	_tooltip.custom_minimum_size = Vector2(420, 0)
-	_place(_tooltip, Control.PRESET_CENTER_BOTTOM, Vector2(-210, -SLOT_SIZE - 250))
-	_tooltip.visible = false
-	_root.add_child(_tooltip)
+	_build_tooltip()
 	# Cast bar
 	_cast_bar = _bar(Color(1.0, 0.85, 0.3), 18)
 	_place(_cast_bar, Control.PRESET_CENTER_BOTTOM, Vector2(-160, -SLOT_SIZE - 56))
@@ -324,6 +351,28 @@ func _build_action_bar() -> void:
 	slate.add_child(_slate_hint)
 
 
+## A solid panel for ability tooltips (settings spec S12), shown above the hovered slot.
+func _build_tooltip() -> void:
+	_tooltip = PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.04, 0.05, 0.08, 0.96)
+	sb.border_color = Color(0.55, 0.65, 0.85)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(6)
+	sb.set_content_margin_all(12)
+	_tooltip.add_theme_stylebox_override("panel", sb)
+	_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tooltip_text = RichTextLabel.new()
+	_tooltip_text.bbcode_enabled = true
+	_tooltip_text.fit_content = true
+	_tooltip_text.scroll_active = false
+	_tooltip_text.custom_minimum_size = Vector2(440, 0)
+	_tooltip_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tooltip.add_child(_tooltip_text)
+	_tooltip.visible = false
+	_root.add_child(_tooltip)
+
+
 func _build_center() -> void:
 	_reticle = _label("+", 30, Color(1, 1, 1, 0.8))
 	_place(_reticle, Control.PRESET_CENTER, Vector2(-9, -22))
@@ -347,10 +396,10 @@ func _build_center() -> void:
 
 
 func _build_side_panels() -> void:
-	var lp := _panel(Vector2(16, -16), Vector2(400, 0), Control.PRESET_BOTTOM_LEFT)
+	var lp := _panel(Vector2(16, -16), Vector2(350, 0), Control.PRESET_BOTTOM_LEFT)
 	_log = _label("", 13, Color(0.85, 0.88, 0.95))
 	_log.autowrap_mode = TextServer.AUTOWRAP_WORD
-	_log.custom_minimum_size = Vector2(380, 110)
+	_log.custom_minimum_size = Vector2(330, 110)
 	lp.add_child(_log)
 	var mp := _panel(Vector2(-316, 16), Vector2(300, 0), Control.PRESET_TOP_RIGHT)
 	_meter = _label("", 14)
@@ -362,18 +411,25 @@ func _build_side_panels() -> void:
 	tp.add_child(_tracker)
 
 
+func _refresh_help() -> void:
+	_help_text.text = HELP_TOP + combat.help_text() + HELP_BOTTOM
+
+
 const HELP_TOP := """CONTROLS  (H hides this)
 WASD move, Space jump, hold right mouse to look
-V action camera, wheel zoom, Esc clear target
+V action camera, wheel zoom, Esc clear target / menu
 Tab next target, left click lock target, Y crosshair first
 Targeted spells hit your target; aimed ones go where you face
-C rest, B bag, E interact
+C rest, B bag, U wardrobe, E interact
+P loadout (pick abilities, share build codes), J rune recipe book
+O party (play online with friends)
 
 """
 const HELP_BOTTOM := """
 
-Class stones in the Training Yard switch class
-Testing: F7 gear, F9 god mode, F10 damage x5 / one-shot, F11 skip"""
+Class stones in the Training Yard switch class; the Mirror changes your look
+Weekly Board (Runewick or the yard): goals, Wyrd Cache, gear track
+Testing: F7 gear, F8 next week, F9 god mode, F10 damage x5 / one-shot, F11 skip"""
 
 
 func _build_help() -> void:
@@ -429,18 +485,42 @@ func _build_bag() -> void:
 	_bag_text.bbcode_enabled = true
 	_bag_text.fit_content = true
 	_bag_text.custom_minimum_size = Vector2(440, 0)
-	_bag_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bag_text.mouse_filter = Control.MOUSE_FILTER_STOP
+	_bag_text.meta_clicked.connect(_on_bag_clicked)
 	_bag.add_child(_bag_text)
 	_bag.visible = false
+	Game.gear_changed.connect(func() -> void:
+		if _bag.visible:
+			_refresh_bag())
+
+
+## WG2.1: clicking a gear line in the bag wears it.
+func _on_bag_clicked(meta: Variant) -> void:
+	var s := str(meta)
+	if s.begins_with("equip:"):
+		Game.equip_from_bag(int(s.trim_prefix("equip:")))
+		_refresh_bag()
 
 
 func _refresh_bag() -> void:
 	var b := Game.bag
-	var lines: Array[String] = ["[b]Bag[/b]  %d / %d slots   (B closes)" % [b.used(), b.slots]]
+	var eq := Game.equipment
+	var lines: Array[String] = ["[b]Worn gear[/b]  Gear score [b]%.1f[/b] (%d%% power)" % [eq.gear_score(), int(eq.power() * 100)]]
+	for slot in Game.progression.slots:
+		var w := eq.item_in(slot)
+		lines.append("  [color=#9aa]%s:[/color] [color=%s]%s[/color] %d" % [slot, LootRoller.RARITY_COLORS.get(w.get("rarity", "White"), "#fff"), w.get("name", "-"), int(w.get("item_level", 0))])
+	lines.append("")
+	lines.append("[b]Bag[/b]  %d / %d slots   (B closes, click gear to wear it)" % [b.used(), b.slots])
 	if b.items.is_empty():
 		lines.append("[color=#9aa]Empty. Kill bosses in Saltgrave Barrow to fill it.[/color]")
-	for it in b.items:
-		lines.append(LootRoller.describe(it))
+	var fusion := RuneFusion.new()
+	for i in b.items.size():
+		var it := b.items[i]
+		if it.get("kind") == "gear":
+			var runes := fusion.describe(it)
+			lines.append("[url=equip:%d]%s[/url]%s%s" % [i, LootRoller.describe(it), Game.upgrade_tag(it), "  [color=#7fd3ff](%s)[/color]" % runes if runes != "" else ""])
+		else:
+			lines.append(LootRoller.describe(it))
 	_bag_text.text = "\n".join(lines)
 
 
@@ -484,11 +564,50 @@ func _unhandled_input(event: InputEvent) -> void:
 			_refresh_bag()
 
 
+# ---------------------------------------------------------------- windows (build-discovery spec)
+
+var loadout_screen: LoadoutScreen
+var carving_panel: CarvingPanel
+var recipe_book_panel: RecipeBookPanel
+
+
+func _build_windows() -> void:
+	loadout_screen = LoadoutScreen.new()
+	_root.add_child(loadout_screen)
+	loadout_screen.setup(combat)
+	carving_panel = CarvingPanel.new()
+	_root.add_child(carving_panel)
+	carving_panel.setup()
+	carving_panel.closed.connect(func() -> void:
+		if _bag.visible:
+			_refresh_bag())
+	recipe_book_panel = RecipeBookPanel.new()
+	_root.add_child(recipe_book_panel)
+	recipe_book_panel.setup()
+
+
+func open_carving_bench() -> void:
+	carving_panel.open()
+
+
+func toggle_recipe_book() -> void:
+	recipe_book_panel.toggle()
+
+
 func _show_tooltip(i: int) -> void:
 	if combat == null:
 		return
 	var a := combat.abilities[i]
-	var info := "%s  [%s]\n%s" % [a.display_name, a.key_label, a.tooltip]
+	var size := Settings.tooltip_font_size()
+	_tooltip_text.add_theme_font_size_override("normal_font_size", size)
+	_tooltip_text.add_theme_font_size_override("bold_font_size", size)
+	var key := Settings.key_for(ClassCombat.SLOT_ACTIONS[i])
+	if a == null:
+		_tooltip_text.text = "Empty %s slot. Press %s to open your loadout." % [Loadout.slot_label(i), Settings.key_for(&"toggle_loadout")]
+		_tooltip.visible = true
+		_place_tooltip.call_deferred(i)
+		return
+	var info := "[font_size=%d][b][color=#%s]%s[/color][/b]   [color=#ffe680]%s[/color][/font_size]\n%s" % [size + 3, a.color.lightened(0.3).to_html(false), a.display_name, key, a.tooltip]
 	var bits: Array[String] = []
 	if a.resource_cost > 0:
 		bits.append("%d %s" % [int(a.resource_cost), combat.resource_name()])
@@ -499,9 +618,23 @@ func _show_tooltip(i: int) -> void:
 	if a.cooldown > 0:
 		bits.append("%ds cooldown" % int(a.cooldown))
 	if not bits.is_empty():
-		info += "\n" + ", ".join(bits)
-	_tooltip.text = info
+		info += "\n[color=#9fb6d8]" + "   ".join(bits) + "[/color]"
+	info += LoadoutScreen.pairs_line(combat, a)
+	_tooltip_text.text = info
 	_tooltip.visible = true
+	_place_tooltip.call_deferred(i)
+	tooltip_shown.emit()
+
+
+## Above the hovered slot, kept inside the screen (after the text has been measured).
+func _place_tooltip(i: int) -> void:
+	_tooltip.reset_size()
+	var slot := _slots[i]["panel"] as Control
+	var vp := get_viewport().get_visible_rect().size
+	var pos := slot.global_position + Vector2(SLOT_SIZE * 0.5 - _tooltip.size.x * 0.5, -_tooltip.size.y - 12)
+	pos.x = clampf(pos.x, 8.0, vp.x - _tooltip.size.x - 8.0)
+	pos.y = maxf(pos.y, 8.0)
+	_tooltip.position = pos
 
 
 # ---------------------------------------------------------------- per frame
@@ -539,16 +672,18 @@ func _aura_text(auras: AuraSet, names: Dictionary) -> String:
 
 
 const PLAYER_AURAS := {
-	&"soaked": "Soaked", &"tide_barrier": "Tide Barrier", &"rain_ward": "Rain Ward", &"maelstrom": "Maelstrom",
+	&"soaked": "Soaked", &"mire_grip": "Mire Grip", &"tide_barrier": "Tide Barrier", &"rain_ward": "Rain Ward", &"maelstrom": "Maelstrom",
 	&"stunned": "Stunned", &"rooted": "Rooted", &"silenced": "Silenced", &"grave_chill": "Grave Chill",
 	&"bindrune_seal": "BINDRUNE SEAL (step on a grave!)", &"blood_scrawl": "Blood Scrawl", &"seers_blessing": "Seer's Blessing",
 	&"judgment": "JUDGED (move!)", &"strangled": "Strangled", &"resting": "Resting",
 	&"bone_wall": "Bone Wall", &"bone_ward": "Bone Ward", &"bone_shield": "Bone shield", &"blood_mend": "Blood Mend",
 	&"unquiet_rest": "SHADE (get healed!)", &"barkskin_ward": "Barkskin Ward", &"rowan_ward": "Rowan Ward",
+	&"bleed": "Bleed", &"rot": "Rot (less healing)", &"sunder": "Sunder (more damage taken)", &"cc_immune": "CC immune",
 }
 const ENEMY_AURAS := {
 	&"soaked": "Soaked", &"warded": "Warded", &"shelled": "Shell Up", &"locked_out": "Locked out", &"named": "NAMED",
-	&"rooted": "Rooted", &"taunted": "Taunted", &"rended": "Rended",
+	&"rooted": "Rooted", &"taunted": "Taunted", &"frenzy": "FRENZY", &"rended": "Rended",
+	&"curse_of_the_grave": "Curse of the Grave", &"hawthorn_hex": "Hawthorn Hex", &"squall_hex": "Squall Hex",
 }
 
 
@@ -565,7 +700,36 @@ func _update_player() -> void:
 		t = "Carrying the HUNT RUNE  " + t
 	elif player.carrying == &"name_rune":
 		t = "Carrying a NAME RUNE (carve it at the runestone)  " + t
+	var buffs: Array[String] = []
+	for b in player.party_buffs:
+		buffs.append(GroupBuffs.display_name(b))
+	if not buffs.is_empty():
+		t = "Party: " + ", ".join(buffs) + ("  " + t if t != "" else "")
 	_player_auras.text = t
+	_update_party()
+
+
+## Party frames (group roles spec G10): every party member but you, solo none.
+func _update_party() -> void:
+	var others: Array[Node] = []
+	for n in get_tree().get_nodes_in_group(&"party"):
+		if n != player:
+			others.append(n)
+	_party_box.visible = not others.is_empty()
+	for i in _party_rows.size():
+		var r: Dictionary = _party_rows[i]
+		(r["row"] as Control).visible = i < others.size()
+		if i >= others.size():
+			continue
+		var m := others[i]
+		var cid: StringName = m.call(&"party_class_id") if m.has_method(&"party_class_id") else &""
+		var nm := r["name"] as Label
+		nm.text = String(m.get(&"display_name")) if m.get(&"display_name") != null else Game.class_title(cid)
+		nm.add_theme_color_override("font_color", Game.class_look(cid)["ui"])
+		var hp: float = m.get(&"health")
+		var mhp: float = maxf(m.get(&"max_health"), 1.0)
+		(r["bar"] as ProgressBar).value = hp / mhp
+		(r["text"] as Label).text = "DEAD" if m.get(&"is_dead") == true else "%d / %d" % [int(hp), int(mhp)]
 
 
 func _update_target() -> void:
@@ -585,14 +749,39 @@ func _update_target() -> void:
 		_target_cast.value = 1.0 - t.cast_remaining / maxf(t.cast_total, 0.01)
 		_target_cast_text.text = t.cast_name + ("" if t.cast_interruptible else "  (can't interrupt)")
 	_target_auras.text = _aura_text(t.auras, ENEMY_AURAS) + ("  Soaked (water)" if t.permanently_soaked else "") + ""
+	_target_threat.text = _threat_text(t)
+	_target_threat.visible = _target_threat.text != ""
+
+
+## Group roles spec G11: who the target is attacking, and a warning for a non-tank near the top.
+func _threat_text(t: EnemyBase) -> String:
+	if Game.party_size < 2 or not t.is_fighting() or t is TrainingDummy:
+		return ""
+	var on := t.threat.current as Node
+	if on == null or not is_instance_valid(on):
+		return ""
+	var who := "YOU" if on == player else String(on.get(&"display_name"))
+	var text := "Attacking: " + who
+	if on != player and combat.class_id != &"barrow_knight":
+		var gt := GroupRolesTuning.load_default()
+		var share := t.threat.share(player)
+		if gt != null and share >= gt.threat_warning_share:
+			text += "   THREAT %d%% (ease off!)" % int(share * 100.0)
+	return text
 
 
 func _update_bar() -> void:
 	for i in _slots.size():
 		var a := combat.abilities[i]
 		var s := _slots[i]
+		(s["key"] as Label).text = Settings.key_for(ClassCombat.SLOT_ACTIONS[i])
+		if a == null:
+			(s["name"] as Label).text = ""
+			(s["cd"] as Label).text = ""
+			(s["shade"] as ColorRect).size = Vector2(SLOT_SIZE, 0)
+			(s["style"] as StyleBoxFlat).border_color = Color(0.22, 0.22, 0.26)
+			continue
 		(s["name"] as Label).text = a.display_name
-		(s["key"] as Label).text = a.key_label
 		var cd_left := combat.cooldowns.remaining(a.id)
 		var gcd_left := combat.cooldowns.gcd_remaining if a.on_gcd else 0.0
 		var frac := 0.0
@@ -638,7 +827,8 @@ func _update_meter() -> void:
 	lines.append("Damage: %d   DPS: %d" % [int(combat.meter_total), int(combat.meter_dps())])
 	lines.append_array(combat.meter_lines())
 	lines.append("Targeting: " + player.targeting.mode_name())
-	lines.append("Gear (F7): " + combat.tuning.gear_tier_names[Game.gear_tier])
+	lines.append("Gear (F7): " + Game.gear_label(combat.tuning))
+	lines.append("Gear score: %.1f" % Game.gear_score())
 	var flags: Array[String] = []
 	if Game.debug_god_mode:
 		flags.append("GOD MODE")

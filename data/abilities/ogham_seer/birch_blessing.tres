@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"birch_blessing"
+display_name = "Birch Blessing"
+tooltip = "Passive. Party: heal 0.4% max health every second in combat. Best in long fights, or when you want to spend more time attacking. Works on you when solo too."
+color = Color(0.92, 0.92, 0.85, 1)
+on_gcd = false
+targeting = 2
+slot_kind = "passive"
+range_style = "any"

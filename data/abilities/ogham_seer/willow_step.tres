@@ -39,4 +39,7 @@ buff_duration = 0.0
 tick_damage = 0.0
 tick_seconds = 1.0
 dash_distance = 8.0
+dash_seconds = 0.25
 is_builder_or_filler = true
+slot_kind = "movement"
+range_style = "any"

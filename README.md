@@ -9,8 +9,11 @@ Right now it contains a playable prototype:
   - **Stormcaller** (DPS): soak enemies with water, then lightning arcs to them.
   - **Barrow Knight** (tank): getting hit builds Grit; spend it to heal. Big two-handed swings and lifesteal.
   - **Ogham Seer** (healer): aim sling stones that heal allies and hurt enemies, and raise standing stones that pulse.
-- **A Training Yard** with training dummies, sparring dummies that hit back, a sparring partner who needs healing, a tide pool, class stones for switching class, and a damage and healing meter.
-- **Saltgrave Barrow**, the whole v1 dungeon as a greybox (plain shapes, no art yet): trash packs, the rising tide, the Stonecircle event, all three bosses (Brannoc, Morrigh, Hrafnkel), feats, Wyrd luck and loot rolls. Solo, Normal and Hard.
+- **A Bog Yard** test room for dungeon 2 (Wispmire Hollow): fog that limits targeting, peat that stops lightning from arcing, and Mire Grip. Enter it from the green portal on the east side of the Training Yard.
+- **A Training Yard** with training dummies, sparring dummies that hit back, a sparring partner who needs healing, a tide pool, class stones for switching class, a **Group Drill** stone that adds stand-in party members so you can practise tanking or healing, and a damage and healing meter.
+- **Runewick**, the hub town where you start: shops, the workshop, damage dummies and portals to everything.
+- **Cairnmoor**, a small open zone where events start on their own and rain squalls Soak anyone in the open.
+- **Saltgrave Barrow**, the whole v1 dungeon as a greybox (plain shapes, no art yet): trash packs, the rising tide, the Stonecircle event, all three bosses (Brannoc, Morrigh, Hrafnkel), feats, Wyrd luck and loot rolls. Solo or online co-op, Normal or a Mark (difficulty tiers 1 to 10 with a par timer and weekly affixes; pick one at the Mark Stone next to the red portal).
 
 Everything is built from simple coloured shapes on purpose. Art comes later; the goal now is to see if the combat and the dungeon feel fun.
 
@@ -23,8 +26,9 @@ You only need to do steps 1 to 3 once.
 1. **Install Godot 4.8.** Go to <https://godotengine.org/download/windows/> and download **Godot Engine 4.8** (the normal version, not the ".NET" one). It is a zip with a single program inside. Unzip it anywhere, for example `C:\Godot`. There is no installer; you just run the `.exe`.
 2. **Get this repo onto your PC.** The easiest way is GitHub Desktop (<https://desktop.github.com/>): sign in, choose *File > Clone repository*, pick `GabeSiggy/Wyrdmark`, and choose a folder. Then switch to the branch of the pull request you want to try (top bar, *Current branch*). Without GitHub Desktop: on the GitHub page click the green **Code** button, then **Download ZIP**, and unzip it.
 3. **Open the project in Godot.** Start Godot. In the Project Manager click **Import**, browse to the repo folder, select the file `project.godot`, and click **Import** (or *Import & Edit*). The first open takes a minute while Godot prepares files.
-4. **Play.** Press **F5** (or the ▶ play button at the top right). The game starts in the Training Yard. Walk to a portal at the back of the yard and press **E** to enter Saltgrave Barrow.
-5. **Pick a class.** Behind you as the yard loads (to the left of the portals) stand three glowing **class stones**. Walk up to one and press **E** to become that class. The game remembers your pick. (This stands in for a character screen until characters exist.)
+4. **Play.** Press **F5** (or the ▶ play button at the top right). The game starts on the quay of **Runewick**, the harbour hub town. Walk north (W) through Rune Square to the **Portal Circle** and press **E** at a portal to enter Saltgrave Barrow. When you clear it, its exit portal brings you back to Runewick. The sandy portal on the right leads to **Cairnmoor**, a small open zone with events that start on their own (spec: `specs/cairnmoor/spec.md`).
+5. **Look around town.** East is **Market Row** (buy materials and recipes, sell spare gear for gold). West is the **Carver's Workshop** (salvage gear, learn recipes, enchant gear). North-west is the **Dummy Yard**: hit the dummies and watch the big meter board; press **E** at the board for a 60 second damage trial. The **Weekly Board** stands by the rune-stone. Windows close with **Esc** or by walking away.
+6. **Pick a class.** Take the **Training Yard** portal (left of the Portal Circle). Three glowing **class stones** stand there. Walk up to one and press **E** to become that class. The game remembers your pick. (This stands in for a character screen until characters exist.) The yard's **Return to Runewick** portal takes you back.
 
 To stop the game, close its window or press **F8** in the editor.
 
@@ -42,38 +46,52 @@ To stop the game, close its window or press **F8** in the editor.
 | Tab | Next enemy in front of you |
 | Left click | Lock onto what you click (or what's under the crosshair in action camera) |
 | Y | Switch targeting: "locked target first" (default) or "crosshair first" |
-| Esc | Clear target / leave action camera |
+| Esc | Clear target / leave action camera. With nothing to clear, opens the **menu**: settings, key rebinding, UI scale, controller, colour-blind telegraphs and the tutorial |
 | C | Rest: sit down to eat and drink. Out of combat only; moving or getting hit stands you up |
 | B | Open your bag (boss loot is saved here) |
-| | **Stormcaller keys** (other classes below) |
+| P | Open your **loadout**: pick which abilities sit on your bar, switch between 3 saved loadouts, copy or load a build code |
+| J | Open your **rune recipe book**: every fusion you have discovered |
+| | **Stormcaller keys, default loadout** (other classes below; press P to change them) |
 | 1 | **Drench**: water, makes the target Soaked, carves a Tide rune |
 | 2 | **Lightning Bolt**: 2s cast; each Soaked enemy near the target has a 50% chance to take an arc (up to 2); carves Spark |
 | 3 | **Static Arc**: instant, works while moving; carves Spark |
 | 4 | **Tidal Surge**: cone in front of you; Soaks everything hit; carves Tide; breaks Ward Glyphs |
-| 5 | **Call the Thunderhead**: spends your Rune Slate (see below) |
-| 6 | **Maelstrom**: for 12s all lightning arcs to every Soaked enemy near the target |
+| 5 | **Downpour**: rain where the crosshair points; keeps enemies inside Soaked for 10s; carves Tide |
+| 6 | **Call the Thunderhead**: spends your Rune Slate (see below) |
+| Q | **Maelstrom**: for 12s all lightning arcs to every Soaked enemy near the target |
 | R | **Thunderclap**: interrupt (works mid-cast) |
 | Shift | **Riptide**: dash; the water trail Soaks enemies |
 | T | **Tide Barrier**: shield |
 | F | **Rain Ward**: take 30% less damage, heal while standing still |
-| E | Use (portals, runestone) |
+| (passives) | **Static**: arcs build Static; at 10 your next Lightning Bolt is instant and hits twice. **Gale Runner**: cast Lightning Bolt while moving (50% slower) |
+| E | Use (portals, runestone, carving bench) |
 | H | Show or hide the controls panel |
+| O | Party panel: host or join friends (see "Play with friends") |
+
+**Change any key:** press Esc (twice if you have a target), open the **Controls** tab, click the key next to an action and press the new one. If another action used that key, the two swap. **Reset controls** puts the defaults back.
+
+**Controller:** plug in an Xbox-style pad and play. Left stick moves, right stick looks, A jumps, X Y RB LB RT LT are bar slots 1 to 6, clicking the left stick is your ultimate (Q), D-pad up interrupts, D-pad right and left are your guards (T and F), B dashes, D-pad down interacts, R3 targets, Back rests, Start opens the menu. The role ability (G) and the bag have no button to start with; pick one in the menu's Controls tab.
+
+**Tutorial:** the first time you enter the Training Yard a short tutorial (about 5 minutes) walks you through moving, targeting, your rotation, dodging, interrupting and resting. Skip or restart it from Esc > Tutorial.
 
 ### Barrow Knight keys
 
 | Key | What it does |
 | --- | --- |
 | 1 | **Barrow Cleave**: hits up to 3 enemies in front of you, +10 Grit, carves Grave; breaks Ward Glyphs |
-| 2 | **Marrow Rend**: the target bleeds for 12s and takes 5% more damage from everyone meanwhile; carves Bone |
-| 3 | **Leeching Strike**: hit and heal for half the damage; carves Blood |
+| 2 | **Leeching Strike**: hit and heal for half the damage; carves Blood |
+| 3 | **Marrow Rend**: the target bleeds for 12s and takes 5% more damage from everyone meanwhile; carves Bone |
 | 4 | **Rot Field**: cursed ground where the crosshair points; each enemy inside gives Grit |
-| 5 | **Barrow Verdict**: spends your Rune Slate (see below) |
-| 6 | **Death's Toll**: costs 40 Grit; heals you for a quarter of the damage you took in the last 5s (at least 8% of your health) |
+| 5 | **Cairn Slam**: hits enemies within 8m; they take 10% more damage from you for 10s; carves Grave |
+| 6 | **Barrow Verdict**: spends your Rune Slate (see below) |
+| Q | **Crown of the Barrow King**: for 15s, +20% health and every Verdict counts as a full Triad |
 | R | **Hollow Bash**: interrupt |
 | Shift | **Barrow Chains**: drag an enemy to you (bosses drag you to them instead) |
-| T | **Grave Call**: taunt |
+| T | **Death's Toll**: costs 40 Grit; heals you for a quarter of the damage you took in the last 5s (at least 8% of your health) |
 | F | **Bone Wall**: take 30% less damage for 8s |
-| (passive) | **Unquiet Rest**: once every 3 minutes, a killing blow turns you into a shade for 6s instead. Get healed above 30% before it ends or you die |
+| G | **Grave Call**: taunt |
+| (passives) | **Bone Armor**: each Bone rune you spend gives 3% damage reduction (up to 5 stacks). **Chill of the Mound**: enemies near you move 20% slower |
+| (Q option) | **Unquiet Rest**: put it on Q instead of the Crown for safety. Once every 3 minutes, a killing blow turns you into a shade for 6s instead. Get healed above 30% before it ends or you die |
 
 **Grit** (red bar) fills when you get hit: 1 Grit per 1% of your health lost. It drains out of combat. **Verdict** reads the Slate: Grave = a heavy hit, Bone = a shield, Blood = a heal. 3 Grave hits everything in front of you, 3 Bone adds 20% damage reduction, 3 Blood heals again over 6s, and one of each refunds 20 Grit.
 
@@ -83,16 +101,19 @@ To stop the game, close its window or press **F8** in the editor.
 | --- | --- |
 | 1 | **Pebble Shot** (aimed): a sling stone straight ahead. It heals the first ally it hits (carves Birch), or hurts the first enemy and heals you a little (carves Hawthorn). Uses 1 Pebble |
 | 2 | **Dust Scatter** (aimed cone): heals allies and hurts enemies in front; carves Rowan. Uses 1 Dust |
-| 3 | **Grind**: turn 2 Pebbles into 1 Dust |
-| 4 | **Grove Circle**: a ring that heals everyone inside for 8s |
-| 5 | **Raise Ogham Stone**: spends your Slate; plants a stone where the crosshair points (up to 2) |
-| 6 | **Return from the Mound**: bring a fallen ally back (once per fight) |
+| 3 | **Seed Pebble** (aimed): a seed in the first ally it hits (or you) that blooms after 4s for a big heal; carves Birch |
+| 4 | **Grind**: turn 2 Pebbles into 1 Dust |
+| 5 | **Gravel Storm** (aimed): a stream of Pebbles for up to 3s, healing or hurting whatever you sweep across |
+| 6 | **Raise Ogham Stone**: spends your Slate; plants a stone where the crosshair points (up to 2) |
+| Q | **Grove Circle**: a ring that heals everyone inside for 8s |
 | R | **Stone's Silence**: aimed interrupt |
 | Shift | **Willow Step**: dash; your next Pebble is free |
-| T | **Rowan Ward**: shield the ally in front of you, or yourself |
-| F | **Barkskin Ward**: take 40% less damage for 8s |
+| T | **Barkskin Ward**: take 40% less damage for 8s |
+| F | **Rowan Ward**: shield the ally in front of you, or yourself |
+| G | **Return from the Mound**: bring a fallen ally back (once per fight) |
+| (passives) | **Ley Line**: two of your stones within 25m are joined by a line that heals allies and hurts enemies on it. **Deep Pouch**: hold 12 Pebbles and 4 Dust |
 
-**Stone Pouch:** you hold up to 8 Pebbles (one regrows every 1.5s) and 3 Dust. **Sap** (green bar) pays for stones and shields. **Living Stone** (passive): 30% of the damage you deal heals the ally with the lowest health, which is you when you play alone. A stone pulses every 2s: each Birch heals, each Rowan cuts damage taken by 5%, each Hawthorn hurts enemies. 3 Birch also removes a harmful effect each pulse, 3 Rowan stops knockbacks (handy against Saltgrave's waves), 3 Hawthorn roots nearby enemies, and one of each makes the stone last 18s.
+**Stone Pouch:** without Deep Pouch you hold up to 8 Pebbles (one regrows every 1.5s) and 3 Dust. **Sap** (green bar) pays for stones and shields. **Living Stone** (passive): 30% of the damage you deal heals the ally with the lowest health, which is you when you play alone. A stone pulses every 2s: each Birch heals, each Rowan cuts damage taken by 5%, each Hawthorn hurts enemies. 3 Birch also removes a harmful effect each pulse, 3 Rowan stops knockbacks (handy against Saltgrave's waves), 3 Hawthorn roots nearby enemies, and one of each makes the stone last 18s.
 
 **Targeting.** Targeted spells (Drench, Lightning Bolt, Thunderclap) hit your locked target. If nothing is locked, they hit whatever is under the crosshair. Aimed spells (Tidal Surge) go where you face, and using one turns the action camera on while it casts and for a second after, then gives you the mouse back.
 
@@ -102,9 +123,19 @@ To stop the game, close its window or press **F8** in the editor.
 
 **Spell queue.** Press your next spell in the last half second of a cast or global cooldown and it fires the moment it can.
 
-**The Rune Slate.** Your builders carve runes into 3 slots (shown above the action bar). Call the Thunderhead (5) reads them in order: each Spark calls a sky strike that can arc to Soaked enemies near the target; each Tide spreads Soaked around the target. A full Slate also gives a bonus: **3 Sparks = Thunderstorm** (hits every Soaked enemy), **3 Tides = Whirlpool** (pulls enemies together), **a mix = Electrified Water** (a shocking puddle).
+**The Rune Slate.** Your builders carve runes into 3 slots (shown above the action bar). Call the Thunderhead (6) reads them in order: each Spark calls a sky strike that can arc to Soaked enemies near the target; each Tide spreads Soaked around the target. A full Slate also gives a bonus: **3 Sparks = Thunderstorm** (hits every Soaked enemy), **3 Tides = Whirlpool** (pulls enemies together), **a mix = Electrified Water** (a shocking puddle).
 
-**Testing keys:** F7 cycles a test gear level (White to best in slot), F9 god mode, F10 damage ×5 (press again for one-shot: every hit kills, press a third time for normal), F11 skip to the next dungeon section. Using any of them turns off the Low Tide feat for that run.
+**Loadouts and builds.** Press **P**. Click a slot on the left, then an ability on the right to put it there; right-click a slot to empty it. Core, Movement and Guard slots can't be left empty, and the Spender, Interrupt and Role slots always hold your class's own ability. Each class has more abilities than slots, so you can build for melee, ranged or a mix (try the Show: Melee filter). Changes save at once. You can't change your loadout in combat or inside a locked boss arena. **Copy build code** puts a short code like `WM1-SC-12B4356789A0-CD-C` on your clipboard for a friend; they paste it in the box and click **Load code**.
+
+**Carving runes.** Bosses drop rune stones. In Runewick or the Training Yard, press **E** at the **carving bench**. Pick a gear piece from your bag and a rune stone. One rune just adds its stat. A second rune **fuses** with the first into something new, but you won't know what until you try: undiscovered results show as **???**. Each pair can roll 5 outcomes (Plain 60%, Twisted 30%, Overcharged 6%, Blessed 3%, Mythic 1%). Every outcome you roll goes into your recipe book (**J**) for all your characters. A fused piece is maxed until you **polish** it with Polishing Grit, which wipes its runes. Runes don't change your combat numbers yet; that comes with the stat system.
+
+**Testing keys:** F4 adds a test gear piece, rune stones and Polishing Grit to your bag, F7 cycles a test gear level (Worn gear, then White to best in slot), F8 pretends a week has passed (to test the Weekly Board), F9 god mode, F10 damage ×5 (press again for one-shot: every hit kills, press a third time for normal), F11 skip to the next dungeon section. Using any of them turns off the Low Tide feat for that run.
+
+## Gear and the week
+
+**Gear score.** You start in a White starter set (item level 95). Press **B**: the top of the bag lists what you wear and your gear score (the average item level). Click any gear line in the bag to wear it. A green "▲ +5" means it beats what you wear. A higher gear score gives you more health and damage right away.
+
+**Weekly Board.** In Runewick or the Training Yard, walk to the board and press **E**. It shows this week's 3 goals (each pays materials and a bit of Wyrd luck), how many clears you have toward the **Wyrd Cache**, and your gear track. The cache opens after the weekly reset (Tuesday 00:00 UTC): 1, 3 and 6 clears unlock 1, 2 and 3 choices, and you pick one. Choice 1 always fills your weakest slot. To test it now, press **F8** to jump a week.
 
 ## A quick tour of Saltgrave Barrow
 
@@ -116,13 +147,33 @@ To stop the game, close its window or press **F8** in the editor.
 6. **The Unwritten Causeway**: a narrow path with waves every 12s that knock you into the water. Jump onto a driftwood log and the wave washes under you.
 7. **Hrafnkel the Unwritten**: pick up the green Hunt Rune (he takes +20% damage, but ghosts chase you; set it down in an empty grave to clear them; graves with hands steal it). When he stamps a *Bindrune Seal* on you, step onto any grave within 6s. In phase 2 stand on the raised stones before *Tidal Crown*. In phase 3 carry the gold Name Runes to his runestone, press E and hold still to carve them; when all 3 are carved he takes 50% more damage. Take longer than 75s and his name is lost for good: he enrages and ever-bigger waves of ghosts come every 5s, so burn him fast. When he dies, an end screen shows your time, which feats you got or missed this run, and your loot. Esc closes it.
 
+## Play with friends (online co-op, up to 3)
+
+One of you **hosts**; up to two friends **join**. Everyone needs the same version of the game (the same branch).
+
+1. **Host:** in Runewick or the Training Yard press **O** to open the Party panel, type your name, and click **Host**. The panel shows your address (for example `192.168.1.20`).
+2. **Friends:** press **O**, type your name and the host's address in *Host address*, and click **Join**. Within a few seconds you appear next to each other and a small health list of the party shows on the left.
+3. **Go in together:** the host walks into a dungeon portal and everyone goes in. Only the host (the party leader) can open a dungeon, skip with F11, or take the party home.
+4. **Leave:** press **O** and click **Leave**. If the host leaves, everyone goes back to Runewick.
+
+**On the same home network** the address in the host's panel just works. **Over the internet** the host's router must forward **UDP port 24680** to the host's PC, or all of you can install a free virtual LAN such as Tailscale or ZeroTier and use the address it gives the host. (Steam lobbies, which need none of this, come later.) If Windows asks whether Godot may use the network, click **Allow**.
+
+**Try it alone on one PC:** start two copies from a terminal in the repo folder:
+
+```
+godot --path . -- --host --name=Gabe
+godot --path . -- --join=127.0.0.1 --name=Friend
+```
+
+What works in a party today, and what doesn't yet, is in `specs/online-coop/spec.md` ("Known gaps"). In short: fights, damage, heals, warnings, deaths, wipes and personal loot all work for everyone; boss objects (Hungry Glyphs, Hunt and Name Runes, graves, the Stonecircle) work for the host only for now.
+
 ## Where things are
 
 | Folder | What's in it |
 | --- | --- |
 | `docs/` | The game vision, the SDD guide, the decision log, the ideas backlog and **`ASSUMPTIONS.md`** (every call made without you, to review) |
-| `specs/` | Feature specs: classes and combat, gearing, Saltgrave Barrow, and `prototype-v0` (what this build covers) |
-| `scenes/` | The two Godot scenes: `training_yard.tscn` and `saltgrave_barrow.tscn` |
+| `specs/` | Feature specs: classes and combat, gearing, Saltgrave Barrow, the hub town, and `prototype-v0` (what this build covers) |
+| `scenes/` | The Godot scenes: `runewick.tscn` (hub town, the first scene), `training_yard.tscn` and `saltgrave_barrow.tscn` |
 | `scripts/` | All the code, in typed GDScript, grouped by `combat`, `player`, `enemies`, `bosses`, `dungeon`, `ui`, `levels`, `core` |
 | `data/` | **Tuning numbers.** Abilities, enemies, bosses, loot and scaling as `.tres` files. Change numbers here, not in code |
 | `tests/` | Unit tests and self-playing test scripts |
@@ -138,12 +189,34 @@ From the repo folder, with Godot on your PATH (or use the full path to the Godot
 godot --headless --path . -s tests/run_tests.gd
 ```
 
-This runs 69 checks on the Rune Slate, cooldowns, lightning chains, auras and loot odds. There are also self-playing runs that clear the whole dungeon with god mode on:
+This runs 122 checks on the Rune Slate, cooldowns, lightning chains, auras and loot odds. There are also self-playing runs that clear the whole dungeon with god mode on:
 
 ```
 godot --path . res://scenes/saltgrave_barrow.tscn -- --autotest=dungeon
 godot --path . -- --autotest=yard
+godot --headless --path . res://scenes/training_yard.tscn -- --autotest=group --class=ogham_seer
+godot --headless --path . res://scenes/saltgrave_barrow.tscn -- --autotest=group_boss --no-healer
+godot --path . res://scenes/training_yard.tscn -- --autotest=weekly
+godot --path . res://scenes/saltgrave_barrow.tscn -- --autotest=marks --mark=7 --affixes=hardened,rallying,runeburst,wyrdfall,downpour
+godot --path . res://scenes/runewick.tscn -- --autotest=hub
+godot --path . res://scenes/cairnmoor.tscn -- --autotest=moor
 ```
+
+The `group` run checks threat, taunt, party buffs and the party bots (add `--class=` for each role). The `group_boss` run fights Brannoc as a party of 3 with and without a healer.
+
+Online co-op has its own check, which starts a host and a friend (or a full party of three plus a fourth who must be turned away) on one PC with no windows:
+
+```
+bash tests/coop_test.sh
+bash tests/coop_test.sh trio
+godot --headless --path . -- --autotest=bog --class=ogham_seer
+```
+
+The `bog` run checks Wispmire's bog rules in the Bog Yard. Run it once per class (`stormcaller`, `ogham_seer`, `barrow_knight`), because each class checks its own part.
+
+Add `--mark=N` to any dungeon run to start at Mark N, and `--affixes=a,b` to force affixes whatever the week.
+
+The hub run visits every station in Runewick, buys, sells, salvages and enchants, runs a short dummy trial and saves screenshots. It puts your real bag and gold back when it finishes.
 
 ## How we work (Spec Driven Development)
 

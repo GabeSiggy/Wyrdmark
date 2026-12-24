@@ -41,7 +41,7 @@ Legend: **Spec** = the spec already said this as a [Guess], I just used it. **Ne
 | A21 | Tide Barrier lasts 20s and absorbs 15% max health (+50% solo). Rain Ward heals 1%/s while standing still. | Spec numbers, duration New |
 | A22 | Maelstrom is off the global cooldown. Thunderclap knocks back trash but not bosses. | New |
 | A23 | Riptide dashes about 10m the way you're moving and Soaks enemies within 3m of the path. | New |
-| A24 | Soaked: +20% lightning damage, 15s, chains within 10m, 2s in water to get Soaked. | Spec |
+| A24 | Soaked: +20% lightning damage, 15s, arcs within 6m (A81), 2s in water to get Soaked. | Spec |
 | A25 | Lone Path solo: +20% damage reduction and +50% self-heal and absorb. | Spec |
 | A26 | Not built yet from the class kit: Downpour, Ball Lightning, Static/Overload, Brine Lance, Undertow, Waterspout, Fog Bank, Thunderbird Form and the 5 combos. | Scope |
 
@@ -125,6 +125,144 @@ Ability numbers are in `data/abilities/barrow_knight/` and `data/abilities/ogham
 | A73 | **Test bot result to watch:** a solo Seer never dropped low in the bot run, because Living Stone (30% of damage as healing) is strong solo. The Knight died twice in the same run and the Stormcaller four times. Playtest before changing it. | Observation |
 | A74 | Not built yet: every class's "more abilities" table and combos, threat tables and taunt in groups, Gravel Storm and the Ley Line. | Scope |
 | A80 | **One-shot testing mode:** pressing F10 cycles damage normal, then ×5, then one-shot (every hit from you kills any enemy or boss outright, skipping its later phases), then normal again. Like the other testing keys it turns off Low Tide. `scripts/core/game.gd` (`cycle_debug_damage`), `scripts/enemies/enemy_base.gd` (`take_hit`). | New (Gabriel asked) |
+| A81 | **Arcs (C8, tightened after playtest):** arcs reach Soaked enemies within 6m of the target (was 10m), only enemies already fighting, and Maelstrom lands up to 4 arcs per hit instead of every Soaked enemy. Thunderstorm also skips idle enemies. `data/tuning/combat_tuning.tres` (`chain_radius`, `maelstrom_max_arcs`), `scripts/combat/stormcaller_combat.gd`, `scripts/combat/chain_logic.gd` (`can_arc_to`). | New |
+| A82 | **Dashes (C25):** Riptide and Willow Step cover their distance in 0.25s and stop. Before, they launched you and slid for about 3x the distance. `dash_seconds` in each ability's `.tres`, `scripts/player/player.gd` (`dash`). | New |
+| A83 | **Boss doorway walls (D38):** walls are 5m tall, the gap's width plus 1m. The room's length along the route (`arena_z_range`) keeps you inside. Positions in `scripts/levels/saltgrave_barrow.gd`, logic in `scripts/bosses/boss_base.gd`. | New |
+| A84 | **F11 past a boss (D39):** the boss is removed from the run with no loot, not killed. `BossBase.skip_boss()`. | New |
+| A90 | **Models are built from simple shapes in code** (boxes, balls, rods, rings), chunky and low-poly, like the levels (A4). No imported art yet. Bosses first; trash and classes follow (models spec VT2, VT3). `scripts/models/`. IDs A81 to A89 are left free for the bug-fix work running at the same time. | New |
+| A91 | **Devour pulls you in slowly** (Gabriel asked: very slow, never interrupts casting). 1.5m per second during the 3s cast, stopping 3m from her; you can walk against it and it doesn't count as moving, so casts keep going. The speed and stop distance are **[Guess]**, `devour_pull_speed` and `devour_pull_stop_distance` in `morrigh.tres`. Code: `Player.drift_toward()`. | Gabriel asked, numbers New |
+| A92 | **Tells are the same on Normal and Hard**, including Brannoc's orange harpoon aim line. | New |
+| A93 | **Jumps are WoW-style:** no steering in the air (`air_control` 0 in `combat_tuning.tres`). Gabriel asked for "like WoW" and confirmed none at all (2026-12-20). | Confirmed by Gabriel |
+| A94 | **Game feel numbers:** hit stop 0.05s (0.1s on crits and spenders), 6% pop, small shake on big hits, shake for losing health capped at 0.25m. All in `data/tuning/feel_tuning.tres`. | New |
+| A95 | **Placeholder sounds are made in code** (`tools/make_sounds.py`), no downloaded audio, so there are no licences to track. Gabriel: use these for now (2026-12-20). | Confirmed by Gabriel |
+| A170 | **Cosmetics rule: everything is earned, nothing is sold or gives power.** Every cosmetic lists a source in the game (starter, boss loot, feat, clears, Hard clears or a boss kill) and no cosmetic has a stat. Tested by K14 and K15 in `tests/run_tests.gd`. | Gabriel's lead-designer list, wording New |
+| A171 | **Creation choices:** name 3 to 16 letters with at most one space, ' or -; Build (Slim, Standard, Broad), Height (Short, Average, Tall, looks only, hit box unchanged), 8 skin tones, 5 woad face markings, 6 hair styles, 8 hair colours, 4 beards. All lists and widths in `data/cosmetics/creation.tres`. No body-type choice yet (open question). | New |
+| A172 | **The creation screen opens on first launch** from whatever scene the game started in, and after Begin you go to the hub when it exists, otherwise the Training Yard. `Cosmetics._open_creation_first()`, `Cosmetics.go_home()`. Autotests skip it and play a character called Tester. | New |
+| A173 | **The Mirror** (Training Yard, west of the class stones, E) reopens the creation screen for free. It changes looks and the name, not the class. `scripts/levels/mirror.gd`. | New |
+| A174 | **Wardrobe slots:** head, outfit and weapon, plus a main and a trim dye, saved per class. Title is shared by all classes. Opened with **U**. `scripts/ui/wardrobe_panel.gd`. | New |
+| A175 | **Dyes are unlocks, not consumables:** once earned, use them as often as you like (GW2 style). 7 starter dyes, 5 earned. | New |
+| A176 | **Transmog looks unlock when the item first drops for you**, even if your bag is full, and are shared by every class that can wear them. Staffs are Seer and Stormcaller only; the two greatswords are Knight only. | New |
+| A177 | **What unlocks what** (all in `data/cosmetics/catalog.tres`, written by `tools/make_cosmetics_files.py`): one title per Saltgrave feat; titles at 1, 10, 50 and 100 clears and 1 Hard clear; Rune Circlet at 1 clear; Brine Silver at 5 clears; Tide-Forged Greatsword and Saltgrave Black on the first Hard clear; Drowned Teal, Rune-Eater Violet and Barrow King Gold for the first kill of each boss, plus Wreck-Warden's Cleaver for Brannoc. Names are **[Guess]**. | New |
+| A178 | **Feat titles unlock the moment the feat completes**, even if the run fails later. Clear counts include Hard clears. Unlocks are never taken away. | New |
+| A179 | **Saves:** your character and unlocks live in `user://wyrdmark_character.cfg`, separate from `wyrdmark_save.cfg`. Autotests never write it. Only your own nameplate shows for now; other players' looks come with multiplayer. | New |
+
+## Loadouts, rune fusions and build codes (added 2026-12-20, `specs/build-discovery/spec.md`)
+
+| ID | Assumption | Where | Kind |
+| --- | --- | --- | --- |
+| A160 | **Bar keys follow the loadout spec:** 1 2 Core, 3 4 5 Flex, 6 Spender, **Q Ultimate**, R Interrupt, Shift Movement, T F Guard, **G Role**. Some abilities moved: Maelstrom and the other ultimates go from 6 or 4 to Q, Call the Thunderhead from 5 to 6, the Knight's Death's Toll from 6 to T, Grave Call from T to G, the Seer's Return from the Mound from 6 to G. | `scripts/combat/loadout.gd`, `scripts/core/input_setup.gd` | Spec |
+| A161 | **Unquiet Rest is now an Ultimate pick.** The spec's default Knight loadout has Crown of the Barrow King, so a fresh Knight no longer cheats death. Slot Unquiet Rest on Q (press P) for the old safety. | `data/classes/barrow_knight.tres` | Spec |
+| A162 | **Build codes** look like `WM1-SC-12B4356789A0-CD-C`: version, class, one character per slot, then the passives and a check letter. They hold the loadout only (no gear or runes). Old codes keep working because new abilities only ever go at the end of a class's pool. | `scripts/combat/loadout.gd` | New |
+| A163 | **Carving bench in the Training Yard** (east of the start, E to use). It moves to the hub when there is one. **F4** gives a test gear piece, 4 random rune stone pairs and 2 Polishing Grit, so you can try fusions without farming. | `scripts/levels/carving_bench.gd`, `scripts/core/game.gd` | New |
+| A164 | **Runes don't change combat numbers yet.** Carving, fusing, the ??? previews, discovery and polishing all work, but rune stats and twists (Phoenix Burning, Rebirth) wait for the stat system (gearing T13 and T14). | `scripts/items/rune_fusion.gd` | New |
+| A165 | **A 10th rune, Might** (the main stat rune from the gearing spec), now drops in Saltgrave too. The 54 fusion family names other than Phoenix are guesses (Magma, Blizzard, Thunderstone, Berserker, Sage...). Rename any in `data/runes/rune_table.tres`. Pure (same rune twice) = 150% of one rune. | `data/runes/rune_table.tres`, `scripts/dungeon/loot_table.gd` | Spec numbers, New names |
+| A166 | **Fused values:** each of the two runes rolls between the tier's low and high share of its own best value (Plain 40 to 80%, Twisted 60 to 100%, higher tiers 100%). | `data/runes/rune_table.tres` | Spec |
+| A167 | **New ability numbers are first guesses**, all in data: Thunder Fist 700 damage for 6 mana, Breaker 400, Squall Step 500, Grave Javelin 600, Barrow Lantern 160 a second, Blackthorn Staff 420, Root Sweep 380 plus a 250/s heal for 6s, Seed Pebble 6,000 heal (900 damage if it hits an enemy), Gravel Storm half a Pebble Shot per stone and no rune. Passive numbers are in `loadout_tuning.tres`. Wayfinder Stone (Seer movement, 30s) was added early so the Seer has two movement picks. | `data/abilities/**`, `data/tuning/loadout_tuning.tres` | Spec says the effect, numbers New |
+| A168 | **Two passives are partial:** Bloodsworn's "Grave runes make 20% less threat" waits for threat tables (only the +25% Blood healing works). Stonehide's "+15% armor" is 15% less damage taken while an enemy is within 5m. | `scripts/combat/barrow_knight_combat.gd`, `ogham_seer_combat.gd` | New |
+| A169 | **Loadout screen rules:** a change goes on the bar the moment the loadout is valid, and is saved. You can open the screen in combat to look, but not change anything. Autotests always use the default loadout and never save loadouts or fusion discoveries. | `scripts/ui/loadout_screen.gd`, `scripts/core/game.gd` | New |
+
+## Group roles (added 2026-12-20, spec `specs/group-roles/spec.md`)
+
+Numbers are in `data/tuning/group_roles.tres` and `data/party/*.tres`. The Knight's 5x threat and 3s taunt stay in `barrow_knight_tuning.tres`.
+
+| ID | Assumption | Kind |
+| --- | --- | --- |
+| A140 | **Threat:** 1 threat per point of damage, Barrow Knight 5x. Healing makes 0.5 threat per point healed, split across every enemy in combat. Code: `ThreatTable`, `EnemyBase._add_damage_threat()`, `EnemyBase.add_heal_threat()`. | Guess |
+| A141 | **Switching targets:** someone must beat the current target's threat by 10% to take it over. One rule for melee and range (WoW uses 110% and 130%). `switch_margin`. | Guess |
+| A142 | **Taunt:** Grave Call puts the Knight 10% above the top threat and forces the enemy onto the Knight for 3s. Bosses can be taunted. `taunt_bonus`, `BarrowKnightCombat` `grave_call`. | Guess |
+| A143 | **Party buffs and curses** (identity over symmetry, Gabriel 2026-12-21): Knight Grave Warcry (+5% physical) or Curse of the Grave (enemies deal 6% less); Seer Sap Blessing (+15% Mana and Sap regen), Birch Blessing (0.4% health per second) or Hawthorn Hex (enemies take 4% more); Stormcaller only Squall Hex (enemies move and cast 15% slower). They also apply to you solo (Gabriel). `data/party_buffs/`, `GroupBuffs`. | Guess (numbers and picks) |
+| A149 | **Picking your option:** party buffs and curses are passives in the loadout pool (Gabriel's call 2026-12-21); slotting one uses one of your 2 passive slots. Until PR 16 merges nothing slots them in play; bots and autotests use `debug_party_buff_ids`. `Player.party_buff_ids()`. | Confirmed by Gabriel (passives), Guess (numbers) |
+| A144 | **Party bots** stand in for friends: Shieldbearer (tank, 490 damage per second at 5x threat, taunts every 8s, takes 30% less damage), Mender (heals the lowest member for 900 every 1.5s), Striker (1,600 damage per second). Their damage matches the class bots' trio numbers. `scripts/party/party_bot.gd`. | Guess |
+| A145 | **Group Drill** stone on the east side of the Training Yard: E starts it (bots for the roles your class doesn't fill, party size 3, a respawning pack of a Huscarl, a Harpooner and a Skeleton). E again ends it. Bots don't go into the dungeon yet. `scripts/levels/group_drill.gd`. | New |
+| A146 | **HUD:** party frames under your own frame; the target frame says who the enemy is attacking, and a non-tank sees "THREAT 90%" when close to pulling it. `hud.gd` `_update_party()`, `_threat_text()`. | New |
+| A147 | **Enemy hits in groups:** trash cones, sprays, harpoons, fears and strangles hit every party member standing in them, not just the target. Boss mechanics still aim at you; co-op will widen them. `enemy.gd`. | Guess |
+| A148 | **Healing matters (first check):** a Knight tanking Brannoc in a trio with a Striker died 10 times in 5 minutes without a healer and once with the Mender (bot plays without dodging). Boss numbers are not retuned yet: that waits for a hand playtest. `--autotest=group_boss`. | Measured |
+
+## Online co-op (added 2026-12-20, spec `specs/online-coop/spec.md`)
+
+| ID | Assumption | Where | Kind |
+| --- | --- | --- | --- |
+| A100 | The host listens on **UDP port 24680**. On one home network, friends join with the host's local address (the Party panel shows it). Over the internet the host must forward that port on their router, or everyone joins a free virtual LAN such as Tailscale or ZeroTier. Steam lobbies (later) remove this step. | `scripts/net/net.gd` `DEFAULT_PORT` | New |
+| A101 | Each player's own game runs their own character (movement, abilities, damage maths); the host runs the world (enemies, bosses, the run, feats). This trusts friends: there is no anti-cheat. A dedicated server can take the host's job later. | `scripts/net/` | New |
+| A102 | Friends can only join while the host is in town (Training Yard or hub), never mid-dungeon. | `NetCodec.refuse_reason` | Spec [Guess] N5 |
+| A103 | A dead party member stays dead while others fight (no battle resurrection yet), then stands up at the checkpoint once no enemy has been fighting for 3s. If everyone dies it is a wipe, exactly like solo. | `DungeonRun._tick_party_deaths` | Spec [Guess] N19 |
+| A104 | Until threat exists, enemies attack the nearest living party member. The group roles work replaces this. | `EnemyBase.attack_target` | New |
+| A105 | You see your own damage numbers only, not your friends'. Everyone sees everyone's spell effects and every red ground warning. | `EnemyBase.take_hit`, `Fx`, `Telegraph` | New |
+| A106 | For now boss mechanics (Hungry Glyphs, Devour, Hunt and Name Runes, graves, wreckage) and the Stonecircle work for the host only, and friends can't use those objects. Making them work for everyone is the next task (N-T8). | `Interactable.host_only`, `BossBase.player()` | New |
+| A107 | When the host leaves, the party ends and friends go back to the Training Yard solo. When a friend leaves, enemies already spawned keep their health. | `Net.leave` | Spec [Guess] N7 |
+| A108 | Your party name starts as your character's name; change it in the Party panel (O). It isn't saved yet. | `Net.player_name` | New |
+| A109 | State is sent 20 times a second and friends are drawn smoothly about 100 ms behind. A warning that follows a boss, or one cancelled by the boss dying, shows on friends' screens as a still warning that runs to the end. | `Net.SEND_INTERVAL`, `Net._rpc_telegraph` | New |
+
+## Wispmire Hollow bog rules, WT1 (added 2026-12-19)
+
+Numbers are in `data/dungeons/wispmire/bog.tres`. Code is in `scripts/dungeon/bog/`. Try it in the Bog Yard (green portal in the Training Yard).
+
+| ID | Assumption | Kind |
+| --- | --- | --- |
+| A75 | **Fog drops your lock:** a locked enemy that moves out of your sight range is un-targeted, so you must Tab again when it comes back. The spec only says you can't lock past sight range. Code: `target_selector.gd` `can_see()`. | New |
+| A76 | **Bog pools ground lightning** (the spec's open question): a Soaked enemy in a bog pool still counts as on peat. A stone causeway over peat counts as stone. Code: `bog_rules.gd`. | Spec guess |
+| A77 | **Mire Grip** counts any movement, including knockbacks, pulls and dashes, toward the 3m that frees you. While gripped you see "Mire Grip" on your buff line. | New |
+| A78 | **Fog look:** plain distance fog that thickens or thins over about a second when you walk between areas. Inside a clear patch you see out to 60m. The fog colour comes from the level's sky. | New |
+| A79 | Not built yet in WT1: enemies that glow through fog, Mire Grip on enemies, the +10% Earth damage on Grounded targets (no ability deals Earth damage yet), and Glamour's "enemies look like something else". | Scope |
+
+## Weekly goals and gear progression (added 2026-12-20, `specs/weekly-progression`, numbers in `data/progression/progression.tres`)
+
+| ID | Assumption | Where | Kind |
+| --- | --- | --- | --- |
+| A120 | The week resets Tuesday 00:00 UTC, the same moment as the difficulty ladder's weekly affixes. | `reset_weekday`, `reset_hour_utc` | New |
+| A121 | 3 weekly goals a week, picked from a pool of 5 by the week number, so friends share them. Each pays materials plus +0.25 points of super rare recipe luck (the same as 5 clears). Testing keys don't stop goals counting. | `goal_pool`, `wyrd_points_per_goal` | New |
+| A122 | Wyrd Cache: 1 / 3 / 6 clears in a week unlock 1 / 2 / 3 choices for next week. Choice N uses your Nth best clear: Hard = item level 110 Purple, Normal = 105 Blue (5 above a drop). | `cache_thresholds`, `cache_item_level_by_tier` | New |
+| A123 | Choice 1 is always for your lowest item level slot ("Wyrd's pick"); the others are random different slots, named after Saltgrave items for that slot. An unopened cache waits through an empty week but is replaced by a newer one. | `scripts/progression/weekly_goals.gd` | New |
+| A124 | Everyone starts in a White "Wanderer's" set at item level 95. Gear score = average item level of 8 slots. Power curve 95 = 50%, 100 = 60%, 105 = 75%, 110 = 90%, 115 = 100% (the old F7 tier numbers). Item level alone tops out at 90%; enchants and runes are meant to fill the rest. | `starter_*`, `power_curve_*` | New |
+| A125 | **Worn gear is now the default power source**, so a fresh save plays at 50% power (White). F7 still forces White to Best in slot, then back to Worn gear. Autotests start at Best in slot. | `scripts/core/game.gd` | New |
+| A126 | F8 (testing key) pretends a week has passed, so you can open the cache without waiting. | `scripts/core/input_setup.gd` | New |
+| A127 | Names: Weekly Board, Wyrd Cache, Wanderer's gear. Milestones: Starter 95, Normal geared 100, Ready for Hard 105, Hard geared 110, Best in slot 115. | `track_names` | New |
+| A128 | Click gear in the bag (B) to wear it; the old piece takes its bag slot, and starter gear is thrown away. Upgrades show a green "▲ +N" in the bag, loot window and cache. | `scripts/items/equipment.gd`, `scripts/ui/hud.gd` | New |
+
+## Runewick hub town (added 2026-12-20, `specs/hub-town`)
+
+| ID | Assumption | Where | Kind |
+| --- | --- | --- | --- |
+| A110 | The hub is called **Runewick** (*rune* for the world's magic, *wick* from Norse *vík*, a bay). A harbour at dusk: quay south, Rune Square centre, Portal Circle north, Market Row east, Carver's Workshop west, Dummy Yard north-west. | `scripts/levels/runewick.gd` | New |
+| A111 | Runewick is now the **first scene**. Dungeon exit portals and a new Training Yard portal bring you back there. The Training Yard stays for class stones, the tide pool and sparring. | `project.godot`, `scripts/dungeon/dungeon_run.gd`, `scripts/levels/training_yard.gd` | New |
+| A112 | **Gold** comes only from selling gear (White 2 up to Cyan 200) and spare recipes (10) to vendors. Vendors don't buy materials. A new save starts with 0 gold. | `data/hub/runewick.tres` | New |
+| A113 | **Vendor stock:** Ingrid sells Rune Dust (5 for 25 gold), Sigil Shards (40) and Polishing Grit (120). Old Cathal sells four Tidebound recipes (Chest, Legs, Hands, Feet) at 50 gold each, the gearing spec's vendor price. | `data/hub/runewick.tres` | New |
+| A114 | **Enchant recipes:** each Tidebound piece gives +40 of one secondary stat and counts toward the set; it costs 5 Rune Dust (gearing spec). Boss recipes cost the gearing spec's boss cost plus 2 Drowned Salt (Saltgrave's own material); their effects aren't designed yet. Unknown recipes cost 10 Rune Dust and 2 Sigil Shards. | `data/hub/runewick.tres` | Spec + New |
+| A115 | **Enchants are stored on the gear** (an `enchant` key) and shown everywhere, but they don't change combat numbers yet, because combat still uses the F7 test gear level. | `scripts/hub/workshop.gd` | Scope |
+| A116 | A boss recipe you win is learned at once (as before), so the recipe item in your bag is a spare to sell. A bought recipe is learned at the workshop with **Learn**. | `scripts/hub/workshop.gd` | New |
+| A117 | **Dummy trial:** press E at the meter board, and your next hit starts a 60s trial. The best trial is saved per class and gear level. The board lists the last 5 fights. Fights end after the usual out-of-combat time. | `data/hub/runewick.tres` | New |
+| A118 | The Portal Circle shows **Wispmire Hollow** and **Cairnmoor** portals that stay dark until their scene files exist, then open by themselves. | `scripts/hub/hub_portal.gd` | New |
+| A119 | Autotests other than `hub` start in the Training Yard (as they used to) unless they name a scene, so old test commands still work. | `scripts/core/game.gd` | New |
+
+## Settings, controls and the tutorial (added 2026-12-20, spec `specs/settings-onboarding/spec.md`)
+
+| ID | Guess | Where | Status |
+| --- | --- | --- | --- |
+| A150 | **Esc opens the menu** when you have no target and no action camera (Esc still clears those first, like WoW). Start opens it on a controller. | `scripts/player/player.gd`, `scripts/core/settings.gd` | New |
+| A151 | **Solo pauses** while the menu is open; a group game won't pause. | `scripts/core/settings.gd` (`open_menu`) | New |
+| A152 | **Controller layout:** A jump, B dash, X/Y slots 1-2, RB/LB slots 3-4, RT/LT slots 5-6, L3 ultimate, D-pad up/right/left slots 8/10/11, D-pad down interact, R3 target, Back rest, Start menu. The 12-slot bar needs more buttons than a controller has, so Role and the bag start unset; bind them in Esc > Controls. | `scripts/core/input_setup.gd` (`PAD`) | New |
+| A153 | **One key and one controller input per action.** Binding a key another action uses swaps the two. Esc and F7 to F12 can't be bound. | `scripts/core/input_setup.gd` | New |
+| A154 | **UI scale 75% to 130%.** At 150% the HUD's fixed layout overlaps on a 1600x900 window, so the cap is 130% until the HUD is re-laid out. | `data/ui/settings_tuning.tres` | New |
+| A155 | **Tooltip sizes** Small 13, Normal 16 (default, was 14), Large 20. | `data/ui/settings_tuning.tres` | New |
+| A156 | **Telegraph kinds** from the old colours: red Danger, yellow Spread (Stormbrand), white Mark (Judgment), blue Hazard (waves). The colour-blind palette is Okabe-Ito (vermilion, yellow, pink-purple, blue), checked by a unit test under simulated protanopia, deuteranopia and tritanopia. Symbols `!`, `< >`, `v`, `~`. | `scripts/core/telegraph.gd`, `data/ui/settings_tuning.tres` | New |
+| A157 | **Tutorial lives in the Training Yard**, 15 steps, starts the first time you enter, skippable and restartable from the menu. Practice telegraphs and the Casting Dummy never deal damage. | `data/ui/tutorial.tres`, `scripts/levels/training_tutorial.gd` | New |
+| A158 | **Settings file is separate from progress** (`user://wyrdmark_settings.cfg`). Autotests use their own file and skip the tutorial unless they test it. | `scripts/core/settings.gd` | New |
+| A159 | Rest at full health ends at once, so the tutorial counts pressing Rest out of combat as done. | `scripts/levels/training_tutorial.gd` | New |
+
+## Cairnmoor open zone (added 2026-12-20, spec `specs/cairnmoor/spec.md`)
+
+| ID | Assumption | Where | Source |
+| --- | --- | --- | --- |
+| A180 | The zone is called **Cairnmoor**: a heath on the sea cliffs between town and the dungeons. Spots: Hubward Road, the Shieling, Wreck Point, Waystone Ridge, the Open Heath. | `scripts/levels/cairnmoor.gd` | New |
+| A181 | Weather loops 90s Clear, then a 30s Squall. In a squall anyone in the open (players and enemies) is Soaked, refreshed every 0.5s for 6s. | `data/zones/cairnmoor/zone.tres` | New |
+| A182 | A cairn ring (6m) or the Shieling's roof keeps the rain off. Ground effects (Ogham Stone, Rot Field) placed in a cairn ring last 50% longer. The Knight has no favour of its own beyond that yet. | `zone.tres`, `scripts/zone/zone_director.gd` | New |
+| A183 | Zone enemies use their own lighter scaling: health 80% / 140% / 200% and damage 85% / 95% / 105% for 1 / 2 / 3 players. No Hard mode in the zone. | `zone.tres`, `Game.use_scaling()` | New |
+| A184 | Events: Raiders at the Shieling (4 waves, hut 20,000 health; success leads to Drive Them to the Sea, failure to Retake the Shieling), Carve the Waystones (3 rings, 12s each solo, 150s limit), The Storm Aurochs (150,000 health, comes with a squall, 180s limit). Timings and health are in each event's `.tres`. | `data/zones/cairnmoor/events/` | New |
+| A185 | Each extra player inside an event's radius adds one enemy per wave. Carving goes 50% faster per extra player and pauses while an enemy stands in the ring. | event `.tres` files | New |
+| A186 | Rewards: Gold at 60% of the reference score, Silver at 30%, Bronze for any help. The reference is the top score or the event's `full_score`, whichever is higher, so solo players still need to pull their weight. Failure drops one tier. Gold 6 Rune Dust + 1 Sigil Shard, Silver 4, Bronze 2. Score = damage to event enemies + 300 per second on an objective. | `zone.tres`, `scripts/zone/zone_rules.gd` | New |
+| A187 | Waystone Stride: +15% move speed out of combat for 10 minutes; it ends when you leave Cairnmoor. | `zone.tres`, `Player.slow_multiplier()` | New |
+| A188 | Raiders walk to the hut and hit it with their auto-attack; walking within their aggro range or hitting them pulls them onto you. When you die, event enemies drop combat and go back to the objective. Unfinished events clear their enemies when they end. | `scripts/zone/event_enemy.gd`, `event_site.gd` | New |
+| A189 | New enemies: Moor Wolf (2 idle packs), Ebbwalker Raid Captain, Storm Aurochs and Aurochs Calf. Raiders reuse the Ebbwalkers, wights reuse Barrow Wights and Skeletons. | `data/enemies/` | New |
 
 ## Answered by Gabriel (2026-12-17)
 
@@ -151,7 +289,7 @@ Ability numbers are in `data/abilities/barrow_knight/` and `data/abilities/ogham
 21. A20: confirmed. Call the Thunderhead reads runes in carve order, so the order you carve matters.
 22. A22: confirmed. Thunderclap knocks back trash, not bosses.
 23. A41: **changed.** A pack still pulls together. New **social aggro**: an idle pack joins when an enemy from a fight is within 12m and in front of it (90° view cone). Both numbers are **[Guess]** in `dungeon.tres`. Pull fights back the way you came to take packs one at a time, or drag a fight toward the next pack to chain-pull on purpose. At 15m or more the Drowning Stair packs (16m apart) always pulled each other, so 12m was chosen.
-24. A34: **changed.** Boss arenas lock: when a boss engages, a see-through rune wall seals the arena until the boss dies or you die. The old "run 30m away to reset" is gone.
+24. A34: **changed.** Boss arenas lock: when a boss engages, see-through rune walls seal the arena until the boss dies or you die. (2026-12-20: walls now block only the entrance and exit doorways, D38.) The old "run 30m away to reset" is gone.
 25. A33: confirmed. A wipe keeps the Stonecircle done and you keep Seer's Blessing.
 26. A35: confirmed. Testing keys turn off Low Tide. They won't exist in a real release.
 27. A32: **changed.** Waves stay (every 12s, knock you into the water, Soak you). New: 4 driftwood logs on the Causeway path. Stand on one and the wave washes under you, but you fight from a small perch. Idea for later: more debris like this around the dungeon.
@@ -168,3 +306,35 @@ Ability numbers are in `data/abilities/barrow_knight/` and `data/abilities/ogham
 38. A53: confirmed, with a naming rule: only a dungeon's own loot, materials and enchants carry its theme. Shared systems, classes and materials get world-wide names, because there will be many classes and dungeons.
 39. Not asked one by one (A16, A17, A27, A29, A31, A36, A39, A44, A47, A50): kept as is until the first playtest.
 40. Enemies standing in the tide for 2s are Soaked, so the rising water feeds lightning arcs. New D25: water douses fire. Becoming Soaked removes Burning and future fire stacks (list in `combat_tuning.tres` `fire_auras`).
+
+## Mark ladder (added 2026-12-20, `specs/mark-ladder/spec.md`)
+
+Hard mode became a ladder of numbered tiers. All numbers are in `data/difficulty/marks.tres`.
+
+| ID | Assumption | Where | Kind |
+| --- | --- | --- | --- |
+| A130 | The tiers are called **Marks** (Mark 1 to Mark 10). Normal stays Normal. | `specs/mark-ladder/spec.md` | New |
+| A131 | Mark 1 = old Hard (+40% health, +25% damage). Each Mark above adds ×1.10 health and ×1.08 damage, compounding. Cap Mark 10 for v1. | `marks.tres` | New |
+| A132 | Par time 25:00 for Saltgrave (any party size), +10s per death. Under 60% / 80% / 100% of par gives +3 / +2 / +1. | `marks.tres` | New |
+| A133 | Running out of time does **not** lower your Mark (Mythic+ would lower it by 1). You still get your loot. | `scripts/core/game.gd` `finish_run` | New |
+| A134 | Testing keys (F9, F10, F11) make a run untimed, like Low Tide. | `scripts/dungeon/dungeon_run.gd` | New |
+| A135 | Affixes: one weekly focus affix at Mark 2+ (Hardened or Crowned), one rotating at Mark 4+, a second at Mark 7+. A 4-week loop that changes on Tuesday 00:00 UTC. | `marks.tres` `schedule` | New |
+| A136 | Four rotating affixes: Rallying (trash heals nearby trash 15% on death), Runeburst (4m burst where trash dies, 600 damage after 2.5s), Wyrdfall (3m strike under you every 12s, 800 damage), Downpour (everyone Soaked every 6s). Only pack trash sets off death affixes, never summoned adds; bosses never heal from Rallying. | `marks.tres` `affixes`, `scripts/dungeon/marks/affix_director.gd` | New |
+| A137 | Loot: item level +5 at Mark 1 and +2 per Mark after (Mark 10 = item level 123). Rarity step up, Cyan 0.1% and the clear streak start at Mark 1 and don't grow with the Mark. | `marks.tres`, `scripts/dungeon/loot_roller.gd` | New |
+| A138 | Mark 1 is open from the start while testing. The Mark Stone next to the red portal in the Training Yard picks the Mark (E steps up, wraps to 1). | `scripts/levels/mark_stone.gd` | New |
+| A139 | Hard's per-boss extras (not built yet) move to Mark 3+. Old saves' Hard clears count as Mark clears. | `specs/saltgrave-barrow/spec.md`, `scripts/core/game.gd` | New |
+
+## Putting the 14 pull requests together (2026-12-24)
+
+Fourteen features were built side by side, and some overlapped. These are the choices made while joining them.
+
+| ID | Assumption | Where | Kind |
+| --- | --- | --- | --- |
+| A190 | The party panel is on **O**. It was P, but P now opens your loadout. | `scripts/core/input_setup.gd` | New |
+| A191 | Anything that said "Hard" (weekly goals, the Wyrd Cache, cosmetic unlocks) now means **any Mark**. The Mark sets the reward tier. | `scripts/progression/`, `scripts/cosmetics/` | New |
+| A192 | The Mirror (change your look) doesn't open while you are in a party. | `scripts/levels/mirror.gd` | New |
+| A193 | The tutorial only runs when you play alone. A first-time player is told in Runewick where to find it. | `scripts/levels/training_tutorial.gd`, `scripts/levels/runewick.gd` | New |
+| A194 | In a party, weekly affixes and the Mark come from the host and hit everyone. Boss and trash specials can hit every party member. | `scripts/net/net.gd`, `scripts/dungeon/marks/` | New |
+| A195 | In Cairnmoor the host runs the events and weather. Each player gets their own reward. When someone dies in a party, the enemies keep fighting the others; alone, they reset. | `scripts/zone/zone_director.gd`, `scripts/levels/cairnmoor.gd` | New |
+| A196 | You reach Cairnmoor from Runewick's Portal Circle, not from the Training Yard. | `scripts/levels/runewick.gd` | New |
+| A197 | Selling or salvaging a fused piece asks you to confirm first, like other valuable gear. | `scripts/hub/shop.gd` | New |

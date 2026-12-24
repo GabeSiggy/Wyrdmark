@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"deathless_charge"
+display_name = "Deathless Charge"
+tooltip = "Movement, 15s cooldown. Charge an enemy up to 25m away, root it for 1s and gain 10 Grit."
+color = Color(0.6, 0.6, 0.55, 1)
+cooldown = 15.0
+on_gcd = false
+usable_while_silenced = true
+targeting = 0
+max_range = 25.0
+school = &"physical"
+damage = 200.0
+snaps_action_camera = false
+slot_kind = "movement"
+range_style = "melee"

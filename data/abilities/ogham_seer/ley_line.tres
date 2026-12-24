@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"ley_line"
+display_name = "Ley Line"
+tooltip = "Passive. When two of your Ogham Stones stand within 25m, a glowing line joins them. Allies standing on the line heal each second; enemies on it take damage."
+color = Color(0.6, 1.0, 0.7, 1)
+on_gcd = false
+targeting = 2
+slot_kind = "passive"
+range_style = "any"
+pairs_with = Array[StringName]([&"willow_step"])

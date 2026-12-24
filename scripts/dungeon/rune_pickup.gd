@@ -10,6 +10,7 @@ var _orb: MeshInstance3D
 
 func _ready() -> void:
 	super._ready()
+	host_only = true
 	touch_radius = 1.4
 	var color := Color(0.4, 1.0, 0.5) if kind == &"hunt_rune" else Color(1.0, 0.85, 0.3)
 	_orb = BarrowPieces.rune_orb(self, color, "Hunt Rune" if kind == &"hunt_rune" else "Name Rune")

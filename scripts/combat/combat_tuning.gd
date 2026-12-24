@@ -34,12 +34,15 @@ extends Resource
 @export_group("Soaked")
 @export var soaked_duration: float = 15.0
 @export var soaked_lightning_bonus: float = 0.20
-@export var chain_radius: float = 10.0
+## Arcs reach Soaked enemies this close to the target ("next to it"). [Guess]
+@export var chain_radius: float = 6.0
 ## How lightning spreads. Arc to Soaked: any lightning hit may arc TO Soaked enemies near the target.
 ## Chain through Soaked: the first rule, where lightning on a Soaked enemy hops between Soaked enemies.
 @export_enum("Arc to Soaked", "Chain through Soaked") var chain_rule: int = 0
 ## Arc to Soaked: chance for each arc. [Guess]
 @export var arc_chance: float = 0.5
+## Maelstrom: every arc succeeds and up to this many arcs leave each lightning hit. [Guess]
+@export var maelstrom_max_arcs: int = 4
 @export var water_seconds_to_soak: float = 2.0
 ## Water douses fire (dungeon spec D25): becoming Soaked removes these auras, and they can't be
 ## applied while Soaked. Burning is the Phoenix rune's stack; future fire debuffs go here too.
@@ -60,7 +63,38 @@ extends Resource
 @export var puddle_tick_seconds: float = 1.0
 @export var puddle_duration: float = 8.0
 
+@export_group("Movement")
+## How much you can steer while in the air (game feel spec G1). 0 = WoW: your sideways speed is
+## locked when you jump or step off a ledge, until you land. 1 = full steering.
+@export var air_control: float = 0.0
+
 @export_group("Lone Path (solo bonus)")
 ## Stormcaller at party size 1: +20% damage reduction, +50% self-heal and absorb.
 @export var lone_path_damage_reduction: Array[float] = [0.20, 0.10, 0.0]
 @export var lone_path_heal_bonus: Array[float] = [0.50, 0.0, 0.0]
+
+@export_group("Pull pressure (dungeon spec D27 to D31)")
+## Bleed: damage per second per stack, stack cap, seconds (refreshed by every new stack). [Guess]
+@export var bleed_damage_per_stack: float = 20.0
+@export var bleed_max_stacks: int = 8
+@export var bleed_seconds: float = 8.0
+## Rot: healing taken reduced by this much per stack. [Guess]
+@export var rot_per_stack: float = 0.04
+@export var rot_max_stacks: int = 6
+@export var rot_seconds: float = 8.0
+## Sunder: damage taken raised by this much per stack. [Guess]
+@export var sunder_per_stack: float = 0.04
+@export var sunder_max_stacks: int = 5
+@export var sunder_seconds: float = 10.0
+## Frenzy: enemies below their data's frenzy_below fraction deal more damage and attack faster.
+@export var frenzy_damage_bonus: float = 0.5
+@export var frenzy_attack_speed_bonus: float = 0.3
+## Silence from trash (Drowning Hush) lasts this long.
+@export var trash_silence_seconds: float = 3.0
+## After a trash stun, fear, root or silence ends, more trash CC does nothing for this long.
+@export var cc_immunity_seconds: float = 6.0
+
+@export_group("Enemy crits (dungeon spec D36)")
+## Trash hits can crit, like players do. [Guess]
+@export var enemy_crit_chance: float = 0.05
+@export var enemy_crit_multiplier: float = 1.5

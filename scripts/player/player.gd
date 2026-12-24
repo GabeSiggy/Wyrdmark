@@ -10,8 +10,12 @@ signal damaged(amount: float)
 
 const SPEED := 6.5
 const JUMP_VELOCITY := 6.0
-const MOUSE_SENSITIVITY := 0.005
 
+## Which class this character is. Your own Player takes Game.player_class; a friend's copy
+## (RemotePlayer) is told theirs.
+var class_id: StringName = &""
+## Network id of the machine that controls this character (1 offline and for the host).
+var peer_id: int = 1
 var tuning: CombatTuning
 var max_health: float = 10000.0
 var health: float = 10000.0
@@ -23,7 +27,13 @@ var carrying: StringName = &""
 var last_damage_time: float = -100.0
 var respawn_point: Vector3
 var external_velocity: Vector3 = Vector3.ZERO
+## A dash moves at a fixed speed for a fixed time, then stops (Riptide, Willow Step).
+var _dash_velocity: Vector3 = Vector3.ZERO
+var _dash_remaining: float = 0.0
 var is_moving: bool = false
+## Wispmire's Mire Grip (W5): only ticks in levels with a BogController.
+var mire_grip := MireGrip.new()
+var _mire_last_position: Vector3
 ## Set by the HUD each frame: the closest thing F would use.
 var nearby_interactable: Interactable = null
 
@@ -45,7 +55,17 @@ var targeting: TargetSelector
 var _gravity: float = 20.0
 var _pull_point: Vector3
 var _pull_remaining: float = 0.0
+## A slow drift (Morrigh's Devour). Unlike pull_toward it never interrupts casting
+## and does not count as moving, so casts keep going.
+var _drift_point: Vector3
+var _drift_speed: float = 0.0
+var _drift_stop: float = 0.0
+var _drift_remaining: float = 0.0
+## Sideways speed kept while airborne (WoW-style jumps, game feel spec G1).
+var _air_lock: Vector3 = Vector3.ZERO
 var _body_mat: StandardMaterial3D
+## The class model (models spec V13).
+var model: ClassModel
 var _base_color: Color = Color(0.22, 0.32, 0.5)
 var _carry_orb: MeshInstance3D
 var _carry_mat: StandardMaterial3D
@@ -53,6 +73,11 @@ var _carry_mat: StandardMaterial3D
 
 func _ready() -> void:
 	add_to_group(&"player")
+	# Every party member, local or not, is in "party" (group roles spec: threat, party buffs).
+	add_to_group(&"party")
+	if class_id == &"":
+		class_id = Game.player_class
+	peer_id = Net.local_peer_id()
 	tuning = load("res://data/tuning/combat_tuning.tres")
 	collision_layer = EnemyBase.LAYER_PLAYER
 	collision_mask = EnemyBase.LAYER_WORLD | EnemyBase.LAYER_ENEMY
@@ -66,16 +91,24 @@ func _ready() -> void:
 	combat.name = "Combat"
 	add_child(combat)
 	combat.ability_used.connect(_on_ability_used)
+	Feel.attach(self)
 	_build_body()
+	add_child(Nameplate.new())
+	Cosmetics.look_changed.connect(_rebuild_model)
 	_apply_gear()
 	health = max_health
 	Game.gear_changed.connect(_apply_gear)
 
 
-## Greybox look per class: a hooded Stormcaller with a staff, a broad armoured Barrow Knight
-## with a greatsword, or a green-robed Ogham Seer with a sling and a stone pouch.
+## Colours, body and wardrobe for the model. A friend's copy (RemotePlayer) uses their look, not yours.
+func model_look() -> Dictionary:
+	return Game.class_look(class_id)
+
+
+## Model per class (scripts/models/class_model.gd): a hooded Stormcaller with a staff, a broad
+## armoured Barrow Knight with a greatsword, or a green-robed Ogham Seer with a staff and stone pouch.
 func _build_body() -> void:
-	var look := Game.class_look(Game.player_class)
+	var look := model_look()
 	_base_color = look["body"]
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
@@ -84,23 +117,10 @@ func _build_body() -> void:
 	shape.shape = capsule
 	shape.position.y = 0.9
 	add_child(shape)
-	var body := MeshInstance3D.new()
-	var mesh := CapsuleMesh.new()
-	mesh.radius = 0.4
-	mesh.height = 1.8
-	body.mesh = mesh
-	body.position.y = 0.9
-	_body_mat = StandardMaterial3D.new()
-	_body_mat.albedo_color = _base_color
-	body.material_override = _body_mat
-	add_child(body)
-	match Game.player_class:
-		&"barrow_knight":
-			_build_knight_gear(look)
-		&"ogham_seer":
-			_build_seer_gear(look)
-		_:
-			_build_stormcaller_gear()
+	model = ClassModel.new().build(class_id, look)
+	model.host = self
+	add_child(model)
+	_body_mat = model.body_material
 	# Glowing orb overhead while carrying a rune
 	_carry_orb = MeshInstance3D.new()
 	var orb := SphereMesh.new()
@@ -116,105 +136,16 @@ func _build_body() -> void:
 	add_child(_carry_orb)
 
 
-func _part(mesh: Mesh, at: Vector3, color: Color, glow: float = 0.0) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.position = at
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	if glow > 0.0:
-		mat.emission_enabled = true
-		mat.emission = color
-		mat.emission_energy_multiplier = glow
-	mi.material_override = mat
-	add_child(mi)
-	return mi
-
-
-func _build_knight_gear(look: Dictionary) -> void:
-	# Helm with a glowing grave-light visor.
-	var helm := SphereMesh.new()
-	helm.radius = 0.32
-	helm.height = 0.62
-	_part(helm, Vector3(0, 1.66, 0), look["trim"])
-	var visor := BoxMesh.new()
-	visor.size = Vector3(0.36, 0.07, 0.1)
-	_part(visor, Vector3(0, 1.7, -0.28), Color(0.5, 1.0, 0.7), 2.5)
-	# Pauldrons.
-	for side in [-1.0, 1.0]:
-		var pauldron := SphereMesh.new()
-		pauldron.radius = 0.2
-		pauldron.height = 0.3
-		_part(pauldron, Vector3(0.42 * side, 1.4, 0), look["trim"])
-	# Two-handed greatsword on the back, blade pointing down.
-	var blade := BoxMesh.new()
-	blade.size = Vector3(0.12, 1.7, 0.04)
-	_part(blade, Vector3(0.15, 1.1, 0.35), Color(0.6, 0.7, 0.65))
-	var hilt := BoxMesh.new()
-	hilt.size = Vector3(0.45, 0.08, 0.08)
-	_part(hilt, Vector3(0.15, 1.95, 0.35), Color(0.3, 0.25, 0.2))
-
-
-func _build_seer_gear(look: Dictionary) -> void:
-	# Hood of leaves.
-	var hood := SphereMesh.new()
-	hood.radius = 0.31
-	hood.height = 0.58
-	_part(hood, Vector3(0, 1.62, 0.05), look["trim"])
-	# A staff carved with Ogham notches and a sling stone glowing at the top.
-	var staff := CylinderMesh.new()
-	staff.top_radius = 0.035
-	staff.bottom_radius = 0.045
-	staff.height = 1.7
-	_part(staff, Vector3(0.5, 0.95, -0.1), Color(0.45, 0.35, 0.2))
-	var stone := SphereMesh.new()
-	stone.radius = 0.1
-	stone.height = 0.2
-	_part(stone, Vector3(0.5, 1.85, -0.1), Color(0.7, 1.0, 0.6), 2.0)
-	# Stone pouch at the hip.
-	var pouch := SphereMesh.new()
-	pouch.radius = 0.15
-	pouch.height = 0.25
-	_part(pouch, Vector3(-0.38, 0.9, 0), Color(0.5, 0.42, 0.3))
-
-
-func _build_stormcaller_gear() -> void:
-	# Hood
-	var hood := MeshInstance3D.new()
-	var hood_mesh := SphereMesh.new()
-	hood_mesh.radius = 0.33
-	hood_mesh.height = 0.6
-	hood.mesh = hood_mesh
-	hood.position = Vector3(0, 1.62, 0.05)
-	var hood_mat := StandardMaterial3D.new()
-	hood_mat.albedo_color = Color(0.12, 0.18, 0.3)
-	hood.material_override = hood_mat
-	add_child(hood)
-	# Staff with a storm-glass tip
-	var staff := MeshInstance3D.new()
-	var staff_mesh := CylinderMesh.new()
-	staff_mesh.top_radius = 0.04
-	staff_mesh.bottom_radius = 0.05
-	staff_mesh.height = 2.0
-	staff.mesh = staff_mesh
-	staff.position = Vector3(0.5, 1.0, -0.15)
-	var staff_mat := StandardMaterial3D.new()
-	staff_mat.albedo_color = Color(0.35, 0.25, 0.18)
-	staff.material_override = staff_mat
-	add_child(staff)
-	var tip := MeshInstance3D.new()
-	var tip_mesh := SphereMesh.new()
-	tip_mesh.radius = 0.12
-	tip_mesh.height = 0.24
-	tip.mesh = tip_mesh
-	tip.position = Vector3(0.5, 2.05, -0.15)
-	var tip_mat := StandardMaterial3D.new()
-	tip_mat.albedo_color = Color(0.6, 0.9, 1.0)
-	tip_mat.emission_enabled = true
-	tip_mat.emission = Color(0.4, 0.8, 1.0)
-	tip_mat.emission_energy_multiplier = 2.0
-	tip.material_override = tip_mat
-	add_child(tip)
+## The wardrobe or Mirror changed your look (cosmetics spec K7): swap in a new model.
+func _rebuild_model() -> void:
+	var look := model_look()
+	_base_color = look["body"]
+	if model != null:
+		model.queue_free()
+	model = ClassModel.new().build(class_id, look)
+	model.host = self
+	add_child(model)
+	_body_mat = model.body_material
 
 
 func _build_camera() -> void:
@@ -267,8 +198,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				targeting.click_target(mb.position)
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var mm := event as InputEventMouseMotion
-		camera_yaw -= mm.relative.x * MOUSE_SENSITIVITY
-		camera_pitch = clampf(camera_pitch - mm.relative.y * MOUSE_SENSITIVITY, -1.3, 0.6)
+		# Sensitivity and invert-Y come from the settings menu (settings spec S11).
+		var turn := Settings.mouse_turn_per_pixel()
+		var y_sign := -1.0 if Settings.data.invert_mouse_y else 1.0
+		camera_yaw -= mm.relative.x * turn
+		camera_pitch = clampf(camera_pitch - mm.relative.y * turn * y_sign, -1.3, 0.6)
 	elif event.is_action_pressed(&"rest"):
 		start_rest()
 	elif event.is_action_pressed(&"interact"):
@@ -282,12 +216,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		if action_camera:
 			action_camera = false
 			_update_mouse_mode()
-		else:
+		elif targeting.current_target != null:
 			targeting.clear_target()
+		else:
+			# Nothing left to clear: Esc opens the settings menu (settings spec S1).
+			Settings.open_menu()
 
 
 func _update_mouse_mode() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if (mouselook or action_camera or aim_camera_active()) else Input.MOUSE_MODE_VISIBLE
+	var wants := mouselook or ((action_camera or aim_camera_active()) and GameWindow.open_count == 0)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if wants else Input.MOUSE_MODE_VISIBLE
 
 
 ## True while an aimed ability is casting or just fired: the action camera is forced on
@@ -299,6 +237,8 @@ func aim_camera_active() -> bool:
 
 
 func _on_ability_used(a: AbilityData) -> void:
+	if model != null:
+		model.use_ability(a)
 	if a.is_aimed() and a.snaps_action_camera:
 		_aim_camera_until = Game.time + tuning.aimed_camera_hold_seconds
 		_update_mouse_mode()
@@ -323,13 +263,30 @@ func _physics_process(delta: float) -> void:
 	var dir := (global_basis * Vector3(input.x, 0.0, input.y)).normalized()
 	var speed := SPEED * slow_multiplier()
 	var v := dir * speed
+	# WoW-style jumps: on the ground your keys set your speed; in the air you keep the
+	# speed you took off with (game feel spec G1). Turning the camera still turns you.
+	if is_on_floor():
+		_air_lock = v
+	else:
+		v = AirMotion.horizontal(_air_lock, v, tuning.air_control)
 	if _pull_remaining > 0.0:
 		_pull_remaining -= delta
 		var to := _pull_point - global_position
 		to.y = 0.0
 		v = to.normalized() * 14.0 if to.length() > 1.0 else Vector3.ZERO
+	if _drift_remaining > 0.0:
+		_drift_remaining -= delta
+		var dr := _drift_point - global_position
+		dr.y = 0.0
+		if dr.length() > _drift_stop:
+			v += dr.normalized() * _drift_speed
 	velocity.x = v.x + external_velocity.x
 	velocity.z = v.z + external_velocity.z
+	if _dash_remaining > 0.0:
+		# The dash replaces normal movement while it lasts, then ends with no slide.
+		_dash_remaining -= delta
+		velocity.x = _dash_velocity.x
+		velocity.z = _dash_velocity.z
 	if is_on_floor():
 		if Input.is_action_just_pressed(&"jump") and can_move():
 			velocity.y = JUMP_VELOCITY
@@ -341,6 +298,7 @@ func _physics_process(delta: float) -> void:
 	external_velocity.x = move_toward(external_velocity.x, 0.0, 18.0 * delta)
 	external_velocity.z = move_toward(external_velocity.z, 0.0, 18.0 * delta)
 	move_and_slide()
+	_update_mire_grip(delta)
 	is_moving = input.length() > 0.1 or not is_on_floor() or _pull_remaining > 0.0
 	# Water: Soaked after standing in it for 2s (dungeon spec D5).
 	if WaterZone.any_contains(get_tree(), global_position):
@@ -354,12 +312,35 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector3.ZERO
 
 
+## Wispmire W5: standing still on peat too long slows you until you move a few metres.
+## Movement is measured frame to frame, so knockbacks, pulls and dashes free you too.
+func _update_mire_grip(delta: float) -> void:
+	var bog := BogController.active(get_tree())
+	var before := _mire_last_position
+	_mire_last_position = global_position
+	if bog == null or is_dead:
+		return
+	var moved := Vector2(global_position.x - before.x, global_position.z - before.z).length()
+	var was := mire_grip.gripped
+	var gripped := mire_grip.update(delta, bog.is_grounded(global_position), moved, bog.tuning)
+	if gripped and not was:
+		auras.apply(&"mire_grip", INF, bog.tuning.mire_grip_slow)
+		Fx.floating_text(get_parent(), center() + Vector3(0, 1.5, 0), "Mire Grip!", Color(0.6, 0.45, 0.25))
+	elif was and not gripped:
+		auras.remove(&"mire_grip")
+
+
 func slow_multiplier() -> float:
 	var m := 1.0
+	if auras.has(&"mire_grip"):
+		m *= 1.0 - auras.value(&"mire_grip")
 	if auras.has(&"grave_chill"):
 		m *= 1.0 - 0.1 * auras.value(&"grave_chill")
 	if auras.has(&"fog_bank"):
 		m *= 1.3
+	# Waystone Stride (zone spec Z18): faster out of combat in Cairnmoor.
+	if auras.has(&"waystone_stride") and not in_combat():
+		m *= 1.0 + auras.value(&"waystone_stride")
 	return maxf(m, 0.3)
 
 
@@ -369,19 +350,42 @@ func _process(delta: float) -> void:
 	if aim_on != _aim_camera_was_on:
 		_aim_camera_was_on = aim_on
 		_update_mouse_mode()
+	_controller_look(delta)
+	camera.fov = Settings.data.fov
 	# Camera follows smoothly.
 	pivot.global_position = global_position + Vector3(0, 1.7, 0)
 	pivot.rotation = Vector3(camera_pitch, camera_yaw, 0.0)
 	spring.spring_length = lerpf(spring.spring_length, zoom, 10.0 * delta)
+	_party_check -= delta
+	if _party_check <= 0.0:
+		_party_check = 0.5
+		_refresh_party_buffs()
 	if is_dead:
 		return
 	var expired := auras.tick(delta)
 	if &"bindrune_seal" in expired:
 		bound()
+	# Birch Blessing (G15): a little healing every second in combat.
+	var regen := party_buff("regen_per_second")
+	if regen > 0.0 and in_combat() and health < max_health:
+		health = minf(max_health, health + max_health * regen * receive_heal_multiplier() * delta)
 	# Slow out-of-combat regen; Rest (C) is the fast way back to full.
 	if not in_combat() and health < max_health:
 		health = minf(max_health, health + max_health * tuning.out_of_combat_heal_per_second * delta)
 	_tick_rest(delta)
+	# Pull pressure (dungeon spec D28, D33): Bleed stacks and Death Throes tick every frame.
+	if auras.has(&"bleed"):
+		var bleed := ThreatMath.bleed_per_second(auras.value(&"bleed"), tuning.bleed_damage_per_stack)
+		take_damage(bleed * delta * Game.enemy_damage_scale(), &"physical", "Bleed", false)
+	if not _death_throes.is_empty():
+		var dps := 0.0
+		var keep: Array[Vector2] = []
+		for t in _death_throes:
+			dps += t.x
+			if t.y - delta > 0.0:
+				keep.append(Vector2(t.x, t.y - delta))
+		_death_throes = keep
+		take_damage(dps * delta, &"shadow", "Death Throes", false)
 	# Blood Scrawl bleed (Morrigh).
 	if auras.has(&"blood_scrawl"):
 		take_damage(max_health * 0.012 * delta * Game.enemy_damage_scale(), &"physical", "Blood Scrawl", false)
@@ -393,8 +397,65 @@ func _process(delta: float) -> void:
 	_body_mat.albedo_color = _base_color.lerp(Color(0.2, 0.5, 1.0), 0.5 if is_soaked() else 0.0)
 
 
+# ---------------------------------------------------------------- group roles (party buffs, threat)
+
+## Party buff multipliers (group roles spec G9), refreshed every half second.
+var party_buffs: Array[StringName] = []
+var _party_mults: Dictionary = {}
+var _party_check: float = 0.0
+
+
+func party_class_id() -> StringName:
+	return class_id if class_id != &"" else Game.player_class
+
+
+func threat_multiplier() -> float:
+	return combat.threat_multiplier() if combat != null else 1.0
+
+
+## Testing stand-in for slotted passives until the loadout pool (build discovery, PR 16) is in:
+## autotests put buff ids here.
+var debug_party_buff_ids: Array[StringName] = []
+
+
+## The party buffs and curses this player brings: its class options that are slotted as loadout
+## passives (group roles spec G16). Each also applies to the player, solo too (G9).
+func party_buff_ids() -> Array[StringName]:
+	var list: Array[StringName] = []
+	for id in GroupBuffs.options(party_class_id()):
+		if id in debug_party_buff_ids or (combat != null and combat.has_method(&"has_passive") and combat.call(&"has_passive", id)):
+			list.append(id)
+	return list
+
+
+## "physical_damage", "mana_regen" (multipliers) or "regen_per_second" from party buffs (solo: none).
+func party_buff(key: String) -> float:
+	return float(_party_mults.get(key, 0.0 if key == "regen_per_second" else 1.0))
+
+
+func _refresh_party_buffs() -> void:
+	var gt := GroupRolesTuning.load_default()
+	var buffs := GroupBuffs.active(GroupBuffs.party_choices(get_tree()), gt)
+	if buffs == party_buffs:
+		return
+	party_buffs = buffs
+	_party_mults = GroupBuffs.multipliers(buffs)
+	_apply_gear()
+
+
+## Right-stick camera (settings spec S9, S10). The stick deadzone is set on the look actions.
+func _controller_look(delta: float) -> void:
+	var look := Input.get_vector(&"look_left", &"look_right", &"look_up", &"look_down")
+	if look == Vector2.ZERO:
+		return
+	var rate := Settings.pad_turn_per_second() * delta
+	var y_sign := -1.0 if Settings.data.invert_pad_y else 1.0
+	camera_yaw -= look.x * rate
+	camera_pitch = clampf(camera_pitch - look.y * rate * y_sign, -1.3, 0.6)
+
+
 func gear_power() -> float:
-	return tuning.gear_tier_power[clampi(Game.gear_tier, 0, tuning.gear_tier_power.size() - 1)]
+	return Game.gear_power(tuning)
 
 
 func _apply_gear() -> void:
@@ -482,6 +543,8 @@ func take_damage(amount: float, school: StringName, source_name: String, show_te
 	if school == &"lightning" and is_soaked():
 		amount *= 1.0 + tuning.soaked_lightning_bonus
 	amount *= 1.0 - lone_path_damage_reduction()
+	if auras.has(&"sunder"):
+		amount *= ThreatMath.sunder_damage_multiplier(auras.value(&"sunder"), tuning.sunder_per_stack)
 	if combat != null:
 		amount *= combat.damage_taken_multiplier()
 	# Shields soak damage before health does (Tide Barrier, Bone shield, Rowan Ward).
@@ -529,12 +592,19 @@ func shield_total() -> float:
 	return total
 
 
+## Class multiplier on healing received (Unquiet Rest doubles it).
+func receive_heal_multiplier() -> float:
+	var m := combat.healing_taken_multiplier() if combat != null else 1.0
+	if auras.has(&"rot"):
+		m *= ThreatMath.rot_heal_multiplier(auras.value(&"rot"), tuning.rot_per_stack)
+	return m
+
+
 ## Heals the player. Returns how much health was actually restored (overhealing doesn't count).
 func receive_heal(amount: float, show_text: bool = true) -> float:
 	if is_dead or amount <= 0.0:
 		return 0.0
-	if combat != null:
-		amount *= combat.healing_taken_multiplier()
+	amount *= receive_heal_multiplier()
 	var before := health
 	health = minf(max_health, health + amount)
 	if show_text and amount >= 1.0:
@@ -551,17 +621,22 @@ func die(source_name: String) -> void:
 		combat.on_player_died()
 	carrying = &""
 	auras.clear()
+	_death_throes.clear()
 	rotation.z = deg_to_rad(80)
 	died.emit()
 
 
 func respawn() -> void:
+	mire_grip.reset()
 	is_dead = false
 	health = max_health
 	auras.clear()
 	water_seconds = 0.0
 	external_velocity = Vector3.ZERO
+	_dash_remaining = 0.0
 	_pull_remaining = 0.0
+	_drift_remaining = 0.0
+	_air_lock = Vector3.ZERO
 	velocity = Vector3.ZERO
 	rotation.z = 0.0
 	global_position = respawn_point
@@ -575,6 +650,35 @@ func pull_toward(point: Vector3, seconds: float) -> void:
 	_pull_remaining = seconds
 	if combat:
 		combat.interrupt_own_cast("pulled")
+
+
+## Dash `distance` metres along `dir` over `seconds`, then stop. Pulls and knockbacks are separate.
+func dash(dir: Vector3, distance: float, seconds: float) -> void:
+	var flat := Vector3(dir.x, 0.0, dir.z)
+	if flat.length() < 0.01 or distance <= 0.0:
+		return
+	seconds = maxf(seconds, 0.05)
+	_dash_velocity = AbilityData.dash_velocity(flat, distance, seconds)
+	_dash_remaining = seconds
+
+
+## Stop any pull in progress (used when a boss is skipped).
+func cancel_pull() -> void:
+	_pull_remaining = 0.0
+	_drift_remaining = 0.0
+
+
+## Slowly drag the player toward a point, stopping `stop_distance` away from it.
+## Does not interrupt casts and does not count as moving (Devour, models spec V8).
+func drift_toward(point: Vector3, speed: float, stop_distance: float, seconds: float) -> void:
+	_drift_point = point
+	_drift_speed = speed
+	_drift_stop = stop_distance
+	_drift_remaining = seconds
+
+
+func stop_drift() -> void:
+	_drift_remaining = 0.0
 
 
 func knockback(from: Vector3, strength: float) -> void:
@@ -599,6 +703,61 @@ func stun(seconds: float, label: String = "Stunned") -> void:
 
 func root(seconds: float) -> void:
 	auras.apply(&"rooted", seconds)
+
+
+# ---------------------------------------------------------------- pull pressure (dungeon spec D27 to D33)
+
+## Death Throes stacks: x = damage per second, y = seconds left.
+var _death_throes: Array[Vector2] = []
+
+
+## D27: one more stack of a trash threat (&"bleed", &"rot" or &"sunder"); all stacks refresh.
+func add_threat_stack(threat: StringName) -> void:
+	if is_dead:
+		return
+	var cap := 0
+	var seconds := 0.0
+	match threat:
+		&"bleed":
+			cap = tuning.bleed_max_stacks
+			seconds = tuning.bleed_seconds
+		&"rot":
+			cap = tuning.rot_max_stacks
+			seconds = tuning.rot_seconds
+		&"sunder":
+			cap = tuning.sunder_max_stacks
+			seconds = tuning.sunder_seconds
+		_:
+			return
+	auras.apply(threat, seconds, ThreatMath.add_stack(auras.value(threat), cap))
+
+
+## D31: crowd control from trash. Does nothing while CC immune; afterwards you are immune for a while.
+## kind: &"stun", &"root" or &"silence". Returns true if it landed.
+func trash_cc(kind: StringName, seconds: float, label: String) -> bool:
+	if is_dead:
+		return false
+	if auras.has(&"cc_immune"):
+		Fx.floating_text(get_parent(), center() + Vector3(0, 1.4, 0), "Immune", Color(0.9, 0.9, 0.6))
+		return false
+	match kind:
+		&"stun":
+			stun(seconds, label)
+		&"root":
+			root(seconds)
+		&"silence":
+			auras.apply(&"silenced", seconds)
+			Game.announce(label + "!", Color(1.0, 0.5, 0.3))
+			if combat:
+				combat.interrupt_own_cast("silenced")
+	auras.apply(&"cc_immune", seconds + tuning.cc_immunity_seconds)
+	return true
+
+
+## D33: a Death Throes stack (Hard mode).
+func add_death_throes(damage_per_second: float, seconds: float) -> void:
+	if not is_dead:
+		_death_throes.append(Vector2(damage_per_second, seconds))
 
 
 ## Hrafnkel's Bindrune Seal ran out: rooted and silenced for 4s.

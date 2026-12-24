@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"thunder_fist"
+display_name = "Thunder Fist"
+tooltip = "Melee, instant, no cooldown. A lightning punch that arcs to Soaked enemies near the target, like Lightning Bolt. Carves Spark."
+color = Color(0.95, 0.85, 0.35, 1)
+resource_cost = 6.0
+targeting = 0
+max_range = 5.0
+school = &"lightning"
+damage = 700.0
+chain_targets = 2
+carves_rune = &"spark"
+snaps_action_camera = false
+slot_kind = "core"
+range_style = "melee"
+pairs_with = Array[StringName]([&"breaker"])

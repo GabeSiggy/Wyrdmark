@@ -14,6 +14,7 @@ var _hands: Array[MeshInstance3D] = []
 
 func _ready() -> void:
 	super._ready()
+	host_only = true
 	touch_radius = 1.3
 	var slab := MeshInstance3D.new()
 	var box := BoxMesh.new()

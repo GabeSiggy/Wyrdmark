@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"long_shackle"
+display_name = "Long Shackle"
+tooltip = "Passive. Barrow Chains reaches 10m further and carves Grave."
+color = Color(0.6, 0.6, 0.55, 1)
+on_gcd = false
+targeting = 2
+slot_kind = "passive"
+range_style = "ranged"
+pairs_with = Array[StringName]([&"barrow_chains"])

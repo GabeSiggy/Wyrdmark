@@ -1,0 +1,201 @@
+extends Node
+## Plays Runewick by itself (hub spec HT7): visits every station, buys, sells, salvages,
+## learns and enchants, runs a short dummy trial, checks the closed portal, and saves
+## screenshots to user://screenshots. Your real bag, gold and best trials are put back after.
+## Run with:  godot --path . res://scenes/runewick.tscn -- --autotest=hub
+## (add --headless to only run the checks). Exit code 0 = every check passed.
+
+const ClassBot = preload("res://tests/class_bot.gd")
+
+var shots_dir := "user://screenshots"
+var _fails: int = 0
+var _saved_bag: Array
+var _saved_gold: int
+var _saved_recipes: Array
+var _saved_trials: Dictionary
+
+
+func _ready() -> void:
+	DirAccess.make_dir_recursive_absolute(shots_dir)
+	Game.debug_god_mode = true
+	_saved_bag = Game.bag.to_save()
+	_saved_gold = Game.gold
+	_saved_recipes = Game.won_recipes.duplicate()
+	_saved_trials = Game.best_trials.duplicate()
+	Game.bag = Bag.new()
+	Game.gold = 0
+	Game.won_recipes = []
+	Game.best_trials = {}
+	run.call_deferred()
+
+
+func check(cond: bool, what: String) -> void:
+	print(("  ok   " if cond else "  FAIL ") + what)
+	if not cond:
+		_fails += 1
+
+
+func shot(shot_name: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [shots_dir, shot_name])
+	print("screenshot ", shot_name)
+
+
+func wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
+
+
+func player() -> Player:
+	return get_tree().get_first_node_in_group(&"player") as Player
+
+
+func find(script_class: String) -> Array[Node]:
+	var out: Array[Node] = []
+	for n in get_tree().current_scene.get_children():
+		var s := n.get_script() as Script
+		if s != null and s.get_global_name() == script_class:
+			out.append(n)
+	return out
+
+
+## Stands the player in front of a node (on its +Z side) facing it.
+func go_to(n: Node3D, dist: float = 3.0, side: Vector3 = Vector3(0, 0, 1)) -> void:
+	var p := player()
+	p.global_position = n.global_position + side * dist + Vector3(0, 0.3, 0)
+	p.velocity = Vector3.ZERO
+	var to := n.global_position - p.global_position
+	p.camera_yaw = atan2(-to.x, -to.z)
+	p.rotation.y = p.camera_yaw
+	await wait(0.4)
+
+
+func run() -> void:
+	await wait(1.0)
+	var p := player()
+	var scene := get_tree().current_scene
+	p.camera_pitch = -0.2
+	p.zoom = 10.0
+	check(scene.name == "Runewick", "H1 the game starts in Runewick")
+	check(p.global_position.distance_to(scene.get("spawn_points")[0]) < 1.0, "H4 the player arrives on the quay spawn point")
+	check(Game.enemy_health_scale() > 0.0 and get_tree().get_nodes_in_group(&"enemies").all(func(e: Node) -> bool: return e is TrainingDummy), "H3 the only attackable things in town are dummies")
+	await shot("hub_arrival")
+	p.camera_yaw = PI
+	await wait(0.3)
+	await shot("hub_harbour")
+	p.camera_yaw = 0.0
+
+	var window := get_tree().get_first_node_in_group(&"hub_window") as HubWindow
+	# Market: give some gold and a spare gear piece, buy dust and a recipe, sell the piece.
+	Game.gold = 200
+	Game.bag.add({"kind": "gear", "name": "Hawser Belt", "rarity": "Blue", "slot": "Waist", "item_level": 100, "stats": "+40 Crit"})
+	Game.bag.add({"kind": "gear", "name": "Barrow King's Hauberk", "rarity": "Purple", "slot": "Chest", "item_level": 100, "stats": "+40 Haste"})
+	Game.bag.add({"kind": "gear", "name": "Wreckwalker Boots", "rarity": "Green", "slot": "Feet", "item_level": 100, "stats": "+40 Mastery"})
+	var stalls := find("VendorStall")
+	check(stalls.size() == 2, "H11 H12 two vendors on Market Row")
+	var mats: VendorStall = stalls[0] if stalls[0].vendor_id == "materials" else stalls[1]
+	var recipes: VendorStall = stalls[1] if mats == stalls[0] else stalls[0]
+	await go_to(mats, 4.0)
+	await shot("hub_market")
+	mats.interact(p)
+	check(window.visible, "H10 E at a stall opens the trade window")
+	mats.call(&"_buy", mats.data.vendors["materials"]["items"][0])
+	check(Game.bag.count_of("Rune Dust") == 5 and Game.gold == 175, "H10 bought 5 Rune Dust for 25 gold")
+	await wait(0.2)
+	await shot("hub_vendor_window")
+	mats.call(&"_sell", 0, false)
+	check(Game.gold == 187 and Game.bag.count_of("Hawser Belt") == 0, "H9 sold a Blue belt for 12 gold")
+	window.close_window()
+	await go_to(recipes, 4.0)
+	recipes.interact(p)
+	recipes.call(&"_buy", recipes.data.vendors["recipes"]["items"][0])
+	check(Game.bag.count_of("Recipe: Enchant Chest: Tidebound") == 1 and Game.gold == 137, "H12 bought the Tidebound chest recipe for 50 gold")
+	window.close_window()
+
+	# Workshop: learn, enchant the chest, salvage the boots.
+	var bench := find("WorkshopBench")[0] as WorkshopBench
+	await go_to(bench, 4.0)
+	bench.interact(p)
+	var ri := -1
+	for i in Game.bag.items.size():
+		if Game.bag.items[i].get("kind") == "recipe":
+			ri = i
+	bench.call(&"_learn", ri)
+	check("Enchant Chest: Tidebound" in Game.won_recipes, "H14 learned the recipe at the workshop")
+	var chest := -1
+	for i in Game.bag.items.size():
+		if Game.bag.items[i].get("slot") == "Chest":
+			chest = i
+	bench.call(&"_pick", chest)
+	bench.call(&"_enchant", "Enchant Chest: Tidebound", false)
+	var enchanted := false
+	for it in Game.bag.items:
+		if it.get("slot") == "Chest" and it.get("enchant") == "Enchant Chest: Tidebound":
+			enchanted = true
+	check(enchanted and Game.bag.count_of("Rune Dust") == 0, "H15 enchanted the chest for 5 Rune Dust")
+	var boots := -1
+	for i in Game.bag.items.size():
+		if Game.bag.items[i].get("slot") == "Feet":
+			boots = i
+	bench.call(&"_salvage", boots, false)
+	check(Game.bag.count_of("Wreckwalker Boots") == 0 and Game.bag.count_of("Rune Dust") >= 3, "H13 salvaged Green boots into 3-5 Rune Dust")
+	await wait(0.2)
+	await shot("hub_workshop_window")
+	window.close_window()
+	await shot("hub_workshop")
+
+	# Weekly board.
+	var board := find("HubWeeklyBoard")[0] as HubWeeklyBoard
+	await go_to(board, 4.0, Vector3(sin(deg_to_rad(20)), 0, cos(deg_to_rad(20))))
+	board.interact(p)
+	check(window.visible, "H21 the Weekly Board opens its window")
+	await wait(0.2)
+	await shot("hub_weekly_window")
+	window.close_window()
+
+	# Dummy Yard: a short trial.
+	var sign := find("MeterBoardSign")[0] as MeterBoardSign
+	sign.board.trial_seconds = 8.0
+	sign.interact(p)
+	check(sign.board.trial_armed, "H20 E at the meter board arms a trial")
+	var dummies := get_tree().get_nodes_in_group(&"enemies")
+	var target: EnemyBase = null
+	for d in dummies:
+		if (d as TrainingDummy).display_name == "Pack Dummy":
+			target = d
+			break
+	p.global_position = target.global_position + Vector3(0, 0.3, 9)
+	var t := 0.0
+	while t < 10.0:
+		ClassBot.step(p, target)
+		await wait(0.1)
+		t += 0.1
+	check(not Game.best_trials.is_empty() and float(Game.best_trials.values()[0]) > 0.0, "H20 the trial finished and saved a best DPS")
+	check(sign.board.in_fight() or not sign.board.recent.is_empty(), "H18 the board tracked the fight")
+	p.global_position = sign.global_position + Vector3(0, 0.3, 14)
+	var to := sign.global_position - p.global_position
+	p.camera_yaw = atan2(-to.x, -to.z)
+	await wait(0.4)
+	await shot("hub_dummy_yard")
+
+	# Portal Circle: the Wispmire portal is closed.
+	var closed: HubPortal = null
+	for n in find("HubPortal"):
+		if (n as HubPortal).destination == &"wispmire":
+			closed = n
+	check(closed != null and not closed.is_open() and closed.current_prompt(p).contains("not open"), "H6 Wispmire Hollow's portal says it isn't open yet")
+	p.global_position = Vector3(0, 0.3, -10)
+	p.camera_yaw = 0.0
+	p.camera_pitch = -0.15
+	await wait(0.5)
+	await shot("hub_portals")
+
+	# Put the real save back.
+	Game.bag.load_from(_saved_bag)
+	Game.gold = _saved_gold
+	Game.won_recipes = _saved_recipes
+	Game.best_trials = _saved_trials
+	Game.save_progress()
+	print("hub autotest: %d failed" % _fails)
+	get_tree().quit(1 if _fails > 0 else 0)

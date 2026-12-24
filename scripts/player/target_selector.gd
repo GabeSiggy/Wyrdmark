@@ -36,6 +36,9 @@ func mode_name() -> String:
 func _process(_delta: float) -> void:
 	if current_target != null and (not is_instance_valid(current_target) or current_target.is_dead):
 		set_target(null)
+	# Wispmire fog (W1): a locked enemy that drifts out of sight is dropped. [Guess, A75]
+	if current_target != null and not can_see(current_target):
+		set_target(null)
 	var found := _find_reticle_target()
 	if found != reticle_target:
 		if reticle_target != null and is_instance_valid(reticle_target):
@@ -54,6 +57,16 @@ func alive_enemies() -> Array[EnemyBase]:
 	return list
 
 
+## Fog (Wispmire spec W1, W2): in a bog level you can only lock enemies inside your sight range,
+## unless you stand in a clear patch. Outside the bog every enemy counts as seen.
+func can_see(e: EnemyBase) -> bool:
+	var bog := BogController.active(get_tree())
+	if bog == null or player == null:
+		return true
+	var d := player.global_position.distance_to(e.global_position)
+	return BogRules.can_lock(d, bog.sight_from(player.global_position), bog.in_clear_patch(player.global_position))
+
+
 func _find_reticle_target() -> EnemyBase:
 	if player == null or player.camera == null:
 		return null
@@ -64,7 +77,7 @@ func _find_reticle_target() -> EnemyBase:
 	var best_angle := RETICLE_ANGLE
 	for e in alive_enemies():
 		var to := e.center() - origin
-		if player.global_position.distance_to(e.global_position) > MAX_RANGE:
+		if player.global_position.distance_to(e.global_position) > MAX_RANGE or not can_see(e):
 			continue
 		var ang := rad_to_deg(fwd.angle_to(to.normalized()))
 		# Allow a wider angle for big or close enemies.
@@ -107,7 +120,7 @@ func tab_target() -> void:
 	for e in alive_enemies():
 		var to := e.global_position - player.global_position
 		to.y = 0.0
-		if to.length() > MAX_RANGE:
+		if to.length() > MAX_RANGE or not can_see(e):
 			continue
 		if to.length() > 2.0 and fwd.dot(to.normalized()) < 0.0:
 			continue
@@ -129,7 +142,7 @@ func click_target(screen_pos: Vector2) -> void:
 	if hit.is_empty():
 		return
 	var e := hit.collider as EnemyBase
-	if e != null:
+	if e != null and can_see(e):
 		set_target(e)
 
 

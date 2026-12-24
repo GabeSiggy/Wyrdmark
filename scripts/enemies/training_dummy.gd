@@ -42,9 +42,9 @@ func _on_damaged(_hit: HitInfo) -> void:
 
 func _process(delta: float) -> void:
 	super._process(delta)
-	if hit_back_damage <= 0.0 or Game.time - _last_hit_time > 5.0:
+	if is_puppet() or hit_back_damage <= 0.0 or Game.time - _last_hit_time > 5.0:
 		return
-	var p := get_tree().get_first_node_in_group(&"player") as Player
+	var p := attack_target()
 	if p == null or p.is_dead or p.global_position.distance_to(global_position) > hit_back_range:
 		return
 	_swing_timer -= delta

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ZoneEventData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/zone/zone_event_data.gd" id="1_event"]
+
+[resource]
+script = ExtResource("1_event")
+id = &"drive_to_sea"
+title = "Drive Them to the Sea"
+objective = "The raid captain is waiting at his longboat on Wreck Point. Finish him."
+kind = &"kill"
+site = &"wreck_point"
+radius = 30.0
+time_limit = 150.0
+starts_on = &"chain"
+cooldown = 0.0
+waves = 1
+wave_enemies = Array[StringName]([&"ebbwalker_captain", &"ebbwalker_raider"])
+extras = Array[StringName]([&"ebbwalker_tidecaller", &"ebbwalker_raider"])
+full_score = 30000.0

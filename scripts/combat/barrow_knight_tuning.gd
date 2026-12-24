@@ -69,5 +69,5 @@ extends Resource
 @export var lone_path_damage_bonus: Array[float] = [0.9, 0.4, 0.0]
 ## Damage reduction by party size: the solo tank is the hardest class to kill. [Guess]
 @export var lone_path_damage_reduction: Array[float] = [0.45, 0.2, 0.0]
-## Threat multiplier for groups (threat isn't built yet; solo it does nothing).
+## Threat per point of damage, times this (group roles spec G1). Solo it does nothing. [Guess] 5x
 @export var threat_multiplier: float = 5.0

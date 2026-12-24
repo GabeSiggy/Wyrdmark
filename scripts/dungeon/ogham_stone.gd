@@ -10,6 +10,7 @@ var _lit: bool = false
 
 func _ready() -> void:
 	super._ready()
+	host_only = true
 	touch_radius = 1.8
 	Greybox.pillar(self, 0.7, 3.2, Vector3.ZERO, Color(0.42, 0.44, 0.46))
 	_rune = MeshInstance3D.new()

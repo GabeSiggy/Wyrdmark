@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"static"
+display_name = "Static"
+tooltip = "Passive. Each lightning arc to another enemy gives 1 Static (up to 10). At 10, your next Lightning Bolt is instant and Overloads, hitting twice."
+color = Color(0.95, 0.9, 0.4, 1)
+on_gcd = false
+targeting = 2
+slot_kind = "passive"
+range_style = "ranged"
+pairs_with = Array[StringName]([&"maelstrom"])

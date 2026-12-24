@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PartyBotData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/party/party_bot_data.gd" id="1_bot"]
+
+[resource]
+script = ExtResource("1_bot")
+id = &"striker"
+display_name = "Striker"
+party_buffs = Array[StringName]([&"squall_hex"])
+role = &"dps"
+class_id = &"stormcaller"
+max_health = 10000.0
+damage_per_second = 1600.0
+attack_seconds = 1.5
+preferred_range = 12.0
+move_speed = 6.0
+body_color = Color(0.22, 0.32, 0.5, 1)

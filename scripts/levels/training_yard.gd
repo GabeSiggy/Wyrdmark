@@ -13,19 +13,30 @@ func _ready() -> void:
 	_spawn_dummies()
 	_build_portals()
 	_build_class_corner()
+	var bench := CarvingBench.new()
+	add_child(bench)
+	bench.position = Vector3(12, 0, 14)
+	bench.rotation.y = -PI / 2.0
+	_build_weekly_board()
 	player = Player.new()
 	player.name = "Player"
 	add_child(player)
 	player.global_position = Vector3(0, 0.2, 14)
 	player.respawn_point = player.global_position
+	Net.setup_level(self, player, [Vector3(0, 0.2, 14), Vector3(-2.5, 0.2, 14), Vector3(2.5, 0.2, 14)])
 	hud = Hud.new()
 	add_child(hud)
 	hud.bind(player)
 	player.died.connect(_on_player_died)
+	# First-time tutorial (settings spec S16); it hides itself once done or skipped.
+	var tutorial := TrainingTutorial.new()
+	tutorial.name = "Tutorial"
+	tutorial.setup(player, hud)
+	add_child(tutorial)
 	var hint := "Drench the dummies (1), then chain Lightning Bolt (2) through them."
 	match Game.player_class:
 		&"barrow_knight":
-			hint = "Let the sparring dummies hit you to build Grit, then spend it on Death's Toll (6)."
+			hint = "Let the sparring dummies hit you to build Grit, then spend it on Death's Toll (T)."
 		&"ogham_seer":
 			hint = "Aim Pebble Shot (1) at the sparring partner to heal, or at dummies to hurt them."
 	Game.announce("Training Yard (%s). %s" % [Game.class_title(Game.player_class), hint], Color(0.7, 0.9, 1.0))
@@ -90,12 +101,30 @@ func _build_portals() -> void:
 	normal.title = "Saltgrave Barrow (Normal)"
 	add_child(normal)
 	normal.position = Vector3(-8, 0, 24)
-	var hard := Portal.new()
-	hard.destination = &"saltgrave_hard"
-	hard.title = "Saltgrave Barrow (Hard)"
-	hard.color = Color(0.9, 0.35, 0.3)
-	add_child(hard)
-	hard.position = Vector3(8, 0, 24)
+	var marked := Portal.new()
+	marked.destination = &"saltgrave_mark"
+	marked.title = "Saltgrave Barrow (Mark %d)" % Game.picked_mark
+	marked.color = Color(0.9, 0.35, 0.3)
+	add_child(marked)
+	marked.position = Vector3(8, 0, 24)
+	# The Mark Stone picks which Mark the red portal opens (mark ladder spec L1).
+	var stone := MarkStone.new()
+	stone.portal = marked
+	add_child(stone)
+	stone.position = Vector3(12.5, 0, 22)
+	# Test room for dungeon 2's bog rules (Wispmire spec WT1).
+	var bog := Portal.new()
+	bog.destination = &"bog_yard"
+	bog.title = "Bog Yard (Wispmire test)"
+	bog.color = Color(0.55, 0.8, 0.45)
+	add_child(bog)
+	bog.position = Vector3(22, 0, 18)
+	var home := Portal.new()
+	home.destination = &"runewick"
+	home.title = "Return to Runewick"
+	home.color = Color(1.0, 0.8, 0.45)
+	add_child(home)
+	home.position = Vector3(0, 0, 30)
 
 
 ## West side: the three class stones, two sparring dummies that hit back and a sparring partner
@@ -111,6 +140,11 @@ func _build_class_corner() -> void:
 		stone.position = Vector3(x, 0, 20)
 		x -= 6.0
 	Greybox.label(self, "CLASS STONES (E to switch)", Vector3(-18, 5.2, 20), 36)
+	# The Mirror: change your look (cosmetics spec K6).
+	var mirror := Mirror.new()
+	add_child(mirror)
+	mirror.position = Vector3(-30, 0, 20)
+	mirror.rotation_degrees.y = 60.0
 	for p: Vector3 in [Vector3(-24, 0, 4), Vector3(-27, 0, 7)]:
 		var d := _dummy(p, "Sparring Dummy")
 		d.hit_back_damage = 450.0
@@ -119,6 +153,20 @@ func _build_class_corner() -> void:
 	add_child(ally)
 	ally.position = Vector3(-20, 0, 12)
 	Greybox.label(self, "Sparring dummies hit back (tanks)\nThe partner needs healing (healers)", Vector3(-24, 3.6, 9), 36)
+	# East side: the Group Drill stone (group roles spec G12).
+	var drill := GroupDrill.new()
+	drill.name = "GroupDrill"
+	add_child(drill)
+	drill.position = Vector3(22, 0, 20)
+
+
+## WG9.2: the Weekly Board, beside the path to the portals (the hub town takes it over later).
+func _build_weekly_board() -> void:
+	var board := WeeklyBoard.new()
+	board.name = "WeeklyBoard"
+	add_child(board)
+	board.position = Vector3(6, 0, 18)
+	board.rotation_degrees.y = 180.0
 
 
 func _on_player_died() -> void:

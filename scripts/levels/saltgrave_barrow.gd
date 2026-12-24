@@ -31,12 +31,18 @@ func _ready() -> void:
 	add_child(player)
 	player.global_position = Vector3(0, 0.3, -2)
 	player.respawn_point = player.global_position
+	Net.setup_level(self, player, [Vector3(0, 0.3, -2), Vector3(-2.5, 0.3, -2), Vector3(2.5, 0.3, -2)])
 	hud = Hud.new()
 	add_child(hud)
 	hud.bind(player, false)
 	run.bind(player, hud)
-	if Game.difficulty == &"hard":
-		Game.announce("Saltgrave Barrow (Hard): enemies have +40% health and +25% damage.", Color(1.0, 0.5, 0.4))
+	if Game.mark >= 1:
+		var affixes := run.affix_names()
+		Game.announce("Saltgrave Barrow, %s: enemies %d%% health, %d%% damage. Par %s.%s" % [Game.mark_title(),
+			roundi(Game.ladder.health_scale(Game.mark) * 100.0), roundi(Game.ladder.damage_scale(Game.mark) * 100.0),
+			run._clock(run.par_seconds), (" Affixes: " + affixes) if affixes != "" else ""], Color(1.0, 0.5, 0.4))
+		for a in Game.active_affixes:
+			Game.log_text("%s: %s" % [Game.ladder.affix_name(a), Game.ladder.affix_text(a)])
 	else:
 		Game.announce("Saltgrave Barrow. Fight down through the cove to the drowned king. (H shows controls)", Color(0.8, 0.9, 1.0))
 
@@ -78,6 +84,15 @@ func _pack(pack_name: String, at: Vector3, core: Array[StringName], extras: Arra
 	p.extras = extras
 	add_child(p)
 	p.global_position = at
+	return p
+
+
+## D37: a patrolling pack that walks a loop and starts at a random point on it. Patrols aren't
+## part of an area's clear (gates don't wait for them).
+func _patrol_pack(pack_name: String, points: Array[Vector3], members: Array[StringName]) -> Pack:
+	var p := _pack(pack_name, points[0], members)
+	p.patrol_points = points
+	p.start_patrol_at_random_point()
 	return p
 
 
@@ -129,6 +144,7 @@ func _build_cove() -> void:
 	var p1 := _pack("Cove pack 1", Vector3(-4, 0.2, -20), [&"ebbwalker_raider", &"ebbwalker_tidecaller"], [&"ebbwalker_raider", &"ebbwalker_harpooner"])
 	var p2 := _pack("Cove pack 2", Vector3(5, 0.2, -38), [&"ebbwalker_raider", &"ebbwalker_harpooner"], [&"ebbwalker_tidecaller", &"ebbwalker_raider"])
 	run.add_section("Wreckers' Cove", 10.0, -50.0, [p1, p2])
+	_patrol_pack("Cove patrol", [Vector3(-8, 0.2, -29), Vector3(10, 0.2, -29)] as Array[Vector3], [&"ebbwalker_raider", &"ebbwalker_harpooner"])
 	_gate(-50, 40, 12)
 
 
@@ -151,6 +167,9 @@ func _build_brannoc() -> void:
 	b.spawn_position = b.global_position
 	b.arena_center = Vector3(0, 0, -74)
 	b.arena_radius = 20.0
+	b.door_centers = [Vector3(0, 0, -50), Vector3(0, 0, -96)] as Array[Vector3]
+	b.door_widths = [12.0, 10.0] as Array[float]
+	b.arena_z_range = Vector2(-50, -96)
 	b.water = flood
 	b.face_toward(Vector3(0, 0, -50))
 	b.place_start_piles([Vector3(-7, 0, -66), Vector3(7, 0, -66)] as Array[Vector3])
@@ -175,6 +194,7 @@ func _build_stair() -> void:
 	Greybox.label(self, "THE DROWNING STAIR\nThe tide rises as each pack falls.\nThe side ledges stay dry.", Vector3(0, 4.5, -100), 48)
 	var p1 := _pack("Stair pack 1", Vector3(0, 0.2, -110), [&"barrow_wight", &"ebbwalker_raider"], [&"ebbwalker_tidecaller", &"barrow_wight"])
 	var p2 := _pack("Stair pack 2", Vector3(0, 0.2, -126), [&"runeward_sentinel", &"ebbwalker_tidecaller"], [&"ebbwalker_harpooner", &"barrow_wight"])
+	_patrol_pack("Stair patrol", [Vector3(5, 0.2, -104), Vector3(5, 0.2, -146)] as Array[Vector3], [&"barrow_skeleton", &"barrow_wight"])
 	var p3 := _pack("Stair pack 3", Vector3(0, 0.2, -142), [&"barrow_wight", &"ebbwalker_harpooner", &"ebbwalker_raider"], [&"ebbwalker_tidecaller", &"barrow_wight"])
 	for pk in [p1, p2, p3]:
 		pk.cleared.connect(_on_stair_pack_cleared)
@@ -201,6 +221,7 @@ func _build_hall() -> void:
 		Greybox.pillar(self, 0.8, 4.5, Vector3(16, 0, z), STONE)
 	Greybox.label(self, "HALL OF STANDING STONES", Vector3(0, 6, -152), 64)
 	var p1 := _pack("Hall pack 1", Vector3(9, 0.2, -160), [&"wight_keener", &"barrow_wight"], [&"wight_keener", &"runeward_sentinel"])
+	_patrol_pack("Hall patrol", [Vector3(-10, 0.2, -168), Vector3(10, 0.2, -184)] as Array[Vector3], [&"barrow_skeleton", &"wight_keener"])
 	var p2 := _pack("Hall pack 2", Vector3(-6, 0.2, -192), [&"runeward_sentinel", &"ebbwalker_tidecaller"], [&"wight_keener", &"barrow_wight"])
 	var circle := StoneCircle.new()
 	add_child(circle)
@@ -230,6 +251,9 @@ func _build_morrigh() -> void:
 	m.spawn_position = m.global_position
 	m.arena_center = Vector3(0, 0, -221)
 	m.arena_radius = 16.0
+	m.door_centers = [Vector3(0, 0, -200), Vector3(0, 0, -242)] as Array[Vector3]
+	m.door_widths = [10.0, 8.0] as Array[float]
+	m.arena_z_range = Vector2(-200, -242)
 	m.face_toward(Vector3(0, 0, -200))
 	run.add_section("Morrigh's Carving Room", -200.0, -242.0, [], m)
 	_torch(Vector3(-15, 4, -210), Color(0.8, 0.4, 1.0))
@@ -264,6 +288,7 @@ func _build_causeway() -> void:
 		Greybox.box(self, size, center, WOOD.darkened(0.1))
 		run.wave_shelters.append(AABB(center - size * 0.5, size))
 	var p1 := _pack("Causeway pack 1", Vector3(0, 0.6, -258), [&"skerry_crab", &"skerry_crab", &"kelp_strangler"], [&"skerry_crab", &"barrow_wight"])
+	_patrol_pack("Causeway patrol", [Vector3(3, 0.6, -252), Vector3(3, 0.6, -288)] as Array[Vector3], [&"skerry_crab", &"skerry_crab"])
 	var p2 := _pack("Causeway pack 2", Vector3(0, 0.6, -282), [&"saltwyrm_hatchling", &"barrow_wight"], [&"skerry_crab", &"kelp_strangler"])
 	run.add_section("The Unwritten Causeway", -242.0, -300.0, [p1, p2])
 	_torch(Vector3(-13, 3, -260), Color(0.6, 0.8, 1.0))
@@ -285,6 +310,10 @@ func _build_tomb() -> void:
 	h.spawn_position = h.global_position
 	h.arena_center = center
 	h.arena_radius = 22.0
+	# The tomb has one way in; the back wall is solid.
+	h.door_centers = [Vector3(0, 0, -300)] as Array[Vector3]
+	h.door_widths = [10.0] as Array[float]
+	h.arena_z_range = Vector2(-300, -354)
 	h.face_toward(Vector3(0, 0, -300))
 	h.water = _water(center, Vector3(50, 0, 54), -0.6)
 	# Three raised stones that stay dry in phase 2.

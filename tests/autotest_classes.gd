@@ -69,7 +69,7 @@ func run() -> void:
 	await wait(0.6)
 	var p := player()
 	print("class ", p.combat.class_id)
-	check(p.combat.abilities.size() == 10, "the bar has 10 abilities from the class file")
+	check(p.combat.abilities.size() == 12, "B1 the bar has 12 slots from the loadout")
 	match p.combat.class_id:
 		&"barrow_knight":
 			await knight(p, p.combat as BarrowKnightCombat)
@@ -159,6 +159,12 @@ func knight(p: Player, c: BarrowKnightCombat) -> void:
 	await wait(2.2)
 	await shot("knight_rot_field")
 	check(c.grit > g1, "Rot Field gives Grit for enemies inside")
+	# Unquiet Rest is an Ultimate pick (classes spec loadouts): with the Crown slotted it never fires.
+	check(not c.is_slotted(&"unquiet_rest"), "the default Knight loadout has the Crown, not Unquiet Rest")
+	var safety := c.loadout.copy()
+	safety.place(6, "unquiet_rest", &"ultimate")
+	c.apply_loadout(safety)
+	check(c.is_slotted(&"unquiet_rest"), "B2 Unquiet Rest is on the bar after a swap")
 	# C11: Unquiet Rest stops a death, then you live if healed above 30%.
 	p.health = p.max_health * 0.2
 	p.take_damage(p.max_health * 2.0, &"physical", "test")

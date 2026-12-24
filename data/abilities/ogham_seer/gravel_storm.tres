@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"gravel_storm"
+display_name = "Gravel Storm"
+tooltip = "Aimed. Fire a stream of Pebbles where you face: one every 0.3s for up to 3s, each healing the first ally or hurting the first enemy it meets for half a Pebble Shot. Uses 1 Pebble per shot and stops when you run out or use another ability. You can move while it fires."
+color = Color(0.8, 0.78, 0.65, 1)
+ammo = &"pebble"
+ammo_cost = 1
+targeting = 4
+max_range = 30.0
+school = &"physical"
+slot_kind = "flex"
+range_style = "ranged"
+pairs_with = Array[StringName]([&"raise_ogham_stone"])

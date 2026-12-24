@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ZoneEventData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/zone/zone_event_data.gd" id="1_event"]
+
+[resource]
+script = ExtResource("1_event")
+id = &"shieling_raid"
+title = "Raiders at the Shieling"
+objective = "Ebbwalker raiders are coming up from the shore. Defend the hut until every wave is beaten."
+kind = &"defend"
+site = &"shieling"
+radius = 30.0
+time_limit = 0.0
+starts_on = &"timer"
+start_delay = 10.0
+cooldown = 90.0
+success_next = &"drive_to_sea"
+fail_next = &"retake_shieling"
+waves = 4
+wave_interval = 25.0
+wave_enemies = Array[StringName]([&"ebbwalker_raider", &"ebbwalker_raider", &"ebbwalker_tidecaller"])
+extras = Array[StringName]([&"ebbwalker_harpooner", &"ebbwalker_raider"])
+structure_health = 20000.0
+full_score = 40000.0
