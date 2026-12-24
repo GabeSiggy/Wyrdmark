@@ -116,7 +116,7 @@ func run() -> void:
 	Game.mark = 1
 	await place(p, Vector3(0, 0.3, -36))
 	check(is_equal_approx(bog.sight_from(p.global_position), 10.0), "W1 Hard mode: Heavy fog drops to 10m")
-	Game.difficulty = &"normal"
+	Game.mark = 0
 
 	# W5 Mire Grip
 	await place(p, Vector3(-14, 0.3, 10))

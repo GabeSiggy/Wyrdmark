@@ -379,11 +379,11 @@ func finish_run(dungeon_id: StringName, timed: bool, upgrade: int) -> void:
 
 
 func go_to_training_yard() -> void:
-	change_level(TRAINING_YARD)
+	change_level(TRAINING_YARD, 0)
 
 
 func go_to_bog_yard() -> void:
-	change_level(BOG_YARD)
+	change_level(BOG_YARD, 0)
 
 
 ## p_mark 0 = Normal, 1+ = that Mark. Picks this week's affixes for the Mark.
