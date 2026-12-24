@@ -16,7 +16,7 @@ func setup() -> void:
 	var t := GameWindow.label("Recipe book: rune fusions", 20, Color(1.0, 0.85, 0.45))
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(t)
-	head.add_child(GameWindow.button("Close (J)", close, 90))
+	head.add_child(GameWindow.button("Close (%s)" % Settings.key_for(&"toggle_recipe_book"), close, 90))
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.custom_minimum_size = Vector2(580, 440)

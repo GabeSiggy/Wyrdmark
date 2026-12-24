@@ -42,7 +42,8 @@ Draft, 2026-12-20. Part of the lead-designer top-10 list Gabriel asked the team 
 - If the key you press is already used by another action, the two **swap**, and the menu says so ("Space now jumps; Dash moved to Shift"). Nothing is ever left silently unbound. \[Guess\]
 - **Esc** can't be rebound (it always clears target and opens the menu), so you can never lock yourself out.
 - Testing keys (F7, F9, F10, F11) are not in the list.
-- The action bar and tooltips always show the key you bound, not the default.
+- The action bar, tooltips, the controls panel (H), the interact prompt and other key hints always show the key you bound, not the default. 3D signs in the world pick up a new key the next time the level loads.
+- The controls panel is short sections (Controls, Windows, your class, Testing) with keys in gold, two per row (Gabriel, 2026-12-24: the old wall of text was hard to read).
 
 ### Controller layout (default) \[Guess\]
 

@@ -272,6 +272,12 @@ func help_text() -> String:
 	return "\n".join(out)
 
 
+## " (key)" for an ability on the bar, using the player's own binding, or "" when it isn't slotted.
+func key_hint(id: StringName) -> String:
+	var i := slot_of(id)
+	return " (%s)" % Settings.key_for(SLOT_ACTIONS[i]) if i >= 0 else ""
+
+
 ## Class rules worth a reminder in the help panel.
 func help_notes() -> String:
 	return ""

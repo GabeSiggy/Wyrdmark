@@ -208,7 +208,8 @@ func meter_lines() -> Array[String]:
 
 
 func help_notes() -> String:
-	return """Drench Soaks; lightning arcs to Soaked enemies."""
+	return """Drench Soaks enemies
+Lightning arcs to Soaked enemies near your target"""
 
 
 func _execute_ability(a: AbilityData, target: EnemyBase) -> void:

@@ -24,7 +24,7 @@ var _player_mana: ProgressBar
 var _player_mana_text: Label
 var _player_title: Label
 var _player_extra: Label
-var _help_text: Label
+var _help_text: RichTextLabel
 var _player_auras: Label
 var _target_panel: PanelContainer
 var _target_name: Label
@@ -104,7 +104,7 @@ func bind(p: Player, show_help: bool = true) -> void:
 	_player_title.add_theme_color_override("font_color", Game.class_look(combat.class_id)["ui"])
 	var fill := _player_mana.get_theme_stylebox("fill") as StyleBoxFlat
 	fill.bg_color = combat.resource_color()
-	_help_text.text = HELP_TOP + combat.help_text() + HELP_BOTTOM
+	_help_text.text = help_bbcode()
 	combat.loadout_changed.connect(_refresh_help)
 	Settings.changed.connect(_refresh_help)
 	player.died.connect(func() -> void: _death.visible = true)
@@ -320,6 +320,8 @@ func _build_action_bar() -> void:
 		# The small movement icon only shows its key; the name is in the tooltip.
 		name_label.visible = not small
 		name_label.autowrap_mode = TextServer.AUTOWRAP_WORD
+		name_label.max_lines_visible = 2
+		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		slot.add_child(name_label)
 		var key := _label("", 11 if small else 14, Color(1.0, 0.9, 0.5))
@@ -439,29 +441,63 @@ func _build_side_panels() -> void:
 
 
 func _refresh_help() -> void:
-	_help_text.text = HELP_TOP + combat.help_text() + HELP_BOTTOM
+	_help_text.text = help_bbcode()
 
 
-const HELP_TOP := """CONTROLS  (H hides this)
-WASD move, Space jump, hold right mouse to look
-V action camera, wheel zoom, Esc clear target / menu
-Tab next target, left click lock target, Y crosshair first
-Targeted spells hit your target; aimed ones go where you face
-C rest, B bag, U wardrobe, E interact
-P loadout (pick abilities, share build codes), J rune recipe book
-O party (play online with friends)
+## The controls panel (H): short sections, keys in gold, few words (Gabriel, 2026-12-24: the old
+## wall of text was hard to read). Keys come from the player's own bindings.
+func help_bbcode() -> String:
+	var k := func(action: StringName) -> String: return Settings.key_for(action)
+	var t := "[color=#ffd770][b]CONTROLS[/b][/color]   [color=#8a93a6]%s hides this[/color]\n" % k.call(&"toggle_help")
+	t += _help_table([
+		["WASD", "Move"], ["Space", "Jump"],
+		["RMB", "Look"], ["Wheel", "Zoom"],
+		[k.call(&"tab_target"), "Target"], ["Click", "Lock"],
+		[k.call(&"toggle_action_camera"), "Aim cam"], ["Esc", "Menu"],
+		[k.call(&"interact"), "Interact"], [k.call(&"rest"), "Rest"],
+	])
+	t += "\n[color=#ffd770][b]WINDOWS[/b][/color]\n"
+	t += _help_table([
+		[k.call(&"toggle_loadout"), "Loadout"], [k.call(&"toggle_bag"), "Bag"],
+		[k.call(&"toggle_recipe_book"), "Recipes"], [k.call(&"toggle_wardrobe"), "Wardrobe"],
+		[k.call(&"toggle_party"), "Party"],
+	])
+	t += "\n[color=#ffd770][b]%s[/b][/color]\n" % combat.class_title.to_upper()
+	var passives: Array[String] = []
+	for id in combat.passive_ids:
+		var a := combat.ability(id)
+		if a != null:
+			passives.append(a.display_name)
+	if not passives.is_empty():
+		t += "[color=#8a93a6]Passives[/color]  %s\n" % ", ".join(passives)
+	for line in combat.help_notes().split("\n", false):
+		t += "• %s\n" % line
+	t += "\n[color=#8a93a6]Testing: F7 gear, F8 week, F9 god,\nF10 damage, F11 skip[/color]"
+	return t
 
-"""
-const HELP_BOTTOM := """
 
-Class stones in the Training Yard switch class; the Mirror changes your look
-Weekly Board (Runewick or the yard): goals, Wyrd Cache, gear track
-Testing: F7 gear, F8 next week, F9 god mode, F10 damage x5 / one-shot, F11 skip"""
+## Two key + action pairs per row.
+func _help_table(rows: Array) -> String:
+	var t := "[table=4]"
+	for r: Array in rows:
+		t += "[cell][color=#ffd770]%s[/color]  [/cell][cell]%s     [/cell]" % [r[0], r[1]]
+	if rows.size() % 2 == 1:
+		t += "[cell][/cell][cell][/cell]"
+	return t + "[/table]\n"
 
 
 func _build_help() -> void:
-	_help = _panel(Vector2(16, 190), Vector2(360, 0))
-	_help_text = _label("", 12)
+	_help = _panel(Vector2(16, 150), Vector2(340, 0))
+	_help_text = RichTextLabel.new()
+	_help_text.bbcode_enabled = true
+	_help_text.fit_content = true
+	_help_text.scroll_active = false
+	_help_text.custom_minimum_size = Vector2(340, 0)
+	_help_text.add_theme_font_size_override("normal_font_size", 15)
+	_help_text.add_theme_font_size_override("bold_font_size", 15)
+	_help_text.add_theme_color_override("default_color", Color(0.9, 0.92, 0.97))
+	_help_text.add_theme_constant_override("line_separation", 3)
+	_help_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_help.add_child(_help_text)
 
 
@@ -880,7 +916,7 @@ func _update_prompt() -> void:
 		if d <= it.use_radius and d < best_d and it.current_prompt(player) != "":
 			best = it
 			best_d = d
-	_prompt.text = ("E: " + best.current_prompt(player)) if best != null else ""
+	_prompt.text = ("%s: %s" % [Settings.key_for(&"interact"), best.current_prompt(player)]) if best != null else ""
 	player.nearby_interactable = best
 
 

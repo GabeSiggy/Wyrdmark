@@ -28,7 +28,7 @@ func setup() -> void:
 	var t := GameWindow.label("Carving bench", 20, Color(0.6, 0.85, 1.0))
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(t)
-	head.add_child(GameWindow.button("Recipe book (J)", func() -> void: get_tree().call_group(&"hud", &"toggle_recipe_book"), 130))
+	head.add_child(GameWindow.button("Recipe book (%s)" % Settings.key_for(&"toggle_recipe_book"), func() -> void: get_tree().call_group(&"hud", &"toggle_recipe_book"), 130))
 	head.add_child(GameWindow.button("Close (Esc)", close, 100))
 	var body := HBoxContainer.new()
 	body.add_theme_constant_override("separation", 14)

@@ -286,8 +286,9 @@ func _on_meter_reset() -> void:
 
 
 func help_notes() -> String:
-	return """Getting hit builds Grit. Death's Toll spends 40 Grit.
-Unquiet Rest cheats death (3 min)."""
+	return """Getting hit builds Grit
+Death's Toll spends 40 Grit to heal
+Unquiet Rest cheats death (3 min)"""
 
 
 func slot_highlighted(a: AbilityData) -> bool:

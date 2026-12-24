@@ -33,12 +33,14 @@ func _ready() -> void:
 	tutorial.name = "Tutorial"
 	tutorial.setup(player, hud)
 	add_child(tutorial)
-	var hint := "Drench the dummies (1), then chain Lightning Bolt (2) through them."
+	# Keys come from the player's bindings and loadout, so rebinding changes the tip too.
+	var c := player.combat
+	var hint := "Drench the dummies%s, then chain Lightning Bolt%s through them." % [c.key_hint(&"drench"), c.key_hint(&"lightning_bolt")]
 	match Game.player_class:
 		&"barrow_knight":
-			hint = "Let the sparring dummies hit you to build Grit, then spend it on Death's Toll (T)."
+			hint = "Let the sparring dummies hit you to build Grit, then spend it on Death's Toll%s." % c.key_hint(&"deaths_toll")
 		&"ogham_seer":
-			hint = "Aim Pebble Shot (1) at the sparring partner to heal, or at dummies to hurt them."
+			hint = "Aim Pebble Shot%s at the sparring partner to heal, or at dummies to hurt them." % c.key_hint(&"pebble_shot")
 	Game.announce("Training Yard (%s). %s" % [Game.class_title(Game.player_class), hint], Color(0.7, 0.9, 1.0))
 
 
@@ -139,7 +141,7 @@ func _build_class_corner() -> void:
 		add_child(stone)
 		stone.position = Vector3(x, 0, 20)
 		x -= 6.0
-	Greybox.label(self, "CLASS STONES (E to switch)", Vector3(-18, 5.2, 20), 36)
+	Greybox.label(self, "CLASS STONES (%s to switch)" % Settings.key_for(&"interact"), Vector3(-18, 5.2, 20), 36)
 	# The Mirror: change your look (cosmetics spec K6).
 	var mirror := Mirror.new()
 	add_child(mirror)

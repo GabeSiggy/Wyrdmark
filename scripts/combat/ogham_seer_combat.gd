@@ -281,10 +281,9 @@ func meter_lines() -> Array[String]:
 
 
 func help_notes() -> String:
-	return """Pebbles heal the first ally they hit, or hurt
-the first enemy and heal you. Grind: 2 Pebbles -> 1 Dust.
-Living Stone: 30% of your damage heals the
-lowest-health ally (you, solo)"""
+	return """Pebbles heal the first ally hit, or hurt an enemy
+Grind turns 2 Pebbles into 1 Dust
+30% of your damage heals the most hurt ally"""
 
 
 func slot_highlighted(a: AbilityData) -> bool:
