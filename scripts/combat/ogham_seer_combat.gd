@@ -401,6 +401,8 @@ func _raise_stone(a: AbilityData) -> void:
 	var zone := GroundZone.new()
 	zone.radius = a.radius
 	zone.duration = (st.weave_stone_seconds if pat == &"weave" else a.buff_duration) - (lt.elder_grove_seconds_less if has_passive(&"elder_grove") else 0.0)
+	# Wispmire W4: a stone planted on peat takes root and lasts longer.
+	zone.duration += BogController.root_bonus(player.get_tree(), cast_point, &"ogham_stone")
 	zone.pulse_seconds = st.stone_pulse_seconds
 	zone.color = Color(0.6, 0.9, 0.5)
 	zone.runes = runes

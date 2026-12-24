@@ -183,6 +183,18 @@ Numbers are in `data/tuning/group_roles.tres` and `data/party/*.tres`. The Knigh
 | A108 | Your party name starts as your computer's user name; change it in the Party panel (O). It isn't saved yet. | `Net.player_name` | New |
 | A109 | State is sent 20 times a second and friends are drawn smoothly about 100 ms behind. A warning that follows a boss, or one cancelled by the boss dying, shows on friends' screens as a still warning that runs to the end. | `Net.SEND_INTERVAL`, `Net._rpc_telegraph` | New |
 
+## Wispmire Hollow bog rules, WT1 (added 2026-12-19)
+
+Numbers are in `data/dungeons/wispmire/bog.tres`. Code is in `scripts/dungeon/bog/`. Try it in the Bog Yard (green portal in the Training Yard).
+
+| ID | Assumption | Kind |
+| --- | --- | --- |
+| A75 | **Fog drops your lock:** a locked enemy that moves out of your sight range is un-targeted, so you must Tab again when it comes back. The spec only says you can't lock past sight range. Code: `target_selector.gd` `can_see()`. | New |
+| A76 | **Bog pools ground lightning** (the spec's open question): a Soaked enemy in a bog pool still counts as on peat. A stone causeway over peat counts as stone. Code: `bog_rules.gd`. | Spec guess |
+| A77 | **Mire Grip** counts any movement, including knockbacks, pulls and dashes, toward the 3m that frees you. While gripped you see "Mire Grip" on your buff line. | New |
+| A78 | **Fog look:** plain distance fog that thickens or thins over about a second when you walk between areas. Inside a clear patch you see out to 60m. The fog colour comes from the level's sky. | New |
+| A79 | Not built yet in WT1: enemies that glow through fog, Mire Grip on enemies, the +10% Earth damage on Grounded targets (no ability deals Earth damage yet), and Glamour's "enemies look like something else". | Scope |
+
 ## Answered by Gabriel (2026-12-17)
 
 1. A8: confirmed. The character faces the camera and A/D strafe.

@@ -603,7 +603,7 @@ func _aura_text(auras: AuraSet, names: Dictionary) -> String:
 
 
 const PLAYER_AURAS := {
-	&"soaked": "Soaked", &"tide_barrier": "Tide Barrier", &"rain_ward": "Rain Ward", &"maelstrom": "Maelstrom",
+	&"soaked": "Soaked", &"mire_grip": "Mire Grip", &"tide_barrier": "Tide Barrier", &"rain_ward": "Rain Ward", &"maelstrom": "Maelstrom",
 	&"stunned": "Stunned", &"rooted": "Rooted", &"silenced": "Silenced", &"grave_chill": "Grave Chill",
 	&"bindrune_seal": "BINDRUNE SEAL (step on a grave!)", &"blood_scrawl": "Blood Scrawl", &"seers_blessing": "Seer's Blessing",
 	&"judgment": "JUDGED (move!)", &"strangled": "Strangled", &"resting": "Resting",

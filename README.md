@@ -9,6 +9,7 @@ Right now it contains a playable prototype:
   - **Stormcaller** (DPS): soak enemies with water, then lightning arcs to them.
   - **Barrow Knight** (tank): getting hit builds Grit; spend it to heal. Big two-handed swings and lifesteal.
   - **Ogham Seer** (healer): aim sling stones that heal allies and hurt enemies, and raise standing stones that pulse.
+- **A Bog Yard** test room for dungeon 2 (Wispmire Hollow): fog that limits targeting, peat that stops lightning from arcing, and Mire Grip. Enter it from the green portal on the east side of the Training Yard.
 - **A Training Yard** with training dummies, sparring dummies that hit back, a sparring partner who needs healing, a tide pool, class stones for switching class, a **Group Drill** stone that adds stand-in party members so you can practise tanking or healing, and a damage and healing meter.
 - **Saltgrave Barrow**, the whole v1 dungeon as a greybox (plain shapes, no art yet): trash packs, the rising tide, the Stonecircle event, all three bosses (Brannoc, Morrigh, Hrafnkel), feats, Wyrd luck and loot rolls. Solo, Normal and Hard.
 
@@ -173,7 +174,7 @@ From the repo folder, with Godot on your PATH (or use the full path to the Godot
 godot --headless --path . -s tests/run_tests.gd
 ```
 
-This runs 69 checks on the Rune Slate, cooldowns, lightning chains, auras and loot odds. There are also self-playing runs that clear the whole dungeon with god mode on:
+This runs 122 checks on the Rune Slate, cooldowns, lightning chains, auras and loot odds. There are also self-playing runs that clear the whole dungeon with god mode on:
 
 ```
 godot --path . res://scenes/saltgrave_barrow.tscn -- --autotest=dungeon
@@ -189,7 +190,10 @@ Online co-op has its own check, which starts a host and a friend (or a full part
 ```
 bash tests/coop_test.sh
 bash tests/coop_test.sh trio
+godot --headless --path . -- --autotest=bog --class=ogham_seer
 ```
+
+The `bog` run checks Wispmire's bog rules in the Bog Yard. Run it once per class (`stormcaller`, `ogham_seer`, `barrow_knight`), because each class checks its own part.
 
 ## How we work (Spec Driven Development)
 

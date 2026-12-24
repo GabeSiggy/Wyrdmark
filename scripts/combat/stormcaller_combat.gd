@@ -248,10 +248,15 @@ func lightning_hit(primary: EnemyBase, base: float, max_jumps: int, a: AbilityDa
 	var enemies := player.targeting.alive_enemies()
 	var positions: Array[Vector3] = []
 	var soaked: Array[bool] = []
+	# Wispmire W3: enemies on peat are Grounded. Outside the bog this stays empty.
+	var grounded: Array[bool] = []
+	var bog := BogController.active(player.get_tree())
 	for e in enemies:
 		positions.append(e.global_position)
 		# Only Soaked enemies that are already fighting can take an arc; idle packs stay asleep.
 		soaked.append(ChainLogic.can_arc_to(e.is_soaked(), e == primary, e.can_take_arcs()))
+		if bog != null:
+			grounded.append(bog.is_grounded(e.global_position))
 	var idx := enemies.find(primary)
 	if idx == -1:
 		return 0
@@ -262,9 +267,9 @@ func lightning_hit(primary: EnemyBase, base: float, max_jumps: int, a: AbilityDa
 		for i in enemies.size():
 			rolls.append(randf())
 		var chance := 1.0 if has_maelstrom() else tuning.arc_chance + (lt.conductor_arc_bonus if has_passive(&"conductor") else 0.0)
-		order = ChainLogic.pick_arcs(positions, soaked, idx, jumps, tuning.chain_radius, chance, rolls)
+		order = ChainLogic.pick_arcs(positions, soaked, idx, jumps, tuning.chain_radius, chance, rolls, grounded)
 	else:
-		order = ChainLogic.pick_chain(positions, soaked, idx, jumps, tuning.chain_radius)
+		order = ChainLogic.pick_chain(positions, soaked, idx, jumps, tuning.chain_radius, grounded)
 	var arc_from := primary.center()
 	var last := from
 	for i in order:

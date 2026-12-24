@@ -32,6 +32,9 @@ var external_velocity: Vector3 = Vector3.ZERO
 var _dash_velocity: Vector3 = Vector3.ZERO
 var _dash_remaining: float = 0.0
 var is_moving: bool = false
+## Wispmire's Mire Grip (W5): only ticks in levels with a BogController.
+var mire_grip := MireGrip.new()
+var _mire_last_position: Vector3
 ## Set by the HUD each frame: the closest thing F would use.
 var nearby_interactable: Interactable = null
 
@@ -271,6 +274,7 @@ func _physics_process(delta: float) -> void:
 	external_velocity.x = move_toward(external_velocity.x, 0.0, 18.0 * delta)
 	external_velocity.z = move_toward(external_velocity.z, 0.0, 18.0 * delta)
 	move_and_slide()
+	_update_mire_grip(delta)
 	is_moving = input.length() > 0.1 or not is_on_floor() or _pull_remaining > 0.0
 	# Water: Soaked after standing in it for 2s (dungeon spec D5).
 	if WaterZone.any_contains(get_tree(), global_position):
@@ -284,8 +288,28 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector3.ZERO
 
 
+## Wispmire W5: standing still on peat too long slows you until you move a few metres.
+## Movement is measured frame to frame, so knockbacks, pulls and dashes free you too.
+func _update_mire_grip(delta: float) -> void:
+	var bog := BogController.active(get_tree())
+	var before := _mire_last_position
+	_mire_last_position = global_position
+	if bog == null or is_dead:
+		return
+	var moved := Vector2(global_position.x - before.x, global_position.z - before.z).length()
+	var was := mire_grip.gripped
+	var gripped := mire_grip.update(delta, bog.is_grounded(global_position), moved, bog.tuning)
+	if gripped and not was:
+		auras.apply(&"mire_grip", INF, bog.tuning.mire_grip_slow)
+		Fx.floating_text(get_parent(), center() + Vector3(0, 1.5, 0), "Mire Grip!", Color(0.6, 0.45, 0.25))
+	elif was and not gripped:
+		auras.remove(&"mire_grip")
+
+
 func slow_multiplier() -> float:
 	var m := 1.0
+	if auras.has(&"mire_grip"):
+		m *= 1.0 - auras.value(&"mire_grip")
 	if auras.has(&"grave_chill"):
 		m *= 1.0 - 0.1 * auras.value(&"grave_chill")
 	if auras.has(&"fog_bank"):
@@ -563,6 +587,7 @@ func die(source_name: String) -> void:
 
 
 func respawn() -> void:
+	mire_grip.reset()
 	is_dead = false
 	health = max_health
 	auras.clear()
