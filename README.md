@@ -135,10 +135,10 @@ To stop the game, close its window or press **F8** in the editor.
 
 One of you **hosts**; up to two friends **join**. Everyone needs the same version of the game (the same branch).
 
-1. **Host:** in the Training Yard press **P** to open the Party panel, type your name, and click **Host**. The panel shows your address (for example `192.168.1.20`).
-2. **Friends:** press **P**, type your name and the host's address in *Host address*, and click **Join**. Within a few seconds you appear next to each other and a small health list of the party shows on the left.
+1. **Host:** in the Training Yard press **O** to open the Party panel, type your name, and click **Host**. The panel shows your address (for example `192.168.1.20`).
+2. **Friends:** press **O**, type your name and the host's address in *Host address*, and click **Join**. Within a few seconds you appear next to each other and a small health list of the party shows on the left.
 3. **Go in together:** the host walks into a dungeon portal and everyone goes in. Only the host (the party leader) can open a dungeon, skip with F11, or take the party home.
-4. **Leave:** press **P** and click **Leave**. If the host leaves, everyone goes back to the Training Yard.
+4. **Leave:** press **O** and click **Leave**. If the host leaves, everyone goes back to the Training Yard.
 
 **On the same home network** the address in the host's panel just works. **Over the internet** the host's router must forward **UDP port 24680** to the host's PC, or all of you can install a free virtual LAN such as Tailscale or ZeroTier and use the address it gives the host. (Steam lobbies, which need none of this, come later.) If Windows asks whether Godot may use the network, click **Allow**.
 
