@@ -119,7 +119,7 @@ func _spawn_glyphs() -> void:
 		var g := HungryGlyph.new()
 		# A free rune of your own class (dungeon spec: "a free rune of your class").
 		var p := player()
-		g.rune = p.combat.rune_types.pick_random() if p != null else &"spark"
+		g.rune = p.combat.rune_types.pick_random() if p != null and p.combat != null else &"spark"
 		get_parent().add_child(g)
 		var a := randf() * TAU
 		var r := randf_range(5.0, 11.0)

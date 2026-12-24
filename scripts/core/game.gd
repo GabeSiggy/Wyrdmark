@@ -22,7 +22,7 @@ func _is_autotest() -> bool:
 			return true
 	return false
 
-## 1 to 3. The demo is solo, so this stays 1, but every scaling table reads it.
+## 1 to 3. Solo it stays 1; online, Net sets it to the number of players (spec N3).
 var party_size: int = 1
 ## &"normal" or &"hard"
 var difficulty: StringName = &"normal"
@@ -213,12 +213,24 @@ func record_clear() -> void:
 
 
 func go_to_training_yard() -> void:
-	get_tree().call_deferred(&"change_scene_to_file", TRAINING_YARD)
+	change_level(TRAINING_YARD)
 
 
 func go_to_dungeon(p_difficulty: StringName) -> void:
+	change_level(SALTGRAVE, p_difficulty)
+
+
+## The one way to change scene (online co-op spec N8). Offline it just loads the scene. On the
+## party leader (host) every friend loads it too. A friend can only reload the scene they are
+## already in (class stones do that); anything else is the leader's call.
+func change_level(path: String, p_difficulty: StringName = difficulty) -> bool:
+	if Net.is_client() and path != Net.current_scene_path():
+		announce("Only the party leader can move the party.", Color(1.0, 0.6, 0.4))
+		return false
 	difficulty = p_difficulty
-	get_tree().call_deferred(&"change_scene_to_file", SALTGRAVE)
+	Net.broadcast_level(path)
+	get_tree().call_deferred(&"change_scene_to_file", path)
+	return true
 
 
 func save_progress() -> void:

@@ -1,0 +1,790 @@
+extends Node
+## Autoload "Net": online co-op for up to 3 players (spec specs/online-coop/spec.md).
+##
+## One friend hosts and runs the world (enemies, bosses, the dungeon run). Up to two friends join
+## by address. Each player's own game runs their own character in full, so it feels as responsive
+## as solo; the host's game is the authority for everything else.
+##
+## Everything that crosses the network goes through this node, because a remote call (RPC) needs
+## the same node path on every machine and an autoload is always at /root/Net.
+##
+## Offline (the default) every check here says "you are the authority", so solo play is unchanged.
+
+signal roster_changed
+## Text for the Party panel's status line.
+signal status_changed(text: String)
+
+## Bump this whenever the messages below change, so mismatched builds refuse to join (N6).
+const VERSION := "wyrdmark-coop-2"
+const DEFAULT_PORT := 24680
+const MAX_PLAYERS := 3
+const SEND_INTERVAL := 0.05
+## Every enemy is re-sent at least this often, even if nothing changed.
+const FULL_SNAPSHOT_INTERVAL := 1.0
+const RUN_STATE_INTERVAL := 1.0
+## Enemies per snapshot message, so each stays under one network packet (about 1,400 bytes).
+const ENEMIES_PER_MESSAGE := 6
+## Scenes where friends may join (N5). The hub thread adds its town here.
+const TOWN_SCENES: Array[String] = ["res://scenes/training_yard.tscn", "res://scenes/runewick.tscn"]
+
+## peer id -> {"name": String, "class": String}
+var roster: Dictionary = {}
+var player_name: String = "Player"
+var port: int = DEFAULT_PORT
+var status_text: String = "Offline"
+var registry := NetRegistry.new()
+
+var _peer: ENetMultiplayerPeer = null
+var _registry_level: Node = null
+var _level: Node3D = null
+var _local_player: Player = null
+var _spawn_points: Array[Vector3] = []
+var _remote_players: Dictionary = {}
+var _send_timer: float = 0.0
+var _full_timer: float = 0.0
+var _run_timer: float = 0.0
+var _last_sent: Dictionary = {}
+## Set while drawing an effect another machine sent, so it isn't sent back.
+var _replaying: bool = false
+## Above 0 while applying something the host decided (a snapshot, a boss death). Effects made
+## then are the host's to share, not ours.
+var _applying_remote: int = 0
+var _panel: Node = null
+
+
+func _ready() -> void:
+	for key in ["USERNAME", "USER"]:
+		if OS.get_environment(key) != "":
+			player_name = OS.get_environment(key)
+			break
+	multiplayer.peer_connected.connect(_on_peer_connected)
+	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+	multiplayer.connected_to_server.connect(_on_connected_to_server)
+	multiplayer.connection_failed.connect(_on_connection_failed)
+	multiplayer.server_disconnected.connect(_on_server_disconnected)
+	_panel = PartyPanel.new()
+	_panel.name = "PartyPanel"
+	add_child(_panel)
+	# Developer hooks (N25): `-- --host`, `-- --join=127.0.0.1`, `-- --name=Gabe`, `-- --port=24680`.
+	var want_host := false
+	var join_address := ""
+	for arg in OS.get_cmdline_user_args():
+		if arg == "--host":
+			want_host = true
+		elif arg.begins_with("--join="):
+			join_address = arg.trim_prefix("--join=")
+		elif arg.begins_with("--name="):
+			player_name = arg.trim_prefix("--name=")
+		elif arg.begins_with("--port="):
+			port = int(arg.trim_prefix("--port="))
+	if want_host:
+		host.call_deferred()
+	elif join_address != "":
+		join.call_deferred(join_address)
+
+
+# ---------------------------------------------------------------- simple questions
+
+## True while connected to a party (as host or client).
+func is_online() -> bool:
+	return _peer != null and _peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
+
+
+## True offline and on the host: this machine decides the world (convention 1).
+func is_authority() -> bool:
+	return not is_online() or multiplayer.is_server()
+
+
+func is_host() -> bool:
+	return is_online() and multiplayer.is_server()
+
+
+func is_client() -> bool:
+	return is_online() and not multiplayer.is_server()
+
+
+## This machine's network id: 1 offline and for the host.
+func local_peer_id() -> int:
+	return multiplayer.get_unique_id() if is_online() else 1
+
+
+## 0 for the host, then 1 and 2 for friends in join order. Picks your spawn point.
+func party_index() -> int:
+	return NetCodec.party_index(roster.keys(), local_peer_id()) if is_online() else 0
+
+
+func current_scene_path() -> String:
+	var s := get_tree().current_scene
+	return s.scene_file_path if s != null else ""
+
+
+func in_town() -> bool:
+	return current_scene_path() in TOWN_SCENES
+
+
+func local_player() -> Player:
+	if _local_player != null and is_instance_valid(_local_player) and _local_player.is_inside_tree():
+		return _local_player
+	return null
+
+
+func remote_player(peer: int) -> RemotePlayer:
+	var rp: RemotePlayer = _remote_players.get(peer)
+	return rp if rp != null and is_instance_valid(rp) else null
+
+
+# ---------------------------------------------------------------- hosting and joining (N1 to N7)
+
+func host() -> bool:
+	leave(false)
+	var p := ENetMultiplayerPeer.new()
+	# One more slot than the party holds, so a 4th player can be told why they can't join.
+	var err := p.create_server(port, MAX_PLAYERS)
+	if err != OK:
+		_set_status("Couldn't host on port %d (error %d). Is another copy already hosting?" % [port, err])
+		return false
+	_peer = p
+	multiplayer.multiplayer_peer = p
+	roster = {1: _my_info()}
+	_roster_updated()
+	_set_status("Hosting on port %d. Friends join with your address: %s" % [port, ", ".join(_my_addresses())])
+	Game.announce("You are hosting a party. Friends can join with O.", Color(0.6, 1.0, 0.7))
+	_sync_remote_players()
+	return true
+
+
+func join(address: String) -> bool:
+	leave(false)
+	var p := ENetMultiplayerPeer.new()
+	var err := p.create_client(address.strip_edges(), port)
+	if err != OK:
+		_set_status("Couldn't start joining %s (error %d)." % [address, err])
+		return false
+	_peer = p
+	multiplayer.multiplayer_peer = p
+	_set_status("Joining %s ..." % address)
+	return true
+
+
+## Leaves the party. Clients go back to town solo.
+func leave(go_home: bool = true) -> void:
+	var was_client := is_client()
+	if _peer != null:
+		_peer.close()
+	_peer = null
+	multiplayer.multiplayer_peer = null
+	roster.clear()
+	_clear_remote_players()
+	Game.party_size = 1
+	_set_status("Offline")
+	roster_changed.emit()
+	if was_client and go_home:
+		Game.go_to_training_yard()
+
+
+func _my_info() -> Dictionary:
+	return {"name": player_name, "class": String(Game.player_class)}
+
+
+func _my_addresses() -> Array[String]:
+	var out: Array[String] = []
+	for a in IP.get_local_addresses():
+		if a.count(".") == 3 and not a.begins_with("127.") and not a.begins_with("169.254."):
+			out.append(a)
+	if out.is_empty():
+		out.append("127.0.0.1")
+	return out
+
+
+func _set_status(text: String) -> void:
+	status_text = text
+	status_changed.emit(text)
+	print("[net] ", text)
+
+
+func _on_connected_to_server() -> void:
+	_set_status("Connected. Saying hello ...")
+	_rpc_hello.rpc_id(1, VERSION, player_name, String(Game.player_class))
+
+
+func _on_connection_failed() -> void:
+	_set_status("Couldn't reach the host. Check the address, that they pressed Host, and their firewall (UDP port %d)." % port)
+	leave(false)
+
+
+func _on_server_disconnected() -> void:
+	Game.announce("The host closed the party.", Color(1.0, 0.6, 0.4))
+	leave(true)
+
+
+func _on_peer_connected(_id: int) -> void:
+	pass
+
+
+func _on_peer_disconnected(id: int) -> void:
+	if not is_host():
+		return
+	if roster.has(id):
+		Game.announce("%s left the party." % roster[id]["name"], Color(1.0, 0.8, 0.5))
+		roster.erase(id)
+		_roster_updated()
+		_rpc_roster.rpc(roster)
+
+
+## Client -> host: first message after connecting.
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_hello(version: String, p_name: String, p_class: String) -> void:
+	if not is_host():
+		return
+	var sender := multiplayer.get_remote_sender_id()
+	var why := NetCodec.refuse_reason(VERSION, version, roster.size(), MAX_PLAYERS, not in_town())
+	if why != "":
+		_rpc_refused.rpc_id(sender, why)
+		# Give the message a moment to arrive before hanging up.
+		get_tree().create_timer(0.5).timeout.connect(func() -> void:
+			if _peer != null and sender in multiplayer.get_peers():
+				_peer.disconnect_peer(sender))
+		return
+	roster[sender] = {"name": p_name.substr(0, 24), "class": p_class}
+	Game.announce("%s joined the party." % roster[sender]["name"], Color(0.6, 1.0, 0.7))
+	_roster_updated()
+	_rpc_roster.rpc(roster)
+	_rpc_load_scene.rpc_id(sender, current_scene_path(), String(Game.difficulty), Game.party_size)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _rpc_refused(reason: String) -> void:
+	Game.announce("Couldn't join: " + reason, Color(1.0, 0.5, 0.4))
+	leave(false)
+	_set_status("Refused: " + reason)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _rpc_roster(r: Dictionary) -> void:
+	roster = r
+	_set_status("In a party of %d." % roster.size())
+	_roster_updated()
+
+
+func _roster_updated() -> void:
+	if is_online():
+		Game.party_size = clampi(roster.size(), 1, MAX_PLAYERS)
+	_sync_remote_players()
+	roster_changed.emit()
+
+
+# ---------------------------------------------------------------- scenes (N8)
+
+## Host side of Game.change_level: every client loads the same scene.
+func broadcast_level(path: String) -> void:
+	if is_host():
+		_rpc_load_scene.rpc(path, String(Game.difficulty), Game.party_size)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _rpc_load_scene(path: String, difficulty: String, party_size: int) -> void:
+	Game.difficulty = StringName(difficulty)
+	Game.party_size = party_size
+	_clear_remote_players()
+	get_tree().call_deferred(&"change_scene_to_file", path)
+
+
+## Every level calls this right after making its own Player (convention 4). It moves the player
+## to their party spawn point and adds a copy of each friend.
+func setup_level(level: Node3D, player: Player, spawn_points: Array[Vector3] = []) -> void:
+	_level = level
+	_local_player = player
+	_spawn_points = spawn_points
+	_remote_players.clear()
+	if not spawn_points.is_empty():
+		var at := spawn_points[party_index() % spawn_points.size()]
+		player.global_position = at
+		player.respawn_point = at
+	if not is_online():
+		return
+	if is_host():
+		roster[1] = _my_info()
+		_roster_updated()
+		_rpc_roster.rpc(roster)
+	else:
+		_rpc_level_ready.rpc_id(1, current_scene_path(), player_name, String(Game.player_class))
+	_sync_remote_players()
+
+
+## Client -> host: "my level is loaded" (also tells the host if my class changed).
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_level_ready(path: String, p_name: String, p_class: String) -> void:
+	if not is_host():
+		return
+	var sender := multiplayer.get_remote_sender_id()
+	if not roster.has(sender):
+		return
+	if roster[sender]["class"] != p_class or roster[sender]["name"] != p_name:
+		roster[sender] = {"name": p_name.substr(0, 24), "class": p_class}
+		_roster_updated()
+		_rpc_roster.rpc(roster)
+	if path != current_scene_path():
+		return
+	# Enemies the host spawned after loading (adds) are sent again for the late arrival.
+	for id: int in registry.dynamic_ids:
+		var e := registry.get_obj(id) as EnemyBase
+		if e != null and not e.is_dead:
+			_rpc_spawn_enemy.rpc_id(sender, path, _spawn_info(e))
+	_last_sent.clear()
+
+
+func _sync_remote_players() -> void:
+	if _level == null or not is_instance_valid(_level) or not _level.is_inside_tree():
+		return
+	var me := local_peer_id()
+	for peer: int in _remote_players.keys():
+		var rp := remote_player(peer)
+		var info: Dictionary = roster.get(peer, {})
+		if rp == null or info.is_empty() or StringName(info.get("class", "")) != rp.class_id:
+			if rp != null:
+				rp.queue_free()
+			_remote_players.erase(peer)
+	if not is_online():
+		return
+	for peer: int in roster:
+		if peer == me or _remote_players.has(peer):
+			continue
+		var rp := RemotePlayer.new()
+		rp.name = "Friend_%d" % peer
+		rp.peer_id = peer
+		rp.class_id = StringName(roster[peer]["class"])
+		rp.display_name = roster[peer]["name"]
+		_level.add_child(rp)
+		var idx := NetCodec.party_index(roster.keys(), peer)
+		if not _spawn_points.is_empty():
+			rp.global_position = _spawn_points[idx % _spawn_points.size()]
+		elif local_player() != null:
+			rp.global_position = local_player().global_position + Vector3(2.0 * idx, 0, 0)
+		_remote_players[peer] = rp
+
+
+func _clear_remote_players() -> void:
+	for peer: int in _remote_players:
+		var rp := remote_player(peer)
+		if rp != null:
+			rp.queue_free()
+	_remote_players.clear()
+
+
+# ---------------------------------------------------------------- the loop
+
+func _physics_process(delta: float) -> void:
+	if not is_online():
+		return
+	_send_timer -= delta
+	_full_timer -= delta
+	_run_timer -= delta
+	if _send_timer > 0.0:
+		return
+	_send_timer = SEND_INTERVAL
+	var path := current_scene_path()
+	var p := local_player()
+	if p != null:
+		_rpc_player_state.rpc(path, NetCodec.encode_player(_player_state(p)))
+	if is_host():
+		_send_enemy_snapshot(path, _full_timer <= 0.0)
+		if _full_timer <= 0.0:
+			_full_timer = FULL_SNAPSHOT_INTERVAL
+		if _run_timer <= 0.0:
+			_run_timer = RUN_STATE_INTERVAL
+			var run := get_tree().get_first_node_in_group(&"dungeon_run")
+			if run != null and run.has_method(&"net_state"):
+				_rpc_run_state.rpc(path, run.call(&"net_state"))
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"toggle_party") and _panel != null:
+		_panel.call(&"toggle")
+		get_viewport().set_input_as_handled()
+
+
+# ---------------------------------------------------------------- player state (N9)
+
+func _player_state(p: Player) -> Dictionary:
+	var s := {"pos": p.global_position, "yaw": p.rotation.y, "health": p.health, "max_health": p.max_health,
+		"dead": p.is_dead, "moving": p.is_moving, "class_id": p.class_id, "carrying": p.carrying,
+		"auras": NetAuraSet.to_snapshot(p.auras), "party_buffs": p.party_buff_ids()}
+	if p.combat != null and p.combat.casting != null:
+		s["cast_name"] = p.combat.casting.display_name
+		s["cast_progress"] = 1.0 - p.combat.cast_remaining / maxf(p.combat.cast_total, 0.01)
+	return s
+
+
+@rpc("any_peer", "call_remote", "unreliable_ordered")
+func _rpc_player_state(path: String, data: Array) -> void:
+	if path != current_scene_path():
+		return
+	var rp := remote_player(multiplayer.get_remote_sender_id())
+	if rp != null:
+		rp.apply_state(NetCodec.decode_player(data))
+
+
+## Sends a call to the machine that owns a character (damage, heals, control effects; N14, N16).
+func send_player_call(peer: int, method: StringName, args: Array) -> void:
+	if not is_online():
+		return
+	if peer == local_peer_id():
+		_do_player_call(method, args)
+	else:
+		_rpc_player_call.rpc_id(peer, method, args)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_player_call(method: StringName, args: Array) -> void:
+	_applying_remote += 1
+	_do_player_call(method, args)
+	_applying_remote -= 1
+
+
+const PLAYER_CALLS: Array[StringName] = [&"take_damage", &"receive_heal", &"knockback", &"pull_toward",
+	&"stun", &"root", &"apply_soaked", &"aura_apply", &"aura_remove", &"trash_cc", &"add_threat_stack",
+	&"add_death_throes", &"drift_toward", &"stop_drift", &"cancel_pull"]
+
+
+func _do_player_call(method: StringName, args: Array) -> void:
+	var p := local_player()
+	if p == null or not (method in PLAYER_CALLS):
+		return
+	match method:
+		&"aura_apply":
+			p.auras.apply(StringName(args[0]), float(args[1]), float(args[2]))
+		&"aura_remove":
+			p.auras.remove(StringName(args[0]))
+		&"take_damage":
+			p.take_damage(float(args[0]), StringName(args[1]), String(args[2]), bool(args[3]))
+		_:
+			p.callv(method, args)
+
+
+# ---------------------------------------------------------------- enemies (N11, N13)
+
+## Called by every EnemyBase in _ready. Gives it an id (see NetRegistry for why order matters).
+func register_enemy(e: EnemyBase) -> void:
+	var level := _level_of(e)
+	if level != _registry_level:
+		registry.reset()
+		_last_sent.clear()
+		_registry_level = level
+	if e.net_id > 0:
+		registry.add_with_id(e, e.net_id)
+		return
+	var dynamic := level != null and level.is_node_ready()
+	e.net_id = registry.add(e, dynamic)
+	if dynamic and is_host():
+		_rpc_spawn_enemy.rpc(current_scene_path(), _spawn_info(e))
+	if is_authority():
+		var id := e.net_id
+		e.tree_exiting.connect(func() -> void: _on_enemy_exiting(id, level))
+
+
+func _on_enemy_exiting(id: int, level: Node) -> void:
+	if level != _registry_level:
+		return
+	registry.remove(id)
+	if is_host() and level != null and level.is_inside_tree() and not level.is_queued_for_deletion():
+		_rpc_despawn_enemy.rpc(current_scene_path(), id)
+
+
+func _level_of(n: Node) -> Node:
+	var root := get_tree().root
+	var cur := n
+	while cur != null and cur.get_parent() != root:
+		cur = cur.get_parent()
+	return cur
+
+
+func _spawn_info(e: EnemyBase) -> Dictionary:
+	var info := {"id": e.net_id, "pos": e.global_position, "name": e.display_name, "max_health": e.max_health,
+		"color": e.body_color, "height": e.body_height, "radius": e.body_radius, "boss": e.is_boss, "data": ""}
+	var en := e as Enemy
+	if en != null and en.data != null:
+		info["data"] = en.data.resource_path
+	return info
+
+
+@rpc("authority", "call_remote", "reliable")
+func _rpc_spawn_enemy(path: String, info: Dictionary) -> void:
+	if path != current_scene_path() or registry.get_obj(int(info["id"])) != null:
+		return
+	var level := get_tree().current_scene
+	if level == null:
+		return
+	var e: EnemyBase = null
+	var data_path: String = info.get("data", "")
+	if data_path != "" and ResourceLoader.exists(data_path):
+		e = Enemy.from_data(load(data_path) as EnemyData)
+	else:
+		e = EnemyBase.new()
+		e.display_name = info["name"]
+		e.body_color = info["color"]
+		e.body_height = info["height"]
+		e.body_radius = info["radius"]
+		e.is_boss = info["boss"]
+	e.max_health = info["max_health"]
+	e.net_id = int(info["id"])
+	_applying_remote += 1
+	level.add_child(e)
+	e.global_position = info["pos"]
+	e.net_target_pos = e.global_position
+	e.spawn_position = e.global_position
+	_applying_remote -= 1
+
+
+@rpc("authority", "call_remote", "reliable")
+func _rpc_despawn_enemy(path: String, id: int) -> void:
+	if path != current_scene_path():
+		return
+	var e := registry.get_obj(id) as EnemyBase
+	registry.remove(id)
+	if e != null:
+		e.queue_free()
+
+
+func _enemy_state(e: EnemyBase) -> Dictionary:
+	var s := {"id": e.net_id, "pos": e.global_position, "yaw": e.rotation.y, "health": e.health,
+		"max_health": e.max_health, "dead": e.is_dead, "in_combat": e.in_combat, "hidden": not e.visible,
+		"interruptible": e.cast_interruptible, "cast_name": e.cast_name, "cast_total": e.cast_total,
+		"cast_remaining": e.cast_remaining, "auras": NetAuraSet.to_snapshot(e.auras)}
+	var b := e as BossBase
+	if b != null:
+		s["engaged"] = b.is_engaged
+		s["phase"] = b.phase
+	return s
+
+
+func _send_enemy_snapshot(path: String, full: bool) -> void:
+	var list: Array = []
+	for id: int in registry.ids():
+		var e := registry.get_obj(id) as EnemyBase
+		if e == null:
+			continue
+		var packed := NetCodec.encode_enemy(_enemy_state(e))
+		var key := str(packed)
+		if not full and _last_sent.get(id) == key:
+			continue
+		_last_sent[id] = key
+		list.append(packed)
+		if list.size() >= ENEMIES_PER_MESSAGE:
+			_rpc_enemies.rpc(path, list)
+			list = []
+	if not list.is_empty():
+		_rpc_enemies.rpc(path, list)
+
+
+@rpc("authority", "call_remote", "unreliable_ordered")
+func _rpc_enemies(path: String, list: Array) -> void:
+	if path != current_scene_path():
+		return
+	_applying_remote += 1
+	for packed: Array in list:
+		var s := NetCodec.decode_enemy(packed)
+		var e := registry.get_obj(int(s["id"])) as EnemyBase
+		if e != null:
+			_apply_enemy_state(e, s)
+	_applying_remote -= 1
+
+
+func _apply_enemy_state(e: EnemyBase, s: Dictionary) -> void:
+	e.net_target_pos = s["pos"]
+	e.net_target_yaw = s["yaw"]
+	e.max_health = s["max_health"]
+	e.in_combat = s["in_combat"]
+	e.cast_name = s["cast_name"]
+	e.cast_total = s["cast_total"]
+	e.cast_remaining = s["cast_remaining"]
+	e.cast_interruptible = s["interruptible"]
+	if e.auras is NetAuraSet:
+		(e.auras as NetAuraSet).load_snapshot(s["auras"])
+	var b := e as BossBase
+	if b != null:
+		b.phase = s["phase"]
+		if s["engaged"] and not b.is_engaged and not b.is_dead:
+			b.engage()
+		elif not s["engaged"] and b.is_engaged and not b.is_dead and not s["dead"]:
+			b.reset_boss()
+			e.global_position = e.net_target_pos
+	if s["hidden"] and e.visible and s["dead"]:
+		# Skipped by the host's F11: gone without a death animation.
+		e.is_dead = true
+		e.visible = false
+		e.collision_layer = 0
+		e.process_mode = Node.PROCESS_MODE_DISABLED
+		return
+	if s["dead"]:
+		e.health = 0.0
+		# Bosses die through _rpc_boss_defeated, which also carries the run state for loot.
+		if not e.is_dead and b == null:
+			e._die()
+	else:
+		e.health = s["health"]
+
+
+## Client: a hit on an enemy copy. The host applies it to the real enemy (N12).
+func send_hit(e: EnemyBase, hit: HitInfo) -> void:
+	if not is_client() or e.net_id <= 0:
+		return
+	_rpc_hit.rpc_id(1, e.net_id, hit.amount, String(hit.school), hit.is_crit, hit.is_aimed, hit.is_small,
+		String(hit.ability_id), hit.ability_name, Game.debug_one_shot)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_hit(id: int, amount: float, school: String, crit: bool, aimed: bool, small: bool, ability_id: String, ability_name: String, one_shot: bool) -> void:
+	if not is_host():
+		return
+	var e := registry.get_obj(id) as EnemyBase
+	if e == null or e.is_dead:
+		return
+	var hit := HitInfo.make(amount, StringName(school), StringName(ability_id), ability_name, remote_player(multiplayer.get_remote_sender_id()))
+	hit.is_crit = crit
+	hit.is_aimed = aimed
+	hit.is_small = small
+	if one_shot:
+		hit.amount = maxf(hit.amount, e.health * 10.0)
+	e.take_hit(hit)
+
+
+## Client: an effect on an enemy copy (interrupt, knockback, pull, Soaked, auras). N13.
+func send_enemy_call(e: EnemyBase, method: StringName, args: Array) -> void:
+	if not is_client() or e.net_id <= 0:
+		return
+	_rpc_enemy_call.rpc_id(1, e.net_id, method, args)
+
+
+const ENEMY_CALLS: Array[StringName] = [&"interrupt", &"knockback", &"pull_toward", &"apply_soaked", &"aura_apply", &"aura_remove",
+	&"taunt_by"]
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_enemy_call(id: int, method: StringName, args: Array) -> void:
+	if not is_host() or not (method in ENEMY_CALLS):
+		return
+	var e := registry.get_obj(id) as EnemyBase
+	if e == null or e.is_dead:
+		return
+	match method:
+		&"aura_apply":
+			e.auras.apply(StringName(args[0]), float(args[1]), float(args[2]))
+			# A friend's attack pulls the enemy into the fight, like a hit would.
+			e._on_damaged(HitInfo.make(0.0, &"none", &"", "", remote_player(multiplayer.get_remote_sender_id())))
+		&"aura_remove":
+			e.auras.remove(StringName(args[0]))
+		&"taunt_by":
+			var taunter := remote_player(multiplayer.get_remote_sender_id())
+			if taunter != null:
+				e.taunt_by(taunter, float(args[0]))
+		_:
+			e.callv(method, args)
+
+
+# ---------------------------------------------------------------- shared effects (N17)
+
+## Fx calls this before drawing. The effect is drawn on every other machine too.
+func mirror_fx(kind: StringName, args: Array) -> void:
+	if not is_online() or _replaying:
+		return
+	if not is_authority() and _applying_remote > 0:
+		return
+	_rpc_fx.rpc(current_scene_path(), kind, args)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_fx(path: String, kind: StringName, a: Array) -> void:
+	var scene := get_tree().current_scene
+	if path != current_scene_path() or scene == null:
+		return
+	_replaying = true
+	match kind:
+		&"lightning":
+			Fx.lightning(scene, a[0], a[1], a[2], a[3])
+		&"burst":
+			Fx.burst(scene, a[0], a[1], a[2], a[3])
+		&"cone":
+			Fx.cone(scene, a[0], a[1], a[2], a[3], a[4], a[5])
+		&"disc":
+			Fx.disc(scene, a[0], a[1], a[2], a[3])
+		&"streak":
+			Fx.streak(scene, a[0], a[1], a[2], a[3], a[4])
+	_replaying = false
+
+
+## Telegraph's constructors call this: the host's red warnings show on every screen.
+func mirror_telegraph(t: Telegraph) -> void:
+	if not is_host() or t == null or not t.is_inside_tree():
+		return
+	_rpc_telegraph.rpc(current_scene_path(), int(t.shape), t.global_transform, t.radius, t.angle_degrees, t.width, t.duration, t.color)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _rpc_telegraph(path: String, shape: int, xform: Transform3D, radius: float, angle: float, width: float, duration: float, color: Color) -> void:
+	var scene := get_tree().current_scene
+	if path != current_scene_path() or scene == null:
+		return
+	var t := Telegraph.new()
+	t.shape = shape as Telegraph.Shape
+	t.radius = radius
+	t.angle_degrees = angle
+	t.width = width
+	t.duration = duration
+	t.color = color
+	scene.add_child(t)
+	t.global_transform = xform
+
+
+# ---------------------------------------------------------------- the dungeon run (N19 to N23)
+
+@rpc("authority", "call_remote", "unreliable_ordered")
+func _rpc_run_state(path: String, state: Dictionary) -> void:
+	if path != current_scene_path():
+		return
+	var run := get_tree().get_first_node_in_group(&"dungeon_run")
+	if run != null and run.has_method(&"apply_net_state"):
+		run.call(&"apply_net_state", state)
+
+
+## Host: a boss died. Clients apply the run state first, so their loot uses the right feats.
+func send_boss_defeated(boss: BossBase, state: Dictionary) -> void:
+	if is_host():
+		_rpc_boss_defeated.rpc(current_scene_path(), boss.net_id, state)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _rpc_boss_defeated(path: String, id: int, state: Dictionary) -> void:
+	if path != current_scene_path():
+		return
+	var run := get_tree().get_first_node_in_group(&"dungeon_run")
+	if run != null and run.has_method(&"apply_net_state"):
+		run.call(&"apply_net_state", state)
+	var b := registry.get_obj(id) as BossBase
+	if b != null and not b.is_dead:
+		_applying_remote += 1
+		b.health = 0.0
+		b._die()
+		_applying_remote -= 1
+
+
+## Host: stand a party member back up at the checkpoint (N19, N20).
+func send_respawn(peer: int, point: Vector3, blessing: bool) -> void:
+	if is_host() and peer != 1:
+		_rpc_respawn.rpc_id(peer, point, blessing)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _rpc_respawn(point: Vector3, blessing: bool) -> void:
+	respawn_local(point, blessing)
+
+
+func respawn_local(point: Vector3, blessing: bool) -> void:
+	var p := local_player()
+	if p == null:
+		return
+	p.respawn_point = point
+	p.respawn()
+	if p.combat != null:
+		p.combat.reset_for_respawn()
+	if blessing:
+		p.auras.apply(&"seers_blessing", INF)

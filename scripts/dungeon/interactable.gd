@@ -7,6 +7,9 @@ extends Node3D
 @export var touch_radius: float = 1.4
 
 var player_inside: bool = false
+## True for things that change the shared world (graves, rune pickups, Ogham stones). Online they
+## only work on the host for now (online co-op spec, task N-T8); on a friend's machine they do nothing.
+var host_only: bool = false
 
 
 func _ready() -> void:
@@ -14,6 +17,10 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	if host_only and not Net.is_authority():
+		if is_in_group(&"interactables"):
+			remove_from_group(&"interactables")
+		return
 	var p := get_player()
 	if p == null or p.is_dead:
 		return

@@ -34,6 +34,9 @@ var current_section: int = -1
 var stair_water: WaterZone
 var _wave_timer: float = 12.0
 var _rng := RandomNumberGenerator.new()
+## Group deaths (online co-op spec N19, N20): who was dead last frame, and the stand-up timer.
+var _was_dead: Dictionary = {}
+var _down_timer: float = -1.0
 
 
 func _ready() -> void:
@@ -60,7 +63,6 @@ func bind(p: Player, h: Hud) -> void:
 	hud = h
 	hud.run = self
 	checkpoint = p.global_position
-	p.died.connect(_on_player_died)
 
 
 ## Adds a section of the route. `z_start` > `z_end` because the route runs toward -Z.
@@ -135,6 +137,11 @@ func tracker_text() -> String:
 func _process(delta: float) -> void:
 	if player == null:
 		return
+	if not Net.is_authority():
+		# A friend's machine: the host runs the run and sends its state (spec N23).
+		_update_section()
+		return
+	_tick_party_deaths(delta)
 	# Testing switches count as help, so the Low Tide feat is off for this run.
 	if not assisted and (Game.debug_god_mode or Game.debug_damage_multiplier != 1.0 or Game.debug_one_shot):
 		assisted = true
@@ -167,13 +174,14 @@ func _wave() -> void:
 
 func _wave_hit(tg: Telegraph) -> void:
 	Fx.disc(get_parent(), tg.global_position + Vector3(14, 0, 0), 4.0, Fx.WATER_COLOR, 0.6)
-	if player != null and not player.is_dead and tg.contains(player.global_position):
-		if on_wave_shelter(player.global_position):
-			Game.log_text("The wave washes under your driftwood.")
-			return
-		player.take_damage(_wave_damage() * Game.enemy_damage_scale(), &"water", "Causeway wave")
-		player.knockback(player.global_position + Vector3(-1, 0, 0), 9.0)
-		player.apply_soaked(15.0)
+	for p in Party.in_telegraph(get_tree(), tg):
+		if on_wave_shelter(p.global_position):
+			if p == player:
+				Game.log_text("The wave washes under your driftwood.")
+			continue
+		p.take_damage(_wave_damage() * Game.enemy_damage_scale(), &"water", "Causeway wave")
+		p.knockback(p.global_position + Vector3(-1, 0, 0), 9.0)
+		p.apply_soaked(15.0)
 
 
 ## True when feet at `pos` stand on top of a driftwood log or other wave shelter.
@@ -183,11 +191,56 @@ func on_wave_shelter(pos: Vector3) -> bool:
 
 # ---------------------------------------------------------------- wipes
 
-func _on_player_died() -> void:
-	deaths += 1
-	fail_feat(&"low_tide")
-	await get_tree().create_timer(3.0).timeout
-	# Reset whatever was fighting: engaged bosses and packs in combat (dungeon spec D3).
+## Group death rules (online co-op spec N19, N20; solo is a party of one):
+## everyone dead -> after 3s the fight resets and everyone stands up at the checkpoint;
+## some dead -> they stand up at the checkpoint once no enemy has been fighting for 3s.
+func _tick_party_deaths(delta: float) -> void:
+	var members := Party.members(get_tree())
+	var dead: Array[Player] = []
+	for m in members:
+		var key := m.get_instance_id()
+		if m.is_dead and not _was_dead.get(key, false):
+			deaths += 1
+			fail_feat(&"low_tide")
+		_was_dead[key] = m.is_dead
+		if m.is_dead:
+			dead.append(m)
+	if dead.is_empty():
+		_down_timer = -1.0
+		return
+	var wipe := Party.all_dead(members)
+	if not wipe and _fight_going():
+		_down_timer = -1.0
+		return
+	if _down_timer < 0.0:
+		_down_timer = 3.0
+	_down_timer -= delta
+	if _down_timer > 0.0:
+		return
+	_down_timer = -1.0
+	if wipe:
+		_wipe()
+	for m in dead:
+		_stand_up(m)
+
+
+func _fight_going() -> bool:
+	for n in get_tree().get_nodes_in_group(&"enemies"):
+		var e := n as EnemyBase
+		if e != null and not e.is_dead and e.in_combat:
+			return true
+	return false
+
+
+func _stand_up(m: Player) -> void:
+	if m is RemotePlayer:
+		Net.send_respawn(m.peer_id, checkpoint, seers_blessing)
+	elif m == player:
+		Net.respawn_local(checkpoint, seers_blessing)
+
+
+## Everyone died: reset whatever was fighting, engaged bosses and packs in combat (dungeon spec D3).
+func _wipe() -> void:
 	for b in bosses:
 		if b.is_engaged and not b.is_dead:
 			b.reset_boss()
@@ -198,11 +251,6 @@ func _on_player_died() -> void:
 					if m.in_combat:
 						pk.reset_pack()
 						break
-	player.respawn_point = checkpoint
-	player.respawn()
-	player.combat.reset_for_respawn()
-	if seers_blessing:
-		player.auras.apply(&"seers_blessing", INF)
 
 
 func set_checkpoint(at: Vector3) -> void:
@@ -233,12 +281,28 @@ func _on_boss_event(event_name: StringName, info: Dictionary) -> void:
 
 func on_stone_circle(perfect: bool) -> void:
 	seers_blessing = true
-	player.auras.apply(&"seers_blessing", INF)
+	for m in Party.members(get_tree()):
+		m.auras.apply(&"seers_blessing", INF)
 	if perfect:
 		complete_feat(&"seers_path")
 
 
 func _on_boss_defeated(boss: BossBase) -> void:
+	# The host decides feats and checkpoints and tells friends (spec N23); every machine then
+	# rolls its own personal loot (spec N22).
+	if Net.is_authority():
+		_decide_boss_feats(boss)
+		Net.send_boss_defeated(boss, net_state())
+	elif boss.data.id == &"hrafnkel" and end_time < 0.0:
+		end_time = now()
+	if boss.data.id == &"hrafnkel":
+		Game.record_clear()
+	_roll_loot(boss)
+	if boss.data.id == &"hrafnkel":
+		_finish_run(boss)
+
+
+func _decide_boss_feats(boss: BossBase) -> void:
 	match boss.data.id:
 		&"brannoc":
 			complete_feat(&"shipshape")
@@ -259,10 +323,6 @@ func _on_boss_defeated(boss: BossBase) -> void:
 				complete_feat(&"low_tide")
 			else:
 				fail_feat(&"low_tide")
-			Game.record_clear()
-	_roll_loot(boss)
-	if boss.data.id == &"hrafnkel":
-		_finish_run(boss)
 
 
 func _roll_loot(boss: BossBase) -> void:
@@ -341,6 +401,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func skip_section() -> void:
 	if player == null or player.is_dead:
 		return
+	if not Net.is_authority():
+		Game.announce("Only the party leader can skip.", Color.ORANGE)
+		return
 	var i := maxi(current_section, 0)
 	assisted = true
 	fail_feat(&"low_tide")
@@ -364,3 +427,34 @@ func _wave_damage() -> float:
 func _wave_interval() -> float:
 	var d := load("res://data/dungeons/saltgrave/dungeon.tres") as DungeonData
 	return d.causeway_wave_interval
+
+
+# ---------------------------------------------------------------- online co-op (spec N23)
+
+## The run as the host sees it, sent to friends every second and with each boss kill.
+func net_state() -> Dictionary:
+	var f: Dictionary = {}
+	for id: StringName in feats:
+		f[String(id)] = String(feats[id])
+	return {"feats": f, "deaths": deaths, "assisted": assisted, "elapsed": elapsed(),
+		"cleared": end_time > 0.0, "checkpoint": checkpoint, "blessing": seers_blessing}
+
+
+func apply_net_state(s: Dictionary) -> void:
+	var f: Dictionary = s.get("feats", {})
+	for key: String in f:
+		var id := StringName(key)
+		var st := StringName(f[key])
+		if feats.get(id) != st and st == &"done" and FEATS.has(id):
+			Game.announce("Feat complete: %s! (+1.25%% recipe luck this run)" % FEATS[id][0], Color(1.0, 0.85, 0.3))
+		feats[id] = st
+	deaths = int(s.get("deaths", deaths))
+	assisted = bool(s.get("assisted", assisted))
+	seers_blessing = bool(s.get("blessing", seers_blessing))
+	if end_time < 0.0:
+		start_time = now() - float(s.get("elapsed", 0.0))
+		if s.get("cleared", false):
+			end_time = now()
+	checkpoint = s.get("checkpoint", checkpoint)
+	if player != null:
+		player.respawn_point = checkpoint

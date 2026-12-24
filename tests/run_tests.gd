@@ -62,6 +62,10 @@ func _initialize() -> void:
 	test_threat_table()
 	test_taunt()
 	test_group_buffs()
+	test_n11_registry_ids_follow_build_order()
+	test_net_codec_round_trip()
+	test_n4_n5_n6_join_refusals()
+	test_net_aura_snapshot_keeps_pending()
 	print("\n%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -774,3 +778,59 @@ func test_group_buffs() -> void:
 		check(d != null and d.max_health > 0.0, "G14 party bot %s loads" % f)
 	var tank := load("res://data/party/shieldbearer.tres") as PartyBotData
 	check(tank.role == &"tank" and is_equal_approx(tank.threat_multiplier, 5.0) and tank.taunt_cooldown > 0.0, "G12 the Shieldbearer is a 5x threat tank that taunts")
+
+
+# ---------------------------------------------------------------- online co-op (specs/online-coop)
+
+func test_n11_registry_ids_follow_build_order() -> void:
+	var host := NetRegistry.new()
+	var friend := NetRegistry.new()
+	var a := RefCounted.new()
+	var b := RefCounted.new()
+	check(host.add(a) == 1 and host.add(b) == 2, "N11 ids are handed out in build order")
+	check(friend.add(RefCounted.new()) == 1, "N11 another machine building the same level gets the same ids")
+	var add := RefCounted.new()
+	var id := host.add(add, true)
+	check(host.dynamic_ids == [id], "N11 enemies made after loading are remembered as dynamic")
+	var copy := RefCounted.new()
+	friend.add_with_id(copy, id)
+	check(friend.get_obj(id) == copy, "N11 a client copy is stored under the host's id")
+	check(friend.add(RefCounted.new()) == id + 1, "N11 later ids never reuse a copied id")
+	host.remove(id)
+	check(host.get_obj(id) == null and host.dynamic_ids.is_empty(), "N11 a removed enemy is forgotten")
+	host.reset()
+	check(host.size() == 0 and host.add(a) == 1, "N11 a new level starts again from id 1")
+
+
+func test_net_codec_round_trip() -> void:
+	var p := {"pos": Vector3(1, 2, 3), "yaw": 0.5, "health": 7500.0, "max_health": 10000.0, "dead": false,
+		"moving": true, "class_id": &"ogham_seer", "cast_name": "Rowan Ward", "cast_progress": 0.4,
+		"carrying": &"hunt_rune", "auras": [["soaked", 12.0, 0.0]]}
+	var back := NetCodec.decode_player(NetCodec.encode_player(p))
+	check(back["pos"] == Vector3(1, 2, 3) and back["moving"] and not back["dead"], "N9 player position and flags survive packing")
+	check(back["class_id"] == &"ogham_seer" and back["carrying"] == &"hunt_rune", "N9 class and carried rune survive packing")
+	var e := {"id": 7, "pos": Vector3(4, 0, -9), "health": 1200.0, "max_health": 9000.0, "in_combat": true,
+		"engaged": true, "interruptible": true, "phase": 2, "cast_name": "Brine Bolt", "cast_total": 2.0, "cast_remaining": 0.5}
+	var eb := NetCodec.decode_enemy(NetCodec.encode_enemy(e))
+	check(eb["id"] == 7 and eb["in_combat"] and eb["engaged"] and eb["interruptible"] and not eb["dead"], "N11 enemy flags survive packing")
+	check(eb["phase"] == 2 and eb["cast_name"] == "Brine Bolt" and is_equal_approx(eb["cast_remaining"], 0.5), "N11 boss phase and casts survive packing")
+	check(NetCodec.party_index([3, 1, 2], 1) == 0 and NetCodec.party_index([3, 1, 2], 3) == 2, "N8 the host spawns first, friends in join order")
+
+
+func test_n4_n5_n6_join_refusals() -> void:
+	check(NetCodec.refuse_reason("v1", "v1", 1, 3, false) == "", "N2 a friend may join a party of 1 in town")
+	check(NetCodec.refuse_reason("v1", "v1", 3, 3, false).contains("full"), "N4 a 4th player is refused")
+	check(NetCodec.refuse_reason("v1", "v1", 2, 3, true).contains("dungeon"), "N5 no joining while the host is in a dungeon")
+	check(NetCodec.refuse_reason("v1", "v2", 1, 3, false).contains("v2"), "N6 a different version is refused and named")
+
+
+func test_net_aura_snapshot_keeps_pending() -> void:
+	var sent: Array = []
+	var a := NetAuraSet.new(func(kind: StringName, args: Array) -> void: sent.append([kind, args]))
+	a.apply(&"taunted", 3.0)
+	check(sent.size() == 1 and sent[0][0] == &"apply", "N13 an aura put on a copy is sent to its owner")
+	a.load_snapshot([["soaked", 10.0, 0.0]])
+	check(a.has(&"soaked") and a.has(&"taunted"), "N13 a snapshot in flight doesn't wipe an aura just applied")
+	a.tick(20.0)
+	check(sent.size() == 1, "N13 auras running out on a copy are not sent")
+	check(NetAuraSet.to_snapshot(a).is_empty(), "auras expire on the copy too")

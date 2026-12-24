@@ -168,6 +168,21 @@ Numbers are in `data/tuning/group_roles.tres` and `data/party/*.tres`. The Knigh
 | A147 | **Enemy hits in groups:** trash cones, sprays, harpoons, fears and strangles hit every party member standing in them, not just the target. Boss mechanics still aim at you; co-op will widen them. `enemy.gd`. | Guess |
 | A148 | **Healing matters (first check):** a Knight tanking Brannoc in a trio with a Striker died 10 times in 5 minutes without a healer and once with the Mender (bot plays without dodging). Boss numbers are not retuned yet: that waits for a hand playtest. `--autotest=group_boss`. | Measured |
 
+## Online co-op (added 2026-12-20, spec `specs/online-coop/spec.md`)
+
+| ID | Assumption | Where | Kind |
+| --- | --- | --- | --- |
+| A100 | The host listens on **UDP port 24680**. On one home network, friends join with the host's local address (the Party panel shows it). Over the internet the host must forward that port on their router, or everyone joins a free virtual LAN such as Tailscale or ZeroTier. Steam lobbies (later) remove this step. | `scripts/net/net.gd` `DEFAULT_PORT` | New |
+| A101 | Each player's own game runs their own character (movement, abilities, damage maths); the host runs the world (enemies, bosses, the run, feats). This trusts friends: there is no anti-cheat. A dedicated server can take the host's job later. | `scripts/net/` | New |
+| A102 | Friends can only join while the host is in town (Training Yard or hub), never mid-dungeon. | `NetCodec.refuse_reason` | Spec [Guess] N5 |
+| A103 | A dead party member stays dead while others fight (no battle resurrection yet), then stands up at the checkpoint once no enemy has been fighting for 3s. If everyone dies it is a wipe, exactly like solo. | `DungeonRun._tick_party_deaths` | Spec [Guess] N19 |
+| A104 | Until threat exists, enemies attack the nearest living party member. The group roles work replaces this. | `EnemyBase.attack_target` | New |
+| A105 | You see your own damage numbers only, not your friends'. Everyone sees everyone's spell effects and every red ground warning. | `EnemyBase.take_hit`, `Fx`, `Telegraph` | New |
+| A106 | For now boss mechanics (Hungry Glyphs, Devour, Hunt and Name Runes, graves, wreckage) and the Stonecircle work for the host only, and friends can't use those objects. Making them work for everyone is the next task (N-T8). | `Interactable.host_only`, `BossBase.player()` | New |
+| A107 | When the host leaves, the party ends and friends go back to the Training Yard solo. When a friend leaves, enemies already spawned keep their health. | `Net.leave` | Spec [Guess] N7 |
+| A108 | Your party name starts as your computer's user name; change it in the Party panel (O). It isn't saved yet. | `Net.player_name` | New |
+| A109 | State is sent 20 times a second and friends are drawn smoothly about 100 ms behind. A warning that follows a boss, or one cancelled by the boss dying, shows on friends' screens as a still warning that runs to the end. | `Net.SEND_INTERVAL`, `Net._rpc_telegraph` | New |
+
 ## Answered by Gabriel (2026-12-17)
 
 1. A8: confirmed. The character faces the camera and A/D strafe.

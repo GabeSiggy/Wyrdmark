@@ -12,6 +12,11 @@ const SPEED := 6.5
 const JUMP_VELOCITY := 6.0
 const MOUSE_SENSITIVITY := 0.005
 
+## Which class this character is. Your own Player takes Game.player_class; a friend's copy
+## (RemotePlayer) is told theirs.
+var class_id: StringName = &""
+## Network id of the machine that controls this character (1 offline and for the host).
+var peer_id: int = 1
 var tuning: CombatTuning
 var max_health: float = 10000.0
 var health: float = 10000.0
@@ -68,6 +73,9 @@ func _ready() -> void:
 	add_to_group(&"player")
 	# Every party member, local or not, is in "party" (group roles spec: threat, party buffs).
 	add_to_group(&"party")
+	if class_id == &"":
+		class_id = Game.player_class
+	peer_id = Net.local_peer_id()
 	tuning = load("res://data/tuning/combat_tuning.tres")
 	collision_layer = EnemyBase.LAYER_PLAYER
 	collision_mask = EnemyBase.LAYER_WORLD | EnemyBase.LAYER_ENEMY
@@ -91,7 +99,7 @@ func _ready() -> void:
 ## Model per class (scripts/models/class_model.gd): a hooded Stormcaller with a staff, a broad
 ## armoured Barrow Knight with a greatsword, or a green-robed Ogham Seer with a staff and stone pouch.
 func _build_body() -> void:
-	var look := Game.class_look(Game.player_class)
+	var look := Game.class_look(class_id)
 	_base_color = look["body"]
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
@@ -100,7 +108,7 @@ func _build_body() -> void:
 	shape.shape = capsule
 	shape.position.y = 0.9
 	add_child(shape)
-	model = ClassModel.new().build(Game.player_class, look)
+	model = ClassModel.new().build(class_id, look)
 	model.host = self
 	add_child(model)
 	_body_mat = model.body_material
@@ -345,7 +353,7 @@ var _party_check: float = 0.0
 
 
 func party_class_id() -> StringName:
-	return combat.class_id if combat != null else Game.player_class
+	return class_id if class_id != &"" else Game.player_class
 
 
 func threat_multiplier() -> float:

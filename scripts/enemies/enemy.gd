@@ -47,10 +47,6 @@ func _tells() -> TrashModel:
 	return model as TrashModel
 
 
-func player() -> Player:
-	return get_tree().get_first_node_in_group(&"player") as Player
-
-
 func dmg(amount: float) -> float:
 	var m := Game.enemy_damage_scale() * outgoing_damage_multiplier()
 	# D36: trash hits can crit.
@@ -101,7 +97,7 @@ func _on_damaged(hit: HitInfo) -> void:
 
 func _process(delta: float) -> void:
 	super._process(delta)
-	if is_dead:
+	if is_dead or is_puppet():
 		return
 	if data.lifetime > 0.0:
 		_life_left -= delta
@@ -232,6 +228,7 @@ func _special_body(p: Node3D) -> void:
 				_special_timer = 1.5
 
 
+# Ground warnings hit every party member standing in them (online co-op spec N14).
 func _cone_hit(t: Telegraph) -> void:
 	_release()
 	for m in _party_in(t):
@@ -341,7 +338,7 @@ func _silence_done() -> void:
 
 func _die() -> void:
 	# D33 (Hard): Death Throes hurt every player close by.
-	if is_trash and Game.difficulty == &"hard" and Game.dungeon_data() != null:
+	if is_trash and not is_puppet() and Game.difficulty == &"hard" and Game.dungeon_data() != null:
 		var dd: DungeonData = Game.dungeon_data()
 		for m in party_members():
 			if m.global_position.distance_to(global_position) <= dd.death_throes_radius and m.has_method(&"add_death_throes"):
