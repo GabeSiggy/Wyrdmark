@@ -40,7 +40,9 @@ All three classes share one combat frame: tab-target with free movement, a globa
 - Global cooldown (GCD) 1.5s \[Guess\], lowered by Haste to a floor of 0.75s. Defensives, interrupts and taunts are off the GCD.
 - Casts can be interrupted by moving, unless the ability says it can be cast while moving.
 
-**Rune Slate (shared class mechanic)**
+**Rune Slate (shared by the v1 classes)**
+
+The three v1 classes share the Slate. Future classes do not have to use it and may have their own unrelated mechanic (class identity spec, I10).
 
 1. Builders carve one rune into the next empty slot of the Slate (3 slots). Each class has 2 or 3 rune types.
 2. The class spender reads every carved rune, applies one effect per rune, then clears the Slate.
@@ -51,7 +53,9 @@ The optimal rotation is about which runes to carve, in what order, and when to s
 
 **Resources:** each class has one class resource (Grit, Sap and stone ammo, or Mana) next to the Slate. Details are in each class section.
 
-**Shared kit rules:** every class has one interrupt, one movement ability, at least one major defensive, and a self-heal or absorb it can use without a healer. The tank has a taunt; the healer has one combat resurrect per encounter.
+**Shared kit rules:** every v1 class has one interrupt, one movement ability, at least one major defensive, and a self-heal or absorb it can use without a healer. The tank has a taunt; the healer has one combat resurrect per encounter. This is a floor for solo play, not a template: how strong each tool is can differ a lot between classes, and a future class or spec may trade one away for something that defines it (class identity spec, I9).
+
+**Identity:** every class and spec has an identity card and does not have to match the others in tools, buffs or synergy. The v1 cards are in `specs/class-identity/spec.md`.
 
 **Threat:** the tank deals 5x threat \[Guess\]. In solo play threat does nothing.
 
@@ -69,7 +73,7 @@ A passive **Lone Path** buff scales each class by party size, so solo play is vi
 
 **Death and failure:** as in the gearing spec, an encounter fails only when everyone is dead with no resurrect left. In solo content, a death reversed by a life-saving proc (Phoenix Rebirth, the Knight's Unquiet Rest) never fails the encounter.
 
-**Stats:** classes use the stats defined in the gearing spec. Each class lists the secondary stats it values most so loot filtering and rune choices make sense.
+**Stats:** classes use the stats defined in the gearing spec. Main stats belong to families of classes, not to every class, so a main-stat buff or rune can be useless to some classes (class identity spec, I8). Each class lists the secondary stats it values most so loot filtering and rune choices make sense.
 
 ## Ability loadouts (all classes)
 
@@ -498,4 +502,5 @@ Build order runs from the shared frame to one playable class, then the other two
 - [ ] Do Q (ultimate) and G (role) feel good as keys?
 - [ ] Should the Spender stay fixed, or could some builds swap it for a second spender later?
 - [ ] Which secondary stats from the gearing spec map to each class priority? Needs the final stat list.
+- [ ] Main stat families: physical (Barrow Knight) and spell (Ogham Seer, Stormcaller) \[Guess\], or more? See the class identity spec.
 - [ ] Later: brainstorm the 200+ rare rune procs now that classes are set.

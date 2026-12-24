@@ -93,7 +93,7 @@ Proposed rules **\[GUESS\]**:
 - 6 to 8 active abilities per character, not WoW's 30. Inspired by GW2's skill bar and Fellowship's focused kits.
 - Boss mechanics you must move or interrupt for, telegraphed on the ground. Inspired by GW2 and Fellowship.
 - Class-based, not hero-based: each class has an optimal rotation, and playing it well is the skill. Inspired by WoW Retail and WoW Classic/Forever.
-- Every class can fill at least two roles, so a 4-friend group never stalls for a healer. Inspired by WoW Retail hybrids.
+- Some classes are hybrids that can fill two roles through their specs; others are pure and are better at their one job. Classes don't have to be equals (class identity rule, 2026-12-21, `specs/class-identity/spec.md`). Inspired by WoW Retail hybrids and pure classes.
 - A build layer (talents or a deck of passives) for theorycrafting. W101's deck building is the model for how this can feel collectible.
 
 ## Progression
