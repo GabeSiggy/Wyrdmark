@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ZoneEventData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/zone/zone_event_data.gd" id="1_event"]
+
+[resource]
+script = ExtResource("1_event")
+id = &"storm_aurochs"
+title = "The Storm Aurochs"
+objective = "A storm beast walks out of the rain with its calves. Kill it before it wanders off the moor."
+kind = &"champion"
+site = &"open_heath"
+radius = 35.0
+time_limit = 180.0
+starts_on = &"squall"
+start_delay = 60.0
+cooldown = 240.0
+waves = 1
+wave_enemies = Array[StringName]([&"aurochs_calf", &"aurochs_calf"])
+extras = Array[StringName]([&"aurochs_calf", &"aurochs_calf"])
+champion = &"storm_aurochs"
+full_score = 50000.0

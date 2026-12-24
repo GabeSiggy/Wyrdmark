@@ -29,6 +29,9 @@ func _ready() -> void:
 	if dd != null:
 		_radius = dd.social_aggro_radius
 		_cone_cos = cos(deg_to_rad(dd.social_aggro_cone_degrees * 0.5))
+	# Same seed on every machine in a party, so friends see the same members as the host.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([Game.level_seed, get_tree().get_nodes_in_group(&"packs").size()])
 	var base: Array[StringName] = core.duplicate()
 	for i in clampi(Game.party_size - 1, 0, extras.size()):
 		base.append(extras[i])
@@ -39,7 +42,7 @@ func _ready() -> void:
 	if dd != null:
 		var rolls: Array[float] = []
 		for i in base.size() * 2:
-			rolls.append(randf())
+			rolls.append(rng.randf())
 		ids = PackRoll.roll_members(base, dd.member_swaps, dd.member_swap_chance, rolls)
 		jitter = dd.spawn_jitter_metres
 		turn = dd.spawn_jitter_degrees
@@ -51,11 +54,11 @@ func _ready() -> void:
 		e.pack = self
 		var offset := Vector3((i - (n - 1) * 0.5) * 3.0, 0, (i % 2) * 2.0)
 		# D35: a small random nudge and turn.
-		offset += Vector3(randf_range(-jitter, jitter), 0, randf_range(-jitter, jitter))
+		offset += Vector3(rng.randf_range(-jitter, jitter), 0, rng.randf_range(-jitter, jitter))
 		add_child(e)
 		e.global_position = global_position + offset
 		e.spawn_position = e.global_position
-		e.face_toward(e.global_position + Vector3(0, 0, 10).rotated(Vector3.UP, deg_to_rad(randf_range(-turn, turn))))
+		e.face_toward(e.global_position + Vector3(0, 0, 10).rotated(Vector3.UP, deg_to_rad(rng.randf_range(-turn, turn))))
 		e.aggroed.connect(_on_member_aggro)
 		e.died.connect(_on_member_died)
 		_members.append(e)

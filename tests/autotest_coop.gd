@@ -66,12 +66,21 @@ func go() -> void:
 	await finish()
 
 
+## The same line on every machine means everyone sees the same enemies (coop_test.sh compares them).
+func print_packs() -> void:
+	var names: Array[String] = []
+	for id: int in Net.registry.ids():
+		names.append((Net.registry.get_obj(id) as EnemyBase).display_name)
+	print("packs: ", hash(names), " (", names.size(), " enemies)")
+
+
 func run_host() -> void:
 	check(await wait_until(func() -> bool: return Net.roster.size() >= 2, 20.0), "N2 a friend joined")
 	check(Game.party_size == 2, "N3 party size is 2 on the host")
 	await wait(1.0)
 	Game.go_to_dungeon(&"normal")
 	check(await wait_until(func() -> bool: return Net.current_scene_path() == Game.SALTGRAVE and Net.local_player() != null, 10.0), "N8 host loaded the dungeon")
+	print_packs()
 	var friend_peer := 0
 	for id: int in Net.roster:
 		if id != 1:
@@ -119,6 +128,7 @@ func run_friend() -> void:
 	check(await wait_until(func() -> bool: return Net.is_client() and Net.roster.size() >= 2, 20.0), "N2 joined the host")
 	check(Game.party_size == 2, "N3 party size is 2 on the friend")
 	check(await wait_until(func() -> bool: return Net.current_scene_path() == Game.SALTGRAVE and Net.local_player() != null, 20.0), "N8 the friend followed the host into the dungeon")
+	print_packs()
 	var p := Net.local_player()
 	var run := get_tree().get_first_node_in_group(&"dungeon_run") as DungeonRun
 	var bag_before := Game.bag.used()

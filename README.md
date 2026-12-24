@@ -24,7 +24,7 @@ You only need to do steps 1 to 3 once.
 1. **Install Godot 4.8.** Go to <https://godotengine.org/download/windows/> and download **Godot Engine 4.8** (the normal version, not the ".NET" one). It is a zip with a single program inside. Unzip it anywhere, for example `C:\Godot`. There is no installer; you just run the `.exe`.
 2. **Get this repo onto your PC.** The easiest way is GitHub Desktop (<https://desktop.github.com/>): sign in, choose *File > Clone repository*, pick `GabeSiggy/Wyrdmark`, and choose a folder. Then switch to the branch of the pull request you want to try (top bar, *Current branch*). Without GitHub Desktop: on the GitHub page click the green **Code** button, then **Download ZIP**, and unzip it.
 3. **Open the project in Godot.** Start Godot. In the Project Manager click **Import**, browse to the repo folder, select the file `project.godot`, and click **Import** (or *Import & Edit*). The first open takes a minute while Godot prepares files.
-4. **Play.** Press **F5** (or the ▶ play button at the top right). The game starts on the quay of **Runewick**, the harbour hub town. Walk north (W) through Rune Square to the **Portal Circle** and press **E** at a portal to enter Saltgrave Barrow. When you clear it, its exit portal brings you back to Runewick.
+4. **Play.** Press **F5** (or the ▶ play button at the top right). The game starts on the quay of **Runewick**, the harbour hub town. Walk north (W) through Rune Square to the **Portal Circle** and press **E** at a portal to enter Saltgrave Barrow. When you clear it, its exit portal brings you back to Runewick. The sandy portal on the right leads to **Cairnmoor**, a small open zone with events that start on their own (spec: `specs/cairnmoor/spec.md`).
 5. **Look around town.** East is **Market Row** (buy materials and recipes, sell spare gear for gold). West is the **Carver's Workshop** (salvage gear, learn recipes, enchant gear). North-west is the **Dummy Yard**: hit the dummies and watch the big meter board; press **E** at the board for a 60 second damage trial. The **Weekly Board** stands by the rune-stone. Windows close with **Esc** or by walking away.
 6. **Pick a class.** Take the **Training Yard** portal (left of the Portal Circle). Three glowing **class stones** stand there. Walk up to one and press **E** to become that class. The game remembers your pick. (This stands in for a character screen until characters exist.) The yard's **Return to Runewick** portal takes you back.
 
@@ -197,6 +197,7 @@ godot --headless --path . res://scenes/saltgrave_barrow.tscn -- --autotest=group
 godot --path . res://scenes/training_yard.tscn -- --autotest=weekly
 godot --path . res://scenes/saltgrave_barrow.tscn -- --autotest=marks --mark=7 --affixes=hardened,rallying,runeburst,wyrdfall,downpour
 godot --path . res://scenes/runewick.tscn -- --autotest=hub
+godot --path . res://scenes/cairnmoor.tscn -- --autotest=moor
 ```
 
 The `group` run checks threat, taunt, party buffs and the party bots (add `--class=` for each role). The `group_boss` run fights Brannoc as a party of 3 with and without a healer.

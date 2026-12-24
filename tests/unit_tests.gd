@@ -65,6 +65,7 @@ func run() -> int:
 	test_tier_roll_distribution()
 	test_threat_table()
 	test_taunt()
+	test_threat_forgets_who_left()
 	test_group_buffs()
 	test_n11_registry_ids_follow_build_order()
 	test_net_codec_round_trip()
@@ -94,6 +95,15 @@ func run() -> int:
 	test_s14_colour_blind_palette()
 	test_s16_s17_tutorial_tracker()
 	test_s17_tutorial_data()
+	test_z5_weather_cycle()
+	test_z7_shelter()
+	test_z11_defend()
+	test_z12_capture()
+	test_z13_z14_champion_and_kill()
+	test_z10_chains_and_z17_no_death_fail()
+	test_z15_wave_scaling()
+	test_z16_tiers_and_rewards()
+	test_zone_files()
 	print("\n%d checks, %d failed" % [_count, _failures])
 	return _failures
 
@@ -834,6 +844,20 @@ func test_threat_table() -> void:
 
 
 ## Group roles spec G6: taunt goes 10% above the top and forces the target for its duration.
+## A friend who leaves the party mid-fight must not break the enemies they were fighting.
+func test_threat_forgets_who_left() -> void:
+	var t := ThreatTable.new()
+	var stays := Node.new()
+	var leaves := Node.new()
+	t.add(stays, 10.0)
+	t.add(leaves, 100.0)
+	t.taunt(leaves, 3.0)
+	leaves.free()
+	check(t.pick() == stays, "G3 an enemy turns to whoever is left when its target leaves the game")
+	check(t.size() == 1 and t.top_threat() == 10.0 and not t.is_forced(), "G3 the one who left is off the threat table")
+	stays.free()
+
+
 func test_taunt() -> void:
 	var tank := RefCounted.new()
 	var dps := RefCounted.new()
@@ -1527,3 +1551,170 @@ func test_s17_tutorial_data() -> void:
 	check(d.steps.size() >= 12 and ok, "S17 every tutorial step has a goal the game knows")
 	check(reach_ok, "S17 every walk-to step has a beacon spot")
 	check(d.steps[0]["goal"] == "reach" and d.steps[d.steps.size() - 1]["goal"] == "reach", "S17 starts by walking and ends at the portal")
+
+
+# ---------------------------------------------------------------- open zone (specs/cairnmoor)
+
+func _event(kind: StringName) -> ZoneEventData:
+	var d := ZoneEventData.new()
+	d.id = &"test"
+	d.kind = kind
+	d.waves = 2
+	d.wave_interval = 10.0
+	d.time_limit = 60.0 if kind != &"defend" else 0.0
+	d.structure_health = 1000.0
+	d.rings = 2
+	d.carve_seconds = 10.0
+	d.carve_bonus_per_player = 0.5
+	d.success_next = &"won"
+	d.fail_next = &"lost"
+	d.full_score = 1000.0
+	return d
+
+
+func test_z5_weather_cycle() -> void:
+	var w := ZoneWeather.new()
+	w.setup(90.0, 30.0)
+	check(not w.is_squall(), "Z5 weather starts clear")
+	w.tick(89.0)
+	check(not w.is_squall(), "Z5 still clear before 90s")
+	w.tick(2.0)
+	check(w.is_squall(), "Z5 a squall starts after the clear spell")
+	w.tick(30.0)
+	check(not w.is_squall(), "Z5 the squall ends after 30s")
+
+
+func test_z7_shelter() -> void:
+	var shelters: Array[Vector3] = [Vector3(0, 0, 0), Vector3(20, 0, 0)]
+	check(ZoneRules.is_sheltered(Vector3(3, 1, 4), shelters, 6.0), "Z7 inside a cairn ring is sheltered (height ignored)")
+	check(not ZoneRules.is_sheltered(Vector3(10, 0, 0), shelters, 6.0), "Z7 between cairns is open to the squall")
+	check(ZoneRules.is_sheltered(Vector3(24, 0, 0), shelters, 6.0), "Z7 any cairn counts")
+
+
+func test_z11_defend() -> void:
+	var lg := ZoneEventLogic.new(_event(&"defend"))
+	check(lg.wants_wave(), "Z11 the first wave comes at once")
+	lg.on_wave_spawned(3)
+	check(not lg.wants_wave(), "Z11 no second wave while the first lives and the timer runs")
+	lg.tick(10.5)
+	check(lg.wants_wave(), "Z11 the next wave comes after the interval even if enemies live")
+	lg.on_wave_spawned(3)
+	for i in 6:
+		lg.on_enemy_died()
+	lg.tick(0.1)
+	check(lg.succeeded(), "Z11 beating every wave with the hut standing succeeds")
+	var lg2 := ZoneEventLogic.new(_event(&"defend"))
+	lg2.on_wave_spawned(3)
+	lg2.damage_structure(1000.0)
+	lg2.tick(0.1)
+	check(lg2.state == ZoneEventLogic.State.FAILED, "Z11 the hut reaching 0 health fails")
+
+
+func test_z12_capture() -> void:
+	check(is_equal_approx(ZoneRules.carve_rate(1, 0, 10.0, 0.5), 0.1), "Z12 one player carves a ring in carve_seconds")
+	check(is_equal_approx(ZoneRules.carve_rate(3, 0, 10.0, 0.5), 0.2), "Z12 each extra player carves faster")
+	check(ZoneRules.carve_rate(2, 1, 10.0, 0.5) == 0.0, "Z12 an enemy in the ring pauses carving")
+	var lg := ZoneEventLogic.new(_event(&"capture"))
+	lg.carve_ring(0, 1, 0, 10.0)
+	lg.tick(0.1)
+	check(lg.is_running() and lg.rings_done() == 1, "Z12 one of two rings carved keeps it running")
+	lg.carve_ring(1, 2, 0, 10.0)
+	lg.tick(0.1)
+	check(lg.succeeded(), "Z12 all rings carved succeeds")
+	var lg2 := ZoneEventLogic.new(_event(&"capture"))
+	lg2.tick(61.0)
+	check(lg2.state == ZoneEventLogic.State.FAILED, "Z12 the timer running out fails")
+
+
+func test_z13_z14_champion_and_kill() -> void:
+	var c := ZoneEventLogic.new(_event(&"champion"))
+	c.tick(5.0)
+	check(c.is_running(), "Z13 the champion fight runs while it lives")
+	c.champion_dead = true
+	c.tick(0.1)
+	check(c.succeeded(), "Z13 killing the champion succeeds")
+	var c2 := ZoneEventLogic.new(_event(&"champion"))
+	c2.tick(61.0)
+	check(c2.state == ZoneEventLogic.State.FAILED, "Z13 the champion leaving at the timer fails")
+	var d := _event(&"kill")
+	d.waves = 1
+	var k := ZoneEventLogic.new(d)
+	k.on_wave_spawned(2)
+	k.on_enemy_died()
+	k.tick(0.1)
+	check(k.is_running(), "Z14 a kill event runs while enemies live")
+	k.on_enemy_died()
+	k.tick(0.1)
+	check(k.succeeded(), "Z14 killing every event enemy succeeds")
+
+
+func test_z10_chains_and_z17_no_death_fail() -> void:
+	var won := ZoneEventLogic.new(_event(&"champion"))
+	won.champion_dead = true
+	won.tick(0.1)
+	check(won.next_event() == &"won", "Z10 success starts the success follow-up")
+	var lost := ZoneEventLogic.new(_event(&"champion"))
+	lost.tick(61.0)
+	check(lost.next_event() == &"lost", "Z10 failure starts the failure follow-up")
+	# Z17: the logic has no idea players can die. Only its own rules end it.
+	var lg := ZoneEventLogic.new(_event(&"champion"))
+	lg.join(1)
+	lg.tick(30.0)
+	check(lg.is_running(), "Z17 an event never fails because of a death, only by its rules")
+
+
+func test_z15_wave_scaling() -> void:
+	var base: Array[StringName] = [&"a", &"b"]
+	var extras: Array[StringName] = [&"x", &"y"]
+	check(ZoneRules.wave_members(base, extras, 1) == [&"a", &"b"], "Z15 solo waves are the base list")
+	check(ZoneRules.wave_members(base, extras, 3) == [&"a", &"b", &"x", &"y"], "Z15 each extra player adds one extra")
+	check(ZoneRules.wave_members(base, extras, 5).size() == 4, "Z15 extras stop when the list runs out")
+
+
+func test_z16_tiers_and_rewards() -> void:
+	check(ZoneRules.tier_for(700.0, 1000.0, 0.6, 0.3, true) == ZoneRules.TIER_GOLD, "Z16 60% of the reference is Gold")
+	check(ZoneRules.tier_for(400.0, 1000.0, 0.6, 0.3, true) == ZoneRules.TIER_SILVER, "Z16 30% is Silver")
+	check(ZoneRules.tier_for(50.0, 1000.0, 0.6, 0.3, true) == ZoneRules.TIER_BRONZE, "Z16 any help is Bronze")
+	check(ZoneRules.tier_for(0.0, 1000.0, 0.6, 0.3, true) == ZoneRules.TIER_NONE, "Z16 no help, no reward")
+	check(ZoneRules.tier_for(700.0, 1000.0, 0.6, 0.3, false) == ZoneRules.TIER_SILVER, "Z16 failure drops one tier")
+	check(ZoneRules.tier_for(50.0, 1000.0, 0.6, 0.3, false) == ZoneRules.TIER_NONE, "Z16 Bronze on a failure gets nothing")
+	var lg := ZoneEventLogic.new(_event(&"champion"))
+	lg.add_score(1, 300.0)
+	lg.add_score(2, 2000.0)
+	lg.champion_dead = true
+	lg.tick(0.1)
+	check(lg.tier_of(1, 0.6, 0.3) == ZoneRules.TIER_BRONZE and lg.tier_of(2, 0.6, 0.3) == ZoneRules.TIER_GOLD, "Z16 shares are measured against the top score in a group")
+	var solo := ZoneEventLogic.new(_event(&"champion"))
+	solo.add_score(1, 400.0)
+	solo.champion_dead = true
+	solo.tick(0.1)
+	check(solo.tier_of(1, 0.6, 0.3) == ZoneRules.TIER_SILVER, "Z16 solo is measured against the event's full score")
+	var dust: Array[int] = [2, 4, 6]
+	var shards: Array[int] = [0, 0, 1]
+	var gold := ZoneRules.rewards_for(ZoneRules.TIER_GOLD, dust, shards)
+	check(gold.size() == 2 and gold[0]["name"] == "Rune Dust" and gold[0]["count"] == 6 and gold[1]["name"] == "Sigil Shards", "Z16 Gold gives 6 Rune Dust and a Sigil Shard")
+	check(ZoneRules.rewards_for(ZoneRules.TIER_BRONZE, dust, shards).size() == 1, "Z16 Bronze gives Rune Dust only")
+	var copy := ZoneEventLogic.new(_event(&"capture"))
+	copy.from_dict(lg.to_dict())
+	check(copy.state == ZoneEventLogic.State.SUCCEEDED and float(copy.scores[2]) == 2000.0, "event state survives to_dict / from_dict (co-op sync)")
+
+
+func test_zone_files() -> void:
+	var z := load("res://data/zones/cairnmoor/zone.tres") as ZoneData
+	check(z != null and z.health_by_party_size.size() == 3 and z.tier_rune_dust.size() == 3, "Z4 zone.tres loads with a 3-size scaling table")
+	var ids: Array[StringName] = []
+	for f in DirAccess.get_files_at("res://data/zones/cairnmoor/events"):
+		if f.ends_with(".tres"):
+			var d := load("res://data/zones/cairnmoor/events/" + f) as ZoneEventData
+			check(d != null and d.id != &"", "event file %s loads" % f)
+			if d == null:
+				continue
+			ids.append(d.id)
+			for e in d.wave_enemies + d.extras + ([d.champion] if d.champion != &"" else []):
+				check(load("res://data/enemies/%s.tres" % e) is EnemyData, "%s: enemy %s exists" % [d.id, e])
+	for f in DirAccess.get_files_at("res://data/zones/cairnmoor/events"):
+		if f.ends_with(".tres"):
+			var d := load("res://data/zones/cairnmoor/events/" + f) as ZoneEventData
+			for n in [d.success_next, d.fail_next]:
+				if n != &"":
+					check(n in ids, "Z10 %s follow-up %s exists" % [d.id, n])

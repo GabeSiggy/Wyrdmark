@@ -249,6 +249,21 @@ Numbers are in `data/dungeons/wispmire/bog.tres`. Code is in `scripts/dungeon/bo
 | A158 | **Settings file is separate from progress** (`user://wyrdmark_settings.cfg`). Autotests use their own file and skip the tutorial unless they test it. | `scripts/core/settings.gd` | New |
 | A159 | Rest at full health ends at once, so the tutorial counts pressing Rest out of combat as done. | `scripts/levels/training_tutorial.gd` | New |
 
+## Cairnmoor open zone (added 2026-12-20, spec `specs/cairnmoor/spec.md`)
+
+| ID | Assumption | Where | Source |
+| --- | --- | --- | --- |
+| A180 | The zone is called **Cairnmoor**: a heath on the sea cliffs between town and the dungeons. Spots: Hubward Road, the Shieling, Wreck Point, Waystone Ridge, the Open Heath. | `scripts/levels/cairnmoor.gd` | New |
+| A181 | Weather loops 90s Clear, then a 30s Squall. In a squall anyone in the open (players and enemies) is Soaked, refreshed every 0.5s for 6s. | `data/zones/cairnmoor/zone.tres` | New |
+| A182 | A cairn ring (6m) or the Shieling's roof keeps the rain off. Ground effects (Ogham Stone, Rot Field) placed in a cairn ring last 50% longer. The Knight has no favour of its own beyond that yet. | `zone.tres`, `scripts/zone/zone_director.gd` | New |
+| A183 | Zone enemies use their own lighter scaling: health 80% / 140% / 200% and damage 85% / 95% / 105% for 1 / 2 / 3 players. No Hard mode in the zone. | `zone.tres`, `Game.use_scaling()` | New |
+| A184 | Events: Raiders at the Shieling (4 waves, hut 20,000 health; success leads to Drive Them to the Sea, failure to Retake the Shieling), Carve the Waystones (3 rings, 12s each solo, 150s limit), The Storm Aurochs (150,000 health, comes with a squall, 180s limit). Timings and health are in each event's `.tres`. | `data/zones/cairnmoor/events/` | New |
+| A185 | Each extra player inside an event's radius adds one enemy per wave. Carving goes 50% faster per extra player and pauses while an enemy stands in the ring. | event `.tres` files | New |
+| A186 | Rewards: Gold at 60% of the reference score, Silver at 30%, Bronze for any help. The reference is the top score or the event's `full_score`, whichever is higher, so solo players still need to pull their weight. Failure drops one tier. Gold 6 Rune Dust + 1 Sigil Shard, Silver 4, Bronze 2. Score = damage to event enemies + 300 per second on an objective. | `zone.tres`, `scripts/zone/zone_rules.gd` | New |
+| A187 | Waystone Stride: +15% move speed out of combat for 10 minutes; it ends when you leave Cairnmoor. | `zone.tres`, `Player.slow_multiplier()` | New |
+| A188 | Raiders walk to the hut and hit it with their auto-attack; walking within their aggro range or hitting them pulls them onto you. When you die, event enemies drop combat and go back to the objective. Unfinished events clear their enemies when they end. | `scripts/zone/event_enemy.gd`, `event_site.gd` | New |
+| A189 | New enemies: Moor Wolf (2 idle packs), Ebbwalker Raid Captain, Storm Aurochs and Aurochs Calf. Raiders reuse the Ebbwalkers, wights reuse Barrow Wights and Skeletons. | `data/enemies/` | New |
+
 ## Answered by Gabriel (2026-12-17)
 
 1. A8: confirmed. The character faces the camera and A/D strafe.

@@ -15,7 +15,7 @@ signal roster_changed
 signal status_changed(text: String)
 
 ## Bump this whenever the messages below change, so mismatched builds refuse to join (N6).
-const VERSION := "wyrdmark-coop-2"
+const VERSION := "wyrdmark-coop-3"
 const DEFAULT_PORT := 24680
 const MAX_PLAYERS := 3
 const SEND_INTERVAL := 0.05
@@ -272,7 +272,7 @@ func _rpc_hello(version: String, info: Dictionary) -> void:
 	Game.announce("%s joined the party." % roster[sender]["name"], Color(0.6, 1.0, 0.7))
 	_roster_updated()
 	_rpc_roster.rpc(roster)
-	_rpc_load_scene.rpc_id(sender, current_scene_path(), Game.mark, Game.active_affixes, Game.party_size)
+	_rpc_load_scene.rpc_id(sender, current_scene_path(), Game.mark, Game.active_affixes, Game.party_size, Game.level_seed)
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -301,11 +301,12 @@ func _roster_updated() -> void:
 ## Host side of Game.change_level: every client loads the same scene.
 func broadcast_level(path: String) -> void:
 	if is_host():
-		_rpc_load_scene.rpc(path, Game.mark, Game.active_affixes, Game.party_size)
+		_rpc_load_scene.rpc(path, Game.mark, Game.active_affixes, Game.party_size, Game.level_seed)
 
 
 @rpc("authority", "call_remote", "reliable")
-func _rpc_load_scene(path: String, mark: int, affixes: Array, party_size: int) -> void:
+func _rpc_load_scene(path: String, mark: int, affixes: Array, party_size: int, level_seed: int) -> void:
+	Game.level_seed = level_seed
 	Game.mark = mark
 	Game.active_affixes.clear()
 	for a: Variant in affixes:
@@ -423,6 +424,9 @@ func _physics_process(delta: float) -> void:
 			var run := get_tree().get_first_node_in_group(&"dungeon_run")
 			if run != null and run.has_method(&"net_state"):
 				_rpc_run_state.rpc(path, run.call(&"net_state"))
+			var zone := get_tree().get_first_node_in_group(&"zone_director") as ZoneDirector
+			if zone != null:
+				_rpc_zone_state.rpc(path, zone.net_state())
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -773,6 +777,27 @@ func _rpc_run_state(path: String, state: Dictionary) -> void:
 	var run := get_tree().get_first_node_in_group(&"dungeon_run")
 	if run != null and run.has_method(&"apply_net_state"):
 		run.call(&"apply_net_state", state)
+
+
+## The open zone's weather and running events, so friends see the same banner (zone spec Z9).
+@rpc("authority", "call_remote", "unreliable_ordered")
+func _rpc_zone_state(path: String, state: Dictionary) -> void:
+	var zone := get_tree().get_first_node_in_group(&"zone_director") as ZoneDirector
+	if path == current_scene_path() and zone != null:
+		zone.apply_net_state(state)
+
+
+## Host: a zone event ended. Each friend's own game hands them their reward (zone spec Z16).
+func send_zone_event_ended(site: StringName, event: Dictionary) -> void:
+	if is_host():
+		_rpc_zone_event_ended.rpc(current_scene_path(), site, event)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _rpc_zone_event_ended(path: String, site: StringName, event: Dictionary) -> void:
+	var zone := get_tree().get_first_node_in_group(&"zone_director") as ZoneDirector
+	if path == current_scene_path() and zone != null:
+		zone.apply_event_ended(site, event)
 
 
 ## Host: a boss died. Clients apply the run state first, so their loot uses the right feats.

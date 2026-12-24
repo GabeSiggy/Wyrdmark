@@ -45,8 +45,8 @@ func size() -> int:
 
 func top_threat() -> float:
 	var best := 0.0
-	for who: Object in _threat:
-		best = maxf(best, _threat[who])
+	for amount: float in _threat.values():
+		best = maxf(best, amount)
 	return best
 
 
@@ -97,11 +97,25 @@ func tick(delta: float) -> void:
 			_forced = null
 
 
+## Drops members whose character no longer exists, such as a friend who left the party.
+## A freed object can't go in a typed variable, so these stay untyped.
+func _forget_gone() -> void:
+	for who: Variant in _threat.keys():
+		if not is_instance_valid(who):
+			_threat.erase(who)
+	if not is_instance_valid(current):
+		current = null
+	if not is_instance_valid(_forced):
+		_forced = null
+		_forced_left = 0.0
+
+
 ## Picks who to attack (G3, G5, G6). is_valid(who) -> bool drops the dead and the gone;
 ## invalid members are removed from the table. Returns null when nobody is left.
 func pick(is_valid: Callable = Callable()) -> Object:
+	_forget_gone()
 	for who: Object in _threat.keys():
-		if not is_instance_valid(who) or (is_valid.is_valid() and not is_valid.call(who)):
+		if is_valid.is_valid() and not is_valid.call(who):
 			remove(who)
 	if is_forced() and _threat.has(_forced):
 		current = _forced

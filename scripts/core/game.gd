@@ -13,6 +13,7 @@ const SALTGRAVE := "res://scenes/saltgrave_barrow.tscn"
 const BOG_YARD := "res://scenes/bog_yard.tscn"
 ## The hub town (specs/hub-town): every session starts here and every run ends here.
 const RUNEWICK := "res://scenes/runewick.tscn"
+const CAIRNMOOR := "res://scenes/cairnmoor.tscn"
 
 ## The playable classes. One class per character is the plan (classes spec); until characters
 ## exist, the Training Yard's class stones switch this, and it is saved.
@@ -81,6 +82,8 @@ var gold: int = 0
 var best_trials: Dictionary = {}
 
 var _scaling: Resource = null
+## Every machine in a party gets the same seed for a level, so its random packs match (D34, N11).
+var level_seed: int = randi()
 var _forced_affixes: Array[StringName] = []
 ## Game clock in seconds. Use this instead of the wall clock so recordings and
 ## slow frames keep every timer in step with the game.
@@ -436,9 +439,25 @@ func change_level(path: String, p_mark: int = -1) -> bool:
 	if p_mark >= 0:
 		mark = p_mark
 		active_affixes = _forced_affixes.duplicate() if not _forced_affixes.is_empty() else ladder.affixes_for(mark, current_week())
+	level_seed = randi()
 	Net.broadcast_level(path)
 	get_tree().call_deferred(&"change_scene_to_file", path)
 	return true
+
+
+## The open zone between the hub and the dungeons (zone spec Z1). It has no Marks.
+func go_to_zone() -> void:
+	change_level(CAIRNMOOR, 0)
+
+
+## A level with its own scaling table (an open zone's ZoneData) swaps it in while it is loaded
+## (zone spec Z4) and calls reset_scaling() when it closes.
+func use_scaling(table: Resource) -> void:
+	_scaling = table
+
+
+func reset_scaling() -> void:
+	_scaling = load("res://data/dungeons/saltgrave/dungeon.tres")
 
 
 func save_progress() -> void:

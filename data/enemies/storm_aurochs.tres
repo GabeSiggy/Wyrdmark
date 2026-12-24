@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="1_enemy"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"storm_aurochs"
+display_name = "Storm Aurochs"
+family = "Moor beasts"
+role = &"elite"
+max_health = 150000.0
+move_speed = 4.5
+attack_range = 3.2
+attack_damage = 500.0
+attack_interval = 2.4
+aggro_radius = 18.0
+body_color = Color(0.25, 0.22, 0.3, 1)
+body_height = 3.2
+body_radius = 1.2
+special = &"brine_bolt"
+special_name = "Thunder Bellow"
+special_interval = 9.0
+special_cast_time = 2.2
+special_damage = 1800.0
+special_radius = 30.0
+special_angle = 0.0
+special_interruptible = true
+lifetime = 0.0

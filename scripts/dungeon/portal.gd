@@ -3,7 +3,7 @@ extends Interactable
 ## A glowing ring that loads another scene when used.
 
 ## &"saltgrave_normal", &"saltgrave_mark" (the Mark picked at a MarkStone; &"saltgrave_hard" is the old name),
-## &"bog_yard", &"runewick" or &"training_yard"
+## &"bog_yard", &"cairnmoor", &"runewick" or &"training_yard"
 @export var destination: StringName = &"training_yard"
 @export var title: String = "Portal"
 @export var color: Color = Color(0.4, 0.8, 1.0)
@@ -58,6 +58,8 @@ func interact(_player: Player) -> void:
 			Game.go_to_dungeon(Game.picked_mark)
 		&"bog_yard":
 			Game.go_to_bog_yard()
+		&"cairnmoor":
+			Game.go_to_zone()
 		&"runewick":
 			Game.go_to_hub()
 		_:
