@@ -17,6 +17,7 @@ func _ready() -> void:
 	add_child(bench)
 	bench.position = Vector3(12, 0, 14)
 	bench.rotation.y = -PI / 2.0
+	_build_weekly_board()
 	player = Player.new()
 	player.name = "Player"
 	add_child(player)
@@ -136,6 +137,15 @@ func _build_class_corner() -> void:
 	drill.name = "GroupDrill"
 	add_child(drill)
 	drill.position = Vector3(22, 0, 20)
+
+
+## WG9.2: the Weekly Board, beside the path to the portals (the hub town takes it over later).
+func _build_weekly_board() -> void:
+	var board := WeeklyBoard.new()
+	board.name = "WeeklyBoard"
+	add_child(board)
+	board.position = Vector3(6, 0, 18)
+	board.rotation_degrees.y = 180.0
 
 
 func _on_player_died() -> void:

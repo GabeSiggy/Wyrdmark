@@ -120,7 +120,13 @@ To stop the game, close its window or press **F8** in the editor.
 
 **Carving runes.** Bosses drop rune stones. In the Training Yard, press **E** at the **carving bench** (to the right of where you start). Pick a gear piece from your bag and a rune stone. One rune just adds its stat. A second rune **fuses** with the first into something new, but you won't know what until you try: undiscovered results show as **???**. Each pair can roll 5 outcomes (Plain 60%, Twisted 30%, Overcharged 6%, Blessed 3%, Mythic 1%). Every outcome you roll goes into your recipe book (**J**) for all your characters. A fused piece is maxed until you **polish** it with Polishing Grit, which wipes its runes. Runes don't change your combat numbers yet; that comes with the stat system.
 
-**Testing keys:** F4 adds a test gear piece, rune stones and Polishing Grit to your bag, F7 cycles a test gear level (White to best in slot), F9 god mode, F10 damage ×5 (press again for one-shot: every hit kills, press a third time for normal), F11 skip to the next dungeon section. Using any of them turns off the Low Tide feat for that run.
+**Testing keys:** F4 adds a test gear piece, rune stones and Polishing Grit to your bag, F7 cycles a test gear level (Worn gear, then White to best in slot), F8 pretends a week has passed (to test the Weekly Board), F9 god mode, F10 damage ×5 (press again for one-shot: every hit kills, press a third time for normal), F11 skip to the next dungeon section. Using any of them turns off the Low Tide feat for that run.
+
+## Gear and the week
+
+**Gear score.** You start in a White starter set (item level 95). Press **B**: the top of the bag lists what you wear and your gear score (the average item level). Click any gear line in the bag to wear it. A green "▲ +5" means it beats what you wear. A higher gear score gives you more health and damage right away.
+
+**Weekly Board.** In the Training Yard, walk to the board beside the path and press **E**. It shows this week's 3 goals (each pays materials and a bit of Wyrd luck), how many clears you have toward the **Wyrd Cache**, and your gear track. The cache opens after the weekly reset (Tuesday 00:00 UTC): 1, 3 and 6 clears unlock 1, 2 and 3 choices, and you pick one. Choice 1 always fills your weakest slot. To test it now, press **F8** to jump a week.
 
 ## A quick tour of Saltgrave Barrow
 
@@ -181,6 +187,7 @@ godot --path . res://scenes/saltgrave_barrow.tscn -- --autotest=dungeon
 godot --path . -- --autotest=yard
 godot --headless --path . res://scenes/training_yard.tscn -- --autotest=group --class=ogham_seer
 godot --headless --path . res://scenes/saltgrave_barrow.tscn -- --autotest=group_boss --no-healer
+godot --path . res://scenes/training_yard.tscn -- --autotest=weekly
 ```
 
 The `group` run checks threat, taunt, party buffs and the party bots (add `--class=` for each role). The `group_boss` run fights Brannoc as a party of 3 with and without a healer.

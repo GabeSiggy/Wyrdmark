@@ -34,6 +34,7 @@ const KEYS := {
 	&"toggle_party": [KEY_O],
 	&"debug_gear": [KEY_F7],
 	&"debug_runes": [KEY_F4],
+	&"debug_next_week": [KEY_F8],
 	&"debug_god_mode": [KEY_F9],
 	&"debug_damage": [KEY_F10],
 	&"debug_skip": [KEY_F11],

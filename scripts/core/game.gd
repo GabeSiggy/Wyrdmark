@@ -33,9 +33,13 @@ var debug_god_mode: bool = false
 var debug_damage_multiplier: float = 1.0
 ## Testing switch (F10, third press): any hit from the player kills the enemy or boss outright.
 var debug_one_shot: bool = false
-## Index into CombatTuning.gear_tier_names. Starts at best in slot.
-var gear_tier: int = 4
+## F7 testing switch. -1 = Worn gear (your real gear score, the default); 0 and up = an index into
+## CombatTuning.gear_tier_names (White ... Best in slot). Autotests start at Best in slot.
+const WORN_GEAR := -1
+var gear_tier: int = WORN_GEAR
 signal gear_changed
+## Fires when weekly goals, the Wyrd Cache or worn gear change (the Weekly Board listens).
+signal weekly_changed
 
 ## Saved progress
 var normal_clears: int = 0
@@ -49,6 +53,10 @@ var _loadout_saves: Dictionary = {}
 ## Account-wide rune fusion discoveries (B16).
 var recipe_book := RecipeBook.new()
 var _fusion_save: Dictionary = {}
+## Worn gear, weekly goals and the Wyrd Cache (specs/weekly-progression).
+var progression: ProgressionTuning = load("res://data/progression/progression.tres")
+var equipment := Equipment.new(progression)
+var weekly := WeeklyGoals.new(progression)
 
 var _scaling: Resource = null
 ## Game clock in seconds. Use this instead of the wall clock so recordings and
@@ -58,7 +66,14 @@ var time: float = 0.0
 
 func _ready() -> void:
 	InputSetup.register()
+	weekly.equipment = equipment
+	weekly.bag = bag
+	weekly.loot_table = load("res://data/dungeons/saltgrave/loot.tres")
+	equipment.fill_starter()
 	load_progress()
+	weekly.refresh()
+	if _is_autotest():
+		gear_tier = 4
 	# Developer hook: `-- --class=barrow_knight` picks a class for this run. Autotests play
 	# the Stormcaller unless they name a class, whatever class is saved.
 	for arg in OS.get_cmdline_user_args():
@@ -91,16 +106,94 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"debug_gear"):
 		var t := load("res://data/tuning/combat_tuning.tres") as CombatTuning
-		gear_tier = (gear_tier + 1) % t.gear_tier_names.size()
-		announce("Gear level: %s (%d%% power)" % [t.gear_tier_names[gear_tier], int(t.gear_tier_power[gear_tier] * 100)], Color.ORANGE)
+		gear_tier += 1
+		if gear_tier >= t.gear_tier_names.size():
+			gear_tier = WORN_GEAR
+		announce("Gear level: %s (%d%% power)" % [gear_label(t), int(gear_power(t) * 100)], Color.ORANGE)
 		gear_changed.emit()
 	elif event.is_action_pressed(&"debug_runes"):
 		give_test_rune_kit()
+	elif event.is_action_pressed(&"debug_next_week"):
+		debug_next_week()
 	elif event.is_action_pressed(&"debug_god_mode"):
 		debug_god_mode = not debug_god_mode
 		announce("God mode " + ("ON" if debug_god_mode else "OFF"), Color.ORANGE)
 	elif event.is_action_pressed(&"debug_damage"):
 		cycle_debug_damage()
+
+
+## WG3.2, WG4.1: power from worn gear, or from the F7 testing tier.
+func gear_power(t: CombatTuning) -> float:
+	if gear_tier < 0:
+		return equipment.power()
+	return t.gear_tier_power[clampi(gear_tier, 0, t.gear_tier_power.size() - 1)]
+
+
+func gear_label(t: CombatTuning) -> String:
+	if gear_tier < 0:
+		return "Worn gear (score %.1f)" % equipment.gear_score()
+	return t.gear_tier_names[clampi(gear_tier, 0, t.gear_tier_names.size() - 1)]
+
+
+func gear_score() -> float:
+	return equipment.gear_score()
+
+
+## WG2.1: wear the gear at this bag index. Returns false if it isn't gear you can wear.
+func equip_from_bag(index: int) -> bool:
+	var item: Dictionary = bag.items[index] if index >= 0 and index < bag.items.size() else {}
+	if not equipment.equip_from_bag(bag, index):
+		return false
+	announce("Equipped %s. Gear score %.1f" % [item.get("name", "?"), equipment.gear_score()], Color(0.6, 1.0, 0.6))
+	save_progress()
+	gear_changed.emit()
+	weekly_changed.emit()
+	return true
+
+
+## WG2.3: " ▲ +5" in green when the piece beats what you wear in its slot, else "".
+func upgrade_tag(item: Dictionary) -> String:
+	var up := equipment.upgrade_amount(item)
+	return " [color=#6f6]▲ +%d[/color]" % up if up > 0 else ""
+
+
+## WG6.2: a boss died this run.
+func record_weekly_boss() -> void:
+	_pay_goals(weekly.record_boss())
+
+
+## WG6.2, WG8.1: a full clear. info = {tier, feats, deaths}; tier is 0 Normal, 1 Hard (later the Mark).
+func record_weekly_run(info: Dictionary) -> void:
+	var before := weekly.unlocked_choices(weekly.clears_this_week())
+	_pay_goals(weekly.record_run(info))
+	var after := weekly.unlocked_choices(weekly.clears_this_week())
+	if after > before:
+		announce("Wyrd Cache: %d of %d choices unlocked for next week" % [after, progression.cache_thresholds.size()], Color(0.75, 0.6, 1.0))
+	save_progress()
+	weekly_changed.emit()
+
+
+func _pay_goals(done: Array[Dictionary]) -> void:
+	for g in done:
+		announce("Weekly goal done: %s" % g["title"], Color(0.75, 0.6, 1.0))
+		log_text("Weekly reward: " + weekly.reward_text(g))
+	if not done.is_empty():
+		save_progress()
+		weekly_changed.emit()
+
+
+## WG7: super rare recipe luck from weekly goals, as a chance.
+func wyrd_bonus_chance() -> float:
+	return weekly.wyrd_bonus_chance()
+
+
+## WG5.2 (testing key F8): pretend a week has passed.
+func debug_next_week() -> void:
+	weekly.debug_week_offset += 1
+	weekly.refresh()
+	save_progress()
+	announce("Testing: skipped to the next week (week %d)" % weekly.week, Color.ORANGE)
+	weekly_changed.emit()
 
 
 ## Makes the combat node for the current class.
@@ -219,7 +312,7 @@ func go_to_training_yard() -> void:
 
 
 func go_to_bog_yard() -> void:
-	get_tree().call_deferred(&"change_scene_to_file", BOG_YARD)
+	change_level(BOG_YARD)
 
 
 func go_to_dungeon(p_difficulty: StringName) -> void:
@@ -245,6 +338,8 @@ func save_progress() -> void:
 	cfg.set_value("progress", "hard_clears", hard_clears)
 	cfg.set_value("progress", "won_recipes", won_recipes)
 	cfg.set_value("progress", "bag", bag.to_save())
+	cfg.set_value("progress", "equipment", equipment.to_save())
+	cfg.set_value("progress", "weekly", weekly.to_save())
 	# Autotests keep whatever class you picked yourself.
 	cfg.set_value("progress", "player_class", String(_saved_class if _is_autotest() else player_class))
 	_save_builds(cfg)
@@ -260,6 +355,8 @@ func load_progress() -> void:
 	won_recipes = cfg.get_value("progress", "won_recipes", [])
 	bag.load_from(cfg.get_value("progress", "bag", []))
 	_load_builds(cfg)
+	equipment.load_from(cfg.get_value("progress", "equipment", {}))
+	weekly.load_from(cfg.get_value("progress", "weekly", {}))
 	var c := StringName(cfg.get_value("progress", "player_class", "stormcaller"))
 	if c in CLASSES:
 		player_class = c
@@ -309,7 +406,7 @@ func give_test_rune_kit() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	var table := load("res://data/runes/rune_table.tres") as RuneTable
-	var piece := {"kind": "gear", "name": "Test Carving Bracers", "rarity": "Green", "slot": "Wrists", "item_level": 100, "stats": {}}
+	var piece := {"kind": "gear", "name": "Test Carving Bracers", "rarity": "Green", "slot": "Wrists", "item_level": 100, "stats": ""}
 	var ok := bag.add(piece)
 	for i in 4:
 		var r: String = table.runes[rng.randi_range(0, table.runes.size() - 1)]["name"]

@@ -415,7 +415,7 @@ func _refresh_party_buffs() -> void:
 
 
 func gear_power() -> float:
-	return tuning.gear_tier_power[clampi(Game.gear_tier, 0, tuning.gear_tier_power.size() - 1)]
+	return Game.gear_power(tuning)
 
 
 func _apply_gear() -> void:
