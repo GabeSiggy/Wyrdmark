@@ -396,10 +396,10 @@ func _build_center() -> void:
 
 
 func _build_side_panels() -> void:
-	var lp := _panel(Vector2(16, -16), Vector2(400, 0), Control.PRESET_BOTTOM_LEFT)
+	var lp := _panel(Vector2(16, -16), Vector2(350, 0), Control.PRESET_BOTTOM_LEFT)
 	_log = _label("", 13, Color(0.85, 0.88, 0.95))
 	_log.autowrap_mode = TextServer.AUTOWRAP_WORD
-	_log.custom_minimum_size = Vector2(380, 110)
+	_log.custom_minimum_size = Vector2(330, 110)
 	lp.add_child(_log)
 	var mp := _panel(Vector2(-316, 16), Vector2(300, 0), Control.PRESET_TOP_RIGHT)
 	_meter = _label("", 14)
