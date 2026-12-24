@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"barrow_lantern"
+display_name = "Barrow Lantern"
+tooltip = "Ground, 20s cooldown. Place a grave-fire lantern at the reticle for 10s. Enemies within 8m of it lose health to you each second, which heals you. Carves Blood."
+color = Color(0.6, 0.9, 0.5, 1)
+cooldown = 20.0
+targeting = 5
+max_range = 30.0
+radius = 8.0
+buff_duration = 10.0
+tick_seconds = 1.0
+tick_damage = 160.0
+school = &"shadow"
+carves_rune = &"blood"
+snaps_action_camera = false
+slot_kind = "flex"
+range_style = "ranged"
+pairs_with = Array[StringName]([&"rot_field"])

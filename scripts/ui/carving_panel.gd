@@ -1,0 +1,222 @@
+class_name CarvingPanel
+extends GameWindow
+## The carving bench window: build-discovery B12 to B19, gearing spec R8 to R11.
+## Pick a gear piece from your bag, pick a rune stone, read the preview, then carve.
+## A second rune fuses the two; results you haven't found yet stay "???".
+
+var fusion := RuneFusion.new()
+var rng := RandomNumberGenerator.new()
+var selected_gear: int = -1
+var selected_rune: String = ""
+
+var _gear_box: VBoxContainer
+var _stone_box: VBoxContainer
+var _preview: RichTextLabel
+var _status: Label
+var _carve_button: Button
+var _polish_button: Button
+
+
+func setup() -> void:
+	rng.randomize()
+	GameWindow.centre(self, Vector2(980, 560))
+	var root := VBoxContainer.new()
+	root.add_theme_constant_override("separation", 8)
+	add_child(root)
+	var head := HBoxContainer.new()
+	root.add_child(head)
+	var t := GameWindow.label("Carving bench", 20, Color(0.6, 0.85, 1.0))
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(t)
+	head.add_child(GameWindow.button("Recipe book (J)", func() -> void: get_tree().call_group(&"hud", &"toggle_recipe_book"), 130))
+	head.add_child(GameWindow.button("Close (Esc)", close, 100))
+	var body := HBoxContainer.new()
+	body.add_theme_constant_override("separation", 14)
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root.add_child(body)
+	_gear_box = _column(body, "1. Pick a gear piece", 330)
+	_stone_box = _column(body, "2. Pick a rune stone", 200)
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_child(right)
+	right.add_child(GameWindow.label("3. Preview", 15, Color(0.75, 0.85, 1.0)))
+	_preview = GameWindow.rich(360)
+	_preview.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	right.add_child(_preview)
+	var buttons := HBoxContainer.new()
+	right.add_child(buttons)
+	_carve_button = GameWindow.button("Carve", _carve, 120)
+	buttons.add_child(_carve_button)
+	_polish_button = GameWindow.button("Polish (wipe runes)", _polish, 170)
+	buttons.add_child(_polish_button)
+	_status = GameWindow.label("", 14, Color(1.0, 0.8, 0.5))
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD
+	root.add_child(_status)
+
+
+func _column(parent: Control, title: String, width: float) -> VBoxContainer:
+	var col := VBoxContainer.new()
+	col.custom_minimum_size = Vector2(width, 0)
+	parent.add_child(col)
+	col.add_child(GameWindow.label(title, 15, Color(0.75, 0.85, 1.0)))
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.custom_minimum_size = Vector2(width, 320)
+	col.add_child(scroll)
+	var box := VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(box)
+	return box
+
+
+func _on_open() -> void:
+	_status.text = "Runes stay on a piece until you polish it. Two runes fuse into one, and the piece is then maxed."
+	_refresh()
+
+
+# ---------------------------------------------------------------- drawing
+
+func _gear_indices() -> Array[int]:
+	var out: Array[int] = []
+	for i in Game.bag.items.size():
+		if Game.bag.items[i].get("kind") == "gear":
+			out.append(i)
+	return out
+
+
+func _refresh() -> void:
+	var gear := _gear_indices()
+	if not gear.has(selected_gear):
+		selected_gear = gear[0] if not gear.is_empty() else -1
+	var stones := RuneFusion.stones_in(Game.bag)
+	if not stones.has(selected_rune):
+		selected_rune = ""
+	for c in _gear_box.get_children():
+		c.queue_free()
+	for c in _stone_box.get_children():
+		c.queue_free()
+	if gear.is_empty():
+		_gear_box.add_child(GameWindow.label("No gear in your bag.\nBoss loot lands here (F4 gives test items).", 14, Color(0.7, 0.7, 0.75)))
+	for i in gear:
+		var it := Game.bag.items[i]
+		var runes := fusion.describe(it)
+		var text := "%s%s" % [it.get("name", "?"), ("\n   " + runes) if runes != "" else ""]
+		var idx := i
+		var b := GameWindow.button(text, func() -> void: _pick_gear(idx))
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.modulate = Color(1.0, 0.9, 0.5) if i == selected_gear else Color.WHITE
+		_gear_box.add_child(b)
+	if stones.is_empty():
+		_stone_box.add_child(GameWindow.label("No rune stones.\nBosses drop them.", 14, Color(0.7, 0.7, 0.75)))
+	var names: Array = stones.keys()
+	names.sort()
+	for n: String in names:
+		var nn := n
+		var b := GameWindow.button("%s  x%d" % [n, stones[n]], func() -> void: _pick_rune(nn))
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.modulate = Color(1.0, 0.9, 0.5) if n == selected_rune else Color.WHITE
+		_stone_box.add_child(b)
+	_draw_preview()
+
+
+func _draw_preview() -> void:
+	var lines: Array[String] = []
+	var gear := _gear()
+	if gear.is_empty():
+		_preview.text = "[color=#9aa]Pick a gear piece.[/color]"
+		_carve_button.disabled = true
+		_polish_button.disabled = true
+		return
+	lines.append("[b]%s[/b]" % gear.get("name", "?"))
+	var now_text := fusion.describe(gear)
+	lines.append("Runes: " + (now_text if now_text != "" else "none"))
+	if RuneFusion.is_maxed(gear):
+		var f: Dictionary = gear["fused"]
+		lines.append("[color=#ffd66b]Maxed.[/color] %s" % fusion.twist_text(String(f["a"]), String(f["b"]), String(f["tier"])))
+	_polish_button.disabled = not RuneFusion.has_runes(gear)
+	_polish_button.text = "Polish (needs %s, have %d)" % [RuneFusion.POLISH_ITEM, Game.bag.count_of(RuneFusion.POLISH_ITEM)]
+	if selected_rune == "":
+		lines.append("\n[color=#9aa]Pick a rune stone to see what carving it would do.[/color]")
+		_carve_button.disabled = true
+	else:
+		var p := fusion.preview(gear, selected_rune, Game.recipe_book, Game.player_class)
+		_carve_button.disabled = p["kind"] == "maxed"
+		_carve_button.text = "Fuse" if p["kind"] == "fusion" else "Carve"
+		var tint := "#ffffff"
+		if p["class_id"] != &"":
+			tint = "#" + (Game.class_look(p["class_id"])["ui"] as Color).to_html(false)
+		lines.append("\n[color=%s][b]%s[/b][/color]" % [tint, p["title"]])
+		for l: String in p["lines"]:
+			lines.append(("[color=%s]  ???[/color]" % tint) if l == "???" else "  " + l)
+		if p["kind"] == "fusion":
+			lines.append("[color=#9ab]%d of %d found[/color]" % [p["found"], p["total"]])
+	_preview.text = "\n".join(lines)
+
+
+## Using up a material can shift bag positions, so find the piece again.
+func _reselect(gear: Dictionary) -> void:
+	for i in Game.bag.items.size():
+		if is_same(Game.bag.items[i], gear):
+			selected_gear = i
+			return
+
+
+func _gear() -> Dictionary:
+	if selected_gear < 0 or selected_gear >= Game.bag.items.size():
+		return {}
+	return Game.bag.items[selected_gear]
+
+
+# ---------------------------------------------------------------- actions
+
+func _pick_gear(i: int) -> void:
+	selected_gear = i
+	_refresh()
+
+
+func _pick_rune(n: String) -> void:
+	selected_rune = n
+	_refresh()
+
+
+func _carve() -> void:
+	var gear := _gear()
+	if gear.is_empty() or selected_rune == "":
+		return
+	if not RuneFusion.stones_in(Game.bag).has(selected_rune):
+		_status.text = "You have no %s rune stone." % selected_rune
+		return
+	var result := fusion.carve(gear, selected_rune, Game.recipe_book, rng)
+	if not result["ok"]:
+		_status.text = result["message"]
+		return
+	RuneFusion.use_material(Game.bag, RuneFusion.STONE_PREFIX + selected_rune)
+	_reselect(gear)
+	_status.text = result["message"]
+	if result["new_tier"]:
+		var f: Dictionary = gear["fused"]
+		Game.announce("New fusion discovered: %s (%s)! It's in your recipe book (J)." % [f["family"], f["tier_name"]], Color(1.0, 0.85, 0.3))
+		_flash()
+	Game.save_progress()
+	_refresh()
+
+
+func _polish() -> void:
+	var gear := _gear()
+	if gear.is_empty() or not RuneFusion.has_runes(gear):
+		return
+	if not RuneFusion.use_material(Game.bag, RuneFusion.POLISH_ITEM):
+		_status.text = "You need %s to polish. Bosses drop it." % RuneFusion.POLISH_ITEM
+		return
+	RuneFusion.polish(gear)
+	_reselect(gear)
+	_status.text = "Polished: the runes are gone and the piece can be carved again."
+	Game.save_progress()
+	_refresh()
+
+
+## The discovery flourish (gearing R10.1): a gold flash on the window.
+func _flash() -> void:
+	modulate = Color(1.6, 1.4, 0.7)
+	var tw := create_tween()
+	tw.tween_property(self, "modulate", Color.WHITE, 0.8)

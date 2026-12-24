@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"downpour"
+display_name = "Downpour"
+tooltip = "Rain over a 10m circle at the reticle for 10s. Enemies inside stay Soaked. Carves Tide."
+color = Color(0.35, 0.6, 1.0, 1)
+resource_cost = 15.0
+cooldown = 20.0
+targeting = 5
+max_range = 35.0
+radius = 5.0
+buff_duration = 10.0
+tick_seconds = 1.0
+school = &"water"
+carves_rune = &"tide"
+snaps_action_camera = false
+slot_kind = "flex"
+range_style = "ranged"
+pairs_with = Array[StringName]([&"ball_lightning", &"undertow"])

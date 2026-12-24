@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"bloodsworn"
+display_name = "Bloodsworn"
+tooltip = "Passive. Blood runes heal 25% more. (The Grave threat cost comes with threat tables.)"
+color = Color(0.8, 0.15, 0.2, 1)
+on_gcd = false
+targeting = 2
+slot_kind = "passive"
+range_style = "any"
+pairs_with = Array[StringName]([])

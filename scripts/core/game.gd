@@ -40,6 +40,13 @@ var normal_clears: int = 0
 var hard_clears: int = 0
 var won_recipes: Array = []
 var bag := Bag.new()
+## Saved loadouts per class (build-discovery B4, B5): class id -> LoadoutBook.
+var _loadout_books: Dictionary = {}
+## Raw loadout saves read from disk, kept so autotests never overwrite your own loadouts.
+var _loadout_saves: Dictionary = {}
+## Account-wide rune fusion discoveries (B16).
+var recipe_book := RecipeBook.new()
+var _fusion_save: Dictionary = {}
 
 var _scaling: Resource = null
 ## Game clock in seconds. Use this instead of the wall clock so recordings and
@@ -85,6 +92,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		gear_tier = (gear_tier + 1) % t.gear_tier_names.size()
 		announce("Gear level: %s (%d%% power)" % [t.gear_tier_names[gear_tier], int(t.gear_tier_power[gear_tier] * 100)], Color.ORANGE)
 		gear_changed.emit()
+	elif event.is_action_pressed(&"debug_runes"):
+		give_test_rune_kit()
 	elif event.is_action_pressed(&"debug_god_mode"):
 		debug_god_mode = not debug_god_mode
 		announce("God mode " + ("ON" if debug_god_mode else "OFF"), Color.ORANGE)
@@ -220,6 +229,7 @@ func save_progress() -> void:
 	cfg.set_value("progress", "bag", bag.to_save())
 	# Autotests keep whatever class you picked yourself.
 	cfg.set_value("progress", "player_class", String(_saved_class if _is_autotest() else player_class))
+	_save_builds(cfg)
 	cfg.save(SAVE_PATH)
 
 
@@ -231,7 +241,61 @@ func load_progress() -> void:
 	hard_clears = cfg.get_value("progress", "hard_clears", 0)
 	won_recipes = cfg.get_value("progress", "won_recipes", [])
 	bag.load_from(cfg.get_value("progress", "bag", []))
+	_load_builds(cfg)
 	var c := StringName(cfg.get_value("progress", "player_class", "stormcaller"))
 	if c in CLASSES:
 		player_class = c
 		_saved_class = c
+
+
+# ---------------------------------------------------------------- loadouts and rune discoveries
+
+## The class's 3 saved loadouts (B4, B5). Autotests always start from the default loadout.
+func loadout_book(class_id: StringName) -> LoadoutBook:
+	if _loadout_books.has(class_id):
+		return _loadout_books[class_id]
+	var cd := load("res://data/classes/%s.tres" % class_id) as ClassData
+	var default_l := Loadout.from_list(cd.default_loadout)
+	var kinds := Loadout.kinds_of(cd.load_pool())
+	var book: LoadoutBook
+	if _is_autotest() or not _loadout_saves.has(String(class_id)):
+		book = LoadoutBook.with_default(default_l)
+	else:
+		book = LoadoutBook.from_dict(_loadout_saves[String(class_id)], default_l, kinds)
+	_loadout_books[class_id] = book
+	return book
+
+
+
+
+func _save_builds(cfg: ConfigFile) -> void:
+	var saves := _loadout_saves.duplicate(true)
+	if not _is_autotest():
+		for c: StringName in _loadout_books:
+			saves[String(c)] = (_loadout_books[c] as LoadoutBook).to_dict()
+	cfg.set_value("loadouts", "books", saves)
+	cfg.set_value("account", "fusions", _fusion_save if _is_autotest() else recipe_book.to_save())
+
+
+func _load_builds(cfg: ConfigFile) -> void:
+	var saves: Variant = cfg.get_value("loadouts", "books", {})
+	_loadout_saves = saves if saves is Dictionary else {}
+	var f: Variant = cfg.get_value("account", "fusions", {})
+	_fusion_save = f if f is Dictionary else {}
+	recipe_book.load_from(_fusion_save)
+
+
+## Testing key F4: a plain test gear piece, a few rune stones and Polishing Grit, so the
+## carving bench can be tried without farming bosses (A163).
+func give_test_rune_kit() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var table := load("res://data/runes/rune_table.tres") as RuneTable
+	var piece := {"kind": "gear", "name": "Test Carving Bracers", "rarity": "Green", "slot": "Wrists", "item_level": 100, "stats": {}}
+	var ok := bag.add(piece)
+	for i in 4:
+		var r: String = table.runes[rng.randi_range(0, table.runes.size() - 1)]["name"]
+		bag.add({"kind": "material", "name": RuneFusion.STONE_PREFIX + r, "count": 2})
+	bag.add({"kind": "material", "name": RuneFusion.POLISH_ITEM, "count": 2})
+	announce("Test kit: a gear piece, rune stones and Polishing Grit added to your bag" if ok else "Your bag is full", Color.ORANGE)
+	save_progress()

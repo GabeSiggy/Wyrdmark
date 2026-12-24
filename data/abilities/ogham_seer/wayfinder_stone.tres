@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"wayfinder_stone"
+display_name = "Wayfinder Stone"
+tooltip = "Movement, 30s cooldown. Step through the old ways to your newest Ogham Stone."
+color = Color(0.6, 0.9, 0.5, 1)
+cooldown = 30.0
+on_gcd = false
+usable_while_silenced = true
+targeting = 2
+snaps_action_camera = false
+slot_kind = "movement"
+range_style = "any"
+pairs_with = Array[StringName]([&"raise_ogham_stone"])

@@ -45,18 +45,22 @@ To stop the game, close its window or press **F8** in the editor.
 | Esc | Clear target / leave action camera |
 | C | Rest: sit down to eat and drink. Out of combat only; moving or getting hit stands you up |
 | B | Open your bag (boss loot is saved here) |
-| | **Stormcaller keys** (other classes below) |
+| P | Open your **loadout**: pick which abilities sit on your bar, switch between 3 saved loadouts, copy or load a build code |
+| J | Open your **rune recipe book**: every fusion you have discovered |
+| | **Stormcaller keys, default loadout** (other classes below; press P to change them) |
 | 1 | **Drench**: water, makes the target Soaked, carves a Tide rune |
 | 2 | **Lightning Bolt**: 2s cast; each Soaked enemy near the target has a 50% chance to take an arc (up to 2); carves Spark |
 | 3 | **Static Arc**: instant, works while moving; carves Spark |
 | 4 | **Tidal Surge**: cone in front of you; Soaks everything hit; carves Tide; breaks Ward Glyphs |
-| 5 | **Call the Thunderhead**: spends your Rune Slate (see below) |
-| 6 | **Maelstrom**: for 12s all lightning arcs to every Soaked enemy near the target |
+| 5 | **Downpour**: rain where the crosshair points; keeps enemies inside Soaked for 10s; carves Tide |
+| 6 | **Call the Thunderhead**: spends your Rune Slate (see below) |
+| Q | **Maelstrom**: for 12s all lightning arcs to every Soaked enemy near the target |
 | R | **Thunderclap**: interrupt (works mid-cast) |
 | Shift | **Riptide**: dash; the water trail Soaks enemies |
 | T | **Tide Barrier**: shield |
 | F | **Rain Ward**: take 30% less damage, heal while standing still |
-| E | Use (portals, runestone) |
+| (passives) | **Static**: arcs build Static; at 10 your next Lightning Bolt is instant and hits twice. **Gale Runner**: cast Lightning Bolt while moving (50% slower) |
+| E | Use (portals, runestone, carving bench) |
 | H | Show or hide the controls panel |
 
 ### Barrow Knight keys
@@ -64,16 +68,19 @@ To stop the game, close its window or press **F8** in the editor.
 | Key | What it does |
 | --- | --- |
 | 1 | **Barrow Cleave**: hits up to 3 enemies in front of you, +10 Grit, carves Grave; breaks Ward Glyphs |
-| 2 | **Marrow Rend**: the target bleeds for 12s and takes 5% more damage from everyone meanwhile; carves Bone |
-| 3 | **Leeching Strike**: hit and heal for half the damage; carves Blood |
+| 2 | **Leeching Strike**: hit and heal for half the damage; carves Blood |
+| 3 | **Marrow Rend**: the target bleeds for 12s and takes 5% more damage from everyone meanwhile; carves Bone |
 | 4 | **Rot Field**: cursed ground where the crosshair points; each enemy inside gives Grit |
-| 5 | **Barrow Verdict**: spends your Rune Slate (see below) |
-| 6 | **Death's Toll**: costs 40 Grit; heals you for a quarter of the damage you took in the last 5s (at least 8% of your health) |
+| 5 | **Cairn Slam**: hits enemies within 8m; they take 10% more damage from you for 10s; carves Grave |
+| 6 | **Barrow Verdict**: spends your Rune Slate (see below) |
+| Q | **Crown of the Barrow King**: for 15s, +20% health and every Verdict counts as a full Triad |
 | R | **Hollow Bash**: interrupt |
 | Shift | **Barrow Chains**: drag an enemy to you (bosses drag you to them instead) |
-| T | **Grave Call**: taunt |
+| T | **Death's Toll**: costs 40 Grit; heals you for a quarter of the damage you took in the last 5s (at least 8% of your health) |
 | F | **Bone Wall**: take 30% less damage for 8s |
-| (passive) | **Unquiet Rest**: once every 3 minutes, a killing blow turns you into a shade for 6s instead. Get healed above 30% before it ends or you die |
+| G | **Grave Call**: taunt |
+| (passives) | **Bone Armor**: each Bone rune you spend gives 3% damage reduction (up to 5 stacks). **Chill of the Mound**: enemies near you move 20% slower |
+| (Q option) | **Unquiet Rest**: put it on Q instead of the Crown for safety. Once every 3 minutes, a killing blow turns you into a shade for 6s instead. Get healed above 30% before it ends or you die |
 
 **Grit** (red bar) fills when you get hit: 1 Grit per 1% of your health lost. It drains out of combat. **Verdict** reads the Slate: Grave = a heavy hit, Bone = a shield, Blood = a heal. 3 Grave hits everything in front of you, 3 Bone adds 20% damage reduction, 3 Blood heals again over 6s, and one of each refunds 20 Grit.
 
@@ -83,16 +90,19 @@ To stop the game, close its window or press **F8** in the editor.
 | --- | --- |
 | 1 | **Pebble Shot** (aimed): a sling stone straight ahead. It heals the first ally it hits (carves Birch), or hurts the first enemy and heals you a little (carves Hawthorn). Uses 1 Pebble |
 | 2 | **Dust Scatter** (aimed cone): heals allies and hurts enemies in front; carves Rowan. Uses 1 Dust |
-| 3 | **Grind**: turn 2 Pebbles into 1 Dust |
-| 4 | **Grove Circle**: a ring that heals everyone inside for 8s |
-| 5 | **Raise Ogham Stone**: spends your Slate; plants a stone where the crosshair points (up to 2) |
-| 6 | **Return from the Mound**: bring a fallen ally back (once per fight) |
+| 3 | **Seed Pebble** (aimed): a seed in the first ally it hits (or you) that blooms after 4s for a big heal; carves Birch |
+| 4 | **Grind**: turn 2 Pebbles into 1 Dust |
+| 5 | **Gravel Storm** (aimed): a stream of Pebbles for up to 3s, healing or hurting whatever you sweep across |
+| 6 | **Raise Ogham Stone**: spends your Slate; plants a stone where the crosshair points (up to 2) |
+| Q | **Grove Circle**: a ring that heals everyone inside for 8s |
 | R | **Stone's Silence**: aimed interrupt |
 | Shift | **Willow Step**: dash; your next Pebble is free |
-| T | **Rowan Ward**: shield the ally in front of you, or yourself |
-| F | **Barkskin Ward**: take 40% less damage for 8s |
+| T | **Barkskin Ward**: take 40% less damage for 8s |
+| F | **Rowan Ward**: shield the ally in front of you, or yourself |
+| G | **Return from the Mound**: bring a fallen ally back (once per fight) |
+| (passives) | **Ley Line**: two of your stones within 25m are joined by a line that heals allies and hurts enemies on it. **Deep Pouch**: hold 12 Pebbles and 4 Dust |
 
-**Stone Pouch:** you hold up to 8 Pebbles (one regrows every 1.5s) and 3 Dust. **Sap** (green bar) pays for stones and shields. **Living Stone** (passive): 30% of the damage you deal heals the ally with the lowest health, which is you when you play alone. A stone pulses every 2s: each Birch heals, each Rowan cuts damage taken by 5%, each Hawthorn hurts enemies. 3 Birch also removes a harmful effect each pulse, 3 Rowan stops knockbacks (handy against Saltgrave's waves), 3 Hawthorn roots nearby enemies, and one of each makes the stone last 18s.
+**Stone Pouch:** without Deep Pouch you hold up to 8 Pebbles (one regrows every 1.5s) and 3 Dust. **Sap** (green bar) pays for stones and shields. **Living Stone** (passive): 30% of the damage you deal heals the ally with the lowest health, which is you when you play alone. A stone pulses every 2s: each Birch heals, each Rowan cuts damage taken by 5%, each Hawthorn hurts enemies. 3 Birch also removes a harmful effect each pulse, 3 Rowan stops knockbacks (handy against Saltgrave's waves), 3 Hawthorn roots nearby enemies, and one of each makes the stone last 18s.
 
 **Targeting.** Targeted spells (Drench, Lightning Bolt, Thunderclap) hit your locked target. If nothing is locked, they hit whatever is under the crosshair. Aimed spells (Tidal Surge) go where you face, and using one turns the action camera on while it casts and for a second after, then gives you the mouse back.
 
@@ -102,9 +112,13 @@ To stop the game, close its window or press **F8** in the editor.
 
 **Spell queue.** Press your next spell in the last half second of a cast or global cooldown and it fires the moment it can.
 
-**The Rune Slate.** Your builders carve runes into 3 slots (shown above the action bar). Call the Thunderhead (5) reads them in order: each Spark calls a sky strike that can arc to Soaked enemies near the target; each Tide spreads Soaked around the target. A full Slate also gives a bonus: **3 Sparks = Thunderstorm** (hits every Soaked enemy), **3 Tides = Whirlpool** (pulls enemies together), **a mix = Electrified Water** (a shocking puddle).
+**The Rune Slate.** Your builders carve runes into 3 slots (shown above the action bar). Call the Thunderhead (6) reads them in order: each Spark calls a sky strike that can arc to Soaked enemies near the target; each Tide spreads Soaked around the target. A full Slate also gives a bonus: **3 Sparks = Thunderstorm** (hits every Soaked enemy), **3 Tides = Whirlpool** (pulls enemies together), **a mix = Electrified Water** (a shocking puddle).
 
-**Testing keys:** F7 cycles a test gear level (White to best in slot), F9 god mode, F10 damage ×5 (press again for one-shot: every hit kills, press a third time for normal), F11 skip to the next dungeon section. Using any of them turns off the Low Tide feat for that run.
+**Loadouts and builds.** Press **P**. Click a slot on the left, then an ability on the right to put it there; right-click a slot to empty it. Core, Movement and Guard slots can't be left empty, and the Spender, Interrupt and Role slots always hold your class's own ability. Each class has more abilities than slots, so you can build for melee, ranged or a mix (try the Show: Melee filter). Changes save at once. You can't change your loadout in combat or inside a locked boss arena. **Copy build code** puts a short code like `WM1-SC-12B4356789A0-CD-C` on your clipboard for a friend; they paste it in the box and click **Load code**.
+
+**Carving runes.** Bosses drop rune stones. In the Training Yard, press **E** at the **carving bench** (to the right of where you start). Pick a gear piece from your bag and a rune stone. One rune just adds its stat. A second rune **fuses** with the first into something new, but you won't know what until you try: undiscovered results show as **???**. Each pair can roll 5 outcomes (Plain 60%, Twisted 30%, Overcharged 6%, Blessed 3%, Mythic 1%). Every outcome you roll goes into your recipe book (**J**) for all your characters. A fused piece is maxed until you **polish** it with Polishing Grit, which wipes its runes. Runes don't change your combat numbers yet; that comes with the stat system.
+
+**Testing keys:** F4 adds a test gear piece, rune stones and Polishing Grit to your bag, F7 cycles a test gear level (White to best in slot), F9 god mode, F10 damage ×5 (press again for one-shot: every hit kills, press a third time for normal), F11 skip to the next dungeon section. Using any of them turns off the Low Tide feat for that run.
 
 ## A quick tour of Saltgrave Barrow
 

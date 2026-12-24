@@ -187,7 +187,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _update_mouse_mode() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if (mouselook or action_camera or aim_camera_active()) else Input.MOUSE_MODE_VISIBLE
+	var wants := mouselook or ((action_camera or aim_camera_active()) and GameWindow.open_count == 0)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if wants else Input.MOUSE_MODE_VISIBLE
 
 
 ## True while an aimed ability is casting or just fired: the action camera is forced on

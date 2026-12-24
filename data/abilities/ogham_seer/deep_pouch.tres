@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"deep_pouch"
+display_name = "Deep Pouch"
+tooltip = "Passive. Your Stone Pouch holds 12 Pebbles and 4 Dust."
+color = Color(0.75, 0.7, 0.55, 1)
+on_gcd = false
+targeting = 2
+slot_kind = "passive"
+range_style = "ranged"

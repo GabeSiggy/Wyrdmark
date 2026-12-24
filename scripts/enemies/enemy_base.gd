@@ -327,6 +327,8 @@ func _physics_process(delta: float) -> void:
 		v = to.normalized() * minf(to.length() * 3.0, 8.0) if to.length() > 0.8 else Vector3.ZERO
 	elif auras.has(&"rooted"):
 		v = Vector3.ZERO
+	elif auras.has(&"slowed"):
+		v *= 1.0 - clampf(auras.value(&"slowed"), 0.0, 0.9)
 	velocity.x = v.x + external_velocity.x
 	velocity.z = v.z + external_velocity.z
 	if not is_on_floor():

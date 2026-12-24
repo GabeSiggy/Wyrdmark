@@ -8,5 +8,6 @@ id = &"stormcaller"
 title = "Stormcaller"
 role = 2
 ability_dir = "stormcaller"
-bar = Array[String](["drench", "lightning_bolt", "static_arc", "tidal_surge", "call_the_thunderhead", "maelstrom", "thunderclap", "riptide", "tide_barrier", "rain_ward"])
+pool = Array[String](["drench", "lightning_bolt", "static_arc", "tidal_surge", "call_the_thunderhead", "maelstrom", "thunderclap", "riptide", "tide_barrier", "rain_ward", "downpour", "static", "gale_runner", "thunder_fist", "breaker", "squall_step", "stormcharged_skin", "conductor", "tidecaller", "stormborn", "squall_hex"])
+default_loadout = Array[String](["drench", "lightning_bolt", "static_arc", "tidal_surge", "downpour", "call_the_thunderhead", "maelstrom", "thunderclap", "riptide", "tide_barrier", "rain_ward", "", "static", "gale_runner"])
 rune_types = Array[StringName]([&"tide", &"spark"])

@@ -45,6 +45,20 @@ func _initialize() -> void:
 	test_dash_has_no_slide()
 	test_g1_air_motion()
 	test_g2_g3_feel()
+	test_c16_c17_slot_rules()
+	test_c18_required_slots()
+	test_c23_default_loadouts_are_valid()
+	test_b11_pool_is_append_only()
+	test_b7_b8_build_code_round_trip()
+	test_b9_b10_bad_codes()
+	test_c22_loadout_book_save()
+	test_fusion_table_is_complete()
+	test_b13_single_carve()
+	test_b14_preview_hides_undiscovered()
+	test_b15_fuse_records_discovery()
+	test_b18_polish()
+	test_b17_book_lists_only_found()
+	test_tier_roll_distribution()
 	print("\n%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -303,18 +317,18 @@ func test_ability_files_load() -> void:
 			var a := load("res://data/abilities/stormcaller/" + f) as AbilityData
 			check(a != null and a.id != &"", "C15 ability data loads: " + f)
 			n += 1
-	check(n == 10, "all 10 Stormcaller abilities exist")
+	check(n >= 10, "at least the 10 base Stormcaller abilities exist")
 
 
 func test_class_files() -> void:
 	for c in [&"stormcaller", &"barrow_knight", &"ogham_seer"]:
 		var cd := load("res://data/classes/%s.tres" % c) as ClassData
-		check(cd != null and cd.bar.size() == 10, "class file %s has a 10-slot bar" % c)
+		check(cd != null and cd.default_loadout.size() == Loadout.SLOT_COUNT + Loadout.PASSIVE_COUNT, "class file %s has a 12+2 default loadout" % c)
 		var all_load := true
-		for f in cd.bar:
+		for f in cd.pool:
 			if load("res://data/abilities/%s/%s.tres" % [cd.ability_dir, f]) == null:
 				all_load = false
-		check(all_load, "C15 every %s bar ability loads from data" % c)
+		check(all_load, "C15 every %s pool ability loads from data" % c)
 		check(cd.rune_types.size() >= 2, "%s carves at least 2 rune types" % c)
 
 
@@ -445,3 +459,241 @@ func test_g2_g3_feel() -> void:
 			all_load = false
 			print("    missing sound ", id)
 	check(all_load, "G3 all 16 sounds load")
+
+
+# ---------------------------------------------------------------- build discovery (specs/build-discovery)
+
+func _kinds(c: StringName) -> Dictionary:
+	var cd := load("res://data/classes/%s.tres" % c) as ClassData
+	return Loadout.kinds_of(cd.load_pool())
+
+
+func test_c16_c17_slot_rules() -> void:
+	var l := Loadout.new()
+	check(l.place(0, "drench", &"core") == "", "C16 a Core ability fits a Core slot")
+	check(l.place(2, "drench", &"core") == "", "C16 a Core ability fits a Flex slot")
+	check(l.slots[0] == "" and l.slots[2] == "drench", "C17 placing it again moves it and empties the first slot")
+	check(l.place(0, "tidal_surge", &"flex") != "", "C16 a Flex ability does not fit a Core slot")
+	check(l.place(6, "riptide", &"movement") != "", "C16 Movement does not fit the Ultimate slot")
+	check(l.place(5, "drench", &"core") != "", "C16 the Spender slot can't be changed")
+	check(l.place(12, "static", &"passive") == "", "C16 passives go in passive slots")
+	check(l.place(9, "static", &"passive") != "", "C16 a passive does not fit a Guard slot")
+
+
+func test_c18_required_slots() -> void:
+	var cd := load("res://data/classes/stormcaller.tres") as ClassData
+	var l := Loadout.from_list(cd.default_loadout)
+	var kinds := _kinds(&"stormcaller")
+	check(l.is_valid(kinds), "C18 the default Stormcaller loadout is valid")
+	l.clear_slot(0)
+	check(l.invalid_slots(kinds) == [0], "C18 an empty Core slot is refused and pointed out")
+	l = Loadout.from_list(cd.default_loadout)
+	l.clear_slot(8)
+	check(not l.is_valid(kinds), "C18 an empty Movement slot is refused")
+	l = Loadout.from_list(cd.default_loadout)
+	l.clear_slot(10)
+	check(not l.is_valid(kinds), "C18 an empty Guard slot is refused")
+	l = Loadout.from_list(cd.default_loadout)
+	l.clear_slot(3)
+	check(l.is_valid(kinds), "C18 an empty Flex slot is allowed")
+
+
+func test_c23_default_loadouts_are_valid() -> void:
+	for c: StringName in [&"stormcaller", &"barrow_knight", &"ogham_seer"]:
+		var cd := load("res://data/classes/%s.tres" % c) as ClassData
+		var l := Loadout.from_list(cd.default_loadout)
+		check(l.is_valid(_kinds(c)), "C23 %s default loadout passes C16 and C18" % c)
+		var full := true
+		for i in Loadout.SLOT_COUNT + Loadout.PASSIVE_COUNT:
+			if l.slots[i] == "" and Loadout.kind_of_slot(i) != &"role" and Loadout.kind_of_slot(i) != &"flex":
+				full = false
+		check(full, "B20 %s default loadout fills every slot the spec lists" % c)
+
+
+func test_b11_pool_is_append_only() -> void:
+	# The first 10 pool entries are the original bar and must never move (build codes use positions).
+	var first := {
+		&"stormcaller": ["drench", "lightning_bolt", "static_arc", "tidal_surge", "call_the_thunderhead", "maelstrom", "thunderclap", "riptide", "tide_barrier", "rain_ward"],
+		&"barrow_knight": ["barrow_cleave", "marrow_rend", "leeching_strike", "rot_field", "barrow_verdict", "deaths_toll", "hollow_bash", "barrow_chains", "grave_call", "bone_wall"],
+		&"ogham_seer": ["pebble_shot", "dust_scatter", "grind", "grove_circle", "raise_ogham_stone", "return_from_the_mound", "stones_silence", "willow_step", "rowan_ward", "barkskin_ward"],
+	}
+	for c: StringName in first:
+		var cd := load("res://data/classes/%s.tres" % c) as ClassData
+		check(cd.pool.slice(0, 10) == first[c], "B11 %s pool starts with the original 10 in order" % c)
+		check(cd.pool.size() <= Loadout.CODE_DIGITS.length() - 1, "B7 %s pool fits in one code character per slot" % c)
+
+
+func test_b7_b8_build_code_round_trip() -> void:
+	for c: StringName in [&"stormcaller", &"barrow_knight", &"ogham_seer"]:
+		var cd := load("res://data/classes/%s.tres" % c) as ClassData
+		var l := Loadout.from_list(cd.default_loadout)
+		var code := l.to_code(c, cd.pool)
+		check(code.begins_with("WM1-" + Loadout.CLASS_CODES[c] + "-"), "B7 %s code starts with the version and class: %s" % [c, code])
+		var back := Loadout.from_code(code, c, cd.pool, _kinds(c))
+		check(back.has("loadout") and (back["loadout"] as Loadout).slots == l.slots, "B8 %s code loads back the same build" % c)
+		var lower := Loadout.from_code(" " + code.to_lower() + " ", c, cd.pool, _kinds(c))
+		check(lower.has("loadout"), "B7 codes ignore case and spaces")
+
+
+func test_b9_b10_bad_codes() -> void:
+	var cd := load("res://data/classes/stormcaller.tres") as ClassData
+	var kinds := _kinds(&"stormcaller")
+	var code := Loadout.from_list(cd.default_loadout).to_code(&"stormcaller", cd.pool)
+	var typo := code.substr(0, 8) + ("2" if code[8] != "2" else "3") + code.substr(9)
+	check(Loadout.from_code(typo, &"stormcaller", cd.pool, kinds).has("error"), "B9 a typo is caught by the check letter")
+	check(Loadout.from_code("hello", &"stormcaller", cd.pool, kinds).has("error"), "B9 random text is refused")
+	var r := Loadout.from_code(code, &"barrow_knight", cd.pool, kinds, {&"stormcaller": "Stormcaller"})
+	check(r.get("error", "") == "This build is for the Stormcaller.", "B10 a code for another class says which class it is for")
+	# A build with an empty Core slot, made by hand with a valid check letter.
+	var l := Loadout.from_list(cd.default_loadout)
+	l.slots[0] = ""
+	check(Loadout.from_code(l.to_code(&"stormcaller", cd.pool), &"stormcaller", cd.pool, kinds).has("error"), "B9 a code with an empty Core slot is refused")
+	l = Loadout.from_list(cd.default_loadout)
+	l.slots[0] = "riptide"  # Movement in a Core slot
+	check(Loadout.from_code(l.to_code(&"stormcaller", cd.pool), &"stormcaller", cd.pool, kinds).has("error"), "B9 a code that breaks C16 is refused")
+
+
+func test_c22_loadout_book_save() -> void:
+	var cd := load("res://data/classes/stormcaller.tres") as ClassData
+	var kinds := _kinds(&"stormcaller")
+	var book := LoadoutBook.with_default(Loadout.from_list(cd.default_loadout))
+	check(book.loadouts.size() == 3, "C22 three saved loadouts")
+	book.loadouts[1].place(4, "tidal_surge", &"flex")
+	book.active = 1
+	var back := LoadoutBook.from_dict(book.to_dict(), Loadout.from_list(cd.default_loadout), kinds)
+	check(back.active == 1 and back.current().slots == book.loadouts[1].slots, "C22 saved loadouts and the active one survive a save and load")
+	var broken := book.to_dict()
+	(broken["loadouts"][2]["slots"] as Array)[0] = "no_such_ability"
+	back = LoadoutBook.from_dict(broken, Loadout.from_list(cd.default_loadout), kinds)
+	check(back.loadouts[2].slots == cd.default_loadout, "an invalid saved loadout falls back to the default")
+
+
+func test_fusion_table_is_complete() -> void:
+	var f := RuneFusion.new()
+	var names: Array[String] = []
+	for r in f.table.runes:
+		names.append(String(r["name"]))
+	check(names.size() == 10, "10 runes in v1")
+	var all := true
+	for a in names:
+		for b in names:
+			if not f.table.families.has(RuneFusion.pair_key(a, b)):
+				all = false
+	check(all and f.table.families.size() == 55, "gearing T1 every one of the 55 rune pairs has a fusion family")
+	var sum := 0.0
+	for t in f.table.tiers:
+		sum += float(t["chance"])
+	check(absf(sum - 1.0) < 0.0001, "gearing T1 tier template chances sum to 100%")
+	sum = 0.0
+	for t in f.table.pure_tiers:
+		sum += float(t["chance"])
+	check(absf(sum - 1.0) < 0.0001, "gearing T1 Pure tier chances sum to 100%")
+	check(f.family("Haste", "Fire") == "Phoenix", "Fire + Haste is Phoenix, in either order")
+	var loot := load("res://data/dungeons/saltgrave/loot.tres") as LootTable
+	var drops_known := true
+	for r in loot.rune_types:
+		if f.rune_info(r).is_empty():
+			drops_known = false
+	check(drops_known, "every rune stone the dungeon drops is in the rune table")
+
+
+func _gear() -> Dictionary:
+	return {"kind": "gear", "name": "Test Bracers", "rarity": "Green", "slot": "Wrists", "item_level": 100, "stats": {}}
+
+
+func test_b13_single_carve() -> void:
+	var f := RuneFusion.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var g := _gear()
+	var r := f.carve(g, "Haste", RecipeBook.new(), rng)
+	var v := float((g["runes"] as Array)[0]["value"])
+	check(r["ok"] and v >= 50.0 and v <= 100.0, "B13 one rune rolls inside its range")
+	check(not RuneFusion.is_maxed(g), "B13 one rune does not max the piece")
+
+
+func test_b14_preview_hides_undiscovered() -> void:
+	var f := RuneFusion.new()
+	var book := RecipeBook.new()
+	var g := _gear()
+	g["runes"] = [{"rune": "Fire", "value": 3.0}]
+	var p := f.preview(g, "Haste", book, &"stormcaller")
+	check(p["kind"] == "fusion" and String(p["title"]).ends_with("???"), "R9.1 an undiscovered pair shows ???")
+	check((p["lines"] as Array).all(func(l: String) -> bool: return l == "???"), "R9.1 every tier is ??? before discovery")
+	book.record("Fire+Haste", "twisted")
+	p = f.preview(g, "Haste", book, &"stormcaller")
+	check(String(p["title"]).ends_with("Phoenix"), "R9.2 a discovered pair shows its family name")
+	check(p["found"] == 1 and p["total"] == 5, "R9.2 the counter shows 1 of 5 found")
+	check((p["lines"] as Array)[0] == "???" and String((p["lines"] as Array)[1]).begins_with("Twisted  30%"), "R9.2 found tiers show with chance, unfound stay ???")
+	p = f.preview(g, "Haste", book, &"barrow_knight")
+	check(p["found"] == 1, "B16 discoveries are shared by every class on the account")
+
+
+func test_b15_fuse_records_discovery() -> void:
+	var f := RuneFusion.new()
+	var book := RecipeBook.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var g := _gear()
+	f.carve(g, "Fire", book, rng)
+	var r := f.carve(g, "Haste", book, rng)
+	check(r["ok"] and RuneFusion.is_maxed(g), "R9.3 the second rune fuses and maxes the piece")
+	check((g["runes"] as Array).is_empty() and g["fused"]["family"] == "Phoenix", "R9.3 the two runes become one fused rune")
+	check(r["new_tier"] and book.has_pair("Fire+Haste"), "R10.1 a first-time tier enters the recipe book")
+	var again := f.carve(g, "Crit", book, rng)
+	check(not again["ok"], "R9.4 a maxed piece can't be carved")
+	var g2 := _gear()
+	f.carve(g2, "Frost", book, rng)
+	f.carve(g2, "Frost", book, rng)
+	check(String(g2["fused"]["family"]) == "Pure Frost" and String(g2["fused"]["tier"]).begins_with("pure"), "same rune twice makes a Pure fusion")
+
+
+func test_b18_polish() -> void:
+	var f := RuneFusion.new()
+	var rng := RandomNumberGenerator.new()
+	var g := _gear()
+	g["enchant"] = "Test Enchant"
+	f.carve(g, "Fire", RecipeBook.new(), rng)
+	f.carve(g, "Earth", RecipeBook.new(), rng)
+	RuneFusion.polish(g)
+	check(not RuneFusion.has_runes(g) and g["enchant"] == "Test Enchant", "R11.1 polishing removes every rune and keeps the enchant")
+	var bag := Bag.new()
+	bag.add({"kind": "material", "name": "Polishing Grit", "count": 1})
+	check(RuneFusion.use_material(bag, "Polishing Grit") and bag.count_of("Polishing Grit") == 0, "B18 polishing uses up one Polishing Grit")
+	check(not RuneFusion.use_material(bag, "Polishing Grit"), "B18 no Polishing Grit, no polish")
+	var saved := bag.to_save()
+	var b2 := Bag.new()
+	b2.add(g)
+	f.carve(b2.items[0], "Storm", RecipeBook.new(), rng)
+	var reloaded := Bag.new()
+	reloaded.load_from(b2.to_save())
+	check(f.describe(reloaded.items[0]) == f.describe(b2.items[0]), "B19 runes survive a save and load")
+	check(saved.is_empty(), "the bag is empty after using its only Grit")
+
+
+func test_b17_book_lists_only_found() -> void:
+	var f := RuneFusion.new()
+	var book := RecipeBook.new()
+	var empty := RecipeBook.page_text(f, book, &"stormcaller")
+	check(empty.contains("0 of 55 fusions found") and not empty.contains("Phoenix"), "R10.2 an empty book names nothing")
+	book.record("Fire+Haste", "plain")
+	var one := RecipeBook.page_text(f, book, &"stormcaller")
+	check(one.contains("Phoenix") and one.contains("Plain") and not one.contains("Mythic") and not one.contains("Magma"), "R10.2 the book lists only found pairs and tiers")
+	book.record("Fire+Haste", "blessed", &"barrow_knight")
+	check(not RecipeBook.page_text(f, book, &"stormcaller").contains("Blessed"), "class-specific discoveries stay with their class")
+	var back := RecipeBook.new()
+	back.load_from(book.to_save())
+	check(back.tier_count() == 2, "the recipe book survives a save and load")
+
+
+func test_tier_roll_distribution() -> void:
+	var f := RuneFusion.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1234
+	var counts := {}
+	for i in 20000:
+		var t := RuneFusion.roll_tier(f.table.tiers, rng)
+		counts[t["id"]] = int(counts.get(t["id"], 0)) + 1
+	check(absf(counts.get("plain", 0) / 20000.0 - 0.60) < 0.02, "tier rolls: Plain about 60%")
+	check(absf(counts.get("twisted", 0) / 20000.0 - 0.30) < 0.02, "tier rolls: Twisted about 30%")
+	check(absf(counts.get("mythic", 0) / 20000.0 - 0.01) < 0.005, "tier rolls: Mythic about 1%")

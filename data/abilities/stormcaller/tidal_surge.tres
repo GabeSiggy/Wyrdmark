@@ -30,3 +30,5 @@ heal_per_second_fraction = 0.0
 buff_duration = 0.0
 dash_distance = 0.0
 is_builder_or_filler = true
+slot_kind = "flex"
+range_style = "ranged"

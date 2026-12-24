@@ -52,3 +52,14 @@ func tick(delta: float) -> void:
 			_remaining.erase(id)
 		else:
 			_remaining[id] = left
+
+
+## Takes seconds off a running cooldown (Stormborn).
+func reduce(id: StringName, seconds: float) -> void:
+	if _remaining.has(id):
+		_remaining[id] = maxf(float(_remaining[id]) - seconds, 0.01)
+
+
+## Ends a cooldown now (Grave Javelin's refund on Barrow Chains).
+func clear(id: StringName) -> void:
+	_remaining.erase(id)
