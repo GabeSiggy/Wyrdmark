@@ -99,7 +99,7 @@ This is the standard "client authority for your own character, server authority 
 | `party.gd` (`Party`) | Pure helpers over the "party" group: members, living members, nearest living member, everyone inside a Telegraph, all dead. |
 | `remote_player.gd` (`RemotePlayer extends Player`) | A friend's character: same body as Player, no camera, no input, no combat node. Calls that would change it are sent to its owner. |
 | `net_aura_set.gd` (`NetAuraSet extends AuraSet`) | An aura list that forwards `apply` and `remove` to the machine that owns it (used on RemotePlayer and on client enemy copies). |
-| `party_panel.gd` (`PartyPanel`) | The P panel: name, Host, address field, Join, Leave, and the party frames (N10). Lives under the Net autoload so it survives scene changes. |
+| `party_panel.gd` (`PartyPanel`) | The Party panel (O): name, Host, address field, Join, Leave. The party frames (N10) are in the HUD. Lives under the Net autoload so it survives scene changes. |
 
 ### Identity of enemies
 
