@@ -63,6 +63,11 @@ extends Resource
 @export var puddle_tick_seconds: float = 1.0
 @export var puddle_duration: float = 8.0
 
+@export_group("Movement")
+## How much you can steer while in the air (game feel spec G1). 0 = WoW: your sideways speed is
+## locked when you jump or step off a ledge, until you land. 1 = full steering.
+@export var air_control: float = 0.0
+
 @export_group("Lone Path (solo bonus)")
 ## Stormcaller at party size 1: +20% damage reduction, +50% self-heal and absorb.
 @export var lone_path_damage_reduction: Array[float] = [0.20, 0.10, 0.0]

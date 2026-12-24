@@ -19,6 +19,14 @@ func _init() -> void:
 	move_speed = 2.5
 
 
+func _make_model() -> CharacterModel:
+	return MorrighModel.new().build(body_color)
+
+
+func _model() -> MorrighModel:
+	return model as MorrighModel
+
+
 func _start_timers() -> void:
 	timers[&"devour"] = f("devour_interval") * 0.6
 	timers[&"glyphs"] = 8.0
@@ -52,7 +60,8 @@ func _boss_tick(delta: float, p: Player) -> void:
 		face_toward(p.global_position)
 	# Rune-Hex: her ranged auto attack.
 	if every(&"hex", 2.5) and not is_casting():
-		Fx.lightning(get_parent(), center() + Vector3(0, 0.6, 0), p.center(), Color(0.7, 0.3, 0.8), 0.06)
+		_model().hex_flick()
+		Fx.lightning(get_parent(), _model().marker_position(&"mouth"), p.center(), Color(0.7, 0.3, 0.8), 0.06)
 		p.take_damage(dmg(f("hex_damage")), &"shadow", "Rune-Hex")
 	if not _gorge_started and health / max_health <= 0.5:
 		_gorge_started = true
@@ -64,6 +73,9 @@ func _boss_tick(delta: float, p: Player) -> void:
 	if every(&"devour", f("devour_interval")):
 		Game.announce("Morrigh begins to Devour! Make your last hit a small one.", Color(0.85, 0.4, 1.0))
 		start_cast("Devour", 3.0, false, _devour)
+		_model().devour_inhale(3.0, arena_radius)
+		# A slow pull toward her that never interrupts casting (models spec V8).
+		p.drift_toward(global_position, f("devour_pull_speed"), f("devour_pull_stop_distance"), 3.0)
 		return
 	if every(&"glyphs", 30.0):
 		_spawn_glyphs()
@@ -74,6 +86,7 @@ func _boss_tick(delta: float, p: Player) -> void:
 
 
 func _devour() -> void:
+	_model().devour_snap()
 	devours += 1
 	if _last_hit_name == "" or Game.time - _last_hit_time > 10.0:
 		Game.announce("Morrigh finds nothing to eat.", Color(0.8, 0.8, 0.8))
@@ -95,7 +108,8 @@ func _devour() -> void:
 	p = player()
 	if p == null or p.is_dead:
 		return
-	Fx.lightning(get_parent(), center() + Vector3(0, 1, 0), p.center(), Color(0.85, 0.4, 1.0), 0.2)
+	_model().spit_back()
+	Fx.lightning(get_parent(), _model().marker_position(&"mouth"), p.center(), Color(0.85, 0.4, 1.0), 0.2)
 	p.take_damage(amount * (1.0 + rebound), &"shadow", "Devoured " + eaten)
 
 
@@ -119,15 +133,26 @@ func _gorge() -> void:
 	for g in _glyphs:
 		if is_instance_valid(g):
 			eaten += 1
-			Fx.lightning(get_parent(), g.global_position, center(), Color(0.85, 0.4, 1.0), 0.15)
+			Fx.lightning(get_parent(), g.global_position, _model().marker_position(&"mouth"), Color(0.85, 0.4, 1.0), 0.15)
 			g.queue_free()
 	_glyphs.clear()
 	if eaten > 0:
+		_model().gorge()
 		heal(max_health * 0.03 * eaten)
 		Game.announce("Morrigh gorges on %d glyph%s and heals!" % [eaten, "" if eaten == 1 else "s"], Color(0.85, 0.4, 1.0))
 
 
+func _die() -> void:
+	var p := player()
+	if p != null:
+		p.stop_drift()
+	super._die()
+
+
 func _on_reset() -> void:
+	var p := player()
+	if p != null:
+		p.stop_drift()
 	_glyphs.clear()
 	_gorge_started = false
 	_last_hit_name = ""

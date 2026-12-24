@@ -1,0 +1,97 @@
+# Spec: character models and boss tells
+
+Draft, 2026-12-20. Gabriel asked for "some models for the classes, the enemies, and especially the bosses" and for **telegraphed abilities**: for example Brannoc visibly winding up a harpoon, and a clear "sucking the whole room in" effect when Morrigh Devours. \[Guess\] marks a call made without Gabriel.
+
+## Words used here
+
+- **Model:** the shape you see for a character. Until now every enemy was a plain capsule (a pill shape) with a yellow bar for a face.
+- **Joint:** a pivot point on a model, like a shoulder. Turning a joint moves everything hung on it (the arm, the hand, the harpoon).
+- **Pose:** a set of joint angles, such as "harpoon raised behind the head".
+- **Tell:** what a boss visibly does before an attack lands, so you can read it and react. The red ground shapes (telegraphs) say *where* a hit lands; the tell says *what is coming*.
+
+## Goals
+
+- Bosses look like who they are: a drowned sea giant, a starving rune-eating hag, a ghostly jarl.
+- Every boss ability you must react to has a tell you can read without looking at the cast bar.
+- Stay cheap enough for the weak laptop (constitution rule): simple shapes, no textures, no extra lights, no heavy shaders.
+
+**Trash and classes (VT2, VT3):** every trash type gets its own look (Ebbwalker raiders with axe and shield, harpooners, tidecallers with a water-orb staff, Drowned Huscarls with a Dane axe, wights, wailing keeners, skeletons, stone Runeward Sentinels, kelp stranglers, saltwyrm hatchlings, skerry crabs, see-through Wild Hunt hounds). Their specials get small tells: the axe rises and glows before Boarding Axe or Huscarl Chop, the harpoon is drawn back before Harpoon, the staff is raised before Brine Bolt, keeners spread their arms to Keen, stranglers reach out, hatchlings rear back to Spray, crabs pull their claws in to Shell Up. The player sees their class: Barrow Knight in grave-iron plate with a glowing visor and greatsword, Ogham Seer in a green robe and leaf hood with an Ogham-notched staff, Stormcaller in a blue hooded robe with a storm-glass staff.
+
+**Out of scope for now:** imported 3D art, skeletal animation files, sound, the group-only mechanics that aren't built yet (Chained Harpoon, Feast; their tells come with them).
+
+## Look
+
+- **Built from simple shapes in code** (boxes, balls, rods, rings), like the levels (A4). Low-poly and chunky, readable from far away. \[Guess\]
+- Colours come from each boss's `body_color` in its `.tres` for the main cloth, so the Soaked blue tint still shows on it.
+- Norse and Celtic flavour: iron helms, mail, hull planks and whalebone for the Ebbwalkers' giant, Ogham-style glowing runes for Morrigh, a crown and long beard for the Barrow King.
+
+| Boss | Model |
+| --- | --- |
+| Brannoc the Wreck-Warden | Hunched sea giant, drowned grey-green skin, kelp beard, iron helm with whalebone horns. Ship's hull planks strapped on as armour, barnacles, a broken mast with a torn sail on his back. **Harpoon** in the right hand, **anchor** in the left. |
+| Morrigh the Rune-Eater | Tall starved hag who floats above the floor. Tattered purple robe, skull face under a deep hood with glowing eyes, a **hinged jaw**, long thin arms with claws. Stolen runes circle her. |
+| Hrafnkel the Unwritten | Ghostly jarl in a long mail coat and sea-blue cloak, round shield on his back, conical helm under a gold **crown**, long white beard, glowing eyes, the glowing **Unwritten Blade** in his right hand. |
+
+## Tells
+
+Every tell starts when the ability's cast or red telegraph starts, and its release happens when the damage lands. Tells only change what you see. They never change damage, timing, hit areas or who gets hit.
+
+| Boss | Ability | Tell |
+| --- | --- | --- |
+| Brannoc | Harpoon Volley (3s cast) | He raises the harpoon behind his head and points it at you. The barbs heat up orange and an orange **aim line** runs from the tip to you, getting brighter over the cast. On release the arm snaps forward and 7 harpoons fly: one at you (or into the Wreckage pile you hide behind), six scattered around you. |
+| Brannoc | Hullsmash (1.8s cone) | He lifts the anchor high over his head with both hands, then slams it down in front of him as the cone fills. Dust bursts where it lands. |
+| Brannoc | Wreck Toss (2s circle) | He hoists a chunk of hull overhead and lobs it. You can watch it fly in an arc and land as the circle fills. |
+| Brannoc | Undertow | He reaches out with both arms and drags them back through the water as you are pulled in. |
+| Morrigh | Devour (3s cast) | She throws her arms wide, tips her head back and her jaw gapes open, glowing from inside. **The room is sucked in:** you drift slowly toward her (your casts keep going), purple streaks and loose runes stream from the arena's edge, spiralling faster and faster into her mouth, while purple rings on the floor shrink in toward her. Her orbiting runes speed up and close in. When the cast ends her jaw snaps shut; 1s later she thrusts her claws at you to throw the ability back. |
+| Morrigh | Rune-Hex | A claw flick; the bolt leaves from her mouth. |
+| Morrigh | Gorge | Jaw open, arms wide while the glyphs stream into her mouth. |
+| Hrafnkel | Unwritten Blade (1.6s cone) | The sword rises over his right shoulder and glows brighter, then sweeps across. |
+| Hrafnkel | Stormbrand | He raises his left hand to the sky and lightning crackles up from it. |
+| Hrafnkel | Judgment of the Dead | He turns and points the blade at you. |
+| Hrafnkel | Tidal Crown | Both arms raised, the crown blazes for 2.5s before the wave. |
+| All | Auto attack | A quick swing of the weapon arm. |
+
+## Requirements
+
+- **V1 Boss models.** GIVEN a boss spawns, WHEN it is shown, THEN it uses its posable model instead of the capsule, with the same collision shape, target rings and name label.
+- **V2 Soaked still shows.** GIVEN a boss with a model, WHEN it is Soaked, THEN the model's main cloth turns blue as the capsule did.
+- **V3 Laptop budget.** GIVEN any model or tell, THEN it uses only built-in simple meshes and plain materials: no textures, no lights, no custom shaders. A model has about 60 parts at most and the Devour effect has about 150 moving pieces at most. \[Guess\]
+- **V4 Alive at rest.** GIVEN a model, WHEN its owner stands still, THEN it sways slightly; WHEN its owner walks, THEN its legs and arms swing; floating models (Morrigh) bob up and down.
+- **V5 Tells match timing.** GIVEN a boss ability with a tell, WHEN the cast or telegraph starts, THEN the wind-up starts; WHEN the damage lands, THEN the release plays. Tells never change damage, timing, hit areas or targets.
+- **V6 Harpoon Volley tell.** GIVEN Brannoc starts Harpoon Volley, WHEN the cast runs, THEN he raises the harpoon behind his head, points it at the target, the barbs glow and an aim line to the target brightens; WHEN it fires, THEN harpoons fly to the target (or the blocking Wreckage pile) and around them.
+- **V7 Brannoc's other tells.** Hullsmash lifts the anchor overhead then slams; Wreck Toss lobs a visible piece of hull that lands when the circle fills; Undertow drags his arms back through the water.
+- **V8 Devour tell.** GIVEN Morrigh starts Devour, WHEN the cast runs, THEN her arms open, her jaw gapes and streaks and runes are pulled from across the arena into her mouth while rings shrink toward her; WHEN it ends, THEN her jaw snaps shut, and the throw-back thrusts her claws at the target. During the cast players are also dragged slowly toward her (`devour_pull_speed`, 1.5m per second \[Guess\], stopping `devour_pull_stop_distance` 3m from her, in `morrigh.tres`). You can walk against it. The pull never interrupts a cast and does not count as moving, so casts that need you to stand still keep going (Gabriel, 2026-12-20).
+- **V9 Hrafnkel's tells.** Unwritten Blade raises then sweeps the sword; Stormbrand raises a crackling hand; Judgment points the blade at the judged; Tidal Crown raises both arms as the crown blazes.
+- **V10 Clean stop.** GIVEN a tell is playing, WHEN the boss resets (wipe) or dies, THEN the wind-up, aim line and Devour effect stop at once.
+- **V11 Screenshot check.** GIVEN `--autotest=models` runs with a window, THEN it saves a screenshot of every boss at rest and mid-tell; under `--headless` it plays every tell once to catch script errors.
+- **V12 Trash models.** GIVEN a trash enemy spawns, THEN it uses a model for its family (Ebbwalkers, Barrow dead, Tide beasts, Rune constructs, the Wild Hunt), with tells for its special (axe raised for Boarding Axe, harpoon drawn back for Harpoon, and so on).
+- **V13 Class models.** GIVEN the player picks a class, THEN they see a model for it (Barrow Knight, Ogham Seer, Stormcaller) that poses when abilities are cast.
+- **V14 Future tells.** GIVEN a new boss ability is built (Chained Harpoon, Feast, Wispmire's bosses), THEN it comes with a tell in this style.
+
+## Design (Godot)
+
+| Piece | What it does |
+| --- | --- |
+| `scripts/models/character_model.gd` (`CharacterModel`) | Base for every model. Joints, markers (points such as a harpoon tip or a mouth), `pose()` to turn joints over time and hold, `strike()` for a quick pose that relaxes by itself, idle sway, walk swing, floating. Mesh and material shortcuts. |
+| `scripts/models/brannoc_model.gd`, `morrigh_model.gd`, `hrafnkel_model.gd` | Build each boss and hold its tells as named functions (`windup_harpoon`, `devour_inhale` and so on). |
+| `scripts/models/devour_vortex.gd` (`DevourVortex`) | The Devour room-suck effect: thin glowing boxes and rune tiles spiralling into her mouth, and three shrinking floor rings. Frees itself when done. |
+| `scripts/models/humanoid_model.gd` (`HumanoidModel`) | Shared people-shaped body plus helms, hoods, beards and weapons. |
+| `scripts/models/trash_model.gd` (`TrashModel`) | One look per trash type, `windup_special()` when a special's cast starts and `release_special()` when it lands (V12). |
+| `scripts/models/class_model.gd` (`ClassModel`) | The player's class model: a casting pose while a cast bar runs, a short strike when an ability fires (V13). |
+| `EnemyBase._make_model()` | Returns a model or `null`. `null` keeps the old capsule (training dummies). |
+| Boss scripts | Call the tell at the start of each ability and the release when its damage lands. `BossBase` swings on auto attacks and stops tells on reset and death. |
+| `tests/autotest_models.gd` | The V11 screenshot run, plus a lineup of every trash type and the three classes. |
+
+Tell sizes and angles are look-only values, so they live in the model scripts, not in `data/`. Everything that changes gameplay (cast times, damage, hit areas) still comes from the boss `.tres` files.
+
+## Tasks
+
+1. **VT1** Model frame, the three Saltgrave boss models and their tells, the screenshot autotest. (V1 to V11)
+2. **VT2** Trash models for each family, with tells for each special. (V12)
+3. **VT3** Class models for the player, posing on casts. (V13)
+4. **VT4** Tells for Chained Harpoon and Feast when the duo and trio versions are built (dungeon spec DT5, DT7). (V14)
+
+## Open questions
+
+1. ~~**Devour pull:** real or only visual?~~ **Answered (Gabriel, 2026-12-20):** a very slow real pull that never interrupts casting. See V8.
+2. **Art direction later:** keep the chunky shapes-in-code look, or move to imported low-poly art (free CC0 packs, or commissioned) once the game is on the gaming PC? The model scripts can be swapped one character at a time.
+3. **Tell strength:** the harpoon aim line is bright orange. Should Hard mode hide some tells (for example no aim line) to make it harder? \[Guess\]: no, same tells on both.

@@ -200,6 +200,8 @@ func melee(delta: float, p: Player, damage: float, interval: float = 2.0) -> voi
 	_attack_timer -= delta
 	if _attack_timer <= 0.0 and _flat(global_position, p.global_position) <= reach + 0.8 and not is_casting():
 		_attack_timer = interval
+		if model != null:
+			model.melee_swing()
 		p.take_damage(dmg(damage), &"physical", display_name)
 
 
@@ -240,6 +242,8 @@ func _cleanup() -> void:
 
 
 func reset_boss() -> void:
+	if model != null:
+		model.cancel_tells()
 	_cleanup()
 	_lower_wall()
 	is_engaged = false
@@ -255,6 +259,8 @@ func _on_reset() -> void:
 
 
 func _die() -> void:
+	if model != null:
+		model.cancel_tells()
 	_cleanup()
 	_lower_wall()
 	super._die()

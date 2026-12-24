@@ -28,24 +28,12 @@ func _init() -> void:
 	move_speed = 3.6
 
 
-func _ready() -> void:
-	super._ready()
-	var sword := MeshInstance3D.new()
-	var m := BoxMesh.new()
-	m.size = Vector3(0.25, 3.4, 0.12)
-	sword.mesh = m
-	sword.material_override = Greybox.material(Color(0.7, 0.85, 1.0), 1.5)
-	sword.position = Vector3(1.3, body_height * 0.55, -0.3)
-	sword.rotation_degrees.z = -15
-	add_child(sword)
-	var crown := MeshInstance3D.new()
-	var t := TorusMesh.new()
-	t.inner_radius = 0.35
-	t.outer_radius = 0.5
-	crown.mesh = t
-	crown.material_override = Greybox.material(Color(0.9, 0.8, 0.3), 1.0)
-	crown.position.y = body_height + 0.1
-	add_child(crown)
+func _make_model() -> CharacterModel:
+	return HrafnkelModel.new().build(body_color)
+
+
+func _model() -> HrafnkelModel:
+	return model as HrafnkelModel
 
 
 func name_rune_count() -> int:
@@ -124,6 +112,7 @@ func _boss_tick(delta: float, p: Player) -> void:
 	if every(&"blade", f("blade_interval")):
 		face_toward(p.global_position)
 		track(Telegraph.cone(get_parent(), global_position, forward(), 8.0, 100.0, 1.6, _blade_hit.bind(dmg_mult)))
+		_model().windup_blade(1.6)
 		start_cast("Unwritten Blade", 1.6, false, Callable())
 		return
 	if every(&"stormbrand", f("stormbrand_interval")):
@@ -136,12 +125,14 @@ func _boss_tick(delta: float, p: Player) -> void:
 
 
 func _blade_hit(t: Telegraph, mult: float) -> void:
+	_model().sweep_blade()
 	var p := player()
 	if p != null and t.contains(p.global_position):
 		p.take_damage(dmg(f("blade_damage")) * mult, &"physical", "Unwritten Blade")
 
 
 func _stormbrand(p: Player) -> void:
+	_model().call_storm()
 	track(Telegraph.circle(get_parent(), p.global_position, 3.0, 1.5, _stormbrand_hit, Color(1.0, 0.9, 0.3)))
 
 
@@ -157,6 +148,8 @@ func _stormbrand_hit(t: Telegraph) -> void:
 func _judgment(p: Player) -> void:
 	p.auras.apply(&"judgment", 2.0)
 	Game.announce("Judgment of the Dead! Move out of the circle.", Color(1.0, 0.4, 0.3))
+	face_toward(p.global_position)
+	_model().point_judgment()
 	track(Telegraph.circle(get_parent(), p.global_position, 3.5, 2.0, _judgment_hit, Color(0.9, 0.9, 1.0)))
 
 
@@ -169,6 +162,7 @@ func _judgment_hit(t: Telegraph) -> void:
 
 func _tidal_crown() -> void:
 	Game.announce("Tidal Crown! Get onto a raised stone!", Color(0.4, 0.7, 1.0))
+	_model().raise_tide(2.5)
 	get_tree().create_timer(2.5).timeout.connect(func() -> void:
 		if is_dead or not is_engaged:
 			return

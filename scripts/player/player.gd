@@ -48,7 +48,17 @@ var targeting: TargetSelector
 var _gravity: float = 20.0
 var _pull_point: Vector3
 var _pull_remaining: float = 0.0
+## A slow drift (Morrigh's Devour). Unlike pull_toward it never interrupts casting
+## and does not count as moving, so casts keep going.
+var _drift_point: Vector3
+var _drift_speed: float = 0.0
+var _drift_stop: float = 0.0
+var _drift_remaining: float = 0.0
+## Sideways speed kept while airborne (WoW-style jumps, game feel spec G1).
+var _air_lock: Vector3 = Vector3.ZERO
 var _body_mat: StandardMaterial3D
+## The class model (models spec V13).
+var model: ClassModel
 var _base_color: Color = Color(0.22, 0.32, 0.5)
 var _carry_orb: MeshInstance3D
 var _carry_mat: StandardMaterial3D
@@ -69,14 +79,15 @@ func _ready() -> void:
 	combat.name = "Combat"
 	add_child(combat)
 	combat.ability_used.connect(_on_ability_used)
+	Feel.attach(self)
 	_build_body()
 	_apply_gear()
 	health = max_health
 	Game.gear_changed.connect(_apply_gear)
 
 
-## Greybox look per class: a hooded Stormcaller with a staff, a broad armoured Barrow Knight
-## with a greatsword, or a green-robed Ogham Seer with a sling and a stone pouch.
+## Model per class (scripts/models/class_model.gd): a hooded Stormcaller with a staff, a broad
+## armoured Barrow Knight with a greatsword, or a green-robed Ogham Seer with a staff and stone pouch.
 func _build_body() -> void:
 	var look := Game.class_look(Game.player_class)
 	_base_color = look["body"]
@@ -87,23 +98,10 @@ func _build_body() -> void:
 	shape.shape = capsule
 	shape.position.y = 0.9
 	add_child(shape)
-	var body := MeshInstance3D.new()
-	var mesh := CapsuleMesh.new()
-	mesh.radius = 0.4
-	mesh.height = 1.8
-	body.mesh = mesh
-	body.position.y = 0.9
-	_body_mat = StandardMaterial3D.new()
-	_body_mat.albedo_color = _base_color
-	body.material_override = _body_mat
-	add_child(body)
-	match Game.player_class:
-		&"barrow_knight":
-			_build_knight_gear(look)
-		&"ogham_seer":
-			_build_seer_gear(look)
-		_:
-			_build_stormcaller_gear()
+	model = ClassModel.new().build(Game.player_class, look)
+	model.host = self
+	add_child(model)
+	_body_mat = model.body_material
 	# Glowing orb overhead while carrying a rune
 	_carry_orb = MeshInstance3D.new()
 	var orb := SphereMesh.new()
@@ -117,107 +115,6 @@ func _build_body() -> void:
 	_carry_orb.position.y = 2.6
 	_carry_orb.visible = false
 	add_child(_carry_orb)
-
-
-func _part(mesh: Mesh, at: Vector3, color: Color, glow: float = 0.0) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.position = at
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	if glow > 0.0:
-		mat.emission_enabled = true
-		mat.emission = color
-		mat.emission_energy_multiplier = glow
-	mi.material_override = mat
-	add_child(mi)
-	return mi
-
-
-func _build_knight_gear(look: Dictionary) -> void:
-	# Helm with a glowing grave-light visor.
-	var helm := SphereMesh.new()
-	helm.radius = 0.32
-	helm.height = 0.62
-	_part(helm, Vector3(0, 1.66, 0), look["trim"])
-	var visor := BoxMesh.new()
-	visor.size = Vector3(0.36, 0.07, 0.1)
-	_part(visor, Vector3(0, 1.7, -0.28), Color(0.5, 1.0, 0.7), 2.5)
-	# Pauldrons.
-	for side in [-1.0, 1.0]:
-		var pauldron := SphereMesh.new()
-		pauldron.radius = 0.2
-		pauldron.height = 0.3
-		_part(pauldron, Vector3(0.42 * side, 1.4, 0), look["trim"])
-	# Two-handed greatsword on the back, blade pointing down.
-	var blade := BoxMesh.new()
-	blade.size = Vector3(0.12, 1.7, 0.04)
-	_part(blade, Vector3(0.15, 1.1, 0.35), Color(0.6, 0.7, 0.65))
-	var hilt := BoxMesh.new()
-	hilt.size = Vector3(0.45, 0.08, 0.08)
-	_part(hilt, Vector3(0.15, 1.95, 0.35), Color(0.3, 0.25, 0.2))
-
-
-func _build_seer_gear(look: Dictionary) -> void:
-	# Hood of leaves.
-	var hood := SphereMesh.new()
-	hood.radius = 0.31
-	hood.height = 0.58
-	_part(hood, Vector3(0, 1.62, 0.05), look["trim"])
-	# A staff carved with Ogham notches and a sling stone glowing at the top.
-	var staff := CylinderMesh.new()
-	staff.top_radius = 0.035
-	staff.bottom_radius = 0.045
-	staff.height = 1.7
-	_part(staff, Vector3(0.5, 0.95, -0.1), Color(0.45, 0.35, 0.2))
-	var stone := SphereMesh.new()
-	stone.radius = 0.1
-	stone.height = 0.2
-	_part(stone, Vector3(0.5, 1.85, -0.1), Color(0.7, 1.0, 0.6), 2.0)
-	# Stone pouch at the hip.
-	var pouch := SphereMesh.new()
-	pouch.radius = 0.15
-	pouch.height = 0.25
-	_part(pouch, Vector3(-0.38, 0.9, 0), Color(0.5, 0.42, 0.3))
-
-
-func _build_stormcaller_gear() -> void:
-	# Hood
-	var hood := MeshInstance3D.new()
-	var hood_mesh := SphereMesh.new()
-	hood_mesh.radius = 0.33
-	hood_mesh.height = 0.6
-	hood.mesh = hood_mesh
-	hood.position = Vector3(0, 1.62, 0.05)
-	var hood_mat := StandardMaterial3D.new()
-	hood_mat.albedo_color = Color(0.12, 0.18, 0.3)
-	hood.material_override = hood_mat
-	add_child(hood)
-	# Staff with a storm-glass tip
-	var staff := MeshInstance3D.new()
-	var staff_mesh := CylinderMesh.new()
-	staff_mesh.top_radius = 0.04
-	staff_mesh.bottom_radius = 0.05
-	staff_mesh.height = 2.0
-	staff.mesh = staff_mesh
-	staff.position = Vector3(0.5, 1.0, -0.15)
-	var staff_mat := StandardMaterial3D.new()
-	staff_mat.albedo_color = Color(0.35, 0.25, 0.18)
-	staff.material_override = staff_mat
-	add_child(staff)
-	var tip := MeshInstance3D.new()
-	var tip_mesh := SphereMesh.new()
-	tip_mesh.radius = 0.12
-	tip_mesh.height = 0.24
-	tip.mesh = tip_mesh
-	tip.position = Vector3(0.5, 2.05, -0.15)
-	var tip_mat := StandardMaterial3D.new()
-	tip_mat.albedo_color = Color(0.6, 0.9, 1.0)
-	tip_mat.emission_enabled = true
-	tip_mat.emission = Color(0.4, 0.8, 1.0)
-	tip_mat.emission_energy_multiplier = 2.0
-	tip.material_override = tip_mat
-	add_child(tip)
 
 
 func _build_camera() -> void:
@@ -302,6 +199,8 @@ func aim_camera_active() -> bool:
 
 
 func _on_ability_used(a: AbilityData) -> void:
+	if model != null:
+		model.use_ability(a)
 	if a.is_aimed() and a.snaps_action_camera:
 		_aim_camera_until = Game.time + tuning.aimed_camera_hold_seconds
 		_update_mouse_mode()
@@ -326,11 +225,23 @@ func _physics_process(delta: float) -> void:
 	var dir := (global_basis * Vector3(input.x, 0.0, input.y)).normalized()
 	var speed := SPEED * slow_multiplier()
 	var v := dir * speed
+	# WoW-style jumps: on the ground your keys set your speed; in the air you keep the
+	# speed you took off with (game feel spec G1). Turning the camera still turns you.
+	if is_on_floor():
+		_air_lock = v
+	else:
+		v = AirMotion.horizontal(_air_lock, v, tuning.air_control)
 	if _pull_remaining > 0.0:
 		_pull_remaining -= delta
 		var to := _pull_point - global_position
 		to.y = 0.0
 		v = to.normalized() * 14.0 if to.length() > 1.0 else Vector3.ZERO
+	if _drift_remaining > 0.0:
+		_drift_remaining -= delta
+		var dr := _drift_point - global_position
+		dr.y = 0.0
+		if dr.length() > _drift_stop:
+			v += dr.normalized() * _drift_speed
 	velocity.x = v.x + external_velocity.x
 	velocity.z = v.z + external_velocity.z
 	if _dash_remaining > 0.0:
@@ -571,6 +482,8 @@ func respawn() -> void:
 	external_velocity = Vector3.ZERO
 	_dash_remaining = 0.0
 	_pull_remaining = 0.0
+	_drift_remaining = 0.0
+	_air_lock = Vector3.ZERO
 	velocity = Vector3.ZERO
 	rotation.z = 0.0
 	global_position = respawn_point
@@ -596,10 +509,23 @@ func dash(dir: Vector3, distance: float, seconds: float) -> void:
 	_dash_remaining = seconds
 
 
-
 ## Stop any pull in progress (used when a boss is skipped).
 func cancel_pull() -> void:
 	_pull_remaining = 0.0
+	_drift_remaining = 0.0
+
+
+## Slowly drag the player toward a point, stopping `stop_distance` away from it.
+## Does not interrupt casts and does not count as moving (Devour, models spec V8).
+func drift_toward(point: Vector3, speed: float, stop_distance: float, seconds: float) -> void:
+	_drift_point = point
+	_drift_speed = speed
+	_drift_stop = stop_distance
+	_drift_remaining = seconds
+
+
+func stop_drift() -> void:
+	_drift_remaining = 0.0
 
 
 func knockback(from: Vector3, strength: float) -> void:

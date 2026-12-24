@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FeelTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/feel/feel_tuning.gd" id="1_feel"]
+
+[resource]
+script = ExtResource("1_feel")
+hit_freeze_seconds = 0.05
+big_hit_freeze_seconds = 0.1
+hit_pop = 0.06
+big_hit_shake = 0.05
+hurt_shake_per_10_percent = 0.06
+max_shake = 0.25
+shake_decay = 4.0
+shake_enabled = true
+sound_enabled = true
+hit_volume_db = -6.0
+cast_volume_db = -10.0
+hurt_volume_db = -4.0
+boss_volume_db = 0.0
+hurt_sound_min_fraction = 0.03

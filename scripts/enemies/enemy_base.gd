@@ -41,6 +41,8 @@ var _pull_remaining: float = 0.0
 var spawn_position: Vector3
 
 var _body_mesh: MeshInstance3D
+## The posable model, when this enemy has one (models spec). null = the old capsule.
+var model: CharacterModel = null
 var _body_mat: StandardMaterial3D
 var _target_ring: MeshInstance3D
 var _hover_ring: MeshInstance3D
@@ -66,6 +68,13 @@ func _build_body() -> void:
 	shape.shape = capsule
 	shape.position.y = body_height * 0.5
 	add_child(shape)
+	model = _make_model()
+	if model != null:
+		model.host = self
+		add_child(model)
+		_body_mat = model.body_material
+		_build_name_label()
+		return
 	_body_mesh = MeshInstance3D.new()
 	var mesh := CapsuleMesh.new()
 	mesh.radius = body_radius
@@ -88,6 +97,15 @@ func _build_body() -> void:
 	face.material_override = face_mat
 	face.position = Vector3(0, body_height * 0.82, -body_radius * 0.9)
 	add_child(face)
+	_build_name_label()
+
+
+## Subclasses return a model to use instead of the capsule (bosses, see scripts/models/).
+func _make_model() -> CharacterModel:
+	return null
+
+
+func _build_name_label() -> void:
 	_name_label = Label3D.new()
 	_name_label.text = display_name
 	_name_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED

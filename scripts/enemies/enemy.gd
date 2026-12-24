@@ -32,6 +32,14 @@ func _ready() -> void:
 	_life_left = data.lifetime
 
 
+func _make_model() -> CharacterModel:
+	return TrashModel.new().build(data)
+
+
+func _tells() -> TrashModel:
+	return model as TrashModel
+
+
 func player() -> Player:
 	return get_tree().get_first_node_in_group(&"player") as Player
 
@@ -109,6 +117,8 @@ func desired_velocity() -> Vector3:
 
 
 func _auto_attack(p: Player) -> void:
+	if model != null:
+		model.melee_swing()
 	if data.role in [&"ranged", &"caster"]:
 		var color := Fx.LIGHTNING_COLOR if data.special == &"brine_bolt" else Color(0.7, 0.5, 1.0)
 		Fx.lightning(get_parent(), center() + Vector3(0, 0.3, 0), p.center(), color, 0.05)
@@ -119,6 +129,12 @@ func _auto_attack(p: Player) -> void:
 
 
 func _do_special(p: Player) -> void:
+	_special_body(p)
+	if model != null and (is_casting() or data.special in [&"shell_up", &"ward_glyph"]):
+		_tells().windup_special(cast_remaining)
+
+
+func _special_body(p: Player) -> void:
 	var dist := global_position.distance_to(p.global_position)
 	match data.special:
 		&"cleave":
@@ -157,12 +173,14 @@ func _do_special(p: Player) -> void:
 
 
 func _cone_hit(t: Telegraph) -> void:
+	_release()
 	var p := player()
 	if p != null and t.contains(p.global_position):
 		p.take_damage(dmg(data.special_damage), &"physical", "%s's %s" % [display_name, data.special_name])
 
 
 func _spray_hit(t: Telegraph) -> void:
+	_release()
 	var p := player()
 	if p != null and t.contains(p.global_position):
 		p.take_damage(dmg(data.special_damage), &"water", "%s's %s" % [display_name, data.special_name])
@@ -170,6 +188,7 @@ func _spray_hit(t: Telegraph) -> void:
 
 
 func _harpoon_hit(t: Telegraph) -> void:
+	_release()
 	var p := player()
 	if p != null and not is_dead and t.contains(p.global_position):
 		p.take_damage(dmg(data.special_damage), &"physical", "%s's %s" % [display_name, data.special_name])
@@ -177,6 +196,7 @@ func _harpoon_hit(t: Telegraph) -> void:
 
 
 func _brine_bolt_done() -> void:
+	_release()
 	var p := player()
 	if p == null or p.is_dead:
 		return
@@ -185,6 +205,7 @@ func _brine_bolt_done() -> void:
 
 
 func _keen_done() -> void:
+	_release()
 	var p := player()
 	if p != null and global_position.distance_to(p.global_position) <= data.special_radius:
 		Fx.burst(get_parent(), center(), Color(0.6, 0.3, 0.9), data.special_radius, 0.6)
@@ -192,11 +213,17 @@ func _keen_done() -> void:
 
 
 func _strangle_done() -> void:
+	_release()
 	var p := player()
 	if p != null and WaterZone.any_contains(get_tree(), p.global_position):
 		p.root(3.0)
 		p.auras.apply(&"strangled", 3.0)
 		p.take_damage(dmg(data.special_damage), &"physical", "%s's %s" % [display_name, data.special_name])
+
+
+func _release() -> void:
+	if model != null and not is_dead:
+		_tells().release_special()
 
 
 func _make_glyph() -> void:
@@ -238,11 +265,15 @@ func _die() -> void:
 		_break_glyph()
 	if _active_telegraph != null and is_instance_valid(_active_telegraph):
 		_active_telegraph.cancel()
+	if model != null:
+		model.cancel_tells()
 	super._die()
 
 
 func interrupt() -> bool:
 	var stopped := super.interrupt()
+	if stopped and model != null:
+		model.cancel_tells()
 	return stopped
 
 
@@ -260,6 +291,8 @@ func reset_enemy() -> void:
 	if _active_telegraph != null and is_instance_valid(_active_telegraph):
 		_active_telegraph.cancel()
 	super.reset_enemy()
+	if model != null:
+		model.cancel_tells()
 	_attack_timer = 1.0
 	_special_timer = randf_range(3.0, 6.0)
 	if data.lifetime > 0.0:

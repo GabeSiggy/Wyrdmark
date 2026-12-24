@@ -129,6 +129,12 @@ Ability numbers are in `data/abilities/barrow_knight/` and `data/abilities/ogham
 | A82 | **Dashes (C25):** Riptide and Willow Step cover their distance in 0.25s and stop. Before, they launched you and slid for about 3x the distance. `dash_seconds` in each ability's `.tres`, `scripts/player/player.gd` (`dash`). | New |
 | A83 | **Boss doorway walls (D38):** walls are 5m tall, the gap's width plus 1m. The room's length along the route (`arena_z_range`) keeps you inside. Positions in `scripts/levels/saltgrave_barrow.gd`, logic in `scripts/bosses/boss_base.gd`. | New |
 | A84 | **F11 past a boss (D39):** the boss is removed from the run with no loot, not killed. `BossBase.skip_boss()`. | New |
+| A90 | **Models are built from simple shapes in code** (boxes, balls, rods, rings), chunky and low-poly, like the levels (A4). No imported art yet. Bosses first; trash and classes follow (models spec VT2, VT3). `scripts/models/`. IDs A81 to A89 are left free for the bug-fix work running at the same time. | New |
+| A91 | **Devour pulls you in slowly** (Gabriel asked: very slow, never interrupts casting). 1.5m per second during the 3s cast, stopping 3m from her; you can walk against it and it doesn't count as moving, so casts keep going. The speed and stop distance are **[Guess]**, `devour_pull_speed` and `devour_pull_stop_distance` in `morrigh.tres`. Code: `Player.drift_toward()`. | Gabriel asked, numbers New |
+| A92 | **Tells are the same on Normal and Hard**, including Brannoc's orange harpoon aim line. | New |
+| A93 | **Jumps are WoW-style:** no steering in the air (`air_control` 0 in `combat_tuning.tres`). Gabriel asked for "like WoW" and confirmed none at all (2026-12-20). | Confirmed by Gabriel |
+| A94 | **Game feel numbers:** hit stop 0.05s (0.1s on crits and spenders), 6% pop, small shake on big hits, shake for losing health capped at 0.25m. All in `data/tuning/feel_tuning.tres`. | New |
+| A95 | **Placeholder sounds are made in code** (`tools/make_sounds.py`), no downloaded audio, so there are no licences to track. Gabriel: use these for now (2026-12-20). | Confirmed by Gabriel |
 
 ## Answered by Gabriel (2026-12-17)
 

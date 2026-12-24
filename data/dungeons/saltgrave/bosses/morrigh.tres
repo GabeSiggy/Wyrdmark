@@ -13,6 +13,8 @@ body_radius = 0.9
 values = {
 "blood_scrawl_interval": 12.0,
 "devour_interval": 25.0,
+"devour_pull_speed": 1.5,
+"devour_pull_stop_distance": 3.0,
 "devour_rebound": 0.25,
 "hex_damage": 350.0
 }
