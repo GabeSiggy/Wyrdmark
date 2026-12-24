@@ -79,6 +79,7 @@ func _ready() -> void:
 	_build_loot()
 	_build_bag()
 	_build_summary()
+	add_child(WardrobePanel.new())
 	Game.announced.connect(_on_announce)
 	Game.log_line.connect(_on_log)
 
@@ -393,13 +394,14 @@ WASD move, Space jump, hold right mouse to look
 V action camera, wheel zoom, Esc clear target
 Tab next target, left click lock target, Y crosshair first
 Targeted spells hit your target; aimed ones go where you face
-C rest, B bag, E interact
+C rest, B bag, U wardrobe, E interact
 P loadout (pick abilities, share build codes), J rune recipe book
+O party (play online with friends)
 
 """
 const HELP_BOTTOM := """
 
-Class stones in the Training Yard switch class
+Class stones in the Training Yard switch class; the Mirror changes your look
 Weekly Board (Training Yard): goals, Wyrd Cache, gear track
 Testing: F7 gear, F8 next week, F9 god mode, F10 damage x5 / one-shot, F11 skip"""
 

@@ -27,7 +27,7 @@ const ENEMIES_PER_MESSAGE := 6
 ## Scenes where friends may join (N5). The hub thread adds its town here.
 const TOWN_SCENES: Array[String] = ["res://scenes/training_yard.tscn", "res://scenes/runewick.tscn"]
 
-## peer id -> {"name": String, "class": String}
+## peer id -> {"name": String, "class": String, "look": CharacterLook.to_save()}
 var roster: Dictionary = {}
 var player_name: String = "Player"
 var port: int = DEFAULT_PORT
@@ -57,6 +57,10 @@ func _ready() -> void:
 		if OS.get_environment(key) != "":
 			player_name = OS.get_environment(key)
 			break
+	# Your character's name is your party name unless you type another one.
+	if Cosmetics.has_character:
+		player_name = Cosmetics.look.char_name
+	Cosmetics.look_changed.connect(_on_look_changed)
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connected_to_server.connect(_on_connected_to_server)
@@ -183,7 +187,26 @@ func leave(go_home: bool = true) -> void:
 
 
 func _my_info() -> Dictionary:
-	return {"name": player_name, "class": String(Game.player_class)}
+	return {"name": player_name, "class": String(Game.player_class), "look": Cosmetics.look.to_save()}
+
+
+## New character name, or a wardrobe change: friends see it straight away.
+func _on_look_changed() -> void:
+	if not is_online():
+		player_name = Cosmetics.look.char_name
+	elif is_host():
+		roster[1] = _my_info()
+		_rpc_roster.rpc(roster)
+		roster_changed.emit()
+	else:
+		_rpc_level_ready.rpc_id(1, current_scene_path(), _my_info())
+
+
+## A friend's party entry with only the keys we use, and a sensible name length.
+func _clean_info(info: Dictionary) -> Dictionary:
+	var their_look: Variant = info.get("look", {})
+	return {"name": String(info.get("name", "Friend")).substr(0, 24), "class": String(info.get("class", "")),
+		"look": their_look if their_look is Dictionary else {}}
 
 
 func _my_addresses() -> Array[String]:
@@ -204,7 +227,7 @@ func _set_status(text: String) -> void:
 
 func _on_connected_to_server() -> void:
 	_set_status("Connected. Saying hello ...")
-	_rpc_hello.rpc_id(1, VERSION, player_name, String(Game.player_class))
+	_rpc_hello.rpc_id(1, VERSION, _my_info())
 
 
 func _on_connection_failed() -> void:
@@ -233,7 +256,7 @@ func _on_peer_disconnected(id: int) -> void:
 
 ## Client -> host: first message after connecting.
 @rpc("any_peer", "call_remote", "reliable")
-func _rpc_hello(version: String, p_name: String, p_class: String) -> void:
+func _rpc_hello(version: String, info: Dictionary) -> void:
 	if not is_host():
 		return
 	var sender := multiplayer.get_remote_sender_id()
@@ -245,7 +268,7 @@ func _rpc_hello(version: String, p_name: String, p_class: String) -> void:
 			if _peer != null and sender in multiplayer.get_peers():
 				_peer.disconnect_peer(sender))
 		return
-	roster[sender] = {"name": p_name.substr(0, 24), "class": p_class}
+	roster[sender] = _clean_info(info)
 	Game.announce("%s joined the party." % roster[sender]["name"], Color(0.6, 1.0, 0.7))
 	_roster_updated()
 	_rpc_roster.rpc(roster)
@@ -310,20 +333,21 @@ func setup_level(level: Node3D, player: Player, spawn_points: Array[Vector3] = [
 		_roster_updated()
 		_rpc_roster.rpc(roster)
 	else:
-		_rpc_level_ready.rpc_id(1, current_scene_path(), player_name, String(Game.player_class))
+		_rpc_level_ready.rpc_id(1, current_scene_path(), _my_info())
 	_sync_remote_players()
 
 
-## Client -> host: "my level is loaded" (also tells the host if my class changed).
+## Client -> host: "my level is loaded" (also tells the host if my class or look changed).
 @rpc("any_peer", "call_remote", "reliable")
-func _rpc_level_ready(path: String, p_name: String, p_class: String) -> void:
+func _rpc_level_ready(path: String, info: Dictionary) -> void:
 	if not is_host():
 		return
 	var sender := multiplayer.get_remote_sender_id()
 	if not roster.has(sender):
 		return
-	if roster[sender]["class"] != p_class or roster[sender]["name"] != p_name:
-		roster[sender] = {"name": p_name.substr(0, 24), "class": p_class}
+	var clean := _clean_info(info)
+	if roster[sender] != clean:
+		roster[sender] = clean
 		_roster_updated()
 		_rpc_roster.rpc(roster)
 	if path != current_scene_path():
@@ -343,7 +367,7 @@ func _sync_remote_players() -> void:
 	for peer: int in _remote_players.keys():
 		var rp := remote_player(peer)
 		var info: Dictionary = roster.get(peer, {})
-		if rp == null or info.is_empty() or StringName(info.get("class", "")) != rp.class_id:
+		if rp == null or info.is_empty() or StringName(info.get("class", "")) != rp.class_id or info.get("look", {}) != rp.look_save:
 			if rp != null:
 				rp.queue_free()
 			_remote_players.erase(peer)
@@ -357,6 +381,7 @@ func _sync_remote_players() -> void:
 		rp.peer_id = peer
 		rp.class_id = StringName(roster[peer]["class"])
 		rp.display_name = roster[peer]["name"]
+		rp.look_save = roster[peer].get("look", {})
 		_level.add_child(rp)
 		var idx := NetCodec.party_index(roster.keys(), peer)
 		if not _spawn_points.is_empty():

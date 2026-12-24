@@ -26,6 +26,7 @@ const KEYS := {
 	&"interact": [KEY_E],
 	&"rest": [KEY_C],
 	&"toggle_bag": [KEY_B],
+	&"toggle_wardrobe": [KEY_U],
 	&"tab_target": [KEY_TAB],
 	&"clear_target": [KEY_ESCAPE],
 	&"toggle_target_mode": [KEY_Y],

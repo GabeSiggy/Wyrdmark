@@ -135,6 +135,16 @@ Ability numbers are in `data/abilities/barrow_knight/` and `data/abilities/ogham
 | A93 | **Jumps are WoW-style:** no steering in the air (`air_control` 0 in `combat_tuning.tres`). Gabriel asked for "like WoW" and confirmed none at all (2026-12-20). | Confirmed by Gabriel |
 | A94 | **Game feel numbers:** hit stop 0.05s (0.1s on crits and spenders), 6% pop, small shake on big hits, shake for losing health capped at 0.25m. All in `data/tuning/feel_tuning.tres`. | New |
 | A95 | **Placeholder sounds are made in code** (`tools/make_sounds.py`), no downloaded audio, so there are no licences to track. Gabriel: use these for now (2026-12-20). | Confirmed by Gabriel |
+| A170 | **Cosmetics rule: everything is earned, nothing is sold or gives power.** Every cosmetic lists a source in the game (starter, boss loot, feat, clears, Hard clears or a boss kill) and no cosmetic has a stat. Tested by K14 and K15 in `tests/run_tests.gd`. | Gabriel's lead-designer list, wording New |
+| A171 | **Creation choices:** name 3 to 16 letters with at most one space, ' or -; Build (Slim, Standard, Broad), Height (Short, Average, Tall, looks only, hit box unchanged), 8 skin tones, 5 woad face markings, 6 hair styles, 8 hair colours, 4 beards. All lists and widths in `data/cosmetics/creation.tres`. No body-type choice yet (open question). | New |
+| A172 | **The creation screen opens on first launch** from whatever scene the game started in, and after Begin you go to the hub when it exists, otherwise the Training Yard. `Cosmetics._open_creation_first()`, `Cosmetics.go_home()`. Autotests skip it and play a character called Tester. | New |
+| A173 | **The Mirror** (Training Yard, west of the class stones, E) reopens the creation screen for free. It changes looks and the name, not the class. `scripts/levels/mirror.gd`. | New |
+| A174 | **Wardrobe slots:** head, outfit and weapon, plus a main and a trim dye, saved per class. Title is shared by all classes. Opened with **U**. `scripts/ui/wardrobe_panel.gd`. | New |
+| A175 | **Dyes are unlocks, not consumables:** once earned, use them as often as you like (GW2 style). 7 starter dyes, 5 earned. | New |
+| A176 | **Transmog looks unlock when the item first drops for you**, even if your bag is full, and are shared by every class that can wear them. Staffs are Seer and Stormcaller only; the two greatswords are Knight only. | New |
+| A177 | **What unlocks what** (all in `data/cosmetics/catalog.tres`, written by `tools/make_cosmetics_files.py`): one title per Saltgrave feat; titles at 1, 10, 50 and 100 clears and 1 Hard clear; Rune Circlet at 1 clear; Brine Silver at 5 clears; Tide-Forged Greatsword and Saltgrave Black on the first Hard clear; Drowned Teal, Rune-Eater Violet and Barrow King Gold for the first kill of each boss, plus Wreck-Warden's Cleaver for Brannoc. Names are **[Guess]**. | New |
+| A178 | **Feat titles unlock the moment the feat completes**, even if the run fails later. Clear counts include Hard clears. Unlocks are never taken away. | New |
+| A179 | **Saves:** your character and unlocks live in `user://wyrdmark_character.cfg`, separate from `wyrdmark_save.cfg`. Autotests never write it. Only your own nameplate shows for now; other players' looks come with multiplayer. | New |
 
 ## Loadouts, rune fusions and build codes (added 2026-12-20, `specs/build-discovery/spec.md`)
 
@@ -180,7 +190,7 @@ Numbers are in `data/tuning/group_roles.tres` and `data/party/*.tres`. The Knigh
 | A105 | You see your own damage numbers only, not your friends'. Everyone sees everyone's spell effects and every red ground warning. | `EnemyBase.take_hit`, `Fx`, `Telegraph` | New |
 | A106 | For now boss mechanics (Hungry Glyphs, Devour, Hunt and Name Runes, graves, wreckage) and the Stonecircle work for the host only, and friends can't use those objects. Making them work for everyone is the next task (N-T8). | `Interactable.host_only`, `BossBase.player()` | New |
 | A107 | When the host leaves, the party ends and friends go back to the Training Yard solo. When a friend leaves, enemies already spawned keep their health. | `Net.leave` | Spec [Guess] N7 |
-| A108 | Your party name starts as your computer's user name; change it in the Party panel (O). It isn't saved yet. | `Net.player_name` | New |
+| A108 | Your party name starts as your character's name; change it in the Party panel (O). It isn't saved yet. | `Net.player_name` | New |
 | A109 | State is sent 20 times a second and friends are drawn smoothly about 100 ms behind. A warning that follows a boss, or one cancelled by the boss dying, shows on friends' screens as a still warning that runs to the end. | `Net.SEND_INTERVAL`, `Net._rpc_telegraph` | New |
 
 ## Wispmire Hollow bog rules, WT1 (added 2026-12-19)

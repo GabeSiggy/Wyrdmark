@@ -94,15 +94,22 @@ func _ready() -> void:
 	combat.ability_used.connect(_on_ability_used)
 	Feel.attach(self)
 	_build_body()
+	add_child(Nameplate.new())
+	Cosmetics.look_changed.connect(_rebuild_model)
 	_apply_gear()
 	health = max_health
 	Game.gear_changed.connect(_apply_gear)
 
 
+## Colours, body and wardrobe for the model. A friend's copy (RemotePlayer) uses their look, not yours.
+func model_look() -> Dictionary:
+	return Game.class_look(class_id)
+
+
 ## Model per class (scripts/models/class_model.gd): a hooded Stormcaller with a staff, a broad
 ## armoured Barrow Knight with a greatsword, or a green-robed Ogham Seer with a staff and stone pouch.
 func _build_body() -> void:
-	var look := Game.class_look(class_id)
+	var look := model_look()
 	_base_color = look["body"]
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
@@ -128,6 +135,18 @@ func _build_body() -> void:
 	_carry_orb.position.y = 2.6
 	_carry_orb.visible = false
 	add_child(_carry_orb)
+
+
+## The wardrobe or Mirror changed your look (cosmetics spec K7): swap in a new model.
+func _rebuild_model() -> void:
+	var look := model_look()
+	_base_color = look["body"]
+	if model != null:
+		model.queue_free()
+	model = ClassModel.new().build(class_id, look)
+	model.host = self
+	add_child(model)
+	_body_mat = model.body_material
 
 
 func _build_camera() -> void:

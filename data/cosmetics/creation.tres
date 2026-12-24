@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CreationOptions" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/cosmetics/creation_options.gd" id="1_opt"]
+
+[resource]
+script = ExtResource("1_opt")
+name_min_length = 3
+name_max_length = 16
+builds = PackedStringArray("Slim", "Standard", "Broad")
+build_bulk = PackedFloat32Array(0.88, 1, 1.12)
+heights = PackedStringArray("Short", "Average", "Tall")
+height_scale = PackedFloat32Array(0.93, 1, 1.07)
+skin_tones = PackedColorArray(0.96, 0.85, 0.76, 1, 0.9, 0.75, 0.62, 1, 0.78, 0.62, 0.5, 1, 0.68, 0.5, 0.38, 1, 0.55, 0.38, 0.27, 1, 0.42, 0.28, 0.2, 1, 0.3, 0.2, 0.14, 1, 0.62, 0.66, 0.66, 1)
+markings = PackedStringArray("None", "Woad stripes", "Brow band", "Cheek spirals", "Rune mark")
+marking_color = Color(0.2, 0.35, 0.85, 1)
+hair_styles = PackedStringArray("Bald", "Cropped", "Long", "Braids", "Topknot", "Mohawk")
+hair_colors = PackedColorArray(0.08, 0.07, 0.07, 1, 0.25, 0.16, 0.1, 1, 0.42, 0.24, 0.13, 1, 0.55, 0.2, 0.1, 1, 0.78, 0.42, 0.18, 1, 0.86, 0.74, 0.48, 1, 0.55, 0.55, 0.55, 1, 0.92, 0.92, 0.9, 1)
+beards = PackedStringArray("None", "Short", "Long", "Braided")

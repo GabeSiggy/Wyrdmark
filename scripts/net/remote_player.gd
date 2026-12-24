@@ -7,6 +7,8 @@ extends Player
 ## their machine, where their shields, defensives and cheat-deaths apply (spec N14, N16).
 
 var display_name: String = "Friend"
+## Their character's saved look (CharacterLook.to_save), sent with the party list.
+var look_save: Dictionary = {}
 var cast_name: String = ""
 var cast_progress: float = 0.0
 
@@ -32,12 +34,21 @@ func _ready() -> void:
 	_label.outline_size = 10
 	_label.pixel_size = 0.006
 	_label.position.y = 2.55
-	_label.modulate = Game.class_look(class_id)["ui"]
+	_label.modulate = Game.base_class_look(class_id)["ui"]
 	add_child(_label)
 	_target_pos = global_position
 	respawn_point = global_position
 	max_health = tuning.max_health
 	health = max_health
+
+
+func model_look() -> Dictionary:
+	var base := Game.base_class_look(class_id)
+	if look_save.is_empty():
+		return base
+	var look := CharacterLook.from_save(look_save)
+	look.clamp_to(Cosmetics.options)
+	return look.model_look(class_id, base, Cosmetics.options, Cosmetics.catalog)
 
 
 func _forward_aura(kind: StringName, args: Array) -> void:
