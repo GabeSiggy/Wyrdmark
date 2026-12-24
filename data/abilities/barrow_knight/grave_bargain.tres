@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"grave_bargain"
+display_name = "Grave Bargain"
+tooltip = "20s cooldown, off the global cooldown. Pay 20% of your current health for 30 Grit. The health paid counts as damage taken for Death's Toll (Blood price)."
+color = Color(0.65, 0.1, 0.15, 1)
+cooldown = 20.0
+on_gcd = false
+targeting = 2
+is_builder_or_filler = false
+slot_kind = "flex"
+range_style = "any"
+pairs_with = Array[StringName]([&"deaths_toll"])

@@ -4,6 +4,11 @@ extends CanvasLayer
 ## reticle, messages, damage meter, run tracker, help and loot windows.
 
 const SLOT_SIZE := 64
+## The movement slot (Shift) is a small icon beside the bars, not a full slot (Gabriel, 2026-12-24).
+const SMALL_SLOT_SIZE := 40
+## Action bar rows, bottom first: the 1-6 rotation row, then the cooldown row (Q R T F G).
+const BAR_ROWS: Array = [[0, 1, 2, 3, 4, 5], [6, 7, 9, 10, 11]]
+const MOVEMENT_SLOT := 8
 
 ## The player hovered a bar slot and its tooltip showed (the tutorial listens).
 signal tooltip_shown
@@ -270,17 +275,37 @@ func _build_boss_frame() -> void:
 	_boss_panel.visible = false
 
 
+## Where slot i sits on the bar and how big it is: two stacked rows of full slots, and the
+## movement slot as a small icon to the left of the bottom row.
+static func slot_rect(i: int) -> Rect2:
+	var step := SLOT_SIZE + 6
+	var width: float = (BAR_ROWS[0] as Array).size() * step
+	if i == MOVEMENT_SLOT:
+		return Rect2(Vector2(-SMALL_SLOT_SIZE - 12, SLOT_SIZE + 6 + SLOT_SIZE - SMALL_SLOT_SIZE), Vector2(SMALL_SLOT_SIZE, SMALL_SLOT_SIZE))
+	for r in BAR_ROWS.size():
+		var row: Array = BAR_ROWS[r]
+		var col := row.find(i)
+		if col >= 0:
+			var x := (width - row.size() * step) / 2.0 + col * step
+			var y := (BAR_ROWS.size() - 1 - r) * step
+			return Rect2(Vector2(x, y), Vector2(SLOT_SIZE, SLOT_SIZE))
+	return Rect2(Vector2.ZERO, Vector2(SLOT_SIZE, SLOT_SIZE))
+
+
 func _build_action_bar() -> void:
 	var count := combat.abilities.size()
-	var width := count * (SLOT_SIZE + 6)
+	var step := SLOT_SIZE + 6
+	var width: float = (BAR_ROWS[0] as Array).size() * step
 	var bar := Control.new()
-	_place(bar, Control.PRESET_CENTER_BOTTOM, Vector2(-width / 2.0, -SLOT_SIZE - 20))
+	_place(bar, Control.PRESET_CENTER_BOTTOM, Vector2(-width / 2.0, -BAR_ROWS.size() * step - 14))
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(bar)
 	for i in count:
+		var rect := slot_rect(i)
+		var small := i == MOVEMENT_SLOT
 		var slot := Panel.new()
-		slot.size = Vector2(SLOT_SIZE, SLOT_SIZE)
-		slot.position = Vector2(i * (SLOT_SIZE + 6), 0)
+		slot.size = rect.size
+		slot.position = rect.position
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = Color(0.1, 0.12, 0.16, 0.9)
 		sb.border_color = Color(0.5, 0.6, 0.75)
@@ -292,19 +317,21 @@ func _build_action_bar() -> void:
 		var name_label := _label("", 11)
 		name_label.position = Vector2(4, 20)
 		name_label.size = Vector2(SLOT_SIZE - 8, 40)
+		# The small movement icon only shows its key; the name is in the tooltip.
+		name_label.visible = not small
 		name_label.autowrap_mode = TextServer.AUTOWRAP_WORD
 		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		slot.add_child(name_label)
-		var key := _label("", 14, Color(1.0, 0.9, 0.5))
-		key.position = Vector2(5, 2)
+		var key := _label("", 11 if small else 14, Color(1.0, 0.9, 0.5))
+		key.position = Vector2(3, 1) if small else Vector2(5, 2)
 		slot.add_child(key)
 		var shade := ColorRect.new()
 		shade.color = Color(0, 0, 0, 0.6)
 		shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		shade.position = Vector2.ZERO
-		shade.size = Vector2(SLOT_SIZE, 0)
+		shade.size = Vector2(rect.size.x, 0)
 		slot.add_child(shade)
-		var cd := _label("", 20, Color.WHITE)
+		var cd := _label("", 14 if small else 20, Color.WHITE)
 		cd.set_anchors_preset(Control.PRESET_FULL_RECT)
 		cd.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		cd.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -312,17 +339,17 @@ func _build_action_bar() -> void:
 		var idx := i
 		slot.mouse_entered.connect(func() -> void: _show_tooltip(idx))
 		slot.mouse_exited.connect(func() -> void: _tooltip.visible = false)
-		_slots.append({"panel": slot, "style": sb, "name": name_label, "key": key, "shade": shade, "cd": cd})
+		_slots.append({"panel": slot, "style": sb, "name": name_label, "key": key, "shade": shade, "cd": cd, "size": rect.size.x})
 	_build_tooltip()
 	# Cast bar
 	_cast_bar = _bar(Color(1.0, 0.85, 0.3), 18)
-	_place(_cast_bar, Control.PRESET_CENTER_BOTTOM, Vector2(-160, -SLOT_SIZE - 56))
+	_place(_cast_bar, Control.PRESET_CENTER_BOTTOM, Vector2(-160, -BAR_ROWS.size() * (SLOT_SIZE + 6) - 50))
 	_cast_bar.size = Vector2(320, 18)
 	_cast_text = _overlay_label(_cast_bar)
 	_root.add_child(_cast_bar)
 	# Rune Slate
 	var slate := Control.new()
-	_place(slate, Control.PRESET_CENTER_BOTTOM, Vector2(-75, -SLOT_SIZE - 120))
+	_place(slate, Control.PRESET_CENTER_BOTTOM, Vector2(-75, -BAR_ROWS.size() * (SLOT_SIZE + 6) - 114))
 	slate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(slate)
 	for i in RuneSlate.SIZE:
@@ -631,7 +658,7 @@ func _place_tooltip(i: int) -> void:
 	_tooltip.reset_size()
 	var slot := _slots[i]["panel"] as Control
 	var vp := get_viewport().get_visible_rect().size
-	var pos := slot.global_position + Vector2(SLOT_SIZE * 0.5 - _tooltip.size.x * 0.5, -_tooltip.size.y - 12)
+	var pos := slot.global_position + Vector2(slot.size.x * 0.5 - _tooltip.size.x * 0.5, -_tooltip.size.y - 12)
 	pos.x = clampf(pos.x, 8.0, vp.x - _tooltip.size.x - 8.0)
 	pos.y = maxf(pos.y, 8.0)
 	_tooltip.position = pos
@@ -774,11 +801,12 @@ func _update_bar() -> void:
 	for i in _slots.size():
 		var a := combat.abilities[i]
 		var s := _slots[i]
+		var sz: float = s["size"]
 		(s["key"] as Label).text = Settings.key_for(ClassCombat.SLOT_ACTIONS[i])
 		if a == null:
 			(s["name"] as Label).text = ""
 			(s["cd"] as Label).text = ""
-			(s["shade"] as ColorRect).size = Vector2(SLOT_SIZE, 0)
+			(s["shade"] as ColorRect).size = Vector2(sz, 0)
 			(s["style"] as StyleBoxFlat).border_color = Color(0.22, 0.22, 0.26)
 			continue
 		(s["name"] as Label).text = a.display_name
@@ -792,8 +820,8 @@ func _update_bar() -> void:
 		elif gcd_left > 0.0:
 			frac = gcd_left / maxf(combat.cooldowns.gcd_total, 0.01)
 		var shade := s["shade"] as ColorRect
-		shade.size = Vector2(SLOT_SIZE, SLOT_SIZE * frac)
-		shade.position = Vector2(0, SLOT_SIZE * (1.0 - frac))
+		shade.size = Vector2(sz, sz * frac)
+		shade.position = Vector2(0, sz * (1.0 - frac))
 		(s["cd"] as Label).text = text
 		var sb := s["style"] as StyleBoxFlat
 		var usable := combat.can_afford(a)

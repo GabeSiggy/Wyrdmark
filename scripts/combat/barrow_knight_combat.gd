@@ -20,6 +20,10 @@ var _chill_timer: float = 0.0
 ## Grave Javelin hits: enemy instance id -> time, for the Barrow Chains combo.
 var _javelin_marks: Dictionary = {}
 var _lanterns: Array[GroundZone] = []
+## Rot Fields standing now (Grave pit, Feast in the rot).
+var _rot_fields: Array[GroundZone] = []
+## Raise Thrall's bot while it stands.
+var thrall: PartyBot = null
 var _crown_was_on: bool = false
 
 
@@ -169,7 +173,25 @@ func _class_damage_multiplier(target: EnemyBase, _school: StringName) -> float:
 
 
 func _blood_multiplier() -> float:
-	return lt.bloodsworn_blood_multiplier if has_passive(&"bloodsworn") else 1.0
+	var m := lt.bloodsworn_blood_multiplier if has_passive(&"bloodsworn") else 1.0
+	# Hungering Blade: Blood runes heal double while it lasts.
+	if player.auras.has(&"hungering_blade"):
+		m *= lt.hungering_blood_multiplier
+	return m
+
+
+## Shroud of the Barrow: soaks magic (not physical) damage; what it soaks becomes Grit.
+func absorb_school_damage(amount: float, school: StringName) -> float:
+	if school == &"physical" or amount <= 0.0 or not player.auras.has(&"barrow_shroud"):
+		return amount
+	var shield := player.auras.value(&"barrow_shroud")
+	var absorbed := minf(shield, amount)
+	if shield - absorbed <= 0.0:
+		player.auras.remove(&"barrow_shroud")
+	else:
+		player.auras.set_value(&"barrow_shroud", shield - absorbed)
+	gain_grit(absorbed * lt.shroud_grit_per_damage)
+	return amount - absorbed
 
 
 func ability_range(a: AbilityData) -> float:
@@ -269,7 +291,9 @@ Unquiet Rest cheats death (3 min)."""
 
 
 func slot_highlighted(a: AbilityData) -> bool:
-	return a.id == &"bone_wall" and player.auras.has(&"bone_wall")
+	return (a.id == &"bone_wall" and player.auras.has(&"bone_wall")) \
+		or (a.id == &"hungering_blade" and player.auras.has(&"hungering_blade")) \
+		or (a.id == &"shroud_of_the_barrow" and player.auras.has(&"barrow_shroud"))
 
 
 # ---------------------------------------------------------------- abilities
@@ -291,12 +315,22 @@ func _execute_ability(a: AbilityData, target: EnemyBase) -> void:
 			Fx.streak(parent, target.center(), player.center(), Fx.BLOOD_COLOR, 0.1, 0.35)
 			if hit != null:
 				heal_unit(player, hit.amount * kt.leech_fraction, true, false)
+			# Hungering Blade: no cooldown while it lasts.
+			if player.auras.has(&"hungering_blade"):
+				cooldowns.clear(a.id)
 		&"rot_field":
 			_rot_field(a)
 		&"barrow_verdict":
 			_barrow_verdict(a, target)
 		&"deaths_toll":
 			var amount := maxf(damage_taken_recently() * kt.deaths_toll_fraction, player.max_health * kt.deaths_toll_min_fraction)
+			# Feast in the rot: inside your Rot Field, heal more for each enemy in it.
+			var field := rot_field_at(player.global_position)
+			if field != null:
+				var feast := enemies_within(field.global_position, field.radius).size()
+				if feast > 0:
+					amount += player.max_health * lt.feast_heal_per_enemy * feast
+					Game.log_text("Feast in the rot! (%d)" % feast)
 			heal_unit(player, amount, true, false)
 			Fx.burst(parent, player.center(), Fx.BLOOD_COLOR, 1.6, 0.5)
 		&"hollow_bash":
@@ -342,6 +376,19 @@ func _execute_ability(a: AbilityData, target: EnemyBase) -> void:
 			for e in enemies_within(player.global_position, a.radius):
 				deal_damage(e, a.damage, a.school, a)
 				e.auras.apply(&"grave_mark", lt.grave_mark_seconds)
+		&"wights_grasp":
+			_wights_grasp(a)
+		&"grave_bargain":
+			_grave_bargain()
+		&"hungering_blade":
+			player.auras.apply(&"hungering_blade", a.buff_duration)
+			cooldowns.clear(&"leeching_strike")
+			Fx.burst(parent, player.center(), Fx.BLOOD_COLOR, 1.4, 0.5)
+		&"shroud_of_the_barrow":
+			player.auras.apply(&"barrow_shroud", a.buff_duration, player.max_health * a.absorb_fraction)
+			Fx.burst(parent, player.center(), Color(0.4, 0.55, 0.5), 1.8, 0.6)
+		&"raise_thrall":
+			_raise_thrall()
 		&"crown_of_the_barrow_king":
 			player.auras.apply(&"barrow_crown", a.buff_duration)
 			Fx.burst(parent, player.center() + Vector3(0, 1.2, 0), Color(0.9, 0.85, 0.4), 2.2, 0.8)
@@ -362,6 +409,18 @@ func _rot_field(a: AbilityData) -> void:
 			gain_grit(kt.rot_field_grit_per_enemy * (2.0 if _in_lantern(e) else 1.0))
 	player.get_parent().add_child(zone)
 	zone.global_position = cast_point
+	for i in range(_rot_fields.size() - 1, -1, -1):
+		if not is_instance_valid(_rot_fields[i]) or _rot_fields[i].is_queued_for_deletion():
+			_rot_fields.remove_at(i)
+	_rot_fields.append(zone)
+
+
+## Your Rot Field over a point, if any.
+func rot_field_at(p: Vector3) -> GroundZone:
+	for z in _rot_fields:
+		if is_instance_valid(z) and not z.is_queued_for_deletion() and z.contains(p):
+			return z
+	return null
 
 
 func _barrow_verdict(a: AbilityData, target: EnemyBase) -> void:
@@ -369,17 +428,25 @@ func _barrow_verdict(a: AbilityData, target: EnemyBase) -> void:
 	var most := slate.most_common()
 	var runes := slate.spend()
 	# Crown of the Barrow King: the Verdict counts as a full Triad of its most common rune.
+	# King's verdict: a Weave during Crown keeps its runes and gets all three Triad bonuses.
+	var triads: Array[StringName] = []
 	if player.auras.has(&"barrow_crown") and not runes.is_empty():
-		var crowned: Array[StringName] = [most, most, most]
-		runes = crowned
-		pat = &"triad"
+		if pat == &"weave":
+			triads = [&"grave", &"bone", &"blood"]
+			Game.log_text("King's verdict!")
+		else:
+			var crowned: Array[StringName] = [most, most, most]
+			runes = crowned
+			pat = &"triad"
+	if pat == &"triad":
+		triads = [runes[0]]
 	# Bone Armor: each Bone rune spent adds a stack.
 	var bones := runes.count(&"bone")
 	if has_passive(&"bone_armor") and bones > 0:
 		player.auras.apply(&"bone_armor", lt.bone_armor_seconds, mini(lt.bone_armor_max_stacks, bone_armor_stacks() + bones))
 	var parent := player.get_parent()
 	var targets: Array[EnemyBase] = [target]
-	if pat == &"triad" and runes[0] == &"grave":
+	if &"grave" in triads:
 		targets = enemies_in_cone(kt.triad_grave_range, kt.triad_grave_angle)
 		if not (target in targets):
 			targets.append(target)
@@ -389,6 +456,12 @@ func _barrow_verdict(a: AbilityData, target: EnemyBase) -> void:
 			&"grave":
 				for e in targets:
 					deal_damage(e, a.damage, a.school, a, "Barrow Verdict")
+				# Open the wound: a Grave rune tears Marrow Rend's bleed open, all at once.
+				if target.has_dot(&"marrow_rend") and not target.is_dead:
+					var rest := target.dot_remaining_damage(&"marrow_rend")
+					var rend: AbilityData = target.dots[&"marrow_rend"]["ability"]
+					target.remove_dot(&"marrow_rend")
+					deal_damage(target, rest, rend.school if rend != null else a.school, rend, "Open the wound")
 				Fx.burst(parent, target.center(), Fx.GRAVE_COLOR, 1.2)
 			&"bone":
 				var shield := player.auras.value(&"bone_shield") if player.auras.has(&"bone_shield") else 0.0
@@ -397,16 +470,15 @@ func _barrow_verdict(a: AbilityData, target: EnemyBase) -> void:
 			&"blood":
 				heal_unit(player, player.max_health * kt.blood_heal_fraction * _blood_multiplier(), true, false)
 				Fx.burst(parent, player.center(), Fx.BLOOD_COLOR, 1.0)
-	match pat:
-		&"triad":
-			Game.log_text("Triad of %s!" % rune_display_name(runes[0]))
-			if runes[0] == &"bone":
-				player.auras.apply(&"bone_ward", kt.triad_bone_seconds)
-			elif runes[0] == &"blood":
-				player.auras.apply(&"blood_mend", kt.triad_blood_seconds, player.max_health * kt.triad_blood_heal_fraction * _blood_multiplier() / kt.triad_blood_seconds)
-		&"weave":
-			Game.log_text("Weave: Grit refunded.")
-			gain_grit(kt.weave_grit_refund)
+	if pat == &"triad":
+		Game.log_text("Triad of %s!" % rune_display_name(runes[0]))
+	if &"bone" in triads:
+		player.auras.apply(&"bone_ward", kt.triad_bone_seconds)
+	if &"blood" in triads:
+		player.auras.apply(&"blood_mend", kt.triad_blood_seconds, player.max_health * kt.triad_blood_heal_fraction * _blood_multiplier() / kt.triad_blood_seconds)
+	if pat == &"weave":
+		Game.log_text("Weave: Grit refunded.")
+		gain_grit(kt.weave_grit_refund)
 
 
 ## Pull trash to you; bosses are too heavy, so you leap to them instead.
@@ -470,3 +542,55 @@ func _in_lantern(e: EnemyBase) -> bool:
 		if is_instance_valid(z) and not z.is_queued_for_deletion() and z.contains(e.global_position):
 			return true
 	return false
+
+
+# ---------------------------------------------------------------- more abilities (BT10)
+
+## Wight's Grasp: root enemies near you, Grit for each; Grave pit carves a free Grave rune.
+func _wights_grasp(a: AbilityData) -> void:
+	Fx.disc(player.get_parent(), player.global_position, a.radius, Color(0.5, 0.75, 0.55), 0.6)
+	var rooted := 0
+	var pit := false
+	for e in enemies_within(player.global_position, a.radius):
+		if e.is_boss:
+			continue
+		e.auras.apply(&"rooted", a.buff_duration)
+		if e.has_method(&"engage"):
+			e.call(&"engage")
+		rooted += 1
+		if rot_field_at(e.global_position) != null:
+			pit = true
+	gain_grit(lt.grasp_grit_per_enemy * rooted)
+	if pit:
+		slate.carve(&"grave")
+		Game.log_text("Grave pit: a free Grave rune.")
+
+
+## Grave Bargain: pay health for Grit. Blood price: the payment counts for Death's Toll.
+func _grave_bargain() -> void:
+	var paid := player.health * lt.bargain_health_fraction
+	player.health = maxf(1.0, player.health - paid)
+	_damage_log.append([now(), paid])
+	gain_grit(lt.bargain_grit)
+	Fx.floating_text(player.get_parent(), player.center() + Vector3(0, 1.4, 0), "-%d" % int(paid), Fx.BLOOD_COLOR)
+	Fx.burst(player.get_parent(), player.center(), Fx.BLOOD_COLOR, 1.0, 0.4)
+
+
+## Raise Thrall: a temporary tank bot (data/party/barrow_thrall.tres) that taunts adds off you.
+func _raise_thrall() -> void:
+	if thrall != null and is_instance_valid(thrall):
+		thrall.queue_free()
+	var d := load(lt.thrall_data_path) as PartyBotData
+	if d == null:
+		return
+	thrall = PartyBot.from_data(d)
+	player.get_parent().add_child(thrall)
+	thrall.global_position = player.global_position + player.facing() * 2.0
+	Fx.burst(player.get_parent(), thrall.global_position + Vector3(0, 0.5, 0), Fx.GRAVE_COLOR, 1.6, 0.6)
+	var bot := thrall
+	get_tree().create_timer(lt.thrall_seconds).timeout.connect(func() -> void:
+		if is_instance_valid(bot):
+			bot.queue_free())
+	bot.died_bot.connect(func(b: PartyBot) -> void:
+		if is_instance_valid(b):
+			b.queue_free())

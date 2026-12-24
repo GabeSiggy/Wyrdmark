@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"cairn_burst"
+display_name = "Cairn Burst"
+tooltip = "Off the global cooldown, 12s cooldown. Shatter your newest Ogham Stone: every pulse it had left happens at once."
+color = Color(0.7, 0.75, 0.6, 1)
+cooldown = 12.0
+on_gcd = false
+targeting = 2
+is_builder_or_filler = false
+slot_kind = "flex"
+range_style = "any"
+pairs_with = Array[StringName]([&"raise_ogham_stone"])

@@ -92,3 +92,57 @@ extends Resource
 ## Rowan's Shelter: Rowan Ward on an ally under this health is this much bigger.
 @export var rowan_shelter_threshold: float = 0.3
 @export var rowan_shelter_multiplier: float = 1.5
+
+@export_group("Stormcaller (BT10)")
+## Ball Lightning drifts toward its target this fast (m/s).
+@export var ball_lightning_speed: float = 2.0
+## Brine Lance strips the first of these enemy buffs it finds.
+@export var brine_strip_auras: Array[StringName] = [&"frenzy", &"warded", &"shelled"]
+## Undertow: seconds the pull lasts. Riptide reset: Downpour seconds refunded per enemy dragged in.
+@export var undertow_pull_seconds: float = 0.6
+@export var riptide_reset_seconds: float = 2.0
+## Undertow + Breaker: Breaker's Soak lasts this many times longer on dragged enemies.
+@export var undertow_breaker_soak_multiplier: float = 2.0
+## Fog Bank: how much faster you move (Player.slow_multiplier reads the aura).
+@export var fog_bank_speed: float = 1.3
+## Live wire: the Riptide trail stays usable this long and electrifies for this long.
+@export var live_wire_trail_seconds: float = 6.0
+@export var live_wire_seconds: float = 6.0
+@export var live_wire_puddle_radius: float = 2.0
+## Static Arc's target must stand this close to the trail.
+@export var live_wire_reach: float = 3.0
+
+@export_group("Barrow Knight (BT10)")
+## Wight's Grasp: Grit per enemy rooted.
+@export var grasp_grit_per_enemy: float = 5.0
+## Grave Bargain: share of current health paid, and Grit gained.
+@export var bargain_health_fraction: float = 0.2
+@export var bargain_grit: float = 30.0
+## Hungering Blade: Blood healing multiplier while it lasts.
+@export var hungering_blood_multiplier: float = 2.0
+## Shroud of the Barrow: Grit per point of absorbed damage.
+@export var shroud_grit_per_damage: float = 0.02
+## Feast in the rot: Death's Toll heals this share of max health more per enemy in Rot Field.
+@export var feast_heal_per_enemy: float = 0.02
+## Raise Thrall: the bot's data file and how long it stays.
+@export var thrall_data_path: String = "res://data/party/barrow_thrall.tres"
+@export var thrall_seconds: float = 20.0
+
+@export_group("Ogham Seer (BT10)")
+## Thorn Sling bleed (per tick and tick length come from the ability file).
+## Cairn Burst: pulses fire at this share of their normal strength (1 = full).
+@export var cairn_burst_power: float = 1.0
+## Hawthorn Hedge: wall length, thickness, damage per second to enemies touching it, push.
+@export var hedge_length: float = 10.0
+@export var hedge_width: float = 1.2
+@export var hedge_damage_per_second: float = 150.0
+@export var hedge_push: float = 5.0
+## Thicket: a Hawthorn Triad stone this close to the hedge keeps it up until the stone ends.
+@export var thicket_reach: float = 8.0
+## Burst of bloom: blooming a seed early with Dust Scatter heals this many times more.
+@export var burst_of_bloom_multiplier: float = 1.5
+## Walk the line: Willow Step on a Ley Line goes this many times farther and heals allies passed.
+@export var walk_the_line_multiplier: float = 2.0
+@export var walk_the_line_heal: float = 600.0
+## Stone storm: each Gravel Storm pebble fired from inside your stone becomes this many.
+@export var stone_storm_split: int = 3

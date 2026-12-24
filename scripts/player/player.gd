@@ -337,7 +337,8 @@ func slow_multiplier() -> float:
 	if auras.has(&"grave_chill"):
 		m *= 1.0 - 0.1 * auras.value(&"grave_chill")
 	if auras.has(&"fog_bank"):
-		m *= 1.3
+		# Fog Bank stores its speed multiplier as the aura's value (loadout tuning).
+		m *= auras.value(&"fog_bank") if auras.value(&"fog_bank") > 0.0 else 1.3
 	# Waystone Stride (zone spec Z18): faster out of combat in Cairnmoor.
 	if auras.has(&"waystone_stride") and not in_combat():
 		m *= 1.0 + auras.value(&"waystone_stride")
@@ -547,6 +548,7 @@ func take_damage(amount: float, school: StringName, source_name: String, show_te
 		amount *= ThreatMath.sunder_damage_multiplier(auras.value(&"sunder"), tuning.sunder_per_stack)
 	if combat != null:
 		amount *= combat.damage_taken_multiplier()
+		amount = combat.absorb_school_damage(amount, school)
 	# Shields soak damage before health does (Tide Barrier, Bone shield, Rowan Ward).
 	for shield_id in ABSORB_AURAS:
 		if amount <= 0.0 or not auras.has(shield_id):

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"shroud_of_the_barrow"
+display_name = "Shroud of the Barrow"
+tooltip = "Guard, 60s cooldown, off the global cooldown. For 5s a grave-shroud absorbs magic damage (anything not physical) up to 20% of your max health. Damage it absorbs becomes Grit."
+color = Color(0.4, 0.55, 0.5, 1)
+cooldown = 60.0
+on_gcd = false
+targeting = 2
+absorb_fraction = 0.2
+buff_duration = 5.0
+is_builder_or_filler = false
+slot_kind = "guard"
+range_style = "any"

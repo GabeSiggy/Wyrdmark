@@ -11,6 +11,12 @@ var meter_best_chain: int = 0
 var static_stacks: int = 0
 ## Downpour circles standing now (combos read them).
 var downpours: Array[GroundZone] = []
+## Electrified Water puddles standing now (Grounded combo reads them).
+var puddles: Array[ElectrifiedPuddle] = []
+## The last Riptide trail, for Live wire: start, end and when it was made.
+var riptide_trail: Dictionary = {}
+## Eye of the storm: set while an Overloaded Bolt under Maelstrom resolves; every chain hits twice.
+var _eye_of_storm: bool = false
 
 
 func _init() -> void:
@@ -60,6 +66,9 @@ func cast_time_for(a: AbilityData) -> float:
 func castable_while_moving(a: AbilityData) -> bool:
 	if a.id == &"lightning_bolt" and has_passive(&"gale_runner"):
 		return true
+	# Thunderbird Form: every spell can be cast on the move.
+	if player.auras.has(&"thunderbird_form"):
+		return true
 	return a.castable_while_moving
 
 
@@ -79,7 +88,29 @@ func has_maelstrom() -> bool:
 
 
 func slot_highlighted(a: AbilityData) -> bool:
-	return (a.id == &"maelstrom" and has_maelstrom()) or (a.id == &"lightning_bolt" and static_full())
+	return (a.id == &"maelstrom" and has_maelstrom()) or (a.id == &"lightning_bolt" and static_full()) \
+		or (a.id == &"thunderbird_form" and player.auras.has(&"thunderbird_form"))
+
+
+## Waterspout: lightning on a lifted enemy always crits.
+func _forces_crit(target: EnemyBase, school: StringName) -> bool:
+	return school == &"lightning" and target.auras.has(&"lifted")
+
+
+## The Downpour circle standing over a point, if any (Storm cell, Riptide reset).
+func downpour_at(p: Vector3) -> GroundZone:
+	for z in downpours:
+		if is_instance_valid(z) and not z.is_queued_for_deletion() and z.contains(p):
+			return z
+	return null
+
+
+## The Electrified Water puddle an enemy stands in, if any (Grounded).
+func puddle_under(e: EnemyBase) -> ElectrifiedPuddle:
+	for pd in puddles:
+		if is_instance_valid(pd) and not pd.is_queued_for_deletion() and pd.contains(e.global_position):
+			return pd
+	return null
 
 
 func reset_for_respawn() -> void:
@@ -194,11 +225,36 @@ func _execute_ability(a: AbilityData, target: EnemyBase) -> void:
 				hits = lt.overload_hits
 				Fx.burst(player.get_parent(), target.center(), Fx.LIGHTNING_COLOR, 1.8, 0.4)
 				Game.log_text("Overload!")
+				# Eye of the storm: under Maelstrom an Overloaded Bolt makes every chain hit twice.
+				if has_maelstrom():
+					_eye_of_storm = true
+					Game.log_text("Eye of the storm!")
+			var pd := puddle_under(target)
 			for i in hits:
 				if not target.is_dead:
 					lightning_hit(target, a.damage, a.chain_targets, a, player.hand_position(), "Overloaded Bolt" if hits > 1 else "")
+			_eye_of_storm = false
+			if pd != null:
+				_grounded(a, target, pd)
 		&"static_arc":
 			lightning_hit(target, a.damage, a.chain_targets, a, player.hand_position())
+			_live_wire(target)
+		&"ball_lightning":
+			_ball_lightning(a, target)
+		&"brine_lance":
+			_brine_lance(a, target)
+		&"undertow":
+			_undertow(a, target)
+		&"waterspout":
+			_waterspout(a, target)
+		&"fog_bank":
+			player.auras.apply(&"fog_bank", a.buff_duration, lt.fog_bank_speed)
+			Fx.burst(player.get_parent(), player.center(), Color(0.8, 0.85, 0.9), 3.0, 1.0)
+			Game.log_text("Fog Bank: enemies lose track of you.")
+		&"thunderbird_form":
+			player.auras.apply(&"thunderbird_form", a.buff_duration)
+			Fx.burst(player.get_parent(), player.center() + Vector3(0, 1.5, 0), Fx.LIGHTNING_COLOR, 3.5, 0.7)
+			Game.announce("Thunderbird Form! Cast on the move; lightning carves free Sparks.", Fx.LIGHTNING_COLOR)
 		&"downpour":
 			_downpour(a)
 		&"thunder_fist":
@@ -232,6 +288,9 @@ func _execute_ability(a: AbilityData, target: EnemyBase) -> void:
 		&"rain_ward":
 			player.auras.apply(&"rain_ward", a.buff_duration)
 			Fx.burst(player.get_parent(), player.center() + Vector3(0, 2, 0), Fx.WATER_COLOR, 2.0, 0.8)
+	# Thunderbird Form: each lightning ability also carves a free Spark.
+	if a.school == &"lightning" and not a.is_spender() and player.auras.has(&"thunderbird_form"):
+		slate.carve(&"spark")
 	# Spec: each Drench while Tide Barrier holds restores 2% of max health to it.
 	if a.id == &"drench" and player.auras.has(&"tide_barrier"):
 		player.auras.set_value(&"tide_barrier", player.auras.value(&"tide_barrier") + player.max_health * 0.02)
@@ -276,6 +335,8 @@ func lightning_hit(primary: EnemyBase, base: float, max_jumps: int, a: AbilityDa
 		var e := enemies[i]
 		Fx.lightning(player.get_parent(), last, e.center())
 		deal_damage(e, base, &"lightning", a, ability_name)
+		if _eye_of_storm and not e.is_dead:
+			deal_damage(e, base, &"lightning", a, "Eye of the storm")
 		# Arc to Soaked: every arc starts at the first target. Chain rule: hop from the last one.
 		last = arc_from if tuning.chain_rule == 0 else e.center()
 	if order.size() > 1 and has_passive(&"static"):
@@ -318,6 +379,8 @@ func _riptide(a: AbilityData) -> void:
 		var p := Geometry3D.get_closest_point_to_segment(e.global_position, start, end)
 		if p.distance_to(e.global_position) < 3.0:
 			e.apply_soaked(tuning.soaked_duration)
+	# Live wire: remember the trail so a Static Arc can electrify it.
+	riptide_trail = {"start": start, "end": end, "time": now()}
 
 
 func _call_the_thunderhead(a: AbilityData, target: EnemyBase) -> void:
@@ -379,6 +442,7 @@ func _electrified_water(a: AbilityData, at: Vector3) -> void:
 	puddle.duration = tuning.puddle_duration
 	player.get_parent().add_child(puddle)
 	puddle.global_position = Vector3(at.x, at.y, at.z)
+	puddles.append(puddle)
 
 
 ## Downpour: rain at the reticle that keeps every enemy inside Soaked.
@@ -394,6 +458,9 @@ func _downpour(a: AbilityData) -> void:
 		Fx.burst(player.get_parent(), z.global_position + Vector3(0, 3.0, 0), Fx.WATER_COLOR, z.radius * 0.6, 0.4)
 	player.get_parent().add_child(zone)
 	zone.global_position = cast_point
+	for i in range(downpours.size() - 1, -1, -1):
+		if not is_instance_valid(downpours[i]) or downpours[i].is_queued_for_deletion():
+			downpours.remove_at(i)
 	downpours.append(zone)
 
 
@@ -402,7 +469,9 @@ func _breaker(a: AbilityData) -> void:
 	Fx.disc(player.get_parent(), player.global_position, a.radius, Fx.WATER_COLOR, 0.5)
 	for e in enemies_within(player.global_position, a.radius):
 		deal_damage(e, a.damage, &"water", a)
-		e.apply_soaked(tuning.soaked_duration)
+		# Undertow + Breaker: enemies Undertow dragged in stay Soaked twice as long.
+		var soak := tuning.soaked_duration * (lt.undertow_breaker_soak_multiplier if e.auras.has(&"undertow_pulled") else 1.0)
+		e.apply_soaked(soak)
 		if not e.is_boss:
 			e.knockback(player.global_position, lt.breaker_knockback)
 
@@ -420,3 +489,98 @@ func _squall_step(a: AbilityData, target: EnemyBase) -> void:
 	Fx.burst(player.get_parent(), land + Vector3(0, 0.5, 0), Fx.LIGHTNING_COLOR, lt.squall_radius, 0.4)
 	for e in enemies_within(land, lt.squall_radius):
 		deal_damage(e, a.damage, &"lightning", a)
+
+
+# ---------------------------------------------------------------- more abilities (BT10)
+
+## Ball Lightning: a drifting orb that zaps Soaked enemies near it (Storm cell inside Downpour).
+func _ball_lightning(a: AbilityData, target: EnemyBase) -> void:
+	var orb := BallLightning.new()
+	orb.combat = self
+	orb.ability = a
+	orb.target = target
+	orb.speed = lt.ball_lightning_speed
+	orb.radius = a.radius
+	orb.damage_per_tick = a.tick_damage
+	orb.tick_seconds = a.tick_seconds
+	orb.duration = a.buff_duration
+	player.get_parent().add_child(orb)
+	orb.global_position = player.hand_position() + player.facing() * 1.5
+
+
+## Brine Lance: hit, strip one buff from a data list, Soak.
+func _brine_lance(a: AbilityData, target: EnemyBase) -> void:
+	Fx.lightning(player.get_parent(), player.hand_position(), target.center(), Fx.WATER_COLOR, 0.2)
+	_hit(target, a.damage, &"water", a)
+	for id in lt.brine_strip_auras:
+		if target.auras.has(id):
+			target.auras.remove(id)
+			Fx.floating_text(player.get_parent(), target.center() + Vector3(0, 1.6, 0), "Stripped", Fx.WATER_COLOR)
+			break
+	target.apply_soaked(tuning.soaked_duration)
+
+
+## Undertow: drag Soaked enemies near the target toward it and slow them.
+## Riptide reset: each one dragged into Downpour takes time off Downpour's cooldown.
+func _undertow(a: AbilityData, target: EnemyBase) -> void:
+	Fx.disc(player.get_parent(), target.global_position, a.radius, Fx.WATER_COLOR, 0.6)
+	var rain := downpour_at(target.global_position)
+	var dragged := 0
+	for e in enemies_within(target.global_position, a.radius):
+		if not e.is_soaked():
+			continue
+		if e != target and not e.is_boss:
+			e.pull_toward(target.global_position, lt.undertow_pull_seconds)
+		e.auras.apply(&"slowed", a.buff_duration, a.damage_reduction)
+		e.auras.apply(&"undertow_pulled", a.buff_duration)
+		if rain != null and e != target:
+			dragged += 1
+	if dragged > 0 and is_slotted(&"downpour"):
+		cooldowns.reduce(&"downpour", lt.riptide_reset_seconds * dragged)
+		Game.log_text("Riptide reset: Downpour %ds sooner." % int(lt.riptide_reset_seconds * dragged))
+
+
+## Waterspout: lift the target (bosses are too heavy) so lightning on it always crits.
+func _waterspout(a: AbilityData, target: EnemyBase) -> void:
+	Fx.burst(player.get_parent(), target.global_position + Vector3(0, 1.5, 0), Fx.WATER_COLOR, 1.5, a.buff_duration)
+	target.auras.apply(&"lifted", a.buff_duration)
+	if not target.is_boss:
+		target.auras.apply(&"stunned", a.buff_duration)
+		target.interrupt()
+		target.external_velocity = Vector3(0, 6.0, 0)
+
+
+## Grounded: Lightning Bolt on an enemy in Electrified Water hits every enemy in the puddle.
+func _grounded(a: AbilityData, target: EnemyBase, pd: ElectrifiedPuddle) -> void:
+	var hit_any := false
+	for e in player.targeting.alive_enemies():
+		if e != target and pd.contains(e.global_position):
+			Fx.lightning(player.get_parent(), target.center(), e.center())
+			deal_damage(e, a.damage, &"lightning", a, "Grounded")
+			hit_any = true
+	if hit_any:
+		Game.log_text("Grounded!")
+
+
+## Live wire: Static Arc on an enemy standing on your fresh Riptide trail electrifies the trail.
+func _live_wire(target: EnemyBase) -> void:
+	if riptide_trail.is_empty() or now() - float(riptide_trail["time"]) > lt.live_wire_trail_seconds:
+		return
+	var start: Vector3 = riptide_trail["start"]
+	var end: Vector3 = riptide_trail["end"]
+	var p := Geometry3D.get_closest_point_to_segment(target.global_position, start, end)
+	if p.distance_to(target.global_position) > lt.live_wire_reach:
+		return
+	riptide_trail = {}
+	Game.log_text("Live wire!")
+	var steps := maxi(1, ceili(start.distance_to(end) / (lt.live_wire_puddle_radius * 1.5)))
+	for i in steps + 1:
+		var puddle := ElectrifiedPuddle.new()
+		puddle.combat = self
+		puddle.radius = lt.live_wire_puddle_radius
+		puddle.damage_per_tick = tuning.puddle_damage_per_tick
+		puddle.tick_seconds = tuning.puddle_tick_seconds
+		puddle.duration = lt.live_wire_seconds
+		player.get_parent().add_child(puddle)
+		puddle.global_position = start.lerp(end, float(i) / steps)
+		puddles.append(puddle)
