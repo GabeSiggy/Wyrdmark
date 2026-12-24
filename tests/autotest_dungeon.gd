@@ -50,17 +50,26 @@ func fight_step(target: EnemyBase) -> void:
 	ClassBot.step(player(), target, false)
 
 
+## Which enemy to fight next. Default: the nearest. Smarter tests override it.
+func choose_target(candidates: Array[EnemyBase]) -> EnemyBase:
+	var best: EnemyBase = null
+	for e in candidates:
+		if best == null or e.global_position.distance_to(player().global_position) < best.global_position.distance_to(player().global_position):
+			best = e
+	return best
+
+
 func clear_enemies_near(center: Vector3, radius: float, max_seconds: float) -> void:
 	var t := 0.0
 	while t < max_seconds:
-		var best: EnemyBase = null
+		var candidates: Array[EnemyBase] = []
 		for e in alive_enemies():
 			if e is TrainingDummy:
 				continue
 			if e.global_position.distance_to(center) > radius:
 				continue
-			if best == null or e.global_position.distance_to(player().global_position) < best.global_position.distance_to(player().global_position):
-				best = e
+			candidates.append(e)
+		var best := choose_target(candidates)
 		if best == null:
 			return
 		var p := player()

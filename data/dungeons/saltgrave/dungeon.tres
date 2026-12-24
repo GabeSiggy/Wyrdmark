@@ -5,3 +5,4 @@
 [resource]
 script = ExtResource("1_dungeon")
 display_name = "Saltgrave Barrow"
+trash_health_multiplier = 1.4

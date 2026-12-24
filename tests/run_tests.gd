@@ -33,6 +33,13 @@ func _initialize() -> void:
 	test_class_files()
 	test_weave_rules()
 	test_knight_and_seer_data()
+	test_d26_trash_health_multiplier()
+	test_solo_living_stone_is_lower()
+	test_d27_d28_threat_stacks()
+	test_d29_frenzy()
+	test_d32_pack_fury()
+	test_pull_pressure_data()
+	test_d34_rolled_packs()
 	test_debug_damage_cycle()
 	test_arcs_stay_close_and_awake()
 	test_dash_has_no_slide()
@@ -341,6 +348,64 @@ func test_knight_and_seer_data() -> void:
 	check(is_equal_approx(kt.grit_per_percent_lost, 1.0), "C6 1 Grit per 1% of health lost")
 	check(kt.lone_path_damage_bonus[0] > kt.lone_path_damage_bonus[1] and is_zero_approx(kt.lone_path_damage_bonus[2]), "C10 Knight Lone Path: biggest solo, none in a trio")
 	check(st.lone_path_damage_bonus[0] > st.lone_path_damage_bonus[1] and is_zero_approx(st.lone_path_damage_bonus[2]), "C10 Seer Lone Path: biggest solo, none in a trio")
+
+
+func test_d26_trash_health_multiplier() -> void:
+	var d := load("res://data/dungeons/saltgrave/dungeon.tres") as DungeonData
+	check(d != null and is_equal_approx(d.trash_health_multiplier, 1.4), "D26 trash packs get +40% health")
+
+
+func test_solo_living_stone_is_lower() -> void:
+	var t := load("res://data/tuning/ogham_seer_tuning.tres") as OghamSeerTuning
+	check(t != null and is_equal_approx(t.living_stone_fraction_by_party_size[0], 0.1) and is_equal_approx(t.living_stone_fraction_by_party_size[2], 0.3), "Living Stone heals 10% solo, 30% in a group")
+
+
+func test_d27_d28_threat_stacks() -> void:
+	var t := CombatTuning.new()
+	var stacks := 0.0
+	for i in 15:
+		stacks = ThreatMath.add_stack(stacks, t.bleed_max_stacks)
+	check(is_equal_approx(stacks, 8.0), "D27 Bleed stacks stop at the cap (8)")
+	check(is_equal_approx(ThreatMath.bleed_per_second(4.0, 20.0), 80.0), "D28 4 Bleed stacks at 20 deal 80 per second")
+	check(is_equal_approx(ThreatMath.rot_heal_multiplier(6.0, 0.04), 0.76), "D28 6 Rot stacks at 4% cut healing by 24%")
+	check(is_equal_approx(ThreatMath.sunder_damage_multiplier(5.0, 0.04), 1.2), "D28 5 Sunder stacks at 4% add 20% damage taken")
+
+
+func test_d29_frenzy() -> void:
+	check(ThreatMath.is_frenzied(2900.0, 10000.0, 0.3), "D29 an enemy at 29% health frenzies")
+	check(not ThreatMath.is_frenzied(3100.0, 10000.0, 0.3), "D29 an enemy at 31% health does not")
+	check(not ThreatMath.is_frenzied(100.0, 10000.0, 0.0), "D29 enemies without Frenzy never frenzy")
+
+
+func test_d32_pack_fury() -> void:
+	var d := load("res://data/dungeons/saltgrave/dungeon.tres") as DungeonData
+	check(is_equal_approx(ThreatMath.pack_fury_multiplier(3, d.pack_fury_free_enemies, d.pack_fury_per_enemy, d.pack_fury_cap), 1.0), "D32 3 enemies: no Pack Fury")
+	check(is_equal_approx(ThreatMath.pack_fury_multiplier(5, d.pack_fury_free_enemies, d.pack_fury_per_enemy, d.pack_fury_cap), 1.12), "D32 5 enemies: +12%")
+	check(is_equal_approx(ThreatMath.pack_fury_multiplier(20, d.pack_fury_free_enemies, d.pack_fury_per_enemy, d.pack_fury_cap), 1.36), "D32 Pack Fury caps at +36%")
+
+
+func test_pull_pressure_data() -> void:
+	var raider := load("res://data/enemies/ebbwalker_raider.tres") as EnemyData
+	var wight := load("res://data/enemies/barrow_wight.tres") as EnemyData
+	var sentinel := load("res://data/enemies/runeward_sentinel.tres") as EnemyData
+	var crab := load("res://data/enemies/skerry_crab.tres") as EnemyData
+	var tidecaller := load("res://data/enemies/ebbwalker_tidecaller.tres") as EnemyData
+	check(raider.on_hit_threat == &"bleed" and wight.on_hit_threat == &"rot" and sentinel.on_hit_threat == &"sunder", "D27 each family has its threat")
+	check(is_equal_approx(crab.frenzy_below, 0.3), "D29 tide beasts frenzy at 30%")
+	check(tidecaller.silence_interval > 0.0, "D30 Tidecallers cast Drowning Hush")
+
+
+func test_d34_rolled_packs() -> void:
+	var swaps := {"ebbwalker_raider": ["ebbwalker_harpooner"]}
+	var ids: Array[StringName] = [&"ebbwalker_raider", &"ebbwalker_tidecaller"]
+	var kept := PackRoll.roll_members(ids, swaps, 0.35, [0.9, 0.0, 0.0, 0.0] as Array[float])
+	check(kept == ids, "D34 a high roll keeps the pack as written")
+	var swapped := PackRoll.roll_members(ids, swaps, 0.35, [0.1, 0.0, 0.1, 0.0] as Array[float])
+	check(swapped[0] == &"ebbwalker_harpooner" and swapped[1] == &"ebbwalker_tidecaller", "D34 a low roll swaps a Raider for a Harpooner; Tidecallers never swap")
+	var d := load("res://data/dungeons/saltgrave/dungeon.tres") as DungeonData
+	check(d.member_swaps.has("barrow_wight") and is_equal_approx(d.member_swap_chance, 0.35), "D34 Saltgrave has its swap list")
+
+
 
 
 ## A80: F10 cycles normal damage, x5, then one-shot, then back to normal.
