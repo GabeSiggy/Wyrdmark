@@ -4,8 +4,9 @@ extends Node
 ##   xvfb-run -a godot --path . res://scenes/runewick.tscn -- --autotest=scenery --out=/tmp/pics
 ## Options: --only=name1,name2   --player (keep the player in view)
 ##          --tells (draw one ground warning of each kind in front of the camera)
+##          --shots=path (another list of stops)
 ##          --film (every stop is a moving shot, saved as numbered frames; add --fixed-fps 30
-##          before the two dashes. A stop may give "from2", "to2" and "seconds")
+##          before the two dashes. A stop may give "from2", "to2", "seconds", "tells" and "extra")
 ## Headless (as in tests/check.sh) it takes no pictures: it checks the scenery rules instead.
 
 var _out: String = "/tmp/scenery"
@@ -60,7 +61,9 @@ func _pictures() -> void:
 		cam.fov = float(s.get("fov", 65.0))
 		cam.look_at_from_position(_v(s["from"]), _v(s["to"]))
 		cam.make_current()
-		if _tells:
+		if s.has("extra"):
+			get_tree().set_group(&"scenery_extra", &"visible", bool(s["extra"]))
+		if _tells or s.get("tells", false):
 			_draw_tells(level, cam)
 		for i in 4 if not _tells else 45:
 			await get_tree().process_frame
@@ -103,8 +106,8 @@ func _draw_tells(level: Node, cam: Camera3D) -> void:
 	mid.y = 0.0
 	var colors: Array[Color] = [Color(1.0, 0.2, 0.1), Color(1.0, 0.9, 0.3), Color(0.9, 0.9, 1.0), Color(0.3, 0.6, 1.0)]
 	for i in 4:
-		Telegraph.circle(level, mid + side * (i - 1.5) * 5.6, 2.5, 3.0, func(_hit: Variant) -> void: pass, colors[i])
-	Telegraph.cone(level, mid - ahead * 3.0, -ahead, 6.0, 60.0, 3.0, func(_hit: Variant) -> void: pass)
+		Telegraph.circle(level, mid + side * (i - 1.5) * 5.6, 2.5, 6.0, func(_hit: Variant) -> void: pass, colors[i])
+	Telegraph.cone(level, mid - ahead * 3.0, -ahead, 6.0, 60.0, 6.0, func(_hit: Variant) -> void: pass)
 
 
 # ------------------------------------------------------------ rules (headless)
