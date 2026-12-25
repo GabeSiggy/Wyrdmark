@@ -111,7 +111,7 @@ func _check_ability_screen(p: Player, hud: Hud, c: ClassCombat) -> void:
 	await _press(KEY_G)
 	check(c.slot_of(&"thunderclap") == 11, "U13 pressing G over a card puts it on G")
 	await _click(_middle(screen._tiles[11]), MOUSE_BUTTON_RIGHT)
-	check(c.abilities[11] == null, "U14 right-click empties a key")
+	check(c.abilities[11] == null and screen.selected_slot == 11, "U14 right-click empties a key and selects it")
 	await _click(_middle(screen._tiles[5]), MOUSE_BUTTON_RIGHT)
 	check(c.slot_of(&"call_the_thunderhead") == 5 and String(screen._status.text).contains("spender"), "U2 without a spender the bar stays as it was: " + screen._status.text)
 	await shot("ability_screen_needs_spender")

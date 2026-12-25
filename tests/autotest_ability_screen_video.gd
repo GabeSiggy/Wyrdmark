@@ -137,7 +137,6 @@ func _stage() -> void:
 	c = p.combat
 	screen = hud.loadout_screen
 	hud._help.visible = false
-	Game.debug_god_mode = true
 	if FileAccess.file_exists("user://narration.json"):
 		lengths = JSON.parse_string(FileAccess.get_file_as_string("user://narration.json"))
 	var layer := CanvasLayer.new()
@@ -268,9 +267,9 @@ func _main_show() -> void:
 	await say("Your real bar stays as it was until you pick a new one.")
 	await wait(1.2)
 	await click(card("hanging_storm"))
-	await say("You can search by what an ability does. Try pull.")
+	await say("You can search by what an ability does. Try shield.")
 	await click(screen._search.get_global_rect().get_center())
-	await type("pull")
+	await type("shield")
 	await line_done()
 	await wait(0.8)
 	screen._search.text = ""
@@ -305,6 +304,8 @@ func _bar(i: int) -> Vector2:
 ## The build made above, used on the dummies.
 func _fight() -> void:
 	pointer.visible = false
+	await line_done()
+	caption.position.y = 130  # below the target's health bar
 	await say("So here's that build in a fight. Soak them, carve with lightning, then Hammerfall up close.")
 	var target: EnemyBase = null
 	for e in p.targeting.alive_enemies():
@@ -316,10 +317,9 @@ func _fight() -> void:
 	await wait(0.4)
 	for id: StringName in [&"drench", &"lightning_bolt", &"lightning_bolt", &"hammerfall", &"static_arc"]:
 		var i := c.slot_of(id)
-		var tries := 0
-		while i >= 0 and not c.try_use(i) and tries < 40:
-			tries += 1
-			await wait(0.1)
+		while not c.cooldowns.is_ready(id, true):
+			await wait(0.05)
+		c.try_use(i)
 		while c.casting != null:
 			await wait(0.05)
 		await wait(0.5)

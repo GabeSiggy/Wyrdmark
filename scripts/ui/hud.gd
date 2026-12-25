@@ -672,6 +672,8 @@ func _show_tooltip(i: int) -> void:
 	if combat == null:
 		return
 	var a := combat.abilities[i]
+	# Long tooltips reach up over the Rune Slate, so draw on top of it.
+	_tooltip.move_to_front()
 	var size := Settings.tooltip_font_size()
 	_tooltip_text.add_theme_font_size_override("normal_font_size", size)
 	_tooltip_text.add_theme_font_size_override("bold_font_size", size)

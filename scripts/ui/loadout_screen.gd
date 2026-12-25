@@ -447,6 +447,8 @@ func _set_filter(f: String) -> void:
 func _empty_slot(i: int) -> void:
 	if _refuse_if_blocked():
 		return
+	# The emptied key is the one you'll want to fill next.
+	selected_slot = i
 	working.clear_slot(i)
 	_commit()
 
