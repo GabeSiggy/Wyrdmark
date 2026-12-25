@@ -158,7 +158,7 @@ static func disc(parent: Node, at: Vector3, radius: float, color: Color, seconds
 	cyl.bottom_radius = radius
 	cyl.height = 0.05
 	mi.mesh = cyl
-	var mat := _material(color, true, 0.5)
+	var mat := _material(color, true, 0.3)
 	mi.material_override = mat
 	parent.add_child(mi)
 	mi.global_position = at + Vector3(0, 0.08, 0)

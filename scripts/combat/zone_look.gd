@@ -5,6 +5,8 @@ extends Node3D
 ## Only a picture. GroundZone does the work; friends' screens get a ZoneLook on its own.
 
 const CLOUD_COLOR := Color(0.13, 0.15, 0.26)
+## Every third puff glows, so a storm still shows in a dark barrow.
+const GLOW_COLOR := Color(0.5, 0.47, 0.95)
 const LEAF_COLOR := Color(0.1, 0.3, 0.1)
 
 var look: StringName
@@ -17,6 +19,7 @@ var time_left: float = -1.0
 var _spinner := Node3D.new()
 var _spin_speed: float = 0.0
 var _crackle: float = 0.0
+var _storm_light: OmniLight3D = null
 
 
 static func build(look_id: StringName, radius_m: float, tint: Color) -> ZoneLook:
@@ -35,16 +38,18 @@ func _ready() -> void:
 			for i in 16:
 				var angle := TAU * i / 16.0
 				var far := 1.25 + 0.35 * (i % 3)
-				_puff(Vector3(cos(angle) * far, 0.35 + 0.45 * (i % 4), sin(angle) * far), 1.1 + 0.2 * (i % 3), 0.62)
+				_puff(Vector3(cos(angle) * far, 0.35 + 0.45 * (i % 4), sin(angle) * far), 1.1 + 0.2 * (i % 3), 0.62, i % 3 == 0)
 			_falling(Fx.WATER_COLOR, 1.9, 2.2, 24)
+			_lit(1.6)
 			_edge(0.5)
 		&"cloud":
 			_spin_speed = 0.5
 			for i in 22:
 				var angle := i * 2.4
 				var far := 0.42 * sqrt(float(i))
-				_puff(Vector3(cos(angle) * far, 5.0 + 0.5 * cos(far) + 0.15 * (i % 3), sin(angle) * far), 2.6 - 0.45 * far, 0.8)
+				_puff(Vector3(cos(angle) * far, 5.0 + 0.5 * cos(far) + 0.15 * (i % 3), sin(angle) * far), 2.6 - 0.45 * far, 0.8, i % 3 == 0)
 			_falling(Fx.WATER_COLOR, 2.0, 4.6, 40)
+			_lit(4.2)
 			_edge(0.3)
 		&"whirl":
 			_spin_speed = 11.0
@@ -66,7 +71,7 @@ func _ready() -> void:
 		&"grove":
 			for i in 12:
 				var angle := TAU * i / 12.0
-				_sapling(Vector3(cos(angle), 0, sin(angle)) * radius * 0.88, 0.8 + 0.35 * (i % 3), i * 0.03)
+				_sapling(Vector3(cos(angle), 0, sin(angle)) * radius * 0.88, 0.65 + 0.2 * (i % 3), i * 0.03)
 			var leaves := Fx.particles(LEAF_COLOR.lightened(0.3), 36, 1.6, true, 0.17)
 			leaves.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
 			leaves.emission_ring_axis = Vector3.UP
@@ -87,6 +92,7 @@ func _process(delta: float) -> void:
 		if _crackle <= 0.0:
 			_crackle = randf_range(0.18, 0.5)
 			_spark()
+		_storm_light.light_energy = move_toward(_storm_light.light_energy, 0.9, delta * 12.0)
 	if time_left < 0.0:
 		return
 	time_left -= delta
@@ -111,9 +117,23 @@ func _spark() -> void:
 	Fx._segment(line, global_position + a, global_position + middle, 0.05, mat)
 	Fx._segment(line, global_position + middle, global_position + b, 0.05, mat)
 	Fx._fade_and_free(line, mat, 0.15)
+	_storm_light.light_energy = 2.6
 
 
-func _puff(at: Vector3, size: float, alpha: float) -> void:
+## One small light without shadows. It jumps with every arc.
+func _lit(height: float) -> void:
+	_storm_light = OmniLight3D.new()
+	_storm_light.light_color = GLOW_COLOR
+	_storm_light.light_energy = 0.9
+	_storm_light.omni_range = 6.0
+	_storm_light.position.y = height
+	add_child(_storm_light)
+
+
+func _puff(at: Vector3, size: float, alpha: float, glows: bool) -> void:
+	if glows:
+		Fx.puff(_spinner, at, size * 0.8, Color(GLOW_COLOR, alpha * 0.6))
+		return
 	Fx.puff(_spinner, at, size, Color(CLOUD_COLOR.lightened(randf_range(0.0, 0.16)), alpha))
 
 
