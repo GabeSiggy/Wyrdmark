@@ -71,6 +71,12 @@ Every tell starts when the ability's cast or red telegraph starts, and its relea
 - **V16 Laptop budget for Blender models.** GIVEN a rigged trash model, THEN it is one mesh with at most 4 materials, 15,000 triangles and no picture files. \[Guess\] This replaces V3 for these models.
 - **V17 Real movement.** GIVEN a rigged trash model, THEN it has the animations idle, run, windup, release, swing and death. Knees and elbows bend, feet stay on the ground, and the wind-up fits the cast time (V5). WHEN it dies, THEN it falls over and lies still for a moment instead of being squashed flat. Death stays look-only: the enemy stops fighting, blocking and being a target at the same instant as before.
 
+- **V18 Heroes made in Blender.** GIVEN any class and any look (build, height, skin, hair, beard, face paint, outfit, head, weapon, dyes), THEN the player's model is put together from Blender parts named `<slot>_<key>`, all on one skeleton. Every item in the cosmetics catalog has its part. This replaces the shapes-in-code class models (V13) and keeps the cosmetics rules K3, K7, K8 and K10.
+- **V19 Movement you can read.** WHEN the player moves, THEN the legs run the way they move (forward, back, left, right and in between) at a pace that fits the speed. A jump has its own pose, and resting goes down on one knee. Friends see the same.
+- **V20 Every ability moves the body.** WHEN an ability fires, THEN the model swings, throws, thrusts, slams or guards, from how the ability is aimed. The motion starts at once and never delays the hit. Standing still, the whole body joins in; running, the legs keep running. WHILE a cast bar runs, the model holds a casting pose and its staff glows brighter.
+- **V21 Falling.** WHEN the player dies, THEN the model falls on its back and lies there until they stand up again. Rules around death don't change.
+- **V22 Laptop budget for heroes.** GIVEN any look, THEN the model has at most 20,000 triangles and no picture files. \[Guess\] Capes, long hair, braids and beards sway with Godot's own spring bones.
+
 ## Design (Godot)
 
 | Piece | What it does |
@@ -80,10 +86,12 @@ Every tell starts when the ability's cast or red telegraph starts, and its relea
 | `scripts/models/devour_vortex.gd` (`DevourVortex`) | The Devour room-suck effect: thin glowing boxes and rune tiles spiralling into her mouth, and three shrinking floor rings. Frees itself when done. |
 | `scripts/models/humanoid_model.gd` (`HumanoidModel`) | Shared people-shaped body plus helms, hoods, beards and weapons. |
 | `scripts/models/trash_model.gd` (`TrashModel`) | One look per trash type, `windup_special()` when a special's cast starts and `release_special()` when it lands (V12). |
-| `scripts/models/class_model.gd` (`ClassModel`) | The player's class model: a casting pose while a cast bar runs, a short strike when an ability fires (V13). |
+| `scripts/models/class_model.gd` (`ClassModel`) | The player's class model (V18 to V22): picks the parts, dyes them, mixes the animations and lets capes and hair sway. |
 | `scripts/models/rigged_trash_model.gd` (`RiggedTrashModel`) | Plays a Blender model's animations for the same tells (V15 to V17). |
 | `tools/blender/kit.py` | Shared Blender pieces: tubes, plates, tufts, painted-in shadows, skeleton, poses, export. |
 | `tools/blender/ebbwalker_raider.py` | The Ebbwalker Raider: every shape, colour and pose as numbers. Writes `assets/models/ebbwalker_raider.glb`. |
+| `tools/blender/heroes.py` | The three classes: every outfit, head, hair, beard, face paint, weapon and movement. Writes `assets/models/heroes.glb`. |
+| `tests/autotest_heroes.gd` | Runs, jumps, strikes, casts, rests, dies and stands up again as each class (V18 to V22). |
 | `EnemyBase._make_model()` | Returns a model or `null`. `null` keeps the old capsule (training dummies). |
 | Boss scripts | Call the tell at the start of each ability and the release when its damage lands. `BossBase` swings on auto attacks and stops tells on reset and death. |
 | `tests/autotest_models.gd` | The V11 screenshot run, plus a lineup of every trash type and the three classes. |
@@ -96,7 +104,10 @@ Tell sizes and angles are look-only values, so they live in the model scripts, n
 2. **VT2** Trash models for each family, with tells for each special. (V12)
 3. **VT3** Class models for the player, posing on casts. (V13)
 4. **VT4** Tells for Chained Harpoon and Feast when the duo and trio versions are built (dungeon spec DT5, DT7). (V14)
-5. **VT5** Trial of a Blender-made enemy: the Ebbwalker Raider. (V15, V16, V17) *Built.* The other enemies, the bosses and the classes wait for Gabriel's answer to open question 2.
+5. **VT5** Trial of a Blender-made enemy: the Ebbwalker Raider. (V15, V16, V17) *Built.* Gabriel said yes to the rest (2026-12-25): classes first, then the bosses.
+6. **VT6** The three classes in Blender, with every wardrobe look. (V18 to V22) *Built.*
+7. **VT7** Brannoc, Morrigh and Hrafnkel in Blender, with every tell.
+8. **VT8** The other trash enemies in Blender.
 
 ## How to change a Blender model
 
@@ -104,10 +115,12 @@ Tell sizes and angles are look-only values, so they live in the model scripts, n
 2. Open `tools/blender/ebbwalker_raider.py` and change a number, for example `SHIELD_A` (a shield colour) or `STRIDE` (step length).
 3. Run `python tools/blender/ebbwalker_raider.py`, then open Godot. It picks up the new file by itself.
 
+To add a wardrobe look, add a part to `tools/blender/heroes.py` with `s = part("head_<model_key>")` (or `outfit_`, `weapon_`), then an item with that `model_key` in the cosmetics catalog.
+
 You can also open the `.glb` in the normal Blender (File, Import, glTF 2.0) to look at it. Changes made by hand there are lost the next time the script runs, so pick one way per model.
 
 ## Open questions
 
 1. ~~**Devour pull:** real or only visual?~~ **Answered (Gabriel, 2026-12-20):** a very slow real pull that never interrupts casting. See V8.
-2. **Art direction later:** keep the chunky shapes-in-code look, or move to imported low-poly art (free CC0 packs, or commissioned) once the game is on the gaming PC? The model scripts can be swapped one character at a time.
+2. **Answered (Gabriel, 2026-12-25): our own Blender models.** ~~Art direction later:~~ keep the chunky shapes-in-code look, or move to imported low-poly art (free CC0 packs, or commissioned) once the game is on the gaming PC? The model scripts can be swapped one character at a time.
 3. **Tell strength:** the harpoon aim line is bright orange. Should Hard mode hide some tells (for example no aim line) to make it harder? \[Guess\]: no, same tells on both.

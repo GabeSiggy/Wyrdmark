@@ -109,7 +109,7 @@ func model_look() -> Dictionary:
 
 
 ## Model per class (scripts/models/class_model.gd): a hooded Stormcaller with a staff, a broad
-## armoured Barrow Knight with a greatsword, or a green-robed Ogham Seer with a staff and stone pouch.
+## armoured Barrow Knight with a greatsword, or an antlered Ogham Seer in a mantle of leaves.
 func _build_body() -> void:
 	var look := model_look()
 	_base_color = look["body"]
@@ -667,7 +667,6 @@ func die(source_name: String) -> void:
 	carrying = &""
 	auras.clear()
 	_death_throes.clear()
-	rotation.z = deg_to_rad(80)
 	died.emit()
 
 
@@ -683,7 +682,6 @@ func respawn() -> void:
 	_drift_remaining = 0.0
 	_air_lock = Vector3.ZERO
 	velocity = Vector3.ZERO
-	rotation.z = 0.0
 	global_position = respawn_point
 	respawned.emit()
 

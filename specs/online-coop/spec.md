@@ -51,7 +51,7 @@ Play Wyrdmark with up to 2 friends over the internet. One friend **hosts** (thei
 - **N14 Enemies hit everyone.** GIVEN an enemy attack or a red ground warning resolves on the host THEN every party member inside it takes the hit, on their own machine, with their own shields, defensives and cheat-death applied there.
 - **N15 Enemies pick a target from the party.** GIVEN a party THEN trash, bosses and training dummies choose their target from every living member, not only the host. (Placeholder: nearest living member. The group roles spec replaces this with threat.)
 - **N16 Healing friends.** GIVEN a healer heals a friend THEN the heal lands on the friend's machine and the friend sees the green number.
-- **N17 See each other's spells.** GIVEN anyone casts a spell with a visual effect (lightning, bursts, cones, streaks, discs) or an enemy shows a red ground warning THEN every machine draws it. Damage numbers stay private: you only see your own.
+- **N17 See each other's spells.** GIVEN anyone casts a spell with a visual effect (lightning, bursts, cones, streaks, discs) or an enemy shows a red ground warning THEN every machine draws it. A friend's character also makes the motion of the ability (a swing, a throw, a guard). Damage numbers stay private: you only see your own.
 - **N18 Boss arena locks for all.** GIVEN a boss engages THEN its arena wall rises on every screen and holds every player inside.
 
 ### Deaths and wipes

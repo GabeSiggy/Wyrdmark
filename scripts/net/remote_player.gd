@@ -76,11 +76,9 @@ func apply_state(s: Dictionary) -> void:
 	var dead: bool = s["dead"]
 	if dead and not is_dead:
 		is_dead = true
-		rotation.z = deg_to_rad(80)
 		died.emit()
 	elif not dead and is_dead:
 		is_dead = false
-		rotation.z = 0.0
 		respawned.emit()
 
 

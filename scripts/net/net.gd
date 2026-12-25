@@ -741,6 +741,10 @@ func _rpc_fx(path: String, kind: StringName, a: Array) -> void:
 			Fx.disc(scene, a[0], a[1], a[2], a[3])
 		&"streak":
 			Fx.streak(scene, a[0], a[1], a[2], a[3], a[4])
+		&"action":
+			var friend := remote_player(multiplayer.get_remote_sender_id())
+			if friend != null:
+				friend.model.play_action(StringName(a[0]))
 	_replaying = false
 
 

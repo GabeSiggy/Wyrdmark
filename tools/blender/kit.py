@@ -5,7 +5,7 @@ Run with the Blender that installs like a Python package (no window needed):
     python tools/blender/ebbwalker_raider.py
 
 Directions while modelling: +Y is forward, +X is the character's right, +Z is up, metres.
-Everything becomes one mesh on one skeleton. Colours are painted on the corners of the faces
+Each Sculptor becomes one mesh on a shared skeleton. Colours are painted on the corners of the faces
 (vertex colours), so there are no picture files.
 """
 import math
@@ -156,9 +156,65 @@ class Sculptor:
         self.face(ids[0][::-1], color, mat)
         self.face(ids[-1], color, mat)
 
+    def sheet(self, at, nu, nv, thick, bones, color=(1, 1, 1), mat="Detail", under=None):
+        """A bent plate or a piece of cloth. `at(u, v)` gives the point for u and v from 0 to 1.
+        `color` can be a function of (u, v). `under` is the colour of the far side.
+        The side that faces away from the middle of the body becomes the outside."""
+        def side(u, v):
+            e = 0.01
+            a = V(at(min(1, u + e), v)) - V(at(max(0, u - e), v))
+            b = V(at(u, min(1, v + e))) - V(at(u, max(0, v - e)))
+            n = a.cross(b)
+            return n.normalized() if n.length > 1e-12 else V((0, 0, 1))
+        paint = color if callable(color) else (lambda u, v: color)
+        spots = [((i + 0.5) / 5, (j + 0.5) / 5) for i in range(5) for j in range(5)]
+        middle = V((0, 0, sum(V(at(*q)).z for q in spots) / 25))
+        if sum(side(*q).dot(V(at(*q)) - middle) for q in spots) < 0:
+            at, paint = (lambda u, v, f=at: f(1 - u, v)), (lambda u, v, f=paint: f(1 - u, v))
+        rows = [[], []]
+        for j in range(nv + 1):
+            for k in (0, 1):
+                row = []
+                for i in range(nu + 1):
+                    p = V(at(i / nu, j / nv))
+                    w = bones(p) if callable(bones) else bones
+                    row.append(self.point(p + side(i / nu, j / nv) * (thick * (0.5 - k)), w))
+                rows[k].append(row)
+        for j in range(nv):
+            for i in range(nu):
+                c = paint((i + 0.5) / nu, (j + 0.5) / nv)
+                a, b = rows
+                # Both sides fold along the same line, so they never cut through each other.
+                for tri in (((j, i), (j, i + 1), (j + 1, i + 1)), ((j, i), (j + 1, i + 1), (j + 1, i))):
+                    self.face([a[y][x] for y, x in tri], c, mat)
+                    self.face([b[y][x] for y, x in reversed(tri)], under or shade(c, 0.6), mat)
+        rim = [(0, i) for i in range(nu)] + [(j, nu) for j in range(nv)] + [(nv, i) for i in range(nu, 0, -1)] + [(j, 0) for j in range(nv, 0, -1)]
+        for (j0, i0), (j1, i1) in zip(rim, rim[1:] + rim[:1]):
+            self.face([rows[1][j0][i0], rows[1][j1][i1], rows[0][j1][i1], rows[0][j0][i0]], paint(i0 / nu, j0 / nv), mat)
+
+    def leaf(self, base, tip, width, out, bones, color, mat="Detail", curl=0.0):
+        """A leaf with a raised middle. `out` is the way its top side faces."""
+        base, tip, out = V(base), V(tip), V(out).normalized()
+        long = tip - base
+        side = long.cross(out).normalized() * width
+        top = [base, base + long * 0.4 + side + out * curl, tip, base + long * 0.4 - side + out * curl]
+        ridge = base + long * 0.42 + out * (width * 0.45 + curl)
+        ids = [self.point(q, bones) for q in top + [ridge, base + long * 0.42 + out * (curl - width * 0.1)]]
+        for k in range(4):
+            a, b = ids[k], ids[(k + 1) % 4]
+            self.face([b, a, ids[4]], shade(color, 1.08 if k in (0, 1) else 0.88), mat)
+            self.face([a, b, ids[5]], shade(color, 0.85), mat)
+
+    def tube(self, points, r, bones, color=(1, 1, 1), mat="Detail", seg=6, caps=True, flat=1.0):
+        """A rope, rim or horn along `points`. `r` is one radius or one per point."""
+        rr = r if isinstance(r, (list, tuple)) else [r] * len(points)
+        d = V(points[-1]) - V(points[0])
+        up = (1, 0, 0) if abs(d.x) < 0.5 * max(d.length, 1e-6) else (0, 0, 1)
+        self.loft([{"at": p, "rx": a, "ry": a * flat, "bones": bones, "up": up} for p, a in zip(points, rr)], seg=seg, color=color, mat=mat, caps=(caps, caps))
+
     # -------------------------------------------------------------- to Blender
 
-    def build(self, name, arm, materials, smooth_angle=38.0, ao=0.55, edge_light=0.35):
+    def build(self, name, arm, materials, smooth_angle=38.0, ao=0.55, edge_light=0.35, patchy=0.05):
         me = bpy.data.meshes.new(name)
         me.from_pydata(self.verts, [], self.faces)
         slots = list(materials)
@@ -172,7 +228,7 @@ class Sculptor:
         bmesh.ops.recalc_face_normals(bm, faces=[f for f in bm.faces])
         bm.to_mesh(me)
         bm.free()
-        self._paint(me, ao, edge_light)
+        self._paint(me, ao, edge_light, patchy)
         ob = bpy.data.objects.new(name, me)
         bpy.context.collection.objects.link(ob)
         for b in arm.data.bones:
@@ -187,7 +243,7 @@ class Sculptor:
         me.set_sharp_from_angle(angle=math.radians(smooth_angle))
         return ob
 
-    def _paint(self, me, ao, edge_light):
+    def _paint(self, me, ao, edge_light, patchy):
         """Paint soft shadow into creases and light onto edges, so shapes read without textures."""
         tree = BVHTree.FromPolygons([v.co for v in me.vertices], [tuple(p.vertices) for p in me.polygons], epsilon=0.0)
         rng = random.Random(7)
@@ -226,7 +282,7 @@ class Sculptor:
         attr = me.color_attributes.new("Color", "BYTE_COLOR", "CORNER")
         for p in me.polygons:
             c = self.colors[p.index]
-            jitter = 1.0 + rng.uniform(-0.05, 0.05)
+            jitter = 1.0 + rng.uniform(-patchy, patchy)
             for li, v in zip(p.loop_indices, p.vertices):
                 k = (1.0 - ao * occ[(p.index, v)]) * (1.0 + edge_light * out.get(v, 0.0)) * jitter
                 cold = occ[(p.index, v)] * 0.25
@@ -282,6 +338,7 @@ class Mover:
             for s in ("l", "r"):
                 if "foot_" + s in pose:
                     self._leg(s, pose["foot_" + s], hips, turns)
+            self._arms(pose, hips, turns)
             for pb in self.arm.pose.bones:
                 r = self.rest[pb.name]
                 q = r.inverted() @ turns.get(pb.name, Quaternion()) @ r
@@ -326,6 +383,70 @@ class Mover:
         turns["thigh_" + s] = base.inverted() @ qt
         turns["shin_" + s] = qt.inverted() @ qs
         turns["foot_" + s] = qs.inverted() @ qf
+
+
+    def _placed(self, bone, hips, turns):
+        """Where a bone's start is, and how far it is turned, in this pose."""
+        chain = []
+        b = self.arm.data.bones[bone]
+        while b:
+            chain.append(b)
+            b = b.parent
+        at, q = V((0, 0, 0)), Quaternion()
+        last = None
+        for b in reversed(chain):
+            at = at + q @ (b.head_local - (last.head_local if last else V((0, 0, 0))))
+            if b.name == "hips":
+                at = at + hips
+            q = q @ turns.get(b.name, Quaternion())
+            last = b
+        return at, q
+
+    def _arms(self, pose, hips, turns):
+        """Optional, instead of turning the arms by hand. All of it moves along with the chest:
+        "reach_r"/"reach_l": where the hand goes. "point": which way the weapon points.
+        "grip": the left hand holds the weapon this far along it, instead of "reach_l"."""
+        if "reach_r" not in pose:
+            return
+        at, q = self._placed("chest", hips, turns)
+        chest = self.arm.data.bones["chest"].head_local
+
+        def spot(p):
+            return at + q @ (V(p) - chest)
+        self._reach("r", spot(pose["reach_r"]), hips, turns)
+        self._point("r", q @ V(pose["point"]).normalized(), hips, turns)
+        if "grip" in pose and pose["grip"][0] > -9:
+            w, wq = self._placed("weapon", hips, turns)
+            axis = wq @ V((0, 1, 0))
+            self._reach("l", w + axis * pose["grip"][0], hips, turns)
+            self._point("l", axis, hips, turns)
+        elif "reach_l" in pose:
+            self._reach("l", spot(pose["reach_l"]), hips, turns)
+
+    def _reach(self, s, palm, hips, turns):
+        bones = self.arm.data.bones
+        up, fo, ha = bones["upper_" + s], bones["fore_" + s], bones["hand_" + s]
+        start, _ = self._placed("upper_" + s, hips, turns)
+        _, cq = self._placed("chest", hips, turns)
+        # The palm sits a little past the wrist.
+        a, b = up.length, fo.length + 0.085
+        to = palm - start
+        dist = min(max(to.length, abs(a - b) + 0.02), a + b - 0.004)
+        d = to.normalized()
+        pole = cq @ V((0.75 if s == "r" else -0.75, -0.45, -0.75))
+        bend = (pole - d * d.dot(pole)).normalized()
+        k = math.acos(max(-1, min(1, (a * a + dist * dist - b * b) / (2 * a * dist))))
+        elbow = start + (d * math.cos(k) + bend * math.sin(k)) * a
+        qu = cq @ (up.tail_local - up.head_local).normalized().rotation_difference(cq.inverted() @ (elbow - start).normalized())
+        want = (start + d * dist - elbow).normalized()
+        qf = qu @ (fo.tail_local - fo.head_local).normalized().rotation_difference(qu.inverted() @ want)
+        turns["upper_" + s] = cq.inverted() @ qu
+        turns["fore_" + s] = qu.inverted() @ qf
+        turns["hand_" + s] = Quaternion()
+
+    def _point(self, s, want, hips, turns):
+        _, q = self._placed("fore_" + s, hips, turns)
+        turns["hand_" + s] = V((0, 1, 0)).rotation_difference(q.inverted() @ want)
 
 
 def ease(t):
