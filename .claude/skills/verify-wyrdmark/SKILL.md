@@ -30,7 +30,7 @@ Run the tests for what you changed while you work, and everything once before th
 | Cairnmoor or Wispmire | `moor`, `bog` |
 | Settings, controls, tutorial, character looks | `settings controls tutorial cosmetics` |
 | Boss models, `tools/blender/{brannoc,morrigh,hrafnkel}.py` | `bosses models dungeon coop-duo` |
-| Player models, `tools/blender/heroes.py`, `figure.py` | `heroes-knight heroes-seer heroes-stormcaller cosmetics models` |
+| Player models, `tools/blender/heroes.py`, `*_body.py`, `figure.py` | `heroes-knight heroes-seer heroes-stormcaller cosmetics models` |
 | Anything in `scripts/net/`, or anything friends should see | `coop-duo coop-trio coop-moor coop-exit` |
 
 ## Look at it

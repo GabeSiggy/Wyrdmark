@@ -735,6 +735,10 @@ func _rpc_fx(path: String, kind: StringName, a: Array) -> void:
 			var friend := remote_player(multiplayer.get_remote_sender_id())
 			if friend != null:
 				friend.model.play_action(StringName(a[0]))
+		&"charge":
+			var caster := remote_player(multiplayer.get_remote_sender_id())
+			if caster != null:
+				caster.model.set_charge(float(a[0]))
 		&"lightning":
 			Fx.lightning(scene, a[0], a[1], a[2], a[3])
 		&"burst":

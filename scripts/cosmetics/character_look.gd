@@ -67,6 +67,19 @@ func randomize_body(options: CreationOptions, rng: RandomNumberGenerator) -> voi
 		set(f, rng.randi_range(0, maxi(int(counts[f]) - 1, 0)))
 
 
+## The look a new character of this class starts with (K20). Choices the class doesn't name stay.
+func start_as(player_class: StringName) -> void:
+	var start := ClassData.of(player_class).start_look
+	for f in start:
+		set(f, start[f])
+
+
+## A class with its own kind of skin has its own colours for it (V29).
+func skin_tones(player_class: StringName, options: CreationOptions) -> PackedColorArray:
+	var own := ClassData.of(player_class).skin_tones
+	return options.skin_tones if own.is_empty() else own
+
+
 ## Keeps every index inside its list (old saves, edited data files).
 func clamp_to(options: CreationOptions) -> void:
 	var counts := options.counts()
@@ -84,8 +97,9 @@ func model_look(player_class: StringName, base: Dictionary, options: CreationOpt
 	if options != null:
 		out["bulk"] = options.build_bulk[build] if build < options.build_bulk.size() else 1.0
 		out["height"] = options.height_scale[height] if height < options.height_scale.size() else 1.0
-		if skin < options.skin_tones.size():
-			out["skin"] = options.skin_tones[skin]
+		var tones := skin_tones(player_class, options)
+		if skin < tones.size():
+			out["skin"] = tones[skin]
 		if hair_color < options.hair_colors.size():
 			out["hair_color"] = options.hair_colors[hair_color]
 		out["marking_color"] = options.marking_color

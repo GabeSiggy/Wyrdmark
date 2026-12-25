@@ -1779,3 +1779,22 @@ func test_yard_hints_name_real_abilities() -> void:
 		var ids: Array = cd.load_pool().values().map(func(a: AbilityData) -> StringName: return a.id)
 		for m in token.search_all(cd.yard_hint):
 			check(StringName(m.get_string(1)) in ids, "%s's yard tip names a real ability (%s)" % [id, m.get_string(1)])
+
+
+## V29, K20: every class has its own body, skin colours for every choice, and a start look that exists.
+func test_each_class_has_its_own_body() -> void:
+	var options := load("res://data/cosmetics/creation.tres") as CreationOptions
+	var counts := options.counts()
+	var models := {}
+	for id in ClassData.IDS:
+		var cd := ClassData.of(id)
+		check(ResourceLoader.exists(cd.model), "V29 %s's model file exists" % id)
+		models[cd.model] = true
+		var look := CharacterLook.new()
+		check(look.skin_tones(id, options).size() == options.skin_tones.size(), "V29 %s has a colour for every skin choice" % id)
+		for f in cd.start_look:
+			check(f in CharacterLook.BODY_FIELDS and cd.start_look[f] < int(counts[f]), "K20 %s's starting %s exists" % [id, f])
+		look.start_as(id)
+		for f in cd.start_look:
+			check(int(look.get(f)) == cd.start_look[f], "K20 a new %s starts with its %s" % [id, f])
+	check(models.size() == ClassData.IDS.size(), "V29 no two classes share a model")

@@ -73,6 +73,7 @@ Following the naming rule, only Saltgrave's own sources give Saltgrave-themed co
 - **K2 Name rules.** GIVEN a name, WHEN it is shorter than 3 or longer than 16 characters, has digits or symbols, starts or ends with a space, apostrophe or hyphen, or has more than one of them, THEN Begin stays greyed out and the screen says which rule failed.
 - **K3 Look choices.** GIVEN the creation screen, WHEN the player changes class, build, height, skin tone, markings, hair style, hair colour or beard, THEN the preview model rebuilds at once with that choice.
 - **K4 Random.** WHEN the player presses Random, THEN every look choice is rolled from its list and the name and class stay.
+- **K20 Starting look.** GIVEN a new character, WHEN the player picks a class and has not changed a look choice yet, THEN the preview starts with that class's own look (the Stormcaller's long white beard, for example). Choices the class doesn't name are random. After the first change, switching class keeps the player's choices. Existing characters are never changed.
 - **K5 Saved.** WHEN the player presses Begin, THEN the name, class and look are saved and the Training Yard loads; after restarting the game the same character loads without the creation screen.
 - **K6 Mirror.** GIVEN the Training Yard, WHEN the player uses the Mirror (E), THEN the creation screen opens in edit mode, the class is shown but locked, Cancel keeps the old look, and Save keeps the new one. Changes are free.
 

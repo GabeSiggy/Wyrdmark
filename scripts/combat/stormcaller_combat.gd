@@ -57,6 +57,11 @@ func static_full() -> bool:
 	return has_passive(&"static") and static_stacks >= lt.static_max_stacks
 
 
+## How close an Overload is, 0 to 1. The model shows it (models spec V32).
+func charge() -> float:
+	return float(static_stacks) / lt.static_max_stacks if has_passive(&"static") else 0.0
+
+
 func cast_time_for(a: AbilityData) -> float:
 	if a.id == &"lightning_bolt" and static_full():
 		return 0.0
