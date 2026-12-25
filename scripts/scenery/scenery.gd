@@ -432,29 +432,97 @@ static func blotch(x: float, z: float, size: float = 6.0) -> float:
 	return clampf(0.5 + 0.28 * sin(a * 1.7 + sin(b * 1.3) * 1.5) + 0.28 * sin(b * 1.9 + sin(a * 0.9 + 2.0) * 1.7), 0.0, 1.0)
 
 
-## Faraway mountains around a level, as flat-shaded peaks. From `from_deg` to `to_deg` around `center`.
-static func mountains(s: Sculpt, center: Vector3, radius: float, height: float, count: int, rock: Color, snow: Color, from_deg: float = 0.0, to_deg: float = 360.0) -> void:
+## Faraway mountains around a level, from `from_deg` to `to_deg` around `center`. Each one is a main
+## peak with lower shoulders, cut by ridges and gullies that run down from the tops.
+## `foot` is the colour of the wooded slopes at the bottom; leave it out for bare rock.
+static func mountains(s: Sculpt, center: Vector3, radius: float, height: float, count: int, rock: Color, snow: Color, from_deg: float = 0.0, to_deg: float = 360.0, foot: Color = Color(0, 0, 0, 0)) -> void:
 	for i in count:
 		var a := deg_to_rad(lerpf(from_deg, to_deg, (i + s.rng.randf_range(0.2, 0.8)) / count))
 		var r := radius * s.rng.randf_range(0.9, 1.25)
 		var h := height * s.rng.randf_range(0.5, 1.15)
 		var at := center + Vector3(cos(a) * r, -3.0, sin(a) * r)
-		var w := h * s.rng.randf_range(0.9, 1.4)
-		var sides := 7
-		var ring0: Array[Vector3] = []
-		var ring1: Array[Vector3] = []
-		for k in sides:
-			var b := TAU * k / sides + s.rng.randf_range(-0.2, 0.2)
-			var d := Vector3(cos(b), 0, sin(b))
-			ring0.append(at + d * w * s.rng.randf_range(0.85, 1.2))
-			ring1.append(at + d * w * s.rng.randf_range(0.3, 0.5) + Vector3(0, h * s.rng.randf_range(0.5, 0.68), 0))
-		var tip := at + Vector3(s.rng.randf_range(-0.1, 0.1) * w, h, s.rng.randf_range(-0.1, 0.1) * w)
-		for k in sides:
-			var j := (k + 1) % sides
-			var c := s.vary(rock, 0.1)
-			s.tri(ring0[j], ring0[k], ring1[k], c)
-			s.tri(ring0[j], ring1[k], ring1[j], c)
-			s.tri(ring1[j], ring1[k], tip, s.vary(snow, 0.06))
+		_mountain(s, at, h, h * s.rng.randf_range(1.0, 1.5), a, rock, snow, foot)
+
+
+const PEAK_SIDES := 34
+const PEAK_RINGS := 13
+
+## One mountain. `outward` is the direction away from the level: the back is never seen, so it is
+## left out. Its triangles go into the front instead.
+static func _mountain(s: Sculpt, at: Vector3, h: float, w: float, outward: float, rock: Color, snow: Color, foot: Color) -> void:
+	# The main peak and its shoulders: x and z from the middle, height, width.
+	var peaks: Array[Vector4] = [Vector4(0, 0, h, w)]
+	for k in 3:
+		var b := outward + PI + s.rng.randf_range(-1.7, 1.7)
+		var far := w * s.rng.randf_range(0.28, 0.5)
+		peaks.append(Vector4(cos(b) * far, sin(b) * far, h * s.rng.randf_range(0.5, 0.78), w * s.rng.randf_range(0.45, 0.62)))
+	var noise := FastNoiseLite.new()
+	noise.seed = s.rng.randi() % 100000
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	noise.fractal_type = FastNoiseLite.FRACTAL_RIDGED
+	noise.fractal_octaves = 3
+	noise.frequency = 2.1 / w
+	# The crest runs sideways as seen from the level, so the top is a jagged edge and not one point.
+	var crest := Vector2.from_angle(outward + PI * 0.5 + s.rng.randf_range(-0.7, 0.7))
+	var folds := s.rng.randi_range(5, 7)
+	var turn := s.rng.randf() * TAU
+	var lift := func(x: float, z: float) -> float:
+		var top := 0.0
+		for p in peaks:
+			var off := Vector2(x - p.x, z - p.y)
+			off -= crest * clampf(off.dot(crest), -p.w * 0.2, p.w * 0.12)
+			var d := off.length() / p.w
+			if d < 1.0:
+				# Steep near the top, easing out at the foot.
+				top = maxf(top, p.z * pow(1.0 - d, 1.25))
+		var out := Vector2(x, z).length() / w
+		var fold := absf(sin((atan2(z, x) + turn) * folds * 0.5 + out * 2.4))
+		var rough := noise.get_noise_2d(x, z)
+		var middle := sin(clampf(out, 0.0, 1.0) * PI)
+		var teeth := rough * h * 0.11 * clampf(1.3 - out * 2.0, 0.0, 1.0)
+		return maxf(top * (1.0 - middle * 0.34 * (1.0 - fold)) + rough * h * 0.15 * middle + teeth, 0.0)
+	var rings: Array[PackedVector3Array] = []
+	for iy in PEAK_RINGS + 1:
+		var ring := PackedVector3Array()
+		var out := pow(float(iy) / PEAK_RINGS, 1.15)
+		for ix in PEAK_SIDES + 1:
+			# From one side to the other, across the face that looks at the level.
+			var b := outward + PI + lerpf(-2.0, 2.0, float(ix) / PEAK_SIDES)
+			if iy > 0:
+				b += s.rng.randf_range(-0.035, 0.035)
+			var x := cos(b) * out * w
+			var z := sin(b) * out * w
+			ring.push_back(at + Vector3(x, lift.call(x, z), z))
+		rings.append(ring)
+	for iy in PEAK_RINGS:
+		for ix in PEAK_SIDES:
+			var p0 := rings[iy][ix]
+			var p1 := rings[iy][ix + 1]
+			var p2 := rings[iy + 1][ix + 1]
+			var p3 := rings[iy + 1][ix]
+			if iy > 0:
+				_mountain_face(s, p0, p1, p2, at.y, h, rock, snow, foot, noise)
+			_mountain_face(s, p0, p2, p3, at.y, h, rock, snow, foot, noise)
+
+
+## Snow lies high up and on flatter ground, bare rock shows bands, and woods climb the lower slopes.
+static func _mountain_face(s: Sculpt, a: Vector3, b: Vector3, c: Vector3, base: float, h: float, rock: Color, snow: Color, foot: Color, noise: FastNoiseLite) -> void:
+	var n := (b - a).cross(c - a).normalized()
+	var mid := (a + b + c) / 3.0
+	var high := (mid.y - base) / h
+	var patch := noise.get_noise_2d(mid.x * 1.9 + 400.0, mid.z * 1.9)
+	var band := sin(mid.y * 0.55 + patch * 3.0)
+	var color := rock.lightened(0.07) if band > 0.35 else rock.darkened(0.1) if band < -0.45 else rock
+	# Steep faces are darker, clean rock.
+	color = color.darkened(0.12 + 0.22 * clampf((0.62 - n.y) * 2.5, 0.0, 1.0))
+	var cold := high * 1.15 + patch * 0.16 + (n.y - 0.6) * 0.5
+	if cold > 0.52:
+		color = snow if n.y > 0.4 else snow.lerp(rock, 0.38)
+	elif cold > 0.47:
+		color = color.lerp(snow, 0.35)
+	elif foot.a > 0.0 and high + patch * 0.12 < 0.24:
+		color = foot.lerp(rock, clampf(high * 2.6, 0.0, 0.6))
+	s.tri(a, b, c, s.vary(color, 0.05))
 
 
 ## An unseen solid: a prop's shape for bumping into. Same layer as walls.

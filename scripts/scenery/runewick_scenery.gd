@@ -442,7 +442,7 @@ func _edges() -> void:
 func _far_away() -> void:
 	s = Sculpt.new(25)
 	s.floor_dark = 0.0
-	Scenery.mountains(s, Vector3(0, 0, -20), 230.0, 95.0, 17, Color(0.3, 0.3, 0.42), Color(0.78, 0.72, 0.8), 160.0, 380.0)
+	Scenery.mountains(s, Vector3(0, 0, -20), 230.0, 95.0, 17, Color(0.3, 0.3, 0.42), Color(0.78, 0.72, 0.8), 160.0, 380.0, Color(0.2, 0.25, 0.24))
 	# Headlands and sea-stacks across the bay, one with a beacon fire.
 	Scenery.mountains(s, Vector3(0, 0, 40), 210.0, 34.0, 5, Color(0.27, 0.28, 0.38), Color(0.36, 0.38, 0.42), 28.0, 62.0)
 	Scenery.mountains(s, Vector3(0, 0, 40), 210.0, 30.0, 4, Color(0.27, 0.28, 0.38), Color(0.36, 0.38, 0.42), 118.0, 150.0)

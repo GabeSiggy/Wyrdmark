@@ -264,7 +264,7 @@ func _portal_green() -> void:
 func _far_away() -> void:
 	s = Sculpt.new(40)
 	s.floor_dark = 0.0
-	Scenery.mountains(s, Vector3.ZERO, 260.0, 90.0, 24, Color(0.4, 0.47, 0.56), Color(0.92, 0.94, 0.97))
+	Scenery.mountains(s, Vector3.ZERO, 260.0, 90.0, 24, Color(0.4, 0.47, 0.56), Color(0.92, 0.94, 0.97), 0.0, 360.0, Color(0.27, 0.38, 0.3))
 	s.commit(root, 0.0, 1.8, false)
 	var forest := Sculpt.new(42)
 	Props.pine(forest, Vector3.ZERO, 9.0, Color(0.25, 0.4, 0.24))
