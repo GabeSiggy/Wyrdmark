@@ -82,6 +82,19 @@ Gabriel, Dec 25, 2026: aim for a "Triple I" game (a top-end indie) with "polishe
 - `unit` checks that the setting saves and that the pen draws what it says.
 - Looks are checked by eye: `verify-wyrdmark` explains how to take the pictures and how to draw test warnings on the floors.
 
+## Design review
+
+Dec 25, 2026. Checked against the design review and level design checklists of [Claude Code Game Studios](https://github.com/Donchitos/Claude-Code-Game-Studios), an open-source set of game design agents. Nothing from this project was sent to them. Another thread of this project also reviewed the code and pictures.
+
+| Question | Answer |
+| --- | --- |
+| Do neighbouring areas feel different? | Yes. Each area has its own sky and light colour, and the change blends as you walk (E5). |
+| Can you find your way without a map? | Yes. Each area has one big landmark: the whale bones, the stone circle, the burial ship, the fairy ring. |
+| Can a colour-blind player tell things apart? | Portals have a name as well as a colour. Peat, pools and stone differ in texture and edge as well as colour. Nobody colour-blind has tried it yet. |
+| Can you get stuck? | A test walked a player into the big props and found carts, ships and stones you could walk through. Fixed (E7). |
+| Can scenery hide a warning? | Checked with every warning colour on the boss floors, also from the player's camera (E4). Not yet checked together with the new spenders' ground circles. |
+| Does it work in the simple graphics mode for slow laptops? | Yes. Nine views of the four main places were looked at in it. It is a little darker, and all scenery shows. |
+
 ## Tasks
 
 - **ET1** The kit: pen, props, runes, water, sky, moods. (E2, E3, E9) *Built.*
