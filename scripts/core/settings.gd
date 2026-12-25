@@ -66,6 +66,7 @@ func apply(save_too: bool = false) -> void:
 		var vs := DisplayServer.VSYNC_ENABLED if data.vsync else DisplayServer.VSYNC_DISABLED
 		if DisplayServer.window_get_vsync_mode() != vs:
 			DisplayServer.window_set_vsync_mode(vs)
+	get_tree().set_group(&"scenery_extra", &"visible", data.extra_scenery)
 	if save_too:
 		save()
 	changed.emit()

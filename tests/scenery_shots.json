@@ -1,0 +1,56 @@
+{
+ "runewick": [
+  {"name": "hub_arrival", "from": [0, 3.4, 27], "to": [0, 2.2, 0]},
+  {"name": "hub_aerial", "from": [34, 26, 34], "to": [-4, 0, -10]},
+  {"name": "hub_harbour", "from": [-24, 7, 16], "to": [-6, 0, 38]},
+  {"name": "hub_square", "from": [6.5, 3.6, 3.2], "to": [-3, 2.4, -6]},
+  {"name": "hub_market", "from": [13, 3.2, 5], "to": [20, 1.6, -5]},
+  {"name": "hub_workshop", "from": [-14.5, 2.8, 2.6], "to": [-19, 1.6, -6]},
+  {"name": "hub_portals", "from": [0, 3.4, -14.5], "to": [0, 2.6, -29]},
+  {"name": "hub_dummies", "from": [-13, 5, -8], "to": [-27, 1, -20]},
+  {"name": "hub_stones", "from": [6, 3.6, -5], "to": [14, 1.8, -15]}
+ ],
+ "training_yard": [
+  {"name": "yard_arrival", "from": [0, 4, 22], "to": [0, 1.8, -8]},
+  {"name": "yard_aerial", "from": [30, 24, 36], "to": [-2, 0, -4]},
+  {"name": "yard_pool", "from": [8, 4.5, 8], "to": [17, 0.5, -3]},
+  {"name": "yard_sparring", "from": [-12, 4, 14], "to": [-26, 1.2, 4]},
+  {"name": "yard_portals", "from": [0, 4, 12], "to": [2, 2, 28]}
+ ],
+ "saltgrave_barrow": [
+  {"name": "barrow_cove", "from": [0, 4, 2], "to": [-3, 1.5, -24]},
+  {"name": "barrow_cove_ships", "from": [8, 6, -20], "to": [-14, 1, -38]},
+  {"name": "barrow_brannoc", "from": [0, 6, -52], "to": [0, 1.5, -80]},
+  {"name": "barrow_stair", "from": [0, 4.5, -97], "to": [0, 1, -124]},
+  {"name": "barrow_hall", "from": [5, 4.5, -151], "to": [-2, 2, -178]},
+  {"name": "barrow_circle", "from": [4, 4, -168], "to": [-11, 1.8, -178]},
+  {"name": "barrow_morrigh", "from": [0, 5, -201.5], "to": [0, 2, -226]},
+  {"name": "barrow_causeway", "from": [0, 5, -243.5], "to": [0, 1, -270]},
+  {"name": "barrow_tomb", "from": [0, 6, -301.5], "to": [0, 1.5, -330]},
+  {"name": "barrow_runestone", "from": [7, 4, -334], "to": [0, 2.6, -348]}
+ ],
+ "bog_yard": [
+  {"name": "bog_arrival", "from": [0, 4, 20], "to": [0, 1.5, 0]},
+  {"name": "bog_pool", "from": [-2, 4, 6], "to": [-13, 0.5, -8]},
+  {"name": "bog_platform", "from": [2, 4, 6], "to": [13, 0.8, -8]}
+ ],
+ "wispmire_hollow": [
+  {"name": "hollow_mirefoot", "from": [0, 3.6, 3], "to": [-2, 1, -20]},
+  {"name": "hollow_ship", "from": [6, 4.2, -33], "to": [16, 0.8, -44]},
+  {"name": "hollow_lanthorn", "from": [0, 4.5, -65], "to": [0, 1.5, -88]},
+  {"name": "hollow_trench", "from": [0, 3.4, -109], "to": [-1.5, 1.6, -126]},
+  {"name": "hollow_fairy", "from": [4, 4, -162], "to": [0, 2.4, -180]},
+  {"name": "hollow_pool", "from": [6, 5, -200], "to": [-3, 0.6, -219]},
+  {"name": "hollow_mound", "from": [2, 3.8, -225], "to": [0, 2.6, -245]},
+  {"name": "hollow_halls", "from": [0, 3, -246.5], "to": [0, 2.4, -270]},
+  {"name": "hollow_court", "from": [0, 5, -297], "to": [0, 3, -330]},
+  {"name": "hollow_throne", "from": [3.5, 3.2, -331], "to": [0, 3, -345]}
+ ],
+ "rules": {
+  "runewick": {"lamps": 12, "triangles": 200000, "pieces": 40, "boss_floors": []},
+  "training_yard": {"lamps": 6, "triangles": 80000, "pieces": 30, "boss_floors": []},
+  "saltgrave_barrow": {"lamps": 24, "triangles": 190000, "pieces": 40, "boss_floors": [[0, -74, 14], [0, -221, 14], [0, -326, 18]]},
+  "bog_yard": {"lamps": 6, "triangles": 80000, "pieces": 20, "boss_floors": []},
+  "wispmire_hollow": {"lamps": 28, "triangles": 230000, "pieces": 30, "boss_floors": [[0, -84, 11], [0, -321, 18]]}
+ }
+}

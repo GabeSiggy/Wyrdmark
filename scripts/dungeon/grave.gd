@@ -16,20 +16,23 @@ func _ready() -> void:
 	super._ready()
 	host_only = true
 	touch_radius = 1.3
-	var slab := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(1.4, 0.15, 2.4)
-	slab.mesh = box
-	slab.material_override = Greybox.material(Color(0.25, 0.24, 0.22))
-	slab.position.y = 0.08
-	add_child(slab)
-	var head := MeshInstance3D.new()
-	var hb := BoxMesh.new()
-	hb.size = Vector3(1.2, 1.1, 0.25)
-	head.mesh = hb
-	head.material_override = Greybox.material(Color(0.4, 0.4, 0.42))
-	head.position = Vector3(0, 0.55, -1.2)
-	add_child(head)
+	# A kerbed grave with a carved headstone. Hand graves are cracked open and strewn with bones.
+	var s := Sculpt.new(randi() % 1000)
+	var stone := Color(0.42, 0.44, 0.47)
+	if is_hand_grave:
+		s.box(Vector3(1.3, 0.04, 2.2), Vector3(0, 0.02, 0), Color(0.09, 0.08, 0.08))
+		s.box(Vector3(0.62, 0.12, 1.7), Vector3(-0.42, 0.1, 0.3), stone.darkened(0.25), Vector3(0, 9, 10))
+		s.box(Vector3(0.6, 0.12, 0.9), Vector3(0.5, 0.1, -0.5), stone.darkened(0.25), Vector3(0, -14, -9))
+		Props.bones(s, Vector3(0.75, 0, 0.9), 3, 0.3)
+	else:
+		s.box(Vector3(1.24, 0.13, 2.2), Vector3(0, 0.07, 0), stone.darkened(0.2), Vector3.ZERO, Vector2(0.9, 0.94))
+	for x: float in [-0.72, 0.72]:
+		s.box(Vector3(0.18, 0.2, 2.5), Vector3(x, 0.08, 0), stone)
+	s.box(Vector3(1.6, 0.2, 0.18), Vector3(0, 0.08, 1.25), stone)
+	Props.standing_stone(s, Vector3(0, 0, -1.25), 1.5, 1.15, stone.lightened(0.05), "", Color.WHITE, 0.0, Vector2(randf_range(-6, 3), randf_range(-5, 5)))
+	s.layer = Sculpt.Layer.GLOW
+	RuneShapes.rune(s, randi() % 12, Vector3(0, 0.55, -0.85), 0.5, Color(0.8, 0.78, 0.62) if is_hand_grave else Color(0.35, 0.75, 0.55))
+	s.commit(self, 0.0, 0.9)
 	if is_hand_grave:
 		for i in 3:
 			var hand := MeshInstance3D.new()

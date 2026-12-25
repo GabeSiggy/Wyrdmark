@@ -8,7 +8,7 @@ Built, 2026-12-20 (tasks HT1 to HT7 done). \[Guess\] marks a call made without G
 
 The name is world-wide on purpose (naming rule in `CLAUDE.md`): *rune* for the world's core magic, *wick* from the Norse *vík*, a bay. It is not themed on any one dungeon. \[Guess: the name\]
 
-**Look.** A small Norse and Celtic harbour at dusk: a stone quay and wooden jetties, two moored longships, turf-roofed longhouses, a carved rune-stone in the square, a stone circle where the dungeon portals stand. Simple shapes and at most two lights, so the weak laptop runs it (code rules in `CLAUDE.md`).
+**Look.** A small Norse and Celtic harbour at dusk: a stone quay and wooden jetties, two moored longships, turf-roofed longhouses, a carved rune-stone in the square, a stone circle where the dungeon portals stand. Simple shapes and a few lamps that cast no shadows, so the weak laptop runs it (budget and full look: `specs/environment-art/spec.md`, E2 and E10).
 
 **Inspired by:** Fellowship's Stronghold (a hub you form up in before a dungeon), AQW's Battleon and Wizard101's Ravenwood commons (a town where everyone hangs out and shows off), WoW's target dummies with a damage meter, and WoW Retail's weekly vault board.
 
@@ -45,7 +45,7 @@ The Training Yard stays as a separate practice scene (tide pool, sparring partne
 ### Dungeon portals
 
 - **H5 Portals.** GIVEN a player stands at a portal in the Portal Circle, WHEN they press E, THEN it loads that place: Saltgrave Barrow Normal, Saltgrave Barrow Hard, or the Training Yard.
-- **H6 Closed portal.** GIVEN a dungeon that is not built yet (Wispmire Hollow), WHEN a player presses E at its portal, THEN nothing loads and the prompt says it is not open yet.
+- **H6 Closed portal.** GIVEN a dungeon whose scene doesn't exist yet, WHEN a player presses E at its portal, THEN nothing loads and the prompt says it is not open yet. Wispmire Hollow can be entered to look around since Dec 25, 2026, and its portal says there are no enemies yet (environment-art E15).
 - **H7 Leader picks.** GIVEN a party of 2 or 3, WHEN anyone presses E at a dungeon portal, THEN only the leader's choice takes the party in (D1 in the Saltgrave spec). Until co-op lands, the solo player is the leader. \[Guess\]
 
 ### Vendors and gold

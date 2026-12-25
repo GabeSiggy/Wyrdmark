@@ -138,6 +138,7 @@ Every telegraph has a **kind**, and the kind decides colour and symbol:
 - **S25 Ask first.** GIVEN leaving costs something (a dungeon run or zone, or a party is affected), WHEN the player clicks Exit to hub, THEN the menu says what happens and a second click confirms. Alone in the Training Yard one click is enough.
 - **Change character** sits next to Exit to hub. Its rules are in `specs/character-select` (CH6).
 - **S26 Exit to hub in a party.** GIVEN the party leader exits to hub, THEN the whole party goes to Runewick. GIVEN a friend does it, THEN they leave the party and go to Runewick alone, and the others play on.
+- **S28 Extra scenery.** GIVEN the General tab, WHEN the player turns Extra scenery off, THEN grass, smoke, mist and birds are hidden, to help slow laptops (environment-art E6).
 - **S27 Sound volume.** GIVEN the General tab, WHEN the player moves Sound volume, THEN every sound gets quieter or louder at once, 0% is silent, and the choice is saved.
 
 ## Design (Godot)

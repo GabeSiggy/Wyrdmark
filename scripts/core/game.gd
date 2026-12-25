@@ -11,6 +11,8 @@ const TRAINING_YARD := "res://scenes/training_yard.tscn"
 const SALTGRAVE := "res://scenes/saltgrave_barrow.tscn"
 ## Test room for Wispmire Hollow's bog rules (WT1).
 const BOG_YARD := "res://scenes/bog_yard.tscn"
+## Wispmire Hollow's route to walk through, no enemies yet (environment-art spec E15).
+const WISPMIRE := "res://scenes/wispmire_hollow.tscn"
 ## The hub town (specs/hub-town): every session starts here and every run ends here.
 const RUNEWICK := "res://scenes/runewick.tscn"
 const CAIRNMOOR := "res://scenes/cairnmoor.tscn"
@@ -119,7 +121,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--autotest="):
 			# Most autotests play in the Training Yard, so they start there unless they name a scene.
-			if not arg.trim_prefix("--autotest=") in ["hub", "characters"]:
+			if not arg.trim_prefix("--autotest=") in ["hub", "characters", "scenery"]:
 				_autotest_in_yard.call_deferred()
 			var script := load("res://tests/autotest_%s.gd" % arg.trim_prefix("--autotest=")) as GDScript
 			if script == null or not script.can_instantiate():
@@ -397,6 +399,10 @@ func exit_to_hub() -> void:
 
 func go_to_bog_yard() -> void:
 	change_level(BOG_YARD, 0)
+
+
+func go_to_wispmire() -> void:
+	change_level(WISPMIRE, 0)
 
 
 ## p_mark 0 = Normal, 1+ = that Mark. Picks this week's affixes for the Mark.

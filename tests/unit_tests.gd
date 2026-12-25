@@ -1347,6 +1347,7 @@ func test_s2_s3_settings_saved_and_clamped() -> void:
 	s.mouse_sensitivity = 1.7
 	s.invert_pad_y = true
 	s.telegraph_palette = 1
+	s.extra_scenery = false
 	s.tutorial_state = &"skipped"
 	InputSetup.bind_key(s.bindings, &"rest", KEY_Z)
 	var cfg := ConfigFile.new()
@@ -1359,6 +1360,7 @@ func test_s2_s3_settings_saved_and_clamped() -> void:
 	s2.read_from(cfg2, t)
 	check(is_equal_approx(s2.ui_scale, 1.25) and is_equal_approx(s2.mouse_sensitivity, 1.7) and s2.invert_pad_y, "S2 settings survive save and load")
 	check(s2.telegraph_palette == 1 and s2.tutorial_state == &"skipped" and s2.bindings[&"rest"]["keys"] == [KEY_Z], "S2 palette, tutorial and keys survive save and load")
+	check(s.extra_scenery != SettingsData.from_defaults(t).extra_scenery and s2.extra_scenery == false, "E6 the Extra scenery switch survives save and load")
 	cfg2.set_value("display", "ui_scale", 9.0)
 	cfg2.set_value("controller", "deadzone", -1.0)
 	cfg2.set_value("accessibility", "telegraph_palette", 42)
@@ -1831,3 +1833,21 @@ func test_yard_hints_name_real_abilities() -> void:
 		var ids: Array = cd.load_pool().values().map(func(a: AbilityData) -> StringName: return a.id)
 		for m in token.search_all(cd.yard_hint):
 			check(StringName(m.get_string(1)) in ids, "%s's yard tip names a real ability (%s)" % [id, m.get_string(1)])
+
+
+# ---------------------------------------------------------------- environment art spec
+
+func test_e2_sculpt_makes_one_mesh() -> void:
+	var parent := Node3D.new()
+	var s := Sculpt.new(1)
+	for i in 50:
+		s.box(Vector3.ONE, Vector3(i * 2.0, 0.5, 0), Color.WHITE)
+	s.commit(parent)
+	var meshes := parent.find_children("*", "MeshInstance3D", true, false)
+	check(meshes.size() == 1, "E2 fifty boxes become one mesh, not fifty")
+	parent.free()
+
+
+func test_e3_every_mood_loads() -> void:
+	for id: String in ["runewick", "training_yard", "saltgrave_cove", "saltgrave_stair", "saltgrave_hall", "saltgrave_morrigh", "saltgrave_causeway", "saltgrave_tomb", "wispmire"]:
+		check(Scenery.mood(id) is SceneryMood, "E3 mood %s loads" % id)

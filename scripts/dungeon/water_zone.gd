@@ -7,9 +7,12 @@ extends Node3D
 @export var level: float = 0.3
 @export var soak_seconds: float = 2.0
 @export var soak_duration: float = 15.0
+## Looks only (environment-art spec E4): the water's two colours.
+@export var deep_color: Color = Color(0.05, 0.17, 0.24)
+@export var shallow_color: Color = Color(0.17, 0.42, 0.48)
 
 var _mesh: MeshInstance3D
-var _mat: StandardMaterial3D
+var _mat: ShaderMaterial
 var _target_level: float
 
 
@@ -17,14 +20,8 @@ func _ready() -> void:
 	add_to_group(&"water")
 	_target_level = level
 	_mesh = MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(size.x, 1.0, size.z)
-	_mesh.mesh = box
-	_mat = StandardMaterial3D.new()
-	_mat.albedo_color = Color(0.15, 0.4, 0.65, 0.55)
-	_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_mat.metallic = 0.3
-	_mat.roughness = 0.1
+	_mesh.mesh = Scenery.water_mesh(Vector2(size.x, size.z))
+	_mat = Scenery.water_material(Vector2(size.x, size.z), deep_color, shallow_color)
 	_mesh.material_override = _mat
 	_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_mesh)
@@ -39,12 +36,11 @@ func set_level(new_level: float, seconds: float = 2.0) -> void:
 
 
 func _update_mesh() -> void:
-	# The box spans from 1m below the floor up to the surface.
-	var bottom := global_position.y - 1.0 if is_inside_tree() else -1.0
-	var height := maxf(level - (bottom - global_position.y), 0.01)
-	_mesh.scale = Vector3(1, height, 1)
-	_mesh.position.y = (bottom - global_position.y) + height * 0.5
-	_mesh.visible = level > -0.95
+	_mesh.position.y = level
+	# Hidden while it is below the floor, so dry rooms don't pay for it.
+	_mesh.visible = level > 0.01
+	# The rim dips almost to the floor, so the water laps instead of ending in a glass wall.
+	_mat.set_shader_parameter("rim_drop", maxf(level - 0.03, 0.0))
 
 
 func contains(p: Vector3) -> bool:

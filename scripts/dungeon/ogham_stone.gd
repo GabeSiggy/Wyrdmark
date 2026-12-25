@@ -12,16 +12,22 @@ func _ready() -> void:
 	super._ready()
 	host_only = true
 	touch_radius = 1.8
-	Greybox.pillar(self, 0.7, 3.2, Vector3.ZERO, Color(0.42, 0.44, 0.46))
+	Scenery.block_round(self, 0.7, 3.2, Vector3.ZERO)
+	var body := Sculpt.new(100 + index)
+	Props.standing_stone(body, Vector3.ZERO, 3.6, 1.35, Props.STONE.lerp(Props.MOSS, 0.12))
+	body.commit(self)
 	_rune = MeshInstance3D.new()
-	# A carved band around the stone that glows when the stone "speaks".
-	var m := CylinderMesh.new()
-	m.top_radius = 0.66
-	m.bottom_radius = 0.68
-	m.height = 0.4
-	_rune.mesh = m
+	# A carved band and an Ogham line on each side that glow when the stone "speaks".
+	var carving := Sculpt.new(110 + index)
+	carving.floor_dark = 0.0
+	for side in 4:
+		carving.begin(Vector3.ZERO, side * 90.0)
+		var wide := side % 2 == 0
+		RuneShapes.ogham(carving, Vector3(0, 0.8, 0.45 if wide else 0.7), 2.0, Color.WHITE, 0.3 if wide else 0.16)
+		carving.box(Vector3(1.32 if wide else 0.86, 0.14, 0.05), Vector3(0, 2.05, 0.41 if wide else 0.64), Color.WHITE)
+		carving.end()
+	_rune.mesh = carving.mesh()
 	_rune.material_override = Greybox.material(Color(0.2, 0.25, 0.22))
-	_rune.position = Vector3(0, 2.0, 0)
 	add_child(_rune)
 
 

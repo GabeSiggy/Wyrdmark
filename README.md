@@ -13,9 +13,11 @@ Right now it contains a playable prototype:
 - **A Training Yard** with training dummies, sparring dummies that hit back, a sparring partner who needs healing, a tide pool, a **Group Drill** stone that adds stand-in party members so you can practise tanking or healing, and a damage and healing meter.
 - **Runewick**, the hub town where you start: shops, the workshop, damage dummies and portals to everything.
 - **Cairnmoor**, a small open zone where events start on their own and rain squalls Soak anyone in the open.
-- **Saltgrave Barrow**, the whole v1 dungeon as a greybox (plain shapes, no art yet): trash packs, the rising tide, the Stonecircle event, all three bosses (Brannoc, Morrigh, Hrafnkel), feats, Wyrd luck and loot rolls. Solo or online co-op, Normal or a Mark (difficulty tiers 1 to 10 with a par timer and weekly affixes; pick one at the Mark Stone next to the red portal).
+- **Saltgrave Barrow**, the whole v1 dungeon, with a first pass of scenery: trash packs, the rising tide, the Stonecircle event, all three bosses (Brannoc, Morrigh, Hrafnkel), feats, Wyrd luck and loot rolls. Solo or online co-op, Normal or a Mark (difficulty tiers 1 to 10 with a par timer and weekly affixes; pick one at the Mark Stone next to the red portal).
 
-Everything is built from simple coloured shapes on purpose. Art comes later; the goal now is to see if the combat and the dungeon feel fun.
+- **Wispmire Hollow**, the second dungeon, to walk through only: the scenery is there, the enemies aren't yet. Use its portal in Runewick.
+
+Places have a first pass of low-poly scenery (`specs/environment-art/spec.md`). Characters and enemies are still simple shapes; the goal now is to see if the combat and the dungeon feel fun.
 
 ---
 
@@ -33,7 +35,7 @@ You only need to do steps 1 to 3 once.
 
 To stop the game, close its window or press **F8** in the editor.
 
-**If it runs slowly on the laptop:** in Godot go to *Project > Project Settings > Rendering > Renderer*, set *Rendering Method* to **gl_compatibility**, save, and restart Godot.
+**If it runs slowly on the laptop:** first press **Esc** in the game and untick **Extra scenery**. If that isn't enough, in Godot go to *Project > Project Settings > Rendering > Renderer*, set *Rendering Method* to **gl_compatibility**, save, and restart Godot.
 
 ## Controls
 

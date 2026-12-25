@@ -29,14 +29,15 @@ func _ready() -> void:
 	super._ready()
 	use_radius = 3.0
 	touch_radius = 0.0
-	Greybox.pillar(self, 0.8, 3.2, Vector3.ZERO, Color(0.42, 0.44, 0.48))
-	var glow := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(1.0, 0.25, 1.0)
-	glow.mesh = box
-	glow.position.y = 3.35
-	glow.material_override = Greybox.material(Color(1.0, 0.8, 0.4), 2.5)
-	add_child(glow)
+	Scenery.block_round(self, 0.8, 3.2, Vector3.ZERO)
+	var s := Sculpt.new(33)
+	var gold := Color(1.0, 0.78, 0.36)
+	Props.standing_stone(s, Vector3.ZERO, 3.6, 1.5, Props.STONE, "runes", gold)
+	# Three shields for the three roles.
+	for i in 3:
+		var c: Color = [Color(0.25, 0.4, 0.6), Color(0.35, 0.55, 0.3), Color(0.65, 0.25, 0.2)][i]
+		Props.shield(s, Vector3(-0.75 + i * 0.75, 0.42, 0.85 + (0.15 if i == 1 else 0.0)), 0.36, c, Color(0.85, 0.8, 0.66), Vector3(-20, 0, 0))
+	s.commit(self)
 	Greybox.label(self, "GROUP DRILL\nPractise your role with stand-in allies", Vector3(0, 4.3, 0), 30)
 
 

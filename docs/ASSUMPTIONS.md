@@ -364,3 +364,19 @@ Fourteen features were built side by side, and some overlapped. These are the ch
 | A211 | A deleted character's file is renamed to `.deleted`, not erased, so it can be rescued by hand. | `scripts/core/character_store.gd` `remove` | New |
 | A212 | Change character isn't possible in a party: you leave the party first. | `scripts/ui/settings_menu.gd` | New |
 | A213 | The class stones stand north-east of Rune Square, behind Market Row. | `scripts/levels/runewick.gd` | New |
+
+## Environment art (2026-12-25)
+
+| ID | Assumption | Where | Kind |
+| --- | --- | --- | --- |
+| A240 | Scenery is built by code from simple shapes, not from downloaded asset packs: free, no licences, one style, quick to tweak. Single props can be swapped for pack models later. | `scripts/scenery/` | New |
+| A241 | Runewick is always at dusk with northern lights. | `data/scenery/runewick.tres` | New |
+| A242 | The Training Yard is a wooden ring fort in the morning. Its palisade now stops you walking off the edge. | `scripts/levels/training_yard.gd` | New |
+| A243 | Saltgrave Barrow is open to the sky, though it is a burial mound, so the camera never hits a roof and warnings stay easy to see. | `scripts/scenery/saltgrave_scenery.gd` | New |
+| A244 | Each area of the barrow has its own light: sand, drowned blue, green (Stonecircle), violet (Morrigh), cold blue (Hrafnkel). | `data/scenery/saltgrave_*.tres` | New |
+| A245 | Wispmire Hollow is open to walk through without enemies or loot. Sizes are a first try. | `scripts/levels/wispmire_hollow.gd` | New |
+| A246 | Training dummies are straw. Dummies and shopkeepers got a simple look, because a bare capsule in a dressed town looks broken. Real character art is still to come. | `scripts/models/dummy_model.gd`, `scripts/hub/trader_figure.gd` | New |
+| A247 | Runes on scenery are real Elder Futhark letters. Three that modern hate groups use as symbols (sowilo, tiwaz, othala) are left out. | `scripts/scenery/runes.gd` | New |
+| A248 | An **Extra scenery** setting (on by default) hides grass, smoke, mist and birds for slow laptops. | `scripts/core/settings_data.gd` | New |
+| A249 | Cairnmoor waits for its own pass. It only got the new water and portals. | `scripts/levels/cairnmoor.gd` | New |
+| A250 | The scenery limits (lamps, triangles, meshes) are guesses, because it was only run without a real graphics card. | `tests/scenery_shots.json` (`rules`) | New |

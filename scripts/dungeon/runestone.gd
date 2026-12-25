@@ -27,13 +27,26 @@ func _ready() -> void:
 	shape.shape = bs
 	shape.position.y = 2.25
 	stone.add_child(shape)
-	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(2.4, 4.5, 0.8)
-	mi.mesh = bm
-	mi.material_override = Greybox.material(Color(0.38, 0.38, 0.42))
-	mi.position.y = 2.25
-	stone.add_child(mi)
+	var s := Sculpt.new(90)
+	var grey := Color(0.46, 0.48, 0.53)
+	s.box(Vector3(3.4, 0.3, 1.8), Vector3(0, 0.15, 0), grey.darkened(0.2), Vector3.ZERO, Vector2(0.94, 0.9))
+	s.box(Vector3(2.4, 3.7, 0.8), Vector3(0, 1.85, 0), grey, Vector3.ZERO, Vector2(0.94, 1.0))
+	s.box(Vector3(2.25, 0.85, 0.8), Vector3(0, 4.1, 0), grey, Vector3.ZERO, Vector2(0.55, 1.0))
+	# A serpent border, and the name someone scratched out.
+	s.layer = Sculpt.Layer.GLOW
+	var gold := Color(0.95, 0.72, 0.32)
+	for side: float in [-1.0, 1.0]:
+		var last := Vector3(side * 0.95, 0.4, 0.42)
+		for i in range(1, 19):
+			var t := i / 18.0
+			var p := Vector3(side * (0.95 - t * 0.12 + sin(t * 20.0) * 0.06 - smoothstep(0.86, 1.0, t) * 0.5), 0.4 + t * 3.9, 0.42)
+			s.quad(last + Vector3(-0.035, 0, 0), last + Vector3(0.035, 0, 0), p + Vector3(0.035, 0, 0), p + Vector3(-0.035, 0, 0), gold)
+			last = p
+	RuneShapes.row(s, 1, 4, Vector3(0, 0.75, 0.42), 0.4, 0.36, gold)
+	s.layer = Sculpt.Layer.SOLID
+	for i in 7:
+		s.box(Vector3(1.3, 0.05, 0.03), Vector3(s.rng.randf_range(-0.1, 0.1), 0.72 + i * 0.08, 0.425), Color(0.12, 0.12, 0.14), Vector3(0, 0, s.rng.randf_range(-24, 24)))
+	s.commit(stone, 0.0, 1.0)
 	Greybox.label(self, "Hrafnkel's Runestone", Vector3(0, 5.2, 0), 40)
 	set_grooves(3)
 
