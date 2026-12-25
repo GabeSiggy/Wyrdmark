@@ -13,6 +13,7 @@ var lengths: Array = []
 var said: int = 0
 var line_ends: float = 0.0
 var clock: float = 0.0
+var backdrop := TextureRect.new()
 var pointer := Polygon2D.new()
 var caption := Label.new()
 
@@ -23,9 +24,11 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	clock += delta
-	# The world behind an open window needn't be sharp, and recording is much faster this way.
-	if screen != null:
-		get_viewport().scaling_3d_scale = 0.35 if screen.visible else 0.8
+	# You stand still while the window is open, so a still picture of the world stands in for it.
+	# Recording without a graphics card is several times faster that way.
+	if backdrop.texture != null:
+		backdrop.visible = screen.visible
+		get_viewport().disable_3d = screen.visible
 
 
 func wait(seconds: float) -> void:
@@ -159,6 +162,29 @@ func _stage() -> void:
 	pointer.add_child(edge)
 	pointer.position = Vector2(1000, 560)
 	layer.add_child(pointer)
+	if DisplayServer.get_name() != "headless":
+		await _photograph_world()
+
+
+func _photograph_world() -> void:
+	var hidden: Array[CanvasLayer] = []
+	for n in get_tree().root.find_children("*", "CanvasLayer", true, false):
+		if (n as CanvasLayer).visible:
+			(n as CanvasLayer).visible = false
+			hidden.append(n)
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	backdrop.texture = ImageTexture.create_from_image(get_viewport().get_texture().get_image())
+	for n in hidden:
+		n.visible = true
+	var layer := CanvasLayer.new()
+	layer.layer = -10
+	add_child(layer)
+	backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	backdrop.visible = false
+	layer.add_child(backdrop)
 
 
 func run() -> void:
