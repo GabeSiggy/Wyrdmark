@@ -1,0 +1,765 @@
+{
+	"intro": [
+		{
+			"say": "Every class in Wyrdmark now has four or five spenders. Here is what each one does, and when to press it.",
+			"rows": [
+				{
+					"text": "Stormcaller 5, Barrow Knight 4, Ogham Seer 4"
+				}
+			],
+			"head": "Wyrdmark: the new spenders",
+			"do": []
+		},
+		{
+			"say": "Quick reminder. Builders carve runes on your Rune Slate, up to three. A spender reads those runes, then clears the Slate.",
+			"rows": [
+				{
+					"runes": [
+						"spark"
+					],
+					"text": "A builder carves one rune"
+				},
+				{
+					"runes": [
+						"spark",
+						"spark",
+						"spark"
+					],
+					"text": "Three runes: the Slate is full"
+				},
+				{
+					"runes": [],
+					"text": "A spender uses them all"
+				}
+			],
+			"head": "How a spender works",
+			"do": []
+		},
+		{
+			"say": "Three of the same rune is a Triad. A mix is a Weave. Both add a named bonus. So the runes you carve decide what the spender does, and now you also choose which spender.",
+			"rows": [
+				{
+					"runes": [
+						"spark",
+						"spark",
+						"spark"
+					],
+					"text": "Triad: all the same"
+				},
+				{
+					"runes": [
+						"spark",
+						"spark",
+						"tide"
+					],
+					"text": "Weave: a mix (Stormcaller)"
+				},
+				{
+					"runes": [
+						"grave",
+						"bone",
+						"blood"
+					],
+					"text": "Weave: one of each (Knight and Seer)"
+				}
+			],
+			"head": "Triads and Weaves",
+			"do": []
+		}
+	],
+	"stormcaller": [
+		{
+			"say": "The Stormcaller. All five spenders can go on your bar. The text above the Slate shows what each one would do right now.",
+			"do": [
+				[
+					"fill",
+					"spark",
+					"spark",
+					"spark"
+				],
+				[
+					"wait",
+					3
+				]
+			]
+		},
+		{
+			"say": "Call the Thunderhead is the original. Soak the pack first, and three Sparks hit everyone. It is still the best on a Soaked pack.",
+			"spender": "call_the_thunderhead",
+			"when": "The pack is Soaked",
+			"runes": [
+				"spark",
+				"spark",
+				"spark"
+			],
+			"pattern": "Thunderstorm",
+			"do": [
+				[
+					"soak"
+				],
+				[
+					"fill",
+					"spark",
+					"spark",
+					"spark"
+				],
+				[
+					"use",
+					"call_the_thunderhead"
+				],
+				[
+					"wait",
+					2
+				]
+			]
+		},
+		{
+			"say": "Hammerfall is the melee one. You walk up and punch. It is the hardest single hit the class has, because standing there is dangerous.",
+			"spender": "hammerfall",
+			"when": "You dare to stand next to one enemy",
+			"runes": [
+				"spark",
+				"spark",
+				"spark"
+			],
+			"pattern": "Shockfront: hits everyone within 5m",
+			"do": [
+				[
+					"near"
+				],
+				[
+					"fill",
+					"spark",
+					"spark",
+					"spark"
+				],
+				[
+					"use",
+					"hammerfall"
+				],
+				[
+					"wait",
+					2
+				]
+			]
+		},
+		{
+			"say": "With three Tides it becomes Breakwater. It Soaks enemies, throws them back, and shields you.",
+			"spender": "hammerfall",
+			"when": "You dare to stand next to one enemy",
+			"runes": [
+				"tide",
+				"tide",
+				"tide"
+			],
+			"pattern": "Breakwater: Soaks and throws trash back",
+			"do": [
+				[
+					"near"
+				],
+				[
+					"fill",
+					"tide",
+					"tide",
+					"tide"
+				],
+				[
+					"use",
+					"hammerfall"
+				],
+				[
+					"wait",
+					2
+				]
+			]
+		},
+		{
+			"say": "Skyspear is an aimed line, so line enemies up. Three Sparks make it fly back and hit them again. It doesn't need Soaked targets.",
+			"spender": "skyspear",
+			"when": "Enemies are lined up, or dry",
+			"runes": [
+				"spark",
+				"spark",
+				"spark"
+			],
+			"pattern": "Returning Bolt: hits again on the way back",
+			"do": [
+				[
+					"line"
+				],
+				[
+					"fill",
+					"spark",
+					"spark",
+					"spark"
+				],
+				[
+					"use",
+					"skyspear"
+				],
+				[
+					"wait",
+					2
+				]
+			]
+		},
+		{
+			"say": "Three Tides turn it into Tidal Bore, a wave that carries the whole line away from you.",
+			"spender": "skyspear",
+			"when": "Enemies are lined up, or dry",
+			"runes": [
+				"tide",
+				"tide",
+				"tide"
+			],
+			"pattern": "Tidal Bore: carries trash to the far end",
+			"do": [
+				[
+					"line"
+				],
+				[
+					"fill",
+					"tide",
+					"tide",
+					"tide"
+				],
+				[
+					"use",
+					"skyspear"
+				],
+				[
+					"wait",
+					2
+				]
+			]
+		},
+		{
+			"say": "Storm Mantle wraps the storm around you for eight seconds. It keeps zapping while you walk, so use it when a boss makes you move.",
+			"spender": "storm_mantle",
+			"when": "You must keep moving, or need a shield",
+			"runes": [
+				"spark",
+				"spark",
+				"spark"
+			],
+			"pattern": "Thundercoat: zaps everyone near you",
+			"do": [
+				[
+					"near"
+				],
+				[
+					"fill",
+					"spark",
+					"spark",
+					"spark"
+				],
+				[
+					"use",
+					"storm_mantle"
+				],
+				[
+					"walk",
+					"move_left",
+					1.6
+				],
+				[
+					"walk",
+					"move_right",
+					3.2
+				],
+				[
+					"walk",
+					"move_left",
+					1.6
+				]
+			]
+		},
+		{
+			"say": "Hanging Storm puts a cloud over one enemy for ten seconds. Start a long fight with it, then build again and use a second spender on top.",
+			"spender": "hanging_storm",
+			"when": "The fight lasts ten more seconds",
+			"runes": [
+				"spark",
+				"spark",
+				"spark"
+			],
+			"pattern": "Forked Storm: strikes a second enemy too",
+			"do": [
+				[
+					"fill",
+					"spark",
+					"spark",
+					"spark"
+				],
+				[
+					"use",
+					"hanging_storm"
+				],
+				[
+					"wait",
+					3
+				],
+				[
+					"soak"
+				],
+				[
+					"fill",
+					"spark",
+					"spark",
+					"spark"
+				],
+				[
+					"use",
+					"call_the_thunderhead"
+				],
+				[
+					"wait",
+					3
+				]
+			]
+		}
+	],
+	"barrow_knight": [
+		{
+			"say": "The Barrow Knight. Barrow Verdict is the original. It hits hard in front of you, and Bone and Blood runes give the biggest shield and heal.",
+			"spender": "barrow_verdict",
+			"when": "You want burst, or the biggest shield and heal",
+			"runes": [
+				"grave",
+				"grave",
+				"grave"
+			],
+			"pattern": "Grave Triad: hits in a cone",
+			"do": [
+				[
+					"near"
+				],
+				[
+					"fill",
+					"grave",
+					"grave",
+					"grave"
+				],
+				[
+					"use",
+					"barrow_verdict"
+				],
+				[
+					"wait",
+					2
+				]
+			]
+		},
+		{
+			"say": "Grave Volley is the ranged one. A tank can finally hurt things from thirty meters away.",
+			"spender": "grave_volley",
+			"when": "The enemies are over there",
+			"runes": [
+				"grave",
+				"grave",
+				"grave"
+			],
+			"pattern": "Spear Rain: hits the whole group",
+			"do": [
+				[
+					"far"
+				],
+				[
+					"fill",
+					"grave",
+					"grave",
+					"grave"
+				],
+				[
+					"use",
+					"grave_volley"
+				],
+				[
+					"wait",
+					2
+				]
+			]
+		},
+		{
+			"say": "Three Bloods change it completely. Red Tether drags the whole group to you.",
+			"spender": "grave_volley",
+			"when": "The enemies are over there",
+			"runes": [
+				"blood",
+				"blood",
+				"blood"
+			],
+			"pattern": "Red Tether: drags the group to you",
+			"do": [
+				[
+					"far"
+				],
+				[
+					"fill",
+					"blood",
+					"blood",
+					"blood"
+				],
+				[
+					"use",
+					"grave_volley"
+				],
+				[
+					"wait",
+					2.5
+				]
+			]
+		},
+		{
+			"say": "Bonewhirl is for when you are surrounded. You spin for four seconds and can keep walking. Three Graves make the circle wider.",
+			"spender": "bonewhirl",
+			"when": "You are surrounded, or need to keep walking",
+			"runes": [
+				"grave",
+				"grave",
+				"grave"
+			],
+			"pattern": "Wide Swing: reaches 9m",
+			"do": [
+				[
+					"middle"
+				],
+				[
+					"fill",
+					"grave",
+					"grave",
+					"grave"
+				],
+				[
+					"use",
+					"bonewhirl"
+				],
+				[
+					"walk",
+					"move_left",
+					1.5
+				],
+				[
+					"walk",
+					"move_right",
+					2.5
+				]
+			]
+		},
+		{
+			"say": "Headsman's Due is a finisher. Below thirty five percent health it hits sixty percent harder, and a kill with three Graves gives two of them back.",
+			"spender": "headsmans_due",
+			"when": "One enemy is below 35% health",
+			"runes": [
+				"grave",
+				"grave",
+				"grave"
+			],
+			"pattern": "Clean Cut: a kill gives back 2 Graves",
+			"do": [
+				[
+					"near"
+				],
+				[
+					"low"
+				],
+				[
+					"fill",
+					"grave",
+					"grave",
+					"grave"
+				],
+				[
+					"use",
+					"headsmans_due"
+				],
+				[
+					"wait",
+					2
+				]
+			]
+		},
+		{
+			"say": "One of each rune makes it Dread Sentence, which interrupts. That is a second interrupt, if you kept the right runes for it.",
+			"spender": "headsmans_due",
+			"when": "You must stop a cast",
+			"runes": [
+				"grave",
+				"bone",
+				"blood"
+			],
+			"pattern": "Dread Sentence: interrupts",
+			"do": [
+				[
+					"near"
+				],
+				[
+					"fill",
+					"grave",
+					"bone",
+					"blood"
+				],
+				[
+					"use",
+					"headsmans_due"
+				],
+				[
+					"wait",
+					2
+				]
+			]
+		}
+	],
+	"ogham_seer": [
+		{
+			"say": "The Ogham Seer. Raise Ogham Stone is the original. Plant it where people stand still, and it heals the most over time.",
+			"spender": "raise_ogham_stone",
+			"when": "People will stand still",
+			"runes": [
+				"birch",
+				"birch",
+				"birch"
+			],
+			"pattern": "Birch Triad",
+			"do": [
+				[
+					"ally"
+				],
+				[
+					"hurt",
+					0.45
+				],
+				[
+					"fill",
+					"birch",
+					"birch",
+					"birch"
+				],
+				[
+					"use",
+					"raise_ogham_stone"
+				],
+				[
+					"wait",
+					4
+				]
+			]
+		},
+		{
+			"say": "Thornquake is the melee one. You run into the fight and stomp. It hurts enemies close to you, and Birch and Rowan runes heal and shield your friends.",
+			"spender": "thornquake",
+			"when": "The group is hurt now, and you are in the middle",
+			"runes": [
+				"hawthorn",
+				"hawthorn",
+				"hawthorn"
+			],
+			"pattern": "Brambles: enemies bleed",
+			"do": [
+				[
+					"middle"
+				],
+				[
+					"fill",
+					"hawthorn",
+					"hawthorn",
+					"hawthorn"
+				],
+				[
+					"use",
+					"thornquake"
+				],
+				[
+					"wait",
+					3
+				]
+			]
+		},
+		{
+			"say": "Menhir Shot is one huge stone that you aim. On a friend it is a big, fast heal. Three Birches also leave a Seed Pebble behind.",
+			"spender": "menhir_shot",
+			"when": "One ally is about to die",
+			"runes": [
+				"birch",
+				"birch",
+				"birch"
+			],
+			"pattern": "Lifestone: leaves a Seed Pebble",
+			"do": [
+				[
+					"ally"
+				],
+				[
+					"hurt",
+					0.25
+				],
+				[
+					"fill",
+					"birch",
+					"birch",
+					"birch"
+				],
+				[
+					"use",
+					"menhir_shot"
+				],
+				[
+					"wait",
+					3
+				]
+			]
+		},
+		{
+			"say": "On an enemy, the same button is a heavy hit. Three Hawthorns make it shatter and hurt everyone close by.",
+			"spender": "menhir_shot",
+			"when": "One enemy should die",
+			"runes": [
+				"hawthorn",
+				"hawthorn",
+				"hawthorn"
+			],
+			"pattern": "Shatterstone: hits enemies around it",
+			"do": [
+				[
+					"far"
+				],
+				[
+					"fill",
+					"hawthorn",
+					"hawthorn",
+					"hawthorn"
+				],
+				[
+					"use",
+					"menhir_shot"
+				],
+				[
+					"wait",
+					2.5
+				]
+			]
+		},
+		{
+			"say": "Walking Grove grows around you and follows you for ten seconds. Use it when the fight keeps moving and a planted stone would be left behind.",
+			"spender": "walking_grove",
+			"when": "The fight keeps moving",
+			"runes": [
+				"birch",
+				"rowan",
+				"hawthorn"
+			],
+			"pattern": "Wildwood Stride: you move 20% faster",
+			"do": [
+				[
+					"near"
+				],
+				[
+					"hurt",
+					0.5
+				],
+				[
+					"fill",
+					"birch",
+					"rowan",
+					"hawthorn"
+				],
+				[
+					"use",
+					"walking_grove"
+				],
+				[
+					"walk",
+					"move_left",
+					2
+				],
+				[
+					"walk",
+					"move_right",
+					4
+				],
+				[
+					"walk",
+					"move_left",
+					2
+				]
+			]
+		}
+	],
+	"outro": [
+		{
+			"say": "Last, your idea for later. Gear could add rune slots, so a Slate could hold four or five runes. This is written down, not built.",
+			"rows": [
+				{
+					"runes": [
+						"spark",
+						"spark",
+						"tide"
+					],
+					"text": "Today: 3 runes"
+				},
+				{
+					"runes": [
+						"spark",
+						"spark",
+						"spark",
+						"spark",
+						"tide"
+					],
+					"text": "Later: up to 5, from set pieces, runes or enchants"
+				}
+			],
+			"head": "Future idea: a bigger Rune Slate",
+			"do": []
+		},
+		{
+			"say": "Your three examples: three water and two sparks is the puddle we have today. One water and four sparks is a smaller puddle with stronger lightning. Four water and one spark pulls enemies in, with a small zap that interrupts them.",
+			"rows": [
+				{
+					"runes": [
+						"tide",
+						"tide",
+						"tide",
+						"spark",
+						"spark"
+					],
+					"text": "Today's shocking puddle"
+				},
+				{
+					"runes": [
+						"tide",
+						"spark",
+						"spark",
+						"spark",
+						"spark"
+					],
+					"text": "Smaller puddle, stronger lightning"
+				},
+				{
+					"runes": [
+						"tide",
+						"tide",
+						"tide",
+						"tide",
+						"spark"
+					],
+					"text": "Pull in, small zap, interrupt"
+				}
+			],
+			"head": "Your examples, with 5 runes",
+			"do": []
+		},
+		{
+			"say": "The new spenders already count runes instead of expecting three, so they are ready for it. Try them in the Training Yard, and tell me which one you never press.",
+			"rows": [
+				{
+					"text": "Press P in the game, pick a key, then pick a spender"
+				},
+				{
+					"text": "All numbers and names are first guesses"
+				}
+			],
+			"head": "Try them",
+			"do": []
+		}
+	]
+}

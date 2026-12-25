@@ -126,7 +126,36 @@ No new class or party buff. The cards change like this (I13):
 
 ## Comparison (SP8)
 
-COMPARE_TABLE
+Measured on 2026-12-25 with `--autotest=spenders --compare`: the Training Yard pack, best gear, solo, no crits, over 13 seconds. "One" is the damage to the main target. "All" is everyone together. Each row uses 3 of the class's damage rune.
+
+| Stormcaller, 3 Spark | One (Soaked) | All (Soaked) | One (dry) | All (dry) |
+| --- | --- | --- | --- | --- |
+| Call the Thunderhead | 6,240 | **23,520** | 3,600 | 5,520 |
+| Hammerfall | **7,440** | 10,080 | **6,199** | 8,400 |
+| Skyspear (only 1 enemy on the line) | 4,800 | 4,800 | 3,999 | 3,999 |
+| Storm Mantle | 4,608 | 13,824 | 3,840 | **11,520** |
+| Hanging Storm | 6,120 | 12,240 | 5,100 | 10,200 |
+
+| Barrow Knight, 3 Grave | One | All |
+| --- | --- | --- |
+| Barrow Verdict | **4,275** | 12,825 |
+| Grave Volley | 3,534 | 10,602 |
+| Bonewhirl | 3,648 | **18,240** |
+| Headsman's Due | 3,990 (6,384 below 35% health) | 3,990 |
+
+| Ogham Seer, 3 Hawthorn | One | All |
+| --- | --- | --- |
+| Raise Ogham Stone | 1,732 | **8,662** |
+| Thornquake | **2,873** | 3,027 |
+| Menhir Shot | 2,394 | 4,788 |
+| Walking Grove | 1,890 | 1,890 |
+
+What it says:
+
+- Each class has a different winner for one enemy and for a pack.
+- Storm Mantle wins on a dry pack, so it is good before you have Soaked anything. Once enemies are Soaked, Thunderhead is far ahead.
+- Thornquake and Walking Grove look low on "All" because the dummies stand far apart. They hit everyone in reach.
+- A test bot also cleared the first five Saltgrave packs twice with each spender. No spender was far ahead or behind, but the bot doesn't dodge and dies a lot, so its times jump around too much to rank them. A person has to play this (SPT7).
 
 ## Tasks
 
