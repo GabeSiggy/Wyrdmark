@@ -185,8 +185,12 @@ func bot_tank_drill(p: Player, d: GroupDrill) -> void:
 	var samples := 0
 	while t < 16.0 and not hus.is_dead:
 		# A good DPS or healer eases off when the threat warning shows (G11).
+		# Being pulled in the fight gives everyone 1 threat, so only ease off once yours is real.
 		var warn := GroupRolesTuning.load_default().threat_warning_share
-		if not (hus.threat.current != p and hus.threat.share(p) >= warn):
+		var too_much := hus.threat.threat_of(p) > 100.0 and hus.threat.share(p) >= warn
+		if p.party_class_id() == &"ogham_seer" and tank.health < tank.max_health * 0.9:
+			heal_ally(p, tank)
+		elif hus.threat.current == p or not too_much:
 			ClassBot.step(p, hus, true)
 		await wait(0.1)
 		t += 0.1
@@ -201,6 +205,19 @@ func bot_tank_drill(p: Player, d: GroupDrill) -> void:
 			held += 1
 	check(share >= 0.5, "G6 G12 the Shieldbearer kept the Huscarl %d%% of the time (tank %d vs you %d threat)" % [int(share * 100.0), int(hus.threat.threat_of(tank)), int(hus.threat.threat_of(p))])
 	check(held >= 1, "G12 the Shieldbearer holds %d enemies" % held)
+
+
+## The Seer stands behind a hurt ally, out of the enemies' reach, and heals them with Pebble Shot.
+func heal_ally(p: Player, ally: Node3D) -> void:
+	var away := ally.global_position - drill().enemies[0].global_position
+	away.y = 0.0
+	p.global_position = ally.global_position + away.normalized() * 6.0 + Vector3(0, 0.3, 0)
+	p.camera_yaw = atan2(away.x, away.z)
+	p.rotation.y = p.camera_yaw
+	if p.combat.casting != null:
+		return
+	if not ClassBot.use(p.combat, &"pebble_shot"):
+		ClassBot.use(p.combat, &"grind")
 
 
 func _name(n: Object) -> String:

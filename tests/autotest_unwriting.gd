@@ -3,6 +3,15 @@ extends Node
 ##   godot --headless --path . res://scenes/saltgrave_barrow.tscn -- --autotest=unwriting
 
 
+var failures: int = 0
+
+
+func check(ok: bool, what: String) -> void:
+	print(("  ok   " if ok else "  FAIL ") + what)
+	if not ok:
+		failures += 1
+
+
 func wait(s: float) -> void:
 	await get_tree().create_timer(s).timeout
 
@@ -24,18 +33,21 @@ func go() -> void:
 	await wait(1.0)
 	print("phase ", h.phase)
 	await wait(77.0)
-	print("unwritten ", h.unwritten, " runestone active ", h.runestone.active)
+	check(h.unwritten and not h.runestone.active, "the Unwriting happens when the name isn't carved in time")
 	var ghosts := func() -> int:
 		var n := 0
 		for e in p.targeting.alive_enemies():
 			if e is Enemy and (e as Enemy).data.id == &"hunt_ghost":
 				n += 1
 		return n
-	print("ghosts after 2s: ", ghosts.call())
+	var first_wave: int = ghosts.call()
+	check(first_wave >= 1, "the first Hunt wave comes (%d ghosts)" % first_wave)
 	await wait(11.0)
-	print("ghosts after 13s: ", ghosts.call(), " (waves 1+2+3 minus any that faded)")
+	var later: int = ghosts.call()
+	check(later > first_wave, "the Hunt grows with each wave (%d ghosts)" % later)
 	h.health = 1.0
 	p.combat.deal_damage(h, 1000.0, &"lightning", null, "test")
 	await wait(1.0)
-	print("dead ", h.is_dead, " bag items before ", bag_before, " after ", Game.bag.used())
-	get_tree().quit()
+	check(h.is_dead, "he can still be killed after the Unwriting")
+	check(Game.bag.used() > bag_before, "the kill still drops loot")
+	get_tree().quit(1 if failures > 0 else 0)
