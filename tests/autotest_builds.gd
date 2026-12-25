@@ -51,13 +51,13 @@ func run() -> void:
 	hud.loadout_screen._select_slot(4)
 	hud.loadout_screen._place("static_arc")
 	await wait(0.2)
-	check(c.slot_of(&"static_arc") == 4 and c.abilities[2] == null, "C17 moving Static Arc to Flex 5 empties Flex 3 and the bar follows")
+	check(c.slot_of(&"static_arc") == 4 and c.slot_of(&"downpour") == 2, "U5 moving Static Arc to key 5 swaps it with Downpour and the bar follows")
 	var cd_before := 0.0
 	c.cooldowns.start(&"downpour", 20.0)
 	cd_before = c.cooldowns.remaining(&"downpour")
-	hud.loadout_screen._select_slot(2)
+	hud.loadout_screen._select_slot(0)
 	hud.loadout_screen._place("downpour")
-	check(c.slot_of(&"downpour") == 2 and c.cooldowns.remaining(&"downpour") > cd_before - 1.0, "C20 a swapped ability keeps its cooldown")
+	check(c.slot_of(&"downpour") == 0 and c.cooldowns.remaining(&"downpour") > cd_before - 1.0, "C20 a swapped ability keeps its cooldown")
 	await shot("loadout_screen_changed")
 	# Build code round trip on the live character
 	hud.loadout_screen._copy_code()
@@ -67,7 +67,7 @@ func run() -> void:
 	check(Game.loadout_book(c.class_id).active == 1 and c.slot_of(&"downpour") == 4, "C22 switching to Loadout 2 changes the whole bar")
 	hud.loadout_screen._code_edit.text = code
 	hud.loadout_screen._load_code()
-	check(c.slot_of(&"downpour") == 2, "B8 loading the code puts that build on Loadout 2")
+	check(c.slot_of(&"downpour") == 0, "B8 loading the code puts that build on Loadout 2")
 	hud.loadout_screen._code_edit.text = "WM1-BK-123456789ABC-DE-Q"
 	hud.loadout_screen._load_code()
 	check(String(hud.loadout_screen._status.text).contains("isn't") or String(hud.loadout_screen._status.text).contains("typo") or String(hud.loadout_screen._status.text).contains("for the"), "B9 a bad code is refused: " + hud.loadout_screen._status.text)

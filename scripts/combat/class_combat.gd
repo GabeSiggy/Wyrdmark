@@ -358,6 +358,15 @@ func slot_of(id: StringName) -> int:
 	return -1
 
 
+## The first bar slot holding an ability of this kind (-1 if none). Any ability can sit on any key
+## (U1), so nothing may assume which slot that is.
+func slot_of_kind(kind: StringName) -> int:
+	for i in abilities.size():
+		if abilities[i] != null and abilities[i].slot_kind == kind:
+			return i
+	return -1
+
+
 # ---------------------------------------------------------------- input and loop
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -711,9 +720,9 @@ func set_loadout(l: Loadout) -> String:
 	var why := swap_blocked_reason()
 	if why != "":
 		return why
-	var bad := l.invalid_slots(pool_kinds())
-	if not bad.is_empty():
-		return "Fill the empty %s slot first" % Loadout.slot_label(bad[0])
+	why = l.why_invalid(pool_kinds())
+	if why != "":
+		return why
 	var book := Game.loadout_book(class_id)
 	var keep_name := book.current().name
 	book.loadouts[book.active] = l.copy()

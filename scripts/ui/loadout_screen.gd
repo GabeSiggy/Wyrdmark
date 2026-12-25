@@ -102,7 +102,7 @@ func _on_open() -> void:
 func _on_close() -> void:
 	_code_edit.release_focus()
 	if not working.is_valid(combat.pool_kinds()):
-		Game.announce("Loadout not changed: it had an empty slot.", Color(1.0, 0.6, 0.4))
+		Game.announce("Loadout not changed: it was missing something it needs.", Color(1.0, 0.6, 0.4))
 
 
 # ---------------------------------------------------------------- drawing
@@ -116,8 +116,7 @@ func _refresh() -> void:
 	for i in _slot_buttons.size():
 		var a := _ability_in(i)
 		var key := Settings.key_for(Loadout.SLOT_ACTIONS[i]) if i < Loadout.SLOT_COUNT else "-"
-		var lock := "  (fixed)" if Loadout.is_fixed(i) else ""
-		_slot_buttons[i].text = "%s  %s: %s%s" % [key, Loadout.slot_label(i), a.display_name if a != null else "empty", lock]
+		_slot_buttons[i].text = "%s: %s" % [key, a.display_name if a != null else "empty"]
 		var col := Color.WHITE
 		if bad.has(i):
 			col = Color(1.0, 0.45, 0.4)
@@ -126,8 +125,6 @@ func _refresh() -> void:
 		_slot_buttons[i].modulate = col
 	for c in _pool_box.get_children():
 		c.queue_free()
-	var kind := Loadout.kind_of_slot(selected_slot)
-	_pool_box.add_child(GameWindow.label("Abilities for the %s slot:" % Loadout.slot_label(selected_slot), 15, Color(0.75, 0.85, 1.0)))
 	var shown := 0
 	for f: String in combat.class_data.pool:
 		var a := combat.pool[f] as AbilityData
@@ -147,8 +144,6 @@ func _refresh() -> void:
 		shown += 1
 	if shown == 0:
 		_pool_box.add_child(GameWindow.label("Nothing fits this slot with that filter.", 14, Color(0.7, 0.7, 0.75)))
-	if kind in Loadout.FIXED_KINDS:
-		_pool_box.add_child(GameWindow.label("This slot always holds your class's own ability.", 14, Color(0.7, 0.7, 0.75)))
 
 
 func _show_detail(a: AbilityData) -> void:
@@ -211,8 +206,7 @@ func _slot_gui_input(i: int, ev: InputEvent) -> void:
 
 
 func _place(file: String) -> void:
-	var a := combat.pool[file] as AbilityData
-	var why := working.place(selected_slot, file, StringName(a.slot_kind))
+	var why := working.place(selected_slot, file, combat.pool_kinds())
 	if why != "":
 		_status.text = why
 		return
@@ -221,11 +215,6 @@ func _place(file: String) -> void:
 
 ## Puts the working loadout on the bar if it is valid; otherwise says which slot needs filling.
 func _commit() -> void:
-	var bad := working.invalid_slots(combat.pool_kinds())
-	if not bad.is_empty():
-		_status.text = "Fill the %s slot (red) before this loadout can be used." % Loadout.slot_label(bad[0])
-		_refresh()
-		return
 	var why := combat.set_loadout(working)
 	_status.text = why if why != "" else "Saved to %s." % Game.loadout_book(combat.class_id).current().name
 	if why != "":

@@ -493,44 +493,63 @@ func _kinds(c: StringName) -> Dictionary:
 	return Loadout.kinds_of(cd.load_pool())
 
 
-func test_c16_c17_slot_rules() -> void:
-	var l := Loadout.new()
-	check(l.place(0, "drench", &"core") == "", "C16 a Core ability fits a Core slot")
-	check(l.place(2, "drench", &"core") == "", "C16 a Core ability fits a Flex slot")
-	check(l.slots[0] == "" and l.slots[2] == "drench", "C17 placing it again moves it and empties the first slot")
-	check(l.place(0, "tidal_surge", &"flex") != "", "C16 a Flex ability does not fit a Core slot")
-	check(l.place(6, "riptide", &"movement") != "", "C16 Movement does not fit the Ultimate slot")
-	check(l.place(5, "drench", &"core") != "", "C16 the Spender slot can't be changed")
-	check(l.place(12, "static", &"passive") == "", "C16 passives go in passive slots")
-	check(l.place(9, "static", &"passive") != "", "C16 a passive does not fit a Guard slot")
-
-
-func test_c18_required_slots() -> void:
-	var cd := load("res://data/classes/stormcaller.tres") as ClassData
-	var l := Loadout.from_list(cd.default_loadout)
+func test_u1_u3_u5_placing() -> void:
 	var kinds := _kinds(&"stormcaller")
-	check(l.is_valid(kinds), "C18 the default Stormcaller loadout is valid")
-	l.clear_slot(0)
-	check(l.invalid_slots(kinds) == [0], "C18 an empty Core slot is refused and pointed out")
-	l = Loadout.from_list(cd.default_loadout)
-	l.clear_slot(8)
-	check(not l.is_valid(kinds), "C18 an empty Movement slot is refused")
-	l = Loadout.from_list(cd.default_loadout)
-	l.clear_slot(10)
-	check(not l.is_valid(kinds), "C18 an empty Guard slot is refused")
-	l = Loadout.from_list(cd.default_loadout)
-	l.clear_slot(3)
-	check(l.is_valid(kinds), "C18 an empty Flex slot is allowed")
+	var fits_all := true
+	for f: String in kinds:
+		for i in Loadout.SLOT_COUNT + Loadout.PASSIVE_COUNT:
+			if (Loadout.new().place(i, f, kinds) == "") != ((kinds[f] == &"passive") == (i >= Loadout.SLOT_COUNT)):
+				fits_all = false
+	check(fits_all, "U1 every ability fits every key, and passives fit only passive slots")
+	check(Loadout.new().place(0, "barrow_cleave", kinds) != "", "U1 another class's ability is refused")
+	var l := _default(&"stormcaller")
+	l.place(5, "drench", kinds)
+	check(l.slots[5] == "drench" and l.slots[0] == "call_the_thunderhead", "U5 placing a slotted ability swaps the two keys")
+	l.place(0, "thunderbird_form", kinds)
+	check(l.slots[0] == "thunderbird_form" and l.slots[6] == "call_the_thunderhead" and not l.slots.has("maelstrom"), "U3 a second Ultimate replaces the first, and the key's old ability moves over")
+	check(l.is_valid(kinds), "U3 the build still works after that")
+	l.slots[1] = "maelstrom"
+	check(l.invalid_slots(kinds) == [1], "U3 a save or code with two Ultimates is caught")
+
+
+func test_u2_u4_u6_what_a_build_needs() -> void:
+	var kinds := _kinds(&"stormcaller")
+	var l := _default(&"stormcaller")
+	check(l.is_valid(kinds) and l.warnings(kinds).is_empty(), "U2 the default Stormcaller build is fine, with no warnings")
+	l.clear_slot(5)
+	check(l.why_invalid(kinds).contains("spender"), "U2 a build with no spender is refused and says so")
+	l = _default(&"stormcaller")
+	l.slots = _without(l.slots, &"core", kinds)
+	check(l.why_invalid(kinds).contains("Core"), "U2 a build with no Core ability is refused and says so")
+	l = _default(&"stormcaller")
+	for i in [7, 8, 9, 10]:
+		l.clear_slot(i)
+	check(l.is_valid(kinds) and l.warnings(kinds).size() == 3, "U6 no interrupt, movement or guard is only a warning")
+	# A pretend second spender: any number may be slotted.
+	var two := kinds.duplicate()
+	two["tidal_surge"] = &"spender"
+	check(_default(&"stormcaller").is_valid(two), "U4 a build can hold two spenders")
+
+
+func _default(c: StringName) -> Loadout:
+	return Loadout.from_list(ClassData.of(c).default_loadout)
+
+
+func _without(slots: Array[String], kind: StringName, kinds: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	for f in slots:
+		out.append("" if kinds.get(f, &"") == kind else f)
+	return out
 
 
 func test_c23_default_loadouts_are_valid() -> void:
 	for c: StringName in [&"stormcaller", &"barrow_knight", &"ogham_seer"]:
 		var cd := load("res://data/classes/%s.tres" % c) as ClassData
 		var l := Loadout.from_list(cd.default_loadout)
-		check(l.is_valid(_kinds(c)), "C23 %s default loadout passes C16 and C18" % c)
+		check(l.is_valid(_kinds(c)), "C23 %s default loadout follows the slot rules" % c)
 		var full := true
 		for i in Loadout.SLOT_COUNT + Loadout.PASSIVE_COUNT:
-			if l.slots[i] == "" and Loadout.kind_of_slot(i) != &"role" and Loadout.kind_of_slot(i) != &"flex":
+			if l.slots[i] == "" and not (c == &"stormcaller" and i == 11):  # no role ability yet
 				full = false
 		check(full, "B20 %s default loadout fills every slot the spec lists" % c)
 
@@ -569,13 +588,13 @@ func test_b9_b10_bad_codes() -> void:
 	check(Loadout.from_code("hello", &"stormcaller", cd.pool, kinds).has("error"), "B9 random text is refused")
 	var r := Loadout.from_code(code, &"barrow_knight", cd.pool, kinds, {&"stormcaller": "Stormcaller"})
 	check(r.get("error", "") == "This build is for the Stormcaller.", "B10 a code for another class says which class it is for")
-	# A build with an empty Core slot, made by hand with a valid check letter.
+	# A build with no spender, made by hand with a valid check letter.
 	var l := Loadout.from_list(cd.default_loadout)
-	l.slots[0] = ""
-	check(Loadout.from_code(l.to_code(&"stormcaller", cd.pool), &"stormcaller", cd.pool, kinds).has("error"), "B9 a code with an empty Core slot is refused")
+	l.slots[5] = ""
+	check(Loadout.from_code(l.to_code(&"stormcaller", cd.pool), &"stormcaller", cd.pool, kinds).has("error"), "B9 a code with no spender is refused")
 	l = Loadout.from_list(cd.default_loadout)
-	l.slots[0] = "riptide"  # Movement in a Core slot
-	check(Loadout.from_code(l.to_code(&"stormcaller", cd.pool), &"stormcaller", cd.pool, kinds).has("error"), "B9 a code that breaks C16 is refused")
+	l.slots[0] = "static"  # a passive on a key
+	check(Loadout.from_code(l.to_code(&"stormcaller", cd.pool), &"stormcaller", cd.pool, kinds).has("error"), "B9 a code with a passive on a key is refused")
 
 
 func test_c22_loadout_book_save() -> void:
@@ -583,7 +602,7 @@ func test_c22_loadout_book_save() -> void:
 	var kinds := _kinds(&"stormcaller")
 	var book := LoadoutBook.with_default(Loadout.from_list(cd.default_loadout))
 	check(book.loadouts.size() == 3, "C22 three saved loadouts")
-	book.loadouts[1].place(4, "tidal_surge", &"flex")
+	book.loadouts[1].place(4, "tidal_surge", kinds)
 	book.active = 1
 	var back := LoadoutBook.from_dict(book.to_dict(), Loadout.from_list(cd.default_loadout), kinds)
 	check(back.active == 1 and back.current().slots == book.loadouts[1].slots, "C22 saved loadouts and the active one survive a save and load")
@@ -1301,7 +1320,7 @@ func test_s4_s5_s6_rebinding() -> void:
 	var r := InputSetup.bind_key(b, &"jump", KEY_SHIFT)
 	check(r["ok"] and b[&"jump"]["keys"] == [KEY_SHIFT], "S4 jump can be rebound to Shift")
 	check(r["swapped_with"] == &"dash" and b[&"dash"]["keys"] == [KEY_SPACE], "S5 dash took jump's old key (swap, nothing left unbound)")
-	check(String(r["message"]).contains("(dash)"), "S5 the message names the swapped action")
+	check(String(r["message"]).contains("Bar slot 9"), "S5 the message names the swapped action")
 	check(not InputSetup.bind_key(b, &"jump", KEY_ESCAPE)["ok"], "S6 Esc can't be bound")
 	check(not InputSetup.bind_key(b, &"jump", KEY_F10)["ok"], "S6 testing keys can't be bound")
 	check(not InputSetup.bind_key(b, &"debug_gear", KEY_N)["ok"], "S6 testing actions aren't rebindable")
@@ -1452,7 +1471,7 @@ func test_s17_tutorial_data() -> void:
 	var reach_ok := true
 	for st: Dictionary in d.steps:
 		var g := String(st.get("goal", ""))
-		if not (g in known or g.begins_with("slot:")):
+		if not (g in known or g.begins_with("slot:") or g.begins_with("kind:")):
 			ok = false
 		if g == "reach" and not (st.get("marker") is Vector3):
 			reach_ok = false

@@ -667,7 +667,7 @@ func _show_tooltip(i: int) -> void:
 	_tooltip_text.add_theme_font_size_override("bold_font_size", size)
 	var key := Settings.key_for(ClassCombat.SLOT_ACTIONS[i])
 	if a == null:
-		_tooltip_text.text = "Empty %s slot. Press %s to open your loadout." % [Loadout.slot_label(i), Settings.key_for(&"toggle_loadout")]
+		_tooltip_text.text = "Nothing on %s. Right-click to choose an ability, or press %s for the whole screen." % [key, Settings.key_for(&"toggle_loadout")]
 		_tooltip.visible = true
 		_place_tooltip.call_deferred(i)
 		return

@@ -116,7 +116,7 @@ func do_step(goal: String) -> void:
 				await wait(0.1)
 			await wait(0.5)
 			await shot("tutorial_%s_interrupt" % Game.player_class)
-			c.try_use(7)
+			c.try_use(c.slot_of_kind(&"interrupt"))
 			await wait(0.5)
 		"rest":
 			while p.in_combat():
@@ -135,7 +135,10 @@ func do_step(goal: String) -> void:
 		"read":
 			await wait(0.5)
 		_:
-			if goal.begins_with("slot:"):
+			if goal.begins_with("kind:"):
+				c.try_use(c.slot_of_kind(StringName(goal.trim_prefix("kind:"))))
+				await wait(1.0)
+			elif goal.begins_with("slot:"):
 				if p.global_position.distance_to(Vector3(0, 0, -2.5)) > 1.5:
 					p.global_position = Vector3(0, 0.3, -2.5)
 					await wait(0.6)  # land first: casting in the air counts as moving
