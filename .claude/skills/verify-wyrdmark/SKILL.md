@@ -29,6 +29,7 @@ Run the tests for what you changed while you work, and everything once before th
 | Loadouts, runes, recipes | `builds` |
 | Cairnmoor or Wispmire | `moor`, `bog` |
 | Settings, controls, tutorial, character looks | `settings controls tutorial cosmetics` |
+| Player models, `tools/blender/heroes.py` | `heroes-knight heroes-seer heroes-stormcaller cosmetics models` |
 | Anything in `scripts/net/`, or anything friends should see | `coop-duo coop-trio coop-moor coop-exit` |
 
 ## Look at it

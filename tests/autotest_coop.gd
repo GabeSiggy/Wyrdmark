@@ -90,6 +90,8 @@ func run_host() -> void:
 		return rp != null and rp._has_state
 	check(await wait_until(rp_ready, 15.0), "N9 the friend's character appears and moves on the host")
 	var rp := Net.remote_player(friend_peer)
+	# N17: the friend's character makes the motion of the ability they used.
+	check(await wait_until(func() -> bool: return rp.model.current_pose == &"slam", 15.0), "N17 the friend's strike shows on the host")
 	# N12: the friend hits enemy 1; the real enemy loses health here.
 	var e := Net.registry.get_obj(1) as EnemyBase
 	check(e != null and not e.is_puppet(), "N11 the host owns the real enemy 1")
@@ -140,6 +142,9 @@ func run_friend() -> void:
 	check(e != null and e.is_puppet(), "N11 enemy 1 is a copy on the friend")
 	if e == null:
 		return
+	var strike := AbilityData.new()
+	strike.targeting = AbilityData.Targeting.GROUND
+	p.model.use_ability(strike)
 	var before := e.max_health
 	p.combat.deal_damage(e, 1000.0, &"lightning", null, "Coop test bolt")
 	# The host's snapshot must confirm the hit (copy health comes from the host).

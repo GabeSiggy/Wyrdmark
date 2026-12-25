@@ -1,297 +1,360 @@
 class_name ClassModel
-extends HumanoidModel
-## The player's model for each class (models spec V13, task VT3).
-## - Barrow Knight: heavy grave-iron plate, a helm with a glowing visor, a two-handed greatsword.
-## - Ogham Seer: green robe and leaf hood, a staff with a glowing sling stone, a stone pouch.
-## - Stormcaller: deep-blue hooded robe and a staff tipped with storm-glass.
-## Skin, build, height, hair, beard, markings and the wardrobe (head, outfit, weapon, dyes)
-## come from the look dictionary (cosmetics spec K3, K8, K10).
-## While a cast bar runs the model holds a casting pose; when an ability fires it plays a short
-## strike that fits the ability (a sword swing, a staff thrust, a guard).
+extends CharacterModel
+## The player's model for each class, made in Blender (models spec V13, V18 to V22).
+##
+## One scene, assets/models/heroes.glb (made by tools/blender/heroes.py), holds one skeleton and
+## every wearable part. build() keeps the parts that fit the look and throws the rest away:
+## outfit, head and weapon from the wardrobe, plus hair, beard and face paint (cosmetics spec
+## K3, K8, K10). A part is named after its key, so a new hat only needs a part called
+## "head_<its model_key>" in the Blender script.
+##
+## Movement is a mix of animations: run in any direction, jump, rest and cast, with a one-off
+## action (swing, throw, guard) on top. Capes, long hair, braids and beards sway by themselves.
+
+const HEROES := "res://assets/models/heroes.glb"
+## The speed at which the running feet don't slide, in metres per second.
+const RUN_SPEED := 4.3
+## Choices that add no part: bald, clean-shaven, and hair that doesn't hang below a hood.
+const NOTHING_TO_SHOW: Array[String] = ["hair_0", "beard_0", "mark_0", "hang_0", "hang_1", "hang_4", "hang_5"]
+const GLOW := 1.6
+const GLOW_CASTING := 5.0
+## Bones that follow the action while the legs keep running.
+const UPPER_BODY: Array[String] = ["spine", "chest", "neck", "head", "pauldron_r", "pauldron_l",
+	"upper_r", "upper_l", "fore_r", "fore_l", "hand_r", "hand_l", "weapon"]
+## Bones that sway: first bone, last bone, stiffness, drag, weight, thickness.
+const SWAY: Array[Array] = [
+	["cape_1", "cape_4", 2.2, 0.5, 2.6, 0.05],
+	["hair_1", "hair_2", 2.4, 0.5, 1.6, 0.03],
+	["braid_r", "braid_r", 2.0, 0.45, 1.6, 0.02],
+	["braid_l", "braid_l", 2.0, 0.45, 1.6, 0.02],
+	["beard", "beard", 3.0, 0.5, 0.8, 0.02],
+]
+## What the cape and hair can't pass through: bone, radius, length.
+const SOLID: Array[Array] = [["chest", 0.17, 0.42], ["hips", 0.17, 0.36], ["thigh_r", 0.11, 0.5], ["thigh_l", 0.11, 0.5],
+	["shin_r", 0.10, 0.45], ["shin_l", 0.10, 0.45]]
 
 var player_class: StringName = &""
-var _focus_mat: StandardMaterial3D = null
-var _was_casting: bool = false
+var skeleton: Skeleton3D
+var player: AnimationPlayer
+var tree: AnimationTree
+var _stance: String = "staff"
+var _mix: AnimationNodeBlendTree
+var _focus_mats: Array[StandardMaterial3D] = []
+var _sway: SpringBoneSimulator3D
+var _casting: bool = false
+var _glow_tween: Tween
+var _heading: Vector2 = Vector2.ZERO
+var _amount: Dictionary[StringName, float] = {&"air": 0.0, &"rest": 0.0, &"cast": 0.0}
+var _last_position: Vector3
+var _fallen: bool = false
+var _second_swing: bool = false
 
 
 func build(p_class: StringName, look: Dictionary) -> ClassModel:
 	player_class = p_class
-	body_material = CharacterModel.mat(look["body"])
-	var trim: Color = look["trim"]
-	var outfit: StringName = look.get("outfit", &"class")
-	var head_look: StringName = look.get("head", &"class")
-	var weapon_look: StringName = look.get("weapon", &"class")
 	var knight := p_class == &"barrow_knight"
-	var default_skin := Color(0.7, 0.62, 0.55) if knight else (Color(0.78, 0.66, 0.55) if p_class == &"ogham_seer" else Color(0.72, 0.62, 0.55))
-	var skin: Color = look.get("skin", default_skin)
-	var bulk: float = (1.15 if knight else 0.9) * float(look.get("bulk", 1.0))
-	# Robes: the casters' class robes and the Rune-Gnawed Mantle. Everything else shows legs.
-	var robed := outfit == &"rune_mantle" or (outfit == &"class" and not knight)
-	_humanoid(skin, bulk, robed)
-	_outfit(outfit, trim, look)
-	var bare_face := head_look == &"bare" or head_look == &"circlet" or (head_look == &"class" and not knight)
-	if bare_face:
-		_face(look)
-	_hair(look, head_look == &"bare" or head_look == &"circlet")
-	_beard_look(look)
-	_head_look(head_look, trim)
-	_weapon_look(weapon_look)
-	scale = Vector3.ONE * 0.9 * float(look.get("height", 1.0))
-	if _focus_mat != null:
-		_focus_mat.emission_energy_multiplier = 1.5
+	_stance = "sword" if knight else "staff"
+	var body := (load(HEROES) as PackedScene).instantiate() as Node3D
+	add_child(body)
+	skeleton = body.find_children("*", "Skeleton3D")[0] as Skeleton3D
+	player = body.find_child("AnimationPlayer") as AnimationPlayer
+	_dress(look)
+	_make_movement()
+	_make_sway()
+	var bulk: float = (1.08 if knight else 0.98) * float(look.get("bulk", 1.0))
+	scale = Vector3(bulk, 1.0, bulk) * 0.92 * float(look.get("height", 1.0))
 	return self
 
 
-# ------------------------------------------------------------ cosmetics (cosmetics spec K3, K8, K10)
+# ------------------------------------------------------------ the look
 
-## Eyes and woad markings (creation option "markings").
-func _face(look: Dictionary) -> void:
-	var head: Node3D = joints[&"head"]
-	for side in [-1.0, 1.0]:
-		part(head, CharacterModel.ball(0.022), Vector3(0.06 * side, 0.07, -0.15), CharacterModel.mat(Color(0.08, 0.08, 0.1)))
-	var woad := CharacterModel.mat(look.get("marking_color", Color(0.2, 0.35, 0.85)))
-	match int(look.get("markings", 0)):
-		1:  # Woad stripes under each eye
-			for side in [-1.0, 1.0]:
-				part(head, CharacterModel.box(Vector3(0.025, 0.09, 0.02)), Vector3(0.065 * side, 0.0, -0.155), woad)
-		2:  # Brow band
-			part(head, CharacterModel.box(Vector3(0.24, 0.03, 0.03)), Vector3(0, 0.12, -0.145), woad)
-		3:  # Cheek spirals
-			for side in [-1.0, 1.0]:
-				part(head, CharacterModel.ring(0.012, 0.032), Vector3(0.095 * side, 0.0, -0.135), woad, Vector3(90, 0, 0))
-		4:  # Rune mark on the brow
-			part(head, CharacterModel.box(Vector3(0.02, 0.08, 0.02)), Vector3(0, 0.14, -0.148), woad)
-			for side in [-1.0, 1.0]:
-				part(head, CharacterModel.box(Vector3(0.015, 0.05, 0.02)), Vector3(0.018 * side, 0.15, -0.147), woad, Vector3(0, 0, -35 * side))
-
-
-## Hair styles: Bald, Cropped, Long, Braids, Topknot, Mohawk. Under a helm or hood only the
-## parts that hang below it (long hair, braids) show (K8).
-func _hair(look: Dictionary, uncovered: bool) -> void:
-	var head: Node3D = joints[&"head"]
-	var m := CharacterModel.mat(look.get("hair_color", Color(0.25, 0.16, 0.1)))
-	var style := int(look.get("hair_style", 1))
-	if uncovered and style in [1, 2, 3, 4]:
-		part(head, CharacterModel.ball(0.18, 0.26), Vector3(0, 0.16, 0.04), m)
-	match style:
-		2:
-			part(head, CharacterModel.box(Vector3(0.3, 0.55, 0.07)), Vector3(0, -0.17, 0.14), m, Vector3(8, 0, 0))
-		3:
-			for side in [-1.0, 1.0]:
-				part(head, CharacterModel.rod(0.035, 0.03, 0.45, 6), Vector3(0.13 * side, -0.2, 0.0), m, Vector3(-8, 0, 6 * side))
-				part(head, CharacterModel.ring(0.02, 0.04), Vector3(0.135 * side, -0.4, 0.0), CharacterModel.mat(Color(0.75, 0.62, 0.3)))
-		4:
-			if uncovered:
-				part(head, CharacterModel.ball(0.075), Vector3(0, 0.27, 0.05), m)
-		5:
-			if uncovered:
-				part(head, CharacterModel.box(Vector3(0.05, 0.09, 0.32)), Vector3(0, 0.21, 0.03), m)
+## The names of the parts this look wears.
+static func parts_for(p_class: StringName, look: Dictionary) -> Array[String]:
+	var head: StringName = look.get("head", &"class")
+	var out: Array[String] = []
+	for slot: String in ["outfit", "weapon", "head"]:
+		var key: StringName = look.get(slot, &"class")
+		if key != &"bare":
+			out.append("%s_%s" % [slot, p_class if key == &"class" else key])
+	var hair := int(look.get("hair_style", 1))
+	var beard := int(look.get("beard", 0))
+	var closed_helm := head == &"class" and p_class == &"barrow_knight"
+	# Under a helm or hood only hair that hangs below it shows (K8). A crown or circlet hides nothing.
+	if head in [&"bare", &"circlet", &"unwritten_crown"]:
+		out.append("hair_%d" % hair)
+	out.append("hang_%d" % hair)
+	if closed_helm:
+		# The face plate covers everything but a long beard.
+		if beard >= 2:
+			out.append("beard_%d" % beard)
+	else:
+		out.append("body_head")
+		out.append("beard_%d" % beard)
+		out.append("mark_%d" % int(look.get("markings", 0)))
+	return out
 
 
-## Beards: None, Short, Long, Braided.
-func _beard_look(look: Dictionary) -> void:
-	var color: Color = look.get("hair_color", Color(0.25, 0.16, 0.1))
-	match int(look.get("beard", 0)):
-		1:
-			part(joints[&"head"], CharacterModel.box(Vector3(0.17, 0.09, 0.09)), Vector3(0, -0.08, -0.12), CharacterModel.mat(color))
-		2:
-			_beard(color)
-		3:
-			_beard(color)
-			part(joints[&"head"], CharacterModel.ring(0.025, 0.045), Vector3(0, -0.29, -0.14), CharacterModel.mat(Color(0.75, 0.62, 0.3)), Vector3(-15, 0, 0))
+func _dress(look: Dictionary) -> void:
+	var worn := ClassModel.parts_for(player_class, look)
+	var mats: Dictionary[String, StandardMaterial3D] = {}
+	var trim: Color = look["trim"]
+	var default_skin := Color(0.7, 0.62, 0.55) if player_class == &"barrow_knight" else Color(0.76, 0.64, 0.55)
+	var colors := {
+		"Skin": look.get("skin", default_skin), "Hair": look.get("hair_color", Color(0.25, 0.16, 0.1)),
+		"Main": look["body"], "Trim": trim, "Plate": trim, "Woad": look.get("marking_color", Color(0.2, 0.35, 0.85)),
+	}
+	for node in skeleton.find_children("*", "MeshInstance3D", true, false):
+		var piece := node as MeshInstance3D
+		if String(piece.name) not in worn:
+			piece.get_parent().remove_child(piece)
+			piece.free()
+			continue
+		for i in piece.mesh.get_surface_count():
+			var source := piece.mesh.surface_get_material(i) as StandardMaterial3D
+			var id := source.resource_name
+			if not mats.has(id):
+				mats[id] = _own_material(source, colors)
+			piece.set_surface_override_material(i, mats[id])
+	body_material = mats.get("Main")
+	if body_material == null:
+		body_material = CharacterModel.mat(look["body"])
 
 
-func _head_look(key: StringName, trim: Color) -> void:
-	var head: Node3D = joints[&"head"]
-	match key:
-		&"bare":
-			pass
-		&"circlet":
-			part(head, CharacterModel.ring(0.17, 0.19), Vector3(0, 0.13, 0), CharacterModel.mat(Color(0.72, 0.7, 0.62), 0.0, 0.4))
-			part(head, CharacterModel.box(Vector3(0.035, 0.05, 0.02)), Vector3(0, 0.14, -0.18), CharacterModel.mat(Color(0.4, 0.9, 1.0), 3.0))
-		&"jarl_helm":
-			var iron := CharacterModel.mat(IRON.darkened(0.1), 0.0, 0.45)
-			part(head, CharacterModel.rod(0.19, 0.03, 0.3, 10), Vector3(0, 0.27, 0), iron)
-			part(head, CharacterModel.ball(0.19, 0.2), Vector3(0, 0.12, 0), iron)
-			part(head, CharacterModel.box(Vector3(0.04, 0.17, 0.04)), Vector3(0, 0.04, -0.19), iron)
-			for i in 6:
-				var a := TAU * i / 6.0
-				part(head, CharacterModel.ball(0.025), Vector3(cos(a) * 0.18, 0.1 + 0.03 * (i % 2), sin(a) * 0.18), CharacterModel.mat(BONE))
-			part(head, CharacterModel.box(Vector3(0.36, 0.25, 0.04)), Vector3(0, -0.02, 0.17), CharacterModel.mat(Color(0.25, 0.4, 0.25)), Vector3(10, 0, 0))
-		&"unwritten_crown":
-			var gold := CharacterModel.mat(Color(0.85, 0.66, 0.2), 0.6, 0.3)
-			part(head, CharacterModel.ring(0.17, 0.2), Vector3(0, 0.15, 0), gold)
-			for i in 7:
-				var a := TAU * i / 7.0
-				part(head, CharacterModel.rod(0.025, 0.0, 0.13, 4), Vector3(cos(a) * 0.185, 0.24, sin(a) * 0.185), gold)
-			part(head, CharacterModel.ball(0.035), Vector3(0, 0.17, -0.2), CharacterModel.mat(Color(0.55, 0.9, 1.0), 4.0))
-		_:
-			match player_class:
-				&"barrow_knight":
-					var plate := CharacterModel.mat(trim, 0.0, 0.45)
-					part(head, CharacterModel.ball(0.2, 0.36), Vector3(0, 0.07, 0), plate)
-					part(head, CharacterModel.box(Vector3(0.22, 0.04, 0.05)), Vector3(0, 0.08, -0.19), CharacterModel.mat(GRAVE_GLOW, 3.0))
-					part(head, CharacterModel.box(Vector3(0.04, 0.16, 0.3)), Vector3(0, 0.28, 0.02), plate)
-				&"ogham_seer":
-					_hood(trim.lightened(0.1).lerp(Color(0.2, 0.36, 0.18), 0.6))
-					for i in 5:
-						var a := -PI * 0.5 + PI * i / 4.0
-						part(head, CharacterModel.box(Vector3(0.1, 0.03, 0.16)), Vector3(cos(a) * 0.18, 0.22, sin(a) * 0.1 + 0.05), CharacterModel.mat(Color(0.4, 0.62, 0.25)), Vector3(30, rad_to_deg(a), 0))
-				_:
-					_hood(trim)
+## Dyed and glowing materials are this model's own. The rest is shared by every hero.
+func _own_material(source: StandardMaterial3D, colors: Dictionary) -> StandardMaterial3D:
+	var id := source.resource_name
+	var glows := id.begins_with("Glow") or id.begins_with("Focus")
+	if not glows and not colors.has(id):
+		return source
+	var m := source.duplicate() as StandardMaterial3D
+	if glows:
+		m.albedo_color = Color.BLACK
+		m.emission_energy_multiplier = GLOW
+		if id.begins_with("Focus"):
+			_focus_mats.append(m)
+	else:
+		m.albedo_color = colors[id]
+	return m
 
 
-func _outfit(key: StringName, trim: Color, look: Dictionary) -> void:
-	var torso: Node3D = joints[&"torso"]
-	match key:
-		&"traveller":
-			# A belted tunic and a short cloak.
-			part(torso, CharacterModel.rod(0.33, 0.4, 0.35, 10), Vector3(0, -0.1, 0), body_material)
-			part(torso, CharacterModel.box(Vector3(0.5, 0.75, 0.04)), Vector3(0, 0.3, 0.24), CharacterModel.mat(trim), Vector3(-6, 0, 0))
-			part(torso, CharacterModel.box(Vector3(0.12, 0.1, 0.06)), Vector3(0, 0.1, -0.25), CharacterModel.mat(Color(0.7, 0.62, 0.4), 0.0, 0.4))
-		&"wreckwalker":
-			# Driftwood shoulder planks, rope, barnacles and heavy sea boots.
-			var wood := CharacterModel.mat(WOOD.lightened(0.15))
-			for side in [-1.0, 1.0]:
-				var arm: Node3D = joints[&"arm_l" if side < 0 else &"arm_r"]
-				part(arm, CharacterModel.box(Vector3(0.3, 0.06, 0.28)), Vector3(0.05 * side, 0.1, 0), wood, Vector3(0, 0, -15 * side))
-				part(arm, CharacterModel.ball(0.03), Vector3(0.12 * side, 0.15, -0.06), CharacterModel.mat(BONE))
-				var leg: Node3D = joints[&"leg_l" if side < 0 else &"leg_r"]
-				part(leg, CharacterModel.rod(0.13, 0.14, 0.35, 8), Vector3(0, -0.68, 0), CharacterModel.mat(LEATHER.darkened(0.2)))
-			part(torso, CharacterModel.ring(0.24, 0.29), Vector3(0, 0.35, 0), CharacterModel.mat(Color(0.65, 0.55, 0.35)), Vector3(0, 0, 25))
-			part(torso, CharacterModel.box(Vector3(0.42, 0.06, 0.4)), Vector3(0, 0.1, 0), CharacterModel.mat(trim))
-		&"rune_mantle":
-			# Tattered mantle strips with half-eaten runes glowing on the chest.
-			for i in 7:
-				var x := -0.3 + 0.1 * i
-				part(torso, CharacterModel.box(Vector3(0.09, 0.45 + 0.08 * (i % 3), 0.03)), Vector3(x, 0.45, 0.2 - absf(x) * 0.3), CharacterModel.mat(trim), Vector3(-10, 0, x * 25))
-			for i in 3:
-				part(torso, CharacterModel.box(Vector3(0.03, 0.08, 0.02)), Vector3(-0.08 + 0.08 * i, 0.5 - 0.05 * i, -0.24), CharacterModel.mat(Color(0.75, 0.4, 1.0), 3.0), Vector3(0, 0, 20 * (i - 1)))
-		&"king_hauberk":
-			# A long mail coat, a sea-blue cloak and a gold buckle.
-			var mail := CharacterModel.mat(IRON.lightened(0.15), 0.0, 0.5)
-			part(torso, CharacterModel.rod(0.34, 0.42, 0.75, 12), Vector3(0, -0.28, 0), mail)
-			part(torso, CharacterModel.box(Vector3(0.6, 1.1, 0.04)), Vector3(0, 0.15, 0.26), CharacterModel.mat(trim), Vector3(-5, 0, 0))
-			part(torso, CharacterModel.box(Vector3(0.12, 0.1, 0.06)), Vector3(0, 0.1, -0.26), CharacterModel.mat(Color(0.85, 0.66, 0.2), 0.5, 0.3))
-			for side in [-1.0, 1.0]:
-				var arm: Node3D = joints[&"arm_l" if side < 0 else &"arm_r"]
-				part(arm, CharacterModel.rod(0.1, 0.11, 0.35, 8), Vector3(0, -0.2, 0), mail)
-		_:
-			match player_class:
-				&"barrow_knight":
-					var plate := CharacterModel.mat(trim, 0.0, 0.45)
-					for side in [-1.0, 1.0]:
-						var arm: Node3D = joints[&"arm_l" if side < 0 else &"arm_r"]
-						part(arm, CharacterModel.ball(0.17, 0.22), Vector3(0.04 * side, 0.04, 0), plate)
-						part(arm, CharacterModel.rod(0.105, 0.115, 0.7, 8), Vector3(0, -0.4, 0), plate)
-						var leg: Node3D = joints[&"leg_l" if side < 0 else &"leg_r"]
-						part(leg, CharacterModel.rod(0.13, 0.14, 0.45, 8), Vector3(0, -0.6, 0), plate)
-					part(torso, CharacterModel.box(Vector3(0.5, 0.42, 0.08)), Vector3(0, 0.45, -0.24), plate)
-					part(torso, CharacterModel.rod(0.34, 0.45, 0.4, 10), Vector3(0, -0.12, 0), CharacterModel.mat(Color(look["body"]).darkened(0.3)))
-				&"ogham_seer":
-					part(torso, CharacterModel.ball(0.1, 0.16), Vector3(-0.3, 0.05, -0.05), CharacterModel.mat(trim.lightened(0.15)))
-				_:
-					part(torso, CharacterModel.box(Vector3(0.5, 0.06, 0.06)), Vector3(0, 0.62, -0.22), CharacterModel.mat(Color(0.75, 0.7, 0.45)), Vector3(0, 0, 25))
+# ------------------------------------------------------------ movement
+
+func _clip(id: String) -> StringName:
+	return StringName(id if id == "death" else "%s_%s" % [_stance, id])
 
 
-func _weapon_look(key: StringName) -> void:
-	match key:
-		&"witchbone_staff":
-			var w := _weapon_joint(-10.0)
-			part(w, CharacterModel.rod(0.03, 0.022, 1.9, 6), Vector3(0, 0.25, 0), CharacterModel.mat(BONE.darkened(0.1)))
-			part(w, CharacterModel.ball(0.11, 0.15), Vector3(0, 1.25, 0), CharacterModel.mat(BONE))
-			weapon_mat = CharacterModel.mat(Color(0.75, 0.4, 1.0), 1.0)
-			for side in [-1.0, 1.0]:
-				part(w, CharacterModel.ball(0.025), Vector3(0.04 * side, 1.26, -0.09), weapon_mat)
-			_focus_mat = weapon_mat
-		&"unwritten_staff":
-			var w := _weapon_joint(-10.0)
-			part(w, CharacterModel.rod(0.032, 0.025, 1.9, 6), Vector3(0, 0.25, 0), CharacterModel.mat(Color(0.18, 0.2, 0.24)))
-			weapon_mat = CharacterModel.mat(Color(0.6, 0.9, 1.0), 1.0)
-			part(w, CharacterModel.box(Vector3(0.07, 0.28, 0.03)), Vector3(0, 1.32, 0), weapon_mat, Vector3(0, 0, 12))
-			part(w, CharacterModel.ring(0.1, 0.13), Vector3(0, 1.3, 0), CharacterModel.mat(Color(0.85, 0.66, 0.2), 0.0, 0.35), Vector3(90, 0, 0))
-			_focus_mat = weapon_mat
-		&"wreck_cleaver":
-			var w := _weapon_joint(-150.0)
-			part(w, CharacterModel.box(Vector3(0.06, 0.4, 0.06)), Vector3(0, 0.0, 0), CharacterModel.mat(WOOD))
-			weapon_mat = CharacterModel.mat(IRON, 0.0, 0.4)
-			weapon_mat.emission = Color(1.0, 0.45, 0.2)
-			part(w, CharacterModel.box(Vector3(0.28, 1.0, 0.035)), Vector3(0.06, 0.7, 0), weapon_mat)
-			part(w, CharacterModel.box(Vector3(0.1, 0.12, 0.04)), Vector3(0.15, 1.15, 0), CharacterModel.mat(IRON.darkened(0.3)))
-		&"tide_greatsword":
-			var w := _weapon_joint(-150.0)
-			part(w, CharacterModel.box(Vector3(0.36, 0.06, 0.06)), Vector3(0, 0.12, 0), CharacterModel.mat(Color(0.75, 0.7, 0.5), 0.0, 0.35))
-			part(w, CharacterModel.box(Vector3(0.05, 0.28, 0.05)), Vector3(0, -0.06, 0), CharacterModel.mat(LEATHER))
-			weapon_mat = CharacterModel.mat(Color(0.35, 0.85, 0.85), 1.2, 0.3)
-			part(w, CharacterModel.box(Vector3(0.12, 1.3, 0.03)), Vector3(0, 0.8, 0), weapon_mat)
-			for i in 3:
-				part(w, CharacterModel.box(Vector3(0.06, 0.12, 0.02)), Vector3(0.08, 0.5 + i * 0.35, 0), weapon_mat, Vector3(0, 0, -30))
-		_:
-			match player_class:
-				&"barrow_knight":
-					# Greatsword: held point-down at rest, raised to swing.
-					var w := _weapon_joint(-150.0)
-					part(w, CharacterModel.box(Vector3(0.3, 0.05, 0.06)), Vector3(0, 0.12, 0), CharacterModel.mat(LEATHER))
-					part(w, CharacterModel.box(Vector3(0.05, 0.28, 0.05)), Vector3(0, -0.06, 0), CharacterModel.mat(LEATHER))
-					weapon_mat = CharacterModel.mat(Color(0.6, 0.68, 0.64), 0.0, 0.35)
-					weapon_mat.emission = GRAVE_GLOW
-					part(w, CharacterModel.box(Vector3(0.11, 1.25, 0.03)), Vector3(0, 0.78, 0), weapon_mat)
-				&"ogham_seer":
-					_staff(Color(0.7, 1.0, 0.6))
-					_focus_mat = weapon_mat
-					# Ogham notches up the staff.
-					for i in 4:
-						part(joints[&"weapon"], CharacterModel.box(Vector3(0.08, 0.015, 0.015)), Vector3(0, 0.5 + i * 0.12, -0.02), CharacterModel.mat(Color(0.85, 0.8, 0.6)))
-				_:
-					_staff(Color(0.6, 0.9, 1.0))
-					_focus_mat = weapon_mat
-					# Storm-glass shards around the tip.
-					for side in [-1.0, 1.0]:
-						part(joints[&"weapon"], CharacterModel.rod(0.03, 0.0, 0.25, 4), Vector3(0.09 * side, 1.35, 0), CharacterModel.mat(Color(0.8, 0.95, 1.0), 1.5), Vector3(0, 0, -25 * side))
+func _node_for(id: String, loops: bool) -> AnimationNodeAnimation:
+	var n := AnimationNodeAnimation.new()
+	n.animation = _clip(id)
+	player.get_animation(n.animation).loop_mode = Animation.LOOP_LINEAR if loops else Animation.LOOP_NONE
+	return n
 
 
-## A cast bar started: hold a casting pose until it ends.
-func begin_cast() -> void:
-	match player_class:
-		&"barrow_knight":
-			pose(&"casting", {&"arm_r": Vector3(-120, 0, -10), &"weapon": Vector3(30, 0, 0), &"arm_l": Vector3(-60, 0, 20), &"torso": Vector3(0, -15, 0)}, 0.3)
-		_:
-			pose(&"casting", {&"arm_r": Vector3(-150, 0, -10), &"weapon": Vector3(170, 0, 0), &"arm_l": Vector3(-80, 0, 35), &"head": Vector3(-10, 0, 0)}, 0.3)
-	if _focus_mat != null:
-		var tw := create_tween()
-		tw.tween_property(_focus_mat, "emission_energy_multiplier", 5.0, 0.6)
+## Legs: stand or run in any direction, then jump and rest. Upper body: cast. On top: one action.
+func _make_movement() -> void:
+	var run := AnimationNodeBlendSpace2D.new()
+	run.sync = true
+	for spot: Array in [["idle", Vector2.ZERO], ["run_f", Vector2.UP], ["run_b", Vector2.DOWN], ["run_r", Vector2.RIGHT], ["run_l", Vector2.LEFT]]:
+		# Up on the map is forward.
+		run.add_blend_point(_node_for(spot[0], true), Vector2(spot[1].x, -spot[1].y))
+	_mix = AnimationNodeBlendTree.new()
+	_mix.add_node(&"run", run)
+	_mix.add_node(&"pace", AnimationNodeTimeScale.new())
+	_mix.connect_node(&"pace", 0, &"run")
+	var last := &"pace"
+	for id: StringName in [&"air", &"rest", &"cast"]:
+		var blend := AnimationNodeBlend2.new()
+		if id == &"cast":
+			_upper_body_only(blend)
+			blend.filter_enabled = true
+		_mix.add_node(id, blend)
+		_mix.add_node(id + "_clip", _node_for(id, true))
+		_mix.connect_node(id, 0, last)
+		_mix.connect_node(id, 1, id + "_clip")
+		last = id
+	var act := AnimationNodeOneShot.new()
+	act.fadein_time = 0.05
+	act.fadeout_time = 0.22
+	_upper_body_only(act)
+	_mix.add_node(&"act", act)
+	_mix.add_node(&"act_clip", _node_for("guard", false))
+	_mix.connect_node(&"act", 0, last)
+	_mix.connect_node(&"act", 1, &"act_clip")
+	_mix.connect_node(&"output", 0, &"act")
+	tree = AnimationTree.new()
+	tree.tree_root = _mix
+	# Moved by hand in _process, so a hit can freeze it (game feel spec G2).
+	tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	player.get_parent().add_child(tree)
+	tree.anim_player = tree.get_path_to(player)
+	tree.active = true
 
 
-## An ability fired. Pick a short motion from how it is aimed.
-func use_ability(a: AbilityData) -> void:
-	if _focus_mat != null:
-		_focus_mat.emission_energy_multiplier = 1.5
-	if a.targeting == AbilityData.Targeting.SELF:
-		strike(&"guard", {&"arm_l": Vector3(-90, 0, 50), &"arm_r": Vector3(-90, 0, -50), &"head": Vector3(10, 0, 0)}, 0.12, 0.35)
-		return
-	if a.targeting == AbilityData.Targeting.GROUND:
-		strike(&"slam", {&"arm_r": Vector3(-170, 0, -10), &"weapon": Vector3(170 if player_class != &"barrow_knight" else -25, 0, 0), &"torso": Vector3(-10, 0, 0)}, 0.12, 0.3)
-		return
-	match player_class:
-		&"barrow_knight":
-			strike(&"swing", {&"arm_r": Vector3(-40, 60, 20), &"arm_l": Vector3(-40, 50, 0), &"weapon": Vector3(100, 0, 0), &"torso": Vector3(10, 35, 0)}, 0.1, 0.25)
-		&"ogham_seer":
-			# Sling throw: the free arm whips over and forward.
-			strike(&"throw", {&"arm_l": Vector3(-140, 0, 20), &"torso": Vector3(0, 20, 0)}, 0.08, 0.2)
-		_:
-			strike(&"thrust", {&"arm_r": Vector3(-95, 0, 0), &"weapon": Vector3(40, 0, 0), &"torso": Vector3(0, -10, 0)}, 0.08, 0.25)
+func _upper_body_only(node: AnimationNode) -> void:
+	var root := player.get_node(player.root_node)
+	var path := String(root.get_path_to(skeleton))
+	for bone in UPPER_BODY:
+		node.set_filter_path(NodePath("%s:%s" % [path, bone]), true)
+
+
+func _make_sway() -> void:
+	_sway = SpringBoneSimulator3D.new()
+	skeleton.add_child(_sway)
+	_sway.setting_count = SWAY.size()
+	for i in SWAY.size():
+		var s: Array = SWAY[i]
+		_sway.set_root_bone_name(i, s[0])
+		_sway.set_end_bone_name(i, s[1])
+		_sway.set_extend_end_bone(i, true)
+		_sway.set_end_bone_length(i, 0.28)
+		_sway.set_stiffness(i, s[2])
+		_sway.set_drag(i, s[3])
+		_sway.set_gravity(i, s[4])
+		_sway.set_radius(i, s[5])
+		_sway.set_enable_all_child_collisions(i, i < 2)
+	for s: Array in SOLID:
+		var c := SpringBoneCollisionCapsule3D.new()
+		_sway.add_child(c)
+		c.bone_name = s[0]
+		c.radius = s[1]
+		c.height = s[2]
+		c.position_offset = Vector3(0, s[2] * 0.45, 0)
 
 
 func _process(delta: float) -> void:
-	super._process(delta)
 	var p := host as Player
-	if p == null or p.combat == null:
+	if p != null:
+		_watch(p)
+	if _fallen:
+		player.advance(delta)
 		return
-	var casting := p.combat.casting != null
-	if casting and not _was_casting:
+	var v := Vector3.ZERO
+	if host is CharacterBody3D:
+		v = (host as CharacterBody3D).velocity
+	var flat := Vector3(v.x, 0, v.z)
+	var speed := flat.length()
+	var want := Vector2.ZERO
+	if speed > 0.4:
+		var local := global_basis.orthonormalized().inverse() * flat / speed
+		want = Vector2(local.x, -local.z) * clampf(speed / 2.0, 0.3, 1.0)
+	_heading = _heading.move_toward(want, delta * 9.0)
+	tree.set("parameters/run/blend_position", _heading)
+	tree.set("parameters/pace/scale", clampf(speed / RUN_SPEED, 0.7, 1.9) if speed > 0.4 else 1.0)
+	_ease(&"air", _in_air(v), delta * 8.0)
+	_ease(&"rest", p != null and speed < 0.4 and p.auras.has(&"resting"), delta * 3.0)
+	_ease(&"cast", _casting, delta * 6.0)
+	# Standing still, the whole body puts its weight into an action. Running, only the upper half.
+	(_mix.get_node(&"act") as AnimationNodeOneShot).filter_enabled = speed > 0.4 or _amount[&"air"] > 0.5
+	tree.advance(delta)
+	# A respawn or a skip moves the model across the map: don't whip the cape after it.
+	if is_inside_tree():
+		if global_position.distance_to(_last_position) > 3.0:
+			_sway.reset()
+		_last_position = global_position
+
+
+func _ease(id: StringName, on: bool, step: float) -> void:
+	_amount[id] = move_toward(_amount[id], 1.0 if on else 0.0, step)
+	tree.set("parameters/%s/blend_amount" % id, smoothstep(0.0, 1.0, _amount[id]))
+
+
+## A friend's copy has no floor check on this screen, so it goes by how fast it rises or falls.
+func _in_air(v: Vector3) -> bool:
+	if host is RemotePlayer:
+		return absf(v.y) > 2.5
+	return host is Player and not (host as Player).is_on_floor()
+
+
+func _watch(p: Player) -> void:
+	if p.is_dead != _fallen:
+		if p.is_dead:
+			fall_down()
+		else:
+			stand_up()
+	var casting := false
+	if p is RemotePlayer:
+		casting = (p as RemotePlayer).cast_name != ""
+	elif p.combat != null:
+		casting = p.combat.casting != null
+	if casting and not _casting:
 		begin_cast()
-	elif not casting and _was_casting and current_pose == &"casting":
-		relax(0.25)
-		if _focus_mat != null:
-			_focus_mat.emission_energy_multiplier = 1.5
-	_was_casting = casting
+	elif not casting and _casting:
+		end_cast()
+
+
+# ------------------------------------------------------------ actions
+
+## A cast bar started: hold a casting pose until it ends.
+func begin_cast() -> void:
+	_casting = true
+	current_pose = &"casting"
+	_glow_to(GLOW_CASTING, 0.6)
+
+
+func end_cast() -> void:
+	_casting = false
+	current_pose = &"rest"
+	_glow_to(GLOW, 0.2)
+
+
+func _glow_to(energy: float, seconds: float) -> void:
+	if _focus_mats.is_empty() or not is_inside_tree():
+		return
+	if _glow_tween != null and _glow_tween.is_valid():
+		_glow_tween.kill()
+	_glow_tween = create_tween().set_parallel()
+	for m in _focus_mats:
+		_glow_tween.tween_property(m, "emission_energy_multiplier", energy, seconds)
+
+
+## Which motion fits an ability, from how it is aimed.
+func action_for(a: AbilityData) -> StringName:
+	match a.targeting:
+		AbilityData.Targeting.SELF:
+			return &"guard"
+		AbilityData.Targeting.GROUND:
+			return &"slam"
+	match player_class:
+		&"barrow_knight":
+			# Cuts from the right and from the left take turns.
+			_second_swing = not _second_swing
+			return &"swing_a" if _second_swing else &"swing_b"
+		&"ogham_seer":
+			return &"throw"
+	return &"thrust"
+
+
+## An ability fired. Play a short motion from how it is aimed.
+func use_ability(a: AbilityData) -> void:
+	var id := action_for(a)
+	play_action(id)
+	Net.mirror_fx(&"action", [String(id)])
+
+
+## Once, over whatever the legs are doing. Friends' copies play the same one (co-op spec N17).
+func play_action(id: StringName) -> void:
+	if _fallen or not player.has_animation(_clip(id)):
+		return
+	current_pose = id
+	(_mix.get_node(&"act_clip") as AnimationNodeAnimation).animation = _clip(id)
+	tree.set("parameters/act/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+	for m in _focus_mats:
+		m.emission_energy_multiplier = GLOW_CASTING
+	_glow_to(GLOW, 0.4)
+
+
+## Fall over and stay down until stand_up().
+func fall_down() -> float:
+	_fallen = true
+	_casting = false
+	tree.active = false
+	player.play(_clip("death"))
+	return player.get_animation(_clip("death")).length
+
+
+func stand_up() -> void:
+	_fallen = false
+	player.stop()
+	tree.active = true
+	_sway.reset()

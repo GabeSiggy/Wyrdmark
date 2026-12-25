@@ -44,6 +44,9 @@ settings|$YARD|--autotest=settings
 tutorial|$YARD|--autotest=tutorial
 weekly|$YARD|--autotest=weekly
 yard|$YARD|--autotest=yard
+heroes-stormcaller|$YARD|--autotest=heroes --class=stormcaller
+heroes-knight|$YARD|--autotest=heroes --class=barrow_knight
+heroes-seer|$YARD|--autotest=heroes --class=ogham_seer
 hub|res://scenes/runewick.tscn|--autotest=hub
 moor|res://scenes/cairnmoor.tscn|--autotest=moor
 cosmetics|res://scenes/character_creation.tscn|--autotest=cosmetics
