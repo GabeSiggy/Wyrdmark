@@ -679,9 +679,18 @@ func enemies_in_cone(range_m: float, angle_degrees: float, limit: int = 0) -> Ar
 	return found
 
 
-## Every enemy on a flat line, `width` metres either side of it. Nearest first.
+## How far a flat line reaches before it hits a wall.
+func clear_length(from: Vector3, dir: Vector3, length: float) -> float:
+	var eye := from + Vector3(0, 1.3, 0)
+	var ray := PhysicsRayQueryParameters3D.create(eye, eye + dir * length, EnemyBase.LAYER_WORLD)
+	var wall := player.get_world_3d().direct_space_state.intersect_ray(ray)
+	return length if wall.is_empty() else eye.distance_to(wall["position"])
+
+
+## Every enemy on a flat line, `width` metres either side of it, up to the first wall. Nearest first.
 func enemies_on_line(from: Vector3, dir: Vector3, length: float, width: float) -> Array[EnemyBase]:
 	var flat := Vector3(dir.x, 0.0, dir.z).normalized()
+	length = clear_length(from, flat, length)
 	var found: Array[EnemyBase] = []
 	for e in player.targeting.alive_enemies():
 		var to := e.global_position - from
@@ -761,10 +770,10 @@ func add_shield(unit: Node3D, fraction: float) -> void:
 	auras.apply(&"rune_shield", sp.shield_seconds, minf(full * sp.shield_cap, auras.value(&"rune_shield") + amount))
 
 
-## The target deals less damage for a while. A weaker hit never replaces a stronger one.
+## The target deals less damage for a while. A weaker hit never replaces or renews a stronger one.
 func weaken(e: EnemyBase, share: float, seconds: float) -> void:
-	if not e.is_dead:
-		e.auras.apply(&"weakened", seconds, maxf(share, e.auras.value(&"weakened")))
+	if not e.is_dead and share >= e.auras.value(&"weakened"):
+		e.auras.apply(&"weakened", seconds, share)
 
 
 ## Which Triads and Weave a spent Slate makes. Returns {"runes", "pattern", "triad"}.

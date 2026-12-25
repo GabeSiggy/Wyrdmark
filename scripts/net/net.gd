@@ -768,7 +768,6 @@ func _rpc_fx(path: String, kind: StringName, a: Array) -> void:
 	_replaying = false
 
 
-## Telegraph's constructors call this: the host's red warnings show on every screen.
 ## Friends see the storm, bones or grove that follows you or an enemy (spenders spec SP41).
 ## It is only a picture: hits and heals travel their own way.
 func mirror_zone_look(id: StringName, look: StringName, who: Node3D, radius: float, color: Color, seconds: float) -> void:
@@ -801,6 +800,7 @@ func _rpc_zone_look(path: String, id: StringName, look: StringName, enemy_id: in
 	scene.add_child(picture)
 
 
+## Telegraph's constructors call this: the host's red warnings show on every screen.
 func mirror_telegraph(t: Telegraph) -> void:
 	if not is_host() or t == null or not t.is_inside_tree():
 		return

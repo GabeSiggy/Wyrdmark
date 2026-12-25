@@ -206,6 +206,13 @@ func _stormcaller() -> void:
 	p.rotation.y = PI
 	p.global_position = Vector3(40, 0.3, 40)
 	check(not spend(&"skyspear", [&"spark"]) and c.slate.runes.size() == 1, "SP5 Skyspear keeps the Slate when nothing is on the line")
+	await reset()
+	var wall := Greybox.box(get_tree().current_scene, Vector3(12, 4, 0.4), Vector3(0, 2, -4.2), Color.GRAY)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	check(not spend(&"skyspear", [&"spark"]), "SP5 Skyspear doesn't go through walls")
+	wall.queue_free()
+	await get_tree().physics_frame
 	# SP12 Storm Mantle
 	await reset()
 	await wait(4.5)
@@ -313,6 +320,10 @@ func _knight() -> void:
 	await reset()
 	spend(&"headsmans_due", [&"bone", &"bone", &"bone"])
 	check(d0.auras.has(&"grave_mark") and d0.outgoing_damage_multiplier() < 0.9, "SP22 Broken Guard marks and weakens")
+	await wait(0.5)
+	var left := d0.auras.remaining(&"weakened")
+	c.weaken(d0, 0.01, 8.0)
+	check(d0.auras.remaining(&"weakened") <= left, "SP22 a weaker hit doesn't renew a stronger weakening")
 	p.health = p.max_health * 0.5
 	spend(&"headsmans_due", [&"blood", &"blood", &"blood"])
 	check(p.health > p.max_health * 0.65, "SP22 Last Breath heals")

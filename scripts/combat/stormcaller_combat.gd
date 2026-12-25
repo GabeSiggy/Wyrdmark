@@ -648,14 +648,15 @@ func _hammerfall(a: AbilityData, target: EnemyBase) -> void:
 func _skyspear(a: AbilityData) -> void:
 	var from := player.global_position
 	var dir := player.facing()
-	var end := from + dir * a.max_range
+	var reach := clear_length(from, dir, a.max_range)
+	var end := from + dir * reach
 	var spent := read_slate()
 	var runes: Array[StringName] = spent["runes"]
-	var hit := enemies_on_line(from, dir, a.max_range, a.radius)
+	var hit := enemies_on_line(from, dir, reach, a.radius)
 	var parent := player.get_parent()
 	var wet := RuneSlate.is_triad_of(runes, &"tide")
 	if wet:
-		Fx.wave(parent, from, dir, a.max_range * 0.6, a.radius + 0.6, sp.tidal_bore_seconds)
+		Fx.wave(parent, from, dir, minf(reach, a.max_range * 0.6), a.radius + 0.6, sp.tidal_bore_seconds)
 		Fx.sound(parent, "wave", from)
 	else:
 		Fx.hurl(parent, &"spear", player.hand_position(), end + Vector3(0, 1.2, 0), Fx.LIGHTNING_COLOR, 0.22, 1.6)
@@ -674,27 +675,27 @@ func _skyspear(a: AbilityData) -> void:
 			else:
 				deal_damage(e, a.damage, &"lightning", a)
 	if spent["triad"] == &"spark":
-		get_tree().create_timer(sp.returning_bolt_delay, false).timeout.connect(_returning_bolt.bind(a, from, dir))
+		get_tree().create_timer(sp.returning_bolt_delay, false).timeout.connect(_returning_bolt.bind(a, from, dir, reach))
 	elif spent["triad"] == &"tide":
 		Game.log_text("Tidal Bore!")
 		for e in hit:
 			if not e.is_boss and not e.is_dead:
-				e.pull_toward(end, sp.tidal_bore_seconds)
+				e.pull_toward(end - dir, sp.tidal_bore_seconds)
 	elif spent["pattern"] == &"weave":
 		Game.log_text("Live Line!")
-		var steps := maxi(1, roundi(sp.live_line_length / (sp.live_line_radius * 2.0)))
+		var steps := maxi(1, roundi(minf(reach, sp.live_line_length) / (sp.live_line_radius * 2.0)))
 		for i in steps:
 			var at := from + dir * (sp.live_line_radius * (2.0 * i + 1.0))
 			_shock_puddle(at, sp.live_line_radius, sp.live_line_damage_per_tick, sp.live_line_seconds)
 
 
-func _returning_bolt(a: AbilityData, from: Vector3, dir: Vector3) -> void:
+func _returning_bolt(a: AbilityData, from: Vector3, dir: Vector3, reach: float) -> void:
 	if player.is_dead:
 		return
 	Game.log_text("Returning Bolt!")
-	Fx.lightning(player.get_parent(), from + dir * a.max_range + Vector3(0, 1.2, 0), from + Vector3(0, 1.2, 0), Fx.LIGHTNING_COLOR, 0.25)
-	Fx.hurl(player.get_parent(), &"spear", from + dir * a.max_range + Vector3(0, 1.2, 0), from + Vector3(0, 1.2, 0), Fx.LIGHTNING_COLOR, 0.22, 1.6)
-	for e in enemies_on_line(from, dir, a.max_range, a.radius):
+	Fx.lightning(player.get_parent(), from + dir * reach + Vector3(0, 1.2, 0), from + Vector3(0, 1.2, 0), Fx.LIGHTNING_COLOR, 0.25)
+	Fx.hurl(player.get_parent(), &"spear", from + dir * reach + Vector3(0, 1.2, 0), from + Vector3(0, 1.2, 0), Fx.LIGHTNING_COLOR, 0.22, 1.6)
+	for e in enemies_on_line(from, dir, reach, a.radius):
 		Fx.spray(player.get_parent(), e.center(), Fx.LIGHTNING_COLOR, 12, 6.0)
 		deal_damage(e, sp.returning_bolt_damage, &"lightning", a, "Returning Bolt")
 

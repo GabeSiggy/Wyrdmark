@@ -92,7 +92,7 @@ These come from summaries of the pages, and guides change with patches. A second
 - **SP2 One that breaks the style.** GIVEN any class, THEN at least one spender is melee and at least one works from range or while moving.
 - **SP3 You can see what you'll get.** GIVEN a full Slate with a pattern, THEN the text above the Slate lists, for each spender on the bar, its key and the name of the pattern it would do. Each tooltip explains every rune and every pattern.
 - **SP4 Runes are counted.** GIVEN a spender, WHEN it reads the Slate, THEN each rune's effect is multiplied by how many of that rune there are. No spender assumes there are exactly 3.
-- **SP5 A miss doesn't waste runes.** GIVEN Skyspear or Menhir Shot with nothing to hit, WHEN it is pressed, THEN it is refused with a message and the Slate stays.
+- **SP5 A miss doesn't waste runes.** GIVEN Skyspear or Menhir Shot with nothing to hit, WHEN it is pressed, THEN it is refused with a message and the Slate stays. Both stop at walls.
 - **SP6 Things that follow, and shields.** GIVEN a spender that leaves something following you or an enemy, THEN only one of each is up at a time, a new one replaces the old, and dying ends it. Shields from new spenders add up to at most 20% of max health **[Guess]**.
 - **SP7 The Crown helps every spender.** GIVEN Crown of the Barrow King is up, WHEN any Knight spender is used, THEN it counts as a full Triad of the most common rune, or gets all three Triad bonuses from one of each. Bone Armor also stacks from Bone runes in any spender. "Open the wound" stays with Barrow Verdict only.
 - **SP8 No best button.** GIVEN the comparison table below, THEN no spender beats the others of its class for one enemy, for a pack, and for safety all at once.
@@ -172,6 +172,8 @@ Reviewed on 2026-12-25 with the checklists of three open-source design agents: [
 | Can defence make you unkillable? | New shields stop at 20% of max health (SP6) and last a few seconds. |
 | Is there an endless loop? | Clean Cut gives back 2 runes per kill, so you still need a builder each time. It is a reward for finishing trash, not a loop. |
 | What if the target dies halfway? | Found and fixed: Spear Rain stopped throwing at the rest of the group when the first target died. |
+| Can a weak effect be stretched? | Found and fixed by another thread's review: a small weakening used to renew a big one, so it could stay on a boss all fight. |
+| Can you hit what you can't see? | Found and fixed by the same review: Skyspear went through walls into the next room. |
 | Does it work for a friend in co-op? | Found and fixed: Clean Cut never saw the kill on a friend's machine, because the host decides it a moment later. |
 | Will a new player find these? | Not well enough. Default builds hold only one spender. See the first open question. |
 

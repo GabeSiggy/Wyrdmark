@@ -876,7 +876,7 @@ func _thornquake(a: AbilityData) -> void:
 
 
 func _menhir_target(a: AbilityData) -> Node3D:
-	return player.targeting.first_on_line(a.max_range, st.shot_width, true, true)
+	return player.targeting.first_on_line(clear_length(player.global_position, player.facing(), a.max_range), st.shot_width, true, true)
 
 
 ## Menhir Shot (SP31): the whole Slate in one stone, for one target.
