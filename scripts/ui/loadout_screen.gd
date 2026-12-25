@@ -7,7 +7,7 @@ const SIZE := Vector2(1530, 800)
 const LEFT_WIDTH := 540.0
 ## The bar here is spread out a little more than the real one.
 const BAR_SPREAD := 1.13
-const CARD_SIZE := Vector2(96, 124)
+const CARD_SIZE := Vector2(96, 117)
 const CARD_ICON := 72.0
 const GOLD := Color(1.0, 0.85, 0.45)
 const GREY := Color(0.62, 0.68, 0.78)
@@ -18,7 +18,7 @@ const BAD := Color(1.0, 0.45, 0.4)
 const KIND_NOTES := {
 	&"builder": ["Builders", "carve runes"],
 	&"spender": ["Spenders", "use up your runes"],
-	&"skill": ["Skills", "other tricks"],
+	&"skill": ["Skills", "carve no runes"],
 	&"ultimate": ["Ultimates", "one per build"],
 	&"interrupt": ["Interrupt", "stop a cast"],
 	&"movement": ["Movement", "in or out fast"],
@@ -219,7 +219,7 @@ func _build_right() -> Control:
 	right.add_child(scroll)
 	_pool_box = HFlowContainer.new()
 	_pool_box.add_theme_constant_override("h_separation", 12)
-	_pool_box.add_theme_constant_override("v_separation", 12)
+	_pool_box.add_theme_constant_override("v_separation", 8)
 	_pool_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_pool_box)
 	return right
@@ -373,9 +373,14 @@ func _build_cards(kinds: Dictionary, passive: bool) -> void:
 		sb.set_border_width_all(1)
 		sb.set_corner_radius_all(8)
 		sb.set_content_margin_all(7)
+		sb.content_margin_top = 4
+		sb.content_margin_bottom = 9
 		plate.add_theme_stylebox_override("panel", sb)
+		# Boxes share out each row, so every row ends at the same edge.
+		plate.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_pool_box.add_child(plate)
 		var section := VBoxContainer.new()
+		section.add_theme_constant_override("separation", 2)
 		plate.add_child(section)
 		var head := HBoxContainer.new()
 		head.add_child(GameWindow.label(KIND_NOTES[k][0], 15, GOLD))
@@ -430,8 +435,7 @@ func _show_selected() -> void:
 func _show_detail(a: AbilityData, card_file: String = "") -> void:
 	_detail_icon.ability = a
 	var px := Settings.tooltip_font_size()
-	for t in ["normal_font_size", "bold_font_size"]:
-		_detail.add_theme_font_size_override(t, px)
+	_set_detail_size(px)
 	if a == null:
 		_detail.text = "[color=#9ab]Nothing here yet. Pick an ability on the right.[/color]"
 		return
@@ -444,13 +448,22 @@ func _show_detail(a: AbilityData, card_file: String = "") -> void:
 	var costs := cost_bits(combat, a)
 	if not costs.is_empty():
 		bits.append("[color=#9fb6d8]%s[/color]" % "   ".join(costs))
-	bits.append(a.tooltip)
+	bits.append(described(combat, a))
 	if a.carves_rune != &"":
 		bits.append("[color=#9ab]Rune:[/color] [color=#%s]%s[/color]" % [combat.rune_color(a.carves_rune).lightened(0.25).to_html(false), combat.rune_display_name(a.carves_rune)])
 	var text := "\n".join(bits) + LoadoutScreen.pairs_line(combat, a, true)
 	if card_file != "" and _blocked == "":
 		text += "\n[color=#ffd770]%s[/color]" % _click_hint(card_file)
 	_detail.text = text
+	# The longest spenders don't fit at the Large size: shrink the words rather than cut them off.
+	while _detail.get_content_height() > _detail.size.y and px > 12 and _detail.size.y > 0.0:
+		px -= 1
+		_set_detail_size(px)
+
+
+func _set_detail_size(px: int) -> void:
+	for t in ["normal_font_size", "bold_font_size"]:
+		_detail.add_theme_font_size_override(t, px)
 
 
 ## "Click: goes on 4 and swaps with Drench" so nothing about a click is a surprise.
@@ -474,6 +487,23 @@ func _click_hint(f: String) -> String:
 
 
 ## Cost, ammo, cast time and cooldown in short words. The action bar tooltip uses it too.
+## The description. A spender does something different for each rune, so its rune names get their
+## rune's colour and its pattern names turn gold: that makes the lines easy to scan.
+static func described(c: ClassCombat, a: AbilityData) -> String:
+	if not a.is_spender():
+		return a.tooltip
+	var text := a.tooltip
+	var seen: Array[StringName] = []
+	for other: AbilityData in c.pool.values():
+		if other == null or other.carves_rune == &"" or seen.has(other.carves_rune):
+			continue
+		seen.append(other.carves_rune)
+		# "Tide:" is the rune. "Tide Barrier" is an ability, so a capital after it means skip it.
+		var word := RegEx.create_from_string("\\b%s\\b(?! [A-Z])" % c.rune_display_name(other.carves_rune))
+		text = word.sub(text, "[color=#%s]$0[/color]" % c.rune_color(other.carves_rune).lightened(0.35).to_html(false), true)
+	return RegEx.create_from_string("= ([^:\\n]+):").sub(text, "= [color=#ffd770]$1[/color]:", true)
+
+
 static func cost_bits(c: ClassCombat, a: AbilityData) -> Array[String]:
 	var bits: Array[String] = []
 	if a.resource_cost > 0:

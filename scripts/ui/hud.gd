@@ -694,7 +694,7 @@ func _show_tooltip(i: int) -> void:
 		_tooltip.visible = true
 		_place_tooltip.call_deferred(i)
 		return
-	var info := "[font_size=%d][b][color=#%s]%s[/color][/b]   [color=#ffe680]%s[/color][/font_size]\n%s" % [size + 3, AbilityIcon.tint(a).to_html(false), a.display_name, key, a.tooltip]
+	var info := "[font_size=%d][b][color=#%s]%s[/color][/b]   [color=#ffe680]%s[/color][/font_size]\n%s" % [size + 3, AbilityIcon.tint(a).to_html(false), a.display_name, key, LoadoutScreen.described(combat, a)]
 	var bits := LoadoutScreen.cost_bits(combat, a)
 	if not bits.is_empty():
 		info += "\n[color=#9fb6d8]" + "   ".join(bits) + "[/color]"

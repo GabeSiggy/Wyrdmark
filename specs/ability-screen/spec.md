@@ -43,7 +43,7 @@ A longer research report with 15 more sources is in the project files (`research
 - **U9 Pick an ability.** GIVEN a selected key, WHEN the player clicks an ability card, THEN it goes on that key at once and is saved.
 - **U10 See everything.** GIVEN a selected key, THEN every ability is shown as an icon card in sections by what it does (Builders, Spenders, Skills, Ultimates and so on), all in view at once. Cards already on the bar show their key. Selecting a passive slot shows only passives.
 - **U11 Find it.** GIVEN the search box or the melee and ranged filters, THEN only matching cards show. Search looks at names and descriptions, so "pull" or "stun" works.
-- **U12 Read it.** GIVEN the mouse is over a card or key, THEN a panel shows its kind, range, cost, cooldown, cast time, rune carved, full description and "Pairs with" list. With the mouse elsewhere, it shows what is on the selected key.
+- **U12 Read it.** GIVEN the mouse is over a card or key, THEN a panel shows its kind, range, cost, cooldown, cast time, rune carved, full description and "Pairs with" list. In a spender's description each rune name has its rune's colour. With the mouse elsewhere, it shows what is on the selected key.
 - **U13 Drag.** WHEN the player drags a card onto a key, or one key onto another, THEN it works like U9 or U5. Pressing a key while pointing at a card also puts the card on that key.
 - **U14 Empty a key.** WHEN the player right-clicks a key on the screen, THEN it is emptied and selected (U2 still applies).
 - **U15 From the real bar.** GIVEN the player right-clicks a button on the action bar during play, THEN the screen opens with that key selected. The empty-slot tooltip says so.
