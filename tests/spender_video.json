@@ -260,17 +260,27 @@
 				[
 					"walk",
 					"move_left",
-					0.9
+					0.4
 				],
 				[
 					"walk",
 					"move_right",
-					1.8
+					0.8
 				],
 				[
 					"walk",
 					"move_left",
-					0.9
+					0.8
+				],
+				[
+					"walk",
+					"move_right",
+					0.8
+				],
+				[
+					"walk",
+					"move_left",
+					0.4
 				]
 			]
 		},
@@ -442,12 +452,22 @@
 				[
 					"walk",
 					"move_left",
+					0.4
+				],
+				[
+					"walk",
+					"move_right",
+					0.8
+				],
+				[
+					"walk",
+					"move_left",
 					0.8
 				],
 				[
 					"walk",
 					"move_right",
-					1.6
+					0.4
 				]
 			]
 		},
@@ -675,17 +695,27 @@
 				[
 					"walk",
 					"move_left",
-					0.9
+					0.4
 				],
 				[
 					"walk",
 					"move_right",
-					1.8
+					0.8
 				],
 				[
 					"walk",
 					"move_left",
-					0.9
+					0.8
+				],
+				[
+					"walk",
+					"move_right",
+					0.8
+				],
+				[
+					"walk",
+					"move_left",
+					0.4
 				]
 			]
 		}
