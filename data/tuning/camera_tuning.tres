@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CameraTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/camera_tuning.gd" id="1_camera"]
+
+[resource]
+script = ExtResource("1_camera")
+pivot_height = 1.7
+shoulder_offset = 0.6
+cine_pivot_height = 1.5
+cine_shoulder_offset = 1.0
+cine_distance = 4.5
+cine_distance_min = 3.0
+cine_distance_max = 8.0
+cine_fov = 50.0
+cine_rest_pitch_degrees = 10.0
+cine_tilt_up_degrees = 4.0
+cine_follow_seconds = 0.12
+cine_blend_seconds = 0.25
+follow_snap_distance = 5.0
+recenter_ease = 3.0
+aim_recenter_degrees_per_second = 540.0

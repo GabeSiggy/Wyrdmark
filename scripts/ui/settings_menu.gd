@@ -1,7 +1,7 @@
 class_name SettingsMenu
 extends CanvasLayer
 ## The settings menu (settings spec S1, S4 to S15), built in code like the HUD.
-## Esc (with nothing to clear) or Start opens it. Tabs: General, Controls, Controller,
+## Esc (with nothing to clear) or Start opens it. Tabs: General, Camera, Controls, Controller,
 ## Accessibility, Tutorial. Every change applies at once and is saved.
 
 const FONT_SIZE := 17
@@ -82,6 +82,7 @@ func _build() -> void:
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(_tabs)
 	_build_general()
+	_build_camera()
 	_build_controls()
 	_build_controller()
 	_build_accessibility()
@@ -235,10 +236,23 @@ func _build_general() -> void:
 	_slider(page, "Mouse sensitivity", t.mouse_sensitivity_min, t.mouse_sensitivity_max, 0.05, func() -> float: return d.mouse_sensitivity, func(x: float) -> void: d.mouse_sensitivity = x, _pct)
 	_slider(page, "Sound volume", 0.0, 1.0, 0.05, func() -> float: return d.sound_volume, func(x: float) -> void: d.sound_volume = x, _pct)
 	_check(page, "Invert mouse up and down", func() -> bool: return d.invert_mouse_y, func(on: bool) -> void: d.invert_mouse_y = on)
-	_slider(page, "Field of view", t.fov_min, t.fov_max, 1.0, func() -> float: return d.fov, func(x: float) -> void: d.fov = x, func(x: float) -> String: return "%d°" % int(x))
 	_check(page, "Fullscreen", func() -> bool: return d.fullscreen, func(on: bool) -> void: d.fullscreen = on)
 	_check(page, "V-Sync (smoother, caps frame rate to the screen)", func() -> bool: return d.vsync, func(on: bool) -> void: d.vsync = on)
 	_check(page, "Show the controls panel (%s) when a level starts" % Settings.key_for(&"toggle_help"), func() -> bool: return d.show_help_on_start, func(on: bool) -> void: d.show_help_on_start = on)
+
+
+func _build_camera() -> void:
+	var t := Settings.tuning
+	var d := Settings.data
+	var page := _page("Camera")
+	_slider(page, "Field of view", t.fov_min, t.fov_max, 1.0, func() -> float: return d.fov, func(x: float) -> void: d.fov = x, func(x: float) -> String: return "%d°" % int(x))
+	_check(page, "After looking around, drift back behind me while I walk", func() -> bool: return d.recenter_camera, func(on: bool) -> void: d.recenter_camera = on)
+	_slider(page, "Drift speed", t.recenter_speed_min, t.recenter_speed_max, 5.0, func() -> float: return d.recenter_speed, func(x: float) -> void: d.recenter_speed = x, func(x: float) -> String: return "%d° a second" % int(x))
+	_check(page, "Cinematic action camera (%s)" % Settings.key_for(&"toggle_action_camera"), func() -> bool: return d.cinematic_action_camera, func(on: bool) -> void: d.cinematic_action_camera = on)
+	var help := Label.new()
+	help.text = "Hold the left mouse button to look around. With drift off, the camera stays where you leave it until you press the right button. The cinematic view is low, close and over the shoulder, and has its own zoom and field of view."
+	help.autowrap_mode = TextServer.AUTOWRAP_WORD
+	page.add_child(help)
 
 
 func _build_controls() -> void:

@@ -1753,3 +1753,40 @@ func test_yard_hints_name_real_abilities() -> void:
 		var ids: Array = cd.load_pool().values().map(func(a: AbilityData) -> StringName: return a.id)
 		for m in token.search_all(cd.yard_hint):
 			check(StringName(m.get_string(1)) in ids, "%s's yard tip names a real ability (%s)" % [id, m.get_string(1)])
+
+
+func test_camera_framing() -> void:
+	var t := load("res://data/tuning/camera_tuning.tres") as CameraTuning
+	var f := CameraFraming.new(t)
+	check(f.fov(70.0) == 70.0 and f.shoulder() == t.shoulder_offset and f.tilt() == 0.0, "AC1 the normal view is untouched until V")
+	for i in 300:
+		f.update(1.0 / 60.0, true)
+	check(f.blend == 1.0 and f.fov(70.0) == t.cine_fov and f.shoulder() == t.cine_shoulder_offset, "AC1 the blend ends exactly on the cinematic framing")
+	f.zoom_by(-50.0)
+	check(f.cine_zoom == t.cine_distance_min, "AC3 the cinematic zoom stops at its limit")
+	var near := f.follow(Vector3.ZERO, Vector3(1, 0, 0), 1.0 / 60.0)
+	check(near.x > 0.0 and near.x < 1.0, "AC4 the camera trails behind")
+	check(f.follow(Vector3.ZERO, Vector3(50, 0, 0), 1.0 / 60.0).x == 50.0, "AC4 a teleport jumps")
+
+
+func test_camera_recenter() -> void:
+	var one := CameraFraming.recenter(PI, 60.0, 3.0, 0.1)
+	check(is_equal_approx(PI - one, deg_to_rad(6.0)), "S30 the drift never beats its speed setting")
+	var angle := -2.0
+	for i in 600:
+		angle = CameraFraming.recenter(angle, 60.0, 3.0, 1.0 / 60.0)
+	check(absf(angle) < 0.001, "S30 the drift ends behind the character")
+
+
+func test_camera_settings_saved() -> void:
+	var t := load("res://data/ui/settings_tuning.tres") as SettingsTuning
+	var s := SettingsData.from_defaults(t)
+	check(s.recenter_camera and s.cinematic_action_camera, "S31 drift and the cinematic view start on")
+	s.recenter_camera = false
+	s.cinematic_action_camera = false
+	s.recenter_speed = 9999.0
+	var cfg := ConfigFile.new()
+	s.write_to(cfg)
+	var back := SettingsData.from_defaults(t)
+	back.read_from(cfg, t)
+	check(not back.recenter_camera and not back.cinematic_action_camera and back.recenter_speed == t.recenter_speed_max, "S31 camera choices are saved, and the speed stays in range")

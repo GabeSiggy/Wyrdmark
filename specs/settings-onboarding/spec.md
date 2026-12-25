@@ -30,7 +30,8 @@ Draft, 2026-12-20. Part of the lead-designer top-10 list Gabriel asked the team 
 - Solo, the game pauses while the menu is open. In a group it won't pause (groups don't exist yet). \[Guess\]
 - Buttons at the bottom: **Resume**, **Exit to hub** (back to Runewick) and **Quit game**.
 - Tabs:
-  - **General:** UI scale, mouse sensitivity, sound volume, invert mouse Y, field of view, fullscreen, V-Sync, show the controls panel (H) on start.
+  - **General:** UI scale, mouse sensitivity, sound volume, invert mouse Y, fullscreen, V-Sync, show the controls panel (H) on start.
+  - **Camera:** field of view, the drift back after a free look (on or off, and its speed), and the cinematic action camera.
   - **Controls:** every rebindable action with its keyboard key and its controller button. Click one, then press the new key or button. **Reset controls** puts the defaults back.
   - **Controller:** look speed, invert look Y, stick deadzone.
   - **Accessibility:** telegraph colours (Standard, Colour-blind safe, High contrast), telegraph symbols on or off, tooltip text size.
@@ -138,6 +139,10 @@ Every telegraph has a **kind**, and the kind decides colour and symbol:
 - **S25 Ask first.** GIVEN leaving costs something (a dungeon run or zone, or a party is affected), WHEN the player clicks Exit to hub, THEN the menu says what happens and a second click confirms. Alone in the Training Yard one click is enough.
 - **S26 Exit to hub in a party.** GIVEN the party leader exits to hub, THEN the whole party goes to Runewick. GIVEN a friend does it, THEN they leave the party and go to Runewick alone, and the others play on.
 - **S27 Sound volume.** GIVEN the General tab, WHEN the player moves Sound volume, THEN every sound gets quieter or louder at once, 0% is silent, and the choice is saved.
+- **S28 Free look.** GIVEN the left mouse button is held and the right one isn't, WHEN the mouse moves, THEN the camera turns around the character, and the character keeps facing and walking the way it was. (In action camera the mouse already steers, so left only targets there.)
+- **S29 A left click still targets.** GIVEN the player left-clicks an enemy, THEN it becomes the target at once, even if the mouse moves a little and the camera with it. After a longer drag the pointer comes back to where the button was pressed.
+- **S30 Slow drift back.** GIVEN a free look has ended, THEN the camera stays where it is while the character stands still, and slowly drifts back behind the character while it walks. An aimed ability brings it back quickly. WHEN the right button is pressed, THEN the character turns to face where the camera looks. Turning with the right stick or switching on the action camera does the same.
+- **S31 Drift is your choice.** GIVEN the Camera tab, THEN the player can turn the drift off, so the camera stays where they left it, and set its speed. Both are saved.
 
 ## Design (Godot)
 
@@ -165,6 +170,7 @@ Every telegraph has a **kind**, and the kind decides colour and symbol:
 - **ST8** Mouse run: hold both mouse buttons (S21 to S23).
 - **ST9** Exit to hub in the menu (S24 to S26).
 - **ST10** Sound volume slider (S27).
+- **ST11** Free look with the left mouse button, and its settings (S28 to S31).
 
 ## Open questions for Gabriel
 

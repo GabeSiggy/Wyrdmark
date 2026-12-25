@@ -1,5 +1,6 @@
 extends Node
-## Checks running with both mouse buttons and "Exit to hub" (settings spec S21 to S25), with real
+## Checks running with both mouse buttons and "Exit to hub" (settings spec S21 to S25), free look (S28 to S31),
+## and the cinematic action camera (action camera spec), with real
 ## mouse events:
 ##   godot --headless --path . -- --autotest=controls
 ## With a window it also saves screenshots of the menu to user://screenshots.
@@ -31,13 +32,143 @@ func shot(file_name: String) -> void:
 	get_viewport().get_texture().get_image().save_png("user://screenshots/%s.png" % file_name)
 
 
-func mouse(button: MouseButton, pressed: bool) -> void:
+func mouse(button: MouseButton, pressed: bool, at: Vector2 = Vector2.INF) -> void:
 	var e := InputEventMouseButton.new()
 	e.button_index = button
 	e.pressed = pressed
 	# Empty ground, away from every panel.
-	e.position = get_viewport().get_visible_rect().size * Vector2(0.5, 0.62)
+	e.position = at if at.is_finite() else get_viewport().get_visible_rect().size * Vector2(0.5, 0.62)
+	# The game draws its UI scaled; real mouse events arrive in window pixels.
+	e.position = get_viewport().get_final_transform() * e.position
 	e.global_position = e.position
+	Input.parse_input_event(e)
+
+
+## Moves the mouse as if dragged by this many pixels.
+func drag(by: Vector2) -> void:
+	var e := InputEventMouseMotion.new()
+	e.relative = get_viewport().get_final_transform().basis_xform(by)
+	e.position = get_viewport().get_visible_rect().size * 0.5
+	e.global_position = e.position
+	Input.parse_input_event(e)
+
+
+func camera_turn() -> float:
+	return angle_difference(p.rotation.y, p.pivot.rotation.y)
+
+
+## S28 to S30.
+func check_free_look() -> void:
+	# S29: click an enemy on screen, with a small wobble.
+	var dummy := get_tree().get_first_node_in_group(&"enemies") as EnemyBase
+	var to := dummy.global_position - p.global_position
+	p.camera_yaw = atan2(-to.x, -to.z)
+	p.targeting.clear_target()
+	await wait(0.3)
+	var at := p.camera.unproject_position(dummy.center())
+	mouse(MOUSE_BUTTON_LEFT, true, at)
+	drag(Vector2(3, 0))
+	mouse(MOUSE_BUTTON_LEFT, false, at)
+	await wait(0.1)
+	expect(p.targeting.current_target != null, "S29 a wobbly left click still targets")
+	expect(absf(camera_turn()) > 0.001, "S29 the camera moved a little with it")
+	mouse(MOUSE_BUTTON_RIGHT, true)
+	mouse(MOUSE_BUTTON_RIGHT, false)
+	await wait(0.1)
+	# S28: a long drag turns the camera only.
+	var facing := p.rotation.y
+	mouse(MOUSE_BUTTON_LEFT, true)
+	drag(Vector2(200, 0))
+	await wait(0.1)
+	expect(absf(camera_turn()) > 0.8 and is_equal_approx(p.rotation.y, facing), "S28 dragging left turns the camera, not the character")
+	await shot("free_look")
+	var turned := camera_turn()
+	Input.action_press(&"move_forward")
+	var dist := await walked()
+	expect(dist.x > 2.5 and absf(dist.y) < 0.2 and is_equal_approx(camera_turn(), turned), "S28 you can look around while walking straight on")
+	Input.action_release(&"move_forward")
+	mouse(MOUSE_BUTTON_LEFT, false)
+	await wait(0.5)
+	expect(is_equal_approx(camera_turn(), turned), "S30 the camera stays put while you stand still")
+	expect(Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "S29 the pointer is back")
+	if DisplayServer.get_name() != "headless":
+		var pressed_at := get_viewport().get_visible_rect().size * Vector2(0.5, 0.62)
+		expect(get_viewport().get_mouse_position().distance_to(pressed_at) < 3.0, "S29 the pointer is where you pressed")
+	Settings.data.recenter_camera = false
+	Input.action_press(&"move_forward")
+	await wait(0.5)
+	expect(is_equal_approx(camera_turn(), turned), "S31 with drift off, walking leaves the camera alone")
+	Settings.data.recenter_camera = true
+	await wait(0.5)
+	expect(absf(camera_turn()) < absf(turned) - 0.1 and absf(camera_turn()) > 0.1, "S30 at the normal speed the camera drifts back slowly")
+	Settings.data.recenter_speed = Settings.tuning.recenter_speed_max
+	await wait(2.0)
+	Settings.data.recenter_speed = Settings.tuning.recenter_speed_default
+	Input.action_release(&"move_forward")
+	expect(absf(camera_turn()) < 0.03 and is_equal_approx(p.rotation.y, facing), "S30 walking swings the camera back behind you")
+	# S30: right turns the character to the camera, and both buttons still run.
+	mouse(MOUSE_BUTTON_LEFT, true)
+	drag(Vector2(-150, 0))
+	await wait(0.1)
+	var view := p.pivot.rotation.y
+	mouse(MOUSE_BUTTON_RIGHT, true)
+	await wait(0.1)
+	expect(absf(angle_difference(p.rotation.y, view)) < 0.01 and absf(camera_turn()) < 0.01, "S30 right turns you to face where you look")
+	expect((await walked()).x > 2.5, "S21 left, look, then right still runs")
+	if DisplayServer.get_name() != "headless":
+		facing = p.rotation.y
+		drag(Vector2(60, 0))
+		await wait(0.1)
+		expect(absf(angle_difference(p.rotation.y, facing)) > 0.1 and absf(camera_turn()) < 0.01, "S21 the mouse still steers the run")
+	mouse(MOUSE_BUTTON_LEFT, false)
+	mouse(MOUSE_BUTTON_RIGHT, false)
+	await wait(0.1)
+
+
+## Action camera spec AC1 to AC3, AC5 and AC6.
+func check_action_camera() -> void:
+	p.global_position = Vector3(0, 0.3, 10)
+	p.camera_yaw = 0.0
+	p.camera_pitch = -0.3
+	p.zoom = 8.0
+	await wait(0.6)
+	await shot("camera_normal")
+	var t := p.framing.tuning
+	press_v()
+	await wait(2.0)
+	await shot("camera_cinematic")
+	expect(absf(p.camera.fov - t.cine_fov) < 0.5 and absf(p.spring.spring_length - t.cine_distance) < 0.2, "AC1 V blends to the cinematic framing")
+	expect(absf(rad_to_deg(p.camera_pitch) + t.cine_rest_pitch_degrees) < 0.5, "AC6 the camera settles at its resting angle")
+	# AC5: a wall half a metre to the right of the camera arm.
+	var wall := StaticBody3D.new()
+	wall.collision_layer = EnemyBase.LAYER_WORLD
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.2, 4.0, 4.0)
+	shape.shape = box
+	wall.add_child(shape)
+	get_tree().current_scene.add_child(wall)
+	wall.global_position = p.spring.global_transform * Vector3(0.6, 0, p.spring.get_hit_length())
+	await wait(0.2)
+	expect(p.camera.position.x < 0.5, "AC5 the camera stays on this side of a wall")
+	wall.queue_free()
+	await wait(0.2)
+	expect(is_equal_approx(p.camera.position.x, t.cine_shoulder_offset), "AC5 the shoulder offset comes back")
+	p._zoom_by(100.0)
+	expect(p.framing.cine_zoom == t.cine_distance_max and p.zoom == 8.0, "AC3 the wheel changes only the cinematic zoom")
+	Settings.data.cinematic_action_camera = false
+	await wait(2.0)
+	expect(absf(p.camera.fov - Settings.data.fov) < 0.5, "AC2 the setting turns the framing off")
+	Settings.data.cinematic_action_camera = true
+	press_v()
+	await wait(2.0)
+	expect(not p.action_camera and absf(p.spring.spring_length - 8.0) < 0.3 and absf(p.camera.position.x - t.shoulder_offset) < 0.02, "AC1 V again brings the normal view back")
+
+
+func press_v() -> void:
+	var e := InputEventAction.new()
+	e.action = &"toggle_action_camera"
+	e.pressed = true
 	Input.parse_input_event(e)
 
 
@@ -95,6 +226,8 @@ func run() -> void:
 	expect(absf((await walked()).x) < 0.1, "S23 losing focus stops the run")
 	mouse(MOUSE_BUTTON_LEFT, false)
 	mouse(MOUSE_BUTTON_RIGHT, false)
+	await check_free_look()
+	await check_action_camera()
 	# S24: one click from the Training Yard.
 	Settings.open_menu()
 	expect(Settings.menu._hub_button.visible, "S24 the button shows in the Training Yard")
