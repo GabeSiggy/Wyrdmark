@@ -7,12 +7,39 @@ extends RefCounted
 
 ## How far from the target each class likes to stand.
 static func preferred_range(p: Player) -> float:
+	if _melee_spender(p.combat):
+		return 3.0
 	match p.combat.class_id:
 		&"barrow_knight":
 			return 3.0
 		&"ogham_seer":
 			return 8.0
 	return 10.0
+
+
+## The spender on the bar (the first one, when there are more).
+static func spender(c: ClassCombat) -> AbilityData:
+	var i := c.slot_of_kind(&"spender")
+	return c.abilities[i] if i >= 0 else null
+
+
+static func _melee_spender(c: ClassCombat) -> bool:
+	var a := spender(c)
+	return a != null and (a.range_style == "melee" or a.id == &"storm_mantle" or a.id == &"walking_grove")
+
+
+static func spend(c: ClassCombat) -> bool:
+	return c.slate.runes.size() >= RuneSlate.SIZE and spender(c) != null and use(c, spender(c).id)
+
+
+## `--spender=hammerfall` puts that spender on key 6 in place of the class's first one.
+static func apply_spender_flag(c: ClassCombat) -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--spender="):
+			var l := c.loadout.copy()
+			l.slots[5] = arg.trim_prefix("--spender=")
+			assert(l.is_valid(c.pool_kinds()), "no such spender")
+			c.apply_loadout(l)
 
 
 static func use(c: ClassCombat, id: StringName) -> bool:
@@ -28,7 +55,7 @@ static func step(p: Player, target: EnemyBase, survive: bool = false) -> void:
 	to.y = 0.0
 	# Close in for melee, or keep the Seer near enough for Pebbles.
 	var want := preferred_range(p)
-	if c.class_id != &"stormcaller" and to.length() > want + 2.0:
+	if (c.class_id != &"stormcaller" or _melee_spender(c)) and to.length() > want + 2.0:
 		p.global_position = target.global_position - to.normalized() * want + Vector3(0, 0.5, 0)
 		to = target.global_position - p.global_position
 		to.y = 0.0
@@ -53,7 +80,7 @@ static func _stormcaller(p: Player, c: StormcallerCombat, target: EnemyBase, dis
 			use(c, &"rain_ward")
 		if target.is_casting() and target.cast_interruptible:
 			use(c, &"thunderclap")
-	if c.slate.runes.size() >= 3 and use(c, &"call_the_thunderhead"):
+	if spend(c):
 		return
 	if dist < 14.0 and use(c, &"tidal_surge"):
 		return
@@ -77,7 +104,7 @@ static func _knight(p: Player, c: BarrowKnightCombat, target: EnemyBase, survive
 		p.targeting.ground_override = null
 		if placed:
 			return
-	if c.slate.runes.size() >= 3 and use(c, &"barrow_verdict"):
+	if spend(c):
 		return
 	if not target.has_dot(&"marrow_rend") and use(c, &"marrow_rend"):
 		return
@@ -103,7 +130,7 @@ static func _seer(p: Player, c: OghamSeerCombat, target: EnemyBase, survive: boo
 	if c.slate.runes.size() >= 3:
 		# Hawthorn-heavy stones go on the enemy; with you inside 8m they heal you too.
 		p.targeting.ground_override = p.global_position.lerp(target.global_position, 0.6)
-		var placed := use(c, &"raise_ogham_stone")
+		var placed := spend(c)
 		p.targeting.ground_override = null
 		if placed:
 			return

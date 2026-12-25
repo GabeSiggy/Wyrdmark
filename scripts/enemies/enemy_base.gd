@@ -272,7 +272,9 @@ func _apply_curse(hit: HitInfo) -> void:
 
 ## Curse of the Grave: a cursed enemy deals less damage. Enemy.dmg() and BossBase.dmg() use it.
 func outgoing_damage_multiplier() -> float:
-	return 1.0 - auras.value(&"curse_of_the_grave") if auras.has(&"curse_of_the_grave") else 1.0
+	var m := 1.0 - auras.value(&"curse_of_the_grave") if auras.has(&"curse_of_the_grave") else 1.0
+	# Weakened by a spender (Headsman's Due, Bonewhirl, Menhir Shot).
+	return m * (1.0 - auras.value(&"weakened"))
 
 
 ## Squall Hex: a cursed enemy moves and casts slower.

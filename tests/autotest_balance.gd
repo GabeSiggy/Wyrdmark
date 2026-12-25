@@ -34,6 +34,8 @@ var damage_taken: float = 0.0
 func run_balance() -> void:
 	await wait(1.0)
 	var p := player()
+	ClassBot.apply_spender_flag(p.combat)
+	print("spender ", ClassBot.spender(p.combat).id)
 	p.damaged.connect(func(a: float) -> void: damage_taken += a)
 	var d := dungeon()
 	var spots := [Vector3(0, 0.5, -8), Vector3(0, 0.5, -26), Vector3(0, 0.5, -100), Vector3(0, 0.5, -116), Vector3(0, 0.5, -132), Vector3(5, 0.5, -152), Vector3(-6, 0.5, -184), Vector3(0, 1.0, -248), Vector3(0, 1.0, -270)]

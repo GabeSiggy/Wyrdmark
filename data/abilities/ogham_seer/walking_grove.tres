@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"walking_grove"
+display_name = "Walking Grove"
+range_style = "any"
+targeting = 2
+spends_slate = true
+resource_cost = 20.0
+school = &"nature"
+tick_damage = 60.0
+tick_seconds = 2.0
+buff_duration = 10.0
+radius = 6.0
+heal = 260.0
+tooltip = "Spender. 20 Sap. A grove grows around you (6m) and walks with you for 10s, pulsing every 2s.
+Birch: heals allies inside.
+Rowan: you take 4% less damage.
+Hawthorn: hurts enemies inside.
+3 Birch = Last Bloom: a big heal when it ends.
+3 Rowan = Unbending: nothing can knock you back, and you gain a 6% shield.
+3 Hawthorn = Briar Cloak: slows enemies inside by 40%.
+One of each = Wildwood Stride: you move 20% faster."
+on_gcd = true
+color = Color(0.45, 0.9, 0.5, 1)
+slot_kind = "spender"
+is_builder_or_filler = false
+pattern_names = {
+&"birch": "Last Bloom",
+&"rowan": "Unbending",
+&"hawthorn": "Briar Cloak",
+&"weave": "Wildwood Stride"
+}
+pairs_with = Array[StringName]([&"raise_ogham_stone", &"willow_step"])

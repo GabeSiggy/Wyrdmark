@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"hanging_storm"
+display_name = "Hanging Storm"
+range_style = "ranged"
+targeting = 3
+max_range = 40.0
+resource_cost = 15.0
+school = &"lightning"
+tick_damage = 340.0
+tick_seconds = 2.0
+buff_duration = 10.0
+radius = 6.0
+tooltip = "Spender. A storm cloud follows your target for 10s and strikes every 2s. One cloud at a time.
+Spark: a bolt on each strike.
+Tide: keeps the target Soaked and slows it 15%.
+3 Spark = Forked Storm: each strike also hits a second enemy.
+3 Tide = Deluge: Soaks and slows everything under the cloud.
+Mixed = Roaming Storm: if the target dies, the cloud moves to the next enemy."
+on_gcd = true
+color = Color(0.6, 0.65, 0.85, 1)
+slot_kind = "spender"
+is_builder_or_filler = false
+pattern_names = {
+&"spark": "Forked Storm",
+&"tide": "Deluge",
+&"weave": "Roaming Storm"
+}
+pairs_with = Array[StringName]([&"call_the_thunderhead"])

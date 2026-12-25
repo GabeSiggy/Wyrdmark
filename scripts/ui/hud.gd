@@ -743,11 +743,14 @@ const PLAYER_AURAS := {
 	&"bone_wall": "Bone Wall", &"bone_ward": "Bone Ward", &"bone_shield": "Bone shield", &"blood_mend": "Blood Mend",
 	&"unquiet_rest": "SHADE (get healed!)", &"barkskin_ward": "Barkskin Ward", &"rowan_ward": "Rowan Ward",
 	&"bleed": "Bleed", &"rot": "Rot (less healing)", &"sunder": "Sunder (more damage taken)", &"cc_immune": "CC immune",
+	&"rune_shield": "Rune shield", &"storm_mantle": "Storm Mantle", &"bonewhirl": "Bonewhirl",
+	&"walking_grove": "Walking Grove", &"wildwood_stride": "Wildwood Stride",
 }
 const ENEMY_AURAS := {
 	&"soaked": "Soaked", &"warded": "Warded", &"shelled": "Shell Up", &"locked_out": "Locked out", &"named": "NAMED",
 	&"rooted": "Rooted", &"taunted": "Taunted", &"frenzy": "FRENZY", &"rended": "Rended",
 	&"curse_of_the_grave": "Curse of the Grave", &"hawthorn_hex": "Hawthorn Hex", &"squall_hex": "Squall Hex",
+	&"weakened": "Weakened", &"slowed": "Slowed", &"grave_mark": "Marked",
 }
 
 

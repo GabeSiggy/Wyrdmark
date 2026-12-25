@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"headsmans_due"
+display_name = "Headsman's Due"
+range_style = "melee"
+targeting = 3
+max_range = 6.0
+school = &"shadow"
+damage = 700.0
+snaps_action_camera = false
+tooltip = "Melee spender that finishes enemies: all of it is 60% stronger below 35% health.
+Grave: a heavy chop.
+Bone: the target deals 4% less damage for 8s.
+Blood: heals 4% max health.
+3 Grave = Clean Cut: a kill gives back 2 Grave runes.
+3 Bone = Broken Guard: the target takes 10% more damage from you.
+3 Blood = Last Breath: heals 8% more.
+One of each = Dread Sentence: interrupts the target and gives 15 Grit."
+on_gcd = true
+color = Color(0.8, 0.3, 0.35, 1)
+slot_kind = "spender"
+is_builder_or_filler = false
+pattern_names = {
+&"grave": "Clean Cut",
+&"bone": "Broken Guard",
+&"blood": "Last Breath",
+&"weave": "Dread Sentence"
+}
+pairs_with = Array[StringName]([&"cairn_slam", &"crown_of_the_barrow_king"])

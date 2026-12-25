@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"skyspear"
+display_name = "Skyspear"
+range_style = "ranged"
+targeting = 4
+spends_slate = true
+max_range = 30.0
+resource_cost = 15.0
+school = &"lightning"
+damage = 1000.0
+radius = 1.5
+tooltip = "Aimed spender (30m line). Hits every enemy on the line, Soaked or not.
+Spark: lightning.
+Tide: water that Soaks.
+3 Spark = Returning Bolt: the spear flies back and hits again.
+3 Tide = Tidal Bore: carries trash to the far end of the line.
+Mixed = Live Line: the line shocks enemies standing on it for 4s."
+on_gcd = true
+color = Color(0.75, 0.9, 1.0, 1)
+slot_kind = "spender"
+is_builder_or_filler = false
+pattern_names = {
+&"spark": "Returning Bolt",
+&"tide": "Tidal Bore",
+&"weave": "Live Line"
+}
+pairs_with = Array[StringName]([&"undertow"])

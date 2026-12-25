@@ -13,9 +13,17 @@ var color: Color = Color(0.5, 1.0, 0.6)
 ## Runes read into it (Ogham Stone) or any other note the owner wants to keep.
 var runes: Array[StringName] = []
 var on_pulse: Callable
+## The zone moves with this node when set: you (Walking Grove) or an enemy (Hanging Storm).
+var follow: Node3D = null
+## Asked for a new node when `follow` dies or is gone. Without it (or with null) the zone ends.
+var on_lost: Callable
+## A dark cloud floating over the middle (Hanging Storm).
+var has_cloud: bool = false
 ## A standing stone in the middle (Ogham Stone) instead of only a flat circle.
 var has_stone: bool = false
 
+## True when this zone was made to follow something (a freed `follow` can't tell us).
+var follows: bool = false
 var time_left: float = 0.0
 var _pulse_timer: float = 0.0
 var _mat: StandardMaterial3D
@@ -46,6 +54,8 @@ func _ready() -> void:
 	_mat.albedo_color = Color(color, 0.18)
 	fill.material_override = _mat
 	add_child(fill)
+	if has_cloud:
+		_build_cloud()
 	if has_stone:
 		var stone := MeshInstance3D.new()
 		var box := BoxMesh.new()
@@ -72,7 +82,34 @@ func contains(p: Vector3) -> bool:
 	return Vector2(p.x - global_position.x, p.z - global_position.z).length() <= radius
 
 
+func _build_cloud() -> void:
+	for i in 5:
+		var puff := MeshInstance3D.new()
+		var sphere := SphereMesh.new()
+		sphere.radius = 1.3 if i == 0 else 0.9
+		sphere.height = sphere.radius * 1.2
+		sphere.radial_segments = 12
+		sphere.rings = 6
+		puff.mesh = sphere
+		var angle := TAU * i / 4.0
+		puff.position = Vector3(0, 5.0, 0) + (Vector3(cos(angle), 0.0, sin(angle)) * 1.3 if i > 0 else Vector3.ZERO)
+		puff.material_override = Greybox.material(Color(0.28, 0.3, 0.4))
+		puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(puff)
+
+
+static func _is_gone(n: Variant) -> bool:
+	return not is_instance_valid(n) or (n as Node).get(&"is_dead") == true
+
+
 func _process(delta: float) -> void:
+	if follows:
+		if _is_gone(follow):
+			follow = on_lost.call() if on_lost.is_valid() else null
+			if follow == null:
+				end()
+				return
+		global_position = follow.global_position
 	time_left -= delta
 	_pulse_timer -= delta
 	_mat.albedo_color = Color(color, 0.12 + 0.08 * sin(Game.time * 4.0))

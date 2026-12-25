@@ -6,7 +6,12 @@
 script = ExtResource("1_ability")
 id = &"call_the_thunderhead"
 display_name = "Call the Thunderhead"
-tooltip = "Spender. Reads your Rune Slate in order. Spark: a sky strike that can arc to 2 Soaked enemies near the target. Tide: spreads Soaked within 8m. Triad of Spark = Thunderstorm, Triad of Tide = Whirlpool, mixed = Electrified Water."
+tooltip = "Ranged spender (40m). Calls the storm down on your target, one rune at a time in the order you carved them.
+Spark: a sky strike that can arc to 2 Soaked enemies near the target.
+Tide: spreads Soaked within 8m.
+3 Spark = Thunderstorm: strikes every Soaked enemy within 15m.
+3 Tide = Whirlpool: pulls enemies together.
+Mixed = Electrified Water: a puddle that shocks enemies for 8s."
 key_label = "5"
 color = Color(0.8, 0.85, 1.0, 1)
 resource_cost = 15.0
@@ -32,3 +37,8 @@ dash_distance = 0.0
 is_builder_or_filler = false
 slot_kind = "spender"
 range_style = "ranged"
+pattern_names = {
+&"spark": "Thunderstorm",
+&"tide": "Whirlpool",
+&"weave": "Electrified Water"
+}

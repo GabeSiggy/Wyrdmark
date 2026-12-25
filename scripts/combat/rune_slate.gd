@@ -41,6 +41,11 @@ func pattern(weave_needs_one_of_each: bool = false) -> StringName:
 	return &"weave"
 
 
+## True when these spent runes were a Triad of `rune` (3 or more, all the same).
+static func is_triad_of(spent: Array[StringName], rune: StringName) -> bool:
+	return spent.size() >= SIZE and spent.count(rune) == spent.size()
+
+
 ## Which rune appears most (ties go to the one carved first).
 func most_common() -> StringName:
 	var best: StringName = &""
