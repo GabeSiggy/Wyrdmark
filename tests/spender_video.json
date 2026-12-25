@@ -260,17 +260,17 @@
 				[
 					"walk",
 					"move_left",
-					1.6
+					0.9
 				],
 				[
 					"walk",
 					"move_right",
-					3.2
+					1.8
 				],
 				[
 					"walk",
 					"move_left",
-					1.6
+					0.9
 				]
 			]
 		},
@@ -285,6 +285,11 @@
 			],
 			"pattern": "Forked Storm: strikes a second enemy too",
 			"do": [
+				[
+					"look",
+					-0.2,
+					11
+				],
 				[
 					"fill",
 					"spark",
@@ -437,12 +442,12 @@
 				[
 					"walk",
 					"move_left",
-					1.5
+					0.8
 				],
 				[
 					"walk",
 					"move_right",
-					2.5
+					1.6
 				]
 			]
 		},
@@ -670,17 +675,17 @@
 				[
 					"walk",
 					"move_left",
-					2
+					0.9
 				],
 				[
 					"walk",
 					"move_right",
-					4
+					1.8
 				],
 				[
 					"walk",
 					"move_left",
-					2
+					0.9
 				]
 			]
 		}

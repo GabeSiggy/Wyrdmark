@@ -106,6 +106,11 @@ The effect tables above are the requirement text. IDs for tests and commits:
 - **SP20** Grave Volley, **SP21** Bonewhirl, **SP22** Headsman's Due.
 - **SP30** Thornquake, **SP31** Menhir Shot, **SP32** Walking Grove.
 
+### Look and sound
+
+- **SP40 Each one looks like itself.** GIVEN any spender, WHEN it is used, THEN its effect shows what it does: lightning and shockwaves, a wave, flying spears, a falling axe (red when it executes), thorns, a thrown stone. Each has its own sound. Effects stay cheap: at most 4 flashes of light at once and no custom shaders.
+- **SP41 Friends see it.** GIVEN a friend's storm, spinning bones or grove follows them or an enemy, THEN you see it on your screen, and it ends when theirs does.
+
 Bosses can't be thrown, dragged or rooted, the same as every other ability (A201). They can be slowed, weakened, taunted and interrupted where the boss allows it.
 
 ## Design
@@ -113,7 +118,7 @@ Bosses can't be thrown, dragged or rooted, the same as every other ability (A201
 - **Data:** one `.tres` per spender in `data/abilities/<class>/`. Numbers that don't fit there are in `data/tuning/spender_tuning.tres`. `AbilityData.pattern_names` holds the name of each pattern.
 - **Shared tools** in `ClassCombat`: `read_slate()` spends the Slate, `start_follow_zone()` makes a circle that walks with you or an enemy, `add_shield()` and `weaken()` do what they say. `BarrowKnightCombat.spend_slate()` adds the Crown and Bone Armor.
 - **`GroundZone`** can now follow something. That one piece makes the Mantle, the cloud, Bonewhirl and the Grove.
-- **Co-op:** hits, slows, pulls, shields and taunts already travel to the host. Friends see the flashes, but not the circle that follows you (known gap N-T9). The co-op version went up, because older copies don't know these abilities (N6).
+- **Co-op:** hits, slows, pulls, shields and taunts already travel to the host. Friends see the effects, and since SP41 the storm, bones or grove that follows you. The co-op version went up, because older copies don't know these abilities (N6).
 
 ### Class identity (I1 to I13)
 
@@ -157,6 +162,19 @@ What it says:
 - Thornquake and Walking Grove look low on "All" because the dummies stand far apart. They hit everyone in reach.
 - A test bot also cleared the first five Saltgrave packs twice with each spender. No spender was far ahead or behind, but the bot doesn't dodge and dies a lot, so its times jump around too much to rank them. A person has to play this (SPT7).
 
+## Design review
+
+Reviewed on 2026-12-25 with the checklists of three open-source design agents: [Claude Code Game Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) (design review, balance check), [GameStudio](https://github.com/bullish0x/GameStudio) (combat) and [agency-agents](https://github.com/msitarzewski/agency-agents) (game designer). Nothing from this project was sent to them.
+
+| Question | Answer |
+| --- | --- |
+| Does one option beat all others? | No, see the table above. Hanging Storm is the closest to weak: it pays out slowly, so it needs a fight that lasts. |
+| Can defence make you unkillable? | New shields stop at 20% of max health (SP6) and last a few seconds. |
+| Is there an endless loop? | Clean Cut gives back 2 runes per kill, so you still need a builder each time. It is a reward for finishing trash, not a loop. |
+| What if the target dies halfway? | Found and fixed: Spear Rain stopped throwing at the rest of the group when the first target died. |
+| Does it work for a friend in co-op? | Found and fixed: Clean Cut never saw the kill on a friend's machine, because the host decides it a moment later. |
+| Will a new player find these? | Not well enough. Default builds hold only one spender. See the first open question. |
+
 ## Tasks
 
 - [x] **SPT1** Slot rules that allow several spenders. Built in the ability screen spec (U1 to U4).
@@ -166,11 +184,11 @@ What it says:
 - [x] **SPT5** Ogham Seer spenders. (SP30 to SP32)
 - [x] **SPT6** `--autotest=spenders` for every effect, and a comparison mode. (SP8)
 - [ ] **SPT7** Hand playtest: which spender never gets pressed? Change or drop it.
-- [ ] **SPT8** Show following circles on friends' screens (with N-T9).
+- [x] **SPT8** Effects, sounds, and the following storm, bones and grove on friends' screens. (SP40, SP41)
 
 ## Open questions
 
-- [ ] Do the defaults need a second spender, so new players meet the choice early?
+- [ ] Should the default builds hold a second spender, so new players meet the choice early? Suggested: yes, the style-breaker on key 5 (Hammerfall, Grave Volley, Thornquake).
 - [ ] Is a 2 and 1 mix with no pattern still fine for the Knight and Seer?
 - [ ] Is 4 or 5 per class right, or would you cut one?
 - [ ] Should some spenders be earned later (levels, challenges) instead of open from the start?

@@ -400,6 +400,10 @@ func _call_the_thunderhead(a: AbilityData, target: EnemyBase) -> void:
 	var pattern := slate.pattern()
 	var runes := slate.spend()
 	var sky := target.center() + Vector3(0, 12, 0)
+	Fx.flash(player.get_parent(), target.center() + Vector3(0, 2, 0), Fx.LIGHTNING_COLOR, 6.0, 12.0)
+	Fx.ring(player.get_parent(), target.global_position, Fx.LIGHTNING_COLOR, 3.0, 0.35)
+	Fx.spray(player.get_parent(), target.center(), Fx.LIGHTNING_COLOR, 24, 8.0)
+	Fx.sound(player.get_parent(), "thunder", target.global_position)
 	for r in runes:
 		if target.is_dead:
 			break
@@ -620,7 +624,6 @@ func _hammerfall(a: AbilityData, target: EnemyBase) -> void:
 	if spent["triad"] == &"spark":
 		Game.log_text("Shockfront!")
 		Fx.ring(parent, ground, Fx.LIGHTNING_COLOR, a.radius, 0.5)
-		Fx.disc(parent, ground, a.radius, Fx.LIGHTNING_COLOR, 0.35)
 		for e in enemies_within(ground, a.radius):
 			Fx.lightning(parent, ground + Vector3(0, 0.6, 0), e.center(), Fx.LIGHTNING_COLOR, 0.1)
 			deal_damage(e, sp.shockfront_damage, &"lightning", a, "Shockfront")

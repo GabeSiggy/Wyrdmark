@@ -456,6 +456,10 @@ func _barrow_verdict(a: AbilityData, target: EnemyBase) -> void:
 		if not (target in targets):
 			targets.append(target)
 		Fx.cone(parent, player.global_position, player.facing(), kt.triad_grave_angle, kt.triad_grave_range, Fx.GRAVE_COLOR, 0.5)
+	Fx.hurl(parent, &"axe", target.global_position + Vector3(0, 5, 0), target.global_position + Vector3(0, 0.6, 0), Fx.GRAVE_COLOR, 0.14, 1.1)
+	Fx.ring(parent, target.global_position, Fx.GRAVE_COLOR, 3.0, 0.35)
+	Fx.flash(parent, target.center(), Fx.GRAVE_COLOR, 5.0)
+	Fx.sound(parent, "axe", target.global_position, -3.0)
 	for r in runes:
 		match r:
 			&"grave":
@@ -467,14 +471,14 @@ func _barrow_verdict(a: AbilityData, target: EnemyBase) -> void:
 					var rend: AbilityData = target.dots[&"marrow_rend"]["ability"]
 					target.remove_dot(&"marrow_rend")
 					deal_damage(target, rest, rend.school if rend != null else a.school, rend, "Open the wound")
-				Fx.burst(parent, target.center(), Fx.GRAVE_COLOR, 1.2)
+				Fx.spray(parent, target.center(), Fx.GRAVE_COLOR, 12, 7.0)
 			&"bone":
 				var shield := player.auras.value(&"bone_shield") if player.auras.has(&"bone_shield") else 0.0
 				player.auras.apply(&"bone_shield", kt.bone_absorb_seconds, shield + player.max_health * kt.bone_absorb_fraction)
-				Fx.burst(parent, player.center(), Fx.STONE_COLOR, 1.0)
+				Fx.spray(parent, player.center(), Fx.STONE_COLOR, 12, 5.0, true)
 			&"blood":
 				heal_unit(player, player.max_health * kt.blood_heal_fraction * _blood_multiplier(), true, false)
-				Fx.burst(parent, player.center(), Fx.BLOOD_COLOR, 1.0)
+				Fx.spray(parent, player.center(), Fx.BLOOD_COLOR, 14, 5.0)
 	if pat == &"triad":
 		Game.log_text("Triad of %s!" % rune_display_name(runes[0]))
 	if &"bone" in triads:

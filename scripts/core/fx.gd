@@ -67,7 +67,7 @@ static func lightning(parent: Node, from: Vector3, to: Vector3, color: Color = L
 	points.append(to)
 	for i in points.size() - 1:
 		_segment(root, points[i], points[i + 1], thickness, mat)
-		_segment(root, points[i], points[i + 1], thickness * 3.5, glow)
+		_segment(root, points[i], points[i + 1], minf(thickness * 3.0, thickness + 0.3), glow)
 		if i > 0 and i % 2 == 0:
 			var branch := points[i] + (points[i + 1] - points[i]).rotated(Vector3(randf(), randf(), randf()).normalized(), randf_range(0.5, 1.0)) * 0.8
 			_segment(root, points[i], branch, thickness * 0.6, mat)
@@ -259,7 +259,7 @@ static func particles(color: Color, amount: int, seconds: float, chips: bool, si
 	p.material_override = m
 	var fade := Gradient.new()
 	fade.offsets = PackedFloat32Array([0.0, 0.15, 0.7, 1.0])
-	fade.colors = PackedColorArray([color.lightened(0.6), color, color, Color(color, 0.0)])
+	fade.colors = PackedColorArray([color if chips else color.lightened(0.6), color, color, Color(color, 0.0)])
 	p.color_ramp = fade
 	var shrink := Curve.new()
 	shrink.add_point(Vector2(0, 1))

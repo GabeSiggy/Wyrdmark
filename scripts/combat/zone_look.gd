@@ -5,6 +5,7 @@ extends Node3D
 ## Only a picture. GroundZone does the work; friends' screens get a ZoneLook on its own.
 
 const CLOUD_COLOR := Color(0.13, 0.15, 0.26)
+const LEAF_COLOR := Color(0.1, 0.3, 0.1)
 
 var look: StringName
 var radius: float = 6.0
@@ -66,7 +67,7 @@ func _ready() -> void:
 			for i in 12:
 				var angle := TAU * i / 12.0
 				_sapling(Vector3(cos(angle), 0, sin(angle)) * radius * 0.88, 0.8 + 0.35 * (i % 3), i * 0.03)
-			var leaves := Fx.particles(color, 36, 1.6, true, 0.17)
+			var leaves := Fx.particles(LEAF_COLOR.lightened(0.3), 36, 1.6, true, 0.17)
 			leaves.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
 			leaves.emission_ring_axis = Vector3.UP
 			leaves.emission_ring_radius = radius * 0.9
@@ -153,7 +154,7 @@ func _sapling(at: Vector3, height: float, delay: float) -> void:
 	tree.position = at
 	tree.rotation.y = randf() * TAU
 	Fx._part(tree, Fx._cone(0.04, 0.09, height * 0.6), Vector3(0, height * 0.3, 0), Vector3.ZERO, Greybox.material(Color(0.33, 0.24, 0.16)))
-	var leaf := Greybox.material(color.darkened(0.45), 0.25)
+	var leaf := Greybox.material(LEAF_COLOR.lightened(randf_range(0.0, 0.12)))
 	Fx._part(tree, Fx._cone(0.0, 0.42, height * 0.7), Vector3(0, height * 0.75, 0), Vector3.ZERO, leaf)
 	Fx._part(tree, Fx._cone(0.0, 0.3, height * 0.55), Vector3(0, height * 1.15, 0), Vector3.ZERO, leaf)
 	tree.scale = Vector3.ONE * 0.05

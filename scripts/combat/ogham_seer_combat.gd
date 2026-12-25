@@ -462,6 +462,9 @@ func _raise_stone(a: AbilityData) -> void:
 	player.get_parent().add_child(zone)
 	zone.global_position = cast_point
 	stones.append(zone)
+	Fx.ring(player.get_parent(), cast_point, zone.color, a.radius, 0.5)
+	Fx.spray(player.get_parent(), cast_point, Fx.STONE_COLOR.darkened(0.3), 24, 7.0, true)
+	Fx.sound(player.get_parent(), "boulder", cast_point)
 	if pat == &"triad":
 		Game.log_text("Triad of %s!" % rune_display_name(runes[0]))
 		if runes[0] == &"hawthorn":

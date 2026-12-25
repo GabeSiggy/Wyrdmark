@@ -95,6 +95,9 @@ func run_host() -> void:
 	check(e != null and not e.is_puppet(), "N11 the host owns the real enemy 1")
 	check(await wait_until(func() -> bool: return e != null and e.health < e.max_health, 15.0), "N12 a friend's hit lands on the host's enemy")
 	await wait(1.0)
+	# SP41: the host's Bonewhirl and Hanging Storm show on the friend's screen.
+	Net.mirror_zone_look(&"bonewhirl", &"whirl", Net.local_player(), 6.0, Fx.GRAVE_COLOR, 6.0)
+	Net.mirror_zone_look(&"hanging_storm", &"cloud", e, 6.0, Fx.WATER_COLOR, 6.0)
 	# N14: a red warning under the friend hits them on their machine.
 	var scene := get_tree().current_scene
 	Telegraph.circle(scene, rp.global_position, 3.0, 0.6, func(t: Telegraph) -> void:
@@ -146,6 +149,10 @@ func run_friend() -> void:
 	await wait(1.5)
 	check(e.health < before, "N11 N12 the host's snapshot shows the friend's hit")
 	check(await wait_until(func() -> bool: return e.in_combat, 5.0), "N11 the enemy copy shows it is in combat")
+	var look := func(id: String) -> ZoneLook: return get_tree().current_scene.get_node_or_null("ZoneLook_1_" + id) as ZoneLook
+	check(await wait_until(func() -> bool: return look.call("bonewhirl") != null, 5.0), "SP41 the host's Bonewhirl shows on the friend's screen")
+	check(look.call("bonewhirl") != null and look.call("bonewhirl").follow == Net.remote_player(1), "SP41 it follows the host's character")
+	check(look.call("hanging_storm") != null and look.call("hanging_storm").follow == e, "SP41 the storm cloud hangs over the same enemy")
 	var hits: Array[float] = []
 	p.damaged.connect(func(amount: float) -> void: hits.append(amount))
 	check(await wait_until(func() -> bool: return hits.any(func(a: float) -> bool: return a >= 1000.0), 10.0), "N14 the host's warning hit the friend on their machine")

@@ -52,6 +52,8 @@ func run() -> void:
 	c.tuning.crit_chance = 0.0
 	var hud := p.get_parent().find_children("*", "Hud", true, false)[0] as Hud
 	hud._help.visible = false
+	# The caption takes the place of the target frame.
+	hud._target_panel.modulate.a = 0.0
 	for n in get_tree().root.find_children("*", "TrainingTutorial", true, false):
 		n.queue_free()
 	for e in p.targeting.alive_enemies():
@@ -160,6 +162,9 @@ func _do(step: Array) -> void:
 			Input.action_press(StringName(step[1]))
 			await wait(float(step[2]))
 			Input.action_release(StringName(step[1]))
+		"look":
+			p.camera_pitch = float(step[1])
+			p.zoom = float(step[2])
 		"soak":
 			for e in pack:
 				e.apply_soaked(30.0)
@@ -216,11 +221,11 @@ func _build_overlay() -> void:
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_root)
-	_card = _panel(Vector2(24, 260), Vector2(400, 0), 0.86)
+	_card = _panel(Vector2(24, 170), Vector2(400, 0), 0.86)
 	_card_box = _card.get_child(0) as VBoxContainer
-	_slide = _panel(Vector2(300, 275), Vector2(1000, 330), 0.95)
+	_slide = _panel(Vector2(300, 200), Vector2(1000, 330), 0.95)
 	_slide_box = _slide.get_child(0) as VBoxContainer
-	var back := _panel(Vector2(330, 142), Vector2(940, 84), 0.86)
+	var back := _panel(Vector2(330, 16), Vector2(940, 84), 0.86)
 	_caption = _text("", 24, Color.WHITE)
 	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	back.get_child(0).add_child(_caption)
