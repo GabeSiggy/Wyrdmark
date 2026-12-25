@@ -67,6 +67,10 @@ Every tell starts when the ability's cast or red telegraph starts, and its relea
 - **V13 Class models.** GIVEN the player picks a class, THEN they see a model for it (Barrow Knight, Ogham Seer, Stormcaller) that poses when abilities are cast.
 - **V14 Future tells.** GIVEN a new boss ability is built (Chained Harpoon, Feast, Wispmire's bosses), THEN it comes with a tell in this style.
 
+- **V15 Models made in Blender.** GIVEN an enemy's `.tres` names a `rigged_model`, WHEN it spawns, THEN it uses that Blender model with the same collision shape, target rings, Soaked tint, weapon glow and tells as before. Leaving the field empty brings the shapes-in-code model back. Enemies change over one at a time.
+- **V16 Laptop budget for Blender models.** GIVEN a rigged trash model, THEN it is one mesh with at most 4 materials, 15,000 triangles and no picture files. \[Guess\] This replaces V3 for these models.
+- **V17 Real movement.** GIVEN a rigged trash model, THEN it has the animations idle, run, windup, release, swing and death. Knees and elbows bend, feet stay on the ground, and the wind-up fits the cast time (V5). WHEN it dies, THEN it falls over and lies still for a moment instead of being squashed flat. Death stays look-only: the enemy stops fighting, blocking and being a target at the same instant as before.
+
 ## Design (Godot)
 
 | Piece | What it does |
@@ -77,6 +81,9 @@ Every tell starts when the ability's cast or red telegraph starts, and its relea
 | `scripts/models/humanoid_model.gd` (`HumanoidModel`) | Shared people-shaped body plus helms, hoods, beards and weapons. |
 | `scripts/models/trash_model.gd` (`TrashModel`) | One look per trash type, `windup_special()` when a special's cast starts and `release_special()` when it lands (V12). |
 | `scripts/models/class_model.gd` (`ClassModel`) | The player's class model: a casting pose while a cast bar runs, a short strike when an ability fires (V13). |
+| `scripts/models/rigged_trash_model.gd` (`RiggedTrashModel`) | Plays a Blender model's animations for the same tells (V15 to V17). |
+| `tools/blender/kit.py` | Shared Blender pieces: tubes, plates, tufts, painted-in shadows, skeleton, poses, export. |
+| `tools/blender/ebbwalker_raider.py` | The Ebbwalker Raider: every shape, colour and pose as numbers. Writes `assets/models/ebbwalker_raider.glb`. |
 | `EnemyBase._make_model()` | Returns a model or `null`. `null` keeps the old capsule (training dummies). |
 | Boss scripts | Call the tell at the start of each ability and the release when its damage lands. `BossBase` swings on auto attacks and stops tells on reset and death. |
 | `tests/autotest_models.gd` | The V11 screenshot run, plus a lineup of every trash type and the three classes. |
@@ -89,6 +96,15 @@ Tell sizes and angles are look-only values, so they live in the model scripts, n
 2. **VT2** Trash models for each family, with tells for each special. (V12)
 3. **VT3** Class models for the player, posing on casts. (V13)
 4. **VT4** Tells for Chained Harpoon and Feast when the duo and trio versions are built (dungeon spec DT5, DT7). (V14)
+5. **VT5** Trial of a Blender-made enemy: the Ebbwalker Raider. (V15, V16, V17) *Built.* The other enemies, the bosses and the classes wait for Gabriel's answer to open question 2.
+
+## How to change a Blender model
+
+1. Install the tools once: `pip install bpy numpy` (needs Python 3.13). This is Blender without its window.
+2. Open `tools/blender/ebbwalker_raider.py` and change a number, for example `SHIELD_A` (a shield colour) or `STRIDE` (step length).
+3. Run `python tools/blender/ebbwalker_raider.py`, then open Godot. It picks up the new file by itself.
+
+You can also open the `.glb` in the normal Blender (File, Import, glTF 2.0) to look at it. Changes made by hand there are lost the next time the script runs, so pick one way per model.
 
 ## Open questions
 

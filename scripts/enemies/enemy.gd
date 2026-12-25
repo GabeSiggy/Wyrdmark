@@ -40,6 +40,8 @@ func _ready() -> void:
 
 
 func _make_model() -> CharacterModel:
+	if data.rigged_model != null:
+		return RiggedTrashModel.new().build(data)
 	return TrashModel.new().build(data)
 
 

@@ -1,0 +1,374 @@
+"""Shared pieces for making Wyrdmark characters in Blender from a script.
+
+Run with the Blender that installs like a Python package (no window needed):
+    pip install bpy numpy
+    python tools/blender/ebbwalker_raider.py
+
+Directions while modelling: +Y is forward, +X is the character's right, +Z is up, metres.
+Everything becomes one mesh on one skeleton. Colours are painted on the corners of the faces
+(vertex colours), so there are no picture files.
+"""
+import math
+import random
+
+import bpy
+import numpy as np
+from mathutils import Matrix, Quaternion, Vector
+from mathutils.bvhtree import BVHTree
+
+V = Vector
+
+
+def shade(c, k):
+    return tuple(min(1.0, max(0.0, x * k)) for x in c)
+
+
+def mix(a, b, t):
+    return tuple(x + (y - x) * t for x, y in zip(a, b))
+
+
+class Sculptor:
+    """Collects points, faces, colours, materials and bone weights for one mesh."""
+
+    def __init__(self, seed=1):
+        self.verts, self.weights = [], []
+        self.faces, self.colors, self.mats = [], [], []
+        self.rng = random.Random(seed)
+
+    def point(self, p, bones):
+        self.verts.append(V(p))
+        self.weights.append(bones if isinstance(bones, dict) else {bones: 1.0})
+        return len(self.verts) - 1
+
+    def face(self, ids, color, mat):
+        self.faces.append(list(ids))
+        self.colors.append(color)
+        self.mats.append(mat)
+
+    def loft(self, rings, seg=10, color=(1, 1, 1), mat="Detail", caps=(True, True), power=2.0, wobble=0.0):
+        """A tube through `rings`. Each ring is a dict: at, rx, ry, bones, and optionally
+        side/front (its own axes), color, or `radius(angle)` to bend its outline."""
+        rows = []
+        for k, r in enumerate(rings):
+            at = V(r["at"])
+            side, front = r.get("side"), r.get("front")
+            if side is None:
+                a = V(rings[max(k - 1, 0)]["at"])
+                b = V(rings[min(k + 1, len(rings) - 1)]["at"])
+                d = (b - a).normalized()
+                ref = V(r.get("up", (0, 1, 0)))
+                side = d.cross(ref).normalized()
+                front = side.cross(d).normalized()
+            side, front = V(side), V(front)
+            row = []
+            for i in range(seg):
+                t = 2 * math.pi * i / seg
+                c, s = math.cos(t), math.sin(t)
+                x = math.copysign(abs(c) ** (2 / power), c)
+                y = math.copysign(abs(s) ** (2 / power), s)
+                m = r["radius"](t) if "radius" in r else 1.0
+                m *= 1.0 + self.rng.uniform(-wobble, wobble)
+                p = at + side * (x * r["rx"] * m) + front * (y * r["ry"] * m)
+                p += V((0, 0, r["lift"](t) if "lift" in r else 0.0))
+                bones = r["bones"](p) if callable(r["bones"]) else r["bones"]
+                row.append(self.point(p, bones))
+            rows.append(row)
+        # Which way round the faces go depends on the ring's own axes.
+        s0 = V(rings[0].get("side") or (0, 0, 0))
+        flip = False
+        if s0.length > 0:
+            up = V(rings[-1]["at"]) - V(rings[0]["at"])
+            flip = V(rings[0]["side"]).cross(V(rings[0]["front"])).dot(up) < 0
+        else:
+            flip = True
+        for k in range(len(rows) - 1):
+            c = rings[k].get("color", color)
+            for i in range(seg):
+                j = (i + 1) % seg
+                q = [rows[k][i], rows[k][j], rows[k + 1][j], rows[k + 1][i]]
+                self.face(q[::-1] if flip else q, c, mat)
+        for end, on in ((0, caps[0]), (-1, caps[1])):
+            if on:
+                loop = rows[end] if (end == -1) != flip else rows[end][::-1]
+                self.face(loop, rings[end].get("color", color), mat)
+        return rows
+
+    def box(self, at, size, axes=None, bones="chest", color=(1, 1, 1), mat="Detail", taper=1.0, bevel=0.25):
+        """A box with cut corners. `axes` is a 3x3 matrix whose columns are its x, y and z."""
+        m = axes or Matrix.Identity(3)
+        if bevel == 0:
+            x, y, z = (V(m.col[i]) * size[i] * 0.5 for i in range(3))
+            ids = [self.point(V(at) + x * a + y * b + z * c, bones) for c in (-1, 1) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+            for q in ((3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
+                self.face([ids[i] for i in q], color, mat)
+            return
+        x, y, z = (V(m.col[i]) for i in range(3))
+        sx, sy, sz = (s * 0.5 for s in size)
+        b = min(sx, sy, sz) * bevel
+        rings = []
+        for dz, k, inset in ((-sz, 1, b), (-sz + b, 1, 0), (sz - b, taper, 0), (sz, taper, b)):
+            rings.append([V(at) + z * dz + x * px + y * py for px, py in self._cut(sx * k - inset, sy * k - inset, b)])
+        ids = [[self.point(p, bones) for p in r] for r in rings]
+        n = len(ids[0])
+        for k in range(3):
+            for i in range(n):
+                j = (i + 1) % n
+                self.face([ids[k][i], ids[k][j], ids[k + 1][j], ids[k + 1][i]], color, mat)
+        self.face(ids[0][::-1], color, mat)
+        self.face(ids[-1], color, mat)
+
+    @staticmethod
+    def _cut(x, y, b):
+        return [(x, -y + b), (x, y - b), (x - b, y), (-x + b, y), (-x, y - b), (-x, -y + b), (-x + b, -y), (x - b, -y)]
+
+    def spike(self, base, tip, r, bones, color, mat="Detail", seg=4, flat=0.5, bend=None):
+        """A tapered tuft: fur, hair, kelp. `bend` pushes its middle."""
+        base, tip = V(base), V(tip)
+        mid = (base + tip) * 0.5 + V(bend or (0, 0, 0))
+        w = bones if callable(bones) else (lambda p, b=bones: b)
+        self.loft([
+            {"at": base, "rx": r * 0.75, "ry": r * flat * 0.75, "bones": w},
+            {"at": mid, "rx": r, "ry": r * flat, "bones": w, "color": shade(color, 1.08)},
+            {"at": tip, "rx": r * 0.12, "ry": r * 0.1, "bones": w},
+        ], seg=seg, color=shade(color, 0.8), mat=mat)
+
+    def ball(self, at, r, bones, color, mat="Detail", seg=8, rows=5, squash=(1, 1, 1), axis=(0, 0, 1)):
+        q = V((0, 0, 1)).rotation_difference(V(axis))
+        rings = []
+        for k in range(rows + 1):
+            a = -math.pi / 2 + math.pi * k / rows
+            rr = max(math.cos(a), 0.05) * r
+            rings.append({"at": V(at) + q @ V((0, 0, math.sin(a) * r * squash[2])), "rx": rr * squash[0], "ry": rr * squash[1],
+                "side": q @ V((1, 0, 0)), "front": q @ V((0, 1, 0)), "bones": bones})
+        self.loft(rings, seg=seg, color=color, mat=mat)
+
+    def plate(self, lines, bones, color, mat):
+        """A blade: `lines` are cross-lines (top point, bottom point, half thickness, side axis)."""
+        ids = []
+        for top, bottom, t, n in lines:
+            n = V(n) * t
+            ids.append([self.point(V(top) + n, bones), self.point(V(bottom) + n, bones), self.point(V(bottom) - n, bones), self.point(V(top) - n, bones)])
+        for k in range(len(ids) - 1):
+            a, b = ids[k], ids[k + 1]
+            for i in range(4):
+                j = (i + 1) % 4
+                self.face([a[i], a[j], b[j], b[i]], color, mat)
+        self.face(ids[0][::-1], color, mat)
+        self.face(ids[-1], color, mat)
+
+    # -------------------------------------------------------------- to Blender
+
+    def build(self, name, arm, materials, smooth_angle=38.0, ao=0.55, edge_light=0.35):
+        me = bpy.data.meshes.new(name)
+        me.from_pydata(self.verts, [], self.faces)
+        slots = list(materials)
+        for m in slots:
+            me.materials.append(materials[m])
+        for p, m in zip(me.polygons, self.mats):
+            p.material_index = slots.index(m)
+        import bmesh
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        bmesh.ops.recalc_face_normals(bm, faces=[f for f in bm.faces])
+        bm.to_mesh(me)
+        bm.free()
+        self._paint(me, ao, edge_light)
+        ob = bpy.data.objects.new(name, me)
+        bpy.context.collection.objects.link(ob)
+        for b in arm.data.bones:
+            ob.vertex_groups.new(name=b.name)
+        for i, w in enumerate(self.weights):
+            total = sum(w.values())
+            for bone, k in w.items():
+                ob.vertex_groups[bone].add([i], k / total, "REPLACE")
+        ob.parent = arm
+        ob.modifiers.new("Armature", "ARMATURE").object = arm
+        me.shade_smooth()
+        me.set_sharp_from_angle(angle=math.radians(smooth_angle))
+        return ob
+
+    def _paint(self, me, ao, edge_light):
+        """Paint soft shadow into creases and light onto edges, so shapes read without textures."""
+        tree = BVHTree.FromPolygons([v.co for v in me.vertices], [tuple(p.vertices) for p in me.polygons], epsilon=0.0)
+        rng = random.Random(7)
+        dirs = []
+        while len(dirs) < 48:
+            d = V((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1)))
+            if 0.1 < d.length < 1:
+                dirs.append(d.normalized())
+        occ = {}
+        for p in me.polygons:
+            for v in p.vertices:
+                n = p.normal
+                at = me.vertices[v].co * 0.9 + p.center * 0.1 + n * 0.004
+                hits = tot = 0.0
+                for d in dirs:
+                    f = d.dot(n)
+                    if f <= 0.05:
+                        continue
+                    tot += f
+                    _, _, _, dist = tree.ray_cast(at, d, 0.35)
+                    if dist is not None:
+                        hits += f * (1.0 - dist / 0.35)
+                occ[(p.index, v)] = hits / tot if tot else 0.0
+        # An edge that sticks out catches light.
+        near = {}
+        for p in me.polygons:
+            for v in p.vertices:
+                near.setdefault(v, []).append(p)
+        out = {}
+        for v, ps in near.items():
+            c = sum((p.center for p in ps), V()) / len(ps)
+            n = sum((p.normal for p in ps), V())
+            if n.length > 0 and len(ps) > 1:
+                size = max(max((p.center - me.vertices[v].co).length for p in ps), 1e-5)
+                out[v] = max(0.0, (me.vertices[v].co - c).dot(n.normalized()) / size)
+        attr = me.color_attributes.new("Color", "BYTE_COLOR", "CORNER")
+        for p in me.polygons:
+            c = self.colors[p.index]
+            jitter = 1.0 + rng.uniform(-0.05, 0.05)
+            for li, v in zip(p.loop_indices, p.vertices):
+                k = (1.0 - ao * occ[(p.index, v)]) * (1.0 + edge_light * out.get(v, 0.0)) * jitter
+                cold = occ[(p.index, v)] * 0.25
+                col = mix(shade(c, k), shade((0.35, 0.45, 0.75), k * 0.3), cold)
+                attr.data[li].color_srgb = (*[min(1.0, x) for x in col], 1.0)
+
+
+# ------------------------------------------------------------------ skeleton and movement
+
+def skeleton(name, bones):
+    """bones: name -> (parent or None, head, tail)."""
+    arm = bpy.data.objects.new(name, bpy.data.armatures.new(name))
+    bpy.context.collection.objects.link(arm)
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode="EDIT")
+    for b, (parent, head, tail) in bones.items():
+        e = arm.data.edit_bones.new(b)
+        e.head, e.tail = head, tail
+        if parent:
+            e.parent = arm.data.edit_bones[parent]
+    bpy.ops.object.mode_set(mode="OBJECT")
+    return arm
+
+
+def turn(deg):
+    """Degrees around the character's own x (swing forward), y (lean) and z (twist), in that order."""
+    x, y, z = (math.radians(a) for a in deg)
+    return Quaternion((0, 0, 1), z) @ Quaternion((0, 1, 0), y) @ Quaternion((1, 0, 0), x)
+
+
+class Mover:
+    """Turns poses into animations. A pose is {bone: (x, y, z) degrees}, plus "move" (hips, metres)
+    and "foot_l"/"foot_r" (forward, up, toe degrees), which bend the legs to reach that spot."""
+
+    def __init__(self, arm):
+        self.arm = arm
+        self.rest = {b.name: b.matrix_local.to_quaternion() for b in arm.data.bones}
+        for pb in arm.pose.bones:
+            pb.rotation_mode = "QUATERNION"
+
+    def clip(self, name, seconds, pose_at, fps=30, step=2):
+        scene = bpy.context.scene
+        scene.render.fps = fps
+        act = bpy.data.actions.new(name)
+        ad = self.arm.animation_data_create()
+        ad.action = act
+        frames = max(1, round(seconds * fps))
+        last = {}
+        for f in sorted({*range(0, frames, step), frames}):
+            pose = pose_at(f / frames)
+            hips = V(pose.get("move", (0, 0, 0)))
+            turns = {k: turn(v) for k, v in pose.items() if k in self.rest and not k.startswith("foot_")}
+            for s in ("l", "r"):
+                if "foot_" + s in pose:
+                    self._leg(s, pose["foot_" + s], hips, turns)
+            for pb in self.arm.pose.bones:
+                r = self.rest[pb.name]
+                q = r.inverted() @ turns.get(pb.name, Quaternion()) @ r
+                if pb.name in last and last[pb.name].dot(q) < 0:
+                    q.negate()
+                last[pb.name] = q.copy()
+                pb.rotation_quaternion = q
+                pb.keyframe_insert("rotation_quaternion", frame=f)
+                if pb.name == "hips":
+                    pb.location = r.inverted() @ hips
+                    pb.keyframe_insert("location", frame=f)
+        track = ad.nla_tracks.new()
+        track.name = name
+        track.strips.new(name, 0, act).name = name
+        track.mute = True
+        ad.action = None
+        for pb in self.arm.pose.bones:
+            pb.rotation_quaternion = Quaternion()
+            pb.location = (0, 0, 0)
+
+    def _leg(self, s, foot, hips, turns):
+        bones = self.arm.data.bones
+        thigh, shin, ft = bones["thigh_" + s], bones["shin_" + s], bones["foot_" + s]
+        base = turns.get("hips", Quaternion())
+        pivot = bones["hips"].head_local
+        hip = pivot + hips + base @ (thigh.head_local - pivot)
+        goal = V((ft.head_local.x + (foot[3] if len(foot) > 3 else 0), ft.head_local.y + foot[0], ft.head_local.z + foot[1]))
+        a, b = thigh.length, shin.length
+        to = goal - hip
+        dist = min(max(to.length, abs(a - b) + 0.01), a + b - 0.002)
+        d = to.normalized()
+        ahead = (V((0, 1, 0)) - d * d.y).normalized()
+        k = math.acos(max(-1, min(1, (a * a + dist * dist - b * b) / (2 * a * dist))))
+        knee = hip + (d * math.cos(k) + ahead * math.sin(k)) * a
+        goal = hip + d * dist
+
+        def aim(rest_dir, want):
+            return rest_dir.normalized().rotation_difference(want.normalized())
+        qt = aim(thigh.tail_local - thigh.head_local, knee - hip)
+        qs = aim(shin.tail_local - shin.head_local, goal - knee)
+        qf = turn((foot[2], 0, 0))
+        turns["thigh_" + s] = base.inverted() @ qt
+        turns["shin_" + s] = qt.inverted() @ qs
+        turns["foot_" + s] = qs.inverted() @ qf
+
+
+def ease(t):
+    return t * t * (3 - 2 * t)
+
+
+def keys(points):
+    """pose_at for a list of (time 0..1, pose): blends smoothly from one pose to the next."""
+    names = {n for _, p in points for n in p}
+
+    def at(t):
+        for (t0, a), (t1, b) in zip(points, points[1:]):
+            if t <= t1:
+                k = ease((t - t0) / (t1 - t0)) if t1 > t0 else 1.0
+                break
+        out = {}
+        for n in names:
+            size = len(a.get(n) or b.get(n) or (0, 0, 0))
+            pa, pb = a.get(n, (0,) * size), b.get(n, (0,) * size)
+            out[n] = tuple(x + (y - x) * k for x, y in zip(pa, pb))
+        return out
+    return at
+
+
+def material(name, color=(1, 1, 1), rough=0.85, metal=0.0, glow=None, paint=True):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    n = m.node_tree.nodes["Principled BSDF"]
+    n.inputs["Base Color"].default_value = (*color, 1)
+    n.inputs["Roughness"].default_value = rough
+    n.inputs["Metallic"].default_value = metal
+    if paint:
+        a = m.node_tree.nodes.new("ShaderNodeVertexColor")
+        a.layer_name = "Color"
+        m.node_tree.links.new(a.outputs["Color"], n.inputs["Base Color"])
+    if glow:
+        n.inputs["Emission Color"].default_value = (*glow, 1)
+        n.inputs["Emission Strength"].default_value = 3.0
+    return m
+
+
+def export(path):
+    bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_animations=True,
+        export_animation_mode="NLA_TRACKS", export_vertex_color="ACTIVE", export_all_vertex_colors=False,
+        export_yup=True, export_apply=False, export_skins=True, export_optimize_animation_size=True,
+        export_image_format="NONE", export_texcoords=False)

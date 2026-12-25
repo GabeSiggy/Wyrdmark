@@ -212,6 +212,11 @@ func cancel_tells() -> void:
 	relax(0.3)
 
 
+## Play a death animation and return how long it takes. 0 = this model has none.
+func fall_down() -> float:
+	return 0.0
+
+
 ## Hit reaction (game feel spec G2): freeze for a moment and swell slightly, then carry on.
 func hit_react(freeze_seconds: float, pop: float) -> void:
 	if not is_inside_tree():

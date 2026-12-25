@@ -385,7 +385,11 @@ func _die() -> void:
 	_name_label.visible = false
 	died.emit(self)
 	var tw := create_tween()
-	tw.tween_property(self, "scale", Vector3(1.0, 0.1, 1.0), 0.5)
+	var fall_seconds := model.fall_down() if model != null else 0.0
+	if fall_seconds > 0.0:
+		tw.tween_interval(fall_seconds)
+	else:
+		tw.tween_property(self, "scale", Vector3(1.0, 0.1, 1.0), 0.5)
 	tw.tween_callback(_after_death)
 
 
