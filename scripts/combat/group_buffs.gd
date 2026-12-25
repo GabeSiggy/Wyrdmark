@@ -6,15 +6,6 @@ extends RefCounted
 ## on enemies its owner hits. Classes are not symmetric: different counts and kinds of options, and
 ## a buff may help only some classes. Numbers in res://data/party_buffs/*.tres.
 
-## Each class's party buff and curse passives. Ids match the ability ids in its passive pool.
-const OPTIONS := {
-	&"barrow_knight": [&"grave_warcry", &"curse_of_the_grave"],
-	&"ogham_seer": [&"sap_blessing", &"birch_blessing", &"hawthorn_hex"],
-	&"stormcaller": [&"squall_hex"],
-}
-
-
-
 static func data(id: StringName) -> PartyBuffData:
 	if id == &"":
 		return null
@@ -24,13 +15,14 @@ static func data(id: StringName) -> PartyBuffData:
 	return load(path) as PartyBuffData
 
 
-static func options(class_id: StringName) -> Array:
-	return OPTIONS.get(class_id, [])
-
-
-static func default_for(class_id: StringName) -> StringName:
-	var o := options(class_id)
-	return o[0] if not o.is_empty() else &""
+## A class's party buff and curse passives: the abilities in its pool that have a file in
+## res://data/party_buffs/, in pool order.
+static func options(class_id: StringName) -> Array[StringName]:
+	var list: Array[StringName] = []
+	for file in ClassData.of(class_id).pool:
+		if data(StringName(file)) != null:
+			list.append(StringName(file))
+	return list
 
 
 static func display_name(id: StringName) -> String:

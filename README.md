@@ -184,41 +184,28 @@ What works in a party today, and what doesn't yet, is in `specs/online-coop/spec
 
 ## Tests
 
-From the repo folder, with Godot on your PATH (or use the full path to the Godot program):
+From the repo folder, with Godot on your PATH. On Windows, use **Git Bash** (it comes with Git):
 
 ```
-godot --headless --path . -s tests/run_tests.gd
+bash tests/check.sh
 ```
 
-This runs 122 checks on the Rune Slate, cooldowns, lightning chains, auras and loot odds. There are also self-playing runs that clear the whole dungeon with god mode on:
+This runs everything in 2 to 3 minutes and ends with `ALL PASSED` or a list of what failed: the unit tests, the self-playing tests (they clear the dungeon with each class, try the hub, Cairnmoor, loadouts and more) and online co-op with a host and friends on one PC. GitHub runs the same checks on every pull request. Tests never touch your own save.
+
+To run only some of them, add their names. The full list is at the top of `tests/check.sh`:
+
+```
+bash tests/check.sh unit
+bash tests/check.sh dungeon hub
+```
+
+To **watch** a self-playing test, start it with a window:
 
 ```
 godot --path . res://scenes/saltgrave_barrow.tscn -- --autotest=dungeon
-godot --path . -- --autotest=yard
-godot --headless --path . res://scenes/training_yard.tscn -- --autotest=group --class=ogham_seer
-godot --headless --path . res://scenes/saltgrave_barrow.tscn -- --autotest=group_boss --no-healer
-godot --path . res://scenes/training_yard.tscn -- --autotest=weekly
-godot --path . res://scenes/saltgrave_barrow.tscn -- --autotest=marks --mark=7 --affixes=hardened,rallying,runeburst,wyrdfall,downpour
-godot --path . res://scenes/runewick.tscn -- --autotest=hub
-godot --headless --path . res://scenes/training_yard.tscn -- --autotest=bt10 --class=stormcaller   (also barrow_knight, ogham_seer: the newest pool abilities and combos)
-godot --path . res://scenes/cairnmoor.tscn -- --autotest=moor
 ```
-
-The `group` run checks threat, taunt, party buffs and the party bots (add `--class=` for each role). The `group_boss` run fights Brannoc as a party of 3 with and without a healer.
-
-Online co-op has its own check, which starts a host and a friend (or a full party of three plus a fourth who must be turned away) on one PC with no windows:
-
-```
-bash tests/coop_test.sh
-bash tests/coop_test.sh trio
-godot --headless --path . -- --autotest=bog --class=ogham_seer
-```
-
-The `bog` run checks Wispmire's bog rules in the Bog Yard. Run it once per class (`stormcaller`, `ogham_seer`, `barrow_knight`), because each class checks its own part.
 
 Add `--mark=N` to any dungeon run to start at Mark N, and `--affixes=a,b` to force affixes whatever the week.
-
-The hub run visits every station in Runewick, buys, sells, salvages and enchants, runs a short dummy trial and saves screenshots. It puts your real bag and gold back when it finishes.
 
 ## How we work (Spec Driven Development)
 
@@ -227,4 +214,4 @@ The hub run visits every station in Runewick, buys, sells, salvages and enchants
 3. Numbers live in `data/`, not in specs or code.
 4. Anything decided without you is marked **[Guess]** in specs or logged in `docs/ASSUMPTIONS.md`, so you can confirm or change it.
 
-See `CLAUDE.md` for the rules AI assistants follow in this repo, and `docs/sdd-guide.md` for the full guide.
+See `CLAUDE.md` for the rules AI assistants follow in this repo, and `docs/sdd-guide.md` for the full guide. How the tools, checks and rules fit together is in `docs/engineering.md`.

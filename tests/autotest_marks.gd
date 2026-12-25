@@ -50,18 +50,11 @@ func run() -> void:
 	d._finish_mark()
 	expect(d.assisted and not d.timed and d.upgrade == 0, "L7 a run with testing keys is untimed (+0)")
 	expect("\n".join(d.mark_summary_lines()).contains("untimed"), "L17 the end screen says untimed")
-	# L2 and L16 through Game.finish_run, then put the save back as it was.
-	var saved_unlocked: Dictionary = Game.unlocked_marks.duplicate()
-	var saved_best: Dictionary = Game.best_timed_marks.duplicate()
-	var saved_pick := Game.picked_mark
+	# L2 and L16 through Game.finish_run.
 	var heard: Array = []
 	Game.run_finished.connect(func(id: StringName, m: int, t: bool, u: int) -> void: heard.append([id, m, t, u]))
 	Game.finish_run(&"saltgrave", true, 2)
 	expect(Game.unlocked_mark(&"saltgrave") >= 9 and Game.best_timed_mark(&"saltgrave") >= 7, "L2 timing Mark 7 with +2 unlocks Mark 9")
 	expect(heard.size() == 1 and heard[0] == [&"saltgrave", 7, true, 2], "L16 run_finished reports dungeon, Mark, timed and upgrade")
-	Game.unlocked_marks = saved_unlocked
-	Game.best_timed_marks = saved_best
-	Game.picked_mark = saved_pick
-	Game.save_progress()
 	print("MARKS OK" if fails.is_empty() else "MARKS FAILED: %s" % ", ".join(fails))
 	get_tree().quit(0 if fails.is_empty() else 1)

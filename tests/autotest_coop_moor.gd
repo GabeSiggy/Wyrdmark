@@ -93,12 +93,13 @@ func run_friend() -> void:
 	var p := Net.local_player()
 	var ended: Array[ZoneEventLogic] = []
 	zone().event_finished.connect(func(l: ZoneEventLogic) -> void: ended.append(l))
+	# Counted before the event starts: the host can finish it while we wait for the weather below.
+	var dust := Game.bag.count_of("Rune Dust")
 	p.global_position = Vector3(-5, 0.3, 0)
 	var site: EventSite = zone().sites[&"shieling"]
 	check(await wait_until(site.is_busy, 15.0), "Z9 the friend sees the host's event")
 	check(await wait_until(func() -> bool: return get_tree().get_nodes_in_group(&"enemies").any(func(e: Node) -> bool: return e is EnemyBase and (e as EnemyBase).is_puppet() and (e as EnemyBase).display_name.contains("Ebbwalker")), 10.0), "Z11 the friend sees the raiders")
 	check(await wait_until(func() -> bool: return zone().weather.is_squall(), 12.0), "Z5 the friend gets the host's weather")
-	var dust := Game.bag.count_of("Rune Dust")
 	check(await wait_until(func() -> bool: return not ended.is_empty(), 45.0), "Z9 the friend sees the event end")
 	if not ended.is_empty():
 		check(ended[0].succeeded() and ended[0].scores.has(Net.local_peer_id()), "Z16 the friend's score counted")

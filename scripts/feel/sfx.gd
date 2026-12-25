@@ -49,13 +49,3 @@ static func hit_id(school: StringName) -> String:
 		&"stone", &"earth":
 			return "hit_stone"
 	return "hit_physical"
-
-
-## The sound an ability makes when it fires, per class.
-static func release_id(player_class: StringName) -> String:
-	match player_class:
-		&"barrow_knight":
-			return "release_knight"
-		&"ogham_seer":
-			return "release_seer"
-	return "release_storm"

@@ -11,11 +11,6 @@ var _start_piles: Array[Vector3] = []
 var _undertow_pending: float = -1.0
 
 
-func _init() -> void:
-	reach = 4.5
-	move_speed = 3.2
-
-
 func _make_model() -> CharacterModel:
 	return BrannocModel.new().build(body_color)
 
@@ -31,27 +26,24 @@ func place_start_piles(points: Array[Vector3]) -> void:
 
 func _spawn_start_piles() -> void:
 	for p in _start_piles:
-		_spawn_pile(p, false)
+		_spawn_pile(p)
 
 
-func _spawn_pile(at: Vector3, tracked: bool = true) -> Wreckage:
+func _spawn_pile(at: Vector3) -> Wreckage:
 	var w := Wreckage.new()
 	get_parent().add_child(w)
 	w.global_position = Vector3(at.x, 0.0, at.z)
 	w.rotation_degrees.y = randf_range(-30, 30)
-	if tracked:
-		track(w)
-	else:
-		track(w)
+	track(w)
 	return w
 
 
 func _start_timers() -> void:
-	timers[&"hullsmash"] = 8.0
-	timers[&"wreck_toss"] = 12.0
-	timers[&"harpoon_volley"] = f("harpoon_volley_interval") * 0.6
-	timers[&"undertow"] = f("undertow_interval") * 0.75
-	timers[&"float"] = 10.0
+	timers[&"hullsmash"] = f("first_hullsmash")
+	timers[&"wreck_toss"] = f("first_wreck_toss")
+	timers[&"harpoon_volley"] = f("first_harpoon_volley")
+	timers[&"undertow"] = f("first_undertow")
+	timers[&"float"] = f("float_interval")
 
 
 func phase_name() -> String:
@@ -65,27 +57,28 @@ func _boss_tick(delta: float, p: Player) -> void:
 		phase = 2
 		Game.announce("Sinking Cove! The tide floods in and the wreckage starts to float away. Burn him!", Color(0.4, 0.7, 1.0))
 		if water != null:
-			water.set_level(0.5, 3.0)
-		timers[&"float"] = 10.0
+			water.set_level(f("sinking_water_level"), 3.0)
+		timers[&"float"] = f("float_interval")
 	if is_casting():
 		return
 	if every(&"hullsmash", f("hullsmash_interval")):
 		face_toward(p.global_position)
-		var t := Telegraph.cone(get_parent(), global_position, forward(), 9.0, 100.0, 1.8, _hullsmash_hit)
+		var cast := f("hullsmash_cast")
+		var t := Telegraph.cone(get_parent(), global_position, forward(), f("hullsmash_range"), f("hullsmash_angle"), cast, _hullsmash_hit)
 		track(t)
-		_model().windup_hullsmash(1.8)
-		start_cast("Hullsmash", 1.8, false, Callable())
+		_model().windup_hullsmash(cast)
+		start_cast("Hullsmash", cast, false, Callable())
 		return
 	if every(&"wreck_toss", f("wreck_toss_interval")):
 		var at := p.global_position
-		var t := Telegraph.circle(get_parent(), at, 4.0, 2.0, _wreck_toss_hit)
+		var t := Telegraph.circle(get_parent(), at, f("wreck_toss_radius"), f("wreck_toss_delay"), _wreck_toss_hit)
 		track(t)
-		_model().toss_wreck(at, 2.0)
+		_model().toss_wreck(at, f("wreck_toss_delay"))
 		return
 	if every(&"harpoon_volley", f("harpoon_volley_interval")):
 		Game.announce("Brannoc readies a Harpoon Volley! Hide behind a Wreckage pile!", Color(1.0, 0.5, 0.3))
-		start_cast("Harpoon Volley", 3.0, false, _harpoon_volley)
-		_model().windup_harpoon(3.0, p)
+		start_cast("Harpoon Volley", f("harpoon_volley_cast"), false, _harpoon_volley)
+		_model().windup_harpoon(f("harpoon_volley_cast"), p)
 		return
 	if every(&"undertow", f("undertow_interval")):
 		Game.announce("Undertow! Brannoc drags you through the water.", Color(0.4, 0.7, 1.0))
@@ -95,10 +88,10 @@ func _boss_tick(delta: float, p: Player) -> void:
 		to.y = 0
 		var dist := minf(to.length() - reach, f("undertow_distance"))
 		if dist > 0.5:
-			p.pull_toward(p.global_position + to.normalized() * dist, 0.7)
-		p.apply_soaked(15.0)
+			p.pull_toward(p.global_position + to.normalized() * dist, f("undertow_pull_seconds"))
+		p.apply_soaked(f("undertow_soak_seconds"))
 		return
-	if sinking and every(&"float", 10.0):
+	if sinking and every(&"float", f("float_interval")):
 		var piles := get_tree().get_nodes_in_group(&"wreckage")
 		if not piles.is_empty():
 			var w := piles[0] as Wreckage

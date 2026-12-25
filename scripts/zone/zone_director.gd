@@ -69,14 +69,6 @@ static func member_id(p: Player) -> int:
 	return int(v) if v != null else 1
 
 
-## World logic runs only where the co-op Net autoload says so (always true offline).
-static func is_authority(from: Node) -> bool:
-	var net := from.get_node_or_null(^"/root/Net")
-	if net != null and net.has_method(&"is_authority"):
-		return bool(net.call(&"is_authority"))
-	return true
-
-
 func shelter_points(cairns_only: bool = false) -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	for n in get_tree().get_nodes_in_group(&"zone_shelters"):
@@ -100,7 +92,7 @@ func _process(delta: float) -> void:
 		if _soak_timer <= 0.0:
 			_soak_timer = zone.squall_tick_seconds
 			_squall_soak()
-	if not is_authority(self):
+	if not Net.is_authority():
 		return
 	for id: StringName in _ready_at:
 		var d: ZoneEventData = events[id]
@@ -118,7 +110,7 @@ func _squall_soak() -> void:
 			continue
 		if not p.is_dead and not ZoneRules.is_sheltered(p.global_position, shelters, zone.shelter_radius):
 			p.apply_soaked(zone.squall_soak_seconds)
-	if not is_authority(self):
+	if not Net.is_authority():
 		return
 	for n in get_tree().get_nodes_in_group(&"enemies"):
 		var e := n as EnemyBase
@@ -144,7 +136,7 @@ func _on_squall_started() -> void:
 	weather_changed.emit(true)
 	_set_squall_look(true)
 	_soak_timer = 0.0
-	if not is_authority(self):
+	if not Net.is_authority():
 		return
 	for id: StringName in _ready_at.keys():
 		var d: ZoneEventData = events[id]
@@ -207,7 +199,7 @@ func net_state() -> Dictionary:
 
 
 func apply_net_state(state: Dictionary) -> void:
-	if is_authority(self):
+	if Net.is_authority():
 		return
 	weather.sync(bool(state.get("squall", false)), float(state.get("time_left", weather.time_left)))
 	var running: Dictionary = state.get("sites", {})

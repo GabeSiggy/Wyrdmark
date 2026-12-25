@@ -61,8 +61,7 @@ func _ready() -> void:
 	player = get_parent() as Player
 	tuning = load("res://data/tuning/combat_tuning.tres")
 	lt = load("res://data/tuning/loadout_tuning.tres")
-	class_data = load("res://data/classes/%s.tres" % class_id) as ClassData
-	assert(class_data != null, "Missing class file for " + class_id)
+	class_data = ClassData.of(class_id)
 	class_title = class_data.title
 	rune_types = class_data.rune_types
 	for file in class_data.pool:

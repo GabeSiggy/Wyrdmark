@@ -14,8 +14,8 @@ signal roster_changed
 ## Text for the Party panel's status line.
 signal status_changed(text: String)
 
-## Bump this whenever the messages below change, so mismatched builds refuse to join (N6).
-const VERSION := "wyrdmark-coop-3"
+## Bump this whenever the messages below or the abilities change, so mismatched builds refuse to join (N6).
+const VERSION := "wyrdmark-coop-4"
 const DEFAULT_PORT := 24680
 const MAX_PLAYERS := 3
 const SEND_INTERVAL := 0.05
@@ -421,9 +421,9 @@ func _physics_process(delta: float) -> void:
 			_full_timer = FULL_SNAPSHOT_INTERVAL
 		if _run_timer <= 0.0:
 			_run_timer = RUN_STATE_INTERVAL
-			var run := get_tree().get_first_node_in_group(&"dungeon_run")
-			if run != null and run.has_method(&"net_state"):
-				_rpc_run_state.rpc(path, run.call(&"net_state"))
+			var run := get_tree().get_first_node_in_group(&"dungeon_run") as DungeonRun
+			if run != null:
+				_rpc_run_state.rpc(path, run.net_state())
 			var zone := get_tree().get_first_node_in_group(&"zone_director") as ZoneDirector
 			if zone != null:
 				_rpc_zone_state.rpc(path, zone.net_state())
@@ -774,9 +774,9 @@ func _rpc_telegraph(path: String, shape: int, xform: Transform3D, radius: float,
 func _rpc_run_state(path: String, state: Dictionary) -> void:
 	if path != current_scene_path():
 		return
-	var run := get_tree().get_first_node_in_group(&"dungeon_run")
-	if run != null and run.has_method(&"apply_net_state"):
-		run.call(&"apply_net_state", state)
+	var run := get_tree().get_first_node_in_group(&"dungeon_run") as DungeonRun
+	if run != null:
+		run.apply_net_state(state)
 
 
 ## The open zone's weather and running events, so friends see the same banner (zone spec Z9).
@@ -810,9 +810,9 @@ func send_boss_defeated(boss: BossBase, state: Dictionary) -> void:
 func _rpc_boss_defeated(path: String, id: int, state: Dictionary) -> void:
 	if path != current_scene_path():
 		return
-	var run := get_tree().get_first_node_in_group(&"dungeon_run")
-	if run != null and run.has_method(&"apply_net_state"):
-		run.call(&"apply_net_state", state)
+	var run := get_tree().get_first_node_in_group(&"dungeon_run") as DungeonRun
+	if run != null:
+		run.apply_net_state(state)
 	var b := registry.get_obj(id) as BossBase
 	if b != null and not b.is_dead:
 		_applying_remote += 1

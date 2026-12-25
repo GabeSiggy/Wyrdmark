@@ -55,7 +55,7 @@ func participants() -> Array[Player]:
 
 
 func _process(delta: float) -> void:
-	if logic == null or not logic.is_running() or not ZoneDirector.is_authority(self):
+	if logic == null or not logic.is_running() or not Net.is_authority():
 		return
 	var d := logic.data
 	var people := participants()

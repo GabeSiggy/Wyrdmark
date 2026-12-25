@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# Runs the project's checks. Use this before opening a pull request; GitHub runs the same file.
+#   bash tests/check.sh              everything: unit tests, self-playing tests, online co-op
+#   bash tests/check.sh unit         only the unit tests (a few seconds)
+#   bash tests/check.sh dungeon hub  only the self-playing tests with these names
+# Set GODOT=/path/to/godot if it isn't on your PATH, and JOBS=2 to run fewer at once.
+#
+# A test fails if it exits with an error, runs out of time, or prints a script error. Godot
+# keeps going after a script error, so the exit code alone can't be trusted.
+# Every test gets its own empty save folder, so nothing here can touch your real save.
+cd "$(dirname "$0")/.." || exit 1
+export GODOT="${GODOT:-godot}"
+export LOGS="${LOGS:-/tmp/wyrdmark_checks}"
+JOBS="${JOBS:-4}"
+rm -rf "$LOGS" && mkdir -p "$LOGS"
+
+BARROW=res://scenes/saltgrave_barrow.tscn
+YARD=res://scenes/training_yard.tscn
+# name | scene | test and its settings
+TESTS="
+dungeon|$BARROW|--autotest=dungeon
+dungeon-knight|$BARROW|--autotest=dungeon --class=barrow_knight
+dungeon-seer|$BARROW|--autotest=dungeon --class=ogham_seer
+fixes|$BARROW|--autotest=fixes
+marks|$BARROW|--autotest=marks --mark=7 --affixes=hardened,rallying,runeburst,wyrdfall,downpour
+models|$BARROW|--autotest=models
+unwriting|$BARROW|--autotest=unwriting
+classes-knight|$YARD|--autotest=classes --class=barrow_knight
+classes-seer|$YARD|--autotest=classes --class=ogham_seer
+pool-stormcaller|$YARD|--autotest=pool --class=stormcaller
+pool-knight|$YARD|--autotest=pool --class=barrow_knight
+pool-seer|$YARD|--autotest=pool --class=ogham_seer
+bog|$YARD|--autotest=bog
+builds|$YARD|--autotest=builds
+combos-stormcaller|$YARD|--autotest=bt10 --class=stormcaller
+combos-knight|$YARD|--autotest=bt10 --class=barrow_knight
+combos-seer|$YARD|--autotest=bt10 --class=ogham_seer
+controls|$YARD|--autotest=controls
+group-knight|$YARD|--autotest=group --class=barrow_knight
+group-seer|$YARD|--autotest=group --class=ogham_seer
+mana|$YARD|--autotest=mana
+queue|$YARD|--autotest=queue
+settings|$YARD|--autotest=settings
+tutorial|$YARD|--autotest=tutorial
+weekly|$YARD|--autotest=weekly
+yard|$YARD|--autotest=yard
+hub|res://scenes/runewick.tscn|--autotest=hub
+moor|res://scenes/cairnmoor.tscn|--autotest=moor
+cosmetics|res://scenes/character_creation.tscn|--autotest=cosmetics
+"
+
+# Runs one command with its own save folder and reports ok or FAIL.
+run_one() {
+  local name="$1" start=$SECONDS code
+  shift
+  XDG_DATA_HOME="$LOGS/$name.saves" timeout "${LIMIT:-600}" "$@" > "$LOGS/$name.log" 2>&1
+  code=$?
+  if [ $code -eq 0 ] && ! grep -qE "SCRIPT ERROR|Parse Error" "$LOGS/$name.log"; then
+    echo "ok    $name ($((SECONDS - start))s)"
+    return 0
+  fi
+  echo "FAIL  $name (exit code $code, $((SECONDS - start))s, log $LOGS/$name.log)"
+  grep -E "FAIL|SCRIPT ERROR|Parse Error|timed out" -A 2 "$LOGS/$name.log" | head -20 | sed 's/^/        /'
+  touch "$LOGS/failed"
+}
+export -f run_one
+
+want() { [ ${#ONLY[@]} -eq 0 ] || [[ " ${ONLY[*]} " == *" $1 "* ]]; }
+ONLY=("$@")
+
+"$GODOT" --headless --path . --import > "$LOGS/import.log" 2>&1
+want unit && run_one unit "$GODOT" --headless --path . -s tests/run_tests.gd
+
+while IFS='|' read -r name scene args; do
+  [ -n "$name" ] && want "$name" && printf '%s\0' "run_one $name \"\$GODOT\" --headless --fixed-fps 60 --path . $scene -- $args"
+done <<< "$TESTS" | xargs -0 -r -P "$JOBS" -I{} bash -c '{}'
+
+# These start several copies of the game that talk to each other in real time, so they run alone.
+for mode in duo trio moor exit; do
+  want "coop-$mode" && run_one "coop-$mode" bash tests/coop_test.sh $mode
+done
+
+[ ! -e "$LOGS/failed" ] && echo "ALL PASSED" && exit 0
+echo "SOMETHING FAILED"
+exit 1

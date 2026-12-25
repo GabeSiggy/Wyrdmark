@@ -30,7 +30,6 @@ const REQUIRED_KINDS: Array[StringName] = [&"core", &"movement", &"guard"]
 ## Build code alphabet: 0 = empty, then pool positions 1 to 35.
 const CODE_DIGITS := "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 const CODE_VERSION := "WM1"
-const CLASS_CODES := {&"stormcaller": "SC", &"barrow_knight": "BK", &"ogham_seer": "OS"}
 
 ## 12 bar slots then 2 passive slots.
 var slots: Array[String] = []
@@ -152,7 +151,7 @@ func to_code(class_id: StringName, pool: Array) -> String:
 	for i in slots.size():
 		var pos := pool.find(slots[i]) + 1 if slots[i] != "" else 0
 		body += CODE_DIGITS[clampi(pos, 0, CODE_DIGITS.length() - 1)]
-	var head := "%s-%s-%s-%s" % [CODE_VERSION, CLASS_CODES.get(class_id, "??"), body.substr(0, SLOT_COUNT), body.substr(SLOT_COUNT)]
+	var head := "%s-%s-%s-%s" % [CODE_VERSION, ClassData.of(class_id).code, body.substr(0, SLOT_COUNT), body.substr(SLOT_COUNT)]
 	return head + "-" + _check_letter(head)
 
 
@@ -167,8 +166,8 @@ static func class_from_code(code: String) -> StringName:
 	var parts := normalise_code(code).split("-")
 	if parts.size() < 2:
 		return &""
-	for c: StringName in CLASS_CODES:
-		if CLASS_CODES[c] == parts[1]:
+	for c in ClassData.IDS:
+		if ClassData.of(c).code == parts[1]:
 			return c
 	return &""
 

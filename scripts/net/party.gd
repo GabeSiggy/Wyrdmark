@@ -33,18 +33,6 @@ static func all_dead(list: Array[Player]) -> bool:
 	return true
 
 
-## The living member closest to `at` (flat distance), or null.
-static func nearest_alive(tree: SceneTree, at: Vector3) -> Player:
-	var best: Player = null
-	var best_d := INF
-	for p in alive(tree):
-		var d := Vector2(p.global_position.x - at.x, p.global_position.z - at.z).length()
-		if d < best_d:
-			best_d = d
-			best = p
-	return best
-
-
 ## Living members standing inside a red ground warning when it goes off.
 static func in_telegraph(tree: SceneTree, t: Telegraph) -> Array[Player]:
 	var out: Array[Player] = []

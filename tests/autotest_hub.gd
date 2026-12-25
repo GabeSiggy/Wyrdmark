@@ -1,7 +1,7 @@
 extends Node
 ## Plays Runewick by itself (hub spec HT7): visits every station, buys, sells, salvages,
 ## learns and enchants, runs a short dummy trial, checks the closed portal, and saves
-## screenshots to user://screenshots. Your real bag, gold and best trials are put back after.
+## screenshots to user://screenshots.
 ## Run with:  godot --path . res://scenes/runewick.tscn -- --autotest=hub
 ## (add --headless to only run the checks). Exit code 0 = every check passed.
 
@@ -9,23 +9,11 @@ const ClassBot = preload("res://tests/class_bot.gd")
 
 var shots_dir := "user://screenshots"
 var _fails: int = 0
-var _saved_bag: Array
-var _saved_gold: int
-var _saved_recipes: Array
-var _saved_trials: Dictionary
 
 
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(shots_dir)
 	Game.debug_god_mode = true
-	_saved_bag = Game.bag.to_save()
-	_saved_gold = Game.gold
-	_saved_recipes = Game.won_recipes.duplicate()
-	_saved_trials = Game.best_trials.duplicate()
-	Game.bag = Bag.new()
-	Game.gold = 0
-	Game.won_recipes = []
-	Game.best_trials = {}
 	run.call_deferred()
 
 
@@ -57,6 +45,15 @@ func find(script_class: String) -> Array[Node]:
 		var s := n.get_script() as Script
 		if s != null and s.get_global_name() == script_class:
 			out.append(n)
+	return out
+
+
+## All the text a window shows.
+func _text_in(n: Node) -> String:
+	var out := ""
+	for c in n.find_children("*", "", true, false):
+		if c is Label or c is RichTextLabel:
+			out += str(c.get(&"text")) + "\n"
 	return out
 
 
@@ -150,6 +147,7 @@ func run() -> void:
 	await go_to(board, 4.0, Vector3(sin(deg_to_rad(20)), 0, cos(deg_to_rad(20))))
 	board.interact(p)
 	check(window.visible, "H21 the Weekly Board opens its window")
+	check(_text_in(window).contains(str(Game.weekly.goals()[0]["title"])), "H21 the board lists this week's goals")
 	await wait(0.2)
 	await shot("hub_weekly_window")
 	window.close_window()
@@ -191,11 +189,5 @@ func run() -> void:
 	await wait(0.5)
 	await shot("hub_portals")
 
-	# Put the real save back.
-	Game.bag.load_from(_saved_bag)
-	Game.gold = _saved_gold
-	Game.won_recipes = _saved_recipes
-	Game.best_trials = _saved_trials
-	Game.save_progress()
 	print("hub autotest: %d failed" % _fails)
 	get_tree().quit(1 if _fails > 0 else 0)

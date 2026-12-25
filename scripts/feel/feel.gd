@@ -44,7 +44,7 @@ func _on_dealt_damage(hit: HitInfo, target: EnemyBase) -> void:
 
 
 func _on_ability_used(_a: AbilityData) -> void:
-	Sfx.play(player.get_parent(), Sfx.release_id(Game.player_class), player.hand_position(), tuning.cast_volume_db)
+	Sfx.play(player.get_parent(), ClassData.of(Game.player_class).release_sound, player.hand_position(), tuning.cast_volume_db)
 
 
 func _on_damaged(amount: float) -> void:

@@ -93,7 +93,7 @@ func lineup(cc: Node3D) -> void:
 	var outfits := ["class", "traveller", "wreckwalker", "rune_mantle", "king_hauberk"]
 	var heads := ["class", "bare", "circlet", "jarl_helm", "unwritten_crown"]
 	var row := 0
-	for c: StringName in Game.CLASSES:
+	for c: StringName in ClassData.IDS:
 		var weapons := ["class", "wreck_cleaver", "tide_greatsword"] if c == &"barrow_knight" else ["class", "witchbone_staff", "unwritten_staff"]
 		for i in outfits.size():
 			var look := CharacterLook.new()

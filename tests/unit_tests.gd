@@ -1,111 +1,17 @@
 extends RefCounted
 ## Unit tests for the pure combat and loot logic. Each test is named after the spec requirement it checks.
-## Add new tests here and list them in run(). To run them, from the project folder:
+## To add one, write a function whose name starts with test_. To run them, from the project folder:
 ##   godot --headless --path . -s tests/run_tests.gd
 
 var _failures: int = 0
 var _count: int = 0
 
 
-## Runs every test and returns how many checks failed.
+## Runs every function here whose name starts with test_, and returns how many checks failed.
 func run() -> int:
-	test_mouse_run_input()
-	test_sound_volume_setting()
-	test_c4_carving_fills_slots_and_pushes_out_oldest()
-	test_c5_spending_reads_runes_in_order_and_clears()
-	test_slate_patterns()
-	test_c1_gcd_length_and_floor()
-	test_cooldowns_tick()
-	test_c8_chain_hits_three_soaked_enemies()
-	test_chain_needs_soaked_primary()
-	test_chain_respects_radius_and_jump_limit()
-	test_auras_expire()
-	test_d19_favored_runes_are_more_likely()
-	test_loot_recipe_luck()
-	test_ability_files_load()
-	test_key_bindings()
-	test_drop_counts()
-	test_social_aggro_view()
-	test_aimed_flag()
-	test_wave_shelter()
-	test_ward_needs_aimed_damage()
-	test_arc_to_soaked()
-	test_water_douses_fire()
-	test_bag()
-	test_class_files()
-	test_weave_rules()
-	test_knight_and_seer_data()
-	test_d26_trash_health_multiplier()
-	test_solo_living_stone_is_lower()
-	test_d27_d28_threat_stacks()
-	test_d29_frenzy()
-	test_d32_pack_fury()
-	test_pull_pressure_data()
-	test_d34_rolled_packs()
-	test_w1_w2_fog_sight()
-	test_w3_grounded_lightning()
-	test_w4_taking_root()
-	test_w5_mire_grip()
-	test_debug_damage_cycle()
-	test_arcs_stay_close_and_awake()
-	test_dash_has_no_slide()
-	test_g1_air_motion()
-	test_g2_g3_feel()
-	test_c16_c17_slot_rules()
-	test_c18_required_slots()
-	test_c23_default_loadouts_are_valid()
-	test_b11_pool_is_append_only()
-	test_b7_b8_build_code_round_trip()
-	test_b9_b10_bad_codes()
-	test_c22_loadout_book_save()
-	test_fusion_table_is_complete()
-	test_b13_single_carve()
-	test_b14_preview_hides_undiscovered()
-	test_b15_fuse_records_discovery()
-	test_b18_polish()
-	test_b17_book_lists_only_found()
-	test_tier_roll_distribution()
-	test_threat_table()
-	test_taunt()
-	test_threat_forgets_who_left()
-	test_group_buffs()
-	test_n11_registry_ids_follow_build_order()
-	test_net_codec_round_trip()
-	test_n4_n5_n6_join_refusals()
-	test_net_aura_snapshot_keeps_pending()
-	test_wg1_wg3_gear_score_and_power()
-	test_wg2_equip_from_bag()
-	test_wg5_weekly_reset()
-	test_wg6_wg7_goals()
-	test_wg8_wyrd_cache()
-	test_mark_ladder()
-	test_k2_name_rules()
-	test_k4_random_keeps_name_and_class()
-	test_k9_k11_wardrobe_per_class()
-	test_k14_every_cosmetic_has_a_source()
-	test_k15_cosmetics_carry_no_stats()
-	test_k12_k16_unlocks()
-	test_h9_h10_shop()
-	test_h13_salvage()
-	test_h14_h15_learn_and_enchant()
-	test_h18_h20_meter_board()
-	test_hub_data_loads()
-	test_s4_s5_s6_rebinding()
-	test_s7_saved_bindings()
-	test_s2_s3_settings_saved_and_clamped()
-	test_s13_telegraph_kinds()
-	test_s14_colour_blind_palette()
-	test_s16_s17_tutorial_tracker()
-	test_s17_tutorial_data()
-	test_z5_weather_cycle()
-	test_z7_shelter()
-	test_z11_defend()
-	test_z12_capture()
-	test_z13_z14_champion_and_kill()
-	test_z10_chains_and_z17_no_death_fail()
-	test_z15_wave_scaling()
-	test_z16_tiers_and_rewards()
-	test_zone_files()
+	for m in get_method_list():
+		if String(m["name"]).begins_with("test_"):
+			call(m["name"])
 	print("\n%d checks, %d failed" % [_count, _failures])
 	return _failures
 
@@ -647,7 +553,7 @@ func test_b7_b8_build_code_round_trip() -> void:
 		var cd := load("res://data/classes/%s.tres" % c) as ClassData
 		var l := Loadout.from_list(cd.default_loadout)
 		var code := l.to_code(c, cd.pool)
-		check(code.begins_with("WM1-" + Loadout.CLASS_CODES[c] + "-"), "B7 %s code starts with the version and class: %s" % [c, code])
+		check(code.begins_with("WM1-" + ClassData.of(c).code + "-"), "B7 %s code starts with the version and class: %s" % [c, code])
 		var back := Loadout.from_code(code, c, cd.pool, _kinds(c))
 		check(back.has("loadout") and (back["loadout"] as Loadout).slots == l.slots, "B8 %s code loads back the same build" % c)
 		var lower := Loadout.from_code(" " + code.to_lower() + " ", c, cd.pool, _kinds(c))
@@ -891,7 +797,7 @@ func test_group_buffs() -> void:
 	var none := GroupBuffs.multipliers([] as Array[StringName])
 	check(is_equal_approx(none["physical_damage"], 1.0) and is_equal_approx(none["mana_regen"], 1.0), "G8 no buffs, no change")
 	var counts := {}
-	for c: StringName in GroupBuffs.OPTIONS:
+	for c: StringName in ClassData.IDS:
 		var opts: Array = GroupBuffs.options(c)
 		counts[opts.size()] = true
 		for id: StringName in opts:
@@ -1236,7 +1142,7 @@ func test_k14_every_cosmetic_has_a_source() -> void:
 			feat_titles += 1
 	check(feat_titles == SaltgraveFeats.FEATS.size(), "K12 every Saltgrave feat has a title")
 	for slot in CosmeticCatalog.SLOTS:
-		for c in Game.CLASSES:
+		for c in ClassData.IDS:
 			var starters := cat.looks_for(slot, c).filter(func(it): return it.source == CosmeticItem.Source.STARTER)
 			if starters.is_empty():
 				check(false, "K7 %s has a starter %s look" % [c, slot])
@@ -1722,6 +1628,97 @@ func test_zone_files() -> void:
 					check(n in ids, "Z10 %s follow-up %s exists" % [d.id, n])
 
 
+# ---------------------------------------------------------------- save files (specs/save-files)
+
+const SAVE_TEST_PATH := "user://unit_test_save.cfg"
+
+
+func _clear_test_saves() -> void:
+	for ending in ["", SaveFile.BACKUP, SaveFile.BROKEN, SaveFile.PARTIAL]:
+		DirAccess.remove_absolute(SAVE_TEST_PATH + ending)
+
+
+func _write_gold(gold: int) -> bool:
+	var cfg := ConfigFile.new()
+	cfg.set_value("progress", "gold", gold)
+	return SaveFile.write(cfg, SAVE_TEST_PATH)
+
+
+func _read_gold() -> int:
+	return SaveFile.value(SaveFile.read(SAVE_TEST_PATH), "progress", "gold", 0)
+
+
+func _damage_save(text: String) -> void:
+	var f := FileAccess.open(SAVE_TEST_PATH, FileAccess.WRITE)
+	f.store_string(text)
+	f.close()
+
+
+func test_sf1_a_damaged_save_falls_back_to_the_last_good_one() -> void:
+	for damage in ["", "[progress]\ngold=", "\u0001not a save"]:
+		_clear_test_saves()
+		_write_gold(100)
+		_write_gold(250)
+		_damage_save(damage)
+		check(_read_gold() == 100, "SF1 a damaged save (%d letters left) loads the backup" % damage.length())
+		check(FileAccess.file_exists(SAVE_TEST_PATH + SaveFile.BROKEN), "SF2 the damaged file is kept aside")
+		check(_write_gold(300) and _read_gold() == 300, "SF1 saving works again after that")
+	_clear_test_saves()
+
+
+func test_sf3_a_crash_while_saving_keeps_the_old_save() -> void:
+	_clear_test_saves()
+	check(_read_gold() == 0, "SF3 no save yet reads as a new player")
+	_write_gold(100)
+	# Crash while writing the new file: the half-written one is never read.
+	var half := FileAccess.open(SAVE_TEST_PATH + SaveFile.PARTIAL, FileAccess.WRITE)
+	half.store_string("[progress]\ngo")
+	half.close()
+	check(_read_gold() == 100, "SF3 a crash while writing keeps the old save")
+	# Crash between the two renames: only the backup and the finished new file exist.
+	DirAccess.rename_absolute(SAVE_TEST_PATH, SAVE_TEST_PATH + SaveFile.BACKUP)
+	check(_read_gold() == 100, "SF3 a crash halfway through the swap keeps the old save")
+	_clear_test_saves()
+
+
+func test_sf4_a_wrong_kind_of_value_is_ignored() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("progress", "gold", "lots")
+	cfg.set_value("progress", "picked_mark", 4.0)
+	check(SaveFile.value(cfg, "progress", "gold", 5) == 5, "SF4 text where a number belongs gives the default")
+	check(SaveFile.value(cfg, "progress", "picked_mark", 1) == 4, "SF4 a whole number saved as 4.0 still loads")
+
+
+## CLAUDE.md rule 3: a boss's numbers live in its data file. Every value a script asks for
+## must exist, and every value in the file must be used, so neither side can go stale.
+func test_boss_numbers_match_their_data() -> void:
+	var asks := RegEx.create_from_string("(?:\\bf|\\bv|_percent)\\(\"(\\w+)\"\\)")
+	var shared := FileAccess.get_file_as_string("res://scripts/bosses/boss_base.gd")
+	for id: String in ["brannoc", "morrigh", "hrafnkel"]:
+		var data := load("res://data/dungeons/saltgrave/bosses/%s.tres" % id) as BossData
+		var used := {}
+		for m in asks.search_all(shared + FileAccess.get_file_as_string("res://scripts/bosses/%s.gd" % id)):
+			used[m.get_string(1)] = true
+		for key: String in used:
+			check(data.values.has(key), "%s.tres has the value '%s' its script asks for" % [id, key])
+		for key: String in data.values:
+			check(used.has(key), "%s.gd uses '%s' from its data file" % [id, key])
+		for size: int in data.variants:
+			for key: String in data.variants[size]:
+				check(data.values.has(key), "%s's %d-player value '%s' overrides a real value" % [id, size, key])
+
+
+## CLAUDE.md rule 4: Gabriel answers assumptions by number, so a number means one thing.
+func test_assumption_numbers_are_unique() -> void:
+	var seen := {}
+	for line: String in FileAccess.get_file_as_string("res://docs/ASSUMPTIONS.md").split("\n"):
+		if line.begins_with("| A") and line.substr(3, 1).is_valid_int():
+			var id := line.get_slice("|", 1).strip_edges()
+			check(not seen.has(id), "assumption %s is listed once" % id)
+			seen[id] = true
+	check(seen.size() > 100, "the assumptions list was read (%d)" % seen.size())
+
+
 func test_mouse_run_input() -> void:
 	check(Player.combine_move(Vector2.ZERO, false) == Vector2.ZERO, "S21 no keys and no mouse run stands still")
 	check(Player.combine_move(Vector2.ZERO, true) == Vector2(0, -1), "S21 both mouse buttons run forward")
@@ -1746,3 +1743,13 @@ func test_sound_volume_setting() -> void:
 	check(back.sound_volume == 1.0, "S27 the volume can't go over 100%")
 	var feel := Sfx.tuning()
 	check(feel.cast_volume_db < feel.hit_volume_db, "G3 cast sounds are quieter than hits")
+
+
+## A yard tip names abilities as {ability_id}, shown as the key it is on.
+func test_yard_hints_name_real_abilities() -> void:
+	var token := RegEx.create_from_string("\\{(\\w+)\\}")
+	for id in ClassData.IDS:
+		var cd := ClassData.of(id)
+		var ids: Array = cd.load_pool().values().map(func(a: AbilityData) -> StringName: return a.id)
+		for m in token.search_all(cd.yard_hint):
+			check(StringName(m.get_string(1)) in ids, "%s's yard tip names a real ability (%s)" % [id, m.get_string(1)])

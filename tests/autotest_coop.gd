@@ -78,7 +78,7 @@ func run_host() -> void:
 	check(await wait_until(func() -> bool: return Net.roster.size() >= 2, 20.0), "N2 a friend joined")
 	check(Game.party_size == 2, "N3 party size is 2 on the host")
 	await wait(1.0)
-	Game.go_to_dungeon(&"normal")
+	Game.go_to_dungeon(0)
 	check(await wait_until(func() -> bool: return Net.current_scene_path() == Game.SALTGRAVE and Net.local_player() != null, 10.0), "N8 host loaded the dungeon")
 	print_packs()
 	var friend_peer := 0

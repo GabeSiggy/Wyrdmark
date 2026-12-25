@@ -100,7 +100,7 @@ func _build_ui() -> void:
 	box.add_child(_label("Class" + ("  (change it at the class stones)" if Cosmetics.edit_mode else ""), 15))
 	var classes := HBoxContainer.new()
 	box.add_child(classes)
-	for c: StringName in Game.CLASSES:
+	for c: StringName in ClassData.IDS:
 		var b := Button.new()
 		b.text = Game.class_title(c)
 		b.toggle_mode = true

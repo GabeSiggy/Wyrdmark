@@ -21,6 +21,12 @@ Read this before changing anything. It applies to people and AI assistants alike
 4. **Guesses are visible.** Anything decided without the owner is marked **[Guess]** in a spec or added to `docs/ASSUMPTIONS.md` with where it lives in the code.
 5. **Specs win.** If code and spec disagree, either fix the code or propose a spec change in the same PR. Never let them drift silently.
 
+## Tools
+
+- Follow the `wyrdmark-workflow` skill (`.claude/skills/`): one tool per stage, using pstack's principles and gstack's review questions. This file and the specs win over both.
+- Prove changes with the `verify-wyrdmark` skill.
+- When the same mistake happens twice, add a check for it and update the rule table in `docs/engineering.md`.
+
 ## Code rules
 
 - Engine: Godot 4.8, typed GDScript (`var x: int`, `-> void`). No C#.
@@ -28,7 +34,9 @@ Read this before changing anything. It applies to people and AI assistants alike
 - One script per concept, `class_name` on reusable classes. Pure logic (Rune Slate, cooldowns, chains, loot) stays free of scene nodes so it can be unit tested in `tests/unit_tests.gd` (`tests/run_tests.gd` runs it).
 - Enemy and boss numbers scale through `Game.enemy_health_scale()` and `Game.enemy_damage_scale()` (party size and Hard mode). Boss numbers that change by party size go in the boss `.tres` `variants` map.
 - Solo safety rule: a death reversed by a life-saving proc never fails a solo encounter.
-- Before opening a PR: run `godot --headless --path . -s tests/run_tests.gd` (must exit 0) and, for dungeon changes, `godot --headless --path . res://scenes/saltgrave_barrow.tscn -- --autotest=dungeon`.
+- A fact about a class (role, colours, hints) goes in `data/classes/*.tres`, read through `ClassData`. No per-class lists in other scripts.
+- Save files go through `SaveFile` (`specs/save-files/spec.md`). Tests never touch real saves.
+- Before opening a PR: `bash tests/check.sh` must end with `ALL PASSED`. GitHub runs the same file.
 
 ## Writing style for docs and PRs
 

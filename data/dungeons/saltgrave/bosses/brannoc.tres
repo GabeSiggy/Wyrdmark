@@ -11,17 +11,33 @@ body_color = Color(0.42, 0.36, 0.28, 1)
 body_height = 4.6
 body_radius = 1.5
 values = {
+"first_harpoon_volley": 18.0,
+"first_hullsmash": 8.0,
+"first_undertow": 30.0,
+"first_wreck_toss": 12.0,
+"float_interval": 10.0,
+"harpoon_volley_cast": 3.0,
 "harpoon_volley_damage": 4500.0,
 "harpoon_volley_interval": 30.0,
+"hullsmash_angle": 100.0,
+"hullsmash_cast": 1.8,
 "hullsmash_damage": 3500.0,
 "hullsmash_interval": 15.0,
+"hullsmash_range": 9.0,
 "melee_damage": 500.0,
+"move_speed": 3.2,
+"reach": 4.5,
 "sinking_threshold": 0.3,
+"sinking_water_level": 0.5,
 "undertow_distance": 10.0,
 "undertow_interval": 40.0,
+"undertow_pull_seconds": 0.7,
+"undertow_soak_seconds": 15.0,
 "water_level": -0.6,
 "wreck_toss_damage": 2000.0,
-"wreck_toss_interval": 25.0
+"wreck_toss_delay": 2.0,
+"wreck_toss_interval": 25.0,
+"wreck_toss_radius": 4.0
 }
 variants = {
 2: {

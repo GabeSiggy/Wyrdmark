@@ -33,15 +33,12 @@ func _ready() -> void:
 	tutorial.name = "Tutorial"
 	tutorial.setup(player, hud)
 	add_child(tutorial)
-	# Keys come from the player's bindings and loadout, so rebinding changes the tip too.
-	var c := player.combat
-	var hint := "Drench the dummies%s, then chain Lightning Bolt%s through them." % [c.key_hint(&"drench"), c.key_hint(&"lightning_bolt")]
-	match Game.player_class:
-		&"barrow_knight":
-			hint = "Let the sparring dummies hit you to build Grit, then spend it on Death's Toll%s." % c.key_hint(&"deaths_toll")
-		&"ogham_seer":
-			hint = "Aim Pebble Shot%s at the sparring partner to heal, or at dummies to hurt them." % c.key_hint(&"pebble_shot")
-	Game.announce("Training Yard (%s). %s" % [Game.class_title(Game.player_class), hint], Color(0.7, 0.9, 1.0))
+	# {ability_id} in a hint shows that ability's key, so rebinding changes the tip too.
+	var cd := ClassData.of(Game.player_class)
+	var hint := cd.yard_hint
+	for a: AbilityData in player.combat.pool.values():
+		hint = hint.replace(" {%s}" % a.id, player.combat.key_hint(a.id))
+	Game.announce("Training Yard (%s). %s" % [cd.title, hint], Color(0.7, 0.9, 1.0))
 
 
 func _build_ground() -> void:
@@ -132,12 +129,11 @@ func _build_portals() -> void:
 ## West side: the three class stones, two sparring dummies that hit back and a sparring partner
 ## who keeps taking damage, for tank and healer practice.
 func _build_class_corner() -> void:
-	var looks := {&"stormcaller": Color(0.5, 0.75, 1.0), &"barrow_knight": Color(0.5, 1.0, 0.65), &"ogham_seer": Color(0.75, 1.0, 0.5)}
 	var x := -12.0
-	for c: StringName in Game.CLASSES:
+	for c: StringName in ClassData.IDS:
 		var stone := ClassStone.new()
 		stone.class_id = c
-		stone.color = looks[c]
+		stone.color = ClassData.of(c).stone_color
 		add_child(stone)
 		stone.position = Vector3(x, 0, 20)
 		x -= 6.0

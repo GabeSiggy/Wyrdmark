@@ -73,7 +73,7 @@ The workshop is the station the gearing spec's salvage and enchant rules (R5, R6
 
 ### Weekly board
 
-- **H21 Weekly goals.** GIVEN the Weekly Board, WHEN a player presses E, THEN a window shows this week's goals with progress, rewards and done marks, and the weekly cache, using the weekly goals system (`Game.weekly`). If that system isn't in the build yet, the board says the goals arrive soon.
+- **H21 Weekly goals.** GIVEN the Weekly Board, WHEN a player presses E, THEN a window shows this week's goals with progress, rewards and done marks, and the weekly cache, using the weekly goals system (`Game.weekly`).
 
 ## Design (Godot)
 

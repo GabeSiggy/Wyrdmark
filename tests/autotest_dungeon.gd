@@ -8,7 +8,7 @@ extends Node
 const ClassBot = preload("res://tests/class_bot.gd")
 
 var shots_dir := "user://screenshots"
-var errors: Array[String] = []
+var failures: int = 0
 
 
 func _ready() -> void:
@@ -19,6 +19,12 @@ func _ready() -> void:
 		Game.debug_damage_multiplier = 1.0
 		Game.debug_one_shot = true
 	run.call_deferred()
+
+
+func check(ok: bool, what: String) -> void:
+	print(("  ok   " if ok else "  FAIL ") + what)
+	if not ok:
+		failures += 1
 
 
 func shot(name: String) -> void:
@@ -89,7 +95,7 @@ func run() -> void:
 	p.global_position = Vector3(0, 0.5, -8)
 	await wait(0.5)
 	await clear_enemies_near(Vector3(0, 0, -30), 30.0, 60.0)
-	print("cove packs cleared: ", d.sections[0]["packs"].map(func(pk: Pack) -> bool: return pk.is_cleared))
+	check(d.sections[0]["packs"].all(func(pk: Pack) -> bool: return pk.is_cleared), "every pack in the cove is cleared")
 	await shot("cove_after")
 	# Brannoc
 	await boss_fight(d.bosses[0], Vector3(0, 0.5, -62), "brannoc")
@@ -123,19 +129,20 @@ func run() -> void:
 	await boss_fight(d.bosses[2], Vector3(0, 0.5, -312), "hrafnkel")
 	await wait(1.0)
 	print("feats ", d.feats)
-	print("run cleared ", d.end_time > 0.0, " time ", d.elapsed())
-	print("summary shown ", d.hud.summary_visible())
+	print("time ", d.elapsed())
+	check(d.end_time > 0.0, "the run counts as cleared")
+	check(d.hud.summary_visible(), "the end-of-run summary shows")
 	print(d.summary_text())
 	await shot("cleared")
-	print("AUTOTEST DONE")
-	get_tree().quit()
+	print("AUTOTEST DONE: %d failed" % failures)
+	get_tree().quit(1 if failures > 0 else 0)
 
 
 func boss_fight(boss: BossBase, stand: Vector3, label: String) -> void:
 	var p := player()
 	p.global_position = stand
 	await wait(1.0)
-	print(label, " engaged ", boss.is_engaged)
+	check(boss.is_engaged, label + " engages when you walk in")
 	var t := 0.0
 	var shot_taken := false
 	while not boss.is_dead and t < 240.0:
@@ -154,7 +161,7 @@ func boss_fight(boss: BossBase, stand: Vector3, label: String) -> void:
 			p.combat.casting = null
 		await wait(0.1)
 		t += 0.1
-	print(label, " dead ", boss.is_dead, " after ", t, "s phase ", boss.phase)
+	check(boss.is_dead, "%s dies (%.0fs, phase %d)" % [label, t, boss.phase])
 
 
 func hrafnkel_mechanics(h: Hrafnkel) -> void:

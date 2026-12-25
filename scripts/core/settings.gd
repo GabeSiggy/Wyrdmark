@@ -31,27 +31,22 @@ func _ready() -> void:
 
 
 func save_path() -> String:
-	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--autotest="):
-			return AUTOTEST_SAVE_PATH
-	return SAVE_PATH
+	return AUTOTEST_SAVE_PATH if SaveFile.is_test_run() else SAVE_PATH
 
 
 func load_settings() -> void:
-	var cfg := ConfigFile.new()
-	if save_path() == AUTOTEST_SAVE_PATH:
+	if SaveFile.is_test_run():
 		# Autotests start from the defaults, without the tutorial unless they test it.
 		if not ("--autotest=tutorial" in OS.get_cmdline_user_args()):
 			data.tutorial_state = &"skipped"
 		return
-	if cfg.load(save_path()) == OK:
-		data.read_from(cfg, tuning)
+	data.read_from(SaveFile.read(SAVE_PATH), tuning)
 
 
 func save() -> void:
 	var cfg := ConfigFile.new()
 	data.write_to(cfg)
-	cfg.save(save_path())
+	SaveFile.write(cfg, save_path())
 
 
 ## Applies every setting to the running game, saves, and tells listeners (HUD, telegraphs, player).
@@ -168,9 +163,7 @@ func open_menu() -> void:
 	menu.open()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	# Solo pauses; a group game keeps running (A151).
-	var game := get_node_or_null(^"/root/Game")
-	var party: int = 1 if game == null else int(game.get(&"party_size"))
-	if party <= 1 and not Net.is_online() and not get_tree().paused:
+	if Game.party_size <= 1 and not Net.is_online() and not get_tree().paused:
 		get_tree().paused = true
 		_paused_by_menu = true
 	menu_opened.emit()

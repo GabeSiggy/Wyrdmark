@@ -70,10 +70,6 @@ func is_forced() -> bool:
 	return _forced != null and _forced_left > 0.0
 
 
-func forced_seconds_left() -> float:
-	return _forced_left if _forced != null else 0.0
-
-
 func remove(who: Object) -> void:
 	_threat.erase(who)
 	if current == who:
