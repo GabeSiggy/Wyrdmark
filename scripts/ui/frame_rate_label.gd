@@ -1,6 +1,6 @@
 class_name FrameRateLabel
 extends CanvasLayer
-## Frames per second in the top left corner, with the slowest moment of the last seconds, the
+## Frames per second in the bottom right corner, with the slowest moment of the last seconds, the
 ## picture size and the graphics card, so a player can report how the game runs (S29).
 
 const REFRESH_SECONDS := 0.5
@@ -17,7 +17,10 @@ func _ready() -> void:
 	layer = 120
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_label = Label.new()
-	_label.position = Vector2(10, 6)
+	_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 10)
+	_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_label.add_theme_font_size_override(&"font_size", 16)
 	_label.add_theme_color_override(&"font_outline_color", Color.BLACK)

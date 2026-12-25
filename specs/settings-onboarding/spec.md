@@ -139,7 +139,7 @@ Every telegraph has a **kind**, and the kind decides colour and symbol:
 - **Change character** sits next to Exit to hub. Its rules are in `specs/character-select` (CH6).
 - **S26 Exit to hub in a party.** GIVEN the party leader exits to hub, THEN the whole party goes to Runewick. GIVEN a friend does it, THEN they leave the party and go to Runewick alone, and the others play on.
 - **S28 Extra scenery.** GIVEN the General tab, WHEN the player turns Extra scenery off, THEN grass, smoke, mist and birds are hidden, to help slow laptops (environment-art E6).
-- **S29 Frame rate.** GIVEN the General tab, WHEN the player turns Show frame rate on, THEN the top left corner shows frames per second, the slowest moment of the last 5 seconds, the picture size and the graphics card. It is off by default and the choice is saved.
+- **S29 Frame rate.** GIVEN the General tab, WHEN the player turns Show frame rate on, THEN the bottom right corner shows frames per second, the slowest moment of the last 5 seconds, the picture size and the graphics card. It is off by default and the choice is saved.
 - **S27 Sound volume.** GIVEN the General tab, WHEN the player moves Sound volume, THEN every sound gets quieter or louder at once, 0% is silent, and the choice is saved.
 
 ## Design (Godot)
