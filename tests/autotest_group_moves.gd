@@ -273,7 +273,10 @@ func hrafnkel(run: DungeonRun, h: Hrafnkel) -> void:
 	hit(bearer, 100.0, bo, true, true)
 	check(bearer.health < full, "D56 but not from behind")
 	clear_adds(h)
-	# Phase 3: five runes, the last two together.
+	# Phase 3: five runes, the last two together. Bo has been hit all fight and was one lucky blow
+	# from death, which would drop the rune, so everyone starts this part healed.
+	ann.revive(1.0)
+	bo.revive(1.0)
 	h.health = h.max_health * 0.6
 	await wait(0.3)
 	h.health = h.max_health * 0.3
