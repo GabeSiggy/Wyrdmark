@@ -338,3 +338,5 @@ Fourteen features were built side by side, and some overlapped. These are the ch
 | A195 | In Cairnmoor the host runs the events and weather. Each player gets their own reward. When someone dies in a party, the enemies keep fighting the others; alone, they reset. | `scripts/zone/zone_director.gd`, `scripts/levels/cairnmoor.gd` | New |
 | A196 | You reach Cairnmoor from Runewick's Portal Circle, not from the Training Yard. | `scripts/levels/runewick.gd` | New |
 | A197 | Selling or salvaging a fused piece asks you to confirm first, like other valuable gear. | `scripts/hub/shop.gd` | New |
+| A207 | If a save is damaged, the game loads the save before it and keeps the damaged file as `.broken`. | `scripts/core/save_file.gd` | New |
+| A208 | pstack is offered to anyone who opens this repo in Claude Code. gstack is a manual install, because its setup changes settings for all your projects. | `.claude/settings.json`, `docs/engineering.md` | New |

@@ -1706,3 +1706,14 @@ func test_boss_numbers_match_their_data() -> void:
 		for size: int in data.variants:
 			for key: String in data.variants[size]:
 				check(data.values.has(key), "%s's %d-player value '%s' overrides a real value" % [id, size, key])
+
+
+## CLAUDE.md rule 4: Gabriel answers assumptions by number, so a number means one thing.
+func test_assumption_numbers_are_unique() -> void:
+	var seen := {}
+	for line: String in FileAccess.get_file_as_string("res://docs/ASSUMPTIONS.md").split("\n"):
+		if line.begins_with("| A") and line.substr(3, 1).is_valid_int():
+			var id := line.get_slice("|", 1).strip_edges()
+			check(not seen.has(id), "assumption %s is listed once" % id)
+			seen[id] = true
+	check(seen.size() > 100, "the assumptions list was read (%d)" % seen.size())

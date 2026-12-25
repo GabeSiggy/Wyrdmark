@@ -48,6 +48,15 @@ func find(script_class: String) -> Array[Node]:
 	return out
 
 
+## All the text a window shows.
+func _text_in(n: Node) -> String:
+	var out := ""
+	for c in n.find_children("*", "", true, false):
+		if c is Label or c is RichTextLabel:
+			out += str(c.get(&"text")) + "\n"
+	return out
+
+
 ## Stands the player in front of a node (on its +Z side) facing it.
 func go_to(n: Node3D, dist: float = 3.0, side: Vector3 = Vector3(0, 0, 1)) -> void:
 	var p := player()
@@ -138,6 +147,7 @@ func run() -> void:
 	await go_to(board, 4.0, Vector3(sin(deg_to_rad(20)), 0, cos(deg_to_rad(20))))
 	board.interact(p)
 	check(window.visible, "H21 the Weekly Board opens its window")
+	check(_text_in(window).contains(str(Game.weekly.goals()[0]["title"])), "H21 the board lists this week's goals")
 	await wait(0.2)
 	await shot("hub_weekly_window")
 	window.close_window()
