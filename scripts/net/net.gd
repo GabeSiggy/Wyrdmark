@@ -828,7 +828,7 @@ func _rpc_fx(path: String, kind: StringName, a: Array) -> void:
 		&"weapon_hit":
 			var striker := remote_player(multiplayer.get_remote_sender_id())
 			if striker != null:
-				striker.model.weapon.burst(a[0], a[1])
+				striker.model.weapon.burst(a[0], a[1], a[2])
 		&"charge":
 			var caster := remote_player(multiplayer.get_remote_sender_id())
 			if caster != null:

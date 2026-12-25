@@ -29,7 +29,7 @@ extends Resource
 @export var cast_volume_db: float = -20.0
 ## The weapon moving through the air, and the weapon biting (weapons spec W6).
 @export var swing_volume_db: float = -17.0
-@export var weapon_hit_volume_db: float = -13.0
+@export var weapon_hit_volume_db: float = -14.0
 @export var hurt_volume_db: float = -4.0
 @export var boss_volume_db: float = 0.0
 ## Clicks in the ability screen.

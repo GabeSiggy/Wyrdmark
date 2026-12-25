@@ -221,8 +221,9 @@ func _land(delta: float) -> bool:
 		if since_swing < look.contact_seconds:
 			left.append(w)
 		elif since_swing < HIT_WINDOW:
-			burst(w[0], w[1])
-			Net.mirror_fx(&"weapon_hit", [w[0], w[1]])
+			# Cutting through a whole pack makes one sound, not one for each enemy.
+			burst(w[0], w[1], not landed)
+			Net.mirror_fx(&"weapon_hit", [w[0], w[1], not landed])
 			landed = true
 		# Anything else is poison ticking by itself, not this weapon.
 	_waiting = left
@@ -230,7 +231,7 @@ func _land(delta: float) -> bool:
 
 
 ## The hit effect itself. Friends' copies call it directly.
-func burst(at: Vector3, big: bool) -> void:
+func burst(at: Vector3, big: bool, heard: bool = true) -> void:
 	if not is_inside_tree():
 		return
 	hits_shown += 1
@@ -241,7 +242,8 @@ func burst(at: Vector3, big: bool) -> void:
 	if _slices.size() > 2:
 		way = (_tip(_slices[0].pose) - _tip(_slices[2].pose)).normalized()
 	WeaponBurst.spawn(get_tree().current_scene, look, at, way, big)
-	Sfx.play(get_tree().current_scene, look.hit_sound, at, Sfx.tuning().weapon_hit_volume_db + (3.0 if big else 0.0), 0.1)
+	if heard:
+		Sfx.play(get_tree().current_scene, look.hit_sound, at, Sfx.tuning().weapon_hit_volume_db + (3.0 if big else 0.0), 0.1)
 
 
 func _draw_trail(delta: float) -> void:
