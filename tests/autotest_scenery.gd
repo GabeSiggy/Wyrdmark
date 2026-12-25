@@ -83,6 +83,7 @@ func _pictures() -> void:
 			get_tree().set_group(&"scenery_extra", &"visible", bool(s["extra"]))
 		if s.get("empty", false):
 			get_tree().set_group(&"enemies", &"visible", false)
+			get_tree().set_group(&"enemies", &"process_mode", Node.PROCESS_MODE_DISABLED)
 		if _tells or s.get("tells", false):
 			_draw_tells(level, cam)
 		for i in 4 if not _tells else 45:

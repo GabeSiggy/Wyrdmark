@@ -219,7 +219,7 @@ static func cliff(s: Sculpt, a: Vector3, b: Vector3, height: float, toward: Vect
 			if iy > ny:
 				var k := minf(float(iy - ny) / cap_rows, 1.0)
 				p -= toward * cap_depth * k * (0.8 + 0.4 * rough)
-				p.y += k * cap_depth * 0.16 * rough - (1.0 - end) * height * 0.4 * k
+				p.y += k * cap_depth * 0.16 * rough * end - (1.0 - end) * height * 0.4 * k
 				tint = top_color
 				if iy > ny + cap_rows:
 					p.y = a.y

@@ -246,7 +246,7 @@ func _stack(at: Vector3, wide: float) -> void:
 		var a := s.rng.randf() * TAU
 		Props.rock(s, at + Vector3(cos(a) * wide * 1.02, 0, sin(a) * wide * 1.02), wide * s.rng.randf_range(0.2, 0.42), REEF.lightened(0.04), 0.8)
 	var turf := Color(TURF.darkened(0.1), 2.0 + Sculpt.Stuff.LAND)
-	s.lathe([Vector2(wide * 0.8, 0), Vector2(wide * 0.55, 0.3), Vector2(0, 0.55)], at + Vector3(0, high * 0.9, 0), turf, 12)
+	s.lathe([Vector2(wide * 0.8, 0), Vector2(wide * 0.55, 0.3), Vector2(0, 0.55)], at + Vector3(0, high * 0.8, 0), turf, 12)
 	for i in 5:
 		var a := TAU * i / 5.0
 		s.begin(at + Vector3(cos(a) * wide * 0.95, high * 0.5, sin(a) * wide * 0.95), -rad_to_deg(a) + 90.0)
