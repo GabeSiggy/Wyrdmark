@@ -60,6 +60,8 @@ func apply(save_too: bool = false) -> void:
 	InputSetup.apply(data.bindings, data.deadzone)
 	var root := get_tree().root
 	root.content_scale_factor = data.ui_scale
+	AudioServer.set_bus_mute(0, data.sound_volume <= 0.0)
+	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(data.sound_volume, 0.001)))
 	if DisplayServer.get_name() != "headless":
 		var want := DisplayServer.WINDOW_MODE_FULLSCREEN if data.fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
 		var now := DisplayServer.window_get_mode()

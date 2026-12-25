@@ -25,8 +25,8 @@ extends Resource
 
 @export_group("Sound (G3)")
 @export var sound_enabled: bool = true
-@export var hit_volume_db: float = -6.0
-@export var cast_volume_db: float = -10.0
+@export var hit_volume_db: float = -12.0
+@export var cast_volume_db: float = -20.0
 @export var hurt_volume_db: float = -4.0
 @export var boss_volume_db: float = 0.0
 ## Hurt sound only plays for hits above this share of your max health.

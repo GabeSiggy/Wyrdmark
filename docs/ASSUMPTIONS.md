@@ -338,3 +338,11 @@ Fourteen features were built side by side, and some overlapped. These are the ch
 | A195 | In Cairnmoor the host runs the events and weather. Each player gets their own reward. When someone dies in a party, the enemies keep fighting the others; alone, they reset. | `scripts/zone/zone_director.gd`, `scripts/levels/cairnmoor.gd` | New |
 | A196 | You reach Cairnmoor from Runewick's Portal Circle, not from the Training Yard. | `scripts/levels/runewick.gd` | New |
 | A197 | Selling or salvaging a fused piece asks you to confirm first, like other valuable gear. | `scripts/hub/shop.gd` | New |
+
+## Mouse movement and exit to hub (2026-12-24)
+
+| ID | Assumption | Where | Kind |
+| --- | --- | --- | --- |
+| A198 | "Move with left and right click" means the WoW way: hold **both** mouse buttons to run forward and steer. It is not click-the-ground-to-walk. | `scripts/player/player.gd` `move_input` | New |
+| A199 | **Exit to hub** asks for a second click when it ends a run or affects a party. The leader takes the whole party; a friend leaves the party. It works in combat too, since Quit game does. | `scripts/ui/settings_menu.gd`, `scripts/core/game.gd` `exit_to_hub` | New |
+| A200 | Gabriel: cast sounds were far too loud. Casts are 10 dB quieter (about half as loud to the ear). Hits are 6 dB quieter, because an instant spell plays its cast and hit sounds together. Boss warnings and getting hurt are unchanged. | `data/tuning/feel_tuning.tres` | New |

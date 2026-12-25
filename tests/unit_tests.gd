@@ -9,6 +9,8 @@ var _count: int = 0
 
 ## Runs every test and returns how many checks failed.
 func run() -> int:
+	test_mouse_run_input()
+	test_sound_volume_setting()
 	test_c4_carving_fills_slots_and_pushes_out_oldest()
 	test_c5_spending_reads_runes_in_order_and_clears()
 	test_slate_patterns()
@@ -1718,3 +1720,29 @@ func test_zone_files() -> void:
 			for n in [d.success_next, d.fail_next]:
 				if n != &"":
 					check(n in ids, "Z10 %s follow-up %s exists" % [d.id, n])
+
+
+func test_mouse_run_input() -> void:
+	check(Player.combine_move(Vector2.ZERO, false) == Vector2.ZERO, "S21 no keys and no mouse run stands still")
+	check(Player.combine_move(Vector2.ZERO, true) == Vector2(0, -1), "S21 both mouse buttons run forward")
+	check(Player.combine_move(Vector2(0, -1), true) == Vector2(0, -1), "S21 W plus both buttons is no faster than W")
+	check(Player.combine_move(Vector2(0, 1), true) == Vector2.ZERO, "S21 move back cancels the mouse run")
+	var side := Player.combine_move(Vector2(1, 0), true)
+	check(side.x > 0.0 and side.y < 0.0 and is_equal_approx(side.length(), 1.0), "S21 step right plus the mouse run goes diagonally at normal speed")
+
+
+func test_sound_volume_setting() -> void:
+	var t := load("res://data/ui/settings_tuning.tres") as SettingsTuning
+	var s := SettingsData.from_defaults(t)
+	check(s.sound_volume == 1.0, "S27 sound starts at full volume")
+	s.sound_volume = 0.35
+	var cfg := ConfigFile.new()
+	s.write_to(cfg)
+	var back := SettingsData.from_defaults(t)
+	back.read_from(cfg, t)
+	check(is_equal_approx(back.sound_volume, 0.35), "S27 the volume is saved and loaded")
+	back.sound_volume = 4.0
+	back.clamp_all(t)
+	check(back.sound_volume == 1.0, "S27 the volume can't go over 100%")
+	var feel := Sfx.tuning()
+	check(feel.cast_volume_db < feel.hit_volume_db, "G3 cast sounds are quieter than hits")
