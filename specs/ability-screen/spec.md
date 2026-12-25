@@ -71,7 +71,7 @@ A longer research report with 15 more sources is in the project files (`research
 - [x] **UT3** `AbilityIcon`, used on the action bar and the screen. (U19)
 - [x] **UT4** The new screen. (U8 to U14, U16 to U18, U20)
 - [x] **UT5** Right-click the real bar. (U15)
-- [ ] **UT6** `--autotest=builds` covers the screen, and `--autotest=ability_screen_video` records a walkthrough.
+- [x] **UT6** `--autotest=builds` covers the screen, and `--autotest=ability_screen_video` records a walkthrough.
 
 ## Questions for Gabriel
 
