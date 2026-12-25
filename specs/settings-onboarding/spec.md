@@ -20,7 +20,7 @@ Draft, 2026-12-20. Part of the lead-designer top-10 list Gabriel asked the team 
 - Text you need to read (tooltips, menus) is big enough on a laptop screen.
 - Nothing here changes combat numbers or difficulty.
 
-**Out of scope for now:** audio settings (the game has no sound yet), graphics quality presets, gamepad on-screen tooltips for every UI element, a full button-prompt icon set (we show text like "A" or "RB"), multiplayer pause rules beyond "solo pauses".
+**Out of scope for now:** separate volumes per kind of sound, graphics quality presets, gamepad on-screen tooltips for every UI element, a full button-prompt icon set (we show text like "A" or "RB"), multiplayer pause rules beyond "solo pauses".
 
 ## How it works for the player
 
@@ -28,8 +28,9 @@ Draft, 2026-12-20. Part of the lead-designer top-10 list Gabriel asked the team 
 
 - Press **Esc** when you have no target and no action camera to open the menu (Esc still clears your target first, like WoW). On a controller press **Start**. \[Guess\]
 - Solo, the game pauses while the menu is open. In a group it won't pause (groups don't exist yet). \[Guess\]
+- Buttons at the bottom: **Resume**, **Exit to hub** (back to Runewick) and **Quit game**.
 - Tabs:
-  - **General:** UI scale, mouse sensitivity, invert mouse Y, field of view, fullscreen, V-Sync, show the controls panel (H) on start.
+  - **General:** UI scale, mouse sensitivity, sound volume, invert mouse Y, field of view, fullscreen, V-Sync, show the controls panel (H) on start.
   - **Controls:** every rebindable action with its keyboard key and its controller button. Click one, then press the new key or button. **Reset controls** puts the defaults back.
   - **Controller:** look speed, invert look Y, stick deadzone.
   - **Accessibility:** telegraph colours (Standard, Colour-blind safe, High contrast), telegraph symbols on or off, tooltip text size.
@@ -130,6 +131,13 @@ Every telegraph has a **kind**, and the kind decides colour and symbol:
 - **S18 Tutorial is safe.** Practice telegraphs and casts in the tutorial never deal damage, and the tutorial never blocks normal play.
 - **S19 Five minutes.** GIVEN a player who follows each step right away, THEN the tutorial takes about 5 minutes or less. The tutorial autotest finishes every step and prints the time.
 - **S20 Numbers are data.** UI scale range, sensitivities, deadzone, tooltip sizes, palettes, tutorial step text, beacon spots and timings live in `data/ui/*.tres`.
+- **S21 Mouse run.** GIVEN the right mouse button is held, WHEN the left button is held too (in either order), THEN the character runs forward at normal speed and moving the mouse steers; WHEN either button is let go, THEN the run stops. Step left and right combine with it, and Move back cancels it. Anything that stops walking (stun, root, death) stops it, and dashes follow it like the W key.
+- **S22 Running keeps your target.** GIVEN the right mouse button is held, WHEN the left button is pressed, THEN your target doesn't change. A left click on its own still targets.
+- **S23 No stuck running.** GIVEN both buttons are held, WHEN a menu or window opens, or the game loses focus, and the buttons are let go there, THEN the character isn't still running or turning afterwards.
+- **S24 Exit to hub.** GIVEN the player is anywhere but Runewick, WHEN they open the menu and click **Exit to hub**, THEN the menu closes, the game unpauses and Runewick loads. The button is hidden in Runewick and on the character creation screen.
+- **S25 Ask first.** GIVEN leaving costs something (a dungeon run or zone, or a party is affected), WHEN the player clicks Exit to hub, THEN the menu says what happens and a second click confirms. Alone in the Training Yard one click is enough.
+- **S26 Exit to hub in a party.** GIVEN the party leader exits to hub, THEN the whole party goes to Runewick. GIVEN a friend does it, THEN they leave the party and go to Runewick alone, and the others play on.
+- **S27 Sound volume.** GIVEN the General tab, WHEN the player moves Sound volume, THEN every sound gets quieter or louder at once, 0% is silent, and the choice is saved.
 
 ## Design (Godot)
 
@@ -154,6 +162,9 @@ Every telegraph has a **kind**, and the kind decides colour and symbol:
 - **ST5** Tooltip panel (S12).
 - **ST6** Telegraph kinds, palettes, edges, symbols and the colour-blind test (S13 to S15).
 - **ST7** Tutorial tracker, data, Training Yard path and autotest (S16 to S19).
+- **ST8** Mouse run: hold both mouse buttons (S21 to S23).
+- **ST9** Exit to hub in the menu (S24 to S26).
+- **ST10** Sound volume slider (S27).
 
 ## Open questions for Gabriel
 

@@ -12,7 +12,7 @@ steps = Array[Dictionary]([{
 }, {
 "id": "look",
 "goal": "look",
-"text": "Hold the right mouse button and move the mouse to look around (right stick on a controller). Your character turns with the camera."
+"text": "Hold the right mouse button and move the mouse to look around (right stick on a controller). Your character turns with the camera. Hold the left button too and you run forward."
 }, {
 "id": "jump",
 "goal": "jump",

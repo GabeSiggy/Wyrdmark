@@ -451,7 +451,8 @@ func help_bbcode() -> String:
 	var t := "[color=#ffd770][b]CONTROLS[/b][/color]   [color=#8a93a6]%s hides this[/color]\n" % k.call(&"toggle_help")
 	t += _help_table([
 		["WASD", "Move"], ["Space", "Jump"],
-		["RMB", "Look"], ["Wheel", "Zoom"],
+		["RMB", "Look"], ["Both mouse", "Run"],
+		["Wheel", "Zoom"], [k.call(&"toggle_target_mode"), "Crosshair"],
 		[k.call(&"tab_target"), "Target"], ["Click", "Lock"],
 		[k.call(&"toggle_action_camera"), "Aim cam"], ["Esc", "Menu"],
 		[k.call(&"interact"), "Interact"], [k.call(&"rest"), "Rest"],

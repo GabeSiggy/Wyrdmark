@@ -344,3 +344,11 @@ Fourteen features were built side by side, and some overlapped. These are the ch
 | A204 | Raise Thrall's thrall is a 5,000-health tank bot that lasts 20s and is only in its owner's game in co-op. Raise Thrall is instant (no cast time). | `data/party/barrow_thrall.tres`, `scripts/combat/barrow_knight_combat.gd` | New |
 | A205 | Stone storm: each Gravel Storm pebble fired from inside your stone hits what it meets three times (no spread). Sacred Grove also makes Grind free. | `scripts/combat/ogham_seer_combat.gd` | New |
 | A206 | Number guesses for the new abilities: Ball Lightning 220 a zap, Brine Lance 700, Thorn Sling 300 plus 180 a second, Hawthorn Hedge 150 a second, Shroud gives 0.02 Grit per point soaked, Walk the line heals 600. | `data/abilities/*/`, `data/tuning/loadout_tuning.tres` | New |
+
+## Mouse movement and exit to hub (2026-12-24)
+
+| ID | Assumption | Where | Kind |
+| --- | --- | --- | --- |
+| A198 | "Move with left and right click" means the WoW way: hold **both** mouse buttons to run forward and steer. It is not click-the-ground-to-walk. | `scripts/player/player.gd` `move_input` | New |
+| A199 | **Exit to hub** asks for a second click when it ends a run or affects a party. The leader takes the whole party; a friend leaves the party. It works in combat too, since Quit game does. | `scripts/ui/settings_menu.gd`, `scripts/core/game.gd` `exit_to_hub` | New |
+| A200 | Gabriel: cast sounds were far too loud. Casts are 10 dB quieter (about half as loud to the ear). Hits are 6 dB quieter, because an instant spell plays its cast and hit sounds together. Boss warnings and getting hurt are unchanged. | `data/tuning/feel_tuning.tres` | New |

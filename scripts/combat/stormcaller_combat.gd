@@ -365,7 +365,7 @@ func _tidal_surge(a: AbilityData) -> void:
 
 
 func _riptide(a: AbilityData) -> void:
-	var input := Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
+	var input := player.move_input()
 	var dir := player.global_basis * Vector3(input.x, 0, input.y)
 	if dir.length() < 0.1:
 		dir = player.facing()

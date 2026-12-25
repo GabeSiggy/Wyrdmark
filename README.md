@@ -41,12 +41,13 @@ To stop the game, close its window or press **F8** in the editor.
 | W A S D | Move (A and D step sideways) |
 | Space | Jump |
 | Hold right mouse | Look around; your character turns with the camera |
+| Hold left + right mouse | Run forward; move the mouse to steer. A and D still step sideways, S cancels it |
 | V | Action camera: the mouse always steers, aim with the centre reticle |
 | Mouse wheel | Zoom |
 | Tab | Next enemy in front of you |
 | Left click | Lock onto what you click (or what's under the crosshair in action camera) |
 | Y | Switch targeting: "locked target first" (default) or "crosshair first" |
-| Esc | Clear target / leave action camera. With nothing to clear, opens the **menu**: settings, key rebinding, UI scale, controller, colour-blind telegraphs and the tutorial |
+| Esc | Clear target / leave action camera. With nothing to clear, opens the **menu**: **Exit to hub** (back to Runewick), settings, sound volume, key rebinding, UI scale, controller, colour-blind telegraphs and the tutorial |
 | C | Rest: sit down to eat and drink. Out of combat only; moving or getting hit stands you up |
 | B | Open your bag (boss loot is saved here) |
 | P | Open your **loadout**: pick which abilities sit on your bar, switch between 3 saved loadouts, copy or load a build code |

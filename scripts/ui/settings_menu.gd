@@ -18,6 +18,9 @@ var _swatch_labels: Array[Label] = []
 var _capture_action: StringName = &""
 var _capture_kind: String = ""
 var _first_focus: Control = null
+var _hub_button: Button
+## The first click on "Exit to hub" only asks; the second one goes (S25).
+var _hub_confirming: bool = false
 
 
 func _ready() -> void:
@@ -28,6 +31,8 @@ func _ready() -> void:
 
 
 func open() -> void:
+	_hub_confirming = false
+	_refresh_hub_button()
 	_refresh()
 	visible = true
 	_message.text = "Esc or Start closes this menu."
@@ -90,8 +95,48 @@ func _build() -> void:
 	col.add_child(buttons)
 	var resume := _button("Resume", func() -> void: Settings.close_menu())
 	buttons.add_child(resume)
+	_hub_button = _button("Exit to hub", _on_hub_pressed)
+	buttons.add_child(_hub_button)
 	var quit := _button("Quit game", func() -> void: get_tree().quit())
 	buttons.add_child(quit)
+
+
+# ---------------------------------------------------------------- exit to hub (S24 to S26)
+
+## Hidden in Runewick itself and on screens without a character (character creation).
+func _refresh_hub_button() -> void:
+	var has_player := get_tree().get_first_node_in_group(&"player") != null
+	_hub_button.visible = has_player and Net.current_scene_path() != Game.RUNEWICK
+	if _hub_confirming:
+		_hub_button.text = "Click again to leave"
+	else:
+		_hub_button.text = "Leave party, exit to hub" if Net.is_client() else "Exit to hub"
+
+
+## What the player gives up by leaving, or "" when there is nothing to warn about.
+func _hub_warning() -> String:
+	if Net.is_client():
+		return "This leaves the party and takes you to Runewick on your own. Click again to go."
+	var parts: Array[String] = []
+	if Net.is_host():
+		parts.append("Your whole party goes to Runewick with you.")
+	if not Net.in_town():
+		parts.append("Progress in this run is lost. Loot in your bag is safe.")
+	if parts.is_empty():
+		return ""
+	return " ".join(parts) + " Click again to go."
+
+
+func _on_hub_pressed() -> void:
+	var warning := _hub_warning()
+	if warning != "" and not _hub_confirming:
+		_hub_confirming = true
+		_message.text = warning
+		_refresh_hub_button()
+		return
+	# Close first: this unpauses the game, so the hub doesn't load frozen.
+	Settings.close_menu()
+	Game.exit_to_hub()
 
 
 func _page(name: String) -> VBoxContainer:
@@ -188,6 +233,7 @@ func _build_general() -> void:
 	var page := _page("General")
 	_slider(page, "UI scale", t.ui_scale_min, t.ui_scale_max, t.ui_scale_step, func() -> float: return d.ui_scale, func(x: float) -> void: d.ui_scale = x, _pct)
 	_slider(page, "Mouse sensitivity", t.mouse_sensitivity_min, t.mouse_sensitivity_max, 0.05, func() -> float: return d.mouse_sensitivity, func(x: float) -> void: d.mouse_sensitivity = x, _pct)
+	_slider(page, "Sound volume", 0.0, 1.0, 0.05, func() -> float: return d.sound_volume, func(x: float) -> void: d.sound_volume = x, _pct)
 	_check(page, "Invert mouse up and down", func() -> bool: return d.invert_mouse_y, func(on: bool) -> void: d.invert_mouse_y = on)
 	_slider(page, "Field of view", t.fov_min, t.fov_max, 1.0, func() -> float: return d.fov, func(x: float) -> void: d.fov = x, func(x: float) -> String: return "%d°" % int(x))
 	_check(page, "Fullscreen", func() -> bool: return d.fullscreen, func(on: bool) -> void: d.fullscreen = on)
