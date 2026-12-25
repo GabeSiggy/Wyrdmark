@@ -168,6 +168,12 @@ func morrigh(run: DungeonRun, m: Morrigh) -> void:
 	await wait(6.4)
 	check(ann.took("Morrigh's Feast") == 1, "D11 a hungry Feast hurts nobody")
 	m._spawn_glyphs()
+	# Glyphs land at random and anyone can step on one, so lay them in a row away from everybody.
+	for i in m._glyphs.size():
+		m._glyphs[i].global_position = m.arena_center + Vector3(i * 3.0, 0, -12)
+	me.global_position = m.arena_center + Vector3(-9, 0.3, 8)
+	bo.go_to(m.arena_center + Vector3(-12, 0.3, 8))
+	ann.go_to(m.arena_center + Vector3(-6, 0.3, 8))
 	await wait(0.1)
 	ann.hits.clear()
 	ann.go_to(m._glyphs[0].global_position)

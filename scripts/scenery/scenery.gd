@@ -126,8 +126,10 @@ static func lamp(parent: Node, at: Vector3, color: Color, energy: float = 2.0, r
 	l.omni_attenuation = 1.4
 	l.light_size = 0.15
 	l.light_specular = 0.7
-	l.light_volumetric_fog_energy = 0.8
+	l.light_volumetric_fog_energy = 0.3
 	l.shadow_enabled = energy >= 1.5 and reach >= 8.0
+	# Two shadow pictures instead of six: a lamp's shadows are soft, so nobody sees the difference.
+	l.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
 	l.shadow_blur = 1.5
 	l.distance_fade_shadow = 26.0
 	l.distance_fade_enabled = true
