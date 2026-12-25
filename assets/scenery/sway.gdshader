@@ -1,17 +1,22 @@
 shader_type spatial;
 // Grass, leaves, sails and banners. The mesh colour's alpha says how far each point moves.
 // Gusts are a noise picture carried along by the wind, so you can watch one cross a field.
-render_mode cull_disabled, specular_disabled;
+render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 #include "res://assets/scenery/common.gdshaderinc"
 
 uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
+// Woven linen, read by the mesh's own metres (UV).
+uniform sampler2D picture : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D bumps : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform vec3 average = vec3(0.4);
+uniform float metres = 0.3;
 uniform float wind = 1.0;
-// 1 for grass: dark roots, bright tips, and tips that catch the light as a gust passes.
-uniform float grass = 0.0;
+varying vec3 spot;
 varying float gust;
 varying float cloud;
 
 void vertex() {
+	spot = VERTEX;
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	gust = smoothstep(0.35, 0.75, textureLod(grain, drift(w.xz, 5.0, TIME) * 0.016, 0.0).r);
 	cloud = smoothstep(0.42, 0.62, textureLod(grain, drift(w.xz, 2.2, TIME) * 0.007, 1.0).g);
@@ -23,10 +28,20 @@ void vertex() {
 
 void fragment() {
 	vec3 c = to_linear(COLOR.rgb);
-	float tip = clamp(COLOR.a * 1.4, 0.0, 1.0);
-	c *= mix(1.0, mix(0.5, 1.3, tip) * (1.0 + gust * tip * 0.35), grass);
-	ALBEDO = c * (1.0 - 0.42 * cloud * scenery_clouds);
-	ROUGHNESS = 1.0;
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
-	BACKLIGHT = ALBEDO * 0.4;
+	if (UV2.x != 0.0) {
+		vec2 at = (spot.xy + spot.zz * vec2(0.7, 0.0)) / metres;
+		float weave = dot(texture(picture, at).rgb, vec3(0.33)) / dot(average, vec3(0.33));
+		// Old cloth: faded in patches, dirty toward the hem.
+		float old = texture(grain, spot.xy * 0.23 + spot.z * 0.1).g;
+		c *= mix(0.55, 1.15, weave * 0.6 + old * 0.4) * mix(0.8, 1.1, old);
+		// Folds hang down the cloth.
+		float fold = sin(spot.x * 9.0 + spot.z * 9.0 + sin(spot.y * 1.3) * 1.5) * 0.35;
+		vec2 n = texture(bumps, at).rg * 2.0 - 1.0;
+		NORMAL = normalize(NORMAL + (VIEW_MATRIX * MODEL_MATRIX * vec4(n.x + fold * 0.8, n.y, fold * 0.3, 0.0)).xyz * 0.5);
+	}
+	ALBEDO = c * (1.0 - 0.42 * cloud * scenery_clouds);
+	ROUGHNESS = 0.92;
+	SPECULAR = 0.2;
+	BACKLIGHT = ALBEDO * 0.45;
 }

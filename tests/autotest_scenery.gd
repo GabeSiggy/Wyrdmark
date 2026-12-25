@@ -12,6 +12,9 @@ extends Node
 ##          "open": true opens every gate first
 ## Headless (as in tests/check.sh) it takes no pictures: it checks the scenery rules instead.
 
+## Shadow lamps the player can be near at once (E2).
+const SHADOW_LAMPS := 8
+
 var _out: String = "/tmp/scenery"
 var _only: PackedStringArray = []
 var _keep_player: bool = false
@@ -141,6 +144,29 @@ func check(ok: bool, what: String) -> void:
 		_fails += 1
 
 
+## The most lamps whose shadows are on together, standing at any one of them.
+func _most_shadow_lamps(lamps: Array[Node]) -> int:
+	var most := 0
+	for a: OmniLight3D in lamps:
+		var near := 0
+		for b: OmniLight3D in lamps:
+			if b.shadow_enabled and a.global_position.distance_to(b.global_position) < b.distance_fade_shadow:
+				near += 1
+		most = maxi(most, near)
+	return most
+
+
+## Every photo scan in the game must be listed with its free licence in SOURCES.md.
+func _check_scans() -> void:
+	var listed := FileAccess.get_file_as_string("res://assets/scans/SOURCES.md")
+	var missing: PackedStringArray = []
+	for folder: String in ["res://assets/scans", "res://assets/scans/models"]:
+		for dir in DirAccess.get_directories_at(folder):
+			if not dir in ["models", "leaves"] and not ("| %s |" % dir) in listed:
+				missing.append(dir)
+	check(missing.is_empty() and "CC0" in listed, "E9 every scan is listed as CC0 (missing: %s)" % ", ".join(missing))
+
+
 ## Reads the finished level and checks the numbers in scenery_shots.json under "rules".
 func _rules() -> void:
 	var all: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/scenery_shots.json"))
@@ -152,8 +178,10 @@ func _rules() -> void:
 		return
 	check(level.find_children("*", "WorldEnvironment", true, false).size() == 1, "E3 one sky and one air setting")
 	var lamps := scenery.find_children("*", "OmniLight3D", true, false)
-	var fading := lamps.all(func(l: Node) -> bool: return (l as OmniLight3D).distance_fade_enabled and not (l as OmniLight3D).shadow_enabled)
-	check(lamps.size() <= int(rule["lamps"]) and fading, "E2 %d lamps, at most %d, all fade out and cast no shadows" % [lamps.size(), int(rule["lamps"])])
+	var fading := lamps.all(func(l: Node) -> bool: return (l as OmniLight3D).distance_fade_enabled)
+	check(lamps.size() <= int(rule["lamps"]) and fading, "E2 %d lamps, at most %d, all fade out far away" % [lamps.size(), int(rule["lamps"])])
+	check(_most_shadow_lamps(lamps) <= SHADOW_LAMPS, "E2 %d lamps cast shadows at once, at most %d" % [_most_shadow_lamps(lamps), SHADOW_LAMPS])
+	_check_scans()
 	var triangles := 0
 	var bumps := 0
 	var pieces := 0
@@ -166,12 +194,17 @@ func _rules() -> void:
 		var see_through := inst.is_in_group(&"scenery_extra")
 		for i in inst.mesh.get_surface_count():
 			var verts: PackedVector3Array = inst.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]
-			triangles += verts.size() / 3
+			var order: Variant = inst.mesh.surface_get_arrays(i)[Mesh.ARRAY_INDEX]
+			triangles += (order as PackedInt32Array).size() / 3 if order != null else verts.size() / 3
 			for arena: Array in ([] if see_through else rule.get("boss_floors", [])):
 				for v in verts:
 					var p := inst.global_transform * v
 					if p.y > 0.06 and p.y < 2.0 and Vector2(p.x - arena[0], p.z - arena[1]).length() < arena[2]:
 						bumps += 1
+	for n in scenery.find_children("*", "MultiMeshInstance3D", true, false):
+		var many := (n as MultiMeshInstance3D).multimesh
+		if many != null and many.mesh != null:
+			triangles += many.mesh.get_faces().size() / 3 * many.instance_count
 	check(triangles > 0 and triangles <= int(rule["triangles"]), "E2 %d scenery triangles, at most %d" % [triangles, int(rule["triangles"])])
 	check(pieces <= int(rule["pieces"]), "E2 %d scenery meshes, at most %d" % [pieces, int(rule["pieces"])])
 	check(bumps == 0, "E4 nothing sticks up out of a boss floor (%d points do)" % bumps)

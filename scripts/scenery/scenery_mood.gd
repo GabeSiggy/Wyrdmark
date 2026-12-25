@@ -31,6 +31,10 @@ extends Resource
 ## How much the fog hides the sky (0 to 1).
 @export var fog_on_sky: float = 0.15
 
+## Air that shows beams of light and glows round fires: 0.005 is a clear day, 0.03 a dusty tomb.
+@export var haze: float = 0.01
+@export var haze_color := Color(0.78, 0.83, 0.9)
+
 @export_group("Picture")
 @export var exposure: float = 1.0
 @export var saturation: float = 1.08

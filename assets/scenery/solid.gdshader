@@ -1,59 +1,108 @@
 shader_type spatial;
-// Scenery stone, wood and earth. The colour comes from the mesh; three looks at one small noise
-// picture add slow colour drifts, grain and relief, and worn edges on anything built of blocks.
-render_mode cull_back, specular_schlick_ggx;
-#include "res://assets/scenery/common.gdshaderinc"
+// Scenery built by Sculpt, wearing a photo scan. The mesh colour dyes the scan.
+// Flat faces and round things carry their own picture position in metres; rough shapes are
+// covered from three sides. Edges of blocks are rounded off and rubbed lighter by the shader.
+render_mode cull_back, diffuse_burley, specular_schlick_ggx;
+#include "res://assets/scenery/scan.gdshaderinc"
 
+uniform sampler2D picture : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D bumps : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D orm : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D relief : filter_linear_mipmap, repeat_enable;
 uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
-// 0 = dry, 1 = rain-wet: flat tops turn darker and shiny.
+uniform vec3 average = vec3(0.2);
+uniform float metres = 2.0;
+uniform float gray = 0.0;
+uniform float dyed = 0.7;
+uniform float bump = 1.0;
+uniform float rough_add = 0.0;
+uniform float moss = 0.0;
+uniform float damp = 0.0;
+uniform float rounding = 0.04;
+// 0 = dry, 1 = rain-wet.
 uniform float wet : hint_range(0.0, 1.0) = 0.0;
+varying vec3 spot;
+varying vec3 way;
 varying vec3 world_pos;
 varying float up;
 
 void vertex() {
+	spot = VERTEX;
+	way = NORMAL;
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	up = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz).y;
 }
 
 void fragment() {
-	// Walls look at the noise from the side, floors from above.
-	vec2 side_on = vec2(world_pos.x + world_pos.z, world_pos.y);
-	vec2 at = mix(side_on, world_pos.xz, step(0.6, abs(up)));
-	float n = texture(grain, at * 0.13).r;
-	float fine = texture(grain, at * 0.61 + 0.3).g;
-	vec2 slow = texture(grain, world_pos.xz * 0.011 + world_pos.y * 0.01).rg;
-
-	vec3 c = to_linear(COLOR.rgb);
-	float near = 1.0 - smoothstep(25.0, 90.0, -VERTEX.z);
-	c *= mix(1.0, mix(0.8, 1.2, n) * mix(0.93, 1.07, fine), near);
-	// A slow drift from warm to cool hides that the pattern repeats.
-	c *= mix(vec3(1.12, 1.02, 0.88), vec3(0.92, 1.0, 1.1), smoothstep(0.3, 0.7, slow.x));
-
-	// Worn, lighter edges, ragged where the noise is high.
+	vec3 c;
+	vec3 o;
+	float low;
+	vec3 n = normalize(NORMAL);
+	vec2 slow = slow_noise(grain, world_pos);
 	float worn = 0.0;
-	if (UV2.x > 0.12 && UV2.y > 0.12) {
-		vec2 d = min(UV, UV2 - UV);
-		float wide = min(0.07, min(UV2.x, UV2.y) * 0.16) * mix(0.35, 1.7, fine);
-		worn = 1.0 - smoothstep(wide * 0.35, wide, min(d.x, d.y));
-		worn *= 1.0 - smoothstep(18.0, 40.0, -VERTEX.z);
+	float depth = bump;
+	vec3 lean = vec3(0.0);
+	float shift = COLOR.a;
+	if (abs(UV2.x) > 0.0) {
+		// Laid flat. The grain of wood runs along the longer side.
+		bool turned = UV2.x > UV2.y;
+		vec2 at = (turned ? UV.yx : UV) / metres + shift * vec2(7.31, 13.7);
+		c = texture(picture, at).rgb;
+		o = texture(orm, at).rgb;
+		low = texture(relief, at).r;
+		// Which way the picture runs across the face.
+		vec3 px = dFdx(VERTEX);
+		vec3 py = dFdy(VERTEX);
+		vec2 ux = dFdx(UV);
+		vec2 uy = dFdy(UV);
+		vec3 a = cross(py, n);
+		vec3 b = cross(n, px);
+		vec3 tu = normalize(a * ux.x + b * uy.x + vec3(1e-9));
+		vec3 tv = normalize(a * ux.y + b * uy.y + vec3(1e-9));
+		vec2 nm = texture(bumps, at).rg * 2.0 - 1.0;
+		lean = turned ? tv * nm.x - tu * nm.y : tu * nm.x - tv * nm.y;
+		if (UV2.x > 0.0) {
+			// Round the edges off, more where the noise is high.
+			float k = rounding * mix(0.5, 1.6, texture(grain, (UV + shift * 9.0) * 0.6).g);
+			float r = min(k, min(UV2.x, UV2.y) * 0.22);
+			vec2 near = clamp(1.0 - UV / r, 0.0, 1.0);
+			vec2 far = clamp(1.0 - (UV2 - UV) / r, 0.0, 1.0);
+			vec2 e = far * far - near * near;
+			n = normalize(n + (tu * e.x + tv * e.y) * 0.85);
+			worn = max(max(near.x, near.y), max(far.x, far.y)) * (1.0 - smoothstep(12.0, 40.0, -VERTEX.z));
+		}
+	} else {
+		vec3 w = pow(abs(normalize(way)), vec3(6.0));
+		w /= w.x + w.y + w.z;
+		vec3 p = spot / metres;
+		vec2 zy = vec2(p.z, -p.y);
+		vec2 xz = p.xz;
+		vec2 xy = vec2(p.x, -p.y);
+		c = texture(picture, zy).rgb * w.x + texture(picture, xz).rgb * w.y + texture(picture, xy).rgb * w.z;
+		o = texture(orm, zy).rgb * w.x + texture(orm, xz).rgb * w.y + texture(orm, xy).rgb * w.z;
+		low = texture(relief, zy).r * w.x + texture(relief, xz).r * w.y + texture(relief, xy).r * w.z;
+		vec2 nx = texture(bumps, zy).rg * 2.0 - 1.0;
+		vec2 ny = texture(bumps, xz).rg * 2.0 - 1.0;
+		vec2 nz = texture(bumps, xy).rg * 2.0 - 1.0;
+		// Ragged sheets: UV.x is 1 + how much is left here; the highest stones stay longest.
+		if (UV.x > 0.5 && UV.x - 1.0 < 0.98 && low * 0.8 + 0.1 < 1.0 - smoothstep(0.0, 0.9, UV.x - 1.0)) {
+			discard;
+		}
+		vec3 l = vec3(0.0, nx.y, nx.x) * w.x + vec3(ny.x, 0.0, -ny.y) * w.y + vec3(nz.x, nz.y, 0.0) * w.z;
+		lean = (VIEW_MATRIX * MODEL_MATRIX * vec4(l, 0.0)).xyz;
 	}
-	c *= 1.0 + worn * 0.5;
-
-	// Relief: the noise read as height, sloped with screen derivatives (no extra textures).
-	float height = (n * 0.035 + fine * 0.008 - worn * 0.01) * (1.0 - smoothstep(8.0, 30.0, -VERTEX.z));
-	vec3 px = dFdx(VERTEX);
-	vec3 py = dFdy(VERTEX);
-	vec3 r1 = cross(py, NORMAL);
-	vec3 r2 = cross(NORMAL, px);
-	float det = dot(px, r1);
-	vec3 slope = sign(det) * (dFdx(height) * r1 + dFdy(height) * r2);
-	NORMAL = normalize(abs(det) * NORMAL - slope);
-
+	c = dye(c, average, to_linear(COLOR.rgb), gray, dyed);
+	c *= mix(0.78, 1.2, slow.x) * mix(0.9, 1.1, slow.y);
+	c *= 1.0 + worn * 0.35;
+	float rough = clamp(o.g + rough_add, 0.05, 1.0);
+	weather(c, rough, depth, grain, world_pos, up, low, slow, wet, damp, moss, 0.0);
 	float cloud = smoothstep(0.42, 0.62, texture(grain, drift(world_pos.xz, 2.2, TIME) * 0.007).g);
 	c *= 1.0 - 0.42 * cloud * scenery_clouds;
-
-	float flat_top = smoothstep(0.7, 1.0, up) * wet;
-	ALBEDO = c * (1.0 - 0.3 * flat_top);
-	ROUGHNESS = mix(0.92 - worn * 0.2, mix(0.22, 0.7, n), flat_top);
-	SPECULAR = mix(0.25, 0.5, flat_top);
+	NORMAL = normalize(n + lean * depth);
+	ALBEDO = c;
+	ROUGHNESS = rough;
+	METALLIC = o.b;
+	SPECULAR = 0.45;
+	AO = o.r;
+	AO_LIGHT_AFFECT = 0.3;
 }

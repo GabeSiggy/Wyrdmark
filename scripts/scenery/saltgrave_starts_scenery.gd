@@ -4,7 +4,7 @@ extends RefCounted
 ## run picked is built. saltgrave_starts.gd owns where things stand and what blocks you.
 
 const REEF := Color(0.17, 0.25, 0.31)
-const WEED := Color(0.32, 0.5, 0.16)
+const WEED := Color(0.22, 0.29, 0.12)
 const CLIFF := SaltgraveScenery.CLIFF
 const TURF := Color(0.36, 0.45, 0.2)
 const MUD := Color(0.36, 0.28, 0.19)
@@ -161,8 +161,8 @@ func _reef(first: bool) -> void:
 		var c := REEF.lerp(REEF.lightened(0.16), Scenery.blotch(x, z, 3.0))
 		c = c.lerp(WEED.darkened(0.15), smoothstep(0.55, 0.85, Scenery.blotch(x + 40.0, z, 5.0)) * 0.85)
 		# Crusts of pink and orange weed, brightest round the pools.
-		c = c.lerp(Color(0.62, 0.3, 0.42), smoothstep(0.6, 0.85, Scenery.blotch(x, z + 70.0, 3.6)) * 0.7)
-		c = c.lerp(Color(0.7, 0.5, 0.24), smoothstep(0.68, 0.9, Scenery.blotch(x - 60.0, z, 2.8)) * 0.6)
+		c = c.lerp(Color(0.42, 0.27, 0.31), smoothstep(0.6, 0.85, Scenery.blotch(x, z + 70.0, 3.6)) * 0.5)
+		c = c.lerp(Color(0.44, 0.36, 0.24), smoothstep(0.68, 0.9, Scenery.blotch(x - 60.0, z, 2.8)) * 0.5)
 		return c.lerp(SaltgraveScenery.WET_SAND, smoothstep(14.0, 5.0, z)))
 	s.commit(root, 0.85, 1.8, false)
 	s = Sculpt.new(121)
@@ -183,7 +183,7 @@ func _reef(first: bool) -> void:
 	for h in SaltgraveStarts.HOLES:
 		_hole(h, REEF.lightened(0.1))
 	# Tide-pool life: anemones, starfish, coral fans, kelp.
-	var bright: Array[Color] = [Color(1.0, 0.42, 0.62), Color(1.0, 0.68, 0.28), Color(0.62, 0.45, 1.0), Color(0.35, 0.95, 0.85)]
+	var bright: Array[Color] = [Color(0.6, 0.24, 0.32), Color(0.62, 0.38, 0.17), Color(0.4, 0.3, 0.58), Color(0.24, 0.5, 0.45)]
 	for pool: Array in [[Vector3(-11, 0, 58), 7.5, 8.5], [Vector3(11, 0, 33), 7.5, 10.5], [Vector3(-13, 0, 18), 5.5, 8.5]]:
 		for i in 30:
 			var a := s.rng.randf() * TAU
@@ -204,7 +204,7 @@ func _reef(first: bool) -> void:
 		var at := Vector3(s.rng.randf_range(-19, 19), 0, s.rng.randf_range(8, 74))
 		s.layer = Sculpt.Layer.SWAY
 		s.sway(0.1, 0.0, 0.8)
-		Props.grass_tuft(s, at, s.rng.randf_range(0.3, 0.6), WEED.lightened(0.12), 5)
+		Props.grass_tuft(s, at, s.rng.randf_range(0.3, 0.6), WEED.lightened(0.12), 3)
 		s.sway(0.0)
 		s.layer = Sculpt.Layer.SOLID
 	# Old wrecks, and the bones of something far bigger than a whale.
@@ -232,22 +232,25 @@ func _reef(first: bool) -> void:
 
 func _stack(at: Vector3, wide: float) -> void:
 	var high := wide * s.rng.randf_range(2.6, 3.8)
-	var c := CLIFF.darkened(0.05)
-	# Blocks piled on blocks, each a little askew, with a dark tide line at the bottom.
-	var lean := Vector3(s.rng.randf_range(-0.12, 0.12), 0, s.rng.randf_range(-0.12, 0.12))
+	var c := CLIFF.lightened(0.04)
+	var start := s.rng.randf() * TAU
+	# Four scanned cliff faces back to back make one weathered pillar of rock.
+	var real := Vector3(10.21, 10.52, 5.25)
+	for i in 4:
+		var a := start + TAU * i / 4.0 + s.rng.randf_range(-0.2, 0.2)
+		var out := Vector3(sin(a), 0, cos(a))
+		var tall := high * s.rng.randf_range(0.86, 1.06)
+		var b := Basis(Vector3.UP, a) * Basis.from_scale(Vector3(wide * 2.0, tall, wide * 0.95) / real)
+		s.place(&"cliff_tall", 0, Transform3D(b, at + out * wide * 0.42 - Vector3(0, tall * 0.03, 0)), Color(s.vary(c, 0.08), 0.8))
 	for i in 6:
-		var y := high * (i + 0.5) / 6.0
-		var r := wide * (1.0 - 0.09 * i) * s.rng.randf_range(0.86, 1.08)
-		var tone := REEF.darkened(0.1) if i == 0 else s.vary(c.lightened(0.02 * i), 0.1)
-		s.ball(Vector3(r, high * 0.17, r * s.rng.randf_range(0.8, 1.0)), at + lean * y + Vector3(0, y, 0), tone, 0.34, 1, Vector3(s.rng.randf_range(-9, 9), s.rng.randf() * 180.0, s.rng.randf_range(-9, 9)))
-	for i in 7:
 		var a := s.rng.randf() * TAU
-		Props.rock(s, at + Vector3(cos(a) * wide * 0.95, 0, sin(a) * wide * 0.95), wide * 0.36, c, 0.8)
-	s.lathe([Vector2(wide * 0.72, 0), Vector2(wide * 0.5, 0.35), Vector2(0, 0.5)], at + lean * high + Vector3(0, high * 0.94, 0), TURF, 8)
+		Props.rock(s, at + Vector3(cos(a) * wide * 1.02, 0, sin(a) * wide * 1.02), wide * s.rng.randf_range(0.2, 0.42), REEF.lightened(0.04), 0.8)
+	var turf := Color(TURF.darkened(0.1), 2.0 + Sculpt.Stuff.LAND)
+	s.lathe([Vector2(wide * 0.8, 0), Vector2(wide * 0.55, 0.3), Vector2(0, 0.55)], at + Vector3(0, high * 0.9, 0), turf, 12)
 	for i in 5:
 		var a := TAU * i / 5.0
-		s.begin(at + Vector3(cos(a) * wide * 0.8, high * 0.5, sin(a) * wide * 0.8), -rad_to_deg(a) + 90.0)
-		Props.hanging(s, Vector3.ZERO, high * 0.34, 5, 0.6, WEED)
+		s.begin(at + Vector3(cos(a) * wide * 0.95, high * 0.5, sin(a) * wide * 0.95), -rad_to_deg(a) + 90.0)
+		Props.hanging(s, Vector3.ZERO, high * 0.3, 5, 0.5, WEED)
 		s.end()
 
 
@@ -300,7 +303,7 @@ func _net(a: Vector3, b: Vector3, drop: float) -> void:
 func _turf_color(x: float, z: float) -> Color:
 	var c := TURF.lerp(Color(0.5, 0.46, 0.2), Scenery.blotch(x, z, 7.0) * 0.7)
 	# Heather in drifts, and a worn path down the middle.
-	c = c.lerp(Color(0.5, 0.3, 0.46), smoothstep(0.62, 0.86, Scenery.blotch(x + 90.0, z + 20.0, 6.0)) * 0.65)
+	c = c.lerp(Color(0.36, 0.28, 0.27), smoothstep(0.62, 0.86, Scenery.blotch(x + 90.0, z + 20.0, 6.0)) * 0.5)
 	return c.lerp(MUD, smoothstep(3.6, 1.8, absf(x - 1.6 * sin(z * 0.11))) * 0.85)
 
 
@@ -315,7 +318,9 @@ func _headland(first: bool) -> void:
 		return _turf_color(x, z).lerp(SaltgraveScenery.SAND, smoothstep(16.0, 6.0, z)))
 	for side: float in [-1.0, 1.0]:
 		s.ground(Rect2(8.8 if side > 0 else -21.5, 5.5, 12.7, top - 5.5), 2.4, func(x: float, z: float) -> float:
-			return LAND + 4.4 * smoothstep(top, 10.0, z) * smoothstep(-21.5, -15.0, x) + 0.25 * sin(x * 0.9 + z), _turf_color)
+			# The edge toward the ramp rolls over into the cliff instead of ending like a sheet of card.
+			var over := 1.0 - smoothstep(8.8, 12.4, absf(x)) if absf(x) < 13.0 else 0.0
+			return LAND + (4.4 * smoothstep(top, 10.0, z) * smoothstep(-21.5, -15.0, x) + 0.25 * sin(x * 0.9 + z)) * (1.0 - over) - 1.6 * over * over, _turf_color)
 	s.commit(root, 0.1, 1.8, false)
 	s = Sculpt.new(131)
 	for side: float in [-1.0, 1.0]:

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SceneryStuff" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/scenery/scenery_stuff.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+scan = "slate_roof"
+metres = 3.0
+average = Vector3(0.2833, 0.2411, 0.1825)
+gray = 0.4
+dyed = 0.65
+bump = 1.5
+rough_add = 0
+moss = 0.3
+damp = 0
+rounding = 0.02

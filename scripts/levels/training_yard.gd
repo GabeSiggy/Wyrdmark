@@ -53,6 +53,8 @@ func _build_ground() -> void:
 	Greybox.label(self, "Lone dummy: chains need Soaked\nenemies within 10m of each other", Vector3(-22, 3.6, -6), 40)
 	# A tide pool: standing in it Soaks you (and dummies pulled into it).
 	var pool := WaterZone.new()
+	pool.foam = 0.3
+	pool.ripple = 0.5
 	pool.size = Vector3(10, 0, 8)
 	pool.level = 0.3
 	add_child(pool)

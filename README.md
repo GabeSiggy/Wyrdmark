@@ -17,7 +17,7 @@ Right now it contains a playable prototype:
 
 - **Wispmire Hollow**, the second dungeon, to walk through only: the scenery is there, the enemies aren't yet. Use its portal in Runewick.
 
-Places have a first pass of low-poly scenery (`specs/environment-art/spec.md`). Characters and enemies are still simple shapes; the goal now is to see if the combat and the dungeon feel fun.
+Places have a first pass of semi-realistic scenery, made with free photo scans (`specs/environment-art/spec.md`). Characters and enemies are still simple shapes; the goal now is to see if the combat and the dungeon feel fun.
 
 ---
 

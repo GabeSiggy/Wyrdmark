@@ -111,7 +111,7 @@ func _streets() -> void:
 	s.floor_dark = 0.0
 	for i in STREETS.size():
 		var r := STREETS[i]
-		Props.cobbles(s, r, 0.72, 0.085, COBBLE if i == 0 else COBBLE.lerp(DIRT, 0.12), func(x: float, z: float) -> bool:
+		Props.cobbles(s, r, 0.03, COBBLE if i == 0 else COBBLE.lerp(DIRT, 0.12), func(x: float, z: float) -> bool:
 			for k in i:
 				if STREETS[k].has_point(Vector2(x, z)):
 					return false
@@ -124,12 +124,12 @@ func _streets() -> void:
 	s = Sculpt.new(27)
 	s.floor_dark = 0.0
 	s.box(Vector3(90, 0.4, 5.9), Vector3(0, -0.2, 22.9), QUAY.darkened(0.45))
-	Props.flagstones(s, Rect2(-45, 19.9, 90, 5.5), 1.5, 0.05, QUAY)
+	Props.flagstones(s, Rect2(-45, 19.9, 90, 5.5), 0.05, QUAY)
 	s.floor_dark = 0.35
 	s.floor_y = -1.2
 	for i in 45:
 		s.box(Vector3(1.96, 0.5, 0.75), Vector3(-44 + i * 2.0, -0.13, 25.7), QUAY.lightened(0.04), Vector3(0, s.rng.randf_range(-0.8, 0.8), 0))
-	Props.block_wall(s, Vector3(-45, -2.2, 26.0), Vector3(45, -2.2, 26.0), 2.0, Vector3(0, 0, 1), QUAY.darkened(0.3), Vector2(1.8, 0.7), 0.0)
+	Props.block_wall(s, Vector3(-45, -2.2, 26.0), Vector3(45, -2.2, 26.0), 2.0, Vector3(0, 0, 1), QUAY.darkened(0.3), 0.0)
 	s.commit(root, 0.5, 1.8, false)
 
 
@@ -219,7 +219,7 @@ func _portal_circle() -> void:
 	s = Sculpt.new(17)
 	s.floor_dark = 0.2
 	var c := Vector3(0, 0, -27)
-	Props.flagstones(s, PORTAL_CIRCLE, 1.25, 0.1, Color(0.42, 0.44, 0.42), func(x: float, z: float) -> bool:
+	Props.flagstones(s, PORTAL_CIRCLE, 0.1, Color(0.42, 0.44, 0.42), func(x: float, z: float) -> bool:
 		var d := Vector2((x) / 12.0, (z + 27.0) / 7.0).length()
 		return d < 0.92 or s.rng.randf() < 0.45)
 	for i in 9:
@@ -286,7 +286,7 @@ func _workshop() -> void:
 		Props.dragon_head(s, Vector3(x, 3.95, 2.0), signf(x), 0.8, Props.DARK_WOOD.lightened(0.08))
 	s.box(Vector3(8.4, 0.3, 0.3), Vector3(0, 3.75, 1.9), Props.DARK_WOOD)
 	Props.gable_roof(s, Vector3(0, 3.7, 0.05), Vector3(9.4, 1.9, 5.4), Color(0.33, 0.41, 0.2), true)
-	Props.flagstones(s, Rect2(-3.7, -1.7, 7.4, 4.2), 1.0, 0.06, Props.STONE.darkened(0.15))
+	Props.flagstones(s, Rect2(-3.7, -1.7, 7.4, 4.2), 0.06, Props.STONE.darkened(0.15))
 	# Forge in the corner.
 	s.box(Vector3(1.5, 0.95, 1.2), Vector3(-2.8, 0.47, -0.95), Props.STONE.darkened(0.25))
 	s.box(Vector3(1.2, 2.4, 0.7), Vector3(-2.8, 2.1, -1.35), Props.STONE.darkened(0.3), Vector3.ZERO, Vector2(0.55, 0.7))
@@ -404,7 +404,7 @@ func _edges() -> void:
 		var a: Vector3 = w[0]
 		var b: Vector3 = w[1]
 		var n: Vector3 = w[2]
-		Props.block_wall(s, a, b, 1.35, n, wall, Vector2(1.1, 0.46), 0.1)
+		Props.block_wall(s, a, b, 1.35, n, wall, 0.1)
 		var length := a.distance_to(b)
 		var turn := rad_to_deg(atan2(-(b.z - a.z), b.x - a.x))
 		for i in int(length / 1.5):
@@ -425,7 +425,7 @@ func _edges() -> void:
 	var tints: Array[Color] = []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 9
-	for i in 900:
+	for i in 1700:
 		var x := rng.randf_range(-125, 125)
 		var z := rng.randf_range(-125, 26)
 		if (absf(x) < 49.0 and z > -43.0) or Scenery.blotch(x, z, 15.0) < 0.42:

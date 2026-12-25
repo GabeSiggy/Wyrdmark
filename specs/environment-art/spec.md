@@ -12,16 +12,23 @@ Until now every place was a greybox: plain boxes that show where the walls are. 
 
 ## How it is made
 
-There are no downloaded models. Every rock, longhouse and rune stone is drawn by a short piece of code, called a **prop**, out of a few flat-coloured triangles ("low-poly"). This is a **[Guess]**, and the reasons are:
+Since 2026-12-25 the scenery is **semi-realistic** (Gabriel: "semi realistic graphics", ignore the laptop, and "I LOVE the environments now!!" after the first test room). It is built from **photo scans**: free pictures and models made by photographing real stone, wood, sand and plants. A scan has a colour picture and pictures of its bumps, its shine and its height.
 
-- It costs nothing and has no licences to track.
-- Every place shares one style, and runes and ogham letters can be real carvings.
-- A change is a number or a colour, so tweaks are quick. For example: "make the roofs steeper".
+- **Shapes** are still laid out by short pieces of code, called **props**, so a longhouse or rune stone can be tweaked with a number. Their edges are rounded and they wear a scan.
+- **Walls** are pushed in and out by the scan's height picture, so each stone really stands out.
+- **Rocks, cliffs, barrels, chests, fallen wood and ferns** are scanned models.
+- **Grass and reeds** are real blades. Leaves are cut out of scanned pictures.
+- **Colour names material.** In code a colour's fourth number says what it is made of (`Sculpt.Stuff`: stone, wood, sand, bronze and so on). What each material looks like is data, in `data/scenery/stuff/*.tres`.
 
-The other choice was a free asset pack (such as Kenney or Quaternius). We can still swap single props for pack models later.
+The old flat-coloured low-poly look is gone.
 
 | What | Where |
 | --- | --- |
+| Which scans we use, and the tool that downloads them | `tools/scans.json`, `tools/fetch_scans.py` |
+| The scans themselves, with a list of sources | `assets/scans/`, `assets/scans/SOURCES.md` |
+| How each material and scanned model looks: size, tint, moss, damp | `data/scenery/stuff/*.tres`, `data/scenery/models/*.tres` |
+| The pictures-to-surface programs (**shaders**) | `assets/scenery/*.gdshader` |
+| Turning downloaded models into small game models | `tools/blender/scan_props.py`, `tools/blender/leaf_cards.py` |
 | The pen that draws triangles into one big mesh | `scripts/scenery/sculpt.gd` |
 | The props: longship, longhouse, standing stone, dead tree… | `scripts/scenery/props.gd` |
 | Rune and ogham letter shapes | `scripts/scenery/runes.gd` |
@@ -29,7 +36,9 @@ The other choice was a free asset pack (such as Kenney or Quaternius). We can st
 | What stands where in each place | `scripts/scenery/runewick_scenery.gd`, `yard_scenery.gd`, `saltgrave_scenery.gd`, `wispmire_scenery.gd` |
 | Sky colours, sunlight and fog of each place (a **mood**) | `data/scenery/*.tres` |
 
-**To change a colour yourself:** in Godot's *FileSystem* panel open `data/scenery/`, double-click a mood such as `runewick.tres`, change a colour in the *Inspector* on the right, press **Ctrl+S**, then **F5**.
+**To change a colour yourself:** in Godot's *FileSystem* panel open `data/scenery/`, double-click a mood such as `runewick.tres`, change a colour in the *Inspector* on the right, press **Ctrl+S**, then **F5**. For more moss on stone, do the same with `moss` in `data/scenery/stuff/stone.tres`.
+
+**To add a scan:** add a line to `tools/scans.json`, run `python3 -I tools/fetch_scans.py`, then `python3 tools/scan_imports.py`, and open the project in Godot once so it reads the new pictures. Delete what you end up not using before you commit, because the repo keeps every picture forever.
 
 ## The look of each place
 
@@ -45,17 +54,21 @@ The other choice was a free asset pack (such as Kenney or Quaternius). We can st
 ### Shared rules
 
 - **E1 Every place is dressed.** GIVEN any level in scope, WHEN it loads, THEN it has scenery, one sky and one air setting, and no bare greybox walls.
-- **E2 Laptop budget.** GIVEN any level in scope, THEN its scenery stays inside the limits in `tests/scenery_shots.json` (`rules`): number of lamps, triangles and separate meshes. Lamps cast no shadows and switch off far away. The only shadow light is the sun or moon.
+- **E2 Gaming PC budget.** GIVEN any level in scope, THEN its scenery stays inside the limits in `tests/scenery_shots.json` (`rules`): number of lamps, triangles and separate meshes in the whole level. The sun or moon, fires and strong lamps cast shadows, at most 8 lamps at once near the player. Far lamps switch off. \[Guess: 60 frames per second at 1440p on Gabriel's PC. **Frame rate has never been measured on a real graphics card.**\]
 - **E3 Moods are data.** Sky, sunlight, fog and colour strength of a place live in `data/scenery/*.tres`.
 - **E4 Warnings win.** GIVEN a boss room, THEN no scenery sticks up more than 6 cm inside the fighting area, floors have no red or orange, and ground warnings are drawn on top of water.
 - **E5 The air changes as you walk.** GIVEN Saltgrave Barrow or Wispmire Hollow, WHEN the player walks from one area to the next, THEN the sky, light and fog blend from one mood to the next with no jump. Everything in a mood file blends except the direction of the sun, which comes from the first mood.
 - **E6 Extra scenery switch.** GIVEN the settings menu, WHEN the player turns **Extra scenery** off, THEN grass, smoke, mist, birds, lamp glow, light beams and soft corner shading are hidden at once, and the choice is saved.
 - **E7 Fights don't move.** GIVEN this pass, THEN walls, cover, water, spawn points and portals stay where the level scripts had them. New collision is only added at the edge of a map, and on big props outside the fights (tents, carts, the burial ship), so you don't walk through them.
 - **E8 Themes stay home.** Wreck and tide pieces belong to Saltgrave, and bog and fae pieces to Wispmire. The hub and yard use world-wide pieces (runes, wood, stone).
-- **E9 Nothing borrowed.** All scenery is made in this repo. The one picture file, `assets/scenery/grain.png`, comes from `tools/make_scenery_grain.py`.
-
+- **E9 Free to ship.** GIVEN any downloaded surface or model, THEN it is CC0 (free for any use, no credit needed), listed in `tools/scans.json`, fetched by `tools/fetch_scans.py` and named in `assets/scans/SOURCES.md`. Nothing with other terms goes in this public repo, so no Megascans.
 - **E16 Alive, not still.** GIVEN any outdoor place with grass, THEN gusts of wind visibly cross it, and grass, leaves and flags all follow the same gust. Cloud shadows drift over the ground where the mood asks for them.
-- **E17 Vivid, never grey.** Shadows take their colour from the sky. No place is mostly black, and none is dulled to look serious.
+- **E17 Grounded, not grey.** Surfaces keep the muted colours of the scans. Vivid colour comes from light: fire, moon, sky and runes. No place is mostly black. The skies stay as they are, Gabriel loves them.
+- **E20 Real sizes.** GIVEN a scan, THEN it is laid at about the size it has in real life, within about 30%.
+- **E21 Nothing floats, nothing is clean.** GIVEN a wall or prop that meets the ground, THEN there is dirt, rubble, a base stone, damp or moss.
+- **E22 One idea per light.** GIVEN an area, THEN it has one main light and one contrasting light, such as warm fire against a cold moon, with little light from nowhere.
+- **E23 No flat glow.** Fires, coals and candles use the fire shader and a warm light. Coloured magic glow is kept for runes, class effects and warnings.
+- **E24 Judge it in the real renderer.** Pictures for review come from Forward+ (Godot's full renderer), never from the simple one.
 
 ### Places
 
@@ -72,14 +85,15 @@ The other choice was a free asset pack (such as Kenney or Quaternius). We can st
 
 Gabriel, Dec 25, 2026: aim for a "Triple I" game (a top-end indie) with "polished, vivid and immersive graphics", one that impresses a friend. This pass is a step toward it, not there yet. What gives the look, cheapest first:
 
-- Stone and wood blocks have worn, lighter edges and a little relief, both worked out by the graphics card from one small picture.
+- Surfaces are photo scans with real bumps, damp near the ground and moss on ledges.
+- Fires flicker, throw sparks and cast moving shadows.
 - Water is clear at the shore and deep in the middle, with a ragged shoreline.
-- Beams of light and lamp glow are see-through shapes, not real lights, so they cost little.
+- Beams of light are real spotlights shining through fog.
 - Each area has its own sky. The sky also colours the shadows.
 
 ## How it is checked
 
-- `bash tests/check.sh scenery-runewick scenery-yard scenery-barrow scenery-bog scenery-hollow` checks E1 to E4 and E6 in each level.
+- `bash tests/check.sh scenery-runewick scenery-yard scenery-barrow scenery-bog scenery-hollow` checks E1 to E4, E6 and E9 in each level.
 - By eye: every boss room and the busiest floors with one warning of each colour on them.
 - `unit` checks that the setting saves and that the pen draws what it says.
 - Looks are checked by eye: `verify-wyrdmark` explains how to take the pictures and how to draw test warnings on the floors.
@@ -95,7 +109,7 @@ Dec 25, 2026. Checked against the design review and level design checklists of [
 | Can a colour-blind player tell things apart? | Portals have a name as well as a colour. Peat, pools and stone differ in texture and edge as well as colour. Nobody colour-blind has tried it yet. |
 | Can you get stuck? | A test walked a player into the big props and found carts, ships and stones you could walk through. Fixed (E7). |
 | Can scenery hide a warning? | Checked with every warning colour on the boss floors, also from the player's camera (E4). Not yet checked together with the new spenders' ground circles. |
-| Does it work in the simple graphics mode for slow laptops? | Yes. Nine views of the four main places were looked at in it. It is a little darker, and all scenery shows. |
+| Does it work in the simple graphics mode for slow laptops? | Not checked since the scans came in. The gaming PC is the target now. |
 
 ## Tasks
 
@@ -104,6 +118,7 @@ Dec 25, 2026. Checked against the design review and level design checklists of [
 - **ET3** Training Yard. (E11, E12) *Built.*
 - **ET4** Saltgrave Barrow. (E4, E5, E13) *Built.*
 - **ET5** Bog Yard and Wispmire walk-through. (E14, E15) *Built.*
+- **ET9** Every place redone with photo scans. (E2, E9, E17, E20 to E24) *Built.*
 - **ET6** Gabriel's tweaks after the first look.
 - **ET7** Cairnmoor.
 - **ET8** Sounds of each place: gulls, waves, wind, drips.
@@ -113,8 +128,7 @@ Dec 25, 2026. Checked against the design review and level design checklists of [
 - [x] The skies are now bolder: gold over the cove, violet over Morrigh and the fae court. Too much, or right? **Gabriel, 2026-12-25: "The skies look great!"**
 - [ ] Runewick is always dusk with northern lights. Keep it, or should it be daytime?
 - [ ] The barrow is open to the sky, so the camera never bumps into a roof. Would you rather have a closed, darker barrow with a camera that zooms in?
-- [ ] Is the low-poly look right, or do you want it chunkier (AdventureQuest 3D) or softer (Fellowship)?
-- [ ] Should code-built props stay, or do you want to try a free asset pack for some things, such as houses?
+- [x] Is the low-poly look right? **Gabriel, 2026-12-25: no, semi-realistic.** Built with free scans.
 - [ ] Wispmire Hollow is open to walk through. Keep it open, or close it until its fights exist?
 - [ ] Is Cairnmoor next, or sounds, or more detail in one place you like?
-- [ ] How does it run on your laptop? It was only tested without a real graphics card.
+- [ ] How does it run on your gaming PC? It was only tested without a real graphics card.

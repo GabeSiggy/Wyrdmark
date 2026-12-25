@@ -369,7 +369,7 @@ Fourteen features were built side by side, and some overlapped. These are the ch
 
 | ID | Assumption | Where | Kind |
 | --- | --- | --- | --- |
-| A240 | Scenery is built by code from simple shapes, not from downloaded asset packs: free, no licences, one style, quick to tweak. Single props can be swapped for pack models later. | `scripts/scenery/` | New |
+| A240 | ~~Scenery is built from simple shapes, not downloads.~~ Replaced 2026-12-25 by photo scans, see A282. | `scripts/scenery/` | Changed |
 | A241 | Runewick is always at dusk with northern lights. | `data/scenery/runewick.tres` | New |
 | A242 | The Training Yard is a wooden ring fort in the morning. Its palisade now stops you walking off the edge. | `scripts/levels/training_yard.gd` | New |
 | A243 | Saltgrave Barrow is open to the sky, though it is a burial mound, so the camera never hits a roof and warnings stay easy to see. | `scripts/scenery/saltgrave_scenery.gd` | New |
@@ -400,4 +400,9 @@ Fourteen features were built side by side, and some overlapped. These are the ch
 | A279 | Ghosts chase only the rune carrier. | `scripts/bosses/hrafnkel.gd` | New |
 | A280 | Only one shield-bearer comes, also with 4 or 5 players. | `hrafnkel.tres` `shieldbearers` | New |
 | A281 | Anyone still dead when Hrafnkel falls stands back up. | `scripts/bosses/hrafnkel.gd` | New |
-| A250 | The scenery limits (lamps, triangles, meshes) are guesses, because it was only run without a real graphics card. | `tests/scenery_shots.json` (`rules`) | New |
+| A250 | The scenery limits (lamps, triangles, meshes) are guesses for a gaming PC. Frame rate has never been measured on a real graphics card. | `tests/scenery_shots.json` (`rules`) | New |
+| A282 | Scenery uses free CC0 scans from Poly Haven and ambientCG only. They add about 110 MB to the repo. | `tools/scans.json`, `assets/scans/` | New |
+| A283 | Houses, ships and rune stones are still our own shapes wearing scanned wood and stone. Rocks, cliffs, barrels, chests, fallen wood and ferns are scanned models. | `scripts/scenery/props.gd` | New |
+| A284 | At most 8 lamps cast shadows at once near the player. | `tests/autotest_scenery.gd` `SHADOW_LAMPS` | New |
+| A285 | The reef's corals and weed are muted instead of neon, so runes and warnings stay the brightest things on the ground. | `scripts/scenery/saltgrave_starts_scenery.gd` | New |
+| A286 | The Bone Crypt is lit by warm torches and the queen's court by warm lanterns, as a contrast to the cold sky. | `saltgrave_scenery.gd`, `wispmire_scenery.gd` | New |

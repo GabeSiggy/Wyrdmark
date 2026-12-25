@@ -57,6 +57,8 @@ func _build_ground() -> void:
 	pool.level = 0.3
 	pool.deep_color = WispmireScenery.POOL_DEEP
 	pool.shallow_color = WispmireScenery.POOL_SHALLOW
+	pool.foam = 0.12
+	pool.ripple = 0.35
 	add_child(pool)
 	pool.position = Vector3(-12, 0, -6)
 	Greybox.label(self, "BOG POOL ON PEAT: Soaked, but Grounded\n(lightning hits, never arcs)", Vector3(-12, 3.6, -6), 40)

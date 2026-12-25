@@ -4,6 +4,8 @@ extends RefCounted
 ## Things that are only nice to have (grass, smoke, mist, birds) join the group "scenery_extra",
 ## which the "Extra scenery" setting can switch off for a slow laptop (environment-art spec E6).
 
+## Scanned tufts are finer than the old ones, so more of them stand on the same ground.
+const GRASS_DENSITY := 4.0
 const EXTRA := &"scenery_extra"
 const GRAIN := "res://assets/scenery/grain.png"
 const MOTES := preload("res://assets/scenery/motes.gdshader")
@@ -12,7 +14,6 @@ const SKY := preload("res://assets/scenery/sky.gdshader")
 const AURORA := preload("res://assets/scenery/aurora.gdshader")
 const PORTAL := preload("res://assets/scenery/portal.gdshader")
 const HALO := preload("res://assets/scenery/halo.gdshader")
-const SHAFT := preload("res://assets/scenery/shaft.gdshader")
 
 
 static func mood(id: String) -> SceneryMood:
@@ -46,19 +47,27 @@ static func stage(parent: Node, m: SceneryMood) -> WorldEnvironment:
 	# That keeps shadows coloured instead of grey, on characters too.
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_sky_contribution = 0.5
-	env.ssao_radius = 1.4
-	env.ssao_intensity = 1.6
-	env.ssao_power = 1.4
-	env.ssao_light_affect = 0.15
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_white = 1.6
+	# Soft shade in corners, light bouncing between near things, and mirrors in wet floors.
+	env.ssao_radius = 1.2
+	env.ssao_intensity = 2.6
+	env.ssao_light_affect = 0.15
+	env.ssil_radius = 4.0
+	env.ssil_intensity = 1.2
+	env.ssr_max_steps = 64
+	# AgX lets very bright things fade to white like a camera does, instead of turning neon.
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	env.tonemap_agx_contrast = 1.45
 	env.glow_enabled = true
-	env.glow_intensity = 0.55
-	env.glow_bloom = 0.03
-	env.glow_hdr_threshold = 1.05
+	env.glow_intensity = 0.9
+	env.glow_bloom = 0.02
+	env.glow_hdr_threshold = 1.2
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
 	env.fog_enabled = true
-	env.fog_aerial_perspective = 0.25
+	env.fog_aerial_perspective = 0.35
+	env.volumetric_fog_length = 48.0
+	env.volumetric_fog_anisotropy = 0.45
+	env.volumetric_fog_ambient_inject = 0.25
 	env.adjustment_enabled = true
 	apply_air(env, m)
 	RenderingServer.global_shader_parameter_set(&"scenery_clouds", m.cloud_shadows)
@@ -70,9 +79,11 @@ static func stage(parent: Node, m: SceneryMood) -> WorldEnvironment:
 	sun.light_color = m.sun_color
 	sun.light_energy = m.sun_energy
 	sun.shadow_enabled = true
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	sun.directional_shadow_max_distance = 80.0
-	sun.shadow_blur = 1.5
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	sun.directional_shadow_max_distance = 110.0
+	sun.directional_shadow_blend_splits = true
+	sun.light_angular_distance = 0.6
+	sun.shadow_blur = 1.2
 	sun.rotation_degrees = Vector3(m.sun_angle.x, m.sun_angle.y, 0)
 	parent.add_child(sun)
 	return we
@@ -98,19 +109,27 @@ static func apply_air(env: Environment, m: SceneryMood) -> void:
 	env.fog_light_color = m.fog_color
 	env.fog_density = m.fog_density
 	env.fog_sky_affect = m.fog_on_sky
+	env.volumetric_fog_density = m.haze
+	env.volumetric_fog_albedo = m.haze_color
 	env.tonemap_exposure = m.exposure
 	env.adjustment_saturation = m.saturation
 	env.adjustment_contrast = m.contrast
 
 
-## A small warm (or cold) light with no shadow. It fades out far away, so distant ones cost nothing.
+## A warm (or cold) light. Close by it casts shadows; far away it fades out, so distant ones cost
+## nothing.
 static func lamp(parent: Node, at: Vector3, color: Color, energy: float = 2.0, reach: float = 10.0, glow: float = 1.0) -> OmniLight3D:
 	var l := OmniLight3D.new()
 	l.light_color = color
 	l.light_energy = energy
 	l.omni_range = reach
-	l.omni_attenuation = 1.2
-	l.light_specular = 0.3
+	l.omni_attenuation = 1.4
+	l.light_size = 0.15
+	l.light_specular = 0.7
+	l.light_volumetric_fog_energy = 0.8
+	l.shadow_enabled = energy >= 1.5 and reach >= 8.0
+	l.shadow_blur = 1.5
+	l.distance_fade_shadow = 26.0
 	l.distance_fade_enabled = true
 	l.distance_fade_begin = 40.0
 	l.distance_fade_length = 12.0
@@ -118,6 +137,27 @@ static func lamp(parent: Node, at: Vector3, color: Color, energy: float = 2.0, r
 	l.position = at
 	if glow > 0.0:
 		halo(parent, at, color, reach * 0.17, 0.16 * glow)
+	return l
+
+
+## The light of a real fire: warm, flickering, with shadows and sparks. `at` is in the flames.
+static func fire_light(parent: Node, at: Vector3, energy: float = 4.0, reach: float = 15.0) -> OmniLight3D:
+	var l := FireLight.new()
+	l.light_color = Color(1.0, 0.64, 0.34)
+	l.light_energy = energy
+	l.omni_range = reach
+	l.omni_attenuation = 1.5
+	l.light_size = 0.18
+	l.light_volumetric_fog_energy = 1.0
+	l.shadow_enabled = true
+	l.shadow_blur = 1.6
+	l.distance_fade_enabled = true
+	l.distance_fade_begin = 45.0
+	l.distance_fade_length = 14.0
+	l.distance_fade_shadow = 26.0
+	parent.add_child(l)
+	l.position = at
+	embers(parent, at - Vector3(0, 0.3, 0))
 	return l
 
 
@@ -144,32 +184,29 @@ static func post_glow(parent: Node, at: Vector3, turn: float, color: Color) -> v
 	halo(parent, at + Vector3(0, 2.75, 0.72).rotated(Vector3.UP, deg_to_rad(turn)), color, 1.5, 0.32)
 
 
-## A beam of light from `top` down to `foot`, widening on the way, with dust drifting in it.
+## A beam of light from `top` down to `foot`, `wide` metres round where it lands. It is a real light:
+## things standing in it cast shadows, the thick air shows its path, and dust drifts through it.
 static func shaft(parent: Node, top: Vector3, foot: Vector3, color: Color, strength: float = 0.2, wide: float = 2.0) -> void:
-	var cone := CylinderMesh.new()
-	cone.top_radius = wide * 0.45
-	cone.bottom_radius = wide
-	cone.height = top.distance_to(foot)
-	cone.cap_top = false
-	cone.cap_bottom = false
-	cone.radial_segments = 20
-	cone.rings = 1
-	var mi := MeshInstance3D.new()
-	mi.mesh = cone
-	var mat := ShaderMaterial.new()
-	mat.shader = SHAFT
-	mat.set_shader_parameter("grain", load(GRAIN))
-	mat.set_shader_parameter("color", color)
-	mat.set_shader_parameter("strength", strength)
-	mi.material_override = mat
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.visibility_range_end = 90.0
-	parent.add_child(mi)
-	var up := (top - foot).normalized()
-	var side := up.cross(Vector3.FORWARD).normalized()
-	mi.transform = Transform3D(Basis(side, up, side.cross(up)), (top + foot) * 0.5)
-	extra(mi)
-	motes(parent, foot.lerp(top, 0.35), Vector3(wide, foot.distance_to(top) * 0.5, wide), 14, {"color": Color(color, 0.8), "travel": Vector3(0.2, -0.6, 0.1), "wander": 0.5, "life": 9.0, "size": Vector2(0.02, 0.05), "hard": 0.4, "far": 40.0})
+	var l := SpotLight3D.new()
+	var length := top.distance_to(foot)
+	l.light_color = color
+	l.light_energy = 60.0 * strength
+	l.light_size = 0.2
+	l.light_volumetric_fog_energy = 2.5
+	l.light_specular = 0.25
+	l.spot_range = length * 1.6
+	l.spot_attenuation = 0.5
+	l.spot_angle = rad_to_deg(atan2(wide * 1.25, length))
+	l.spot_angle_attenuation = 1.4
+	l.shadow_enabled = true
+	l.shadow_blur = 1.5
+	l.distance_fade_enabled = true
+	l.distance_fade_begin = 60.0
+	l.distance_fade_length = 20.0
+	l.distance_fade_shadow = 40.0
+	parent.add_child(l)
+	l.look_at_from_position(top, foot, Vector3.FORWARD if absf((top - foot).normalized().y) > 0.95 else Vector3.UP)
+	motes(parent, foot.lerp(top, 0.35), Vector3(wide, length * 0.5, wide), 14, {"color": Color(color, 0.8), "travel": Vector3(0.2, -0.6, 0.1), "wander": 0.5, "life": 9.0, "size": Vector2(0.015, 0.035), "hard": 0.4, "far": 40.0})
 
 
 # ------------------------------------------------------------ water
@@ -248,20 +285,17 @@ static func scatter(parent: Node, mesh: Mesh, places: Array[Transform3D], tints:
 ## and `height(x, z)` how high the ground is.
 static func grass(parent: Node, area: Rect2, per_square_metre: float, where: Callable, color: Color, seed_value: int = 5, tall: float = 0.42, height: Callable = Callable()) -> void:
 	var s := Sculpt.new(seed_value)
-	s.layer = Sculpt.Layer.SWAY
-	for i in 4:
-		Props.grass_tuft(s, Vector3(s.rng.randf_range(-0.22, 0.22), 0, s.rng.randf_range(-0.22, 0.22)), tall * s.rng.randf_range(0.7, 1.1), Color(1, 1, 1), 2)
-	# Grass is lit as if it all faced up, so it blends with the ground.
-	var buf := s._buffers[Sculpt.Layer.SWAY]
-	for i in buf.normals.size():
-		buf.normals[i] = Vector3.UP
+	for i in 16:
+		var out := Vector3(s.rng.randfn(), 0, s.rng.randfn())
+		var h := tall * s.rng.randf_range(0.45, 1.0)
+		s.sway(0.7, 0.0, tall)
+		s.blade(out * 0.11, h, s.rng.randf_range(0.012, 0.024), (out + Vector3(s.rng.randfn(), 0, s.rng.randfn()) * 0.6).normalized() * h * s.rng.randf_range(0.2, 0.75), Color(1, 1, 1))
 	var mesh := s.mesh()
-	mesh.surface_set_material(0, Sculpt.material(Sculpt.Layer.SWAY, 1.0))
 	var places: Array[Transform3D] = []
 	var tints: Array[Color] = []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
-	for i in int(area.get_area() * per_square_metre):
+	for i in int(area.get_area() * per_square_metre * GRASS_DENSITY):
 		var x := area.position.x + rng.randf() * area.size.x
 		var z := area.position.y + rng.randf() * area.size.y
 		var k: float = where.call(x, z)
@@ -271,7 +305,28 @@ static func grass(parent: Node, area: Rect2, per_square_metre: float, where: Cal
 		places.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.65, 1.25) * lerpf(0.7, 1.0, k)), Vector3(x, y, z)))
 		var v := rng.randf_range(0.82, 1.18)
 		tints.append(Color(color.r * v * rng.randf_range(0.92, 1.12), color.g * v, color.b * v))
-	scatter(parent, mesh, places, tints, 20.0, 42.0)
+	scatter(parent, mesh, places, tints, 20.0, 55.0)
+
+
+## Pebbles and small stones over a rectangle. `where(x, z)` is how many lie there, 0 to 1.
+static func litter(parent: Node, area: Rect2, count: int, where: Callable, color: Color, size: Vector2 = Vector2(0.03, 0.12), seed_value: int = 9) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	for kind in 3:
+		var s := Sculpt.new(seed_value + kind)
+		s.floor_dark = 0.0
+		s.ball(Vector3(1.0, 0.55, 0.8), Vector3(0, 0.2, 0), Color(1, 1, 1), 0.14, 1)
+		var places: Array[Transform3D] = []
+		var tints: Array[Color] = []
+		for i in count / 3:
+			var x := area.position.x + rng.randf() * area.size.x
+			var z := area.position.y + rng.randf() * area.size.y
+			if rng.randf() >= (where.call(x, z) as float):
+				continue
+			var k := lerpf(size.x, size.y, pow(rng.randf(), 3.0))
+			places.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(k, k, k * rng.randf_range(0.7, 1.2))), Vector3(x, 0, z)))
+			tints.append(Color(color.lightened(rng.randf() * 0.25) if rng.randf() < 0.5 else color.darkened(rng.randf() * 0.4), 1.0))
+		scatter(parent, s.mesh(0.2), places, tints, 20.0, 30.0)
 
 
 # ------------------------------------------------------------ drifting dots
@@ -327,7 +382,7 @@ static func _fog_proof_motes() -> Shader:
 
 
 static func embers(parent: Node, at: Vector3, color: Color = Color(1.0, 0.55, 0.2)) -> void:
-	motes(parent, at, Vector3(0.6, 0.2, 0.6), 9, {"color": color, "bright": 2.2, "travel": Vector3(0.3, 2.6, 0.1), "wander": 0.25, "life": 2.6, "size": Vector2(0.04, 0.09), "hard": 0.4, "far": 45.0})
+	motes(parent, at, Vector3(0.5, 0.2, 0.5), 22, {"color": color, "bright": 5.0, "travel": Vector3(0.4, 2.4, 0.2), "wander": 0.35, "life": 2.4, "size": Vector2(0.012, 0.03), "hard": 0.6, "far": 40.0})
 
 
 static func smoke(parent: Node, at: Vector3, color: Color = Color(0.45, 0.42, 0.45, 0.32), rise: float = 5.0) -> void:
@@ -445,8 +500,8 @@ static func mountains(s: Sculpt, center: Vector3, radius: float, height: float, 
 		_mountain(s, at, h, h * s.rng.randf_range(1.0, 1.5), a, rock, snow, foot)
 
 
-const PEAK_SIDES := 34
-const PEAK_RINGS := 13
+const PEAK_SIDES := 52
+const PEAK_RINGS := 24
 
 ## One mountain. `outward` is the direction away from the level: the back is never seen, so it is
 ## left out. Its triangles go into the front instead.
@@ -482,48 +537,38 @@ static func _mountain(s: Sculpt, at: Vector3, h: float, w: float, outward: float
 		var middle := sin(clampf(out, 0.0, 1.0) * PI)
 		var teeth := rough * h * 0.11 * clampf(1.3 - out * 2.0, 0.0, 1.0)
 		return maxf(top * (1.0 - middle * 0.34 * (1.0 - fold)) + rough * h * 0.15 * middle + teeth, 0.0)
-	var rings: Array[PackedVector3Array] = []
-	for iy in PEAK_RINGS + 1:
-		var ring := PackedVector3Array()
+	var grid: Array[Array] = []
+	for iy in range(PEAK_RINGS, -1, -1):
+		var row: Array[Vector3] = []
 		var out := pow(float(iy) / PEAK_RINGS, 1.15)
 		for ix in PEAK_SIDES + 1:
 			# From one side to the other, across the face that looks at the level.
-			var b := outward + PI + lerpf(-2.0, 2.0, float(ix) / PEAK_SIDES)
-			if iy > 0:
-				b += s.rng.randf_range(-0.035, 0.035)
+			var b := outward + PI + lerpf(2.0, -2.0, float(ix) / PEAK_SIDES)
 			var x := cos(b) * out * w
 			var z := sin(b) * out * w
-			ring.push_back(at + Vector3(x, lift.call(x, z), z))
-		rings.append(ring)
-	for iy in PEAK_RINGS:
-		for ix in PEAK_SIDES:
-			var p0 := rings[iy][ix]
-			var p1 := rings[iy][ix + 1]
-			var p2 := rings[iy + 1][ix + 1]
-			var p3 := rings[iy + 1][ix]
-			if iy > 0:
-				_mountain_face(s, p0, p1, p2, at.y, h, rock, snow, foot, noise)
-			_mountain_face(s, p0, p2, p3, at.y, h, rock, snow, foot, noise)
+			row.append(at + Vector3(x, lift.call(x, z), z))
+		grid.append(row)
+	var tints: Array[Array] = []
+	for iy in grid.size():
+		var line: Array[Color] = []
+		for ix in PEAK_SIDES + 1:
+			var across: Vector3 = grid[iy][mini(ix + 1, PEAK_SIDES)] - grid[iy][maxi(ix - 1, 0)]
+			var along: Vector3 = grid[mini(iy + 1, PEAK_RINGS)][ix] - grid[maxi(iy - 1, 0)][ix]
+			line.append(_mountain_color(grid[iy][ix], across.cross(along).normalized().y, at.y, h, rock, snow, foot, noise))
+		tints.append(line)
+	Props.land_grid(s, grid, tints)
 
 
-## Snow lies high up and on flatter ground, bare rock shows bands, and woods climb the lower slopes.
-static func _mountain_face(s: Sculpt, a: Vector3, b: Vector3, c: Vector3, base: float, h: float, rock: Color, snow: Color, foot: Color, noise: FastNoiseLite) -> void:
-	var n := (b - a).cross(c - a).normalized()
-	var mid := (a + b + c) / 3.0
-	var high := (mid.y - base) / h
-	var patch := noise.get_noise_2d(mid.x * 1.9 + 400.0, mid.z * 1.9)
-	var band := sin(mid.y * 0.55 + patch * 3.0)
-	var color := rock.lightened(0.07) if band > 0.35 else rock.darkened(0.1) if band < -0.45 else rock
-	# Steep faces are darker, clean rock.
-	color = color.darkened(0.12 + 0.22 * clampf((0.62 - n.y) * 2.5, 0.0, 1.0))
-	var cold := high * 1.15 + patch * 0.16 + (n.y - 0.6) * 0.5
-	if cold > 0.52:
-		color = snow if n.y > 0.4 else snow.lerp(rock, 0.38)
-	elif cold > 0.47:
-		color = color.lerp(snow, 0.35)
-	elif foot.a > 0.0 and high + patch * 0.12 < 0.24:
-		color = foot.lerp(rock, clampf(high * 2.6, 0.0, 0.6))
-	s.tri(a, b, c, s.vary(color, 0.05))
+## Snow lies high up and on flatter ground, bare rock below it, and woods climb the lower slopes.
+static func _mountain_color(p: Vector3, up: float, base: float, h: float, rock: Color, snow: Color, foot: Color, noise: FastNoiseLite) -> Color:
+	var high := (p.y - base) / h
+	var patch := noise.get_noise_2d(p.x * 1.9 + 400.0, p.z * 1.9)
+	var color := rock.darkened(0.3 + 0.25 * clampf((0.62 - up) * 2.5, 0.0, 1.0))
+	if foot.a > 0.0:
+		color = foot.lerp(color, smoothstep(0.14, 0.34, high + patch * 0.12))
+	var cold := high * 0.9 + patch * 0.3 + (up - 0.62) * 1.1
+	color = color.lerp(snow, smoothstep(0.54, 0.66, cold))
+	return Color(color, 2.0 + Sculpt.Stuff.LAND)
 
 
 ## An unseen solid: a prop's shape for bumping into. Same layer as walls.

@@ -67,8 +67,8 @@ func _peat(area: Rect2, bare: Array, wet: Array, seed_value: int, grassy: float 
 
 
 func _stone_floor(area: Rect2, size: float = 1.4, fill: float = 0.95) -> void:
-	s.box(Vector3(area.size.x - 0.3, 0.02, area.size.y - 0.3), Vector3(area.get_center().x, 0.0, area.get_center().y), PEAT_WET.lerp(MOSS, 0.35))
-	Props.flagstones(s, area, size, 0.055, STONE.lerp(MOSS, 0.1), Callable(), fill)
+	# Two layers: earth and moss show where the edge stones have sunk away.
+	Props.flagstones(s, area.grow(0.35), 0.055, STONE.lerp(MOSS, 0.1), Callable(), Sculpt.Stuff.FLAGS, 1.0)
 
 
 ## Reeds, lily pads and stones round a pool.
@@ -104,6 +104,11 @@ func _bank(x: float, z0: float, z1: float, height: float = 3.0) -> void:
 				Props.gnarled_tree(s, Vector3(x - side * 1.4, 0, z), s.rng.randf_range(4.0, 6.0), BARK, Color(0.3, 0.36, 0.18))
 			3:
 				Props.standing_stone(s, Vector3(x - side * 1.5, -0.2, z), s.rng.randf_range(1.8, 3.2), 1.0, STONE.lerp(MOSS, 0.25), "ogham", WISP.darkened(0.25), -90.0 * side, Vector2(s.rng.randf_range(-10, 10), s.rng.randf_range(-10, 10)))
+		if int(-z) % 3 == 0:
+			var kinds: Array[StringName] = [&"stump", &"roots", &"log"]
+			Props.deadwood(s, kinds[int(-z) % 9 / 3], Vector3(x - side * 1.0, 0, z - 1.4), 90.0 + (int(-z) % 7 - 3) * 9.0, 0.7)
+		for i in 2:
+			Props.fern(s, Vector3(x - side * (0.9 + 0.4 * i), 0, z - 0.4 - i * 1.1), 1.3)
 		s.begin(Vector3(x - side * 0.2, height * 0.95, z - 1.0), 90)
 		Props.hanging(s, Vector3.ZERO, height * 0.7, 5, 1.0, MOSS.darkened(0.15))
 		s.end()
@@ -275,7 +280,7 @@ func _trench() -> void:
 		for level in 3:
 			var y0 := level * 1.7
 			var bx := x + side * level * 0.75
-			Props.block_wall(s, Vector3(bx, y0, -106), Vector3(bx, y0, -160), 1.7, Vector3(-side, 0, 0), PEAT.lightened(0.03 + level * 0.03), Vector2(0.9, 0.42), 0.0)
+			Props.block_wall(s, Vector3(bx, y0, -106), Vector3(bx, y0, -160), 1.7, Vector3(-side, 0, 0), PEAT.lightened(0.03 + level * 0.03), 0.0)
 			s.box(Vector3(0.8, 0.12, 54), Vector3(bx + side * 0.35, y0 + 1.7, -133), PEAT.lerp(MOSS, 0.25 + level * 0.25))
 			s.quad(Vector3(bx + side * 0.1, y0, -106 if side < 0 else -160), Vector3(bx + side * 0.1, y0, -160 if side < 0 else -106), Vector3(bx + side * 0.1, y0 + 1.7, -160 if side < 0 else -106), Vector3(bx + side * 0.1, y0 + 1.7, -106 if side < 0 else -160), PEAT_WET)
 		Props.cliff(s, Vector3(x + side * 2.2, 0, -106), Vector3(x + side * 2.2, 0, -160), 6.0, Vector3(-side, 0, 0), PEAT, MOSS.darkened(0.25), 0.6)
@@ -459,12 +464,12 @@ func _halls() -> void:
 	s = Sculpt.new(163)
 	s.floor_dark = 0.0
 	s.box(Vector3(13, 0.02, 50), Vector3(0, 0.0, -269), PEAT_WET)
-	Props.flagstones(s, Rect2(-6.5, -294, 13, 50), 1.5, 0.05, STONE.lerp(FAE, 0.12))
+	Props.flagstones(s, Rect2(-6.5, -294, 13, 50), 0.05, STONE.lerp(FAE, 0.12))
 	s.commit(root, 0.7, 1.8, false)
 	s = Sculpt.new(164)
 	var wall := Color(0.4, 0.41, 0.44)
 	for side: float in [-1.0, 1.0]:
-		Props.block_wall(s, Vector3(side * 6.6, 0, -244), Vector3(side * 6.6, 0, -294), 5.6, Vector3(-side, 0, 0), wall, Vector2(1.6, 0.8), 0.2)
+		Props.block_wall(s, Vector3(side * 6.6, 0, -244), Vector3(side * 6.6, 0, -294), 5.6, Vector3(-side, 0, 0), wall, 0.2)
 		s.quad(Vector3(side * 6.7, 0, -244 if side < 0 else -294), Vector3(side * 6.7, 0, -294 if side < 0 else -244), Vector3(side * 6.7, 5.6, -294 if side < 0 else -244), Vector3(side * 6.7, 5.6, -244 if side < 0 else -294), wall.darkened(0.55))
 		s.begin(Vector3(0, 5.2, 0))
 		Props.cliff(s, Vector3(side * 6.9, 0, -249), Vector3(side * 6.9, 0, -294), 3.0, Vector3(-side, 0, 0), PEAT, MOSS.darkened(0.2), -1.4)
@@ -517,7 +522,7 @@ func _court() -> void:
 	s.floor_dark = 0.0
 	s.box(Vector3(52, 0.02, 54), Vector3(0, 0.0, -321), PEAT_WET)
 	var floor_color := Color(0.42, 0.42, 0.48)
-	Props.flagstones(s, Rect2(-26, -348, 52, 54), 1.8, 0.03, floor_color.darkened(0.12), func(x: float, z: float) -> bool: return Vector2(x, z + 321.0).length() > 20.6)
+	Props.flagstones(s, Rect2(-26, -348, 52, 54), 0.03, floor_color.darkened(0.12), func(x: float, z: float) -> bool: return Vector2(x, z + 321.0).length() > 20.6)
 	var ring := 0
 	var r := 1.0
 	while r < 20.0:
@@ -536,18 +541,18 @@ func _court() -> void:
 	s = Sculpt.new(174)
 	var wall := Color(0.37, 0.38, 0.43)
 	for side: float in [-1.0, 1.0]:
-		Props.block_wall(s, Vector3(side * 25.8, 0, -294), Vector3(side * 25.8, 0, -348), 8.0, Vector3(-side, 0, 0), wall, Vector2(2.0, 1.0), 0.5)
+		Props.block_wall(s, Vector3(side * 25.8, 0, -294), Vector3(side * 25.8, 0, -348), 8.0, Vector3(-side, 0, 0), wall, 0.5)
 		s.quad(Vector3(side * 25.95, 0, -294 if side < 0 else -348), Vector3(side * 25.95, 0, -348 if side < 0 else -294), Vector3(side * 25.95, 8, -348 if side < 0 else -294), Vector3(side * 25.95, 8, -294 if side < 0 else -348), wall.darkened(0.55))
 		s.begin(Vector3(0, 7.5, 0))
 		Props.cliff(s, Vector3(side * 26, 0, -294), Vector3(side * 26, 0, -348), 6.0, Vector3(-side, 0, 0), PEAT, MOSS.darkened(0.2), 1.0)
 		s.end()
 	s.box(Vector3(52, 8, 0.6), Vector3(0, 4, -348.4), wall.darkened(0.55))
-	Props.block_wall(s, Vector3(-26, 0, -348), Vector3(26, 0, -348), 8.0, Vector3(0, 0, 1), wall, Vector2(2.0, 1.0), 0.5)
+	Props.block_wall(s, Vector3(-26, 0, -348), Vector3(26, 0, -348), 8.0, Vector3(0, 0, 1), wall, 0.5)
 	s.begin(Vector3(0, 7.5, 0))
 	Props.cliff(s, Vector3(-26, 0, -348.2), Vector3(26, 0, -348.2), 6.0, Vector3(0, 0, 1), PEAT, MOSS.darkened(0.2), 1.0)
 	s.end()
 	for f: float in [-1.0, 1.0]:
-		Props.block_wall(s, Vector3(minf(f * 3.5, f * 26), 0, -294.6), Vector3(maxf(f * 3.5, f * 26), 0, -294.6), 8.0, Vector3(0, 0, -1), wall, Vector2(2.0, 1.0), 0.5)
+		Props.block_wall(s, Vector3(minf(f * 3.5, f * 26), 0, -294.6), Vector3(maxf(f * 3.5, f * 26), 0, -294.6), 8.0, Vector3(0, 0, -1), wall, 0.5)
 		s.box(Vector3(22.5, 8, 0.6), Vector3(f * 14.75, 4, -294), wall.darkened(0.55))
 	Props.gateway(s, Vector3(0, 0, -294), 6.6, 4.4, STONE, FAE, 1.8)
 	# Root pillars twist up the walls and lean in over the hall.
@@ -562,7 +567,7 @@ func _court() -> void:
 			var o := side * (k - 1) * 0.7
 			s.tube([c + d * 23.6 + o * 1.7, c + d * 23.0 + o + Vector3(0, 2.5, 0), c + d * 23.4 - o * 0.7 + Vector3(0, 5.5, 0), c + d * 21.6 - o * 1.5 + Vector3(0, 9.0, 0), c + d * 17.0 + o * 2.5 + Vector3(0, 12.0, 0)], 0.5, 0.12, BARK.lightened(0.06), 6)
 		s.tube([c + d * 21.0 + Vector3(0, 9.4, 0), c + d * 21.0 + Vector3(0, 6.2 + (i % 3) * 0.6, 0)], 0.02, 0.02, Props.ROPE, 3)
-		Props._lantern_body(s, c + d * 21.0 + Vector3(0, 5.6 + (i % 3) * 0.6, 0), FAE if i % 2 == 0 else TRUE_WISP, 1.9)
+		Props._lantern_body(s, c + d * 21.0 + Vector3(0, 5.6 + (i % 3) * 0.6, 0), Props.LANTERN, 1.9)
 	# The throne: antlers and hawthorn on a mossy step, stolen names glowing behind it.
 	var t := Vector3(0, 0, -343.5)
 	s.box(Vector3(9, 0.35, 5.6), t + Vector3(0, 0.17, 0.4), STONE.lerp(MOSS, 0.2), Vector3.ZERO, Vector2(0.94, 0.9))
@@ -596,7 +601,7 @@ func _court() -> void:
 	Scenery.shaft(root, t + Vector3(0, 17, 3), t + Vector3(0, 0.4, 0.6), Color(0.86, 0.78, 1.0), 0.34, 3.0)
 	for x: float in [-13.0, 13.0]:
 		Scenery.shaft(root, c + Vector3(x * 1.2, 16, -4), c + Vector3(x, 0, 2), FAE, 0.16, 3.0)
-	for p: Array in [[Vector3(-17, 4.6, -308), FAE], [Vector3(17, 4.6, -308), TRUE_WISP], [Vector3(-17, 4.6, -334), TRUE_WISP], [Vector3(17, 4.6, -334), FAE], [Vector3(0, 6.0, -321), Color(0.7, 0.8, 1.0)]]:
-		Scenery.lamp(root, p[0], p[1], 2.4, 15.0, 0.0)
+	for p: Array in [[Vector3(-17, 4.6, -308), Props.LANTERN], [Vector3(17, 4.6, -308), Props.LANTERN], [Vector3(-17, 4.6, -334), Props.LANTERN], [Vector3(17, 4.6, -334), Props.LANTERN]]:
+		Scenery.lamp(root, p[0], p[1], 9.0, 19.0, 0.0)
 	Scenery.motes(root, c + Vector3(0, 11, 0), Vector3(36, 1.5, 40), 70, {"color": Color(0.93, 0.86, 0.96, 0.9), "end": Color(0.93, 0.86, 0.96, 0.8), "travel": Vector3(1.5, -11.0, 1.0), "wander": 0.9, "life": 13.0, "size": Vector2(0.07, 0.13), "hard": 0.6})
 	Scenery.fireflies(root, c + Vector3(0, 2.4, 0), Vector3(40, 4, 42), 50, TRUE_WISP, Vector2(0.06, 0.13))

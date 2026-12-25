@@ -5,7 +5,7 @@ extends RefCounted
 ## Fighting floors stay plain and flat: nothing here is taller than 5 cm where bosses are fought
 ## and nothing on those floors is red or orange, so ground warnings stand out (E4).
 
-const SAND := Color(0.56, 0.5, 0.39)
+const SAND := Color(0.5, 0.46, 0.38)
 const WET_SAND := Color(0.38, 0.35, 0.3)
 const CLIFF := Color(0.33, 0.35, 0.39)
 const HEATH := Color(0.31, 0.35, 0.22)
@@ -62,12 +62,12 @@ func build(level: Node3D, start_id: StringName = &"shingle") -> void:
 
 ## Walls of cut stone up to `height`, with raw rock above leaning away, on both sides of the route.
 ## `thin` is for walls with a room behind them: no hillside there, only the back of the rock.
-func _barrow_walls(z0: float, z1: float, width: float, height: float, color: Color, block: Vector2 = Vector2(2.1, 1.05), thin: bool = false) -> void:
+func _barrow_walls(z0: float, z1: float, width: float, height: float, color: Color, thin: bool = false) -> void:
 	for side: float in [-1.0, 1.0]:
 		var x := side * (width * 0.5 + 0.1)
 		var inward := Vector3(-side, 0, 0)
 		s.quad(Vector3(x + side * 0.12, 0, z0 if side < 0 else z1), Vector3(x + side * 0.12, 0, z1 if side < 0 else z0), Vector3(x + side * 0.12, height, z1 if side < 0 else z0), Vector3(x + side * 0.12, height, z0 if side < 0 else z1), color.darkened(0.45))
-		Props.block_wall(s, Vector3(x, 0, z0), Vector3(x, 0, z1), height, inward, color, block, 0.5)
+		Props.block_wall(s, Vector3(x, 0, z0), Vector3(x, 0, z1), height, inward, color, 0.5)
 		s.begin(Vector3(0, height - 0.5, 0))
 		Props.cliff(s, Vector3(x + side * 0.4, 0, z0 + 0.5), Vector3(x + side * 0.4, 0, z1 - 0.5), 4.6 if not thin else 1.6, inward, CLIFF, HEATH, 2.0 if not thin else 0.5, 5.5 if not thin else 1.0)
 		s.end()
@@ -85,7 +85,7 @@ func _cross_wall(z: float, width: float, gap: float, height: float, color: Color
 		var x0 := k * gap * 0.5
 		var x1 := k * (gap * 0.5 + side)
 		for f: float in [-1.0, 1.0]:
-			Props.block_wall(s, Vector3(minf(x0, x1), 0, z + f * 0.45), Vector3(maxf(x0, x1), 0, z + f * 0.45), height, Vector3(0, 0, f), color, Vector2(1.9, 1.0), 0.4)
+			Props.block_wall(s, Vector3(minf(x0, x1), 0, z + f * 0.45), Vector3(maxf(x0, x1), 0, z + f * 0.45), height, Vector3(0, 0, f), color, 0.4)
 		s.box(Vector3(side, height, 0.8), Vector3((x0 + x1) * 0.5, height * 0.5, z), color.darkened(0.5))
 		s.box(Vector3(side, 0.5, 1.5), Vector3((x0 + x1) * 0.5, height + 0.1, z), color.darkened(0.1))
 
@@ -156,10 +156,15 @@ func _outer_land() -> void:
 func _sand(area: Rect2, waterline: float) -> void:
 	s = Sculpt.new(int(absf(area.position.y)) + 52)
 	s.floor_dark = 0.0
-	s.ground(area, 1.7, func(_x: float, _z: float) -> float: return 0.0, func(x: float, z: float) -> Color:
+	s.ground(area, 1.0, func(_x: float, _z: float) -> float: return 0.0, func(x: float, z: float) -> Color:
 		var c := SAND.lerp(SAND.darkened(0.14), Scenery.blotch(x, z, 3.5))
-		return c.lerp(WET_SAND, smoothstep(waterline + 7.0, waterline + 0.5, x)))
+		return c.lerp(WET_SAND, smoothstep(waterline + 7.0, waterline + 0.5, x)), Rect2(), Sculpt.Stuff.SAND)
 	s.commit(root, 0.45, 1.8, false)
+	# Shingle lies in drifts: thick along the tideline and under the cliff.
+	Scenery.litter(root, area, int(area.get_area() * 5.0), func(x: float, z: float) -> float:
+		var tide := 1.0 - clampf(absf(x - waterline - 1.2) / 2.2, 0.0, 1.0)
+		var foot := smoothstep(15.0, 20.0, x)
+		return clampf((tide + foot) * Scenery.blotch(x, z, 2.2) * 1.3 + 0.03, 0.0, 1.0), CLIFF.lightened(0.12))
 
 
 ## Low rocks along the west side: the cove is open to the sea there.
@@ -209,8 +214,7 @@ func _cove() -> void:
 	for i in 16:
 		var p := Vector3(-5.4 + s.rng.randf_range(-0.8, 0.8), 0, 2 - i * 3.2)
 		if i % 3 == 0:
-			var d := Vector3(s.rng.randf_range(-1, 1), 0, s.rng.randf_range(-1, 1)).normalized() * 0.9
-			s.tube([p - d + Vector3(0, 0.08, 0), p + Vector3(0, 0.14, 0), p + d + Vector3(0, 0.07, 0)], 0.1, 0.05, Props.PALE_WOOD, 5)
+			Props.deadwood(s, &"driftwood", p, s.rng.randf() * 360.0, s.rng.randf_range(0.6, 1.0))
 		else:
 			for k in 3:
 				s.ball(Vector3(0.35, 0.05, 0.22), p + Vector3(s.rng.randf_range(-0.5, 0.5), 0.02, s.rng.randf_range(-0.5, 0.5)), KELP, 0.3, 0)
@@ -224,9 +228,8 @@ func _cove() -> void:
 		s.tube([Vector3(side * 6.4, -0.3, -49.6), Vector3(side * 6.9, 3.0, -49.8), Vector3(side * 5.0, 6.4, -50), Vector3(side * 0.5, 8.4, -50.2)], 0.55, 0.16, Props.BONE, 7)
 		Props.skull(s, Vector3(side * 6.2, 0, -48.4), side * -20.0, 1.6)
 	s.commit(root, 0.35)
-	Scenery.embers(root, Vector3(12.6, 0.6, -11.6))
 	Scenery.smoke(root, Vector3(12.6, 1.4, -11.6), Color(0.3, 0.31, 0.33, 0.35))
-	Scenery.lamp(root, Vector3(12.6, 1.4, -11.6), Props.FIRE, 2.4, 10.0)
+	Scenery.fire_light(root, Vector3(12.6, 1.2, -11.6), 3.6)
 	Scenery.mist(root, Vector3(-26, 0.8, -30), Vector3(24, 1.0, 70), 14, Color(0.62, 0.68, 0.72, 0.16), Vector2(6, 11))
 
 
@@ -264,8 +267,7 @@ func _brannoc() -> void:
 	Props.whale_ribs(s, Vector3(19.4, 0, -90.5), 40, 5, 0.9)
 	s.commit(root, 0.35)
 	for x: float in [-18.0, 18.0]:
-		Scenery.lamp(root, Vector3(x, 3.4, -55), Props.FIRE, 2.6, 13.0)
-		Scenery.embers(root, Vector3(x, 2.9, -55))
+		Scenery.fire_light(root, Vector3(x, 3.2, -55), 4.0)
 	Scenery.mist(root, Vector3(-32, 0.8, -74), Vector3(18, 1.0, 40), 9, Color(0.62, 0.68, 0.72, 0.16), Vector2(6, 11))
 
 
@@ -285,7 +287,7 @@ func _barrow_mouth() -> void:
 		Props.standing_stone(s, Vector3(side * 9.2, 0, 3.6), 6.2, 2.0, BLOCKS.lightened(0.05), "runes", TIDE, -side * 14.0, Vector2(3, side * 2))
 		Props.standing_stone(s, Vector3(side * 14.4, 0, 3.0), 4.4, 1.6, BLOCKS, "ogham", TIDE, -side * 18.0, Vector2(-2, side * -4))
 		Props.skull(s, Vector3(side * 7.4, 0, 2.6), side * -15.0, 1.4)
-		Props.candles(s, Vector3(side * 7.9, 0, 3.4), 5, COLD_CORE)
+		Props.candles(s, Vector3(side * 7.9, 0, 3.4), 5)
 	s.end()
 	s.commit(root, 0.3)
 	Scenery.lamp(root, Vector3(0, 4.0, -93), TIDE, 1.6, 11.0, 0.0)
@@ -297,7 +299,7 @@ func _stair() -> void:
 	s = Sculpt.new(56)
 	s.floor_dark = 0.0
 	s.box(Vector3(22, 0.3, 54), Vector3(0, -0.16, -123), FLOOR.darkened(0.55))
-	Props.flagstones(s, Rect2(-7, -150, 14, 54), 1.5, 0.045, FLOOR)
+	Props.flagstones(s, Rect2(-7, -150, 14, 54), 0.045, FLOOR)
 	s.commit(root, 0.8, 1.8, false)
 	s = Sculpt.new(57)
 	_barrow_walls(-96.8, -150, 22, 7.6, BLOCKS)
@@ -329,11 +331,11 @@ func _stair() -> void:
 						2:
 							Props.urn(s, at, 0.9, Color(0.36, 0.33, 0.33))
 						3:
-							Props.candles(s, at, 3, COLD_CORE)
+							Props.candles(s, at, 3)
 			s.end()
 	for z: float in [-102.0, -120.0, -138.0]:
-		_torch(Vector3(-10.35, 3.2, z), 90, TIDE)
-		_torch(Vector3(10.35, 3.2, z), -90, TIDE)
+		_torch(Vector3(-10.35, 3.2, z), 90, Props.FIRE)
+		_torch(Vector3(10.35, 3.2, z), -90, Props.FIRE)
 	# Kelp hangs where high tides left it.
 	for i in 26:
 		var side := -1.0 if i % 2 == 0 else 1.0
@@ -341,8 +343,9 @@ func _stair() -> void:
 		Props.hanging(s, Vector3.ZERO, s.rng.randf_range(1.2, 2.6), 6, 0.7, KELP.lightened(0.06))
 		s.end()
 	s.commit(root, 0.7)
-	Scenery.lamp(root, Vector3(-8.6, 4.0, -111), TIDE, 2.6, 13.0, 0.0)
-	Scenery.lamp(root, Vector3(8.6, 4.0, -135), TIDE, 2.6, 13.0, 0.0)
+	for z: float in [-102.0, -120.0, -138.0]:
+		for side: float in [-1.0, 1.0]:
+			Scenery.fire_light(root, Vector3(side * 9.7, 4.0, z), 2.6, 11.0)
 	# Moonlight falls between the arches.
 	for z: float in [-106.0, -122.0, -139.0]:
 		Scenery.shaft(root, Vector3(6, 13, z - 3), Vector3(-1.5, 0.3, z), Color(0.62, 0.82, 1.0), 0.24, 2.4)
@@ -356,14 +359,14 @@ func _hall() -> void:
 	s = Sculpt.new(58)
 	s.floor_dark = 0.0
 	s.box(Vector3(36, 0.3, 50), Vector3(0, -0.16, -175), FLOOR.darkened(0.55))
-	Props.flagstones(s, Rect2(-18, -200, 36, 50), 1.9, 0.045, FLOOR.lerp(Color(0.32, 0.4, 0.34), 0.45), Callable(), 0.97)
+	Props.flagstones(s, Rect2(-18, -200, 36, 50), 0.045, FLOOR.lerp(Color(0.32, 0.4, 0.34), 0.45))
 	s.commit(root, 0.55, 1.8, false)
 	s = Sculpt.new(59)
 	_cross_wall(-150, 36, 21.4, 7.0, BLOCKS)
 	var hall := BLOCKS.lerp(Color(0.32, 0.42, 0.36), 0.35)
 	_barrow_walls(-150.5, -176, 36, 8.6, hall)
-	_barrow_walls(-176, -185, 36, 8.6, hall, Vector2(2.1, 1.05), true)
-	_barrow_walls(-189, -200, 36, 8.6, hall, Vector2(2.1, 1.05), true)
+	_barrow_walls(-176, -185, 36, 8.6, hall, true)
+	_barrow_walls(-189, -200, 36, 8.6, hall, true)
 	_side_rooms(hall)
 	# The standing stones, eight a side, all carved with Ogham.
 	for i in 8:
@@ -373,6 +376,10 @@ func _hall() -> void:
 			if i % 2 == 0:
 				for k in 3:
 					Props.mushroom(s, Vector3(side * (15.0 - k * 0.3), 0, z + 1.2 + k * 0.3), s.rng.randf_range(0.6, 1.2), Color(0.36, 0.42, 0.36), SEER)
+			if i % 3 == 1:
+				# Offerings: warm light against the green.
+				Props.candles(s, Vector3(side * 14.6, 0, z + 0.5), 7)
+				Scenery.lamp(root, Vector3(side * 14.3, 0.9, z + 0.5), Props.FIRE, 1.4, 5.0)
 	# A kerb along the flooded channel, broken so you can step in anywhere.
 	for side: float in [-1.0, 1.0]:
 		var z := -151.0
@@ -412,6 +419,7 @@ func _hall() -> void:
 func _side_rooms(hall: Color) -> void:
 	for side: float in [-1.0, 1.0]:
 		var glow := COLD_CORE if side < 0.0 else TIDE
+		var fire := Props.FIRE if side < 0.0 else TIDE
 		var stone := hall.lerp(Color(0.42, 0.38, 0.34), 0.5) if side < 0.0 else BLOCKS.lerp(Color(0.2, 0.4, 0.46), 0.4)
 		# The lintel over the door, and a carved frame on the hall's side.
 		s.box(Vector3(0.9, 4.6, 4.2), Vector3(side * 18.5, 6.3, -187), hall)
@@ -421,7 +429,7 @@ func _side_rooms(hall: Color) -> void:
 		var near := side * 18.9
 		var far := side * 39.0
 		s.box(Vector3(20.6, 0.3, 18.4), Vector3(side * 29.0, -0.16, -187), stone.darkened(0.6))
-		Props.flagstones(s, Rect2(minf(near, far), -196, 20.1, 18), 1.6, 0.045, stone.lightened(0.05))
+		Props.flagstones(s, Rect2(minf(near, far), -196, 20.1, 18), 0.045, stone.lightened(0.05))
 		for wall: Array in [[Vector3(near, 0, -178), Vector3(far, 0, -178), Vector3(0, 0, -1)], [Vector3(near, 0, -196), Vector3(far, 0, -196), Vector3(0, 0, 1)], [Vector3(far, 0, -196), Vector3(far, 0, -178), Vector3(-side, 0, 0)]]:
 			var a: Vector3 = wall[0]
 			var b: Vector3 = wall[1]
@@ -432,7 +440,7 @@ func _side_rooms(hall: Color) -> void:
 			var toward: Vector3 = wall[2]
 			var behind := (a + b) * 0.5 - toward * 0.35 + Vector3(0, 3.4, 0)
 			s.box(Vector3(maxf(absf(b.x - a.x), 0.5), 6.8, maxf(absf(b.z - a.z), 0.5)), behind, stone.darkened(0.5))
-			Props.block_wall(s, a, b, 6.8, toward, stone, Vector2(1.9, 0.95), 0.5)
+			Props.block_wall(s, a, b, 6.8, toward, stone, 0.5)
 			s.begin(Vector3(0, 6.2, 0))
 			Props.cliff(s, a - toward * 0.4, b - toward * 0.4, 4.0, toward, CLIFF, HEATH, 1.6, 5.0)
 			s.end()
@@ -447,7 +455,7 @@ func _side_rooms(hall: Color) -> void:
 						for k in 5:
 							if s.rng.randf() < 0.8:
 								Props.skull(s, Vector3(-1.3 + k * 0.64, y + 0.08, 0.36), s.rng.randf_range(-20, 20), 1.2)
-					Props.candles(s, Vector3(1.4, 0, 0.9), 4, COLD_CORE)
+					Props.candles(s, Vector3(1.4, 0, 0.9), 4)
 					s.end()
 			for z: float in [-181.4, -192.6]:
 				Props.sarcophagus(s, Vector3(-34.6, 0, z), 90, stone.lightened(0.1), COLD_CORE, true)
@@ -458,6 +466,8 @@ func _side_rooms(hall: Color) -> void:
 			# Broken pillars, drowned statues' plinths and weed on everything.
 			for p: Array in [[Vector3(23.0, 0, -181.0), false], [Vector3(23.0, 0, -193.0), true], [Vector3(34.4, 0, -181.0), true], [Vector3(34.4, 0, -193.0), false]]:
 				Props.pillar(s, p[0], 6.4, 0.6, stone.lightened(0.1), TIDE, p[1])
+			for z: float in [-179.6, -194.4]:
+				Props.statue(s, Vector3(37.6, 0, z), -90.0, 3.2, stone.lightened(0.15))
 			for i in 16:
 				var f := -1.0 if i % 2 == 0 else 1.0
 				s.begin(Vector3(20.4 + i * 1.15, s.rng.randf_range(4.4, 6.6), -187 + f * 8.6))
@@ -465,9 +475,13 @@ func _side_rooms(hall: Color) -> void:
 				s.end()
 			for i in 12:
 				Props.mushroom(s, Vector3(s.rng.randf_range(20, 38), 0, -187 + (8.3 if i % 2 == 0 else -8.3)), s.rng.randf_range(0.7, 1.5), Color(0.3, 0.42, 0.46), TIDE)
-		_torch(Vector3(far - side * 0.2, 3.4, -181.4), -90.0 * side, glow)
-		_torch(Vector3(far - side * 0.2, 3.4, -192.6), -90.0 * side, glow)
-		Scenery.lamp(root, Vector3(side * 34.0, 3.6, -187), glow, 2.6, 14.0, 0.0)
+		_torch(Vector3(far - side * 0.2, 3.4, -181.4), -90.0 * side, fire)
+		_torch(Vector3(far - side * 0.2, 3.4, -192.6), -90.0 * side, fire)
+		if side < 0.0:
+			for z: float in [-181.4, -192.6]:
+				Scenery.fire_light(root, Vector3(-37.6, 3.9, z), 2.6, 12.0)
+		else:
+			Scenery.lamp(root, Vector3(side * 34.0, 3.6, -187), glow, 2.6, 14.0, 0.0)
 		Scenery.shaft(root, Vector3(side * 27.0, 14, -190), Vector3(side * 28.0, 0.2, -186), glow, 0.2, 2.6)
 
 
@@ -590,7 +604,7 @@ func _morrigh() -> void:
 
 ## A round floor of ringed slabs, like a shield laid flat. Every piece stays under 5 cm.
 func _ring_floor(c: Vector3, radius: float, color: Color, area: Rect2) -> void:
-	Props.flagstones(s, area, 1.9, 0.03, color.darkened(0.12), func(x: float, z: float) -> bool: return Vector2(x - c.x, z - c.z).length() > radius + 0.4)
+	Props.flagstones(s, area, 0.03, color.darkened(0.12), func(x: float, z: float) -> bool: return Vector2(x - c.x, z - c.z).length() > radius + 0.4)
 	var r := 1.6
 	var ring := 0
 	s.cyl(1.5, 1.45, 0.045, c, color.lightened(0.1), 12)
@@ -621,7 +635,7 @@ func _causeway() -> void:
 	# The raised path: heavy blocks with a paved top.
 	s.box(Vector3(7.7, 0.4, 58), Vector3(0, 0.2, -271), BLOCKS.darkened(0.45))
 	s.begin(Vector3(0, 0.4, 0))
-	Props.flagstones(s, Rect2(-3.95, -300, 7.9, 58), 1.6, 0.04, BLOCKS.lightened(0.03), Callable(), 0.97)
+	Props.flagstones(s, Rect2(-3.95, -300, 7.9, 58), 0.04, BLOCKS.lightened(0.03))
 	s.end()
 	for side: float in [-1.0, 1.0]:
 		var z := -242.0
@@ -638,7 +652,7 @@ func _causeway() -> void:
 		s.box(Vector3(1.3, 0.3, 2.2), p + Vector3(0, 0.14, 0), BLOCKS, Vector3(s.rng.randf_range(-6, 6), s.rng.randf_range(-14, 14), s.rng.randf_range(-8, 8)))
 		Props.standing_stone(s, p + Vector3(0, -0.2, -1.5), s.rng.randf_range(1.5, 2.2), 1.0, BLOCKS.lightened(0.06), "runes" if i % 3 == 0 else "", TIDE.darkened(0.2), 0, Vector2(s.rng.randf_range(-12, 10), s.rng.randf_range(-12, 12)))
 		if i % 4 == 1:
-			Props.candles(s, p + Vector3(0.2, 0.3, 0.3), 4, COLD_CORE)
+			Props.candles(s, p + Vector3(0.2, 0.3, 0.3), 4)
 	for i in 6:
 		for side: float in [-1.0, 1.0]:
 			var broken := (i + int(side > 0)) % 3 != 0
@@ -657,11 +671,11 @@ func _causeway() -> void:
 		s.begin(Vector3(side * 13.7, s.rng.randf_range(3.4, 5.4), -245 - i * 4.6), 90)
 		Props.hanging(s, Vector3.ZERO, 2.2, 7, 0.8, KELP)
 		s.end()
-	_torch(Vector3(-13.8, 3.2, -260), 90, TIDE)
-	_torch(Vector3(13.8, 3.2, -285), -90, TIDE)
+	_torch(Vector3(-13.8, 3.2, -260), 90, Props.FIRE)
+	_torch(Vector3(13.8, 3.2, -285), -90, Props.FIRE)
 	s.commit(root, 0.6)
-	Scenery.lamp(root, Vector3(-11.5, 3.6, -260), TIDE, 2.4, 13.0, 0.0)
-	Scenery.lamp(root, Vector3(11.5, 3.6, -285), TIDE, 2.4, 13.0, 0.0)
+	Scenery.fire_light(root, Vector3(-13.2, 3.9, -260), 3.4)
+	Scenery.fire_light(root, Vector3(13.2, 3.9, -285), 3.4)
 	Scenery.mist(root, Vector3(0, 0.7, -271), Vector3(24, 0.4, 54), 15, Color(0.5, 0.66, 0.74, 0.12), Vector2(4, 8))
 	Scenery.fireflies(root, Vector3(0, 1.0, -271), Vector3(24, 1.4, 54), 26, TIDE)
 
@@ -679,8 +693,8 @@ func _tomb() -> void:
 	s = Sculpt.new(65)
 	_cross_wall(-300, 50, 10, 6.4, BLOCKS)
 	Props.gateway(s, Vector3(0, 0, -300), 9.4, 5.6, BLOCKS.lightened(0.08), Props.LANTERN, 2.0)
-	_barrow_walls(-300.6, -354, 50, 9.4, BLOCKS.darkened(0.04), Vector2(2.4, 1.25))
-	Props.block_wall(s, Vector3(-25, 0, -354), Vector3(25, 0, -354), 9.4, Vector3(0, 0, 1), BLOCKS.darkened(0.04), Vector2(2.4, 1.25), 0.5)
+	_barrow_walls(-300.6, -354, 50, 9.4, BLOCKS.darkened(0.04))
+	Props.block_wall(s, Vector3(-25, 0, -354), Vector3(25, 0, -354), 9.4, Vector3(0, 0, 1), BLOCKS.darkened(0.04), 0.5)
 	s.begin(Vector3(0, 8.9, 0))
 	Props.cliff(s, Vector3(-26, 0, -354.4), Vector3(26, 0, -354.4), 5.0, Vector3(0, 0, 1), CLIFF, HEATH, 2.0)
 	s.end()
@@ -702,14 +716,13 @@ func _tomb() -> void:
 		# Grave goods: gold, weapons, urns.
 		for k in 2:
 			var p := Vector3(side * (13.4 + k * 5.2), 0, -351.6)
-			s.ball(Vector3(1.7, 0.75, 1.2), p, Color(0.85, 0.62, 0.22), 0.12, 2)
-			for i in 14:
-				var a := s.rng.randf() * TAU
-				s.cyl(0.13, 0.13, 0.04, p + Vector3(cos(a) * 1.9, 0.02, sin(a) * 1.4), Color(0.92, 0.7, 0.28), 7)
+			Props.hoard(s, p, Vector3(1.6, 0.62, 1.15))
 			Props.sword(s, p + Vector3(0.4, 0.5, 0.2), 1.7, Vector3(12, 0, -20))
 			Props.spear(s, p + Vector3(-0.6, 0.3, 0), 2.6, Vector3(8, 0, 16))
 			Props.shield(s, p + Vector3(-0.2, 0.75, 0.95), 0.5, Color(0.2, 0.34, 0.44), Color(0.72, 0.6, 0.32), Vector3(-30, 0, 0))
 			Props.urn(s, p + Vector3(1.9, 0, 0.8), 1.3)
+			if k == 0:
+				Props.chest(s, p + Vector3(side * -2.1, 0, 0.2), side * 14.0, 1.35, true)
 	# His sworn men lie along the side walls.
 	for side: float in [-1.0, 1.0]:
 		for i in 4:
@@ -718,11 +731,10 @@ func _tomb() -> void:
 	for i in 6:
 		var a := TAU * i / 6.0
 		var p := c + Vector3(cos(a) * 23.0, 0, sin(a) * 23.0)
-		Props.brazier(s, p, 1.7, TIDE, COLD_CORE)
+		Props.brazier(s, p, 1.7)
 	s.commit(root, 0.4)
 	for i in 6:
 		var a := TAU * i / 6.0
 		var p := c + Vector3(cos(a) * 23.0, 2.6, sin(a) * 23.0)
-		Scenery.lamp(root, p, Color(0.5, 0.85, 1.0), 2.4, 13.0)
-		Scenery.embers(root, p - Vector3(0, 0.6, 0), Color(0.5, 0.85, 1.0))
+		Scenery.fire_light(root, p)
 	Scenery.motes(root, c + Vector3(0, 3, 0), Vector3(44, 5, 44), 50, {"color": Color(0.6, 0.85, 1.0), "bright": 1.2, "travel": Vector3(0, 1.0, 0), "wander": 0.8, "life": 9.0, "size": Vector2(0.03, 0.08), "hard": 0.4})

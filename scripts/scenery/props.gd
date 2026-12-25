@@ -2,17 +2,23 @@ class_name Props
 extends RefCounted
 ## The prop library: every barrel, longship, rune-stone and brazier in the game, drawn into a
 ## Sculpt. Nothing here collides; levels add plain collision shapes where something should block.
-## All props stand on y = 0 and face +z.
+## All props stand on y = 0 and face +z. Some are photo-scanned models (Sculpt.place), the rest are
+## shapes that wear a scan. The alpha of a colour here names its material (see Sculpt.Stuff).
 
-const WOOD := Color(0.46, 0.33, 0.21)
-const DARK_WOOD := Color(0.30, 0.21, 0.14)
-const PALE_WOOD := Color(0.62, 0.5, 0.35)
-const IRON := Color(0.27, 0.28, 0.31)
-const BRONZE := Color(0.62, 0.45, 0.22)
-const ROPE := Color(0.62, 0.53, 0.37)
+const WOOD := Color(0.46, 0.33, 0.21, 2.0 + Sculpt.Stuff.WOOD)
+const DARK_WOOD := Color(0.30, 0.21, 0.14, 2.0 + Sculpt.Stuff.WOOD)
+const PALE_WOOD := Color(0.62, 0.5, 0.35, 2.0 + Sculpt.Stuff.WOOD)
+const IRON := Color(0.27, 0.28, 0.31, 2.0 + Sculpt.Stuff.IRON)
+const BRONZE := Color(0.62, 0.45, 0.22, 2.0 + Sculpt.Stuff.BRONZE)
+const ROPE := Color(0.62, 0.53, 0.37, 2.0 + Sculpt.Stuff.ROPE)
 const STONE := Color(0.5, 0.51, 0.53)
-const MOSS := Color(0.34, 0.42, 0.22)
-const BONE := Color(0.8, 0.76, 0.64)
+const MOSS := Color(0.34, 0.42, 0.22, 2.0 + Sculpt.Stuff.LAND)
+const BONE := Color(0.8, 0.76, 0.64, 2.0 + Sculpt.Stuff.BONE)
+const CLOTH := Color(0.64, 0.55, 0.4, 2.0 + Sculpt.Stuff.CLOTH)
+const HAY := Color(0.78, 0.65, 0.33, 2.0 + Sculpt.Stuff.HAY)
+const CLAY := Color(0.5, 0.33, 0.24, 2.0 + Sculpt.Stuff.BONE)
+const WAX := Color(0.85, 0.78, 0.6, 2.0 + Sculpt.Stuff.WAX)
+const GOLD := Color(0.95, 0.72, 0.3, 2.0 + Sculpt.Stuff.GOLD)
 const RUNE_BLUE := Color(0.35, 0.85, 1.0)
 const FIRE := Color(1.0, 0.55, 0.18)
 const FIRE_CORE := Color(1.0, 0.85, 0.45)
@@ -21,8 +27,22 @@ const LANTERN := Color(1.0, 0.72, 0.34)
 
 # ------------------------------------------------------------ stone
 
+## A scanned boulder; pebbles and footings are small enough to be shaped in code.
 static func rock(s: Sculpt, at: Vector3, r: float, color: Color = STONE, squash: float = 0.7) -> void:
-	s.ball(Vector3(r * s.rng.randf_range(0.85, 1.2), r * squash, r * s.rng.randf_range(0.85, 1.2)), at + Vector3(0, r * squash * 0.45, 0), color, 0.16, 1 if r > 0.35 else 0, Vector3(0, s.rng.randf() * 360.0, s.rng.randf_range(-12, 12)))
+	var turn := s.rng.randf() * 360.0
+	if r < 0.55:
+		s.ball(Vector3(r * s.rng.randf_range(0.85, 1.2), r * squash, r * s.rng.randf_range(0.85, 1.2)), at + Vector3(0, r * squash * 0.45, 0), color, 0.16, 1, Vector3(0, turn, s.rng.randf_range(-12, 12)))
+		return
+	boulder(s, at, Vector3(r * 2.2, r * squash * 1.75, r * 2.0), turn, color)
+
+
+## A scanned rock stretched to `size` metres (wide, high, deep), sunk a little into the ground.
+static func boulder(s: Sculpt, at: Vector3, size: Vector3, turn: float, color: Color = STONE) -> void:
+	var set_name: StringName = &"boulders" if s.rng.randf() < 0.65 else &"crags"
+	var part := s.rng.randi_range(0, 6)
+	var box: Vector3 = (Sculpt.parts(set_name)[part % Sculpt.parts(set_name).size()] as Mesh).get_aabb().size
+	var b := Basis(Vector3.UP, deg_to_rad(turn)) * Basis.from_scale(Vector3(size.x / box.x, size.y / box.y, size.z / box.z))
+	s.place(set_name, part, Transform3D(b, at - Vector3(0, size.y * 0.1, 0)), Color(color, 0.8))
 
 
 ## A heap of rocks, biggest first.
@@ -38,34 +58,12 @@ static func rocks(s: Sculpt, at: Vector3, r: float, count: int, color: Color = S
 static func standing_stone(s: Sculpt, at: Vector3, height: float, width: float, color: Color = STONE, face: String = "", glow: Color = RUNE_BLUE, turn: float = 0.0, lean: Vector2 = Vector2.ZERO) -> void:
 	s.begin(at, turn, 1.0, lean)
 	var depth := width * 0.62
-	var levels := 5
-	var rings: Array = []
-	for i in levels + 1:
-		var t := float(i) / levels
-		var w := width * (1.0 - 0.28 * t * t) * s.rng.randf_range(0.95, 1.05)
-		var d := depth * (1.0 - 0.3 * t * t)
-		var y := t * height * 0.93
-		var cut := 0.28
-		var o := s.rng.randf_range(-0.04, 0.04) * width
-		var ring: Array[Vector3] = [
-			Vector3(-w * 0.5 + w * cut, y, d * 0.5), Vector3(w * 0.5 - w * cut, y, d * 0.5), Vector3(w * 0.5 + o, y, d * 0.5 - d * cut), Vector3(w * 0.5 + o, y, -d * 0.5 + d * cut),
-			Vector3(w * 0.5 - w * cut, y, -d * 0.5), Vector3(-w * 0.5 + w * cut, y, -d * 0.5), Vector3(-w * 0.5 + o, y, -d * 0.5 + d * cut), Vector3(-w * 0.5 + o, y, d * 0.5 - d * cut)]
-		rings.append(ring)
-	var had_edges := s.worn_edges
-	s.worn_edges = false
-	for i in levels:
-		for k in 8:
-			var j := (k + 1) % 8
-			# The narrow cut corners are rubbed lighter.
-			s.quad(rings[i][k], rings[i][j], rings[i + 1][j], rings[i + 1][k], s.vary(color if k % 2 == 0 else color.lightened(0.12), 0.08))
-	s.worn_edges = had_edges
-	var tip := Vector3(width * 0.12, height, 0)
-	for k in 8:
-		s.tri(rings[levels][k], rings[levels][(k + 1) % 8], tip, s.vary(color.lerp(MOSS, 0.35), 0.08))
+	_weathered_stone(s, height, width, depth, Color(color, 2.0 + Sculpt.Stuff.ROCK))
 	# Moss skirt.
 	for i in 5:
 		var a := TAU * i / 5.0 + s.rng.randf()
 		s.ball(Vector3(0.3, 0.12, 0.3) * width, Vector3(cos(a) * width * 0.5, 0.06, sin(a) * depth * 0.55), MOSS, 0.2, 0)
+		s.card(Sculpt.Leaf.GRASS, Vector3(cos(a) * width * 0.6, 0, sin(a) * depth * 0.7), Vector3(cos(a) * 0.1, 0.45, sin(a) * 0.1), Vector3(-sin(a), 0, cos(a)) * 0.3, MOSS, Vector3.UP)
 	if face != "":
 		s.layer = Sculpt.Layer.GLOW
 		var z := depth * 0.5 + 0.03
@@ -79,6 +77,63 @@ static func standing_stone(s: Sculpt, at: Vector3, height: float, width: float, 
 				RuneShapes.rune(s, first + i * 5, Vector3(0, height * 0.2 + i * h, z), h * 0.76, glow)
 		s.layer = Sculpt.Layer.SOLID
 	s.end()
+
+
+## The stone's body: a slab with rounded corners, chipped sides and a slanting, broken top.
+static func _weathered_stone(s: Sculpt, height: float, width: float, depth: float, color: Color) -> void:
+	var rows := 12
+	var sides := 20
+	var noise := FastNoiseLite.new()
+	noise.seed = s.rng.randi() % 10000
+	noise.frequency = 0.9 / maxf(width, 0.4)
+	noise.fractal_octaves = 3
+	var slant := s.rng.randf_range(-0.12, 0.12) * height
+	var grid: Array[Array] = []
+	for iy in rows + 1:
+		var ring: Array[Vector3] = []
+		var t := float(iy) / rows
+		# The last rows close over the top.
+		var close := 1.0 - pow(maxf(t - 0.86, 0.0) / 0.14, 2.0) * 0.93
+		for k in sides:
+			var a := TAU * k / sides
+			var x := signf(cos(a)) * pow(absf(cos(a)), 0.42) * width * 0.5 * (1.0 - 0.24 * t * t) * close
+			var z := signf(sin(a)) * pow(absf(sin(a)), 0.42) * depth * 0.5 * (1.0 - 0.18 * t) * lerpf(close, 1.0, 0.35)
+			var y := t * height + slant * t * t * x / width
+			var rough := noise.get_noise_3d(x * 1.4, y, z * 1.4)
+			# The carved face stays nearly flat; the sides are chipped.
+			var chip := rough * width * (0.03 if z > depth * 0.36 and absf(x) < width * 0.36 else 0.16)
+			ring.append(Vector3(x, y, z) + Vector3(cos(a), 0, sin(a)) * chip)
+		grid.append(ring)
+	rounded(s, grid, color)
+
+
+## Skins a stack of rings (each an array of points round the shape, bottom to top) with soft normals.
+static func rounded(s: Sculpt, grid: Array[Array], color: Color, closed: bool = true) -> void:
+	var rows := grid.size()
+	var sides := grid[0].size()
+	var ways: Array[Array] = []
+	for iy in rows:
+		var line: Array[Vector3] = []
+		for k in sides:
+			var before := posmod(k - 1, sides) if closed else maxi(k - 1, 0)
+			var after := (k + 1) % sides if closed else mini(k + 1, sides - 1)
+			var across: Vector3 = grid[iy][after] - grid[iy][before]
+			var along: Vector3 = grid[mini(iy + 1, rows - 1)][k] - grid[maxi(iy - 1, 0)][k]
+			var n := along.cross(across).normalized()
+			line.append(n if n != Vector3.ZERO else Vector3.UP)
+		ways.append(line)
+	var c := s.vary(color)
+	for iy in rows - 1:
+		for k in sides if closed else sides - 1:
+			var j := (k + 1) % sides
+			s.smooth_tri([grid[iy][j], grid[iy][k], grid[iy + 1][k]], [ways[iy][j], ways[iy][k], ways[iy + 1][k]], [c, c, c])
+			s.smooth_tri([grid[iy][j], grid[iy + 1][k], grid[iy + 1][j]], [ways[iy][j], ways[iy + 1][k], ways[iy + 1][j]], [c, c, c])
+	if closed:
+		var top := Vector3.ZERO
+		for p: Vector3 in grid[rows - 1]:
+			top += p / sides
+		for k in sides:
+			s.tri(top, grid[rows - 1][(k + 1) % sides], grid[rows - 1][k], c)
 
 
 ## Loose cut blocks from a fallen wall.
@@ -114,149 +169,129 @@ static func pillar(s: Sculpt, at: Vector3, height: float, r: float, color: Color
 	s.end()
 
 
-## A run of dry-stone wall from a to b, up to `height`, with stones jutting out toward `toward`.
-static func block_wall(s: Sculpt, a: Vector3, b: Vector3, height: float, toward: Vector3, color: Color, block: Vector2 = Vector2(1.9, 0.95), ragged: float = 0.6) -> void:
-	var along := b - a
-	var length := along.length()
-	along /= length
-	var y := 0.0
-	var course := 0
-	while y < height:
-		var h := block.y * s.rng.randf_range(0.8, 1.15)
-		var x := -block.x * s.rng.randf_range(0.0, 0.6)
-		while x < length:
-			var w := block.x * s.rng.randf_range(0.65, 1.35)
-			var x0 := maxf(x, 0.0)
-			var x1 := minf(x + w, length)
-			if x1 - x0 > 0.15 and not (y + h > height - ragged * 1.5 and s.rng.randf() < ragged * 0.5):
-				var out := s.rng.randf_range(0.02, 0.2)
-				var gap := 0.035
-				var p0 := a + along * (x0 + gap) + Vector3(0, y + gap, 0)
-				var p1 := a + along * (x1 - gap) + Vector3(0, y + gap, 0)
-				var p2 := p1 + Vector3(0, h - gap * 2.0, 0)
-				var p3 := p0 + Vector3(0, h - gap * 2.0, 0)
-				_raised_face(s, p0, p1, p2, p3, toward, out, s.vary(color, 0.13))
-			x += w
-		y += h
-		course += 1
+## A run of scanned stone wall from a to b, up to `height`, with stones jutting out toward `toward`.
+## `ragged` metres of its top are broken away. `kind` is a wall in data/scenery/stuff/.
+static func block_wall(s: Sculpt, a: Vector3, b: Vector3, height: float, toward: Vector3, color: Color, ragged: float = 0.6, kind: String = "wall_blocks") -> void:
+	s.panel(a, b, height, toward, color, kind, ragged)
 
 
-## A face pushed out of a wall, with sloped edges. Points run along the wall, bottom then top.
-static func _raised_face(s: Sculpt, p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, toward: Vector3, out: float, c: Color) -> void:
-	var m := (p0 + p2) * 0.5
-	var o := toward * out
-	var q: Array[Vector3] = [p0.lerp(m, 0.08) + o, p1.lerp(m, 0.08) + o, p2.lerp(m, 0.08) + o, p3.lerp(m, 0.08) + o]
-	var p: Array[Vector3] = [p0, p1, p2, p3]
-	if (p1 - p0).cross(p3 - p0).dot(toward) < 0.0:
-		p = [p1, p0, p3, p2]
-		q = [q[1], q[0], q[3], q[2]]
-	s.quad(q[0], q[1], q[2], q[3], c)
-	for i in 4:
-		var j := (i + 1) % 4
-		s.quad(p[i], p[j], q[j], q[i], c.darkened(0.25 if i == 0 else 0.1))
 
-
-## A natural cliff from a to b: rough facets leaning back from `toward`, ending in a jagged top.
+## A natural cliff from a to b, leaning back from `toward` and ending in a broken top. High cliffs
+## get whole scanned rock faces set into them.
 static func cliff(s: Sculpt, a: Vector3, b: Vector3, height: float, toward: Vector3, color: Color, top_color: Color, depth: float = 1.6, cap_depth: float = 5.5) -> void:
 	var along := b - a
 	var length := along.length()
-	var nx := maxi(2, ceili(length / 2.2))
-	var ny := maxi(3, ceili(height / 1.8))
-	var grid: Array[PackedVector3Array] = []
-	for iy in ny + 1:
-		var row := PackedVector3Array()
+	if along.cross(Vector3.UP).dot(toward) < 0.0:
+		var swap := a
+		a = b
+		b = swap
+		along = -along
+	along /= length
+	var nx := maxi(3, ceili(length / 0.9))
+	var ny := maxi(4, ceili(height / 0.8))
+	var noise := FastNoiseLite.new()
+	noise.seed = s.rng.randi() % 10000
+	noise.frequency = 0.16
+	noise.fractal_type = FastNoiseLite.FRACTAL_RIDGED
+	noise.fractal_octaves = 3
+	var thin := cap_depth < 2.0
+	var cap_rows := 2 if thin else 4
+	var rows := ny + cap_rows + (1 if thin else 0)
+	var grid: Array[Array] = []
+	var tints: Array[Array] = []
+	for iy in rows + 1:
+		var row: Array[Vector3] = []
+		var line: Array[Color] = []
 		for ix in nx + 1:
-			var t := float(ix) / nx
-			var v := float(iy) / ny
-			var edge := 0.0 if ix == 0 or ix == nx else 1.0
-			var p := a + along * (t + s.rng.randf_range(-0.3, 0.3) / nx * edge)
-			var back := v * v * depth + s.rng.randf_range(0.0, 0.9) * (0.4 if iy == 0 else 1.0)
-			p -= toward * back
-			p.y = v * height * (1.0 + (s.rng.randf_range(-0.2, 0.25) if iy == ny else 0.0)) + (s.rng.randf_range(-0.4, 0.4) if iy > 0 and iy < ny else 0.0)
-			row.push_back(p)
+			var x := length * ix / nx
+			var v := minf(float(iy) / ny, 1.0)
+			var y := v * height
+			var end := minf(minf(x, length - x) / 2.5, 1.0)
+			# Ledges: the rock steps back in shelves, never forward past the line it stands on.
+			var rough := noise.get_noise_2d(x + a.x + a.z, y * 1.7 + a.x) * 0.5 + 0.5
+			var shelf := floorf(v * 4.0 + rough * 1.2) / 5.0
+			var back := lerpf(v * v, shelf, 0.45) * depth + (1.0 - rough) * minf(depth, 1.6) * (0.35 if iy == 0 else 0.9)
+			var crown := (noise.get_noise_2d(x * 0.9 + 70.0, a.z) * 0.22 + 0.02) * height * minf(v * 1.4, 1.0) * v * (0.25 + 0.75 * end)
+			# Behind the scanned faces, which stand on the line itself.
+			back += 1.5 if height >= 7.0 else 0.9 if height >= 3.0 else 0.0
+			var p := a + along * x - toward * back + Vector3(0, y + crown, 0)
+			var tint := color.lerp(top_color, 0.35 * v * rough)
+			if iy > ny:
+				var k := minf(float(iy - ny) / cap_rows, 1.0)
+				p -= toward * cap_depth * k * (0.8 + 0.4 * rough)
+				p.y += k * cap_depth * 0.16 * rough - (1.0 - end) * height * 0.4 * k
+				tint = top_color
+				if iy > ny + cap_rows:
+					p.y = a.y
+					tint = color
+			row.append(p)
+			line.append(Color(tint, 2.0 + Sculpt.Stuff.LAND))
 		grid.append(row)
-	# A cap that slopes away, so the top reads as ground and not as cardboard.
-	var cap := PackedVector3Array()
-	for p in grid[ny]:
-		cap.push_back(p - toward * cap_depth * s.rng.randf_range(0.75, 1.25) + Vector3(0, s.rng.randf_range(-0.05, 0.25) * cap_depth, 0))
-	# The hill rounds off at its two ends.
-	for ix: int in [0, nx]:
-		cap[ix].y -= height * 0.4
-	grid.append(cap)
-	# A thin wall between two areas can be seen from behind, so it gets a back as well.
-	if cap_depth < 2.0:
-		var foot := PackedVector3Array()
-		for p in cap:
-			foot.push_back(Vector3(p.x, a.y, p.z) - toward * 0.4)
-		grid.append(foot)
-	var flip := along.cross(Vector3.UP).dot(toward) < 0.0
-	for iy in grid.size() - 1:
-		for ix in nx:
-			var c := top_color if iy == ny else color if iy > ny else color.lerp(top_color, 0.25 * float(iy) / ny if s.rng.randf() > 0.25 else 0.55 * float(iy) / ny)
-			var p0 := grid[iy][ix]
-			var p1 := grid[iy][ix + 1]
-			var p2 := grid[iy + 1][ix + 1]
-			var p3 := grid[iy + 1][ix]
-			if flip:
-				s.tri(p1, p0, p3, s.vary(c, 0.12))
-				s.tri(p1, p3, p2, s.vary(c, 0.12))
-			else:
-				s.tri(p0, p1, p2, s.vary(c, 0.12))
-				s.tri(p0, p2, p3, s.vary(c, 0.12))
+		tints.append(line)
+	land_grid(s, grid, tints)
 	# Close both ends, so a cliff seen from the side is a hill and not a sheet of paper.
 	for ix: int in [0, nx]:
-		var last := grid[grid.size() - 1][ix]
+		var last: Vector3 = grid[rows][ix]
 		var base := Vector3(last.x, a.y, last.z)
-		for iy in grid.size() - 1:
-			var q0 := grid[iy][ix]
-			var q1 := grid[iy + 1][ix]
-			var c := s.vary(color.lerp(top_color, 0.3), 0.1)
-			s.tri(base, q0, q1, c)
-			s.tri(base, q1, q0, c)
+		for iy in rows:
+			var c := Color(color.lerp(top_color, 0.3), 2.0 + Sculpt.Stuff.LAND)
+			s.tri(base, grid[iy][ix], grid[iy + 1][ix], c)
+			s.tri(base, grid[iy + 1][ix], grid[iy][ix], c)
+	if height >= 3.0:
+		# A rock stands over each cut end.
+		for side: float in [0.0, 1.0]:
+			var end_at := a + along * length * side - toward * (1.9 + minf(cap_depth, 3.0) * 0.4)
+			var lump := (Sculpt.parts(&"boulders")[0] as Mesh).get_aabb().size
+			var set_to := Basis(Vector3.UP, atan2(toward.x, toward.z)) * Basis.from_scale(Vector3(3.0, height * 1.02, 3.0 + minf(cap_depth, 3.0)) / lump)
+			s.place(&"boulders", 0, Transform3D(set_to, end_at), Color(color, 0.85))
+		_rock_faces(s, a, along, length, height, toward, color)
 
 
-## Uneven flagstones filling a rectangle, set in rows. `keep(x, z)` can leave gaps.
-static func flagstones(s: Sculpt, area: Rect2, size: float, height: float, color: Color, keep: Callable = Callable(), fill: float = 0.94) -> void:
-	var z := area.position.y
-	while z < area.end.y - 0.1:
-		var d := minf(size * s.rng.randf_range(0.8, 1.15), area.end.y - z)
-		var x := area.position.x - size * s.rng.randf() * 0.5
-		while x < area.end.x - 0.1:
-			var w := size * s.rng.randf_range(0.75, 1.5)
-			var x0 := maxf(x, area.position.x)
-			var x1 := minf(x + w, area.end.x)
-			var at := Vector3((x0 + x1) * 0.5, 0, z + d * 0.5)
-			if x1 - x0 > size * 0.3 and s.rng.randf() < fill and (not keep.is_valid() or keep.call(at.x, at.z)):
-				var hx := (x1 - x0) * 0.5 - 0.03
-				var hz := d * 0.5 - 0.03
-				var n := 0.13 * size
-				var pts := PackedVector2Array([
-					Vector2(-hx + s.rng.randf() * n, -hz + s.rng.randf() * n), Vector2(hx - s.rng.randf() * n, -hz + s.rng.randf() * n),
-					Vector2(hx - s.rng.randf() * n, hz - s.rng.randf() * n), Vector2(-hx + s.rng.randf() * n, hz - s.rng.randf() * n)])
-				s.paver(at, pts, height * s.rng.randf_range(0.7, 1.0), color)
-			x += w
-		z += d
+## Scanned rock faces standing side by side along a cliff, with fallen boulders at their feet.
+static func _rock_faces(s: Sculpt, a: Vector3, along: Vector3, length: float, height: float, toward: Vector3, color: Color) -> void:
+	var x := 0.0
+	var tall_one := height >= 7.0
+	# The scans' real sizes (wide, high, deep); their fronts look along +z.
+	var real := Vector3(10.21, 10.52, 5.25) if tall_one else Vector3(8.28, 4.96, 4.39)
+	while x < length - 1.0:
+		var wide := minf(s.rng.randf_range(7.0, 10.0) if tall_one else s.rng.randf_range(4.5, 7.0), length - x)
+		var tall := height * s.rng.randf_range(0.85, 1.1)
+		var deep := 3.4 if tall_one else 2.6
+		var b := Basis(Vector3.UP.cross(toward), Vector3.UP, toward) * Basis.from_euler(Vector3(0, s.rng.randf_range(-0.16, 0.16), 0)) * Basis.from_scale(Vector3(wide * 1.3, tall, deep) / real)
+		s.place(&"cliff_tall" if tall_one else &"cliff_ledge", 0, Transform3D(b, a + along * (x + wide * 0.5) - toward * (deep * 0.5 + 0.15) - Vector3(0, tall * 0.04, 0)), Color(color, 0.88))
+		x += wide * 0.9
+	if tall_one:
+		for i in int(length / 3.2):
+			var k := s.rng.randf_range(0.4, 1.3)
+			boulder(s, a + along * s.rng.randf_range(0.5, length - 0.5) - toward * k * 0.35, Vector3(k * 1.4, k, k * 1.1), s.rng.randf() * 360.0, color)
 
 
-## Round cobbles, like a worn town street.
-static func cobbles(s: Sculpt, area: Rect2, size: float, height: float, color: Color, keep: Callable = Callable()) -> void:
-	var row := 0
-	var z := area.position.y + size * 0.5
-	while z < area.end.y:
-		var x := area.position.x + (size * 0.5 if row % 2 == 0 else size)
-		while x < area.end.x:
-			var at := Vector3(x + s.rng.randf_range(-0.12, 0.12) * size, 0, z + s.rng.randf_range(-0.12, 0.12) * size)
-			if not keep.is_valid() or keep.call(at.x, at.z):
-				var pts := PackedVector2Array()
-				var o := s.rng.randf()
-				for i in 6:
-					var a := TAU * (i + o) / 6.0
-					var r := size * s.rng.randf_range(0.47, 0.58)
-					pts.push_back(Vector2(cos(a), sin(a)) * r)
-				s.paver(at, pts, height * s.rng.randf_range(0.55, 1.0), color)
-			x += size
-		z += size * 0.88
-		row += 1
+## Skins a grid of land points (rows from the bottom up) with soft normals and a colour per point.
+static func land_grid(s: Sculpt, grid: Array[Array], tints: Array[Array]) -> void:
+	var rows := grid.size()
+	var wide := grid[0].size()
+	var ways: Array[Array] = []
+	for iy in rows:
+		var line: Array[Vector3] = []
+		for ix in wide:
+			var across: Vector3 = grid[iy][mini(ix + 1, wide - 1)] - grid[iy][maxi(ix - 1, 0)]
+			var along: Vector3 = grid[mini(iy + 1, rows - 1)][ix] - grid[maxi(iy - 1, 0)][ix]
+			line.append(across.cross(along).normalized())
+		ways.append(line)
+	for iy in rows - 1:
+		for ix in wide - 1:
+			s.smooth_tri([grid[iy][ix], grid[iy][ix + 1], grid[iy + 1][ix + 1]], [ways[iy][ix], ways[iy][ix + 1], ways[iy + 1][ix + 1]], [tints[iy][ix], tints[iy][ix + 1], tints[iy + 1][ix + 1]])
+			s.smooth_tri([grid[iy][ix], grid[iy + 1][ix + 1], grid[iy + 1][ix]], [ways[iy][ix], ways[iy + 1][ix + 1], ways[iy + 1][ix]], [tints[iy][ix], tints[iy + 1][ix + 1], tints[iy + 1][ix]])
+
+
+## Scanned flagstones filling a rectangle. `keep(x, z)` can leave gaps.
+static func flagstones(s: Sculpt, area: Rect2, height: float, color: Color, keep: Callable = Callable(), kind: Sculpt.Stuff = Sculpt.Stuff.FLAGS, ragged: float = 0.0) -> void:
+	s.sheet(area, height, kind, color, keep, ragged, 0.5 if ragged > 0.0 or keep.is_valid() else 1.0)
+
+
+## A worn cobbled street. It breaks up into loose stones along its edges.
+static func cobbles(s: Sculpt, area: Rect2, height: float, color: Color, keep: Callable = Callable()) -> void:
+	s.sheet(area, height, Sculpt.Stuff.COBBLES, color, keep, 1.1, 0.5)
 
 
 static func stalactite(s: Sculpt, at: Vector3, length: float, r: float, color: Color) -> void:
@@ -265,16 +300,8 @@ static func stalactite(s: Sculpt, at: Vector3, length: float, r: float, color: C
 
 # ------------------------------------------------------------ light
 
-static func flame(s: Sculpt, at: Vector3, size: float, outer: Color = FIRE, core: Color = FIRE_CORE) -> void:
-	var was := s.layer
-	s.layer = Sculpt.Layer.GLOW
-	s.sway(1.0, at.y + size * 0.25, size)
-	for i in 3:
-		var a := TAU * i / 3.0 + s.rng.randf()
-		s.lathe([Vector2(0.0, 0), Vector2(size * 0.24, size * 0.3), Vector2(0.0, size * s.rng.randf_range(0.8, 1.15))], at + Vector3(cos(a), 0, sin(a)) * size * 0.16, outer, 5)
-	s.lathe([Vector2(0.0, 0), Vector2(size * 0.18, size * 0.22), Vector2(0.0, size * 0.75)], at + Vector3(0, 0.02, 0), core, 5)
-	s.sway(0.0)
-	s.layer = was
+static func flame(s: Sculpt, at: Vector3, size: float, outer: Color = FIRE, _core: Color = FIRE_CORE) -> void:
+	s.fire(at, size, outer, 1.0 if size < 0.25 else 0.0)
 
 
 ## An iron fire bowl on three legs.
@@ -284,8 +311,20 @@ static func brazier(s: Sculpt, at: Vector3, height: float = 1.2, outer: Color = 
 		var a := TAU * i / 3.0
 		s.tube([Vector3(cos(a) * 0.5, 0, sin(a) * 0.5), Vector3(cos(a) * 0.18, height * 0.5, sin(a) * 0.18), Vector3(cos(a) * 0.4, height, sin(a) * 0.4)], 0.045, 0.045, IRON, 4)
 	s.lathe([Vector2(0.12, 0), Vector2(0.42, 0.16), Vector2(0.5, 0.34), Vector2(0.44, 0.34), Vector2(0.3, 0.22)], Vector3(0, height - 0.15, 0), IRON, 8)
-	flame(s, Vector3(0, height + 0.08, 0), 0.85, outer, core)
+	_coals(s, Vector3(0, height + 0.06, 0), 0.34, outer)
+	flame(s, Vector3(0, height + 0.08, 0), 0.95, outer, core)
 	s.end()
+
+
+## A bed of glowing coals.
+static func _coals(s: Sculpt, at: Vector3, r: float, glow: Color) -> void:
+	for i in 14:
+		var a := TAU * i * 0.382
+		var d := r * sqrt(i / 14.0)
+		s.layer = Sculpt.Layer.GLOW if i % 3 == 0 else Sculpt.Layer.SOLID
+		var c := glow.darkened(0.55) if i % 3 == 0 else Color(0.07, 0.06, 0.06)
+		s.ball(Vector3(0.07, 0.05, 0.07), at + Vector3(cos(a) * d, (r - d) * 0.2, sin(a) * d), c, 0.2, 0)
+	s.layer = Sculpt.Layer.SOLID
 
 
 ## A torch in an iron bracket, for a wall facing `turn`.
@@ -335,25 +374,23 @@ static func lantern_string(s: Sculpt, a: Vector3, b: Vector3, count: int, sag: f
 		_lantern_body(s, p, colors[i % colors.size()], 0.75)
 
 
-static func candles(s: Sculpt, at: Vector3, count: int = 4, color: Color = FIRE_CORE) -> void:
+static func candles(s: Sculpt, at: Vector3, count: int = 4, color: Color = Color(1.0, 0.68, 0.32)) -> void:
 	for i in count:
 		var a := TAU * i / count + s.rng.randf()
 		var p := at + Vector3(cos(a), 0, sin(a)) * s.rng.randf_range(0.08, 0.28)
 		var h := s.rng.randf_range(0.12, 0.35)
-		s.cyl(0.05, 0.045, h, p, Color(0.85, 0.8, 0.66), 5)
-		flame(s, p + Vector3(0, h, 0), 0.16, color, color.lightened(0.4))
+		s.cyl(0.05, 0.045, h, p, WAX, 7)
+		flame(s, p + Vector3(0, h - 0.01, 0), 0.15, color, color.lightened(0.4))
 
 
 static func campfire(s: Sculpt, at: Vector3) -> void:
 	s.begin(at)
-	for i in 9:
-		var a := TAU * i / 9.0
-		rock(s, Vector3(cos(a) * 0.85, 0, sin(a) * 0.85), 0.26, STONE.darkened(0.2))
-	s.cyl(0.7, 0.7, 0.05, Vector3.ZERO, Color(0.12, 0.1, 0.09), 9)
+	s.place(&"fire_pit", 0, Transform3D(Basis.from_scale(Vector3(1.45, 1.1, 1.45)), Vector3.ZERO))
+	_coals(s, Vector3(0, 0.12, 0), 0.5, FIRE)
 	for i in 5:
 		var a := TAU * i / 5.0
 		s.tube([Vector3(cos(a) * 0.6, 0.08, sin(a) * 0.6), Vector3(cos(a + 0.3) * 0.05, 0.6, sin(a + 0.3) * 0.05)], 0.09, 0.07, DARK_WOOD, 5)
-	flame(s, Vector3(0, 0.15, 0), 1.15)
+	flame(s, Vector3(0, 0.15, 0), 1.25)
 	s.end()
 
 
@@ -374,17 +411,39 @@ static func crate(s: Sculpt, at: Vector3, size: float = 1.0, turn: float = 0.0, 
 	s.end()
 
 
-static func barrel(s: Sculpt, at: Vector3, size: float = 1.0, lying: float = -1.0, color: Color = WOOD) -> void:
-	s.begin(at, lying if lying >= 0.0 else s.rng.randf() * 360.0, size)
-	var turn := Vector3(90, 0, 0) if lying >= 0.0 else Vector3.ZERO
-	var base := Vector3(0, 0.44, -0.55) if lying >= 0.0 else Vector3.ZERO
-	s.lathe([Vector2(0.34, 0), Vector2(0.43, 0.3), Vector2(0.45, 0.55), Vector2(0.43, 0.8), Vector2(0.34, 1.1), Vector2(0.29, 1.1), Vector2(0.29, 1.04)], base, color, 10, turn)
-	for y: float in [0.22, 0.82]:
-		s.lathe([Vector2(0.415, 0), Vector2(0.445, 0.03), Vector2(0.445, 0.08), Vector2(0.415, 0.1)], base + (Vector3(0, 0, y) if lying >= 0.0 else Vector3(0, y, 0)), IRON, 10, turn)
-	s.end()
+static func barrel(s: Sculpt, at: Vector3, size: float = 1.0, lying: float = -1.0, color: Color = Color(1, 1, 1, 0)) -> void:
+	var k := size * 1.22
+	var turn := lying if lying >= 0.0 else s.rng.randf() * 360.0
+	var b := Basis(Vector3.UP, deg_to_rad(turn))
+	if lying >= 0.0:
+		b = b * Basis(Vector3.RIGHT, PI * 0.5)
+		s.place(&"barrel", 0, Transform3D(b.scaled(Vector3.ONE * k), at + b * Vector3(0, -0.43, 0) * k + Vector3(0, 0.36 * k, 0)), color)
+	else:
+		s.place(&"barrel", 0, Transform3D(b.scaled(Vector3.ONE * k), at), color)
 
 
-static func sack(s: Sculpt, at: Vector3, size: float = 1.0, color: Color = Color(0.64, 0.55, 0.4)) -> void:
+## A sailor's wooden chest, or a banded treasure chest with `rich`.
+static func chest(s: Sculpt, at: Vector3, turn: float, size: float = 1.0, rich: bool = false) -> void:
+	s.place(&"treasure_chest" if rich else &"chest_wood", 0, Transform3D(Basis(Vector3.UP, deg_to_rad(turn)).scaled(Vector3.ONE * size * (1.0 if rich else 1.3)), at))
+
+
+## Fallen wood from the scan library: &"log", &"stump", &"roots" or &"driftwood".
+static func deadwood(s: Sculpt, kind: StringName, at: Vector3, turn: float, size: float = 1.0) -> void:
+	s.place(kind, 0, Transform3D(Basis(Vector3.UP, deg_to_rad(turn)).scaled(Vector3.ONE * size), at - Vector3(0, 0.05 * size, 0)))
+
+
+## A weathered figure of stone, `height` metres tall.
+static func statue(s: Sculpt, at: Vector3, turn: float, height: float, color: Color = STONE) -> void:
+	var box := (Sculpt.parts(&"statue")[0] as Mesh).get_aabb()
+	var k := height / box.size.y
+	s.place(&"statue", 0, Transform3D(Basis(Vector3.UP, deg_to_rad(turn)).scaled(Vector3.ONE * k), at - Vector3(0, box.position.y * k, 0)), Color(color, 0.7))
+
+
+static func bucket(s: Sculpt, at: Vector3, size: float = 1.0) -> void:
+	s.place(&"bucket", 0, Transform3D(Basis(Vector3.UP, s.rng.randf() * TAU).scaled(Vector3.ONE * size * 1.1), at))
+
+
+static func sack(s: Sculpt, at: Vector3, size: float = 1.0, color: Color = CLOTH) -> void:
 	s.begin(at, s.rng.randf() * 360.0, size)
 	s.ball(Vector3(0.36, 0.34, 0.3), Vector3(0, 0.3, 0), color, 0.08, 1)
 	s.lathe([Vector2(0.14, 0), Vector2(0.08, 0.1), Vector2(0.17, 0.24)], Vector3(0, 0.56, 0), color, 6)
@@ -395,11 +454,11 @@ static func sack(s: Sculpt, at: Vector3, size: float = 1.0, color: Color = Color
 ## A wicker basket heaped with something (fish, apples, runestones).
 static func basket(s: Sculpt, at: Vector3, fill: Color, size: float = 1.0) -> void:
 	s.begin(at, 0.0, size)
-	s.lathe([Vector2(0.26, 0), Vector2(0.38, 0.34), Vector2(0.41, 0.36), Vector2(0.35, 0.36), Vector2(0.32, 0.28)], Vector3.ZERO, ROPE.darkened(0.1), 9)
-	for i in 9:
+	s.place(&"basket", 0, Transform3D(Basis.from_scale(Vector3(1.9, 2.2, 1.9)), Vector3.ZERO))
+	for i in 12:
 		var a := s.rng.randf() * TAU
 		var d := s.rng.randf_range(0.0, 0.24)
-		s.ball(Vector3.ONE * 0.1, Vector3(cos(a) * d, 0.36 + (0.24 - d) * 0.4, sin(a) * d), s.vary(fill, 0.2), 0.0, 0)
+		s.ball(Vector3.ONE * 0.1, Vector3(cos(a) * d, 0.2 + (0.24 - d) * 0.4, sin(a) * d), s.vary(fill, 0.2), 0.0, 1)
 	s.end()
 
 
@@ -441,7 +500,7 @@ static func woodpile(s: Sculpt, at: Vector3, turn: float, wide: int = 5, high: i
 
 static func hay_bale(s: Sculpt, at: Vector3, turn: float) -> void:
 	s.begin(at, turn)
-	var c := Color(0.78, 0.65, 0.33)
+	var c := HAY
 	s.box(Vector3(1.4, 0.75, 0.85), Vector3(0, 0.38, 0), c, Vector3.ZERO, Vector2(0.96, 0.94))
 	for x: float in [-0.4, 0.4]:
 		s.box(Vector3(0.06, 0.79, 0.9), Vector3(x, 0.38, 0), ROPE.darkened(0.35))
@@ -456,7 +515,7 @@ static func shield(s: Sculpt, at: Vector3, r: float, a: Color, b: Color, turn: V
 	for i in 12:
 		var a0 := TAU * i / 12.0
 		var a1 := TAU * (i + 1) / 12.0
-		var c := a if (i / 3) % 2 == 0 else b
+		var c := Color(a if (i / 3) % 2 == 0 else b, WOOD.a)
 		var p0 := at + basis * Vector3(cos(a0) * r, sin(a0) * r, 0)
 		var p1 := at + basis * Vector3(cos(a1) * r, sin(a1) * r, 0)
 		var q0 := at + basis * Vector3(cos(a0) * r * 0.9, sin(a0) * r * 0.9, 0.06)
@@ -468,10 +527,7 @@ static func shield(s: Sculpt, at: Vector3, r: float, a: Color, b: Color, turn: V
 
 
 static func sword(s: Sculpt, at: Vector3, length: float, turn: Vector3) -> void:
-	var b := Basis.from_euler(turn * (PI / 180.0))
-	s.box(Vector3(0.09, length * 0.78, 0.025), at + b * Vector3(0, length * 0.61, 0), Color(0.6, 0.63, 0.67), turn, Vector2(0.6, 1))
-	s.box(Vector3(0.3, 0.05, 0.07), at + b * Vector3(0, length * 0.21, 0), BRONZE, turn)
-	s.box(Vector3(0.05, length * 0.2, 0.05), at + b * Vector3(0, length * 0.1, 0), DARK_WOOD, turn)
+	s.place(&"sword", 0, Transform3D(Basis.from_euler(turn * (PI / 180.0)).scaled(Vector3.ONE * length / 1.49), at))
 
 
 static func spear(s: Sculpt, at: Vector3, length: float, turn: Vector3) -> void:
@@ -481,9 +537,7 @@ static func spear(s: Sculpt, at: Vector3, length: float, turn: Vector3) -> void:
 
 
 static func axe(s: Sculpt, at: Vector3, length: float, turn: Vector3) -> void:
-	var b := Basis.from_euler(turn * (PI / 180.0))
-	s.cyl(0.04, 0.035, length, at, DARK_WOOD, 5, turn)
-	s.box(Vector3(0.36, 0.3, 0.05), at + b * Vector3(0.18, length * 0.88, 0), IRON.lightened(0.2), turn, Vector2(0.6, 1))
+	s.place(&"axe", 0, Transform3D(Basis.from_euler(turn * (PI / 180.0)).scaled(Vector3.ONE * length / 0.63), at))
 
 
 static func weapon_rack(s: Sculpt, at: Vector3, turn: float) -> void:
@@ -506,7 +560,7 @@ static func archery_target(s: Sculpt, at: Vector3, turn: float) -> void:
 	for x: float in [-0.6, 0.6]:
 		s.tube([Vector3(x, 0, 0.25), Vector3(x * 0.5, 2.1, -0.1)], 0.06, 0.05, DARK_WOOD, 5)
 	s.tube([Vector3(0, 0, -0.9), Vector3(0, 1.9, -0.1)], 0.06, 0.05, DARK_WOOD, 5)
-	s.cyl(0.85, 0.85, 0.25, Vector3(0, 1.25, -0.05), Color(0.78, 0.66, 0.36), 14, Vector3(83, 0, 0))
+	s.cyl(0.85, 0.85, 0.25, Vector3(0, 1.25, -0.05), HAY, 14, Vector3(83, 0, 0))
 	var rings: Array[Color] = [Color(0.85, 0.82, 0.72), Color(0.25, 0.38, 0.55), Color(0.85, 0.82, 0.72), Color(0.7, 0.25, 0.2)]
 	for i in 4:
 		var r := 0.78 - i * 0.2
@@ -624,7 +678,7 @@ static func tent(s: Sculpt, at: Vector3, turn: float, cloth: Color, trim: Color,
 	for i in 4:
 		var z0 := -d + size.z * i / 4.0
 		var z1 := -d + size.z * (i + 1) / 4.0
-		var c := cloth if i % 2 == 0 else trim
+		var c := Color(cloth if i % 2 == 0 else trim, CLOTH.a)
 		for x: float in [-1.0, 1.0]:
 			var lo0 := Vector3(x * w, 0.05, z0)
 			var lo1 := Vector3(x * w, 0.05, z1)
@@ -663,7 +717,7 @@ static func gable_roof(s: Sculpt, at: Vector3, size: Vector3, color: Color, turf
 				var p1: Vector3 = grid[ix + 1][iz]
 				var p2: Vector3 = grid[ix + 1][iz + 1]
 				var p3: Vector3 = grid[ix][iz + 1]
-				var c := s.vary(color, 0.1)
+				var c := Color(s.vary(color, 0.1), 2.0 + Sculpt.Stuff.LAND) if turf else s.vary(color, 0.1)
 				if side > 0.0:
 					s.quad(p0, p1, p2, p3, c)
 				else:
@@ -679,9 +733,9 @@ static func gable_roof(s: Sculpt, at: Vector3, size: Vector3, color: Color, turf
 			var r0: Vector3 = grid[ix][nz]
 			var r1: Vector3 = grid[ix + 1][nz]
 			if side > 0.0:
-				s.quad(e1 + down, e0 + down, r0 + Vector3(0, -0.24, 0), r1 + Vector3(0, -0.24, 0), DARK_WOOD.darkened(0.3))
+				s.quad(e1 + down, e0 + down, r0 + Vector3(0, -0.24, 0), r1 + Vector3(0, -0.24, 0), DARK_WOOD)
 			else:
-				s.quad(e0 + down, e1 + down, r1 + Vector3(0, -0.24, 0), r0 + Vector3(0, -0.24, 0), DARK_WOOD.darkened(0.3))
+				s.quad(e0 + down, e1 + down, r1 + Vector3(0, -0.24, 0), r0 + Vector3(0, -0.24, 0), DARK_WOOD)
 	s.cyl(0.13, 0.13, size.x + 0.3, Vector3(-size.x * 0.5 - 0.15, size.y + 0.02, 0), DARK_WOOD, 6, Vector3(0, 0, -90))
 	if turf:
 		s.layer = Sculpt.Layer.SWAY
@@ -774,11 +828,11 @@ static func longhouse(s: Sculpt, at: Vector3, turn: float, size: Vector3, shield
 	s.box(Vector3(1.6, 0.12, 0.8), Vector3(0, 0.06, hz + 0.35), STONE)
 	s.box(Vector3(0.75, 2.1, 0.1), Vector3(-0.62, 1.08, hz + 0.42), wall.lightened(0.05), Vector3(0, -62, 0))
 	s.layer = Sculpt.Layer.GLOW
-	s.quad(Vector3(-0.75, 0.05, hz - 0.02), Vector3(0.75, 0.05, hz - 0.02), Vector3(0.75, 2.2, hz - 0.02), Vector3(-0.75, 2.2, hz - 0.02), Color(0.85, 0.42, 0.14))
+	s.quad(Vector3(-0.75, 0.05, hz - 0.02), Vector3(0.75, 0.05, hz - 0.02), Vector3(0.75, 2.2, hz - 0.02), Vector3(-0.75, 2.2, hz - 0.02), Color(0.3, 0.13, 0.04))
 	RuneShapes.row(s, s.rng.randi_range(0, 11), 5, Vector3(0, 2.27, hz + 0.33), 0.18, 0.32, LANTERN)
 	# Two small windows.
 	for x: float in [-hx * 0.62, hx * 0.62]:
-		s.quad(Vector3(x - 0.3, 1.25, hz + 0.06), Vector3(x + 0.3, 1.25, hz + 0.06), Vector3(x + 0.3, 1.8, hz + 0.06), Vector3(x - 0.3, 1.8, hz + 0.06), Color(0.95, 0.55, 0.2))
+		s.quad(Vector3(x - 0.3, 1.25, hz + 0.06), Vector3(x + 0.3, 1.25, hz + 0.06), Vector3(x + 0.3, 1.8, hz + 0.06), Vector3(x - 0.3, 1.8, hz + 0.06), Color(0.8, 0.44, 0.16))
 	s.layer = Sculpt.Layer.SOLID
 	for x: float in [-hx * 0.62, hx * 0.62]:
 		s.box(Vector3(0.8, 0.1, 0.14), Vector3(x, 1.2, hz + 0.1), DARK_WOOD)
@@ -1006,8 +1060,23 @@ static func bones(s: Sculpt, at: Vector3, count: int = 5, spread: float = 0.7) -
 	skull(s, at + Vector3(0.1, 0, 0.1), s.rng.randf() * 360.0)
 
 
-static func urn(s: Sculpt, at: Vector3, size: float = 1.0, color: Color = Color(0.5, 0.33, 0.24)) -> void:
-	s.lathe([Vector2(0.14 * size, 0), Vector2(0.3 * size, 0.25 * size), Vector2(0.3 * size, 0.45 * size), Vector2(0.13 * size, 0.68 * size), Vector2(0.18 * size, 0.78 * size), Vector2(0.12 * size, 0.78 * size)], at, color, 9)
+static func urn(s: Sculpt, at: Vector3, size: float = 1.0, color: Color = CLAY) -> void:
+	s.lathe([Vector2(0.14 * size, 0), Vector2(0.3 * size, 0.25 * size), Vector2(0.3 * size, 0.45 * size), Vector2(0.13 * size, 0.68 * size), Vector2(0.18 * size, 0.78 * size), Vector2(0.12 * size, 0.78 * size)], at, Color(color, 2.0 + Sculpt.Stuff.BONE), 9)
+
+
+## A dragon's hoard in small: heaped coins with cups, a chest and weapons sunk into it.
+static func hoard(s: Sculpt, at: Vector3, size: Vector3, coins: int = 700) -> void:
+	s.ball(size * Vector3(1, 0.86, 1), at, GOLD.darkened(0.35), 0.08, 2)
+	for i in coins:
+		var a := s.rng.randf() * TAU
+		var d := sqrt(s.rng.randf()) * 1.18
+		var y := size.y * 0.9 * sqrt(maxf(1.0 - d * d, 0.0))
+		var p := at + Vector3(cos(a) * d * size.x, y + 0.01, sin(a) * d * size.z)
+		var lean := 25.0 if d < 1.0 else 6.0
+		s.coin(Transform3D(Basis.from_euler(Vector3(deg_to_rad(s.rng.randf_range(-lean, lean)), a, deg_to_rad(s.rng.randf_range(-lean, lean)))).scaled(Vector3.ONE * s.rng.randf_range(0.85, 1.3)), p))
+	s.place(&"vase", 0, Transform3D(Basis.from_euler(Vector3(0.3, 1.0, 0.2)).scaled(Vector3.ONE * 1.3), at + Vector3(size.x * 0.55, size.y * 0.45, size.z * 0.4)))
+	s.place(&"vase", 0, Transform3D(Basis.from_euler(Vector3(1.3, 2.0, 0.2)).scaled(Vector3.ONE * 1.1), at + Vector3(-size.x * 0.7, size.y * 0.4, size.z * 0.6)))
+	s.place(&"candlestick", 0, Transform3D(Basis.from_euler(Vector3(0.1, 0.5, 0.15)).scaled(Vector3.ONE * 1.2), at + Vector3(-size.x * 0.3, size.y * 0.75, 0)))
 
 
 ## A stone coffin with its lid pushed aside.
@@ -1040,73 +1109,109 @@ static func chain(s: Sculpt, from: Vector3, to: Vector3, sag: float = 0.0) -> vo
 
 # ------------------------------------------------------------ plants
 
-static func grass_tuft(s: Sculpt, at: Vector3, height: float, color: Color, blades: int = 3) -> void:
+## A tuft of grass, blade by blade. It is lit as if it faced up, so it blends with the ground.
+static func grass_tuft(s: Sculpt, at: Vector3, height: float, color: Color, blades: int = 9) -> void:
 	s.sway(0.7, at.y, height)
 	for i in blades:
-		var a := s.rng.randf() * TAU
-		var lean := Vector3(cos(a), 0, sin(a)) * height * 0.35
-		var side := Vector3(-sin(a), 0, cos(a)) * height * 0.11
-		var c := s.vary(color, 0.14)
-		s.tri(at - side, at + side, at + lean + Vector3(0, height * s.rng.randf_range(0.8, 1.1), 0), c)
+		var out := Vector3(s.rng.randfn(), 0, s.rng.randfn())
+		var h := height * s.rng.randf_range(0.6, 1.15)
+		s.blade(at + out * height * 0.18 - Vector3(0, 0.02, 0), h, s.rng.randf_range(0.014, 0.026), out.normalized() * h * s.rng.randf_range(0.2, 0.7), color)
 	s.sway(0.0)
 
 
+## Bulrushes: long arching leaves, thin stems and brown velvet heads.
 static func reeds(s: Sculpt, at: Vector3, height: float, count: int, spread: float = 0.5, color: Color = Color(0.45, 0.47, 0.25)) -> void:
 	var was := s.layer
-	s.layer = Sculpt.Layer.SWAY
-	for i in count:
+	var green := Color(color.r * 0.72, color.g * 0.78, color.b * 0.7)
+	for i in count * 3:
 		var a := s.rng.randf() * TAU
 		var p := at + Vector3(cos(a), 0, sin(a)) * s.rng.randf() * spread
-		var h := height * s.rng.randf_range(0.65, 1.1)
-		var lean := Vector3(s.rng.randf_range(-0.15, 0.15), 0, s.rng.randf_range(-0.15, 0.15)) * h
+		var h := height * s.rng.randf_range(0.5, 1.05)
+		var lean := Vector3(s.rng.randfn(), 0, s.rng.randfn()) * h * 0.16
 		s.sway(0.6, p.y, h)
-		s.tri(p + Vector3(-0.035, 0, 0), p + Vector3(0.035, 0, 0), p + lean + Vector3(0, h, 0), s.vary(color, 0.15))
-		if i % 3 == 0:
-			s.lathe([Vector2(0.0, 0), Vector2(0.05, 0.04), Vector2(0.05, 0.26), Vector2(0.0, 0.32)], p + lean * 0.9 + Vector3(0, h * 0.86, 0), Color(0.36, 0.22, 0.12), 4)
+		if i % 6 > 0:
+			s.blade(p, h, s.rng.randf_range(0.025, 0.045), lean, green.lerp(Color(0.46, 0.37, 0.2), s.rng.randf() * 0.5), 3)
+			continue
+		s.layer = Sculpt.Layer.SWAY
+		var tip := p + lean * 0.4 + Vector3(0, h, 0)
+		s.tube([p, p + lean * 0.12 + Vector3(0, h * 0.5, 0), tip], 0.011, 0.007, green, 4)
+		s.tube([tip, tip + Vector3(0, 0.02, 0), tip + Vector3(0, 0.2, 0), tip + Vector3(0, 0.22, 0)], 0.026, 0.024, Color(0.2, 0.11, 0.06), 7)
+		s.layer = was
 	s.sway(0.0)
 	s.layer = was
 
 
 static func bush(s: Sculpt, at: Vector3, r: float, color: Color) -> void:
-	var was := s.layer
-	s.layer = Sculpt.Layer.SWAY
 	s.sway(0.15, at.y, r)
 	for i in 3:
 		var a := TAU * i / 3.0 + s.rng.randf()
-		s.ball(Vector3(r, r * 0.75, r) * s.rng.randf_range(0.6, 0.85), at + Vector3(cos(a) * r * 0.45, r * 0.45, sin(a) * r * 0.45), s.vary(color, 0.12), 0.22, 1)
+		leaves(s, at + Vector3(cos(a) * r * 0.4, r * 0.5, sin(a) * r * 0.4), r * s.rng.randf_range(0.75, 1.0), color, at)
 	s.sway(0.0)
-	s.layer = was
 
 
+## A ball of leaf cards round `center`. `heart` is the middle of the whole plant: leaves face away from it.
+static func leaves(s: Sculpt, center: Vector3, r: float, color: Color, heart: Vector3, cards: int = 7) -> void:
+	for i in cards:
+		var up := Vector3(s.rng.randf_range(-0.7, 0.7), 1.0, s.rng.randf_range(-0.7, 0.7)).normalized()
+		var side := up.cross(Vector3.FORWARD.rotated(Vector3.UP, PI * i / cards + s.rng.randf_range(-0.3, 0.3))).normalized()
+		var off := Vector3(s.rng.randf_range(-0.3, 0.3), s.rng.randf_range(-0.2, 0.2), s.rng.randf_range(-0.3, 0.3)) * r
+		var way := (center + off - heart).normalized() + Vector3(0, 0.6, 0)
+		s.card(Sculpt.Leaf.CLUMP, center + off - up * r * 1.05, up * r * 2.1, side * r * 1.05, s.vary(color, 0.1), way)
+
+
+static func heather(s: Sculpt, at: Vector3, size: float, color: Color = Color(0.42, 0.3, 0.36)) -> void:
+	s.sway(0.2, at.y, size)
+	for i in 3:
+		var a := PI * i / 3.0 + s.rng.randf_range(-0.3, 0.3)
+		s.card(Sculpt.Leaf.HEATHER, at - Vector3(0, 0.05, 0), Vector3(0, size, 0), Vector3(cos(a), 0, sin(a)) * size * 0.55, color, Vector3.UP)
+	s.sway(0.0)
+
+
+static func fern(s: Sculpt, at: Vector3, size: float, color: Color = Color(1, 1, 1, 0)) -> void:
+	s.place(&"fern", s.rng.randi_range(0, 3), Transform3D(Basis(Vector3.UP, s.rng.randf() * TAU).scaled(Vector3.ONE * size), at), color)
+
+
+## A fir: a bark trunk with rings of scanned branches, long and drooping below, short and raised on top.
 static func pine(s: Sculpt, at: Vector3, height: float, color: Color = Color(0.2, 0.32, 0.22)) -> void:
-	s.cyl(height * 0.035, height * 0.02, height * 0.4, at, DARK_WOOD, 5)
-	var tiers := 4
-	for i in tiers:
-		var t := float(i) / tiers
-		var r := height * 0.24 * (1.0 - t * 0.72)
-		var c := color.lightened(t * 0.12)
-		s.lathe([Vector2(r * 0.3, height * 0.05), Vector2(r, 0), Vector2(0.0, height * 0.38 * (1.0 - t * 0.25))], at + Vector3(0, height * (0.2 + t * 0.55), 0), c, 7, Vector3(s.rng.randf_range(-3, 3), s.rng.randf() * 60.0, s.rng.randf_range(-3, 3)))
+	var trunk := Color(DARK_WOOD, 2.0 + Sculpt.Stuff.BARK)
+	s.tube([at - Vector3(0, 0.2, 0), at + Vector3(0, height * 0.5, 0), at + Vector3(0, height * 0.98, 0)], height * 0.028, height * 0.004, trunk, 7)
+	var rings := clampi(int(height * 1.7), 9, 20)
+	s.sway(0.16, at.y, height)
+	for i in rings:
+		var t := (i + s.rng.randf_range(-0.2, 0.2)) / rings
+		var y := height * lerpf(0.1, 0.97, t)
+		var long := height * lerpf(0.3, 0.05, pow(t, 0.85)) * s.rng.randf_range(0.85, 1.1)
+		var n := 7 if t < 0.75 else 5
+		var turn := s.rng.randf() * TAU
+		for k in n:
+			var a := turn + TAU * k / n + s.rng.randf_range(-0.2, 0.2)
+			var out := Vector3(cos(a), lerpf(-0.12, 0.75, t * t), sin(a)).normalized()
+			var side := out.cross(Vector3.UP).normalized().rotated(out, s.rng.randf_range(-0.65, 0.65))
+			s.card(Sculpt.Leaf.FIR, at + Vector3(0, y, 0), out * long * s.rng.randf_range(0.8, 1.1), side * long * 0.5, color.lightened(t * 0.12), out + Vector3(0, 0.7, 0), long * 0.16)
+	s.card(Sculpt.Leaf.FIR, at + Vector3(0, height * 0.9, 0), Vector3(0, height * 0.12, 0), Vector3(height * 0.04, 0, 0), color.lightened(0.12), Vector3.UP)
+	s.sway(0.0)
 
 
 static func birch(s: Sculpt, at: Vector3, height: float, leaf: Color = Color(0.72, 0.6, 0.25)) -> void:
 	var lean := Vector3(s.rng.randf_range(-0.12, 0.12), 0, s.rng.randf_range(-0.12, 0.12)) * height
-	var trunk := Color(0.82, 0.8, 0.74)
+	var trunk := Color(0.82, 0.8, 0.74, 2.0 + Sculpt.Stuff.BARK)
 	s.tube([at, at + lean * 0.3 + Vector3(0, height * 0.4, 0), at + lean + Vector3(0, height * 0.85, 0)], height * 0.03, height * 0.012, trunk, 6)
 	for i in 5:
 		s.box(Vector3(height * 0.055, 0.05, height * 0.055), at + lean * (i * 0.05) + Vector3(0, height * (0.08 + i * 0.075), 0), Color(0.2, 0.18, 0.17), Vector3(0, i * 40.0, 0))
-	s.layer = Sculpt.Layer.SWAY
 	s.sway(0.3, at.y + height * 0.4, height * 0.5)
-	for i in 6:
-		var a := TAU * i / 6.0 + s.rng.randf()
+	for i in 9:
+		var a := TAU * i / 4.5 + s.rng.randf()
 		var y := height * s.rng.randf_range(0.55, 0.95)
 		var d := height * 0.16 * (1.2 - y / height)  * 1.8
-		s.ball(Vector3(0.16, 0.12, 0.16) * height * s.rng.randf_range(0.7, 1.1), at + lean * 0.8 + Vector3(cos(a) * d, y, sin(a) * d), s.vary(leaf, 0.15), 0.25, 1)
+		var tip := at + lean * 0.8 + Vector3(cos(a) * d, y, sin(a) * d)
+		s.tube([at + lean * (y / height) * 0.8 + Vector3(0, y * 0.82, 0), tip], height * 0.008, height * 0.002, trunk, 4)
+		leaves(s, tip, height * s.rng.randf_range(0.12, 0.17), leaf, at + lean * 0.8 + Vector3(0, height * 0.6, 0), 6)
 	s.sway(0.0)
-	s.layer = Sculpt.Layer.SOLID
 
 
 ## A bare twisted tree. `leaf` alpha above 0 adds sparse leaf clumps.
 static func gnarled_tree(s: Sculpt, at: Vector3, height: float, bark: Color = DARK_WOOD, leaf: Color = Color(0, 0, 0, 0), spread: float = 1.0) -> void:
+	bark = Color(bark, 2.0 + Sculpt.Stuff.BARK)
 	var bend := Vector3(s.rng.randf_range(-0.2, 0.2), 0, s.rng.randf_range(-0.2, 0.2)) * height
 	var fork := at + bend + Vector3(0, height * 0.45, 0)
 	s.tube([at + Vector3(0, -0.2, 0), at + bend * 0.2 + Vector3(0, height * 0.15, 0), at + bend * 1.2 + Vector3(0, height * 0.32, 0), fork], height * 0.075, height * 0.045, bark, 6)
@@ -1123,23 +1228,26 @@ static func gnarled_tree(s: Sculpt, at: Vector3, height: float, bark: Color = DA
 		var twig := tip + d.rotated(Vector3.UP, 0.9) * height * 0.1 + Vector3(0, height * 0.08, 0)
 		s.tube([mid.lerp(tip, 0.4), twig], height * 0.012, height * 0.003, bark, 3)
 		if leaf.a > 0.0:
-			s.layer = Sculpt.Layer.SWAY
 			s.sway(0.3, at.y + height * 0.4, height * 0.5)
-			s.ball(Vector3(0.15, 0.1, 0.15) * height, tip, s.vary(leaf, 0.12), 0.3, 1)
-			s.ball(Vector3(0.12, 0.08, 0.12) * height, twig, s.vary(leaf, 0.12), 0.3, 1)
+			leaves(s, tip, height * 0.15, leaf, fork, 6)
+			leaves(s, twig, height * 0.12, leaf, fork, 6)
 			s.sway(0.0)
-			s.layer = Sculpt.Layer.SOLID
 
 
 static func mushroom(s: Sculpt, at: Vector3, size: float, cap: Color, glow: Color = Color(0, 0, 0, 0)) -> void:
-	s.cyl(0.09 * size, 0.06 * size, 0.32 * size, at, Color(0.82, 0.77, 0.66), 5)
-	s.lathe([Vector2(0.05 * size, 0), Vector2(0.27 * size, 0.0), Vector2(0.2 * size, 0.14 * size), Vector2(0.0, 0.22 * size)], at + Vector3(0, 0.28 * size, 0), cap, 7)
+	var lean := Vector3(s.rng.randfn(), 0, s.rng.randfn()) * 0.03 * size
+	var top := at + lean + Vector3(0, 0.3 * size, 0)
+	s.tube([at, at + lean * 0.3 + Vector3(0, 0.14 * size, 0), top], 0.055 * size, 0.035 * size, Color(0.62, 0.56, 0.46, WAX.a), 10)
+	var skin := Color(cap.lerp(Color(0.3, 0.2, 0.14), 0.45), WAX.a)
+	# Gills underneath, then a dome with a rolled rim.
+	s.lathe([Vector2(0.03 * size, 0.05 * size), Vector2(0.2 * size, 0.0)], top, Color(0.42, 0.35, 0.27, WAX.a), 18)
+	s.lathe([Vector2(0.2 * size, 0.0), Vector2(0.235 * size, 0.012 * size), Vector2(0.225 * size, 0.05 * size), Vector2(0.17 * size, 0.1 * size), Vector2(0.09 * size, 0.135 * size), Vector2(0.0, 0.147 * size)], top, skin, 18, Vector3(s.rng.randf_range(-9, 9), 0, s.rng.randf_range(-9, 9)))
 	if glow.a > 0.0:
 		var was := s.layer
 		s.layer = Sculpt.Layer.GLOW
 		for i in 5:
 			var a := TAU * i / 5.0
-			s.ball(Vector3.ONE * 0.03 * size, at + Vector3(cos(a) * 0.17 * size, 0.41 * size, sin(a) * 0.17 * size), glow, 0.0, 0)
+			s.ball(Vector3.ONE * 0.012 * size, top + Vector3(cos(a) * 0.14 * size, 0.118 * size, sin(a) * 0.14 * size), glow, 0.0, 1)
 		s.layer = was
 
 
@@ -1148,7 +1256,7 @@ static func lily_pads(s: Sculpt, at: Vector3, count: int, spread: float) -> void
 		var a := s.rng.randf() * TAU
 		var p := at + Vector3(cos(a), 0, sin(a)) * s.rng.randf() * spread
 		var r := s.rng.randf_range(0.18, 0.4)
-		s.cyl(r, r * 0.96, 0.02, p, s.vary(Color(0.27, 0.4, 0.2), 0.15), 8)
+		s.cyl(r, r * 0.96, 0.02, p, s.vary(Color(0.27, 0.4, 0.2, WAX.a), 0.15), 8)
 		if i % 4 == 0:
 			s.lathe([Vector2(0.02, 0), Vector2(0.12, 0.1), Vector2(0.05, 0.16)], p + Vector3(0, 0.02, 0), Color(0.9, 0.85, 0.9), 6)
 

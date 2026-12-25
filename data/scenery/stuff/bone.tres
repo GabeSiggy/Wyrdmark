@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SceneryStuff" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/scenery/scenery_stuff.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+scan = "sand"
+metres = 1.2
+average = Vector3(0.1518, 0.1180, 0.0742)
+gray = 0.8
+dyed = 0.95
+bump = 0.7
+rough_add = -0.25
+moss = 0.05
+damp = 0
+rounding = 0.02

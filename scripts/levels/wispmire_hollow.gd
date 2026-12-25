@@ -74,6 +74,8 @@ func _pool(at: Vector3, size: Vector2) -> void:
 	w.level = 0.22
 	w.deep_color = WispmireScenery.POOL_DEEP
 	w.shallow_color = WispmireScenery.POOL_SHALLOW
+	w.foam = 0.12
+	w.ripple = 0.35
 	add_child(w)
 	w.position = at
 

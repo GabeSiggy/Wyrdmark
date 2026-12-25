@@ -246,7 +246,7 @@ func _camp() -> void:
 
 func _portal_green() -> void:
 	s = Sculpt.new(39)
-	Props.flagstones(s, Rect2(-10.5, 22.2, 21, 9.6), 1.2, 0.07, Props.STONE.lerp(EARTH, 0.15), func(x: float, z: float) -> bool:
+	Props.flagstones(s, Rect2(-10.5, 22.2, 21, 9.6), 0.07, Props.STONE.lerp(EARTH, 0.15), func(x: float, z: float) -> bool:
 		return Vector2(x / 10.5, (z - 27.0) / 5.0).length() < s.rng.randf_range(0.8, 1.05))
 	for x: float in [-11.4, 11.4]:
 		Props.lantern_post(s, Vector3(x, 0, 27.6), 180 if x > 0 else 180)

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SceneryStuff" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/scenery/scenery_stuff.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+scan = "peat"
+metres = 1.6
+average = Vector3(0.0897, 0.0701, 0.0458)
+gray = 0.1
+dyed = 0.6
+bump = 1.4
+rough_add = 0
+moss = 0.15
+damp = 0
+rounding = 0.03

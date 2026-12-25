@@ -47,10 +47,10 @@
   {"name": "hollow_throne", "from": [3.5, 3.2, -331], "to": [0, 3, -345]}
  ],
  "rules": {
-  "runewick": {"lamps": 12, "triangles": 200000, "pieces": 55, "boss_floors": []},
-  "training_yard": {"lamps": 6, "triangles": 80000, "pieces": 30, "boss_floors": []},
-  "saltgrave_barrow": {"lamps": 32, "triangles": 245000, "pieces": 65, "boss_floors": [[0, -74, 14], [0, -221, 14], [0, -326, 18]]},
-  "bog_yard": {"lamps": 6, "triangles": 80000, "pieces": 20, "boss_floors": []},
-  "wispmire_hollow": {"lamps": 28, "triangles": 230000, "pieces": 40, "boss_floors": [[0, -84, 11], [0, -321, 18]]}
+  "runewick": {"lamps": 14, "triangles": 2500000, "pieces": 220, "boss_floors": []},
+  "training_yard": {"lamps": 6, "triangles": 1500000, "pieces": 60, "boss_floors": []},
+  "saltgrave_barrow": {"lamps": 44, "triangles": 9500000, "pieces": 900, "boss_floors": [[0, -74, 14], [0, -221, 14], [0, -326, 18]]},
+  "bog_yard": {"lamps": 6, "triangles": 2200000, "pieces": 260, "boss_floors": []},
+  "wispmire_hollow": {"lamps": 28, "triangles": 5500000, "pieces": 750, "boss_floors": [[0, -84, 11], [0, -321, 18]]}
  }
 }

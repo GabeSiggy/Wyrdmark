@@ -10,6 +10,9 @@ extends Node3D
 ## Looks only (environment-art spec E4): the water's two colours.
 @export var deep_color: Color = Color(0.05, 0.17, 0.24)
 @export var shallow_color: Color = Color(0.17, 0.42, 0.48)
+## How much white foam and how much wave: 1 is the sea, near 0 a still pool.
+@export var foam: float = 1.0
+@export var ripple: float = 1.0
 
 var _mesh: MeshInstance3D
 var _mat: ShaderMaterial
@@ -33,7 +36,7 @@ func _ready() -> void:
 	_target_level = level
 	_mesh = MeshInstance3D.new()
 	_mesh.mesh = Scenery.water_mesh(Vector2(size.x, size.z))
-	_mat = Scenery.water_material(Vector2(size.x, size.z), deep_color, shallow_color)
+	_mat = Scenery.water_material(Vector2(size.x, size.z), deep_color, shallow_color, foam, 0.62, ripple)
 	_mesh.material_override = _mat
 	_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_mesh)

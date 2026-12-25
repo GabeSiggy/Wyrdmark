@@ -36,3 +36,4 @@ Short notes on choices already made, so they aren't argued again. Newest at the 
 | 2026-12-24 | The whole UI is smaller: the UI scale slider's 100% now draws at 80% of the old size, for everyone, old saves included. |
 | 2026-12-25 | Several characters: the game starts on a character select screen, and the old single save becomes the first character. The class stones move from the Training Yard to Runewick. Spec: `specs/character-select/spec.md`. |
 | 2026-12-25 | Saltgrave Barrow grows to its full size: two possible starting spots for each of solo or duo, trio or quad, and five. Parties go up to 5. Inspired by Brackenhide Hollow, Hullbreaker Isle and Maw of Souls. The skies are approved; mountains get more detail. |
+| 2026-12-25 | Graphics move from low-poly to semi-realistic. The gaming PC is the target; the weak laptop no longer limits the scenery. The skies stay. |
