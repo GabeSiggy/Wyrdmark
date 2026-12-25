@@ -6,11 +6,16 @@ var index: int = 0
 var circle: StoneCircle
 var _rune: MeshInstance3D
 var _lit: bool = false
+## The last flash, for friends' copies: how many so far, its colour and its length.
+var _flashes: int = 0
+var _flash_color: Color = Color.WHITE
+var _flash_seconds: float = 0.0
 
 
 func _ready() -> void:
 	super._ready()
 	host_only = true
+	Net.things.register(self, &"ogham_stone")
 	touch_radius = 1.8
 	Scenery.block_round(self, 0.7, 3.2, Vector3.ZERO)
 	var body := Sculpt.new(100 + index)
@@ -32,6 +37,9 @@ func _ready() -> void:
 
 
 func flash(color: Color, seconds: float) -> void:
+	_flashes += 1
+	_flash_color = color
+	_flash_seconds = seconds
 	_rune.material_override = Greybox.material(color, 4.0)
 	await get_tree().create_timer(seconds).timeout
 	if is_instance_valid(self):
@@ -46,3 +54,15 @@ func set_lit(on: bool) -> void:
 func on_touch(_p: Player) -> void:
 	if circle != null:
 		circle.on_stone_touched(index)
+
+
+func net_info() -> Dictionary:
+	return {"lit": _lit, "flashes": _flashes, "color": _flash_color, "seconds": _flash_seconds}
+
+
+func apply_net_info(info: Dictionary) -> void:
+	if info["lit"] != _lit:
+		set_lit(info["lit"])
+	if info["flashes"] != _flashes:
+		flash(info["color"], info["seconds"])
+		_flashes = info["flashes"]

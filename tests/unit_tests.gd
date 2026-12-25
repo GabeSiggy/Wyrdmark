@@ -1889,3 +1889,19 @@ func test_d46_lists_by_party_size() -> void:
 		var b := load("res://data/dungeons/saltgrave/bosses/%s.tres" % boss) as BossData
 		for n in [4, 5]:
 			check(b.variants.has(n), "D46 %s has a version for %d players" % [boss, n])
+
+
+func test_n27_registry_forgets_freed_objects() -> void:
+	var reg := NetRegistry.new()
+	var thing := Node.new()
+	var id := reg.add(thing)
+	check(reg.get_obj(id) == thing, "N27 an object is found by its id")
+	thing.free()
+	check(reg.get_obj(id) == null, "N27 a freed object is simply gone")
+
+
+func test_d56_shield_covers_the_front() -> void:
+	check(ShieldMath.is_in_front(Vector3.FORWARD, Vector3(1, 0, -3)), "D56 the front is covered")
+	check(not ShieldMath.is_in_front(Vector3.FORWARD, Vector3(0, 0, 3)), "D56 the back is open")
+	check(ShieldMath.is_in_front(Vector3.FORWARD, Vector3(0, 9, -1)), "D56 height doesn't matter")
+	check(not ShieldMath.is_in_front(Vector3.FORWARD, Vector3.RIGHT), "D56 straight from the side is open")

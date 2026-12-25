@@ -41,5 +41,11 @@ extends Resource
 @export var silence_cast_time: float = 2.5
 @export var silence_name: String = ""
 
+@export_group("Special kinds")
+## A thing you can hit but that never moves or fights: a Soul Urn, grave hands, the harpoon chain.
+@export var inert: bool = false
+## Aimed abilities do nothing from the front (the huscarl shield-bearer).
+@export var blocks_aimed_front: bool = false
+
 ## Seconds until it fades on its own (Hunt ghosts). 0 = never.
 @export var lifetime: float = 0.0

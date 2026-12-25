@@ -214,7 +214,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		start_rest()
 	elif event.is_action_pressed(&"interact"):
 		if nearby_interactable != null and is_instance_valid(nearby_interactable) and not is_dead:
-			nearby_interactable.interact(self)
+			nearby_interactable.use(self)
 	elif event.is_action_pressed(&"toggle_action_camera"):
 		action_camera = not action_camera
 		_update_mouse_mode()
@@ -432,7 +432,7 @@ func _process(delta: float) -> void:
 		take_damage(dps * delta, &"shadow", "Death Throes", false)
 	# Blood Scrawl bleed (Morrigh).
 	if auras.has(&"blood_scrawl"):
-		take_damage(max_health * 0.012 * delta * Game.enemy_damage_scale(), &"physical", "Blood Scrawl", false)
+		take_damage(max_health * tuning.blood_scrawl_health_per_second * auras.value(&"blood_scrawl") * delta * Game.enemy_damage_scale(), &"physical", "Blood Scrawl", false)
 	_carry_orb.visible = carrying != &""
 	if carrying == &"hunt_rune":
 		_carry_mat.albedo_color = Color(0.4, 1.0, 0.5)
@@ -657,6 +657,33 @@ func receive_heal(amount: float, show_text: bool = true) -> float:
 	return health - before
 
 
+## Picks up, swaps or (with &"") lets go of a carried rune.
+func carry(what: StringName) -> void:
+	carrying = what
+
+
+## A free rune on the Slate, from a Hungry Glyph. `pick` chooses which of your class's runes.
+func gain_rune(pick: int) -> void:
+	if is_dead or combat == null:
+		return
+	var rune: StringName = combat.rune_types[pick % combat.rune_types.size()]
+	combat.slate.carve(rune)
+	Game.log_text("You take a Hungry Glyph: a free %s rune." % combat.rune_display_name(rune))
+
+
+## A line on this player's screen only.
+func tell(text: String, color: Color) -> void:
+	Game.announce(text.format({"interact": Settings.key_for(&"interact")}), color)
+
+
+## Back on your feet where you fell (Soul Urn, Return from the Mound).
+func revive(fraction: float) -> void:
+	if not is_dead:
+		return
+	_stand_up(fraction)
+	Game.announce("You are back on your feet!", Color(0.6, 1.0, 0.7))
+
+
 func die(source_name: String) -> void:
 	if is_dead:
 		return
@@ -672,9 +699,14 @@ func die(source_name: String) -> void:
 
 
 func respawn() -> void:
+	global_position = respawn_point
+	_stand_up(1.0)
+
+
+func _stand_up(health_share: float) -> void:
 	mire_grip.reset()
 	is_dead = false
-	health = max_health
+	health = max_health * health_share
 	auras.clear()
 	water_seconds = 0.0
 	external_velocity = Vector3.ZERO
@@ -684,7 +716,6 @@ func respawn() -> void:
 	_air_lock = Vector3.ZERO
 	velocity = Vector3.ZERO
 	rotation.z = 0.0
-	global_position = respawn_point
 	respawned.emit()
 
 

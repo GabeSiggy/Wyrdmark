@@ -86,13 +86,13 @@ Legend: **Spec** = the spec already said this as a [Guess], I just used it. **Ne
 | A46 | **Hrafnkel**: Unwritten Blade 300 (1.6s cone, every 12s), Stormbrand 220 lightning in a 3m circle at your feet (1.5s warning; twice in phase 2), Bindrune Seal every 20s (step on any grave within 6s or be rooted and silenced 4s), Call the Hunt every 40s, ghosts every 3s while you carry a rune (150 health, 10s life), 1 Drowned Huscarl at 85%. | Spec, damage New |
 | A47 | Hrafnkel phase 2 (70%): the tomb floods except 3 raised stones, he is Soaked the whole phase, Tidal Crown every 25s (2.5s warning) knocks you back for 120 unless you are on a stone, Judgment of the Dead every 30s is a 2s circle at your feet (400). Inner graves are flooded and can't take the Hunt Rune; the 3 graves on the stones can. | Spec, numbers New |
 | A48 | Hrafnkel phase 3 (35%): water drains, 3 Name Runes appear (one is the shattered Hunt Rune if you carried it), carving is "stand at the runestone, press F, stay still 2s". Each carved rune lowers his damage 10%; all 3 = Named, +50% damage taken. Unwriting at 75s: carved runes reset, he deals +50%, and new Name Runes appear so the fight stays winnable. | Spec, the respawn is New |
-| A49 | Not built (groups only): Chained Harpoon, Feast, Soul Urn, hand graves with health and Rise, Restless No More feat. | Scope |
+| A49 | Built 2026-12-25 for groups only: Chained Harpoon, Feast, Soul Urn, hand graves with health and Rise, Restless No More feat (details A270 to A281). | Scope |
 
 ## Feats, luck and loot (numbers in `data/dungeons/saltgrave/loot.tres` and `dungeon.tres`)
 
 | ID | Assumption | Kind |
 | --- | --- | --- |
-| A50 | 7 of 8 feats work solo; Restless No More shows as "groups only". Unbroken Hunt needs you to pick the Hunt Rune up at least once. Grounded solo = no Stormbrand ever hits you while Soaked. | Spec, details New |
+| A50 | 7 of 8 feats work solo; Restless No More needs a group. Unbroken Hunt needs you to pick the Hunt Rune up at least once. Grounded solo = no Stormbrand ever hits you while Soaked. | Spec, details New |
 | A51 | The loot window shows one personal roll per boss: gear (70%), materials (20%) or both (10%); gear has 2 random secondary stats of about +40; item level 100 (105 on Hard). Loot is shown, not kept: there is no inventory yet. | Spec split, the rest New |
 | A52 | The rare recipe roll is your Stormcaller recipe from that boss at 5% + 1.25 points per feat done + 0.05 points per lifetime clear, only while you don't own it. Won recipes are saved. | Spec |
 | A53 | Item names for the Stormcaller's weapon: "Witchbone Staff" and "Unwritten Staff". | New |
@@ -388,4 +388,16 @@ Fourteen features were built side by side, and some overlapped. These are the ch
 | A257 | Morrigh's door is sealed. Parties of 1 to 3 break one seal (their choice of side room), 4 or 5 break both. | `dungeon.tres` `seals_by_party_size` | New |
 | A258 | Locks open by standing next to them for 2 seconds after the guards die, with no key press. | `scripts/dungeon/route_switch.gd` | New |
 | A259 | Copies of the game from before this change can't join a party with it (co-op version 7), because the dungeon is laid out differently. | `scripts/net/net.gd` `VERSION` | New |
+| A270 | Chained Harpoon comes every 40s and picks one random player and whoever is closest to them. It yanks them together first, so running apart always takes effort. | `data/dungeons/saltgrave/bosses/brannoc.tres` | New |
+| A271 | With 3 or more players the others can also cut the chain by breaking its middle link (7,000 health before party scaling). | `brannoc.tres` `chain_can_be_cut`, `data/enemies/harpoon_chain.tres` | New |
+| A272 | The first Feast starts 28s into Morrigh's fight, and she never starts Devour within 6s of one. Damage and heals still work while she eats them; she returns a copy. | `data/dungeons/saltgrave/bosses/morrigh.tres` | New |
+| A273 | What Feast returns has no cap, so a big burst into it can kill the group. The first second is free, and builders and fillers don't fail Starved. | `morrigh.tres` `feast_grace_seconds` | New |
+| A274 | In groups each Blood Scrawl stack is half as strong as the solo one, lasts 14s and caps at 150%. | `morrigh.tres` `blood_scrawl_*` | New |
+| A275 | Hands stick out of the hand graves from the start of the fight. They start pulling up a skeleton at 16s, then every 30s. After the skeleton climbs out, that grave is open. No hands in phase 3. | `hrafnkel.tres` `first_rise`, `rise_*`, `data/enemies/grave_hands.tres` | New |
+| A276 | The Soul Urn has 9,000 health before party scaling. If he swallows it he heals 5%. | `hrafnkel.tres` `urn_*`, `data/enemies/soul_urn.tres` | New |
+| A277 | In groups Judgment can't be dodged, only softened with a defensive or a shield, as the spec's "takes turns" suggests. | `scripts/bosses/hrafnkel.gd` | New |
+| A278 | In groups a grave still breaks a Bindrune Seal, as it does solo, on top of an ally's heal, ward or aimed ability. | `scripts/bosses/hrafnkel.gd` | New |
+| A279 | Ghosts chase only the rune carrier. | `scripts/bosses/hrafnkel.gd` | New |
+| A280 | Only one shield-bearer comes, also with 4 or 5 players. | `hrafnkel.tres` `shieldbearers` | New |
+| A281 | Anyone still dead when Hrafnkel falls stands back up. | `scripts/bosses/hrafnkel.gd` | New |
 | A250 | The scenery limits (lamps, triangles, meshes) are guesses, because it was only run without a real graphics card. | `tests/scenery_shots.json` (`rules`) | New |

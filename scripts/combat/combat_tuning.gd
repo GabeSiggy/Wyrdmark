@@ -34,6 +34,8 @@ extends Resource
 @export_group("Soaked")
 @export var soaked_duration: float = 15.0
 @export var soaked_lightning_bonus: float = 0.20
+## Morrigh's Blood Scrawl: share of max health lost each second at full strength (the aura's value scales it).
+@export var blood_scrawl_health_per_second: float = 0.012
 ## Arcs reach Soaked enemies this close to the target ("next to it"). [Guess]
 @export var chain_radius: float = 6.0
 ## How lightning spreads. Arc to Soaked: any lightning hit may arc TO Soaked enemies near the target.

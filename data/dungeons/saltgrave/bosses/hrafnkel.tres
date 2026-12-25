@@ -24,6 +24,7 @@ values = {
 "first_bindrune": 14.0,
 "first_blade": 8.0,
 "first_judgment": 10.0,
+"first_rise": 16.0,
 "first_stormbrand": 10.0,
 "first_tidal_crown": 6.0,
 "ghost_interval": 3.0,
@@ -36,16 +37,24 @@ values = {
 "judgment_delay": 2.0,
 "judgment_interval": 30.0,
 "judgment_radius": 3.5,
+"judgment_window": 10.0,
 "low_tide_level": -0.6,
 "melee_damage": 600.0,
 "move_speed": 3.6,
 "name_runes": 3,
 "named_damage_taken_bonus": 0.5,
+"pair_finish": 0,
 "phase_2_threshold": 0.7,
 "phase_3_threshold": 0.35,
 "reach": 4.5,
+"rise_cast": 10.0,
+"rise_count": 1,
+"rise_interval": 30.0,
+"shieldbearers": 0,
+"stormbrand_chain_range": 10.0,
 "stormbrand_damage": 2200.0,
 "stormbrand_delay": 1.5,
+"stormbrand_hunts_carrier": 0,
 "stormbrand_interval": 18.0,
 "stormbrand_radius": 3.0,
 "stormbrand_repeat_delay": 1.2,
@@ -55,7 +64,10 @@ values = {
 "tidal_crown_knockback": 12.0,
 "unwriting_seconds": 75.0,
 "unwriting_wave_interval": 5.0,
-"unwritten_damage_multiplier": 1.5
+"unwritten_damage_multiplier": 1.5,
+"urn_heal": 0.05,
+"urn_revive_health": 0.3,
+"urn_seconds": 15.0
 }
 variants = {
 1: {
@@ -63,20 +75,33 @@ variants = {
 },
 2: {
 "huscarls": 2,
-"name_runes": 4
+"name_runes": 4,
+"stormbrand_hunts_carrier": 1
 },
 3: {
 "huscarls": 3,
-"name_runes": 5
+"name_runes": 5,
+"pair_finish": 1,
+"rise_cast": 8.0,
+"rise_count": 2,
+"shieldbearers": 1
 },
 4: {
 "damage_lost_per_name": 0.09,
 "huscarls": 4,
-"name_runes": 6
+"name_runes": 6,
+"pair_finish": 1,
+"rise_cast": 8.0,
+"rise_count": 2,
+"shieldbearers": 1
 },
 5: {
 "damage_lost_per_name": 0.08,
 "huscarls": 5,
-"name_runes": 7
+"name_runes": 7,
+"pair_finish": 1,
+"rise_cast": 8.0,
+"rise_count": 2,
+"shieldbearers": 1
 }
 }

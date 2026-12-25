@@ -4,11 +4,15 @@ extends StaticBody3D
 
 signal broken(pile: Wreckage)
 
+## How it is breaking, for friends' copies: 0 whole, 1 smashed, 2 floating away.
+var _breaking: int = 0
+
 const RADIUS := 1.6
 
 
 func _ready() -> void:
 	add_to_group(&"wreckage")
+	Net.things.register(self, &"wreckage")
 	collision_layer = EnemyBase.LAYER_WORLD
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
@@ -40,6 +44,9 @@ func blocks(from: Vector3, to: Vector3) -> bool:
 
 
 func break_apart(float_away: bool = false) -> void:
+	if _breaking > 0:
+		return
+	_breaking = 2 if float_away else 1
 	remove_from_group(&"wreckage")
 	collision_layer = 0
 	broken.emit(self)
@@ -49,4 +56,16 @@ func break_apart(float_away: bool = false) -> void:
 	else:
 		Fx.burst(get_parent(), global_position + Vector3(0, 1, 0), Color(0.6, 0.45, 0.3), 2.0)
 		tw.tween_property(self, "scale", Vector3(1.2, 0.05, 1.2), 0.4)
+	# The host's copy goes last, so every friend sees theirs break first.
+	tw.tween_interval(0.3 if Net.is_host() else 0.0)
 	tw.tween_callback(queue_free)
+
+
+func net_info() -> Dictionary:
+	return {"breaking": _breaking, "turn": rotation.y}
+
+
+func apply_net_info(info: Dictionary) -> void:
+	rotation.y = info["turn"]
+	if info["breaking"] > 0:
+		break_apart(info["breaking"] == 2)

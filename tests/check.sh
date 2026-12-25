@@ -22,6 +22,7 @@ dungeon|$BARROW|--autotest=dungeon
 dungeon-knight|$BARROW|--autotest=dungeon --class=barrow_knight
 dungeon-seer|$BARROW|--autotest=dungeon --class=ogham_seer
 dungeon-five|$BARROW|--autotest=dungeon --party=5
+group-moves|$BARROW|--autotest=group_moves --party=3
 fixes|$BARROW|--autotest=fixes
 marks|$BARROW|--autotest=marks --mark=7 --affixes=hardened,rallying,runeburst,wyrdfall,downpour
 models|$BARROW|--autotest=models
@@ -91,7 +92,7 @@ while IFS='|' read -r name scene args; do
 done <<< "$TESTS" | xargs -0 -r -P "$JOBS" -I{} bash -c '{}'
 
 # These start several copies of the game that talk to each other in real time, so they run alone.
-for mode in duo full moor exit; do
+for mode in duo full boss moor exit; do
   want "coop-$mode" && run_one "coop-$mode" bash tests/coop_test.sh $mode
 done
 

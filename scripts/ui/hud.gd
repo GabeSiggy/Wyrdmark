@@ -738,8 +738,8 @@ func _aura_text(auras: AuraSet, names: Dictionary) -> String:
 const PLAYER_AURAS := {
 	&"soaked": "Soaked", &"mire_grip": "Mire Grip", &"tide_barrier": "Tide Barrier", &"rain_ward": "Rain Ward", &"maelstrom": "Maelstrom",
 	&"stunned": "Stunned", &"rooted": "Rooted", &"silenced": "Silenced", &"grave_chill": "Grave Chill",
-	&"bindrune_seal": "BINDRUNE SEAL (step on a grave!)", &"blood_scrawl": "Blood Scrawl", &"seers_blessing": "Seer's Blessing",
-	&"judgment": "JUDGED (move!)", &"strangled": "Strangled", &"resting": "Resting",
+	&"bindrune_seal": "BINDRUNE SEAL (step on a grave or get healed!)", &"blood_scrawl": "Blood Scrawl", &"seers_blessing": "Seer's Blessing",
+	&"judgment": "JUDGED (move or brace!)", &"chained": "CHAINED (run apart!)", &"strangled": "Strangled", &"resting": "Resting",
 	&"bone_wall": "Bone Wall", &"bone_ward": "Bone Ward", &"bone_shield": "Bone shield", &"blood_mend": "Blood Mend",
 	&"unquiet_rest": "SHADE (get healed!)", &"barkskin_ward": "Barkskin Ward", &"rowan_ward": "Rowan Ward",
 	&"bleed": "Bleed", &"rot": "Rot (less healing)", &"sunder": "Sunder (more damage taken)", &"cc_immune": "CC immune",

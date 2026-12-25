@@ -1,6 +1,8 @@
 class_name Runestone
 extends Interactable
-## Hrafnkel's defaced runestone. In phase 3, carry a Name Rune here and press E to carve it (2s).
+## Hrafnkel's defaced runestone. In phase 3, carry a Name Rune here and use it to carve (2s).
+## Several party members can carve at once. In parties of 3 or more the last two runes must be carved
+## together, one on each face of the stone (dungeon spec D55).
 
 signal carved
 
@@ -9,13 +11,17 @@ const CARVE_SECONDS := 2.0
 var active: bool = false
 var grooves: int = 3
 var carved_count: int = 0
-var _channel: float = -1.0
+## True when the last two runes need two carvers. Hrafnkel sets it, and drops it if only one player stands.
+var pair_finish: bool = false
+## Who is carving: network id -> seconds so far.
+var _channels: Dictionary = {}
 var _groove_meshes: Array[MeshInstance3D] = []
 
 
 func _ready() -> void:
 	super._ready()
 	host_only = true
+	Net.things.register(self, &"runestone")
 	use_radius = 4.0
 	touch_radius = 0.0
 	var stone := StaticBody3D.new()
@@ -69,41 +75,90 @@ func set_grooves(n: int) -> void:
 
 
 func reset_carving() -> void:
-	carved_count = 0
-	for g in _groove_meshes:
-		g.material_override = Greybox.material(Color(0.15, 0.15, 0.15))
+	_channels.clear()
+	_show_carved(0)
+
+
+## The last two runes are left and they need two carvers.
+func needs_pair() -> bool:
+	return pair_finish and grooves - carved_count == 2
+
+
+## 1 on the front face, -1 behind the stone.
+func _face_of(at: Vector3) -> int:
+	return 1 if to_local(at).z >= 0.0 else -1
 
 
 func current_prompt(p: Player) -> String:
 	if not active:
 		return ""
-	if _channel >= 0.0:
-		return "Carving... %.1fs" % (CARVE_SECONDS - _channel)
+	if _channels.has(p.peer_id):
+		var left: float = CARVE_SECONDS - _channels[p.peer_id]
+		return "Carving... %.1fs" % left if left > 0.0 else "Hold! A friend must carve the other face"
 	if p.carrying == &"name_rune":
-		return "Carve the Name Rune (stand still 2s)"
+		return "Carve the Name Rune (stand still 2s)" + (". The last two go together, one on each face" if needs_pair() else "")
 	return ""
 
 
 func interact(p: Player) -> void:
-	if active and p.carrying == &"name_rune" and _channel < 0.0:
-		_channel = 0.0
+	if active and p.carrying == &"name_rune" and not _channels.has(p.peer_id):
+		_channels[p.peer_id] = 0.0
 
 
 func _process(delta: float) -> void:
 	super._process(delta)
-	if _channel < 0.0:
+	if not Net.is_authority():
 		return
-	var p := get_player()
-	if p == null or p.is_dead or p.carrying != &"name_rune" or p.is_moving or flat_distance(p.global_position) > use_radius:
-		_channel = -1.0
+	var ready: Array[Player] = []
+	for peer: int in _channels.keys():
+		var p := Net.member(peer)
+		if not active or p == null or p.is_dead or p.carrying != &"name_rune" or p.is_moving or flat_distance(p.global_position) > use_radius:
+			_channels.erase(peer)
+			continue
+		# Damage never interrupts the carve (dungeon spec D14).
+		_channels[peer] = minf(_channels[peer] + delta, CARVE_SECONDS)
+		if _channels[peer] >= CARVE_SECONDS:
+			ready.append(p)
+	if needs_pair():
+		for a in ready:
+			for b in ready:
+				if _face_of(a.global_position) > _face_of(b.global_position):
+					_carve(a)
+					_carve(b)
+					return
 		return
-	# Solo: damage never interrupts the carve (dungeon spec D14).
-	_channel += delta
-	if _channel >= CARVE_SECONDS:
-		_channel = -1.0
-		p.carrying = &""
-		if carved_count < _groove_meshes.size():
-			_groove_meshes[carved_count].material_override = Greybox.material(Color(1.0, 0.85, 0.3), 3.0)
-		carved_count += 1
-		Fx.burst(get_parent(), global_position + Vector3(0, 3, 0), Color(1.0, 0.85, 0.3), 2.0)
-		carved.emit()
+	for p in ready:
+		_carve(p)
+		if needs_pair():
+			return
+
+
+func _carve(p: Player) -> void:
+	_channels.erase(p.peer_id)
+	p.carry(&"")
+	_show_carved(carved_count + 1)
+	Fx.burst(get_parent(), global_position + Vector3(0, 3, 0), Color(1.0, 0.85, 0.3), 2.0)
+	carved.emit()
+
+
+func _show_carved(n: int) -> void:
+	carved_count = n
+	for i in _groove_meshes.size():
+		_groove_meshes[i].material_override = Greybox.material(Color(1.0, 0.85, 0.3), 3.0) if i < n else Greybox.material(Color(0.15, 0.15, 0.15))
+
+
+func net_info() -> Dictionary:
+	var seconds: Dictionary = {}
+	for peer: int in _channels:
+		seconds[peer] = snappedf(_channels[peer], 0.1)
+	return {"active": active, "grooves": grooves, "carved": carved_count, "pair": pair_finish, "channels": seconds}
+
+
+func apply_net_info(info: Dictionary) -> void:
+	active = info["active"]
+	pair_finish = info["pair"]
+	_channels = info["channels"]
+	if grooves != info["grooves"]:
+		set_grooves(info["grooves"])
+	if carved_count != info["carved"]:
+		_show_carved(info["carved"])

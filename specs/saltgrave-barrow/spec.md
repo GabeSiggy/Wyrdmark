@@ -264,6 +264,10 @@ The drowned jarl, reborn as a demon queller in Norse form: the leader of the Wil
 | 2 | Hand graves have health and a 10s Rise; kill the hands to use the grave. Soul Urn on. Stormbrand always targets a rune carrier, so the other player must be dry or far away. 4 Name Runes. Huscarls: 2. |
 | 3 | Hand graves Rise in 8s and two start rising at once \[Guess\]. Soul Urn on. 5 Name Runes; the last two must be carved at the same time on opposite faces of the stone. Huscarls: 3, one of them a shield-bearer that blocks aimed abilities from the front. |
 
+Parties of 4 and 5 play the party of 3 version with more Name Runes and huscarls \[Guess\].
+
+**How the group moves are built** \[Guess\]: details the text above left open are in `docs/ASSUMPTIONS.md` A270 to A281. Class identity rules touched: I12 (the environment and the fights suit some builds more than others). Movement tools help the Chained Harpoon, healers matter most in Feast, and the shield-bearer favours tab-target abilities, but no class is required.
+
 On death, Hrafnkel's name glows whole on the stone and the barrow drains. His defeat line \[Guess\]: "Written... at last."
 
 ## Feats
@@ -389,6 +393,9 @@ Each requirement is a testable GIVEN / WHEN / THEN statement. IDs start with D t
 - **D9 Chained Harpoon.** GIVEN a party of 2 or more, WHEN two players are tethered and are 15m apart within 6s, THEN the chain snaps with no penalty; otherwise both are pulled in and stunned 2s.
 - **D10 Devour.** GIVEN Morrigh finishes Devour, WHEN the cast ends, THEN she eats the last ability that hit her and 1s later casts it at every player with the variant's empowerment.
 - **D11 Feast.** GIVEN a party of 2 or more, WHEN players use abilities during Feast's 5s channel, THEN every one is eaten; when the channel ends, damage abilities hit every player empowered and heals heal every player at the variant's reduced amount.
+- **D50 Boss moves reach everyone.** GIVEN a party of 2 or more, WHEN a boss move covers an area, THEN every living member inside is hit, and moves aimed at one player can pick any living member.
+- **D51 Two waves.** GIVEN a party of 3 or more, WHEN Harpoon Volley fires, THEN a second volley follows 2s later, and a pile that stopped the first is broken and gives no cover from the second.
+- **D52 Blood Scrawl in groups.** GIVEN a party of 2 or more, WHEN Blood Scrawl lands again on a player, THEN it stacks up to its cap. WHEN Feast ends, THEN every stack is gone.
 - **D12 Name Runes.** GIVEN phase 3, WHEN a player carves a Name Rune into the stone (2s channel), THEN Hrafnkel's damage drops 10%; when all are carved he is Named and takes 50% more damage.
 - **D13 Unwriting.** GIVEN the name is unfinished 75s into phase 3, WHEN the timer ends, THEN carved runes reset, no more Name Runes can be carved, he deals 50% more damage, and every 5s a wave of N ghosts spawns where N goes up by 1 each wave.
 - **D14 Solo safety.** GIVEN a solo player carving a Name Rune, WHEN they take damage, THEN the channel is not interrupted.
@@ -400,6 +407,9 @@ Each requirement is a testable GIVEN / WHEN / THEN statement. IDs start with D t
 - **D22 Bindrune Seal.** GIVEN a sealed player, WHEN 6s pass without the seal broken (ally heal or aimed ability in groups, stepping onto a grave solo), THEN they are rooted and silenced for 4s.
 - **D23 Soul Urn.** GIVEN a party of 2 or more, WHEN a player dies in this fight, THEN an urn holds their spirit; smashing it within 15s revives them at 30% health, otherwise Hrafnkel swallows it and heals.
 - **D24 Judgment.** GIVEN phase 2 or 3, WHEN Judgment of the Dead fires, THEN the player with the most damage dealt in the last 10s is marked for 2s and then smitten.
+- **D54 A dropped rune is never lost.** GIVEN a carrier dies or leaves the game, THEN the rune lies where they fell and anyone can pick it up. GIVEN a Name Rune goes missing any other way, THEN a new one appears by the runestone.
+- **D55 The last two names.** GIVEN a party of 3 or more with two Name Runes left, WHEN two players carve on opposite faces of the stone at the same time, THEN both runes are carved together. WHILE only one player carves, THEN the carving waits for the second.
+- **D56 Shield-bearer.** GIVEN a party of 3 or more, WHEN the huscarls rise, THEN one is a shield-bearer. WHEN an aimed ability hits it from the front, THEN it does no damage. Tab-target abilities, and aimed ones from the side or behind, hit as usual.
 
 **Feats and loot**
 
@@ -431,11 +441,11 @@ The dungeon is one Godot scene split into area sub-scenes, and every encounter i
 - `dungeons/saltgrave/dungeon.tres`: areas in route order, checkpoints, party-size scaling table, difficulty modifiers.
 - `dungeons/saltgrave/enemies/*.tres`: one per enemy type (health, damage, abilities, family).
 - `dungeons/saltgrave/packs/*.tres`: core members and per-player extras for each of the 9 packs.
-- `dungeons/saltgrave/bosses/<boss>.tres`: phases, abilities, timers, and a `variants` map keyed by party size (1, 2, 3) that overrides numbers or toggles abilities.
+- `dungeons/saltgrave/bosses/<boss>.tres`: phases, abilities, timers, and a `variants` map keyed by party size (1 to 5) that overrides numbers or toggles abilities.
 - `dungeons/saltgrave/feats.tres`: feat id, name, event it listens for, pass and fail rules, bonus.
 - `dungeons/saltgrave/loot.tres`: per boss slots, items, rarity odds by difficulty, rare recipe list, favored rune types; plus Orange and Cyan entries.
 
-**How variants stay simple.** Each boss ability has base numbers and an optional override per party size, for example Feast `{heal_return: 0.5}` with `{3: {heal_return: 0.4}}`. New mechanics that only exist in groups (Chained Harpoon, Feast) are abilities with `min_party_size: 2` or `3`. One fight file covers all three sizes.
+**How variants stay simple.** Each boss ability has base numbers and an optional override per party size, for example Feast `{heal_return: 0.5}` with `{3: {heal_return: 0.4}}`. New mechanics that only exist in groups (Chained Harpoon, Feast) are abilities with `min_party_size: 2` or `3`. One fight file covers every size.
 
 **Events.** Encounters emit events (`wreckage_lost`, `ability_devoured`, `stormbrand_chain`, `name_rune_carved`, `player_died`) that FeatTracker and the UI listen to, so feats need no special code inside the fights.
 
@@ -447,11 +457,11 @@ Build order assumes the classes spec's tasks T1 to T7 exist (movement, combat co
 2. **DT2** TideController: water volumes apply Soaked to players and enemies; enemy lightning chains through Soaked players. (D5, D6)
 3. **DT3** Pack spawner with party-size extras and the scaling table; the 3 Ebbwalker enemies. (D2)
 4. **DT4** EncounterDirector, BossAbility .tres format and variant overrides; Brannoc solo with Wreckage cover. (D8)
-5. **DT5** Brannoc duo and trio variants with Chained Harpoon. (D9)
+5. **DT5** Brannoc group variants with Chained Harpoon. (D9, D50, D51) Done.
 6. **DT6** Drowning Stair and Hall greybox; tide stages; barrow wight, Keener and Runeward Sentinel; Stonecircle event. (D7)
-7. **DT7** Morrigh: Devour tracking the last ability that hit her and replaying it empowered at the group; Feast recording every ability in the channel and replaying damage and heals; glyphs and Gorge. (D10, D11)
+7. **DT7** Morrigh: Devour tracking the last ability that hit her and replaying it empowered at the group; Feast recording every ability in the channel and replaying damage and heals; glyphs and Gorge. (D10, D11, D52) Done.
 8. **DT8** Causeway greybox with waves; tide beast enemies.
-9. **DT9** Hrafnkel phases 1 to 3: Hunt Rune and graves, Bindrune Seal, Soul Urn, Judgment, Name Runes, Unwriting enrage, all three variants. (D12, D13, D14, D20 to D24)
+9. **DT9** Hrafnkel phases 1 to 3: Hunt Rune and graves, Bindrune Seal, Soul Urn, Judgment, Name Runes, Unwriting enrage, all variants. (D12, D13, D14, D20 to D24, D54 to D56) Done.
 10. **DT10** FeatTracker and the on-screen tracker for all 6 feats. (D15, D16)
 11. **DT11** Loot tables per boss, Orange and Cyan rolls, rune stone weighting, wired into the gearing spec's loot roller. (D17, D18, D19)
 12. **DT12** Run flow: enter from hub, wipes and checkpoints, clear timer, exit portal. (D1, D3, D4)

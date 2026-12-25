@@ -589,8 +589,20 @@ func heal_unit(unit: Node3D, base: float, show_text: bool = true, scale_with_gea
 		done = unit.call(&"receive_heal", amount, show_text)
 	_record_meter(0.0, done)
 	# Healing makes a little threat on every enemy in the fight (group roles spec G2).
-	EnemyBase.add_heal_threat(get_tree(), player, done)
+	Net.report_heal(player, done)
+	if done > 0.0:
+		break_seal(unit)
 	return done
+
+
+## A heal or a ward from an ally breaks Hrafnkel's Bindrune Seal (dungeon spec D22).
+func break_seal(unit: Node3D) -> void:
+	var on := unit.get(&"auras") as AuraSet
+	if unit == player or on == null or not on.has(&"bindrune_seal"):
+		return
+	on.remove(&"bindrune_seal")
+	Fx.burst(player.get_parent(), unit_center(unit), Color(1.0, 0.9, 0.4), 1.5)
+	Game.announce("You broke the Bindrune Seal!", Color(1.0, 0.9, 0.5))
 
 
 ## The player plus any friendly units nearby (training allies now, party members later).

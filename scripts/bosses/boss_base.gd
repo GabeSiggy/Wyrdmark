@@ -25,6 +25,22 @@ var _spawned: Array[Node] = []
 var _attack_timer: float = 2.0
 var _engage_time: float = 0.0
 var _walls: Array[StaticBody3D] = []
+## The host's status line, on a friend's machine.
+var _host_status: String = ""
+
+
+func _ready() -> void:
+	super._ready()
+	Net.things.register(self, &"boss")
+
+
+## What friends' boss frames show. Subclasses add to it.
+func net_info() -> Dictionary:
+	return {"status": call(&"phase_name") if has_method(&"phase_name") else ""}
+
+
+func apply_net_info(info: Dictionary) -> void:
+	_host_status = info["status"]
 
 
 func setup(d: BossData) -> void:
@@ -51,14 +67,61 @@ func dmg(amount: float) -> float:
 	return amount * Game.enemy_damage_scale() * Game.affix_scale(&"boss_damage") * outgoing_damage_multiplier()
 
 
-## The player boss mechanics aim at: you while you live (the host in a party), else a living
-## friend. Mechanics for every party member are online co-op task N-T8.
+## Whether the fight can go on, and someone to look at: you while you live (the host in a party),
+## else a living friend. Mechanics pick from party() instead, so they reach everyone (N14, N15).
 func player() -> Player:
 	var local := get_tree().get_first_node_in_group(&"player") as Player
 	if local != null and not local.is_dead:
 		return local
 	var t := attack_target() as Player
 	return t if t != null else local
+
+
+## Every living party member, on every machine.
+func party() -> Array[Player]:
+	return Party.alive(get_tree())
+
+
+## A random living member, or one of `prefer` when that list has anyone.
+func random_member(prefer: Array[Player] = []) -> Player:
+	var from := prefer if not prefer.is_empty() else party()
+	return from.pick_random() if not from.is_empty() else null
+
+
+## Who he is fighting: the threat target if it is a player, else `p`.
+func aim_target(p: Player) -> Player:
+	var t := attack_target() as Player
+	return t if t != null else p
+
+
+## Hurts every member standing in the warning. Returns who was hit.
+func hit_all_in(t: Telegraph, amount: float, school: StringName, source: String) -> Array[Player]:
+	var hit := Party.in_telegraph(get_tree(), t)
+	for m in hit:
+		m.take_damage(amount, school, source)
+	return hit
+
+
+## A boss call that every party member sees.
+func call_out(text: String, color: Color) -> void:
+	Net.announce_all(text, color)
+
+
+## An enemy that belongs to this fight and goes away with it.
+func spawn_add(d: EnemyData, at: Vector3) -> Enemy:
+	var e := Enemy.from_data(d)
+	e.position = at
+	get_parent().add_child(e)
+	e.global_position = at
+	e.spawn_position = at
+	e.engage()
+	track(e)
+	return e
+
+
+## Morrigh listens to this: healing done by any party member.
+func on_party_healed(_healed: float) -> void:
+	pass
 
 
 func fight_time() -> float:
@@ -78,7 +141,8 @@ func engage() -> void:
 	in_combat = true
 	_engage_time = Game.time
 	timers.clear()
-	_start_timers()
+	if not is_puppet():
+		_start_timers()
 	Game.announce("%s engages! The arena is sealed." % display_name, Color(1.0, 0.6, 0.3))
 	_raise_wall()
 	engaged.emit()
@@ -150,9 +214,8 @@ func skip_boss() -> void:
 	visible = false
 	collision_layer = 0
 	process_mode = Node.PROCESS_MODE_DISABLED
-	var p := player()
-	if p != null:
-		p.cancel_pull()
+	for m in Party.members(get_tree()):
+		m.cancel_pull()
 
 
 func _on_damaged(_hit: HitInfo) -> void:
@@ -195,7 +258,9 @@ func _process(delta: float) -> void:
 		return
 	if p.is_dead:
 		return
-	_hold_in_arena(p)
+	for m in party():
+		if not (m is RemotePlayer):
+			_hold_in_arena(m)
 	for k in timers.keys():
 		timers[k] -= delta
 	_boss_tick(delta, p)
@@ -225,8 +290,7 @@ func _melee_at(delta: float, p: Node3D, damage: float, interval: float) -> void:
 	_attack_timer -= delta
 	if _attack_timer <= 0.0 and _flat(global_position, p.global_position) <= reach + 0.8 and not is_casting():
 		_attack_timer = interval
-		if model != null:
-			model.melee_swing()
+		pose_tell(&"melee_swing")
 		p.call(&"take_damage", dmg(damage), &"physical", display_name)
 
 
@@ -250,7 +314,9 @@ func _wants_to_move() -> bool:
 ## Next few abilities for the boss frame.
 func status_text() -> String:
 	var parts: Array[String] = []
-	if phase > 1 or has_method(&"phase_name"):
+	if is_puppet():
+		parts.append(_host_status)
+	elif phase > 1 or has_method(&"phase_name"):
 		parts.append(call(&"phase_name") if has_method(&"phase_name") else "Phase %d" % phase)
 	if is_casting():
 		parts.append("Casting " + cast_name)
@@ -276,7 +342,9 @@ func reset_boss() -> void:
 	timers.clear()
 	_attack_timer = 2.0
 	reset_enemy()
-	_on_reset()
+	# The host decides runes, water and graves; friends get them through Net.things.
+	if not is_puppet():
+		_on_reset()
 
 
 func _on_reset() -> void:

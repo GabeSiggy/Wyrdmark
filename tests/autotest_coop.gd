@@ -107,6 +107,10 @@ func run_host() -> void:
 	# N18, N22: a boss engages and dies; the friend sees the wall and rolls their own loot.
 	var run := get_tree().get_first_node_in_group(&"dungeon_run") as DungeonRun
 	var boss := run.bosses[0]
+	# No trash wandering in, so the deaths counted below are only the ones the test causes.
+	for s in run.sections:
+		for pk: Pack in s["packs"]:
+			pk.skip()
 	boss.engage()
 	await wait(2.0)
 	boss.health = 1.0
@@ -114,6 +118,8 @@ func run_host() -> void:
 	check(boss.is_dead, "N22 the boss died on the host")
 	await wait(3.0)
 	# N20: everyone dies, the fight resets and everyone stands up at the checkpoint.
+	# Brannoc's blows reach friends too (N14), so make sure nobody is still down from the fight.
+	check(await wait_until(func() -> bool: return not rp.is_dead, 10.0), "N20 the friend is up before the wipe")
 	var deaths_before := run.deaths
 	rp.take_damage(999999.0, &"physical", "Coop test doom")
 	await wait(1.0)

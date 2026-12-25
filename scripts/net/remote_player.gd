@@ -15,6 +15,8 @@ var cast_progress: float = 0.0
 var _target_pos: Vector3
 var _target_yaw: float = 0.0
 var _has_state: bool = false
+## Until then, trust what this machine set them to carry over their slightly older snapshots.
+var _carry_until: float = -1.0
 var _label: Label3D
 var _party_buff_ids: Array[StringName] = []
 
@@ -68,7 +70,8 @@ func apply_state(s: Dictionary) -> void:
 	is_moving = s["moving"]
 	cast_name = s["cast_name"]
 	cast_progress = s["cast_progress"]
-	carrying = s["carrying"]
+	if Game.time >= _carry_until:
+		carrying = s["carrying"]
 	(auras as NetAuraSet).load_snapshot(s["auras"])
 	_party_buff_ids.clear()
 	for id: Variant in s["party_buffs"]:
@@ -171,6 +174,24 @@ func add_threat_stack(threat: StringName) -> void:
 
 func add_death_throes(damage_per_second: float, seconds: float) -> void:
 	Net.send_player_call(peer_id, &"add_death_throes", [damage_per_second, seconds])
+
+
+func carry(what: StringName) -> void:
+	carrying = what
+	_carry_until = Game.time + 0.6
+	Net.send_player_call(peer_id, &"carry", [what])
+
+
+func gain_rune(pick: int) -> void:
+	Net.send_player_call(peer_id, &"gain_rune", [pick])
+
+
+func tell(text: String, color: Color) -> void:
+	Net.send_player_call(peer_id, &"tell", [text, color])
+
+
+func revive(fraction: float) -> void:
+	Net.send_player_call(peer_id, &"revive", [fraction])
 
 
 func drift_toward(point: Vector3, speed: float, stop_distance: float, seconds: float) -> void:

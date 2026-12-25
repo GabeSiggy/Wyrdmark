@@ -14,6 +14,7 @@ extends Node3D
 var _mesh: MeshInstance3D
 var _mat: ShaderMaterial
 var _target_level: float
+var _rise_seconds: float = 2.0
 
 
 ## Puts water in the level. `level_` is the surface height above `center`.
@@ -28,6 +29,7 @@ static func place(parent: Node, center: Vector3, size_: Vector3, level_: float) 
 
 func _ready() -> void:
 	add_to_group(&"water")
+	Net.things.register(self, &"water")
 	_target_level = level
 	_mesh = MeshInstance3D.new()
 	_mesh.mesh = Scenery.water_mesh(Vector2(size.x, size.z))
@@ -41,6 +43,7 @@ func _ready() -> void:
 ## Smoothly raise or lower the water.
 func set_level(new_level: float, seconds: float = 2.0) -> void:
 	_target_level = new_level
+	_rise_seconds = seconds
 	var tw := create_tween()
 	tw.tween_property(self, "level", new_level, seconds)
 
@@ -69,3 +72,13 @@ static func any_contains(tree: SceneTree, p: Vector3) -> bool:
 		if w != null and w.contains(p):
 			return true
 	return false
+
+
+## Friends' water rises and falls with the host's.
+func net_info() -> Dictionary:
+	return {"level": _target_level, "seconds": _rise_seconds}
+
+
+func apply_net_info(info: Dictionary) -> void:
+	if not is_equal_approx(_target_level, info["level"]):
+		set_level(info["level"], info["seconds"])

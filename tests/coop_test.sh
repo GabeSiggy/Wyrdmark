@@ -2,13 +2,14 @@
 # Online co-op checks (spec N26), with no windows, on this machine. Run from the project folder:
 #   bash tests/coop_test.sh        host + 1 friend: joining, the dungeon, hits, warnings, heals, loot, wipes
 #   bash tests/coop_test.sh full   host + 4 friends + a 6th who must be refused; same start, same gates
+#   bash tests/coop_test.sh boss   host + 1 friend: the bosses' group moves reach both screens
 #   bash tests/coop_test.sh moor   host + 1 friend in Cairnmoor: shared events, weather and rewards
 #   bash tests/coop_test.sh exit   host + 1 friend: "Exit to hub" as a friend and as the leader
 # Exit code 0 means every copy passed. Set GODOT=/path/to/godot if it isn't on your PATH.
 GODOT="${GODOT:-godot}"
 # Each check has its own port and log folder, so they can run at the same time.
 LOGS=/tmp/wyrdmark_coop_${1:-duo}
-case "$1" in full) PORT=24681 ;; moor) PORT=24682 ;; exit) PORT=24683 ;; *) PORT=24680 ;; esac
+case "$1" in full) PORT=24681 ;; moor) PORT=24682 ;; exit) PORT=24683 ;; boss) PORT=24684 ;; *) PORT=24680 ;; esac
 mkdir -p $LOGS
 rm -f $LOGS/*.log
 run() { "$GODOT" --headless --path . -- --port=$PORT "$@" > "$LOGS/$NAME.log" 2>&1 & PIDS+=($!); }
@@ -24,6 +25,10 @@ elif [ "$1" = "moor" ]; then
   NAME=host run --autotest=coop_moor --host --name=Host
   sleep 2
   NAME=friend run --autotest=coop_moor --join=127.0.0.1 --name=Friend
+elif [ "$1" = "boss" ]; then
+  NAME=host run --autotest=coop_boss --host --name=Host
+  sleep 2
+  NAME=friend run --autotest=coop_boss --join=127.0.0.1 --name=Friend
 elif [ "$1" = "exit" ]; then
   NAME=host run --autotest=coop_exit --host --name=Host
   sleep 2

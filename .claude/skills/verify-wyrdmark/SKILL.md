@@ -31,7 +31,8 @@ Run the tests for what you changed while you work, and everything once before th
 | Cairnmoor or Wispmire | `moor`, `bog` |
 | How a place looks (`scripts/scenery/`, `data/scenery/`) | `scenery-runewick scenery-yard scenery-barrow scenery-bog scenery-hollow`, then take pictures |
 | Settings, controls, tutorial, character looks | `settings controls tutorial cosmetics` |
-| Anything in `scripts/net/`, or anything friends should see | `coop-duo coop-full coop-moor coop-exit` |
+| Anything in `scripts/net/`, or anything friends should see | `coop-duo coop-full coop-boss coop-moor coop-exit` |
+| A boss move that only exists in groups | `group-moves coop-boss` |
 
 ## Look at it
 

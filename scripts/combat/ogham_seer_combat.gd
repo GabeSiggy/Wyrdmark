@@ -383,6 +383,7 @@ func _shield(who: Node3D, amount: float, seconds: float) -> void:
 		return
 	var current := auras.value(&"rowan_ward") if auras.has(&"rowan_ward") else 0.0
 	auras.apply(&"rowan_ward", seconds, maxf(current, amount))
+	break_seal(who)
 
 
 func _line_end(range_m: float, hit: Node3D) -> Vector3:

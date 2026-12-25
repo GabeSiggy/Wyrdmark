@@ -323,6 +323,12 @@ func _on_boss_event(event_name: StringName, info: Dictionary) -> void:
 		&"ability_devoured":
 			if not info.get("small", true):
 				fail_feat(&"starved")
+		&"feast_fed":
+			fail_feat(&"starved")
+		&"skeleton_rose":
+			fail_feat(&"restless_no_more")
+		&"stormbrand_chained":
+			fail_feat(&"grounded")
 		&"hunt_rune_dropped":
 			fail_feat(&"unbroken_hunt")
 		&"stormbrand_hit_soaked":
@@ -380,6 +386,7 @@ func _decide_boss_feats(boss: BossBase) -> void:
 			else:
 				fail_feat(&"unbroken_hunt")
 			complete_feat(&"grounded")
+			complete_feat(&"restless_no_more")
 			fail_feat(&"written_in_time")
 			end_time = now()
 			if elapsed() <= low_tide_limit() and deaths == 0 and not assisted:

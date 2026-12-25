@@ -11,6 +11,14 @@ body_color = Color(0.42, 0.36, 0.28, 1)
 body_height = 4.6
 body_radius = 1.5
 values = {
+"chain_can_be_cut": 0,
+"chain_interval": 0.0,
+"chain_pull_seconds": 1.0,
+"chain_seconds": 6.0,
+"chain_snap_distance": 15.0,
+"chain_stun_seconds": 2.0,
+"chain_yank_seconds": 0.5,
+"first_chain": 22.0,
 "first_harpoon_volley": 18.0,
 "first_hullsmash": 8.0,
 "first_undertow": 30.0,
@@ -19,6 +27,8 @@ values = {
 "harpoon_volley_cast": 3.0,
 "harpoon_volley_damage": 4500.0,
 "harpoon_volley_interval": 30.0,
+"harpoon_volley_waves": 1,
+"harpoon_wave_gap": 2.0,
 "hullsmash_angle": 100.0,
 "hullsmash_cast": 1.8,
 "hullsmash_damage": 3500.0,
@@ -41,15 +51,25 @@ values = {
 }
 variants = {
 2: {
+"chain_interval": 40.0,
 "harpoon_volley_interval": 30.0
 },
 3: {
-"harpoon_volley_interval": 30.0
+"chain_can_be_cut": 1,
+"chain_interval": 40.0,
+"harpoon_volley_interval": 30.0,
+"harpoon_volley_waves": 2
 },
 4: {
-"harpoon_volley_interval": 27.0
+"chain_can_be_cut": 1,
+"chain_interval": 40.0,
+"harpoon_volley_interval": 27.0,
+"harpoon_volley_waves": 2
 },
 5: {
-"harpoon_volley_interval": 24.0
+"chain_can_be_cut": 1,
+"chain_interval": 40.0,
+"harpoon_volley_interval": 24.0,
+"harpoon_volley_waves": 2
 }
 }

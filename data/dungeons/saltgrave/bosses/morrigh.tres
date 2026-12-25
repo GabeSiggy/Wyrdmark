@@ -12,7 +12,9 @@ body_height = 3.2
 body_radius = 0.9
 values = {
 "blood_scrawl_interval": 12.0,
+"blood_scrawl_max": 1.0,
 "blood_scrawl_seconds": 8.0,
+"blood_scrawl_strength": 1.0,
 "devour_cast": 3.0,
 "devour_interval": 25.0,
 "devour_memory_seconds": 10.0,
@@ -20,7 +22,14 @@ values = {
 "devour_pull_stop_distance": 3.0,
 "devour_rebound": 0.25,
 "devour_rebound_delay": 1.0,
+"feast_cast": 5.0,
+"feast_damage_return": 0.25,
+"feast_devour_gap": 6.0,
+"feast_grace_seconds": 1.0,
+"feast_heal_return": 0.5,
+"feast_interval": 0.0,
 "first_devour": 15.0,
+"first_feast": 28.0,
 "first_glyphs": 8.0,
 "first_hex": 2.0,
 "glyph_count": 3,
@@ -32,21 +41,44 @@ values = {
 "hex_interval": 2.5,
 "move_speed": 2.5,
 "reach": 18.0,
+"seers_blessing_feast_cut": 1.0,
 "seers_blessing_rebound_cut": 0.25
 }
 variants = {
 2: {
-"devour_rebound": 0.5
+"blood_scrawl_max": 1.5,
+"blood_scrawl_seconds": 14.0,
+"blood_scrawl_strength": 0.5,
+"devour_rebound": 0.5,
+"feast_interval": 45.0
 },
 3: {
-"devour_rebound": 0.5
+"blood_scrawl_max": 1.5,
+"blood_scrawl_seconds": 14.0,
+"blood_scrawl_strength": 0.5,
+"devour_rebound": 0.5,
+"feast_damage_return": 0.5,
+"feast_heal_return": 0.4,
+"feast_interval": 35.0
 },
 4: {
+"blood_scrawl_max": 1.5,
+"blood_scrawl_seconds": 14.0,
+"blood_scrawl_strength": 0.5,
 "devour_rebound": 0.5,
+"feast_damage_return": 0.5,
+"feast_heal_return": 0.4,
+"feast_interval": 35.0,
 "glyph_count": 4
 },
 5: {
+"blood_scrawl_max": 1.5,
+"blood_scrawl_seconds": 14.0,
+"blood_scrawl_strength": 0.5,
 "devour_rebound": 0.6,
+"feast_damage_return": 0.5,
+"feast_heal_return": 0.4,
+"feast_interval": 35.0,
 "glyph_count": 5
 }
 }

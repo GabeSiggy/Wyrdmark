@@ -33,6 +33,8 @@ var player_name: String = "Player"
 var port: int = DEFAULT_PORT
 var status_text: String = "Offline"
 var registry := NetRegistry.new()
+## The host's other world objects: runes, graves, water (N27). A child node, so its path matches everywhere.
+var things := NetThings.new()
 
 var _peer: ENetMultiplayerPeer = null
 var _registry_level: Node = null
@@ -68,6 +70,8 @@ func _ready() -> void:
 	multiplayer.connected_to_server.connect(_on_connected_to_server)
 	multiplayer.connection_failed.connect(_on_connection_failed)
 	multiplayer.server_disconnected.connect(_on_server_disconnected)
+	things.name = "Things"
+	add_child(things)
 	_panel = PartyPanel.new()
 	_panel.name = "PartyPanel"
 	add_child(_panel)
@@ -370,6 +374,7 @@ func _rpc_level_ready(path: String, info: Dictionary) -> void:
 		if e != null and not e.is_dead:
 			_rpc_spawn_enemy.rpc_id(sender, path, _spawn_info(e))
 	_last_sent.clear()
+	things.resend_all()
 
 
 func _sync_remote_players() -> void:
@@ -486,7 +491,7 @@ func _rpc_player_call(method: StringName, args: Array) -> void:
 
 const PLAYER_CALLS: Array[StringName] = [&"take_damage", &"receive_heal", &"knockback", &"pull_toward",
 	&"stun", &"root", &"apply_soaked", &"aura_apply", &"aura_remove", &"trash_cc", &"add_threat_stack",
-	&"add_death_throes", &"drift_toward", &"stop_drift", &"cancel_pull"]
+	&"add_death_throes", &"drift_toward", &"stop_drift", &"cancel_pull", &"carry", &"gain_rune", &"tell", &"revive"]
 
 
 func _do_player_call(method: StringName, args: Array) -> void:
@@ -722,6 +727,72 @@ func _rpc_enemy_call(id: int, method: StringName, args: Array) -> void:
 				e.taunt_by(taunter, float(args[0]))
 		_:
 			e.callv(method, args)
+
+
+# ---------------------------------------------------------------- boss calls and poses (N28)
+
+## A line everyone in the party must see, such as a boss call. {interact} becomes each player's own key.
+func announce_all(text: String, color: Color) -> void:
+	Game.announce(text.format({"interact": Settings.key_for(&"interact")}), color)
+	if is_host():
+		_rpc_announce.rpc(current_scene_path(), text, color)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _rpc_announce(path: String, text: String, color: Color) -> void:
+	if path == current_scene_path():
+		Game.announce(text.format({"interact": Settings.key_for(&"interact")}), color)
+
+
+## Host: an enemy's model started a pose (a wind-up, a throw). `target` is sent as a player id.
+func send_tell(e: EnemyBase, id: StringName, info: Dictionary) -> void:
+	if not is_host() or e.net_id <= 0:
+		return
+	var out := info.duplicate()
+	var target := out.get("target") as Player
+	out.erase("target")
+	if target != null:
+		out["peer"] = target.peer_id
+	_rpc_tell.rpc(current_scene_path(), e.net_id, id, out)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _rpc_tell(path: String, enemy_id: int, id: StringName, info: Dictionary) -> void:
+	if path != current_scene_path():
+		return
+	var e := registry.get_obj(enemy_id) as EnemyBase
+	if e == null or e.is_dead or e.model == null:
+		return
+	if info.has("peer"):
+		info["target"] = member(int(info["peer"]))
+	_applying_remote += 1
+	e.model.play_tell(id, info)
+	_applying_remote -= 1
+
+
+## The party member with this network id, on any machine.
+func member(peer: int) -> Player:
+	for p in Party.members(get_tree()):
+		if p.peer_id == peer:
+			return p
+	return null
+
+
+## Healing done by a party member. The host needs it for threat (group roles G2) and for Morrigh's Feast.
+func report_heal(healer: Player, healed: float) -> void:
+	if healed <= 0.0:
+		return
+	if is_client():
+		_rpc_heal_done.rpc_id(1, healed)
+	else:
+		EnemyBase.on_party_heal(get_tree(), healer, healed)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_heal_done(healed: float) -> void:
+	var who := remote_player(multiplayer.get_remote_sender_id())
+	if is_host() and who != null:
+		EnemyBase.on_party_heal(get_tree(), who, healed)
 
 
 # ---------------------------------------------------------------- shared effects (N17)

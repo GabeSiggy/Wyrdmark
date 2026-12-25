@@ -1,13 +1,18 @@
 class_name Grave
 extends Interactable
 ## A grave in Hrafnkel's tomb. Run over an empty grave to set the Hunt Rune down; run over it again
-## to pick the rune back up. Hand graves snatch the rune (solo). Stepping on any grave breaks a Bindrune Seal.
+## to pick the rune back up. Hand graves snatch the rune; in a group you can kill the hands first (dungeon
+## spec D21). Stepping on any grave breaks a Bindrune Seal.
 
 var boss: Node = null
 var is_hand_grave: bool = false
 var holds_rune: bool = false
 ## In phase 2 the inner graves are under water and can't take the rune.
 var flooded: bool = false
+## Groups: the skeleton hands are out (an enemy with health that Hrafnkel spawned here). null = safe to use.
+var hands: Enemy = null
+## Groups: the painted hands hide, because the real ones are an enemy.
+var group_hands: bool = false
 var _rune_mesh: MeshInstance3D
 var _hands: Array[MeshInstance3D] = []
 
@@ -15,6 +20,7 @@ var _hands: Array[MeshInstance3D] = []
 func _ready() -> void:
 	super._ready()
 	host_only = true
+	Net.things.register(self, &"grave")
 	touch_radius = 1.3
 	# A kerbed grave with a carved headstone. Hand graves are cracked open and strewn with bones.
 	var s := Sculpt.new(randi() % 1000)
@@ -58,6 +64,7 @@ func _process(delta: float) -> void:
 	super._process(delta)
 	_rune_mesh.visible = holds_rune
 	for h in _hands:
+		h.visible = not group_hands
 		h.rotation_degrees.x = sin(Game.time * 1000.0 / 300.0 + h.position.x * 5.0) * 15.0
 
 
@@ -65,19 +72,38 @@ func on_touch(p: Player) -> void:
 	if p.auras.has(&"bindrune_seal"):
 		p.auras.remove(&"bindrune_seal")
 		Fx.burst(get_parent(), p.center(), Color(1.0, 0.9, 0.4), 1.5)
-		Game.announce("Bindrune Seal broken!", Color(1.0, 0.9, 0.5))
+		p.tell("Bindrune Seal broken!", Color(1.0, 0.9, 0.5))
 	if boss == null:
 		return
 	if p.carrying == &"hunt_rune":
-		if is_hand_grave:
-			p.carrying = &""
+		if snatches():
+			p.carry(&"")
 			Fx.burst(get_parent(), global_position + Vector3(0, 1, 0), Color(0.85, 0.85, 0.75), 1.5)
 			boss.call(&"on_rune_snatched")
 		elif not holds_rune and not flooded:
-			p.carrying = &""
+			p.carry(&"")
 			holds_rune = true
 			boss.call(&"on_rune_set_down")
 	elif p.carrying == &"" and holds_rune:
 		holds_rune = false
-		p.carrying = &"hunt_rune"
-		boss.call(&"on_rune_picked")
+		p.carry(&"hunt_rune")
+		boss.call(&"on_rune_picked", p)
+
+
+## True while skeleton hands here would grab the Hunt Rune: always solo, and in a group until they die.
+func snatches() -> bool:
+	return is_hand_grave and (not group_hands or hands_out())
+
+
+func hands_out() -> bool:
+	return hands != null and is_instance_valid(hands) and not hands.is_dead
+
+
+func net_info() -> Dictionary:
+	return {"holds": holds_rune, "flooded": flooded, "group_hands": group_hands}
+
+
+func apply_net_info(info: Dictionary) -> void:
+	holds_rune = info["holds"]
+	flooded = info["flooded"]
+	group_hands = info["group_hands"]

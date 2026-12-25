@@ -151,7 +151,7 @@ To stop the game, close its window or press **F8** in the editor.
 6. **The Unwritten Causeway**: a narrow path with waves every 12s that knock you into the water. Jump onto a driftwood log and the wave washes under you.
 7. **Hrafnkel the Unwritten**: pick up the green Hunt Rune (he takes +20% damage, but ghosts chase you; set it down in an empty grave to clear them; graves with hands steal it). When he stamps a *Bindrune Seal* on you, step onto any grave within 6s. In phase 2 stand on the raised stones before *Tidal Crown*. In phase 3 carry the gold Name Runes to his runestone, press E and hold still to carve them; when all 3 are carved he takes 50% more damage. Take longer than 75s and his name is lost for good: he enrages and ever-bigger waves of ghosts come every 5s, so burn him fast. When he dies, an end screen shows your time, which feats you got or missed this run, and your loot. Esc closes it.
 
-## Play with friends (online co-op, up to 3)
+## Play with friends (online co-op, up to 5)
 
 One of you **hosts**; up to four friends **join**. Everyone needs the same version of the game (the same branch).
 
@@ -169,7 +169,7 @@ godot --path . -- --host --name=Gabe
 godot --path . -- --join=127.0.0.1 --name=Friend
 ```
 
-What works in a party today, and what doesn't yet, is in `specs/online-coop/spec.md` ("Known gaps"). In short: fights, damage, heals, warnings, deaths, wipes and personal loot all work for everyone; boss objects (Hungry Glyphs, Hunt and Name Runes, graves, the Stonecircle) work for the host only for now.
+What works in a party today, and what doesn't yet, is in `specs/online-coop/spec.md` ("Known gaps"). In short: fights, damage, heals, warnings, deaths, wipes, personal loot and boss objects (Hungry Glyphs, Hunt and Name Runes, graves, the Stonecircle) all work for everyone.
 
 ## Where things are
 
