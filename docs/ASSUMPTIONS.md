@@ -383,15 +383,15 @@ These replace the slot parts of A160 and A169.
 | # | Assumption | Where | Status |
 | --- | --- | --- | --- |
 | A226 | The Stormcaller gets 5 spenders, the Knight and Seer 4 each. | `data/classes/*.tres` | New |
-| A227 | The new names (Hammerfall, Skyspear, Storm Mantle, Hanging Storm, Grave Volley, Bonewhirl, Headsman's Due, Thornquake, Menhir Shot, Walking Grove) and every pattern name are placeholders you can change. | `data/abilities/` | New |
-| A228 | The default builds keep one spender. You add others on the ability screen. | `data/classes/*.tres` `default_loadout` | New |
+| A227 | The new names (Hammerfall, Skyspear, Storm Mantle, Hanging Storm, Grave Volley, Bonewhirl, Headsman's Due, Thornquake, Menhir Shot, Walking Grove) and every pattern name are placeholders you can change. | `data/abilities/` | Kept for now (Gabriel, 2026-12-25) |
+| A228 | The starting builds hold two spenders: the everyday one on key 6 and the melee or ranged one on key 5 (Gabriel, 2026-12-25). To make room, Cairn Slam and Gravel Storm leave the starting bar and Downpour moves to G. All three stay on the ability screen. Bars you already saved don't change. **[Guess]**: which abilities make room. | `data/classes/*.tres` `default_loadout` | Partly answered |
 | A229 | Hammerfall is the hardest single hit a Stormcaller has, because standing in melee is a risk. | `hammerfall.tres` | New |
 | A230 | Skyspear and Menhir Shot keep your runes when there is nothing to hit. | `stormcaller_combat.gd`, `ogham_seer_combat.gd` | New |
 | A231 | You can have one of each following effect (mantle, cloud, spin, grove). Using the same spender again replaces its old one. | `class_combat.gd` `start_follow_zone` | New |
 | A232 | Shields from the new spenders stop at 20% of max health in total. | `spender_tuning.tres` | New |
 | A233 | Crown of the Barrow King and Bone Armor work with every Knight spender, not only Barrow Verdict. | `barrow_knight_combat.gd` `spend_slate` | New |
 | A234 | Headsman's Due does 60% more damage below 35% health, and a kill with Clean Cut gives 2 Grave runes back. | `spender_tuning.tres` | New |
-| A235 | Dread Sentence (one of each rune) makes Headsman's Due a second interrupt. | `barrow_knight_combat.gd` | New |
+| A235 | Dread Sentence (one of each rune) makes Headsman's Due a second interrupt. | `barrow_knight_combat.gd` | Confirmed by Gabriel, 2026-12-25 |
 | A236 | Grave Volley's drag and root work on trash only, never on bosses. | `barrow_knight_combat.gd` | New |
 | A237 | Menhir Shot heals if it hits an ally and hurts if it hits an enemy. | `ogham_seer_combat.gd` | New |
 | A238 | A Slate with a pattern always gives its bonus. A Knight or Seer mix with no pattern still does each rune's effect. | `rune_slate.gd` `pattern` | New |

@@ -516,6 +516,8 @@ func test_u2_u4_u6_what_a_build_needs() -> void:
 	var kinds := _kinds(&"stormcaller")
 	var l := _default(&"stormcaller")
 	check(l.is_valid(kinds) and l.warnings(kinds).is_empty(), "U2 the default Stormcaller build is fine, with no warnings")
+	l.clear_slot(4)
+	check(l.is_valid(kinds), "U2 one of the two starting spenders is enough")
 	l.clear_slot(5)
 	check(l.why_invalid(kinds).contains("spender"), "U2 a build with no spender is refused and says so")
 	l = _default(&"stormcaller")
@@ -571,9 +573,11 @@ func test_c23_default_loadouts_are_valid() -> void:
 		check(l.is_valid(_kinds(c)), "C23 %s default loadout follows the slot rules" % c)
 		var full := true
 		for i in Loadout.SLOT_COUNT + Loadout.PASSIVE_COUNT:
-			if l.slots[i] == "" and not (c == &"stormcaller" and i == 11):  # no role ability yet
+			if l.slots[i] == "":
 				full = false
-		check(full, "B20 %s default loadout fills every slot the spec lists" % c)
+		check(full, "B20 %s default loadout fills every slot" % c)
+		var spenders := l.slots.filter(func(f: String) -> bool: return _kinds(c).get(f, &"") == &"spender")
+		check(spenders.size() == 2 and l.slots[4] in spenders, "SP42 %s starts with two spenders, the new one on key 5" % c)
 
 
 func test_b11_pool_is_append_only() -> void:
@@ -612,6 +616,7 @@ func test_b9_b10_bad_codes() -> void:
 	check(r.get("error", "") == "This build is for the Stormcaller.", "B10 a code for another class says which class it is for")
 	# A build with no spender, made by hand with a valid check letter.
 	var l := Loadout.from_list(cd.default_loadout)
+	l.slots[4] = ""
 	l.slots[5] = ""
 	check(Loadout.from_code(l.to_code(&"stormcaller", cd.pool), &"stormcaller", cd.pool, kinds).has("error"), "B9 a code with no spender is refused")
 	l = Loadout.from_list(cd.default_loadout)

@@ -380,6 +380,16 @@ func slot_of_kind(kind: StringName) -> int:
 	return -1
 
 
+## The bar slot of the class's everyday spender, or -1 with no spender. That is the slotted one that
+## comes first in the pool, not on the bar: a starting bar has the melee or ranged one before it (SP42).
+func main_spender_slot() -> int:
+	for file: String in class_data.pool:
+		var a := pool[file] as AbilityData
+		if a.is_spender() and slot_of(a.id) >= 0:
+			return slot_of(a.id)
+	return -1
+
+
 # ---------------------------------------------------------------- input and loop
 
 func _unhandled_input(event: InputEvent) -> void:

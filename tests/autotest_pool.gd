@@ -125,6 +125,9 @@ func _rotation(p: Player, c: ClassCombat) -> void:
 			continue
 		c.casting = null
 		c.cooldowns.gcd_remaining = 0.0
+		# The bar holds two spenders, so the second one needs a rune of its own.
+		if c.abilities[i].is_spender() and c.slate.runes.is_empty():
+			c.slate.carve(c.rune_types[0])
 		c.try_use(i)
 		await wait(0.05)
 	await wait(0.3)

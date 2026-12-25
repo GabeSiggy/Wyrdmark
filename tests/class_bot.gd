@@ -17,9 +17,9 @@ static func preferred_range(p: Player) -> float:
 	return 10.0
 
 
-## The spender on the bar (the first one, when there are more).
+## The spender the bot uses: the everyday one, when there are more.
 static func spender(c: ClassCombat) -> AbilityData:
-	var i := c.slot_of_kind(&"spender")
+	var i := c.main_spender_slot()
 	return c.abilities[i] if i >= 0 else null
 
 
@@ -32,11 +32,12 @@ static func spend(c: ClassCombat) -> bool:
 	return c.slate.runes.size() >= RuneSlate.SIZE and spender(c) != null and use(c, spender(c).id)
 
 
-## `--spender=hammerfall` puts that spender on key 6 in place of the class's first one.
+## `--spender=hammerfall` puts that spender on key 6 and leaves it as the only one.
 static func apply_spender_flag(c: ClassCombat) -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--spender="):
 			var l := c.loadout.copy()
+			l.slots[4] = ""
 			l.slots[5] = arg.trim_prefix("--spender=")
 			assert(l.is_valid(c.pool_kinds()), "no such spender")
 			c.apply_loadout(l)

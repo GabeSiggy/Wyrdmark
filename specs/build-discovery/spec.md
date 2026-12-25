@@ -29,7 +29,7 @@ This spec does not repeat the rules already in the classes spec and the gearing 
 
 The classes spec rules C16 to C24 apply as written. These add what the build needs.
 
-- **B1 Bar layout.** GIVEN any class, WHEN the game starts, THEN the bar has 12 buttons. The default loadouts fill them in this order (since 2026-12-25 any ability can go on any key, see `specs/ability-screen/spec.md` U1): Core 1, Core 2, Flex 3, Flex 4, Flex 5, Spender 6, Ultimate Q, Interrupt R, Movement Shift, Guard T, Guard F, Role G, plus 2 passive slots with no key. A class with no role ability (the Stormcaller) leaves Role empty.
+- **B1 Bar layout.** GIVEN any class, WHEN the game starts, THEN the bar has 12 buttons. The default loadouts fill them in this order (since 2026-12-25 any ability can go on any key, see `specs/ability-screen/spec.md` U1): Core 1, Core 2, Flex 3, Flex 4, second Spender 5, Spender 6, Ultimate Q, Interrupt R, Movement Shift, Guard T, Guard F, Role G, plus 2 passive slots with no key. A class with no role ability (the Stormcaller) has a skill there.
 - **B2 Bar reads the loadout.** GIVEN a saved loadout, WHEN it becomes active, THEN each key fires the ability in its slot, the action bar shows those abilities, and only slotted passives work.
 - **B3 Loadout screen.** GIVEN the player presses **P** out of combat, WHEN the screen opens, THEN it shows the 12 slots and 2 passive slots, the class pool grouped by slot kind with a Melee, Ranged or Any tag, and each ability's tooltip with its "Pairs with" list. Clicking a slot and then an ability puts it there. (The screen was rebuilt on 2026-12-25: `specs/ability-screen/spec.md`, U8 to U20.)
 - **B4 Save slots.** GIVEN the loadout screen, WHEN the player picks loadout 1, 2 or 3, THEN that loadout becomes active (C19, C22). Changes save to disk when the screen closes or a slot changes.
@@ -154,13 +154,14 @@ Codes are case-insensitive and ignore spaces. Readable, short enough to type, an
 | Slot | Stormcaller "Tempest" | Barrow Knight "Barrow Warden" | Ogham Seer "Stone Sling" |
 | --- | --- | --- | --- |
 | Core 1, 2 | Drench, Lightning Bolt | Barrow Cleave, Leeching Strike | Pebble Shot, Dust Scatter |
-| Flex 3, 4, 5 | Static Arc, Tidal Surge, Downpour | Marrow Rend, Rot Field, Cairn Slam | Seed Pebble, Grind, Gravel Storm |
+| Flex 3, 4 | Static Arc, Tidal Surge | Marrow Rend, Rot Field | Seed Pebble, Grind |
+| Second spender 5 (spenders spec SP42) | Hammerfall | Grave Volley | Thornquake |
 | Spender 6 | Call the Thunderhead | Barrow Verdict | Raise Ogham Stone |
 | Ultimate Q | Maelstrom | Crown of the Barrow King | Grove Circle |
 | Interrupt R | Thunderclap | Hollow Bash | Stone's Silence |
 | Movement Shift | Riptide | Barrow Chains | Willow Step |
 | Guard T, F | Tide Barrier, Rain Ward | Death's Toll, Bone Wall | Barkskin Ward, Rowan Ward |
-| Role G | (none) | Grave Call | Return from the Mound |
+| Role G | Downpour (no role ability yet) | Grave Call | Return from the Mound |
 | Passives | Static, Gale Runner | Bone Armor, Chill of the Mound | Ley Line, Deep Pouch |
 
 ### Fusion families

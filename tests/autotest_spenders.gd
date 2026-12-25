@@ -157,10 +157,12 @@ func _common() -> void:
 	for i in 3:
 		c.slate.carve(c.rune_types[0])
 	var names := 0
+	var slotted := 0
 	for a in c.abilities:
 		if a != null and a.slot_kind == "spender":
+			slotted += 1
 			names += int(c.pattern_hint().contains(a.pattern_names[c.rune_types[0]]))
-	check(names == 2, "SP3 the Slate shows what both slotted spenders would do: " + c.pattern_hint())
+	check(slotted == 3 and names == slotted, "SP3 the Slate shows what all slotted spenders would do: " + c.pattern_hint())
 
 
 # ---------------------------------------------------------------- Stormcaller

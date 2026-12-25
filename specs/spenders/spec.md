@@ -111,6 +111,10 @@ The effect tables above are the requirement text. IDs for tests and commits:
 - **SP40 Each one looks like itself.** GIVEN any spender, WHEN it is used, THEN its effect shows what it does: lightning and shockwaves, a wave, flying spears, a falling axe (red when it executes), thorns, a thrown stone. Each has its own sound. Effects stay cheap: at most 4 flashes of light at once and no custom shaders.
 - **SP41 Friends see it.** GIVEN a friend's storm, spinning bones or grove follows them or an enemy, THEN you see it on your screen, and it ends when theirs does.
 
+### Starting builds
+
+- **SP42 Two spenders from the start.** GIVEN a new character, THEN key 6 holds the class's everyday spender and key 5 the one that breaks its style: Hammerfall, Grave Volley or Thornquake. The tutorial teaches the one on key 6. Bars that players already saved stay as they are.
+
 Bosses can't be thrown, dragged or rooted, the same as every other ability (A201). They can be slowed, weakened, taunted and interrupted where the boss allows it.
 
 ## Design
@@ -175,7 +179,7 @@ Reviewed on 2026-12-25 with the checklists of three open-source design agents: [
 | Can a weak effect be stretched? | Found and fixed by another thread's review: a small weakening used to renew a big one, so it could stay on a boss all fight. |
 | Can you hit what you can't see? | Found and fixed by the same review: Skyspear went through walls into the next room. |
 | Does it work for a friend in co-op? | Found and fixed: Clean Cut never saw the kill on a friend's machine, because the host decides it a moment later. |
-| Will a new player find these? | Not well enough. Default builds hold only one spender. See the first open question. |
+| Will a new player find these? | Yes, since SP42: every new character starts with two. |
 
 ## Tasks
 
@@ -187,10 +191,13 @@ Reviewed on 2026-12-25 with the checklists of three open-source design agents: [
 - [x] **SPT6** `--autotest=spenders` for every effect, and a comparison mode. (SP8)
 - [ ] **SPT7** Hand playtest: which spender never gets pressed? Change or drop it.
 - [x] **SPT8** Effects, sounds, and the following storm, bones and grove on friends' screens. (SP40, SP41)
+- [x] **SPT9** A second spender in every starting build. (SP42)
 
 ## Open questions
 
-- [ ] Should the default builds hold a second spender, so new players meet the choice early? Suggested: yes, the style-breaker on key 5 (Hammerfall, Grave Volley, Thornquake).
+- [x] Should the default builds hold a second spender? Yes (Gabriel, 2026-12-25), see SP42.
+- [x] Is Dread Sentence fine as a second interrupt? Yes (Gabriel, 2026-12-25).
+- [x] Do any names feel wrong? Not for now (Gabriel, 2026-12-25).
 - [ ] Is a 2 and 1 mix with no pattern still fine for the Knight and Seer?
 - [ ] Is 4 or 5 per class right, or would you cut one?
 - [ ] Should some spenders be earned later (levels, challenges) instead of open from the start?
