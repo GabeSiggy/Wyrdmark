@@ -381,6 +381,15 @@ func go_to_hub() -> void:
 	change_level(RUNEWICK, 0)
 
 
+## "Exit to hub" in the menu (settings spec S24 to S26). Alone or as party leader this moves everyone.
+## A friend can't move the party, so they leave it and go to Runewick on their own.
+func exit_to_hub() -> void:
+	if Net.is_client():
+		Net.leave(true)
+	else:
+		go_to_hub()
+
+
 func go_to_bog_yard() -> void:
 	change_level(BOG_YARD, 0)
 

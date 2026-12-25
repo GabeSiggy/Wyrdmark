@@ -28,8 +28,8 @@ Run the tests for what you changed while you work, and everything once before th
 | Hub, shops, weekly goals | `hub weekly` |
 | Loadouts, runes, recipes | `builds` |
 | Cairnmoor or Wispmire | `moor`, `bog` |
-| Settings, tutorial, character looks | `settings tutorial cosmetics` |
-| Anything in `scripts/net/`, or anything friends should see | `coop-duo coop-trio coop-moor` |
+| Settings, controls, tutorial, character looks | `settings controls tutorial cosmetics` |
+| Anything in `scripts/net/`, or anything friends should see | `coop-duo coop-trio coop-moor coop-exit` |
 
 ## Look at it
 

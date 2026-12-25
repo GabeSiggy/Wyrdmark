@@ -340,3 +340,11 @@ Fourteen features were built side by side, and some overlapped. These are the ch
 | A197 | Selling or salvaging a fused piece asks you to confirm first, like other valuable gear. | `scripts/hub/shop.gd` | New |
 | A207 | If a save is damaged, the game loads the save before it and keeps the damaged file as `.broken`. | `scripts/core/save_file.gd` | New |
 | A208 | pstack is offered to anyone who opens this repo in Claude Code. gstack is a manual install, because its setup changes settings for all your projects. | `.claude/settings.json`, `docs/engineering.md` | New |
+
+## Mouse movement and exit to hub (2026-12-24)
+
+| ID | Assumption | Where | Kind |
+| --- | --- | --- | --- |
+| A198 | "Move with left and right click" means the WoW way: hold **both** mouse buttons to run forward and steer. It is not click-the-ground-to-walk. | `scripts/player/player.gd` `move_input` | New |
+| A199 | **Exit to hub** asks for a second click when it ends a run or affects a party. The leader takes the whole party; a friend leaves the party. It works in combat too, since Quit game does. | `scripts/ui/settings_menu.gd`, `scripts/core/game.gd` `exit_to_hub` | New |
+| A200 | Gabriel: cast sounds were far too loud. Casts are 10 dB quieter (about half as loud to the ear). Hits are 6 dB quieter, because an instant spell plays its cast and hit sounds together. Boss warnings and getting hurt are unchanged. | `data/tuning/feel_tuning.tres` | New |

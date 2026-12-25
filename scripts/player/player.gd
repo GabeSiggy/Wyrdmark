@@ -42,6 +42,9 @@ var camera_yaw: float = 0.0
 var camera_pitch: float = -0.3
 var zoom: float = 8.0
 var mouselook: bool = false
+## Left mouse was pressed on the world (not on a window) and is still down. With the right button
+## also held, the character runs forward (settings spec S21).
+var left_mouse_held: bool = false
 var action_camera: bool = false
 ## Game.time until which an aimed ability keeps the action camera on.
 var _aim_camera_until: float = 0.0
@@ -191,8 +194,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			zoom = clampf(zoom - 0.8, 2.5, 20.0)
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
 			zoom = clampf(zoom + 0.8, 2.5, 20.0)
-		elif mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
-			if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		elif mb.button_index == MOUSE_BUTTON_LEFT:
+			left_mouse_held = mb.pressed
+			if not mb.pressed or mouselook:
+				# With the right button held, left means "run": it must not change your target (S22).
+				pass
+			elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 				targeting.target_reticle()
 			else:
 				targeting.click_target(mb.position)
@@ -223,7 +230,43 @@ func _unhandled_input(event: InputEvent) -> void:
 			Settings.open_menu()
 
 
+func _notification(what: int) -> void:
+	# Alt-tabbing away swallows the button release, so let go of the mouse here (S23).
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready() and (mouselook or left_mouse_held):
+		mouselook = false
+		left_mouse_held = false
+		_update_mouse_mode()
+
+
+## A window or the menu can swallow a button release. The real button state wins (S23).
+func _drop_released_buttons() -> void:
+	mouselook = mouselook and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+	left_mouse_held = left_mouse_held and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+
+
+## True while both mouse buttons are held: run forward, steering with the mouse (S21).
+func mouse_running() -> bool:
+	if mouselook and not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+		_update_mouse_mode()
+	_drop_released_buttons()
+	return mouselook and left_mouse_held
+
+
+## Which way the player wants to go, from keys, stick and mouse together: x is right, y is back.
+## Movement and dashes both read this.
+func move_input() -> Vector2:
+	return combine_move(Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back"), mouse_running())
+
+
+## Adds the two-button run to the keys. Holding back cancels it out, as in WoW.
+static func combine_move(keys: Vector2, run_forward: bool) -> Vector2:
+	if not run_forward:
+		return keys
+	return Vector2(keys.x, clampf(keys.y - 1.0, -1.0, 1.0)).limit_length(1.0)
+
+
 func _update_mouse_mode() -> void:
+	_drop_released_buttons()
 	var wants := mouselook or ((action_camera or aim_camera_active()) and GameWindow.open_count == 0)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if wants else Input.MOUSE_MODE_VISIBLE
 
@@ -259,7 +302,7 @@ func _physics_process(delta: float) -> void:
 	rotation.y = camera_yaw
 	var input := Vector2.ZERO
 	if can_move():
-		input = Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
+		input = move_input()
 	var dir := (global_basis * Vector3(input.x, 0.0, input.y)).normalized()
 	var speed := SPEED * slow_multiplier()
 	var v := dir * speed

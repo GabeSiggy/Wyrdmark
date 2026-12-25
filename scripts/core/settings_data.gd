@@ -7,6 +7,8 @@ var ui_scale: float = 1.0
 var mouse_sensitivity: float = 1.0
 var invert_mouse_y: bool = false
 var fov: float = 70.0
+## Loudness of every sound: 0 is silent, 1 is full (S27).
+var sound_volume: float = 1.0
 var fullscreen: bool = false
 var vsync: bool = true
 var show_help_on_start: bool = true
@@ -37,6 +39,7 @@ func reset_general(t: SettingsTuning) -> void:
 	mouse_sensitivity = t.mouse_sensitivity_default
 	invert_mouse_y = false
 	fov = t.fov_default
+	sound_volume = 1.0
 	fullscreen = false
 	vsync = true
 	show_help_on_start = true
@@ -53,6 +56,7 @@ func clamp_all(t: SettingsTuning) -> void:
 	ui_scale = clampf(ui_scale, t.ui_scale_min, t.ui_scale_max)
 	mouse_sensitivity = clampf(mouse_sensitivity, t.mouse_sensitivity_min, t.mouse_sensitivity_max)
 	fov = clampf(fov, t.fov_min, t.fov_max)
+	sound_volume = clampf(sound_volume, 0.0, 1.0)
 	pad_look_speed = clampf(pad_look_speed, t.pad_look_speed_min, t.pad_look_speed_max)
 	deadzone = clampf(deadzone, t.deadzone_min, t.deadzone_max)
 	tooltip_size = clampi(tooltip_size, 0, t.tooltip_font_sizes.size() - 1)
@@ -65,6 +69,7 @@ func write_to(cfg: ConfigFile) -> void:
 	cfg.set_value("display", "fullscreen", fullscreen)
 	cfg.set_value("display", "vsync", vsync)
 	cfg.set_value("display", "show_help_on_start", show_help_on_start)
+	cfg.set_value("sound", "volume", sound_volume)
 	cfg.set_value("mouse", "sensitivity", mouse_sensitivity)
 	cfg.set_value("mouse", "invert_y", invert_mouse_y)
 	cfg.set_value("controller", "look_speed", pad_look_speed)
@@ -83,6 +88,7 @@ func read_from(cfg: ConfigFile, t: SettingsTuning) -> void:
 	fullscreen = bool(cfg.get_value("display", "fullscreen", fullscreen))
 	vsync = bool(cfg.get_value("display", "vsync", vsync))
 	show_help_on_start = bool(cfg.get_value("display", "show_help_on_start", show_help_on_start))
+	sound_volume = float(cfg.get_value("sound", "volume", sound_volume))
 	mouse_sensitivity = float(cfg.get_value("mouse", "sensitivity", mouse_sensitivity))
 	invert_mouse_y = bool(cfg.get_value("mouse", "invert_y", invert_mouse_y))
 	pad_look_speed = float(cfg.get_value("controller", "look_speed", pad_look_speed))

@@ -78,6 +78,16 @@ func run() -> void:
 		expect(bar.global_position.x + 64 <= vp.x and bar.global_position.y + 64 <= vp.y, "S8 the action bar stays on screen at %d%%" % int(scale * 100))
 	Settings.data.ui_scale = 1.0
 	Settings.apply()
+	# S27: sound volume.
+	Settings.data.sound_volume = 0.5
+	Settings.apply()
+	expect(is_equal_approx(db_to_linear(AudioServer.get_bus_volume_db(0)), 0.5), "S27 50% volume halves the signal")
+	Settings.data.sound_volume = 0.0
+	Settings.apply()
+	expect(AudioServer.is_bus_mute(0), "S27 0% is silent")
+	Settings.data.sound_volume = 1.0
+	Settings.apply()
+	expect(not AudioServer.is_bus_mute(0), "S27 sound comes back")
 	# S13 to S15: one telegraph of each kind, in each palette.
 	p.global_position = Vector3(0, 0.3, 10)
 	p.camera_yaw = 0.0

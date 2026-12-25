@@ -32,6 +32,7 @@ pool-knight|$YARD|--autotest=pool --class=barrow_knight
 pool-seer|$YARD|--autotest=pool --class=ogham_seer
 bog|$YARD|--autotest=bog
 builds|$YARD|--autotest=builds
+controls|$YARD|--autotest=controls
 group-knight|$YARD|--autotest=group --class=barrow_knight
 group-seer|$YARD|--autotest=group --class=ogham_seer
 mana|$YARD|--autotest=mana
@@ -72,7 +73,7 @@ while IFS='|' read -r name scene args; do
 done <<< "$TESTS" | xargs -0 -r -P "$JOBS" -I{} bash -c '{}'
 
 # These start several copies of the game that talk to each other in real time, so they run alone.
-for mode in duo trio moor; do
+for mode in duo trio moor exit; do
   want "coop-$mode" && run_one "coop-$mode" bash tests/coop_test.sh $mode
 done
 
