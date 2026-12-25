@@ -15,7 +15,7 @@ signal roster_changed
 signal status_changed(text: String)
 
 ## Bump this whenever the messages below or the abilities change, so mismatched builds refuse to join (N6).
-const VERSION := "wyrdmark-coop-4"
+const VERSION := "wyrdmark-coop-6"
 const DEFAULT_PORT := 24680
 const MAX_PLAYERS := 3
 const SEND_INTERVAL := 0.05

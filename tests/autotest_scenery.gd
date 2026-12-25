@@ -4,9 +4,11 @@ extends Node
 ##   xvfb-run -a godot --path . res://scenes/runewick.tscn -- --autotest=scenery --out=/tmp/pics
 ## Options: --only=name1,name2   --player (keep the player in view)
 ##          --tells (draw one ground warning of each kind in front of the camera)
+##          --hud (keep the player, the menus and the name labels, as when you play)
 ##          --shots=path (another list of stops)
 ##          --film (every stop is a moving shot, saved as numbered frames; add --fixed-fps 30
-##          before the two dashes. A stop may give "from2", "to2", "seconds", "tells" and "extra")
+##          before the two dashes. A stop may give "from2", "to2", "seconds", "tells" and "extra".
+##          "play": true stands the player at "from" and uses the game's own camera)
 ## Headless (as in tests/check.sh) it takes no pictures: it checks the scenery rules instead.
 
 var _out: String = "/tmp/scenery"
@@ -14,6 +16,7 @@ var _only: PackedStringArray = []
 var _keep_player: bool = false
 var _tells: bool = false
 var _film: bool = false
+var _hud: bool = false
 var _shots_path: String = "res://tests/scenery_shots.json"
 var _fails: int = 0
 
@@ -30,6 +33,8 @@ func _ready() -> void:
 			_keep_player = true
 		elif arg == "--tells":
 			_tells = true
+		elif arg == "--hud":
+			_hud = true
 		elif arg == "--film":
 			_film = true
 	await get_tree().create_timer(0.5).timeout
@@ -51,7 +56,8 @@ func _pictures() -> void:
 	var level := get_tree().current_scene
 	var all: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_shots_path))
 	var shots: Array = all.get(_level_name(), [])
-	hide_ui(level, _keep_player)
+	if not _hud:
+		hide_ui(level, _keep_player)
 	var cam := Camera3D.new()
 	cam.far = 600.0
 	add_child(cam)
@@ -60,7 +66,10 @@ func _pictures() -> void:
 			continue
 		cam.fov = float(s.get("fov", 65.0))
 		cam.look_at_from_position(_v(s["from"]), _v(s["to"]))
-		cam.make_current()
+		if s.get("play", false):
+			_stand_player(_v(s["from"]), _v(s["to"]))
+		else:
+			cam.make_current()
 		if s.has("extra"):
 			get_tree().set_group(&"scenery_extra", &"visible", bool(s["extra"]))
 		if _tells or s.get("tells", false):
@@ -75,6 +84,14 @@ func _pictures() -> void:
 		print("%s: %d draw calls, %d triangles" % [s["name"],
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
+
+
+## Puts the player somewhere, seen by the game's own camera.
+func _stand_player(at: Vector3, look: Vector3) -> void:
+	var p := get_tree().get_first_node_in_group(&"player") as Player
+	p.global_position = at
+	p.camera_yaw = atan2(at.x - look.x, at.z - look.z)
+	p.camera_pitch = -0.2
 
 
 func _shoot_film(cam: Camera3D, s: Dictionary) -> void:
@@ -139,10 +156,12 @@ func _rules() -> void:
 		if inst.mesh == null:
 			continue
 		pieces += 1
+		# Light beams and glows are see-through and can be switched off, so they can't hide a warning.
+		var see_through := inst.is_in_group(&"scenery_extra")
 		for i in inst.mesh.get_surface_count():
 			var verts: PackedVector3Array = inst.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]
 			triangles += verts.size() / 3
-			for arena: Array in rule.get("boss_floors", []):
+			for arena: Array in ([] if see_through else rule.get("boss_floors", [])):
 				for v in verts:
 					var p := inst.global_transform * v
 					if p.y > 0.06 and p.y < 2.0 and Vector2(p.x - arena[0], p.z - arena[1]).length() < arena[2]:

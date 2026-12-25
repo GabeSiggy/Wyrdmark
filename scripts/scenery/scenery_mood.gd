@@ -20,6 +20,9 @@ extends Resource
 @export var sun_angle := Vector2(-35, -40)
 @export var sun_glow: float = 1.0
 
+## Cloud shadows drifting over the ground: 0 = none, 1 = strong. Leave at 0 underground.
+@export_range(0.0, 1.0) var cloud_shadows: float = 0.0
+
 @export_group("Air")
 @export var ambient_color := Color(0.5, 0.55, 0.7)
 @export var ambient_energy: float = 0.6
@@ -32,3 +35,12 @@ extends Resource
 @export var exposure: float = 1.0
 @export var saturation: float = 1.08
 @export var contrast: float = 1.04
+
+
+## A mood `t` of the way from `a` to `b` (0 to 1).
+static func blend(a: SceneryMood, b: SceneryMood, t: float) -> SceneryMood:
+	var out := SceneryMood.new()
+	for p in out.get_property_list():
+		if p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and p["usage"] & PROPERTY_USAGE_STORAGE:
+			out.set(p["name"], lerp(a.get(p["name"]), b.get(p["name"]), t))
+	return out

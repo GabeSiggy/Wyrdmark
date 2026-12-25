@@ -13,6 +13,10 @@ class Buffer:
 	var points := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var colors := PackedColorArray()
+	## For four-sided faces: where a point is on the face and how big the face is, both in metres.
+	## The stone shader uses them to draw worn, lighter edges. Zero size means no edges.
+	var spots := PackedVector2Array()
+	var sizes := PackedVector2Array()
 
 const SHADERS: Array[String] = ["res://assets/scenery/solid.gdshader", "res://assets/scenery/sway.gdshader", "res://assets/scenery/glow.gdshader"]
 const GRAIN := "res://assets/scenery/grain.png"
@@ -30,6 +34,8 @@ var floor_fade: float = 0.8
 var sway_amount: float = 0.0
 var sway_base: float = 0.0
 var sway_reach: float = 1.0
+## Whether four-sided faces get worn, lighter edges. Off for rounded things built of many faces.
+var worn_edges: bool = true
 var rng := RandomNumberGenerator.new()
 var _buffers: Array[Buffer] = [Buffer.new(), Buffer.new(), Buffer.new()]
 var _stack: Array[Transform3D] = []
@@ -69,6 +75,11 @@ func vary(c: Color, amount: float = -1.0) -> Color:
 
 ## One triangle, corners counter-clockwise as seen from outside.
 func tri(a: Vector3, b: Vector3, c: Vector3, color: Color) -> void:
+	blend_tri(a, b, c, color, color, color)
+
+
+## A triangle with its own colour at each corner, so ground can fade softly from one to the next.
+func blend_tri(a: Vector3, b: Vector3, c: Vector3, ca: Color, cb: Color, cc: Color) -> void:
 	var pa := pen * a
 	var pb := pen * b
 	var pc := pen * c
@@ -80,18 +91,32 @@ func tri(a: Vector3, b: Vector3, c: Vector3, color: Color) -> void:
 	for i in 3:
 		buf.normals.push_back(n)
 	if layer == Layer.SOLID:
-		buf.colors.push_back(_shade(color, pa.y))
-		buf.colors.push_back(_shade(color, pc.y))
-		buf.colors.push_back(_shade(color, pb.y))
+		buf.colors.push_back(_shade(ca, pa.y))
+		buf.colors.push_back(_shade(cc, pc.y))
+		buf.colors.push_back(_shade(cb, pb.y))
+		for i in 3:
+			buf.spots.push_back(Vector2.ZERO)
+			buf.sizes.push_back(Vector2.ZERO)
 	else:
-		buf.colors.push_back(Color(color, _weight(a.y)))
-		buf.colors.push_back(Color(color, _weight(c.y)))
-		buf.colors.push_back(Color(color, _weight(b.y)))
+		buf.colors.push_back(Color(ca, _weight(a.y)))
+		buf.colors.push_back(Color(cc, _weight(c.y)))
+		buf.colors.push_back(Color(cb, _weight(b.y)))
 
 
 func quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, color: Color) -> void:
 	tri(a, b, c, color)
 	tri(a, c, d, color)
+	if layer != Layer.SOLID or not worn_edges:
+		return
+	var buf := _buffers[layer]
+	var size := Vector2(((b - a).length() + (c - d).length()) * 0.5, ((d - a).length() + (c - b).length()) * 0.5)
+	size *= pen.basis.get_scale().x
+	# Points are stored a, c, b and a, d, c (see blend_tri).
+	var at := buf.spots.size() - 6
+	var corners: Array[Vector2] = [Vector2.ZERO, size, Vector2(size.x, 0), Vector2.ZERO, Vector2(0, size.y), size]
+	for i in 6:
+		buf.spots[at + i] = corners[i]
+		buf.sizes[at + i] = size
 
 
 func _shade(c: Color, y: float) -> Color:
@@ -219,11 +244,14 @@ func tube(path: Array, from_radius: float, to_radius: float, color: Color, sides
 			var a := TAU * s / sides
 			ring.push_back(here + (side * cos(a) + up * sin(a)) * r)
 		rings.append(ring)
+	var had_edges := worn_edges
+	worn_edges = false
 	for i in rings.size() - 1:
 		var c := vary(color, 0.05)
 		for s in sides:
 			var t := (s + 1) % sides
 			quad(rings[i][t], rings[i][s], rings[i + 1][s], rings[i + 1][t], c)
+	worn_edges = had_edges
 	var first: Vector3 = path[0]
 	var last: Vector3 = path[path.size() - 1]
 	for s in sides:
@@ -272,34 +300,37 @@ func paver(at: Vector3, corners: PackedVector2Array, height: float, color: Color
 
 
 ## A sheet of ground. height(x, z) and color(x, z) are functions; `skip` leaves out a rectangle.
+## Colours are mixed at the corners, so mud fades into grass without hard triangles.
 func ground(area: Rect2, step: float, height: Callable, color: Callable, skip: Rect2 = Rect2()) -> void:
 	var nx := ceili(area.size.x / step)
 	var nz := ceili(area.size.y / step)
 	var sx := area.size.x / nx
 	var sz := area.size.y / nz
 	var grid := PackedVector3Array()
+	var tints := PackedColorArray()
 	grid.resize((nx + 1) * (nz + 1))
+	tints.resize(grid.size())
 	for iz in nz + 1:
 		for ix in nx + 1:
 			var x := area.position.x + ix * sx
 			var z := area.position.y + iz * sz
-			grid[iz * (nx + 1) + ix] = Vector3(x, height.call(x, z), z)
+			var at := iz * (nx + 1) + ix
+			grid[at] = Vector3(x, height.call(x, z), z)
+			tints[at] = vary(color.call(x, z))
 	for iz in nz:
 		for ix in nx:
-			var a := grid[iz * (nx + 1) + ix]
-			var d := grid[(iz + 1) * (nx + 1) + ix + 1]
-			var m := Vector2((a.x + d.x) * 0.5, (a.z + d.z) * 0.5)
-			if skip.has_area() and skip.grow(-0.01).has_point(m):
+			var a := iz * (nx + 1) + ix
+			var b := a + 1
+			var c := a + nx + 1
+			var d := c + 1
+			if skip.has_area() and skip.grow(-0.01).has_point(Vector2((grid[a].x + grid[d].x) * 0.5, (grid[a].z + grid[d].z) * 0.5)):
 				continue
-			var b := grid[iz * (nx + 1) + ix + 1]
-			var c := grid[(iz + 1) * (nx + 1) + ix]
-			var col: Color = color.call(m.x, m.y)
 			if (ix + iz) % 2 == 0:
-				tri(a, c, d, vary(col))
-				tri(a, d, b, vary(col))
+				blend_tri(grid[a], grid[c], grid[d], tints[a], tints[c], tints[d])
+				blend_tri(grid[a], grid[d], grid[b], tints[a], tints[d], tints[b])
 			else:
-				tri(a, c, b, vary(col))
-				tri(b, c, d, vary(col))
+				blend_tri(grid[a], grid[c], grid[b], tints[a], tints[c], tints[b])
+				blend_tri(grid[b], grid[c], grid[d], tints[b], tints[c], tints[d])
 
 
 # ------------------------------------------------------------ finishing
@@ -322,6 +353,9 @@ static func material(kind: Layer, setting: float = -1.0) -> ShaderMaterial:
 		if kind == Layer.SOLID:
 			m.set_shader_parameter("grain", load(GRAIN))
 			m.set_shader_parameter("wet", maxf(setting, 0.0))
+		elif kind == Layer.SWAY:
+			m.set_shader_parameter("grain", load(GRAIN))
+			m.set_shader_parameter("grass", maxf(setting, 0.0))
 		elif kind == Layer.GLOW and setting >= 0.0:
 			m.set_shader_parameter("energy", setting)
 		_materials[key] = m
@@ -341,6 +375,9 @@ func mesh(wet: float = 0.0, energy: float = 1.8) -> ArrayMesh:
 		arrays[Mesh.ARRAY_VERTEX] = buf.points
 		arrays[Mesh.ARRAY_NORMAL] = buf.normals
 		arrays[Mesh.ARRAY_COLOR] = buf.colors
+		if i == Layer.SOLID:
+			arrays[Mesh.ARRAY_TEX_UV] = buf.spots
+			arrays[Mesh.ARRAY_TEX_UV2] = buf.sizes
 		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		m.surface_set_material(m.get_surface_count() - 1, material(i as Layer, wet if i == Layer.SOLID else (energy if i == Layer.GLOW else -1.0)))
 	return m

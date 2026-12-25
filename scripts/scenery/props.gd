@@ -51,10 +51,14 @@ static func standing_stone(s: Sculpt, at: Vector3, height: float, width: float, 
 			Vector3(-w * 0.5 + w * cut, y, d * 0.5), Vector3(w * 0.5 - w * cut, y, d * 0.5), Vector3(w * 0.5 + o, y, d * 0.5 - d * cut), Vector3(w * 0.5 + o, y, -d * 0.5 + d * cut),
 			Vector3(w * 0.5 - w * cut, y, -d * 0.5), Vector3(-w * 0.5 + w * cut, y, -d * 0.5), Vector3(-w * 0.5 + o, y, -d * 0.5 + d * cut), Vector3(-w * 0.5 + o, y, d * 0.5 - d * cut)]
 		rings.append(ring)
+	var had_edges := s.worn_edges
+	s.worn_edges = false
 	for i in levels:
 		for k in 8:
 			var j := (k + 1) % 8
-			s.quad(rings[i][k], rings[i][j], rings[i + 1][j], rings[i + 1][k], s.vary(color, 0.08))
+			# The narrow cut corners are rubbed lighter.
+			s.quad(rings[i][k], rings[i][j], rings[i + 1][j], rings[i + 1][k], s.vary(color if k % 2 == 0 else color.lightened(0.12), 0.08))
+	s.worn_edges = had_edges
 	var tip := Vector3(width * 0.12, height, 0)
 	for k in 8:
 		s.tri(rings[levels][k], rings[levels][(k + 1) % 8], tip, s.vary(color.lerp(MOSS, 0.35), 0.08))

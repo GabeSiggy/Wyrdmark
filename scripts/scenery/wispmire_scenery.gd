@@ -6,12 +6,12 @@ extends RefCounted
 ## You must be able to tell the three grounds apart at a glance: peat is dark brown, pools are
 ## black-green water with reeds, stone is pale flagstones.
 
-const PEAT := Color(0.25, 0.18, 0.12)
-const PEAT_WET := Color(0.16, 0.12, 0.09)
+const PEAT := Color(0.37, 0.27, 0.18)
+const PEAT_WET := Color(0.25, 0.19, 0.14)
 const SEDGE := Color(0.42, 0.42, 0.2)
 const STONE := Color(0.54, 0.53, 0.5)
-const MOSS := Color(0.31, 0.34, 0.19)
-const BARK := Color(0.23, 0.2, 0.18)
+const MOSS := Color(0.36, 0.4, 0.21)
+const BARK := Color(0.36, 0.31, 0.28)
 const WISP := Color(0.62, 1.0, 0.72)
 const TRUE_WISP := Color(1.0, 0.86, 0.5)
 const FAE := Color(0.72, 0.6, 1.0)
@@ -113,6 +113,7 @@ func _bank(x: float, z0: float, z1: float, height: float = 3.0) -> void:
 ## A post with a glowing lantern to mark the safe way.
 func _wisp_post(at: Vector3, turn: float, color: Color = TRUE_WISP) -> void:
 	Props.lantern_post(s, at, turn, color)
+	Scenery.post_glow(root, at, turn, color)
 
 
 ## Three joined spirals, as carved at Newgrange. Drawn on a face looking along +z.
@@ -162,8 +163,8 @@ func build_yard(level: Node3D) -> WorldEnvironment:
 		else:
 			Props.reeds(s, p, 1.6, 16, 0.9, Color(0.45, 0.45, 0.24))
 	s.commit(root, 0.3)
-	Scenery.lamp(root, Vector3(14, 3.0, -39.5), TRUE_WISP, 2.0, 9.0)
-	Scenery.lamp(root, Vector3(0, 2.8, 8), TRUE_WISP, 1.6, 9.0)
+	Scenery.lamp(root, Vector3(14, 3.0, -39.5), TRUE_WISP, 2.0, 9.0, 0.0)
+	Scenery.lamp(root, Vector3(0, 2.8, 8), TRUE_WISP, 1.6, 9.0, 0.0)
 	Scenery.fireflies(root, Vector3(0, 1.4, -14), Vector3(60, 2.4, 100), 60, WISP, Vector2(0.08, 0.2), true)
 	Scenery.mist(root, Vector3(0, 0.6, -15), Vector3(70, 0.6, 100), 30, Color(0.62, 0.7, 0.6, 0.1), Vector2(4, 8))
 	return we
@@ -173,6 +174,14 @@ func build_yard(level: Node3D) -> WorldEnvironment:
 
 func build_hollow(level: Node3D) -> WorldEnvironment:
 	var we := _start(level)
+	var path := MoodPath.new()
+	path.name = "MoodPath"
+	path.environment = we.environment
+	path.sun = root.get_node("Sun")
+	# How thick the fog is belongs to the bog's rules (BogController), not to the mood.
+	path.owns_fog_thickness = false
+	path.stops = [[10.0, Scenery.mood("wispmire")], [-160.0, Scenery.mood("wispmire_ring")], [-198.0, Scenery.mood("wispmire_pool")], [-246.0, Scenery.mood("wispmire_court")]]
+	root.add_child(path)
 	_mirefoot()
 	_lanthorns_ring()
 	_trench()
@@ -208,15 +217,16 @@ func _mirefoot() -> void:
 		_wisp_post(p[0], p[1])
 	# The one Norse touch: a drowned crew's longship, half swallowed by the biggest pool.
 	Props.longship(s, Vector3(15.5, -0.2, -42), 14, 12.0, Color(0.32, 0.34, 0.24), Props.BONE, true, Vector2(12, -20))
+	Scenery.block(root, Vector3(2.6, 2.4, 10.0), Vector3(15.5, 0.8, -42), 14)
 	Props.shield(s, Vector3(10.6, 0.3, -36.4), 0.45, Color(0.4, 0.42, 0.26), Props.BONE, Vector3(-50, 20, 0))
 	# An old wooden sign nobody should trust.
 	Props.signpost(s, Vector3(3.6, 0, -2), [85.0, 200.0, -30.0])
 	Props.skull(s, Vector3(3.6, 0, -1.4), 10, 1.2)
 	_way_through(-62, 48, 10, TRUE_WISP)
 	s.commit(root, 0.3)
-	Scenery.lamp(root, Vector3(-2.4, 2.8, -5), TRUE_WISP, 1.8, 9.0)
-	Scenery.lamp(root, Vector3(-9.8, 2.8, -28), TRUE_WISP, 1.8, 9.0)
-	Scenery.lamp(root, Vector3(4.2, 2.8, -52), TRUE_WISP, 1.8, 9.0)
+	Scenery.lamp(root, Vector3(-2.4, 2.8, -5), TRUE_WISP, 1.8, 9.0, 0.0)
+	Scenery.lamp(root, Vector3(-9.8, 2.8, -28), TRUE_WISP, 1.8, 9.0, 0.0)
+	Scenery.lamp(root, Vector3(4.2, 2.8, -52), TRUE_WISP, 1.8, 9.0, 0.0)
 	Scenery.fireflies(root, Vector3(0, 1.4, -28), Vector3(44, 2.0, 62), 34, WISP, Vector2(0.1, 0.24), true)
 	Scenery.mist(root, Vector3(0, 0.6, -28), Vector3(44, 0.5, 64), 20, Color(0.6, 0.7, 0.6, 0.1), Vector2(4, 8))
 
@@ -243,8 +253,8 @@ func _lanthorns_ring() -> void:
 		Props._lantern_body(s, p + Vector3(1.2, 3.4, 0), WISP, 1.5)
 	_way_through(-106, 48, 8, WISP)
 	s.commit(root, 0.3)
-	Scenery.lamp(root, Vector3(-9, 3.2, -78), WISP, 1.8, 13.0)
-	Scenery.lamp(root, Vector3(9, 3.2, -91), TRUE_WISP, 1.8, 13.0)
+	Scenery.lamp(root, Vector3(-9, 3.2, -78), WISP, 1.8, 13.0, 0.0)
+	Scenery.lamp(root, Vector3(9, 3.2, -91), TRUE_WISP, 1.8, 13.0, 0.0)
 	Scenery.fireflies(root, Vector3(0, 1.8, -84), Vector3(38, 2.6, 38), 26, WISP, Vector2(0.12, 0.28), true)
 	Scenery.mist(root, Vector3(0, 0.6, -84), Vector3(40, 0.5, 40), 13, Color(0.6, 0.72, 0.62, 0.1), Vector2(4, 8))
 
@@ -341,6 +351,7 @@ func _fairy_ring() -> void:
 		var a := TAU * i / 8.0 + 0.2
 		var p := c + Vector3(cos(a) * 16.5, 0, sin(a) * 15.0)
 		if absf(p.x) > 6.0:
+			Scenery.block_round(root, 0.35, 3.0, p)
 			Props.gnarled_tree(s, p, s.rng.randf_range(4.5, 6.0), Color(0.33, 0.28, 0.25), Color(0.82, 0.8, 0.86) if i % 2 == 0 else Color(0.42, 0.5, 0.28))
 	for i in 5:
 		var a := TAU * i / 5.0
@@ -349,9 +360,12 @@ func _fairy_ring() -> void:
 	_bank(22, -160, -198, 3.2)
 	_way_through(-198, 44, 9, TRUE_WISP)
 	s.commit(root)
-	Scenery.lamp(root, c + Vector3(0, 3.4, 2.6), Color(1.0, 0.85, 0.75), 2.2, 13.0)
-	Scenery.lamp(root, c + Vector3(-7, 1.6, 6), FAE, 1.8, 9.0)
-	Scenery.lamp(root, c + Vector3(7, 1.6, -6), FAE, 1.8, 9.0)
+	Scenery.lamp(root, c + Vector3(0, 3.4, 2.6), Color(1.0, 0.85, 0.75), 2.2, 13.0, 0.0)
+	# The fog parts here, and the sun finds the hawthorn.
+	Scenery.shaft(root, c + Vector3(9, 17, -5), c + Vector3(-0.5, 0, 0.5), Color(1.0, 0.92, 0.68), 0.26, 4.6)
+	Scenery.shaft(root, c + Vector3(3, 17, -12), c + Vector3(-7, 0, -6), Color(1.0, 0.92, 0.68), 0.18, 2.6)
+	Scenery.lamp(root, c + Vector3(-7, 1.6, 6), FAE, 1.8, 9.0, 0.0)
+	Scenery.lamp(root, c + Vector3(7, 1.6, -6), FAE, 1.8, 9.0, 0.0)
 	Scenery.motes(root, c + Vector3(0, 6.2, 0), Vector3(13, 1.5, 13), 50, {"color": Color(0.96, 0.88, 0.92, 0.95), "end": Color(0.96, 0.88, 0.92, 0.9), "travel": Vector3(2.0, -6.2, 1.0), "wander": 0.7, "life": 9.0, "size": Vector2(0.07, 0.12), "hard": 0.6})
 	Scenery.fireflies(root, c + Vector3(0, 1.5, 0), Vector3(26, 2.5, 26), 40, TRUE_WISP, Vector2(0.07, 0.14))
 
@@ -411,9 +425,9 @@ func _burial_pool() -> void:
 	# The mound: a kerb of carved stones and a low doorway under a turf hill.
 	_mound_front(-244, 44, 7)
 	s.commit(root, 0.35)
-	Scenery.lamp(root, Vector3(16, 3.4, -207), TRUE_WISP, 2.0, 11.0)
-	Scenery.lamp(root, Vector3(16, 3.4, -235), TRUE_WISP, 2.0, 11.0)
-	Scenery.lamp(root, Vector3(-3, 1.2, -219), WISP, 1.6, 12.0)
+	Scenery.lamp(root, Vector3(16, 3.4, -207), TRUE_WISP, 2.0, 11.0, 0.0)
+	Scenery.lamp(root, Vector3(16, 3.4, -235), TRUE_WISP, 2.0, 11.0, 0.0)
+	Scenery.lamp(root, Vector3(-3, 1.2, -219), WISP, 1.6, 12.0, 0.0)
 	Scenery.fireflies(root, Vector3(-3, 1.2, -219), Vector3(26, 1.6, 22), 22, WISP, Vector2(0.1, 0.24), true)
 	Scenery.mist(root, Vector3(-3, 0.5, -219), Vector3(28, 0.4, 24), 12, Color(0.55, 0.7, 0.55, 0.12), Vector2(3, 7))
 
@@ -433,7 +447,7 @@ func _mound_front(z: float, width: float, gap: float) -> void:
 		s.begin(Vector3(0, 1.5, z + 0.7))
 		# Thin over the doorway, so it doesn't hang into the hall; a deep hill further out.
 		for span: Vector3 in [Vector3(gap * 0.5, 8.5, 1.0), Vector3(8.0, width * 0.5, 5.5)]:
-			Props.cliff(s, Vector3(minf(side * span.x, side * span.y), 0, 0), Vector3(maxf(side * span.x, side * span.y), 0, 0), 4.2, Vector3(0, 0, 1), MOSS.darkened(0.1), MOSS, 1.0 if span.z < 2.0 else 3.0, span.z)
+			Props.cliff(s, Vector3(minf(side * span.x, side * span.y), 0, 0), Vector3(maxf(side * span.x, side * span.y), 0, 0), 4.2, Vector3(0, 0, 1), MOSS.darkened(0.36), MOSS.darkened(0.28), 1.0 if span.z < 2.0 else 3.0, span.z)
 		s.end()
 	s.begin(Vector3(0, 0, z))
 	Props.gateway(s, Vector3.ZERO, gap - 0.4, 3.9, STONE, FAE, 2.2)
@@ -491,7 +505,7 @@ func _halls() -> void:
 		s.end()
 	s.commit(root, 0.3, 1.3)
 	for z: float in [-252.6, -268.2, -283.8]:
-		Scenery.lamp(root, Vector3(0, 3.8, z), FAE, 2.4, 11.0)
+		Scenery.lamp(root, Vector3(0, 3.8, z), FAE, 2.4, 11.0, 0.0)
 	Scenery.fireflies(root, Vector3(0, 1.8, -269), Vector3(10, 3, 46), 30, FAE, Vector2(0.06, 0.14))
 	Scenery.mist(root, Vector3(0, 0.5, -269), Vector3(9, 0.4, 46), 9, Color(0.62, 0.58, 0.8, 0.1), Vector2(3, 6))
 
@@ -543,6 +557,7 @@ func _court() -> void:
 		if d.z > 0.9:
 			continue
 		var side := Vector3(-d.z, 0, d.x)
+		Scenery.block_round(root, 1.3, 6.0, c + d * 23.2)
 		for k in 3:
 			var o := side * (k - 1) * 0.7
 			s.tube([c + d * 23.6 + o * 1.7, c + d * 23.0 + o + Vector3(0, 2.5, 0), c + d * 23.4 - o * 0.7 + Vector3(0, 5.5, 0), c + d * 21.6 - o * 1.5 + Vector3(0, 9.0, 0), c + d * 17.0 + o * 2.5 + Vector3(0, 12.0, 0)], 0.5, 0.12, BARK.lightened(0.06), 6)
@@ -561,6 +576,7 @@ func _court() -> void:
 		for k in 4:
 			var from: Vector3 = (antler[1] as Vector3).lerp(antler[3], k / 3.5)
 			s.tube([from, from + Vector3(side * (0.7 - k * 0.12), 0.45, 0.15), from + Vector3(side * (0.9 - k * 0.15), 1.1, 0.2)], 0.09, 0.02, Props.BONE, 5)
+		Scenery.block_round(root, 0.4, 3.0, t + Vector3(side * 7.0, 0, -1.2))
 		Props.gnarled_tree(s, t + Vector3(side * 7.0, 0, -1.2), 7.0, Color(0.34, 0.29, 0.28), Color(0.9, 0.82, 0.9), 1.1)
 		Props.candles(s, t + Vector3(side * 3.4, 0.35, 2.0), 7, FAE.lightened(0.3))
 		for k in 4:
@@ -576,8 +592,11 @@ func _court() -> void:
 			continue
 		Props.mushroom(s, p, s.rng.randf_range(0.7, 2.4), [Color(0.5, 0.36, 0.62), Color(0.32, 0.44, 0.58), Color(0.62, 0.5, 0.66)][i % 3], FAE.lightened(0.35))
 	s.commit(root, 0.3)
-	Scenery.lamp(root, t + Vector3(0, 4.0, 3.2), FAE, 3.0, 13.0)
+	Scenery.lamp(root, t + Vector3(0, 4.0, 3.2), FAE, 3.0, 13.0, 0.0)
+	Scenery.shaft(root, t + Vector3(0, 17, 3), t + Vector3(0, 0.4, 0.6), Color(0.86, 0.78, 1.0), 0.34, 3.0)
+	for x: float in [-13.0, 13.0]:
+		Scenery.shaft(root, c + Vector3(x * 1.2, 16, -4), c + Vector3(x, 0, 2), FAE, 0.16, 3.0)
 	for p: Array in [[Vector3(-17, 4.6, -308), FAE], [Vector3(17, 4.6, -308), TRUE_WISP], [Vector3(-17, 4.6, -334), TRUE_WISP], [Vector3(17, 4.6, -334), FAE], [Vector3(0, 6.0, -321), Color(0.7, 0.8, 1.0)]]:
-		Scenery.lamp(root, p[0], p[1], 2.4, 15.0)
+		Scenery.lamp(root, p[0], p[1], 2.4, 15.0, 0.0)
 	Scenery.motes(root, c + Vector3(0, 11, 0), Vector3(36, 1.5, 40), 70, {"color": Color(0.93, 0.86, 0.96, 0.9), "end": Color(0.93, 0.86, 0.96, 0.8), "travel": Vector3(1.5, -11.0, 1.0), "wander": 0.9, "life": 13.0, "size": Vector2(0.07, 0.13), "hard": 0.6})
 	Scenery.fireflies(root, c + Vector3(0, 2.4, 0), Vector3(40, 4, 42), 50, TRUE_WISP, Vector2(0.06, 0.13))

@@ -17,22 +17,15 @@ var auras := AuraSet.new()
 var body_radius: float = 0.45
 var _hit_timer: float = 2.0
 var _label: Label3D
-var _mat: StandardMaterial3D
+var _figure: TraderFigure
 
 
 func _ready() -> void:
 	add_to_group(&"allies")
 	health = max_health * 0.5
-	var body := MeshInstance3D.new()
-	var mesh := CapsuleMesh.new()
-	mesh.radius = body_radius
-	mesh.height = 1.8
-	body.mesh = mesh
-	body.position.y = 0.9
-	_mat = StandardMaterial3D.new()
-	_mat.albedo_color = Color(0.3, 0.6, 0.35)
-	body.material_override = _mat
-	add_child(body)
+	_figure = TraderFigure.new().build(Color(0.3, 0.6, 0.35), Color(0.62, 0.42, 0.2))
+	_figure.rotation_degrees.y = 180
+	add_child(_figure)
 	var ring := MeshInstance3D.new()
 	var torus := TorusMesh.new()
 	torus.inner_radius = 0.75
@@ -63,8 +56,10 @@ func _process(delta: float) -> void:
 		if _hit_timer <= 0.0:
 			_hit_timer = hit_seconds
 			take_damage(max_health * hit_fraction)
+	# Falls over when defeated, so healers see who needs raising.
+	_figure.rotation_degrees.x = 84.0 if is_dead else 0.0
 	_label.text = "%s\n%s" % [display_name, "DEAD (Return from the Mound)" if is_dead else "%d / %d" % [int(health), int(max_health)]]
-	_mat.albedo_color = Color(0.25, 0.25, 0.25) if is_dead else Color(0.3, 0.6, 0.35).lerp(Color(0.8, 0.2, 0.2), 1.0 - health / max_health)
+	(_figure.body_material as StandardMaterial3D).albedo_color = Color(0.25, 0.25, 0.25) if is_dead else Color(0.3, 0.6, 0.35).lerp(Color(0.8, 0.2, 0.2), 1.0 - health / max_health)
 
 
 func take_damage(amount: float) -> void:

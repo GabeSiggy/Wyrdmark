@@ -20,23 +20,23 @@ func _ready() -> void:
 		s.box(Vector3(0.38, 0.92, 0.1), Vector3(-1.4 + i * 0.4, 0.46, 0.45), s.vary(Props.WOOD, 0.14))
 	for x: float in [-1.55, 1.55]:
 		s.box(Vector3(0.1, 0.92, 0.95), Vector3(x, 0.46, 0), Props.WOOD)
-		s.cyl(0.09, 0.08, 2.5, Vector3(x, 0, 0.75), Props.DARK_WOOD, 6)
-		s.cyl(0.09, 0.08, 3.0, Vector3(x, 0, -1.25), Props.DARK_WOOD, 6)
+		s.cyl(0.09, 0.08, 2.95, Vector3(x, 0, 0.75), Props.DARK_WOOD, 6)
+		s.cyl(0.09, 0.08, 3.4, Vector3(x, 0, -1.25), Props.DARK_WOOD, 6)
 	s.box(Vector3(3.4, 0.1, 1.15), Vector3(0, 0.97, 0.02), Props.PALE_WOOD)
-	s.box(Vector3(3.3, 0.08, 0.08), Vector3(0, 2.46, 0.75), Props.DARK_WOOD)
+	s.box(Vector3(3.3, 0.08, 0.08), Vector3(0, 2.92, 0.75), Props.DARK_WOOD)
 	s.layer = Sculpt.Layer.SWAY
 	var cream := Color(0.86, 0.8, 0.66)
 	for i in 8:
 		var c := awning_color if i % 2 == 0 else cream
 		var x0 := -1.85 + i * 0.4625
 		var x1 := x0 + 0.4625
-		var back := 3.05
-		var mid := 2.62
+		var back := 3.45
+		var mid := 3.06
 		s.sway(0.0)
 		s.quad(Vector3(x0, mid, 0.0), Vector3(x1, mid, 0.0), Vector3(x1, back, -1.35), Vector3(x0, back, -1.35), c)
-		s.quad(Vector3(x0, 2.5, 0.95), Vector3(x1, 2.5, 0.95), Vector3(x1, mid, 0.0), Vector3(x0, mid, 0.0), c)
-		s.sway(0.35, 2.5, -0.4)
-		s.tri(Vector3(x0, 2.5, 0.95), Vector3((x0 + x1) * 0.5, 2.12, 0.97), Vector3(x1, 2.5, 0.95), c)
+		s.quad(Vector3(x0, 2.96, 0.95), Vector3(x1, 2.96, 0.95), Vector3(x1, mid, 0.0), Vector3(x0, mid, 0.0), c)
+		s.sway(0.35, 2.96, -0.4)
+		s.tri(Vector3(x0, 2.96, 0.95), Vector3((x0 + x1) * 0.5, 2.62, 0.97), Vector3(x1, 2.96, 0.95), c)
 	s.sway(0.0)
 	s.layer = Sculpt.Layer.SOLID
 	if vendor_id == "recipes":
@@ -66,7 +66,7 @@ func _ready() -> void:
 	add_child(trader)
 	trader.position = Vector3(0, 0, -0.75)
 	trader.rotation_degrees.y = 180
-	Greybox.label(self, title, Vector3(0, 3.3, 0), 36)
+	Greybox.label(self, title, Vector3(0, 3.9, 0), 36)
 
 
 func current_prompt(_player: Player) -> String:

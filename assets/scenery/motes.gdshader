@@ -38,6 +38,8 @@ void fragment() {
 	vec4 c = mix(start_color, end_color, age);
 	ALBEDO = c.rgb * brightness;
 	ALPHA = c.a * soft * smoothstep(0.0, 0.15, age) * smoothstep(1.0, 0.7, age);
+	// Nothing drifting right in front of the camera may block the view.
+	ALPHA *= smoothstep(0.8, 2.5, away);
 	if (ground_fade > 0.0) {
 		ALPHA *= smoothstep(0.0, ground_fade, above) * smoothstep(1.0, 6.0, away);
 	}

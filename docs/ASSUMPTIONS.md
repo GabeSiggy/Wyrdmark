@@ -377,6 +377,8 @@ Fourteen features were built side by side, and some overlapped. These are the ch
 | A245 | Wispmire Hollow is open to walk through without enemies or loot. Sizes are a first try. | `scripts/levels/wispmire_hollow.gd` | New |
 | A246 | Training dummies are straw. Dummies and shopkeepers got a simple look, because a bare capsule in a dressed town looks broken. Real character art is still to come. | `scripts/models/dummy_model.gd`, `scripts/hub/trader_figure.gd` | New |
 | A247 | Runes on scenery are real Elder Futhark letters. Three that modern hate groups use as symbols (sowilo, tiwaz, othala) are left out. | `scripts/scenery/runes.gd` | New |
-| A248 | An **Extra scenery** setting (on by default) hides grass, smoke, mist and birds for slow laptops. | `scripts/core/settings_data.gd` | New |
+| A248 | An **Extra scenery** setting (on by default) hides grass, smoke, mist, birds, lamp glow, light beams and soft corner shading for slow laptops. | `scripts/core/settings_data.gd` | New |
 | A249 | Cairnmoor waits for its own pass. It only got the new water and portals. | `scripts/levels/cairnmoor.gd` | New |
+| A251 | Every area of a dungeon has its own sky, even under the open barrow: gold, night blue, green, violet. Mood beats realism. | `data/scenery/` | New |
+| A252 | Copies of the game from before this change can't join a party with it (co-op version 6), because the Wispmire portal leads to a place they don't have. | `scripts/net/net.gd` `VERSION` | New |
 | A250 | The scenery limits (lamps, triangles, meshes) are guesses, because it was only run without a real graphics card. | `tests/scenery_shots.json` (`rules`) | New |

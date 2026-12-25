@@ -234,8 +234,12 @@ func _portal_circle() -> void:
 			Props.standing_stone(s, Vector3(px, 0, 0), 4.6, 1.2, Props.STONE.darkened(0.08))
 		s.box(Vector3(4.6, 0.8, 1.1), Vector3(0, 4.55, 0), Props.STONE, Vector3(0, 0, 1.5), Vector2(0.94, 0.9))
 		s.end()
+		for px: float in [-1.4, 1.4]:
+			Scenery.block_round(root, 0.6, 4.6, c + Vector3(x + px, 0, -8.6))
 	Props.brazier(s, c + Vector3(-11, 0, 5.4))
 	Props.brazier(s, c + Vector3(11, 0, 5.4))
+	for x: float in [-11.0, 11.0]:
+		Scenery.block_round(root, 0.45, 1.6, c + Vector3(x, 0, 5.4))
 	Props.candles(s, c + Vector3(-7.4, 0.05, 3.9), 5)
 	s.commit(root)
 	for x: float in [-11.0, 11.0]:
@@ -304,6 +308,9 @@ func _workshop() -> void:
 	Props.woodpile(s, c + Vector3(5.2, 0, -0.6), 90, 5, 4)
 	Props.banner(s, c + Vector3(0, 3.5, 2.12), 0, 1.0, 1.1, BLUE, GOLD, 5)
 	s.commit(root)
+	Scenery.block(root, Vector3(1.2, 1.5, 2.6), c + Vector3(5.2, 0.75, -0.6))
+	Scenery.block_round(root, 0.5, 2.2, c + Vector3(-9.4, 0, 1.2))
+	Scenery.block_round(root, 0.5, 1.7, c + Vector3(-10.6, 0, 0.0))
 	Scenery.lamp(root, c + Vector3(-1.2, 2.0, 0.6), Props.FIRE, 2.4, 8.0)
 	Scenery.smoke(root, c + Vector3(-2.8, 5.0, -1.2), Color(0.3, 0.29, 0.31, 0.4))
 	Scenery.embers(root, c + Vector3(-2.8, 1.4, -0.6))
@@ -330,6 +337,7 @@ func _dummy_yard() -> void:
 	Props.hay_bale(s, c + Vector3(6.4, 0, -5.4), 10)
 	Props.hay_bale(s, c + Vector3(6.9, 0.75, -4.9), 60)
 	Props.barrel(s, c + Vector3(-8.2, 0, -1.2))
+	Scenery.block(root, Vector3(2.4, 1.4, 1.6), c + Vector3(6.9, 0.7, -4.9), 25)
 	Props.archery_target(s, c + Vector3(-7.4, 0, -4.0), 50)
 	Props.banner_pole(s, c + Vector3(-4.2, 0, -6.9), 0, RED, GOLD, 2, 5.4)
 	Props.banner_pole(s, c + Vector3(4.2, 0, -6.9), 0, BLUE, GOLD, 7, 5.4)
@@ -358,6 +366,7 @@ func _harbour() -> void:
 		Props.longship(s, Vector3(x + 4.7 * side, -0.55, 35.5), 180.0 if x > 0 else 0.0, 15.0, RED if x > 0 else BLUE, CREAM)
 		s.tube([Vector3(x + 1.5 * side, 0.5, 31.5), Vector3(x + 2.4 * side, 0.2, 32), Vector3(x + 3.0 * side, 0.7, 32.4)], 0.04, 0.04, Props.ROPE, 4)
 		Props.lantern_post(s, Vector3(x - 1.3 * side, 0, 39.6), 180)
+		Scenery.post_glow(root, Vector3(x - 1.3 * side, 0, 39.6), 180, Props.LANTERN)
 		Props.rope_coil(s, Vector3(x + 0.8, 0.0, 38.4))
 		Props.crate(s, Vector3(x - 0.7, 0.0, 37.0), 0.8, 15)
 		Props.barrel(s, Vector3(x - 0.9, 0.0, 35.8), 0.9)
@@ -379,6 +388,7 @@ func _harbour() -> void:
 	Props.basket(s, Vector3(-18.8, 0, 24.2), Color(0.6, 0.64, 0.68), 1.1)
 	for p: Vector3 in [Vector3(-6.0, 0, 21.0), Vector3(6.0, 0, 21.0), Vector3(-30, 0, 21.0), Vector3(30, 0, 21.0)]:
 		Props.lantern_post(s, p, 0)
+		Scenery.post_glow(root, p, 0, Props.LANTERN)
 	# Rocks where the town meets the sea.
 	for x: float in [-46.5, 46.5]:
 		for i in 7:
@@ -454,9 +464,13 @@ func _lights() -> void:
 	# Lantern posts along the streets.
 	for p: Array in [[Vector3(-3.7, 0, 12), 90], [Vector3(3.7, 0, 16.5), -90], [Vector3(-3.7, 0, -14), 90], [Vector3(3.7, 0, -18.5), -90], [Vector3(-13, 0, 3.2), 180], [Vector3(-22, 0, 3.2), 180], [Vector3(5, 0, -16.8), 0], [Vector3(21, 0, -16.8), 0]]:
 		Props.lantern_post(s, p[0], p[1])
+		Scenery.post_glow(root, p[0], p[1], Props.LANTERN)
 	s.commit(root)
 	# A handful of real lights where people gather; the rest only glow.
-	Scenery.lamp(root, Vector3(-9, 2.4, 15.8), Props.LANTERN, 2.2, 10.0)
-	Scenery.lamp(root, Vector3(9, 2.4, 15.8), Props.LANTERN, 2.2, 10.0)
-	Scenery.lamp(root, Vector3(0, 2.8, 20.8), Props.LANTERN, 1.8, 11.0)
-	Scenery.lamp(root, Vector3(13, 3.0, -15.6), Props.LANTERN, 1.8, 11.0)
+	Scenery.lamp(root, Vector3(-9, 2.4, 15.8), Props.LANTERN, 2.2, 10.0, 0.0)
+	Scenery.lamp(root, Vector3(9, 2.4, 15.8), Props.LANTERN, 2.2, 10.0, 0.0)
+	Scenery.lamp(root, Vector3(0, 2.8, 20.8), Props.LANTERN, 1.8, 11.0, 0.0)
+	Scenery.lamp(root, Vector3(13, 3.0, -15.6), Props.LANTERN, 1.8, 11.0, 0.0)
+	# Leaves blow off the autumn birches and across the square.
+	for tint: Color in [Color(0.95, 0.5, 0.14), Color(0.92, 0.72, 0.2)]:
+		Scenery.motes(root, Vector3(-4, 4.5, 2), Vector3(60, 4.0, 44), 34, {"color": tint, "end": tint, "travel": Vector3(7.0, -4.4, 4.6), "wander": 1.0, "life": 9.0, "size": Vector2(0.09, 0.17), "hard": 0.75, "far": 60.0})

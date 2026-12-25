@@ -1849,5 +1849,13 @@ func test_e2_sculpt_makes_one_mesh() -> void:
 
 
 func test_e3_every_mood_loads() -> void:
-	for id: String in ["runewick", "training_yard", "saltgrave_cove", "saltgrave_stair", "saltgrave_hall", "saltgrave_morrigh", "saltgrave_causeway", "saltgrave_tomb", "wispmire"]:
+	for id: String in ["runewick", "training_yard", "saltgrave_cove", "saltgrave_stair", "saltgrave_hall", "saltgrave_morrigh", "saltgrave_causeway", "saltgrave_tomb", "wispmire", "wispmire_ring", "wispmire_pool", "wispmire_court"]:
 		check(Scenery.mood(id) is SceneryMood, "E3 mood %s loads" % id)
+
+
+func test_e5_moods_blend() -> void:
+	var a := Scenery.mood("saltgrave_cove")
+	var b := Scenery.mood("saltgrave_morrigh")
+	var half := SceneryMood.blend(a, b, 0.5)
+	check(half.sky_horizon.is_equal_approx(a.sky_horizon.lerp(b.sky_horizon, 0.5)), "E5 the sky blends between two moods")
+	check(is_equal_approx(half.sun_energy, (a.sun_energy + b.sun_energy) * 0.5), "E5 the light blends between two moods")

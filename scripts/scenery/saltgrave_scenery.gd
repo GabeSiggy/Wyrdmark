@@ -30,6 +30,7 @@ func build(level: Node3D) -> void:
 	var path := MoodPath.new()
 	path.name = "MoodPath"
 	path.environment = we.environment
+	path.sun = root.get_node("Sun")
 	path.stops = [[10.0, Scenery.mood("saltgrave_cove")], [-96.0, Scenery.mood("saltgrave_stair")], [-150.0, Scenery.mood("saltgrave_hall")],
 		[-200.0, Scenery.mood("saltgrave_morrigh")], [-242.0, Scenery.mood("saltgrave_causeway")], [-300.0, Scenery.mood("saltgrave_tomb")]]
 	root.add_child(path)
@@ -237,7 +238,7 @@ func _barrow_mouth() -> void:
 		Props.candles(s, Vector3(side * 7.9, 0, 3.4), 5, COLD_CORE)
 	s.end()
 	s.commit(root, 0.3)
-	Scenery.lamp(root, Vector3(0, 4.0, -93), TIDE, 1.6, 11.0)
+	Scenery.lamp(root, Vector3(0, 4.0, -93), TIDE, 1.6, 11.0, 0.0)
 
 
 # ------------------------------------------------------------ 3. The Drowning Stair
@@ -290,8 +291,11 @@ func _stair() -> void:
 		Props.hanging(s, Vector3.ZERO, s.rng.randf_range(1.2, 2.6), 6, 0.7, KELP.lightened(0.06))
 		s.end()
 	s.commit(root, 0.7)
-	Scenery.lamp(root, Vector3(-8.6, 4.0, -111), TIDE, 2.6, 13.0)
-	Scenery.lamp(root, Vector3(8.6, 4.0, -135), TIDE, 2.6, 13.0)
+	Scenery.lamp(root, Vector3(-8.6, 4.0, -111), TIDE, 2.6, 13.0, 0.0)
+	Scenery.lamp(root, Vector3(8.6, 4.0, -135), TIDE, 2.6, 13.0, 0.0)
+	# Moonlight falls between the arches.
+	for z: float in [-106.0, -122.0, -139.0]:
+		Scenery.shaft(root, Vector3(6, 13, z - 3), Vector3(-1.5, 0.3, z), Color(0.62, 0.82, 1.0), 0.24, 2.4)
 	Scenery.drips(root, Vector3(0, 8.0, -123), Vector3(16, 0.5, 50), 46)
 	Scenery.mist(root, Vector3(0, 0.7, -124), Vector3(16, 0.5, 48), 10, Color(0.4, 0.6, 0.72, 0.09), Vector2(4, 7))
 
@@ -342,8 +346,10 @@ func _hall() -> void:
 	_cross_wall(-200, 36, 10, 6.4, BLOCKS)
 	Props.gateway(s, Vector3(0, 0, -200), 9.4, 5.6, BLOCKS.lightened(0.05), HAG, 1.8)
 	s.commit(root, 0.5)
-	Scenery.lamp(root, Vector3(-15, 5, -165), SEER, 2.4, 14.0)
-	Scenery.lamp(root, Vector3(15, 5, -185), SEER, 2.4, 14.0)
+	Scenery.lamp(root, Vector3(-15, 5, -165), SEER, 2.4, 14.0, 0.0)
+	Scenery.lamp(root, Vector3(15, 5, -185), SEER, 2.4, 14.0, 0.0)
+	for z: float in [-162.0, -186.0]:
+		Scenery.shaft(root, Vector3(-9, 14, z - 4), Vector3(-15, 0.3, z), SEER, 0.2, 2.6)
 	Scenery.fireflies(root, Vector3(0, 1.6, -175), Vector3(32, 3, 46), 60, SEER)
 	Scenery.mist(root, Vector3(0, 0.6, -175), Vector3(30, 0.5, 44), 9, Color(0.4, 0.62, 0.5, 0.07), Vector2(4, 8))
 
@@ -399,8 +405,9 @@ func _morrigh() -> void:
 	_cross_wall(-242, 34, 8, 6.4, stone)
 	Props.gateway(s, Vector3(0, 0, -242), 7.4, 5.2, BLOCKS, TIDE, 1.8)
 	s.commit(root, 0.2, 1.5)
-	Scenery.lamp(root, Vector3(-14.5, 4.4, -210), HAG, 2.8, 15.0)
-	Scenery.lamp(root, Vector3(14.5, 4.4, -232), HAG, 2.8, 15.0)
+	Scenery.lamp(root, Vector3(-14.5, 4.4, -210), HAG, 2.8, 15.0, 0.0)
+	Scenery.lamp(root, Vector3(14.5, 4.4, -232), HAG, 2.8, 15.0, 0.0)
+	Scenery.shaft(root, Vector3(4, 18, -228), Vector3(0, 0, -223), Color(0.86, 0.66, 1.0), 0.1, 5.0)
 	Scenery.motes(root, Vector3(0, 2.5, -221), Vector3(30, 4, 38), 40, {"color": HAG, "bright": 1.5, "travel": Vector3(0, 1.6, 0), "wander": 0.6, "life": 7.0, "size": Vector2(0.04, 0.09), "hard": 0.4})
 
 
@@ -476,8 +483,8 @@ func _causeway() -> void:
 	_torch(Vector3(-13.8, 3.2, -260), 90, TIDE)
 	_torch(Vector3(13.8, 3.2, -285), -90, TIDE)
 	s.commit(root, 0.6)
-	Scenery.lamp(root, Vector3(-11.5, 3.6, -260), TIDE, 2.4, 13.0)
-	Scenery.lamp(root, Vector3(11.5, 3.6, -285), TIDE, 2.4, 13.0)
+	Scenery.lamp(root, Vector3(-11.5, 3.6, -260), TIDE, 2.4, 13.0, 0.0)
+	Scenery.lamp(root, Vector3(11.5, 3.6, -285), TIDE, 2.4, 13.0, 0.0)
 	Scenery.mist(root, Vector3(0, 0.7, -271), Vector3(24, 0.4, 54), 15, Color(0.5, 0.66, 0.74, 0.12), Vector2(4, 8))
 	Scenery.fireflies(root, Vector3(0, 1.0, -271), Vector3(24, 1.4, 54), 26, TIDE)
 
@@ -507,6 +514,11 @@ func _tomb() -> void:
 	# The king's burial ship, set across the back of the hall behind his rune-stone.
 	s.box(Vector3(19, 0.5, 4.4), Vector3(0, 0.25, -352.0), BLOCKS.lightened(0.05), Vector3.ZERO, Vector2(0.97, 0.92))
 	Props.longship(s, Vector3(0, 1.05, -352.2), 90, 17.0, Color(0.2, 0.32, 0.42, 0.0), Color(0.72, 0.6, 0.32))
+	Scenery.shaft(root, Vector3(-7, 19, -352.6), Vector3(0, 1.0, -352.6), Color(1.0, 0.86, 0.6), 0.32, 4.0)
+	for side: float in [-1.0, 1.0]:
+		Scenery.shaft(root, Vector3(side * 12, 18, -330), Vector3(side * 17, 0, -326), Color(0.62, 0.82, 1.0), 0.18, 3.4)
+	# Behind the arena, so it can block without changing the fight.
+	Scenery.block(root, Vector3(15.0, 3.0, 3.0), Vector3(0, 1.5, -352.2))
 	for side: float in [-1.0, 1.0]:
 		Props.banner(s, Vector3(side * 13.0, 7.8, -353.2), 0, 2.0, 5.2, Color(0.16, 0.26, 0.34), Color(0.72, 0.6, 0.32), 3)
 		Props.banner(s, Vector3(side * 19.0, 7.8, -353.2), 0, 2.0, 4.4, Color(0.3, 0.14, 0.16), Color(0.72, 0.6, 0.32), 6)
@@ -524,6 +536,7 @@ func _tomb() -> void:
 	# His sworn men lie along the side walls.
 	for side: float in [-1.0, 1.0]:
 		for i in 4:
+			Scenery.block(root, Vector3(1.4, 1.2, 2.8), Vector3(side * 23.2, 0.6, -310.5 - i * 11.0))
 			Props.sarcophagus(s, Vector3(side * 23.2, 0, -310.5 - i * 11.0), 0, BLOCKS.lightened(0.1), TIDE, (i + int(side > 0)) % 2 == 0)
 	for i in 6:
 		var a := TAU * i / 6.0

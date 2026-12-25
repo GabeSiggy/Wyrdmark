@@ -48,11 +48,14 @@ The other choice was a free asset pack (such as Kenney or Quaternius). We can st
 - **E2 Laptop budget.** GIVEN any level in scope, THEN its scenery stays inside the limits in `tests/scenery_shots.json` (`rules`): number of lamps, triangles and separate meshes. Lamps cast no shadows and switch off far away. The only shadow light is the sun or moon.
 - **E3 Moods are data.** Sky, sunlight, fog and colour strength of a place live in `data/scenery/*.tres`.
 - **E4 Warnings win.** GIVEN a boss room, THEN no scenery sticks up more than 6 cm inside the fighting area, floors have no red or orange, and ground warnings are drawn on top of water.
-- **E5 The air changes as you walk.** GIVEN Saltgrave Barrow, WHEN the player walks from one area to the next, THEN the sky, light and fog blend from one mood to the next with no jump.
-- **E6 Extra scenery switch.** GIVEN the settings menu, WHEN the player turns **Extra scenery** off, THEN grass, smoke, mist and birds are hidden at once, and the choice is saved.
-- **E7 Fights don't move.** GIVEN this pass, THEN walls, cover, water, spawn points and portals stay where the level scripts had them. The only new walls stop you walking off the edge of the map.
+- **E5 The air changes as you walk.** GIVEN Saltgrave Barrow or Wispmire Hollow, WHEN the player walks from one area to the next, THEN the sky, light and fog blend from one mood to the next with no jump. Everything in a mood file blends except the direction of the sun, which comes from the first mood.
+- **E6 Extra scenery switch.** GIVEN the settings menu, WHEN the player turns **Extra scenery** off, THEN grass, smoke, mist, birds, lamp glow, light beams and soft corner shading are hidden at once, and the choice is saved.
+- **E7 Fights don't move.** GIVEN this pass, THEN walls, cover, water, spawn points and portals stay where the level scripts had them. New collision is only added at the edge of a map, and on big props outside the fights (tents, carts, the burial ship), so you don't walk through them.
 - **E8 Themes stay home.** Wreck and tide pieces belong to Saltgrave, and bog and fae pieces to Wispmire. The hub and yard use world-wide pieces (runes, wood, stone).
 - **E9 Nothing borrowed.** All scenery is made in this repo. The one picture file, `assets/scenery/grain.png`, comes from `tools/make_scenery_grain.py`.
+
+- **E16 Alive, not still.** GIVEN any outdoor place with grass, THEN gusts of wind visibly cross it, and grass, leaves and flags all follow the same gust. Cloud shadows drift over the ground where the mood asks for them.
+- **E17 Vivid, never grey.** Shadows take their colour from the sky. No place is mostly black, and none is dulled to look serious.
 
 ### Places
 
@@ -63,9 +66,19 @@ The other choice was a free asset pack (such as Kenney or Quaternius). We can st
 - **E14 Readable bog ground.** GIVEN a bog, THEN peat is dark brown, pools are dark water with reeds, and stone is pale flagstones.
 - **E15 Wispmire walk-through.** GIVEN the Wispmire portal in Runewick, WHEN a player walks in, THEN they can walk the whole route, from the Mirefoot to the Court Under the Hill, with bog ground and fog working and no enemies. A portal at each end leads home. \[Guess: sizes are a first try and may change when the fights are built.\]
 
+## Quality bar
+
+Gabriel, Dec 25, 2026: aim for a "Triple I" game (a top-end indie) with "polished, vivid and immersive graphics", one that impresses a friend. This pass is a step toward it, not there yet. What gives the look, cheapest first:
+
+- Stone and wood blocks have worn, lighter edges and a little relief, both worked out by the graphics card from one small picture.
+- Water is clear at the shore and deep in the middle, with a ragged shoreline.
+- Beams of light and lamp glow are see-through shapes, not real lights, so they cost little.
+- Each area has its own sky. The sky also colours the shadows.
+
 ## How it is checked
 
 - `bash tests/check.sh scenery-runewick scenery-yard scenery-barrow scenery-bog scenery-hollow` checks E1 to E4 and E6 in each level.
+- By eye: every boss room and the busiest floors with one warning of each colour on them.
 - `unit` checks that the setting saves and that the pen draws what it says.
 - Looks are checked by eye: `verify-wyrdmark` explains how to take the pictures and how to draw test warnings on the floors.
 
@@ -82,6 +95,7 @@ The other choice was a free asset pack (such as Kenney or Quaternius). We can st
 
 ## Open questions for Gabriel
 
+- [ ] The skies are now bolder: gold over the cove, violet over Morrigh and the fae court. Too much, or right?
 - [ ] Runewick is always dusk with northern lights. Keep it, or should it be daytime?
 - [ ] The barrow is open to the sky, so the camera never bumps into a roof. Would you rather have a closed, darker barrow with a camera that zooms in?
 - [ ] Is the low-poly look right, or do you want it chunkier (AdventureQuest 3D) or softer (Fellowship)?

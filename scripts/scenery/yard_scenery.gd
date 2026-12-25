@@ -229,6 +229,16 @@ func _camp() -> void:
 	s.commit(root)
 	for p: Vector3 in [Vector3(26.5, 0, -9), Vector3(28, 0, 5.5), Vector3(13, 0, -27.5), Vector3(-9.5, 0, 31.0), Vector3(-30, 0, 13.5), Vector3(-28.5, 0, -4)]:
 		Scenery.block_round(root, 0.35, 3.0, p)
+	# Big things you shouldn't walk through: tents, the fire, the cart, crates and hay.
+	Scenery.block(root, Vector3(3.0, 2.0, 3.4), Vector3(-24.5, 1.0, -22.5), 70)
+	Scenery.block(root, Vector3(3.0, 2.0, 3.4), Vector3(-19.5, 1.0, -27.0), 15)
+	Scenery.block_round(root, 0.7, 0.8, Vector3(-19.6, 0, -21.6))
+	Scenery.block(root, Vector3(2.4, 1.4, 1.2), Vector3(-15.8, 0.7, -24.4), -20)
+	Scenery.block(root, Vector3(3.0, 1.4, 2.0), Vector3(21, 0.7, -20), 60)
+	Scenery.block(root, Vector3(2.0, 1.0, 1.0), Vector3(19.1, 0.5, -22.6), 14)
+	Scenery.block(root, Vector3(2.6, 1.4, 1.4), Vector3(-11.0, 0.7, -18.3), 28)
+	Scenery.block(root, Vector3(2.4, 0.8, 1.2), Vector3(11.4, 0.4, -18.0), -30)
+	Scenery.block_round(root, 0.7, 2.4, Vector3(21.6, 0, -2.6))
 	Scenery.smoke(root, Vector3(-19.6, 1.2, -21.6), Color(0.6, 0.6, 0.62, 0.3), 6.0)
 	Scenery.embers(root, Vector3(-19.6, 0.6, -21.6))
 	Scenery.lamp(root, Vector3(-19.6, 1.4, -21.6), Props.FIRE, 1.6, 7.0)

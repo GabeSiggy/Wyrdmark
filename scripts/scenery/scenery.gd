@@ -11,6 +11,8 @@ const WATER := preload("res://assets/scenery/water.gdshader")
 const SKY := preload("res://assets/scenery/sky.gdshader")
 const AURORA := preload("res://assets/scenery/aurora.gdshader")
 const PORTAL := preload("res://assets/scenery/portal.gdshader")
+const HALO := preload("res://assets/scenery/halo.gdshader")
+const SHAFT := preload("res://assets/scenery/shaft.gdshader")
 
 
 static func mood(id: String) -> SceneryMood:
@@ -32,22 +34,22 @@ static func stage(parent: Node, m: SceneryMood) -> WorldEnvironment:
 	env.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
 	sky.radiance_size = Sky.RADIANCE_SIZE_128
-	sky.process_mode = Sky.PROCESS_MODE_QUALITY
+	# Works the light out over several frames, so a changing sky never makes the game stutter.
+	sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 	var mat := ShaderMaterial.new()
 	mat.shader = SKY
 	mat.set_shader_parameter("grain", load(GRAIN))
-	mat.set_shader_parameter("top", m.sky_top)
-	mat.set_shader_parameter("middle", m.sky_middle)
-	mat.set_shader_parameter("horizon", m.sky_horizon)
-	mat.set_shader_parameter("below", m.sky_below)
-	mat.set_shader_parameter("cloud_light", m.cloud_light)
-	mat.set_shader_parameter("cloud_dark", m.cloud_dark)
-	mat.set_shader_parameter("cloud_cover", m.cloud_cover)
-	mat.set_shader_parameter("stars", m.stars)
-	mat.set_shader_parameter("sun_glow", m.sun_glow)
+	apply_sky(mat, m)
 	sky.sky_material = mat
 	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	# Half of the soft light comes from the sky itself: cool from above, warmer from the ground.
+	# That keeps shadows coloured instead of grey, on characters too.
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_sky_contribution = 0.5
+	env.ssao_radius = 1.4
+	env.ssao_intensity = 1.6
+	env.ssao_power = 1.4
+	env.ssao_light_affect = 0.15
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_white = 1.6
@@ -59,7 +61,8 @@ static func stage(parent: Node, m: SceneryMood) -> WorldEnvironment:
 	env.fog_aerial_perspective = 0.25
 	env.adjustment_enabled = true
 	apply_air(env, m)
-	var we := WorldEnvironment.new()
+	RenderingServer.global_shader_parameter_set(&"scenery_clouds", m.cloud_shadows)
+	var we := SceneryAir.new()
 	we.environment = env
 	parent.add_child(we)
 	var sun := DirectionalLight3D.new()
@@ -75,7 +78,20 @@ static func stage(parent: Node, m: SceneryMood) -> WorldEnvironment:
 	return we
 
 
-## The parts of a mood that can change while you walk (see MoodPath).
+## The sky's colours. Changing them makes Godot work out the sky's light again.
+static func apply_sky(mat: ShaderMaterial, m: SceneryMood) -> void:
+	mat.set_shader_parameter("top", m.sky_top)
+	mat.set_shader_parameter("middle", m.sky_middle)
+	mat.set_shader_parameter("horizon", m.sky_horizon)
+	mat.set_shader_parameter("below", m.sky_below)
+	mat.set_shader_parameter("cloud_light", m.cloud_light)
+	mat.set_shader_parameter("cloud_dark", m.cloud_dark)
+	mat.set_shader_parameter("cloud_cover", m.cloud_cover)
+	mat.set_shader_parameter("stars", m.stars)
+	mat.set_shader_parameter("sun_glow", m.sun_glow)
+
+
+## Soft light, fog and picture settings (see MoodPath).
 static func apply_air(env: Environment, m: SceneryMood) -> void:
 	env.ambient_light_color = m.ambient_color
 	env.ambient_light_energy = m.ambient_energy
@@ -88,7 +104,7 @@ static func apply_air(env: Environment, m: SceneryMood) -> void:
 
 
 ## A small warm (or cold) light with no shadow. It fades out far away, so distant ones cost nothing.
-static func lamp(parent: Node, at: Vector3, color: Color, energy: float = 2.0, reach: float = 10.0) -> OmniLight3D:
+static func lamp(parent: Node, at: Vector3, color: Color, energy: float = 2.0, reach: float = 10.0, glow: float = 1.0) -> OmniLight3D:
 	var l := OmniLight3D.new()
 	l.light_color = color
 	l.light_energy = energy
@@ -100,7 +116,60 @@ static func lamp(parent: Node, at: Vector3, color: Color, energy: float = 2.0, r
 	l.distance_fade_length = 12.0
 	parent.add_child(l)
 	l.position = at
+	if glow > 0.0:
+		halo(parent, at, color, reach * 0.17, 0.16 * glow)
 	return l
+
+
+## A soft glow in the air, for lamps and fires.
+static func halo(parent: Node, at: Vector3, color: Color, size: float, strength: float) -> void:
+	var mi := MeshInstance3D.new()
+	mi.mesh = QuadMesh.new()
+	var mat := ShaderMaterial.new()
+	mat.shader = HALO
+	mat.set_shader_parameter("color", color)
+	mat.set_shader_parameter("size", size)
+	mat.set_shader_parameter("strength", strength)
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.custom_aabb = AABB(Vector3.ONE * -size, Vector3.ONE * size * 2.0)
+	mi.visibility_range_end = 72.0
+	parent.add_child(mi)
+	mi.position = at
+	extra(mi)
+
+
+## The glow around the lantern on a Props.lantern_post with the same place and turn.
+static func post_glow(parent: Node, at: Vector3, turn: float, color: Color) -> void:
+	halo(parent, at + Vector3(0, 2.75, 0.72).rotated(Vector3.UP, deg_to_rad(turn)), color, 1.5, 0.32)
+
+
+## A beam of light from `top` down to `foot`, widening on the way, with dust drifting in it.
+static func shaft(parent: Node, top: Vector3, foot: Vector3, color: Color, strength: float = 0.2, wide: float = 2.0) -> void:
+	var cone := CylinderMesh.new()
+	cone.top_radius = wide * 0.45
+	cone.bottom_radius = wide
+	cone.height = top.distance_to(foot)
+	cone.cap_top = false
+	cone.cap_bottom = false
+	cone.radial_segments = 20
+	cone.rings = 1
+	var mi := MeshInstance3D.new()
+	mi.mesh = cone
+	var mat := ShaderMaterial.new()
+	mat.shader = SHAFT
+	mat.set_shader_parameter("grain", load(GRAIN))
+	mat.set_shader_parameter("color", color)
+	mat.set_shader_parameter("strength", strength)
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = 90.0
+	parent.add_child(mi)
+	var up := (top - foot).normalized()
+	var side := up.cross(Vector3.FORWARD).normalized()
+	mi.transform = Transform3D(Basis(side, up, side.cross(up)), (top + foot) * 0.5)
+	extra(mi)
+	motes(parent, foot.lerp(top, 0.35), Vector3(wide, foot.distance_to(top) * 0.5, wide), 14, {"color": Color(color, 0.8), "travel": Vector3(0.2, -0.6, 0.1), "wander": 0.5, "life": 9.0, "size": Vector2(0.02, 0.05), "hard": 0.4, "far": 40.0})
 
 
 # ------------------------------------------------------------ water
@@ -186,6 +255,7 @@ static func grass(parent: Node, area: Rect2, per_square_metre: float, where: Cal
 	for i in buf.normals.size():
 		buf.normals[i] = Vector3.UP
 	var mesh := s.mesh()
+	mesh.surface_set_material(0, Sculpt.material(Sculpt.Layer.SWAY, 1.0))
 	var places: Array[Transform3D] = []
 	var tints: Array[Color] = []
 	var rng := RandomNumberGenerator.new()
