@@ -21,15 +21,15 @@ const GLOW_CASTING := 5.0
 ## Bones that follow the action while the legs keep running.
 const UPPER_BODY: Array[String] = ["spine", "chest", "neck", "head", "pauldron_r", "pauldron_l",
 	"upper_r", "upper_l", "fore_r", "fore_l", "hand_r", "hand_l", "weapon"]
-## Bones that sway: first bone, last bone, stiffness, drag, weight, thickness.
+## Bones that sway (see Sway).
 const SWAY: Array[Array] = [
-	["cape_1", "cape_4", 2.2, 0.5, 2.6, 0.05],
-	["hair_1", "hair_2", 2.4, 0.5, 1.6, 0.03],
-	["braid_r", "braid_r", 2.0, 0.45, 1.6, 0.02],
-	["braid_l", "braid_l", 2.0, 0.45, 1.6, 0.02],
-	["beard", "beard", 3.0, 0.5, 0.8, 0.02],
+	["cape_1", "cape_4", 2.2, 0.5, 2.6, 0.05, true],
+	["hair_1", "hair_2", 2.4, 0.5, 1.6, 0.03, true],
+	["braid_r", "braid_r", 2.0, 0.45, 1.6, 0.02, false],
+	["braid_l", "braid_l", 2.0, 0.45, 1.6, 0.02, false],
+	["beard", "beard", 3.0, 0.5, 0.8, 0.02, false],
 ]
-## What the cape and hair can't pass through: bone, radius, length.
+## What the cape and hair can't pass through.
 const SOLID: Array[Array] = [["chest", 0.17, 0.42], ["hips", 0.17, 0.36], ["thigh_r", 0.11, 0.5], ["thigh_l", 0.11, 0.5],
 	["shin_r", 0.10, 0.45], ["shin_l", 0.10, 0.45]]
 
@@ -60,7 +60,7 @@ func build(p_class: StringName, look: Dictionary) -> ClassModel:
 	player = body.find_child("AnimationPlayer") as AnimationPlayer
 	_dress(look)
 	_make_movement()
-	_make_sway()
+	_sway = Sway.add(skeleton, SWAY, SOLID)
 	var bulk: float = (1.08 if knight else 0.98) * float(look.get("bulk", 1.0))
 	scale = Vector3(bulk, 1.0, bulk) * 0.92 * float(look.get("height", 1.0))
 	return self
@@ -196,30 +196,6 @@ func _upper_body_only(node: AnimationNode) -> void:
 	var path := String(root.get_path_to(skeleton))
 	for bone in UPPER_BODY:
 		node.set_filter_path(NodePath("%s:%s" % [path, bone]), true)
-
-
-func _make_sway() -> void:
-	_sway = SpringBoneSimulator3D.new()
-	skeleton.add_child(_sway)
-	_sway.setting_count = SWAY.size()
-	for i in SWAY.size():
-		var s: Array = SWAY[i]
-		_sway.set_root_bone_name(i, s[0])
-		_sway.set_end_bone_name(i, s[1])
-		_sway.set_extend_end_bone(i, true)
-		_sway.set_end_bone_length(i, 0.28)
-		_sway.set_stiffness(i, s[2])
-		_sway.set_drag(i, s[3])
-		_sway.set_gravity(i, s[4])
-		_sway.set_radius(i, s[5])
-		_sway.set_enable_all_child_collisions(i, i < 2)
-	for s: Array in SOLID:
-		var c := SpringBoneCollisionCapsule3D.new()
-		_sway.add_child(c)
-		c.bone_name = s[0]
-		c.radius = s[1]
-		c.height = s[2]
-		c.position_offset = Vector3(0, s[2] * 0.45, 0)
 
 
 func _process(delta: float) -> void:

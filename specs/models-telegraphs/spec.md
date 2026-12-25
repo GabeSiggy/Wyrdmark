@@ -21,7 +21,7 @@ Draft, 2026-12-20. Gabriel asked for "some models for the classes, the enemies, 
 
 ## Look
 
-- **Built from simple shapes in code** (boxes, balls, rods, rings), like the levels (A4). Low-poly and chunky, readable from far away. \[Guess\]
+- **Built from simple shapes in code** (boxes, balls, rods, rings), like the levels (A4), until each one is remade in Blender (V15, V18, V23). Low-poly and chunky, readable from far away. \[Guess\]
 - Colours come from each boss's `body_color` in its `.tres` for the main cloth, so the Soaked blue tint still shows on it.
 - Norse and Celtic flavour: iron helms, mail, hull planks and whalebone for the Ebbwalkers' giant, Ogham-style glowing runes for Morrigh, a crown and long beard for the Barrow King.
 
@@ -38,7 +38,7 @@ Every tell starts when the ability's cast or red telegraph starts, and its relea
 | Boss | Ability | Tell |
 | --- | --- | --- |
 | Brannoc | Harpoon Volley (3s cast) | He raises the harpoon behind his head and points it at you. The barbs heat up orange and an orange **aim line** runs from the tip to you, getting brighter over the cast. On release the arm snaps forward and 7 harpoons fly: one at you (or into the Wreckage pile you hide behind), six scattered around you. |
-| Brannoc | Hullsmash (1.8s cone) | He lifts the anchor high over his head with both hands, then slams it down in front of him as the cone fills. Dust bursts where it lands. |
+| Brannoc | Hullsmash (1.8s cone) | He lifts the anchor high over his head, spear arm raised beside it, then slams it down in front of him as the cone fills. Dust bursts where it lands. |
 | Brannoc | Wreck Toss (2s circle) | He hoists a chunk of hull overhead and lobs it. You can watch it fly in an arc and land as the circle fills. |
 | Brannoc | Undertow | He reaches out with both arms and drags them back through the water as you are pulled in. |
 | Morrigh | Devour (3s cast) | She throws her arms wide, tips her head back and her jaw gapes open, glowing from inside. **The room is sucked in:** you drift slowly toward her (your casts keep going), purple streaks and loose runes stream from the arena's edge, spiralling faster and faster into her mouth, while purple rings on the floor shrink in toward her. Her orbiting runes speed up and close in. When the cast ends her jaw snaps shut; 1s later she thrusts her claws at you to throw the ability back. |
@@ -76,22 +76,31 @@ Every tell starts when the ability's cast or red telegraph starts, and its relea
 - **V20 Every ability moves the body.** WHEN an ability fires, THEN the model swings, throws, thrusts, slams or guards, from how the ability is aimed. The motion starts at once and never delays the hit. Standing still, the whole body joins in; running, the legs keep running. WHILE a cast bar runs, the model holds a casting pose and its staff glows brighter.
 - **V21 Falling.** WHEN the player dies, THEN the model falls on its back and lies there until they stand up again. Rules around death don't change.
 - **V22 Laptop budget for heroes.** GIVEN any look, THEN the model has at most 20,000 triangles and no picture files. \[Guess\] Capes, long hair, braids and beards sway with Godot's own spring bones.
+- **V23 Bosses made in Blender.** GIVEN Brannoc, Morrigh or Hrafnkel spawns, THEN they use a Blender model with the look, body colour and Soaked tint above. Their fights, sizes, hit areas and timings don't change. The name label sits above the mast, bone crown or helm.
+- **V24 Boss tells on a skeleton.** GIVEN a boss tell (V5 to V11), THEN it is an animation stretched to the cast time: the wind-up is up after at most 80% of the cast and waits there until the hit lands. An auto attack swing never cuts a tell short. Every tell still plays by name for friends online.
+- **V25 Bosses fall.** WHEN a boss dies, THEN Brannoc drops to his knees and falls on his face, Morrigh crumples and her runes drop to the floor, and Hrafnkel kneels on his sword. The body stays for 1.6s after that. \[Guess\] Loot, walls and the clear time don't wait for it.
+- **V26 Laptop budget for bosses.** GIVEN a boss, THEN the model has at most 26,000 triangles, 9 separate pieces and no picture files. \[Guess\] Only one boss is fought at a time. Sails, robes, cloaks, hair and beards sway with spring bones.
 
 ## Design (Godot)
 
 | Piece | What it does |
 | --- | --- |
 | `scripts/models/character_model.gd` (`CharacterModel`) | Base for every model. Joints, markers (points such as a harpoon tip or a mouth), `pose()` to turn joints over time and hold, `strike()` for a quick pose that relaxes by itself, idle sway, walk swing, floating. Mesh and material shortcuts. |
-| `scripts/models/brannoc_model.gd`, `morrigh_model.gd`, `hrafnkel_model.gd` | Build each boss and hold its tells as named functions (`windup_harpoon`, `devour_inhale` and so on). |
+| `scripts/models/brannoc_model.gd`, `morrigh_model.gd`, `hrafnkel_model.gd` | Load each boss and hold its tells as named functions (`windup_harpoon`, `devour_inhale` and so on). |
+| `scripts/models/rigged_boss_model.gd` (`RiggedBossModel`) | Base for the three bosses (V23 to V26): loads the Blender file, gives each boss its own glowing materials, plays, stretches and holds animations. |
+| `scripts/models/sway.gd` (`Sway`) | Spring bones for cloth, hair and beards. Used by the bosses and the classes. |
 | `scripts/models/devour_vortex.gd` (`DevourVortex`) | The Devour room-suck effect: thin glowing boxes and rune tiles spiralling into her mouth, and three shrinking floor rings. Frees itself when done. |
 | `scripts/models/humanoid_model.gd` (`HumanoidModel`) | Shared people-shaped body plus helms, hoods, beards and weapons. |
 | `scripts/models/trash_model.gd` (`TrashModel`) | One look per trash type, `windup_special()` when a special's cast starts and `release_special()` when it lands (V12). |
 | `scripts/models/class_model.gd` (`ClassModel`) | The player's class model (V18 to V22): picks the parts, dyes them, mixes the animations and lets capes and hair sway. |
 | `scripts/models/rigged_trash_model.gd` (`RiggedTrashModel`) | Plays a Blender model's animations for the same tells (V15 to V17). |
 | `tools/blender/kit.py` | Shared Blender pieces: tubes, plates, tufts, painted-in shadows, skeleton, poses, export. |
+| `tools/blender/figure.py` | The shared body: measures, skeleton, sleeves, hands, boots, skirts and the walk. Classes and bosses are fitted to it. |
+| `tools/blender/brannoc.py`, `morrigh.py`, `hrafnkel.py` | One script per boss. Each writes `assets/models/<boss>.glb`. |
 | `tools/blender/ebbwalker_raider.py` | The Ebbwalker Raider: every shape, colour and pose as numbers. Writes `assets/models/ebbwalker_raider.glb`. |
 | `tools/blender/heroes.py` | The three classes: every outfit, head, hair, beard, face paint, weapon and movement. Writes `assets/models/heroes.glb`. |
 | `tests/autotest_heroes.gd` | Runs, jumps, strikes, casts, rests, dies and stands up again as each class (V18 to V22). |
+| `tests/autotest_bosses.gd` | Budget, walking, wind-ups that hold, and falling, for each boss (V23 to V26). |
 | `EnemyBase._make_model()` | Returns a model or `null`. `null` keeps the old capsule (training dummies). |
 | Boss scripts | Call the tell at the start of each ability and the release when its damage lands. `BossBase` swings on auto attacks and stops tells on reset and death. |
 | `tests/autotest_models.gd` | The V11 screenshot run, plus a lineup of every trash type and the three classes. |
@@ -106,7 +115,7 @@ Tell sizes and angles are look-only values, so they live in the model scripts, n
 4. **VT4** Tells for Chained Harpoon and Feast when the duo and trio versions are built (dungeon spec DT5, DT7). (V14)
 5. **VT5** Trial of a Blender-made enemy: the Ebbwalker Raider. (V15, V16, V17) *Built.* Gabriel said yes to the rest (2026-12-25): classes first, then the bosses.
 6. **VT6** The three classes in Blender, with every wardrobe look. (V18 to V22) *Built.*
-7. **VT7** Brannoc, Morrigh and Hrafnkel in Blender, with every tell.
+7. **VT7** Brannoc, Morrigh and Hrafnkel in Blender, with every tell. (V23 to V26) *Built.*
 8. **VT8** The other trash enemies in Blender.
 
 ## How to change a Blender model

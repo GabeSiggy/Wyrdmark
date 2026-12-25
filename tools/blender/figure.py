@@ -172,9 +172,11 @@ def sleeve(s, rows, mat="Main", color=WHITE, seg=12, power=2.0, only=None):
             **({"color": r[2]} if len(r) > 2 and r[2] else {})} for r in rows], seg=seg, mat=mat, color=color, power=power)
 
 
-def hands(s, mat="Skin", color=WHITE, cuff=None, size=1.0):
+def hands(s, mat="Skin", color=WHITE, cuff=None, size=1.0, only=None):
     k_ = size
     for n, f, sx in SIDES:
+        if only and n != only:
+            continue
         ha = "hand_" + n
         grip, out = f(PALM), f(X)
         s.loft([{"at": f(WR + D2 * (t * k_)), "rx": a * k_, "ry": b * k_, "up": Y, "bones": ha} for t, a, b in [(-.02, .036, .036), (.02, .040, .046), (.06, .030, .054), (.09, .022, .048)]], seg=10, color=color, mat=mat, power=2.6)
@@ -186,6 +188,41 @@ def hands(s, mat="Skin", color=WHITE, cuff=None, size=1.0):
         s.loft([{"at": grip + (out * a + Y * b + Z * c) * k_, "rx": r * k_, "ry": r * k_, "up": Z, "bones": ha} for a, b, c, r in [(-.026, .03, .045, .017), (-.04, .056, .018, .018), (-.026, .068, -.018, .016), (.0, .066, -.038, .011)]], seg=5, color=color, mat=mat)
         if cuff:
             s.loft([{"at": f(WR + D2 * (t * k_)), "rx": r * k_, "ry": r * k_, "up": Y, "bones": {"fore_" + n: .6, ha: .4}} for t, r in [(-.075, .056), (-.065, .063), (-.005, .050), (.01, .040)]], seg=11, color=cuff, mat=mat)
+
+
+def hand_bones(bones, *sides):
+    """Fingers and a thumb that can curl, for open_hand()."""
+    for n, f, sx in SIDES:
+        if n in sides:
+            bones["claw_" + n] = ("hand_" + n, f(WR + V((0, .10, 0))), f(WR + V((0, .3, 0))))
+            bones["thumb_" + n] = ("hand_" + n, f(WR + V((-.035, .03, -.005))), f(WR + V((-.09, .14, -.05))))
+
+
+def open_hand(s, n, color, joints, claws=None, thick=1.0, long=1.0, mat="Detail"):
+    """An empty hand with separate fingers. They point along +Y at rest, so "point" aims them."""
+    f = left if n == "l" else V
+    ha, cl, th = "hand_" + n, "claw_" + n, "thumb_" + n
+    w0 = WR
+    s.loft([{"at": f(w0 + V((0, y, z))), "rx": a * (thick + 1) / 2, "ry": c * thick, "side": X, "front": Z, "bones": ha} for y, z, a, c in ((-.03, .0, .018, .018), (.0, .006, .026, .021), (.05, .008, .043, .019), (.10, .004, .046, .015), (.115, 0, .040, .010))], seg=9, color=color, mat=mat)
+    for i in range(4):
+        x = (.036 - .024 * i) * (thick + 1) / 2
+        k = (.92, 1.08, 1.0, .82)[i] * long
+        q = [w0 + V((x, .102, .004)), w0 + V((x * 1.35, .102 + .075 * k, .012)), w0 + V((x * 1.55, .102 + .140 * k, -.014)), w0 + V((x * 1.62, .102 + .180 * k, -.046))]
+        for a_, b_, ra, rb in zip(q, q[1:], (.0115, .0100, .0090), (.0095, .0085, .0070)):
+            s.tube([f(a_), f(b_)], [ra * thick, rb * thick], cl, color=color, mat=mat, seg=6)
+            s.ball(f(a_), ra * (1.25 if claws else 1.05) * thick, cl, joints, mat=mat, seg=6, rows=4)
+        if claws:
+            s.spike(f(q[3] + V((0, -.008, .006))), f(q[3] + V((0, .036, -.080 * k))), .0085, cl, claws, seg=5, flat=.7, bend=(0, .016, 0))
+        else:
+            s.ball(f(q[3]), .0072 * thick, cl, color, mat=mat, seg=6, rows=4)
+    q = [w0 + V((-.034, .03, .0)), w0 + V((-.072, .078, -.014)), w0 + V((-.082, .125, -.042))]
+    for a_, b_ in zip(q, q[1:]):
+        s.tube([f(a_), f(b_)], [.012 * thick, .009 * thick], th, color=color, mat=mat, seg=6)
+        s.ball(f(a_), .0135 * thick, th, joints, mat=mat, seg=6, rows=4)
+    if claws:
+        s.spike(f(q[2]), f(q[2] + V((.006, .032, -.060))), .008, th, claws, seg=5, flat=.7)
+    else:
+        s.ball(f(q[2]), .0095 * thick, th, color, mat=mat, seg=6, rows=4)
 
 
 def leg_w(n):
@@ -321,6 +358,8 @@ def walk(stance, step=.62, contact=.58, lift=.11, bob=.022, roll=5.0, arms=.06):
 def build_parts(arm, mats):
     """Turn every part into its own mesh on the skeleton."""
     total = 0
+    same = set(parts) & {b.name for b in arm.data.bones}
+    assert not same, f"a part and a bone can't share a name, one would be renamed on export: {same}"
     for name, sc in parts.items():
         used = [m for m in mats if m in set(sc.mats)]
         me = sc.build(name, arm, {m: mats[m] for m in used}, patchy=.018)

@@ -161,7 +161,7 @@ for n, f, sx in SIDES:  # knee planks
     s.tube([f(V((.150 + figure.SPREAD + .150 * math.sin(t), -.005 + .180 * math.cos(t), .53))) for t in [2 * math.pi * i / 14 for i in range(15)]], .014, {"shin_" + n: .6, "thigh_" + n: .4}, color=OLD_ROPE, seg=5, caps=False)
 
 # Broken mast and torn sail on his back.
-s = part("mast")
+s = part("rigging")
 m0, m1 = V((.02, -.40, 1.02)), V((.22, -.47, 2.62))
 s.loft([{"at": m0.lerp(m1, t), "rx": r, "ry": r, "up": Y, "bones": "mast"} for t, r in ((0, .060), (.3, .064), (.7, .056), (1, .050))], seg=9, color=PLANK)
 for i in range(6):  # splintered top
@@ -248,7 +248,7 @@ def tremble(f, start, amount=1.0):
 
 
 m.clip("idle", 3.6, idle, step=6)
-m.clip("walk", 1.1, walk(REST, step=.70, lift=.13, bob=.030, roll=9))
+m.clip("walk", 1.1, walk(REST, step=.82, lift=.14, bob=.030, roll=9))
 AIM = {**twist(-44, 8, .06, -.05, head=22), "foot_l": (.30, 0, 0, -.02), "foot_r": (-.26, 0, 0, .06), "reach_r": (.50, -.16, 2.02), "point": (.60, .80, -.16), "reach_l": (-.44, .62, 1.62), "point_l": (0, .2, -1)}
 # (the chest is turned right, so "forward" for the harpoon is to its left)
 AIM["point"] = (-.62, .78, -.14)

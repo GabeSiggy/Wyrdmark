@@ -1,93 +1,35 @@
 class_name BrannocModel
-extends CharacterModel
+extends RiggedBossModel
 ## Brannoc the Wreck-Warden: a drowned sea giant wearing a ship's hull as armour,
 ## a harpoon in his right hand, an anchor in his left and a broken mast on his back.
 ## Tells (models spec V5 to V8): he raises the harpoon and sights you before a Harpoon Volley,
 ## lifts the anchor overhead before Hullsmash, hoists wreckage before a Wreck Toss
-## and sweeps the water toward himself for Undertow.
+## and drags both arms back for Undertow.
 
-const SKIN := Color(0.5, 0.58, 0.55)
+const SCENE := "res://assets/models/brannoc.glb"
+const SIZE := 1.98
 const WOOD := Color(0.36, 0.25, 0.15)
-const IRON := Color(0.32, 0.33, 0.35)
-const ROPE := Color(0.62, 0.52, 0.34)
-const KELP := Color(0.16, 0.32, 0.18)
-const BONE := Color(0.86, 0.82, 0.7)
 const GLOW := Color(1.0, 0.45, 0.2)
+const SWAY: Array[Array] = [
+	["sail_1", "sail_2", 3.2, 0.45, 1.4, 0.03, false],
+	["beard", "beard_2", 2.6, 0.5, 1.4, 0.03, false],
+]
 
-var harpoon_head_mat: StandardMaterial3D
+var _harpoon: MeshInstance3D
+var _tip_at_rest: Vector3
 var _aim_line: MeshInstance3D
 var _aim_mat: StandardMaterial3D
 var _aim_target: Node3D = null
 
 
 func build(coat: Color) -> BrannocModel:
-	body_material = CharacterModel.mat(coat)
-	walk_swing_degrees = 22.0
-	var skin := CharacterModel.mat(SKIN)
-	var wood := CharacterModel.mat(WOOD)
-	var iron := CharacterModel.mat(IRON, 0.0, 0.5)
-	var rope := CharacterModel.mat(ROPE)
-	var kelp := CharacterModel.mat(KELP)
-	var bone := CharacterModel.mat(BONE)
-	# Legs with sea boots.
-	for side in [-1.0, 1.0]:
-		var leg := joint(&"leg_l" if side < 0 else &"leg_r", null, Vector3(0.55 * side, 1.6, 0))
-		limb(leg, 1.4, 0.4, 0.32, CharacterModel.mat(coat.darkened(0.35)))
-		part(leg, CharacterModel.box(Vector3(0.62, 0.38, 0.9)), Vector3(0, -1.42, -0.12), CharacterModel.mat(Color(0.2, 0.15, 0.1)))
-	var torso := joint(&"torso", null, Vector3(0, 1.55, 0))
-	# Barrel chest and belly in his coat, hull planks strapped on as armour.
-	part(torso, CharacterModel.ball(1.15, 2.5), Vector3(0, 1.1, 0), body_material, Vector3.ZERO, Vector3(1.0, 1.0, 0.82))
-	part(torso, CharacterModel.rod(1.02, 1.02, 0.28, 16), Vector3(0, 0.3, 0), rope)
-	for i in 4:
-		var x := -0.6 + i * 0.4
-		part(torso, CharacterModel.box(Vector3(0.36, 1.3, 0.14)), Vector3(x, 1.25, -0.88 + absf(x) * 0.22), wood, Vector3(-8, -x * 25.0, 0))
-	part(torso, CharacterModel.box(Vector3(1.5, 0.12, 0.16)), Vector3(0, 1.55, -0.92), iron)
-	# Barnacles.
-	for b in [Vector3(-0.7, 0.7, -0.75), Vector3(0.8, 1.6, -0.6), Vector3(-0.3, 1.9, -0.75), Vector3(0.5, 0.55, -0.85)]:
-		part(torso, CharacterModel.ball(0.1), b, bone)
-	# Hull-plank pauldrons.
-	for side in [-1.0, 1.0]:
-		part(torso, CharacterModel.box(Vector3(1.0, 0.28, 1.0)), Vector3(1.1 * side, 2.2, 0), wood, Vector3(0, 0, -22 * side))
-		part(torso, CharacterModel.box(Vector3(1.04, 0.1, 0.1)), Vector3(1.1 * side, 2.32, -0.3), iron, Vector3(0, 0, -22 * side))
-	# Broken mast and torn sail on his back.
-	var mast := part(torso, CharacterModel.rod(0.16, 0.12, 3.4), Vector3(0.45, 2.4, 0.95), wood, Vector3(10, 0, -14))
-	part(mast, CharacterModel.box(Vector3(1.5, 1.5, 0.04)), Vector3(-0.8, 0.6, 0.05), CharacterModel.mat(Color(0.7, 0.66, 0.55)), Vector3(0, 0, 8))
-	part(mast, CharacterModel.box(Vector3(1.8, 0.12, 0.12)), Vector3(-0.2, 1.4, 0), wood, Vector3(0, 0, 12))
-	# Head: drowned face, kelp beard, iron helm with whalebone horns.
-	var head := joint(&"head", torso, Vector3(0, 2.45, -0.2))
-	part(head, CharacterModel.ball(0.5), Vector3(0, 0.1, 0), skin)
-	for side in [-1.0, 1.0]:
-		part(head, CharacterModel.ball(0.08), Vector3(0.18 * side, 0.16, -0.44), CharacterModel.mat(Color(0.5, 1.0, 0.8), 3.0))
-		part(head, CharacterModel.rod(0.14, 0.0, 0.9), Vector3(0.55 * side, 0.55, 0), bone, Vector3(0, 0, -60 * side))
-	part(head, CharacterModel.rod(0.48, 0.16, 1.1), Vector3(0, -0.45, -0.3), kelp, Vector3(-18, 0, 0))
-	part(head, CharacterModel.ball(0.54, 0.62), Vector3(0, 0.3, 0), iron)
-	part(head, CharacterModel.box(Vector3(0.1, 0.5, 0.1)), Vector3(0, 0.12, -0.5), iron)
-	# Arms. Hands are joints so props can be posed on their own.
-	for side in [-1.0, 1.0]:
-		var arm := joint(&"arm_l" if side < 0 else &"arm_r", torso, Vector3(1.3 * side, 2.0, 0), Vector3(0, 0, 8 * side))
-		limb(arm, 1.9, 0.34, 0.27, skin)
-		part(arm, CharacterModel.rod(0.32, 0.32, 0.5), Vector3(0, -1.45, 0), CharacterModel.mat(Color(0.3, 0.2, 0.12)))
-		var hand := joint(&"hand_l" if side < 0 else &"hand_r", arm, Vector3(0, -2.0, 0))
-		part(hand, CharacterModel.ball(0.3), Vector3.ZERO, skin)
-	# Harpoon in the right hand: held upright like a staff, pointed at you when he aims.
-	var hp := joint(&"harpoon", joints[&"hand_r"], Vector3(0, 0, 0))
-	part(hp, CharacterModel.rod(0.07, 0.07, 4.2, 8), Vector3(0, 0.6, 0), wood)
-	part(hp, CharacterModel.ring(0.08, 0.16), Vector3(0, 0.3, 0), rope)
-	part(hp, CharacterModel.ring(0.08, 0.16), Vector3(0, 0.5, 0), rope)
-	harpoon_head_mat = CharacterModel.mat(IRON, 0.0, 0.4)
-	harpoon_head_mat.emission = GLOW
-	part(hp, CharacterModel.rod(0.2, 0.0, 0.7, 8), Vector3(0, 3.05, 0), harpoon_head_mat)
-	for side in [-1.0, 1.0]:
-		part(hp, CharacterModel.box(Vector3(0.06, 0.4, 0.06)), Vector3(0.18 * side, 2.75, 0), harpoon_head_mat, Vector3(0, 0, 35 * side))
-	marker(&"harpoon_tip", hp, Vector3(0, 3.4, 0))
-	# Anchor in the left hand.
-	var an := joint(&"anchor", joints[&"hand_l"], Vector3(0, 0, 0))
-	part(an, CharacterModel.rod(0.1, 0.1, 1.5, 8), Vector3(0, -0.7, 0), iron)
-	part(an, CharacterModel.ring(0.12, 0.24), Vector3(0, 0.15, 0), iron, Vector3(90, 0, 0))
-	part(an, CharacterModel.box(Vector3(1.5, 0.18, 0.18)), Vector3(0, -1.35, 0), iron)
-	for side in [-1.0, 1.0]:
-		part(an, CharacterModel.box(Vector3(0.18, 0.6, 0.18)), Vector3(0.75 * side, -1.15, 0), iron, Vector3(0, 0, 20 * side))
-		part(an, CharacterModel.rod(0.0, 0.2, 0.3, 4), Vector3(0.84 * side, -0.8, 0), iron)
+	_move_speed = 1.29 * SIZE
+	_load(SCENE, SIZE, coat, {"Eyes": Color(0.4, 1.0, 0.75), "Hot": GLOW})
+	top = 2.55 * SIZE
+	_sway = Sway.add(skeleton, SWAY, [])
+	_harpoon = skeleton.find_child("weapon_harpoon", true, false) as MeshInstance3D
+	_tip_at_rest = skeleton.get_bone_global_rest(skeleton.find_bone("weapon")).origin + Vector3(0, 0, -1.5)
+	_bone_marker(&"harpoon_tip", "weapon", _tip_at_rest)
 	# The aim line drawn from the harpoon tip to his target while he winds up.
 	_aim_mat = Fx._material(GLOW, true, 0.0)
 	_aim_line = MeshInstance3D.new()
@@ -102,25 +44,17 @@ func build(coat: Color) -> BrannocModel:
 
 # ------------------------------------------------------------ tells
 
-## Harpoon Volley wind-up: raise the harpoon behind his head, point it at the target,
+## Harpoon Volley wind-up: raise the harpoon beside his head, point it at the target,
 ## heat the barbs and sight a line to them. Lasts the whole cast.
 func windup_harpoon(seconds: float, target: Node3D) -> void:
 	_sound("boss_windup")
-	pose(&"harpoon_windup", {
-		&"arm_r": Vector3(-155, 0, -15),
-		&"harpoon": Vector3(65, 0, 0),
-		&"torso": Vector3(0, -25, 0),
-		&"arm_l": Vector3(-40, 0, 25),
-		&"head": Vector3(0, 20, 0),
-	}, minf(0.8, seconds * 0.4))
+	_act(&"harpoon_windup", seconds, true)
 	_aim_target = target
 	_aim_line.visible = true
 	_aim_mat.albedo_color.a = 0.0
-	harpoon_head_mat.emission_enabled = true
-	harpoon_head_mat.emission_energy_multiplier = 0.0
-	var tw := create_tween().set_parallel(true)
-	tw.tween_property(harpoon_head_mat, "emission_energy_multiplier", 5.0, seconds)
-	tw.tween_property(_aim_mat, "albedo_color:a", 0.85, seconds)
+	_glow("Hot", 0.0, 0.0)
+	_glow("Hot", 5.0, seconds)
+	create_tween().tween_property(_aim_mat, "albedo_color:a", 0.85, seconds)
 
 
 ## Release: the arm snaps forward and harpoons fly to every point in `targets`.
@@ -128,37 +62,29 @@ func throw_harpoons(targets: Array[Vector3]) -> void:
 	_sound("harpoon_throw")
 	_stop_aim()
 	var from := marker_position(&"harpoon_tip")
-	strike(&"harpoon_throw", {
-		&"arm_r": Vector3(75, 0, -10),
-		&"harpoon": Vector3(-160, 0, 0),
-		&"torso": Vector3(15, 20, 0),
-	}, 0.1, 0.5)
-	var hp: Node3D = joints[&"harpoon"]
-	hp.visible = false
+	_act(&"harpoon_throw", 0.0, false, 0.03)
+	_harpoon.visible = false
 	get_tree().create_timer(1.2).timeout.connect(func() -> void:
-		if is_instance_valid(hp):
-			hp.visible = true)
+		if is_instance_valid(_harpoon):
+			_harpoon.visible = true)
 	for i in targets.size():
 		_fly_harpoon(from, targets[i], 0.18 + 0.03 * i)
 
 
 func _fly_harpoon(from: Vector3, to: Vector3, seconds: float) -> void:
-	var parent := get_parent().get_parent() if get_parent() != null else null
+	var parent := _level()
 	if parent == null:
 		return
 	var h := Node3D.new()
 	parent.add_child(h)
-	var wood := CharacterModel.mat(WOOD)
-	var shaft := MeshInstance3D.new()
-	shaft.mesh = CharacterModel.box(Vector3(0.08, 0.08, 2.4))
-	shaft.material_override = wood
-	h.add_child(shaft)
-	var head := MeshInstance3D.new()
-	head.mesh = CharacterModel.rod(0.16, 0.0, 0.5, 6)
-	head.material_override = CharacterModel.mat(IRON, 2.0)
-	head.rotation_degrees.x = -90
-	head.position.z = -1.4
-	h.add_child(head)
+	# The same harpoon he holds, moved so that its tip is the point that flies.
+	var copy := MeshInstance3D.new()
+	copy.mesh = _harpoon.mesh
+	for i in copy.mesh.get_surface_count():
+		copy.set_surface_override_material(i, _harpoon.get_surface_override_material(i))
+	h.add_child(copy)
+	copy.scale = Vector3.ONE * SIZE
+	copy.position = -_tip_at_rest * SIZE
 	h.global_position = from
 	var dir := to - from
 	if dir.length() > 0.1:
@@ -169,28 +95,17 @@ func _fly_harpoon(from: Vector3, to: Vector3, seconds: float) -> void:
 	tw.tween_callback(h.queue_free)
 
 
-## Hullsmash wind-up: both arms lift the anchor high overhead.
+## Hullsmash wind-up: the anchor goes high overhead. It is up after 80% of the cast and waits there (V5).
 func windup_hullsmash(seconds: float) -> void:
 	_sound("boss_windup")
-	pose(&"hullsmash_windup", {
-		&"arm_l": Vector3(-165, 0, 20),
-		&"arm_r": Vector3(-165, 0, -20),
-		&"anchor": Vector3(0, 90, 0),
-		&"torso": Vector3(-14, 0, 0),
-		&"head": Vector3(-12, 0, 0),
-	}, seconds * 0.85)
+	_act(&"smash_windup", seconds, true)
 
 
 ## The anchor comes down. `at` is where the dust flies.
 func slam(at: Vector3) -> void:
 	_sound("slam")
-	strike(&"slam", {
-		&"arm_l": Vector3(70, 0, 10),
-		&"arm_r": Vector3(70, 0, -10),
-		&"anchor": Vector3(0, 90, 0),
-		&"torso": Vector3(28, 0, 0),
-	}, 0.08, 0.45)
-	var parent := get_parent().get_parent()
+	_act(&"smash", 0.0, false, 0.02)
+	var parent := _level()
 	if parent != null:
 		Fx.burst(parent, at, Color(0.7, 0.62, 0.5), 2.5, 0.5)
 
@@ -198,12 +113,8 @@ func slam(at: Vector3) -> void:
 ## Wreck Toss: hoist a chunk of hull overhead and lob it so it lands when the telegraph ends.
 func toss_wreck(at: Vector3, seconds: float) -> void:
 	_sound("harpoon_throw")
-	strike(&"toss", {
-		&"arm_l": Vector3(-170, 0, 25),
-		&"arm_r": Vector3(-170, 0, -25),
-		&"torso": Vector3(-10, 0, 0),
-	}, 0.3, 0.25)
-	var parent := get_parent().get_parent()
+	_act(&"toss")
+	var parent := _level()
 	if parent == null:
 		return
 	var plank := Node3D.new()
@@ -234,33 +145,18 @@ func _move_plank(t: float, plank: Node3D, start: Vector3, at: Vector3) -> void:
 
 ## Undertow: reach out and drag both arms back through the water.
 func undertow_sweep() -> void:
-	pose(&"undertow", {
-		&"arm_l": Vector3(-85, 0, -35),
-		&"arm_r": Vector3(-85, 0, 35),
-		&"torso": Vector3(18, 0, 0),
-	}, 0.2)
-	get_tree().create_timer(0.35).timeout.connect(func() -> void:
-		if is_instance_valid(self) and current_pose == &"undertow":
-			strike(&"undertow_pull", {
-				&"arm_l": Vector3(30, 0, -10),
-				&"arm_r": Vector3(30, 0, 10),
-				&"torso": Vector3(-10, 0, 0),
-			}, 0.35, 0.3))
-
-
-func melee_swing() -> void:
-	strike(&"swing", {&"arm_l": Vector3(-70, 30, 0), &"torso": Vector3(0, 25, 0)}, 0.15, 0.2)
+	_act(&"undertow")
 
 
 func cancel_tells() -> void:
 	_stop_aim()
-	relax(0.3)
+	super.cancel_tells()
 
 
 func _stop_aim() -> void:
 	_aim_target = null
 	_aim_line.visible = false
-	harpoon_head_mat.emission_energy_multiplier = 0.0
+	_glow("Hot", 0.0, 0.0)
 
 
 func _process(delta: float) -> void:

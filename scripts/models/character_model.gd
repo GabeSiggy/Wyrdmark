@@ -16,6 +16,8 @@ var body_material: StandardMaterial3D
 var host: Node3D = null
 ## How much the legs swing when walking, in degrees.
 var walk_swing_degrees: float = 28.0
+## The height of a crown or mast that sticks out above the body, in metres. The name goes over it.
+var top: float = 0.0
 ## Floating models (Morrigh, ghosts) bob instead of walking.
 var floats: bool = false
 
