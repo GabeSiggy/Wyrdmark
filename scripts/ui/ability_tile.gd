@@ -113,7 +113,11 @@ func show_ability(f: String, a: AbilityData, badge: String, selected: bool = fal
 	_icon.ability = a
 	_badge.text = badge
 	_badge.visible = badge != ""
+	_badge.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	_badge.reset_size()
+	if _badge.size.x > icon_size:
+		_badge.text_overrun_behavior = TextServer.OVERRUN_TRIM_CHAR
+		_badge.size.x = icon_size
 	_name.text = a.display_name if a != null else ""
 	var on_bar := not is_key and badge != ""
 	_name.add_theme_color_override("font_color", Color(1.0, 0.9, 0.6) if on_bar else Color(0.88, 0.9, 0.95))
@@ -130,6 +134,9 @@ var _tween: Tween
 
 
 func _grow(to: float) -> void:
+	# A card that is being taken away still loses its focus.
+	if not is_inside_tree():
+		return
 	if _tween != null:
 		_tween.kill()
 	_tween = create_tween()

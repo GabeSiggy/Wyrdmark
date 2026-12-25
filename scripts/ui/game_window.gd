@@ -66,7 +66,10 @@ func _on_close() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed(&"clear_target"):
+	# Esc, or B on a controller: a controller can't walk away from an open window.
+	var pad := event as InputEventJoypadButton
+	var back := pad != null and pad.pressed and pad.button_index == JOY_BUTTON_B
+	if visible and (back or event.is_action_pressed(&"clear_target")):
 		close()
 		get_viewport().set_input_as_handled()
 

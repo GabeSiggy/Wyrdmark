@@ -52,6 +52,8 @@ var _detail: RichTextLabel
 var _status: Label
 var _code_edit: LineEdit
 var _title: Label
+var _key_title: Label
+var _tip: Label
 var _blocked: String = ""
 var _block_timer: float = 0.0
 
@@ -59,8 +61,8 @@ var _block_timer: float = 0.0
 func setup(c: ClassCombat) -> void:
 	combat = c
 	GameWindow.centre(self, SIZE)
-	# Nearly solid: this window is for reading, so the game mustn't show through the words.
-	(get_theme_stylebox("panel") as StyleBoxFlat).bg_color.a = 0.98
+	# Solid: this window is for reading, so the game mustn't show through the words.
+	(get_theme_stylebox("panel") as StyleBoxFlat).bg_color.a = 1.0
 	var root := VBoxContainer.new()
 	root.add_theme_constant_override("separation", 10)
 	add_child(root)
@@ -77,7 +79,10 @@ func setup(c: ClassCombat) -> void:
 	body.add_child(_build_right())
 	root.add_child(_build_footer())
 	add_child(_sound)
-	Settings.device_changed.connect(func(_pad: bool) -> void: _update_focus())
+	Settings.device_changed.connect(func(_pad: bool) -> void: 
+		if visible:
+			_refresh()
+			_update_focus())
 
 
 ## The header band in the class's colour, a carved gold line and corner strokes.
@@ -97,8 +102,8 @@ func _draw() -> void:
 	for corner: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(0, 1), Vector2(1, 1)]:
 		var at := corner * size
 		var into := Vector2(1, 1) - corner * 2.0
-		draw_polyline(PackedVector2Array([at + into * Vector2(7, 40), at + into * Vector2(7, 7), at + into * Vector2(40, 7)]), GOLD, 2.0, true)
-		draw_line(at + into * Vector2(7, 24), at + into * Vector2(24, 7), Color(GOLD, 0.7), 2.0, true)
+		draw_polyline(PackedVector2Array([at + into * Vector2(4, 30), at + into * Vector2(4, 4), at + into * Vector2(30, 4)]), GOLD, 2.0, true)
+		draw_line(at + into * Vector2(4, 16), at + into * Vector2(16, 4), Color(GOLD, 0.7), 2.0, true)
 
 
 # ---------------------------------------------------------------- building
@@ -106,6 +111,8 @@ func _draw() -> void:
 func _build_header() -> Control:
 	var head := HBoxContainer.new()
 	_title = GameWindow.label("", 22, GOLD)
+	_title.add_theme_constant_override("outline_size", 6)
+	_title.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(_title)
 	head.add_child(GameWindow.label("Saved builds", 14, GREY))
@@ -125,7 +132,8 @@ func _build_left() -> Control:
 	var left := VBoxContainer.new()
 	left.custom_minimum_size.x = LEFT_WIDTH
 	left.add_theme_constant_override("separation", 10)
-	left.add_child(GameWindow.label("1.  Click the key you want to change", 16, Color(0.8, 0.88, 1.0)))
+	_key_title = GameWindow.label("", 16, Color(0.8, 0.88, 1.0))
+	left.add_child(_key_title)
 	# The bar, in the same shape as the real one. Tiles are made in slot order.
 	var bar := Control.new()
 	bar.custom_minimum_size = Vector2(LEFT_WIDTH, Hud.BAR_ROWS.size() * (Hud.SLOT_SIZE + 6) * BAR_SPREAD + 4)
@@ -147,8 +155,8 @@ func _build_left() -> Control:
 		var t := AbilityTile.make_key(56)
 		row.add_child(t)
 		_wire_key(t, Loadout.SLOT_COUNT + i)
-	var tip := GameWindow.label("Drag to swap keys.\nRight-click a key to empty it.", 13, GREY)
-	row.add_child(tip)
+	_tip = GameWindow.label("", 13, GREY)
+	row.add_child(_tip)
 	_checks = GridContainer.new()
 	_checks.columns = 3
 	_checks.add_theme_constant_override("h_separation", 22)
@@ -302,7 +310,7 @@ func _refresh() -> void:
 		_mark(_range_buttons[v], v == range_filter)
 	var bad := working.invalid_slots(kinds)
 	for i in _tiles.size():
-		var key := Settings.key_for(Loadout.SLOT_ACTIONS[i]) if i < Loadout.SLOT_COUNT else ""
+		var key := Settings.key_badge(Loadout.SLOT_ACTIONS[i]) if i < Loadout.SLOT_COUNT else ""
 		_tiles[i].show_ability(working.slots[i], _ability_in(i), key, i == selected_slot, bad.has(i))
 	_refresh_checks(kinds)
 	_refresh_pool(kinds)
@@ -332,7 +340,11 @@ func _refresh_checks(kinds: Dictionary) -> void:
 
 func _refresh_pool(kinds: Dictionary) -> void:
 	var passive := Loadout.is_passive_slot(selected_slot)
-	_pick_title.text = "2.  Click a passive for this slot" if passive else "2.  Click an ability to put on key %s" % Settings.key_for(Loadout.SLOT_ACTIONS[selected_slot])
+	var pad := Settings.using_pad
+	_key_title.text = "1.  %s the key you want to change" % ("Press A on" if pad else "Click")
+	_tip.text = "Press X on a key to empty it.\nB goes back." if pad else "Drag to swap keys.\nRight-click a key to empty it."
+	var pick := "2.  Press A on" if pad else "2.  Click"
+	_pick_title.text = pick + " a passive for this slot" if passive else pick + " an ability to put on %s" % Settings.key_for(Loadout.SLOT_ACTIONS[selected_slot])
 	var made_for := "%s|%s|%s" % [passive, range_filter, _search.text]
 	if made_for != _cards_for:
 		_cards_for = made_for
@@ -407,7 +419,7 @@ func _matches(a: AbilityData) -> bool:
 
 
 func _slot_name(i: int) -> String:
-	return "On" if Loadout.is_passive_slot(i) else Settings.key_for(Loadout.SLOT_ACTIONS[i])
+	return "On" if Loadout.is_passive_slot(i) else Settings.key_badge(Loadout.SLOT_ACTIONS[i])
 
 
 func _show_selected() -> void:
