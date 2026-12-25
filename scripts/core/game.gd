@@ -15,9 +15,8 @@ const BOG_YARD := "res://scenes/bog_yard.tscn"
 const RUNEWICK := "res://scenes/runewick.tscn"
 const CAIRNMOOR := "res://scenes/cairnmoor.tscn"
 
-## The playable classes. One class per character is the plan (classes spec); until characters
+## The class being played. One class per character is the plan (classes spec); until characters
 ## exist, the Training Yard's class stones switch this, and it is saved.
-const CLASSES: Array[StringName] = [&"stormcaller", &"barrow_knight", &"ogham_seer"]
 var player_class: StringName = &"stormcaller"
 
 ## 1 to 3. Solo it stays 1; online, Net sets it to the number of players (spec N3).
@@ -28,10 +27,6 @@ var mark: int = 0
 var picked_mark: int = 1
 ## Affixes on for this run, set when the run starts.
 var active_affixes: Array[StringName] = []
-## Old name, kept read-only so older code still works: &"hard" for any Mark, else &"normal".
-var difficulty: StringName:
-	get:
-		return &"hard" if mark >= 1 else &"normal"
 var ladder: MarkLadder = null
 
 var debug_god_mode: bool = false
@@ -97,7 +92,7 @@ func _ready() -> void:
 			mark = 1
 		if arg.begins_with("--class="):
 			var c := StringName(arg.trim_prefix("--class="))
-			if c in CLASSES:
+			if c in ClassData.IDS:
 				player_class = c
 	_scaling = load("res://data/dungeons/saltgrave/dungeon.tres")
 	ladder = MarkLadder.load_default()
@@ -236,43 +231,27 @@ func debug_next_week() -> void:
 
 ## Makes the combat node for the current class.
 func make_combat() -> ClassCombat:
-	match player_class:
-		&"barrow_knight":
-			return BarrowKnightCombat.new()
-		&"ogham_seer":
-			return OghamSeerCombat.new()
-	return StormcallerCombat.new()
+	return ClassData.of(player_class).combat_script.new()
 
 
 func class_title(c: StringName) -> String:
-	match c:
-		&"barrow_knight":
-			return "Barrow Knight"
-		&"ogham_seer":
-			return "Ogham Seer"
-	return "Stormcaller"
+	return ClassData.of(c).title
 
 
 ## Colours per class (body, trim and the HUD name colour), plus your character's look and
 ## wardrobe from the Cosmetics autoload (cosmetics spec).
 func class_look(c: StringName) -> Dictionary:
-	var base := base_class_look(c)
-	var cosmetics := get_node_or_null(^"/root/Cosmetics")
-	return cosmetics.model_look(c, base) if cosmetics != null else base
+	return Cosmetics.model_look(c, base_class_look(c))
 
 
 func base_class_look(c: StringName) -> Dictionary:
-	match c:
-		&"barrow_knight":
-			return {"body": Color(0.28, 0.3, 0.3), "trim": Color(0.45, 0.48, 0.45), "ui": Color(0.6, 0.95, 0.75)}
-		&"ogham_seer":
-			return {"body": Color(0.25, 0.42, 0.25), "trim": Color(0.35, 0.3, 0.18), "ui": Color(0.7, 1.0, 0.55)}
-	return {"body": Color(0.22, 0.32, 0.5), "trim": Color(0.12, 0.18, 0.3), "ui": Color(0.7, 0.85, 1.0)}
+	var d := ClassData.of(c)
+	return {"body": d.body_color, "trim": d.trim_color, "ui": d.ui_color}
 
 
 ## Switches class and reloads the Training Yard.
 func switch_class(c: StringName) -> void:
-	if c == player_class or not (c in CLASSES):
+	if c == player_class or not (c in ClassData.IDS):
 		return
 	player_class = c
 	save_progress()
@@ -407,14 +386,8 @@ func go_to_bog_yard() -> void:
 
 
 ## p_mark 0 = Normal, 1+ = that Mark. Picks this week's affixes for the Mark.
-## Old callers may still pass &"normal" or &"hard"; &"hard" means the Mark picked at the Mark Stone.
-func go_to_dungeon(p_mark: Variant) -> void:
-	var m := 0
-	if p_mark is StringName or p_mark is String:
-		m = picked_mark if StringName(p_mark) == &"hard" else 0
-	else:
-		m = int(p_mark)
-	change_level(SALTGRAVE, clampi(m, 0, ladder.max_mark))
+func go_to_dungeon(p_mark: int) -> void:
+	change_level(SALTGRAVE, clampi(p_mark, 0, ladder.max_mark))
 
 
 ## The one way to change scene (online co-op spec N8). Offline it just loads the scene. On the
@@ -486,7 +459,7 @@ func load_progress() -> void:
 	gold = _saved(cfg, "gold", 0)
 	best_trials = _saved(cfg, "best_trials", {})
 	var c := StringName(_saved(cfg, "player_class", ""))
-	if c in CLASSES:
+	if c in ClassData.IDS:
 		player_class = c
 	_load_builds(cfg)
 
@@ -501,7 +474,7 @@ func _saved(cfg: ConfigFile, key: String, default: Variant) -> Variant:
 func loadout_book(class_id: StringName) -> LoadoutBook:
 	if _loadout_books.has(class_id):
 		return _loadout_books[class_id]
-	var cd := load("res://data/classes/%s.tres" % class_id) as ClassData
+	var cd := ClassData.of(class_id)
 	var default_l := Loadout.from_list(cd.default_loadout)
 	var kinds := Loadout.kinds_of(cd.load_pool())
 	var book: LoadoutBook

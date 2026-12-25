@@ -1,13 +1,22 @@
-[gd_resource type="Resource" script_class="ClassData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ClassData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/combat/class_data.gd" id="1_class"]
+[ext_resource type="Script" path="res://scripts/combat/ogham_seer_combat.gd" id="2_combat"]
 
 [resource]
 script = ExtResource("1_class")
 id = &"ogham_seer"
 title = "Ogham Seer"
+code = "OS"
+combat_script = ExtResource("2_combat")
 role = 1
 ability_dir = "ogham_seer"
 pool = Array[String](["pebble_shot", "dust_scatter", "grind", "grove_circle", "raise_ogham_stone", "return_from_the_mound", "stones_silence", "willow_step", "rowan_ward", "barkskin_ward", "seed_pebble", "gravel_storm", "ley_line", "deep_pouch", "blackthorn_staff", "root_sweep", "stonehide", "elder_grove", "swift_sling", "rowans_shelter", "wayfinder_stone", "sap_blessing", "birch_blessing", "hawthorn_hex"])
 default_loadout = Array[String](["pebble_shot", "dust_scatter", "seed_pebble", "grind", "gravel_storm", "raise_ogham_stone", "grove_circle", "stones_silence", "willow_step", "barkskin_ward", "rowan_ward", "return_from_the_mound", "ley_line", "deep_pouch"])
 rune_types = Array[StringName]([&"birch", &"rowan", &"hawthorn"])
+body_color = Color(0.25, 0.42, 0.25, 1)
+trim_color = Color(0.35, 0.3, 0.18, 1)
+ui_color = Color(0.7, 1, 0.55, 1)
+stone_color = Color(0.75, 1, 0.5, 1)
+release_sound = "release_seer"
+yard_hint = "Aim Pebble Shot (1) at the sparring partner to heal, or at dummies to hurt them."

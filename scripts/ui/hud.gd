@@ -762,7 +762,7 @@ func _threat_text(t: EnemyBase) -> String:
 		return ""
 	var who := "YOU" if on == player else String(on.get(&"display_name"))
 	var text := "Attacking: " + who
-	if on != player and combat.class_id != &"barrow_knight":
+	if on != player and combat.class_data.role_id() != &"tank":
 		var gt := GroupRolesTuning.load_default()
 		var share := t.threat.share(player)
 		if gt != null and share >= gt.threat_warning_share:

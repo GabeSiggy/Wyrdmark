@@ -553,7 +553,7 @@ func test_b7_b8_build_code_round_trip() -> void:
 		var cd := load("res://data/classes/%s.tres" % c) as ClassData
 		var l := Loadout.from_list(cd.default_loadout)
 		var code := l.to_code(c, cd.pool)
-		check(code.begins_with("WM1-" + Loadout.CLASS_CODES[c] + "-"), "B7 %s code starts with the version and class: %s" % [c, code])
+		check(code.begins_with("WM1-" + ClassData.of(c).code + "-"), "B7 %s code starts with the version and class: %s" % [c, code])
 		var back := Loadout.from_code(code, c, cd.pool, _kinds(c))
 		check(back.has("loadout") and (back["loadout"] as Loadout).slots == l.slots, "B8 %s code loads back the same build" % c)
 		var lower := Loadout.from_code(" " + code.to_lower() + " ", c, cd.pool, _kinds(c))
@@ -797,7 +797,7 @@ func test_group_buffs() -> void:
 	var none := GroupBuffs.multipliers([] as Array[StringName])
 	check(is_equal_approx(none["physical_damage"], 1.0) and is_equal_approx(none["mana_regen"], 1.0), "G8 no buffs, no change")
 	var counts := {}
-	for c: StringName in GroupBuffs.OPTIONS:
+	for c: StringName in ClassData.IDS:
 		var opts: Array = GroupBuffs.options(c)
 		counts[opts.size()] = true
 		for id: StringName in opts:
@@ -1142,7 +1142,7 @@ func test_k14_every_cosmetic_has_a_source() -> void:
 			feat_titles += 1
 	check(feat_titles == SaltgraveFeats.FEATS.size(), "K12 every Saltgrave feat has a title")
 	for slot in CosmeticCatalog.SLOTS:
-		for c in Game.CLASSES:
+		for c in ClassData.IDS:
 			var starters := cat.looks_for(slot, c).filter(func(it): return it.source == CosmeticItem.Source.STARTER)
 			if starters.is_empty():
 				check(false, "K7 %s has a starter %s look" % [c, slot])

@@ -161,9 +161,7 @@ func open_menu() -> void:
 	menu.open()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	# Solo pauses; a group game keeps running (A151).
-	var game := get_node_or_null(^"/root/Game")
-	var party: int = 1 if game == null else int(game.get(&"party_size"))
-	if party <= 1 and not Net.is_online() and not get_tree().paused:
+	if Game.party_size <= 1 and not Net.is_online() and not get_tree().paused:
 		get_tree().paused = true
 		_paused_by_menu = true
 	menu_opened.emit()

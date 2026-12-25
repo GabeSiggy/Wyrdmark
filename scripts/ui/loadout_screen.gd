@@ -250,7 +250,7 @@ func _copy_code() -> void:
 func _load_code() -> void:
 	var text := _code_edit.text if _code_edit.text.strip_edges() != "" else DisplayServer.clipboard_get()
 	var titles := {}
-	for c: StringName in Game.CLASSES:
+	for c: StringName in ClassData.IDS:
 		titles[c] = Game.class_title(c)
 	var result := Loadout.from_code(text, combat.class_id, combat.class_data.pool, combat.pool_kinds(), titles)
 	if result.has("error"):

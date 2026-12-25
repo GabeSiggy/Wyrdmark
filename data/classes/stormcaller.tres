@@ -1,13 +1,22 @@
-[gd_resource type="Resource" script_class="ClassData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ClassData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/combat/class_data.gd" id="1_class"]
+[ext_resource type="Script" path="res://scripts/combat/stormcaller_combat.gd" id="2_combat"]
 
 [resource]
 script = ExtResource("1_class")
 id = &"stormcaller"
 title = "Stormcaller"
+code = "SC"
+combat_script = ExtResource("2_combat")
 role = 2
 ability_dir = "stormcaller"
 pool = Array[String](["drench", "lightning_bolt", "static_arc", "tidal_surge", "call_the_thunderhead", "maelstrom", "thunderclap", "riptide", "tide_barrier", "rain_ward", "downpour", "static", "gale_runner", "thunder_fist", "breaker", "squall_step", "stormcharged_skin", "conductor", "tidecaller", "stormborn", "squall_hex"])
 default_loadout = Array[String](["drench", "lightning_bolt", "static_arc", "tidal_surge", "downpour", "call_the_thunderhead", "maelstrom", "thunderclap", "riptide", "tide_barrier", "rain_ward", "", "static", "gale_runner"])
 rune_types = Array[StringName]([&"tide", &"spark"])
+body_color = Color(0.22, 0.32, 0.5, 1)
+trim_color = Color(0.12, 0.18, 0.3, 1)
+ui_color = Color(0.7, 0.85, 1, 1)
+stone_color = Color(0.5, 0.75, 1, 1)
+release_sound = "release_storm"
+yard_hint = "Drench the dummies (1), then chain Lightning Bolt (2) through them."

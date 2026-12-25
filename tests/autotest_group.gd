@@ -64,7 +64,7 @@ func run() -> void:
 	await wait(0.8)
 	check(d.bots.size() == 2 and Game.party_size == 3, "G12 the drill adds two bots and a party of 3")
 	var roles: Array = d.bots.map(func(b: PartyBot) -> StringName: return b.data.role)
-	var mine: StringName = GroupDrill.CLASS_ROLE[p.party_class_id()]
+	var mine: StringName = ClassData.of(p.party_class_id()).role_id()
 	check(not (mine in roles), "G12 the bots fill the roles your class doesn't (" + ", ".join(roles) + ")")
 	check(p.party_buffs.has(&"grave_warcry") or p.party_buffs.has(&"sap_blessing"), "G9 the bots' party buffs reach you (%s)" % ", ".join(p.party_buffs))
 	check(get_tree().get_nodes_in_group(&"party").size() == 3, "G12 bots count as party members")

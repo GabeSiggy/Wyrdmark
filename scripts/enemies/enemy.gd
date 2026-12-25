@@ -54,7 +54,7 @@ func dmg(amount: float) -> float:
 		m *= _tuning().enemy_crit_multiplier
 	if is_frenzied():
 		m *= 1.0 + _tuning().frenzy_damage_bonus
-	if Game.difficulty == &"hard" and Game.dungeon_data() != null:
+	if Game.mark >= 1 and Game.dungeon_data() != null:
 		var dd: DungeonData = Game.dungeon_data()
 		m *= ThreatMath.pack_fury_multiplier(enemies_fighting_player(), dd.pack_fury_free_enemies, dd.pack_fury_per_enemy, dd.pack_fury_cap)
 	return amount * m
@@ -338,7 +338,7 @@ func _silence_done() -> void:
 
 func _die() -> void:
 	# D33 (Hard): Death Throes hurt every player close by.
-	if is_trash and not is_puppet() and Game.difficulty == &"hard" and Game.dungeon_data() != null:
+	if is_trash and not is_puppet() and Game.mark >= 1 and Game.dungeon_data() != null:
 		var dd: DungeonData = Game.dungeon_data()
 		for m in party_members():
 			if m.global_position.distance_to(global_position) <= dd.death_throes_radius and m.has_method(&"add_death_throes"):

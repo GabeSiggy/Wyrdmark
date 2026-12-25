@@ -423,7 +423,7 @@ var debug_party_buff_ids: Array[StringName] = []
 func party_buff_ids() -> Array[StringName]:
 	var list: Array[StringName] = []
 	for id in GroupBuffs.options(party_class_id()):
-		if id in debug_party_buff_ids or (combat != null and combat.has_method(&"has_passive") and combat.call(&"has_passive", id)):
+		if id in debug_party_buff_ids or (combat != null and combat.has_passive(id)):
 			list.append(id)
 	return list
 

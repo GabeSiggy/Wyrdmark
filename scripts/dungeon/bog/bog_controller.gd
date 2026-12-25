@@ -34,7 +34,7 @@ static func active(tree: SceneTree) -> BogController:
 
 
 func is_hard() -> bool:
-	return Game.difficulty == &"hard"
+	return Game.mark >= 1
 
 
 func ground_at(p: Vector3) -> BogRules.Ground:

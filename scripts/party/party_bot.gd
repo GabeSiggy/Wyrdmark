@@ -219,12 +219,12 @@ static func fighting_enemies(tree: SceneTree) -> Array[EnemyBase]:
 	return list
 
 
-## The party's tank, if there is one: a Barrow Knight player or a tank bot.
+## The party's tank, if there is one: a player of a tank class or a tank bot.
 func _tank() -> Node3D:
 	for n in get_tree().get_nodes_in_group(&"party"):
 		if n is PartyBot and (n as PartyBot).data.role == &"tank" and not (n as PartyBot).is_dead:
 			return n
-		if n is Player and (n as Player).party_class_id() == &"barrow_knight" and not (n as Player).is_dead:
+		if n is Player and ClassData.of((n as Player).party_class_id()).role_id() == &"tank" and not (n as Player).is_dead:
 			return n
 	return null
 

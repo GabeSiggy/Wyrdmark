@@ -54,10 +54,7 @@ func _spawn_local_player() -> void:
 	add_child(hud)
 	hud.bind(player)
 	player.died.connect(_on_player_died)
-	# Co-op: when the Net autoload exists it places us and spawns friends at spawn_points.
-	var net := get_node_or_null(^"/root/Net")
-	if net != null and net.has_method(&"setup_level"):
-		net.call(&"setup_level", self, player, spawn_points)
+	Net.setup_level(self, player, spawn_points)
 
 
 func _build_ground() -> void:

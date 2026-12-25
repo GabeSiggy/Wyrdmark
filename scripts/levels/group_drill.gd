@@ -9,7 +9,6 @@ const BOT_FILES := {
 	&"healer": "res://data/party/mender.tres",
 	&"dps": "res://data/party/striker.tres",
 }
-const CLASS_ROLE := {&"barrow_knight": &"tank", &"ogham_seer": &"healer", &"stormcaller": &"dps"}
 ## The drill pack: one of each kind of hit (a melee elite, a ranged harpooner, a swarm skeleton).
 const PACK_FILES: Array[String] = [
 	"res://data/enemies/drowned_huscarl.tres",
@@ -58,7 +57,7 @@ func start(player: Player) -> void:
 		return
 	active = true
 	Game.party_size = 3
-	var mine: StringName = CLASS_ROLE.get(player.party_class_id(), &"dps")
+	var mine: StringName = ClassData.of(player.party_class_id()).role_id()
 	var i := 0
 	for role: StringName in [&"tank", &"healer", &"dps"]:
 		if role == mine:

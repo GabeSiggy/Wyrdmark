@@ -32,7 +32,10 @@ func run() -> void:
 	for n in level.get_children():
 		if n is Brannoc:
 			brannoc = n
-	# C25 dash: 10m along an open floor, then stop.
+	# C25 dash: 10m along an open floor, then stop. A pack member in the way would block it.
+	for e in p.targeting.alive_enemies():
+		if e is Enemy:
+			e.collision_layer = 0
 	p.global_position = Vector3(0, 0.3, -20)
 	await wait(0.5)
 	var start := p.global_position

@@ -42,7 +42,7 @@ func go() -> void:
 		check(Game.party_size == 3, "N3 party size is 3")
 		await wait(6.0)
 		check(Net.roster.size() == 3, "N4 a fourth player was turned away")
-		Game.go_to_dungeon(&"normal")
+		Game.go_to_dungeon(0)
 		await wait(4.0)
 		print("[host] enemies in the dungeon: ", Net.registry.size())
 		await wait_until(func() -> bool: return Net.roster.size() < 2, 20.0)
