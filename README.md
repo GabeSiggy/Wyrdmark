@@ -73,7 +73,7 @@ To stop the game, close its window or press **F8** in the editor.
 
 **Change any key:** press Esc (twice if you have a target), open the **Controls** tab, click the key next to an action and press the new one. If another action used that key, the two swap. **Reset controls** puts the defaults back.
 
-**Controller:** plug in an Xbox-style pad and play. Left stick moves, right stick looks, A jumps, X Y RB LB RT LT are bar slots 1 to 6, clicking the left stick is your ultimate (Q), D-pad up interrupts, D-pad right and left are your guards (T and F), B dashes, D-pad down interacts, R3 targets, Back rests, Start opens the menu. The role ability (G) and the bag have no button to start with; pick one in the menu's Controls tab.
+**Controller:** plug in an Xbox-style pad and play. Left stick moves, right stick looks, A jumps, X Y RB LB RT LT are bar slots 1 to 6, clicking the left stick is your ultimate (Q), D-pad up interrupts, D-pad right and left are your guards (T and F), B dashes, D-pad down interacts, R3 targets, Back rests, Start opens the menu. The role ability (G) and the bag have no button to start with; pick one in the menu's Controls tab. To change abilities, open the menu and choose **Abilities**: D-pad moves, A picks, X empties a key, B goes back.
 
 **Tutorial:** the first time you enter the Training Yard a short tutorial (about 5 minutes) walks you through moving, targeting, your rotation, dodging, interrupting and resting. Skip or restart it from Esc > Tutorial.
 
