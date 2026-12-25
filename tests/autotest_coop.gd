@@ -94,6 +94,7 @@ func run_host() -> void:
 	var e := Net.registry.get_obj(1) as EnemyBase
 	check(e != null and not e.is_puppet(), "N11 the host owns the real enemy 1")
 	check(await wait_until(func() -> bool: return e != null and e.health < e.max_health, 15.0), "N12 a friend's hit lands on the host's enemy")
+	refill_host()
 	await wait(1.0)
 	# N14: a red warning under the friend hits them on their machine.
 	var scene := get_tree().current_scene
@@ -101,18 +102,22 @@ func run_host() -> void:
 		for m in Party.in_telegraph(get_tree(), t):
 			m.take_damage(2000.0, &"physical", "Coop test warning"))
 	await wait(2.5)
+	refill_host()
 	# N16: a heal on the friend lands on their machine.
 	Net.local_player().combat.heal_unit(rp, 3000.0, true, false)
 	await wait(3.0)
+	refill_host()
 	# N18, N22: a boss engages and dies; the friend sees the wall and rolls their own loot.
 	var run := get_tree().get_first_node_in_group(&"dungeon_run") as DungeonRun
 	var boss := run.bosses[0]
 	boss.engage()
 	await wait(2.0)
+	refill_host()
 	boss.health = 1.0
 	Net.local_player().combat.deal_damage(boss, 5000.0, &"lightning", null, "Coop test finisher")
 	check(boss.is_dead, "N22 the boss died on the host")
 	await wait(3.0)
+	refill_host()
 	# N20: everyone dies, the fight resets and everyone stands up at the checkpoint.
 	var deaths_before := run.deaths
 	rp.take_damage(999999.0, &"physical", "Coop test doom")
@@ -170,3 +175,11 @@ func run_friend() -> void:
 	check(await wait_until(func() -> bool: return not p.is_dead, 10.0), "N20 the friend stands up after the wipe")
 	await wait(1.5)
 	check(run.deaths >= 2, "N23 the friend's tracker shows the party's deaths (%d)" % run.deaths)
+
+
+## The host stands next to a random pack the whole time. Without this, a strong pack sometimes
+## killed them before the death count (N23) even started.
+func refill_host() -> void:
+	var p := Net.local_player()
+	check(not p.is_dead, "the pack hasn't killed the host early")
+	p.health = p.max_health
