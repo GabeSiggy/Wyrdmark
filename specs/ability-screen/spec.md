@@ -45,7 +45,7 @@ A longer research report with 15 more sources is in the project files (`research
 - **U11 Find it.** GIVEN the search box or the melee and ranged filters, THEN only matching cards show. Search looks at names and descriptions, so "pull" or "stun" works.
 - **U12 Read it.** GIVEN the mouse is over a card or key, THEN a panel shows its kind, range, cost, cooldown, cast time, rune carved, full description and "Pairs with" list. With the mouse elsewhere, it shows what is on the selected key.
 - **U13 Drag.** WHEN the player drags a card onto a key, or one key onto another, THEN it works like U9 or U5. Pressing a key while pointing at a card also puts the card on that key.
-- **U14 Empty a key.** WHEN the player right-clicks a key on the screen, THEN it is emptied (U2 still applies).
+- **U14 Empty a key.** WHEN the player right-clicks a key on the screen, THEN it is emptied and selected (U2 still applies).
 - **U15 From the real bar.** GIVEN the player right-clicks a button on the action bar during play, THEN the screen opens with that key selected. The empty-slot tooltip says so.
 - **U16 Build check.** THEN a short list shows Builder, Spender, Ultimate, Interrupt, Movement and Guard, each marked as there, missing but fine, or missing and needed.
 - **U17 In combat.** GIVEN the player is in combat, THEN they can look, but nothing can be changed (C19), and a line says why.
@@ -71,7 +71,7 @@ A longer research report with 15 more sources is in the project files (`research
 - [x] **UT3** `AbilityIcon`, used on the action bar and the screen. (U19)
 - [x] **UT4** The new screen. (U8 to U14, U16 to U18, U20)
 - [x] **UT5** Right-click the real bar. (U15)
-- [ ] **UT6** `--autotest=builds` covers the screen, and `--autotest=ability_screen_video` records a walkthrough.
+- [x] **UT6** `--autotest=builds` covers the screen, and `--autotest=ability_screen_video` records a walkthrough.
 
 ## Questions for Gabriel
 

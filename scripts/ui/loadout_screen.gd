@@ -369,12 +369,6 @@ func _show_detail(a: AbilityData, card_file: String = "") -> void:
 	bits.append(a.tooltip)
 	if a.carves_rune != &"":
 		bits.append("[color=#9ab]Rune:[/color] [color=#%s]%s[/color]" % [combat.rune_color(a.carves_rune).lightened(0.25).to_html(false), combat.rune_display_name(a.carves_rune)])
-	# What each full Slate does, for abilities that name their patterns.
-	var patterns: Variant = a.get(&"pattern_names")
-	if patterns is Dictionary:
-		for r: StringName in patterns:
-			var label := "Mixed runes" if r == &"weave" else "3 %s" % combat.rune_display_name(r)
-			bits.append("[color=#9ab]%s:[/color] %s" % [label, patterns[r]])
 	var text := "\n".join(bits) + LoadoutScreen.pairs_line(combat, a, true)
 	if card_file != "" and _blocked == "":
 		text += "\n[color=#ffd770]%s[/color]" % _click_hint(card_file)
@@ -453,6 +447,8 @@ func _set_filter(f: String) -> void:
 func _empty_slot(i: int) -> void:
 	if _refuse_if_blocked():
 		return
+	# The emptied key is the one you'll want to fill next.
+	selected_slot = i
 	working.clear_slot(i)
 	_commit()
 
