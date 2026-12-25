@@ -1,7 +1,7 @@
 extends Node
 ## Autoload "Cosmetics": your character's name and look, the wardrobe and what you have unlocked
 ## (cosmetics spec). Kept apart from Game so the two save files and scripts stay small.
-## Saved in user://wyrdmark_character.cfg. Autotests never overwrite it.
+## Saved in user://wyrdmark_character.cfg. Test runs never read or change it.
 
 signal look_changed
 signal unlocked(item: CosmeticItem)
@@ -20,17 +20,13 @@ var edit_mode: bool = false
 var return_scene: String = ""
 ## Names of cosmetics unlocked since the current dungeon run started (K18).
 var run_unlocks: Array[String] = []
-var _autotest: bool = false
 
 
 func _ready() -> void:
 	catalog = load(CosmeticCatalog.PATH)
 	options = load(CreationOptions.PATH)
-	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--autotest="):
-			_autotest = true
 	load_character()
-	if not has_character and _autotest:
+	if SaveFile.is_test_run():
 		look.char_name = "Tester"
 		has_character = true
 	refresh()
@@ -117,10 +113,8 @@ func finish_creation(new_look: CharacterLook, player_class: StringName) -> void:
 		get_tree().change_scene_to_file(return_scene if return_scene != "" else Game.TRAINING_YARD)
 		return
 	Game.player_class = player_class
-	if not _autotest:
-		Game._saved_class = player_class
-		Game.save_progress()
-	go_home()
+	Game.save_progress()
+	Game.go_to_hub()
 
 
 func cancel_edit() -> void:
@@ -139,14 +133,6 @@ func open_mirror() -> void:
 	get_tree().change_scene_to_file.call_deferred(CREATION_SCENE)
 
 
-## The hub when it exists (Runewick), otherwise the Training Yard.
-func go_home() -> void:
-	if Game.has_method(&"go_to_hub"):
-		Game.call(&"go_to_hub")
-	else:
-		Game.go_to_training_yard()
-
-
 func start_run() -> void:
 	run_unlocks.clear()
 
@@ -154,22 +140,22 @@ func start_run() -> void:
 # ------------------------------------------------------------ save
 
 func save_character() -> void:
-	if _autotest:
+	if SaveFile.is_test_run():
 		return
 	var cfg := ConfigFile.new()
 	cfg.set_value("character", "look", look.to_save())
 	cfg.set_value("character", "collection", collection.to_save())
-	cfg.save(SAVE_PATH)
+	SaveFile.write(cfg, SAVE_PATH)
 
 
 func load_character() -> void:
-	var cfg := ConfigFile.new()
-	if cfg.load(SAVE_PATH) != OK:
+	if SaveFile.is_test_run():
 		return
-	var d: Dictionary = cfg.get_value("character", "look", {})
+	var cfg := SaveFile.read(SAVE_PATH)
+	var d: Dictionary = SaveFile.value(cfg, "character", "look", {})
 	if d.is_empty():
 		return
 	look = CharacterLook.from_save(d)
 	look.clamp_to(options)
-	collection = CosmeticCollection.from_save(cfg.get_value("character", "collection", {}))
+	collection = CosmeticCollection.from_save(SaveFile.value(cfg, "character", "collection", {}))
 	has_character = look.char_name != ""

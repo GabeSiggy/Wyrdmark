@@ -19,15 +19,6 @@ const CAIRNMOOR := "res://scenes/cairnmoor.tscn"
 ## exist, the Training Yard's class stones switch this, and it is saved.
 const CLASSES: Array[StringName] = [&"stormcaller", &"barrow_knight", &"ogham_seer"]
 var player_class: StringName = &"stormcaller"
-## The class in the save file (autotests never overwrite it).
-var _saved_class: StringName = &"stormcaller"
-
-
-func _is_autotest() -> bool:
-	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--autotest="):
-			return true
-	return false
 
 ## 1 to 3. Solo it stays 1; online, Net sets it to the number of players (spec N3).
 var party_size: int = 1
@@ -67,11 +58,10 @@ var won_recipes: Array = []
 var bag := Bag.new()
 ## Saved loadouts per class (build-discovery B4, B5): class id -> LoadoutBook.
 var _loadout_books: Dictionary = {}
-## Raw loadout saves read from disk, kept so autotests never overwrite your own loadouts.
+## Raw loadout saves read from disk, for classes whose LoadoutBook hasn't been opened yet.
 var _loadout_saves: Dictionary = {}
 ## Account-wide rune fusion discoveries (B16).
 var recipe_book := RecipeBook.new()
-var _fusion_save: Dictionary = {}
 ## Worn gear, weekly goals and the Wyrd Cache (specs/weekly-progression).
 var progression: ProgressionTuning = load("res://data/progression/progression.tres")
 var equipment := Equipment.new(progression)
@@ -98,13 +88,9 @@ func _ready() -> void:
 	equipment.fill_starter()
 	load_progress()
 	weekly.refresh()
-	if _is_autotest():
+	if SaveFile.is_test_run():
 		gear_tier = 4
-	# Developer hook: `-- --class=barrow_knight` picks a class for this run. Autotests play
-	# the Stormcaller unless they name a class, whatever class is saved.
-	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--autotest="):
-			player_class = &"stormcaller"
+	# Developer hook: `-- --class=barrow_knight` picks a class for this run.
 	for arg in OS.get_cmdline_user_args():
 		# Developer hook: `-- --difficulty=hard` starts this run at Mark 1, the old Hard (chain-pull tests).
 		if arg == "--difficulty=hard":
@@ -136,10 +122,13 @@ func _ready() -> void:
 			if arg.trim_prefix("--autotest=") != "hub":
 				_autotest_in_yard.call_deferred()
 			var script := load("res://tests/autotest_%s.gd" % arg.trim_prefix("--autotest=")) as GDScript
-			if script != null:
-				var bot: Node = script.new()
-				bot.name = "Autotest"
-				add_child(bot)
+			if script == null or not script.can_instantiate():
+				printerr("FAIL there is no working autotest at tests/autotest_%s.gd" % arg.trim_prefix("--autotest="))
+				get_tree().quit(1)
+				return
+			var bot: Node = script.new()
+			bot.name = "Autotest"
+			add_child(bot)
 
 
 func _autotest_in_yard() -> void:
@@ -460,7 +449,10 @@ func reset_scaling() -> void:
 	_scaling = load("res://data/dungeons/saltgrave/dungeon.tres")
 
 
+## Saves everything. Test runs start from a new player and never save (SaveFile.is_test_run).
 func save_progress() -> void:
+	if SaveFile.is_test_run():
+		return
 	var cfg := ConfigFile.new()
 	cfg.set_value("progress", "normal_clears", normal_clears)
 	cfg.set_value("progress", "marked_clears", marked_clears)
@@ -473,37 +465,39 @@ func save_progress() -> void:
 	cfg.set_value("progress", "weekly", weekly.to_save())
 	cfg.set_value("progress", "gold", gold)
 	cfg.set_value("progress", "best_trials", best_trials)
-	# Autotests keep whatever class you picked yourself.
-	cfg.set_value("progress", "player_class", String(_saved_class if _is_autotest() else player_class))
+	cfg.set_value("progress", "player_class", String(player_class))
 	_save_builds(cfg)
-	cfg.save(SAVE_PATH)
+	SaveFile.write(cfg, SAVE_PATH)
 
 
 func load_progress() -> void:
-	var cfg := ConfigFile.new()
-	if cfg.load(SAVE_PATH) != OK:
+	if SaveFile.is_test_run():
 		return
-	normal_clears = cfg.get_value("progress", "normal_clears", 0)
-	marked_clears = cfg.get_value("progress", "marked_clears", cfg.get_value("progress", "hard_clears", 0))
-	unlocked_marks = cfg.get_value("progress", "unlocked_marks", {})
-	best_timed_marks = cfg.get_value("progress", "best_timed_marks", {})
-	picked_mark = cfg.get_value("progress", "picked_mark", 1)
-	won_recipes = cfg.get_value("progress", "won_recipes", [])
-	bag.load_from(cfg.get_value("progress", "bag", []))
-	_load_builds(cfg)
-	equipment.load_from(cfg.get_value("progress", "equipment", {}))
-	weekly.load_from(cfg.get_value("progress", "weekly", {}))
-	gold = int(cfg.get_value("progress", "gold", 0))
-	best_trials = cfg.get_value("progress", "best_trials", {})
-	var c := StringName(cfg.get_value("progress", "player_class", "stormcaller"))
+	var cfg := SaveFile.read(SAVE_PATH)
+	normal_clears = _saved(cfg, "normal_clears", 0)
+	marked_clears = _saved(cfg, "marked_clears", _saved(cfg, "hard_clears", 0))
+	unlocked_marks = _saved(cfg, "unlocked_marks", {})
+	best_timed_marks = _saved(cfg, "best_timed_marks", {})
+	picked_mark = _saved(cfg, "picked_mark", 1)
+	won_recipes = _saved(cfg, "won_recipes", [])
+	bag.load_from(_saved(cfg, "bag", []))
+	equipment.load_from(_saved(cfg, "equipment", {}))
+	weekly.load_from(_saved(cfg, "weekly", {}))
+	gold = _saved(cfg, "gold", 0)
+	best_trials = _saved(cfg, "best_trials", {})
+	var c := StringName(_saved(cfg, "player_class", ""))
 	if c in CLASSES:
 		player_class = c
-		_saved_class = c
+	_load_builds(cfg)
+
+
+func _saved(cfg: ConfigFile, key: String, default: Variant) -> Variant:
+	return SaveFile.value(cfg, "progress", key, default)
 
 
 # ---------------------------------------------------------------- loadouts and rune discoveries
 
-## The class's 3 saved loadouts (B4, B5). Autotests always start from the default loadout.
+## The class's 3 saved loadouts (B4, B5).
 func loadout_book(class_id: StringName) -> LoadoutBook:
 	if _loadout_books.has(class_id):
 		return _loadout_books[class_id]
@@ -511,7 +505,7 @@ func loadout_book(class_id: StringName) -> LoadoutBook:
 	var default_l := Loadout.from_list(cd.default_loadout)
 	var kinds := Loadout.kinds_of(cd.load_pool())
 	var book: LoadoutBook
-	if _is_autotest() or not _loadout_saves.has(String(class_id)):
+	if not _loadout_saves.has(String(class_id)):
 		book = LoadoutBook.with_default(default_l)
 	else:
 		book = LoadoutBook.from_dict(_loadout_saves[String(class_id)], default_l, kinds)
@@ -519,23 +513,17 @@ func loadout_book(class_id: StringName) -> LoadoutBook:
 	return book
 
 
-
-
 func _save_builds(cfg: ConfigFile) -> void:
 	var saves := _loadout_saves.duplicate(true)
-	if not _is_autotest():
-		for c: StringName in _loadout_books:
-			saves[String(c)] = (_loadout_books[c] as LoadoutBook).to_dict()
+	for c: StringName in _loadout_books:
+		saves[String(c)] = (_loadout_books[c] as LoadoutBook).to_dict()
 	cfg.set_value("loadouts", "books", saves)
-	cfg.set_value("account", "fusions", _fusion_save if _is_autotest() else recipe_book.to_save())
+	cfg.set_value("account", "fusions", recipe_book.to_save())
 
 
 func _load_builds(cfg: ConfigFile) -> void:
-	var saves: Variant = cfg.get_value("loadouts", "books", {})
-	_loadout_saves = saves if saves is Dictionary else {}
-	var f: Variant = cfg.get_value("account", "fusions", {})
-	_fusion_save = f if f is Dictionary else {}
-	recipe_book.load_from(_fusion_save)
+	_loadout_saves = SaveFile.value(cfg, "loadouts", "books", {})
+	recipe_book.load_from(SaveFile.value(cfg, "account", "fusions", {}))
 
 
 ## Testing key F4: a plain test gear piece, a few rune stones and Polishing Grit, so the

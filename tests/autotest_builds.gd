@@ -39,8 +39,6 @@ func run() -> void:
 	var p := get_tree().get_first_node_in_group(&"player") as Player
 	var hud := get_tree().get_first_node_in_group(&"hud") as Hud
 	var c := p.combat
-	# Keep the bag clean for this run (autotests never save loadouts or discoveries).
-	var saved_bag := Game.bag.to_save()
 	Game.bag.load_from([])
 	check(c.abilities.size() == 12, "B1 the bar has 12 slots")
 	check(c.slot_of(&"maelstrom") == 6, "B1 the Ultimate sits on Q (slot 7)")
@@ -113,7 +111,5 @@ func run() -> void:
 	await shot("recipe_book")
 	check(String(hud.recipe_book_panel._text.text).contains("Phoenix"), "B17 the recipe book lists the found fusion")
 	hud.toggle_recipe_book()
-	Game.bag.load_from(saved_bag)
-	Game.save_progress()
 	print("BUILDS DONE, %d failed" % failures)
 	get_tree().quit(1 if failures > 0 else 0)
