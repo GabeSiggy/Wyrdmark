@@ -134,7 +134,7 @@ func _build_name_label() -> void:
 	_name_label.font_size = 36
 	_name_label.outline_size = 8
 	_name_label.pixel_size = 0.006
-	_name_label.position.y = body_height + 0.45
+	_name_label.position.y = maxf(body_height, model.top if model != null else 0.0) + 0.45
 	_name_label.modulate = Color(1.0, 0.95, 0.8)
 	add_child(_name_label)
 

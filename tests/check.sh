@@ -24,6 +24,7 @@ dungeon-seer|$BARROW|--autotest=dungeon --class=ogham_seer
 fixes|$BARROW|--autotest=fixes
 marks|$BARROW|--autotest=marks --mark=7 --affixes=hardened,rallying,runeburst,wyrdfall,downpour
 models|$BARROW|--autotest=models
+bosses|$BARROW|--autotest=bosses
 unwriting|$BARROW|--autotest=unwriting
 classes-knight|$YARD|--autotest=classes --class=barrow_knight
 classes-seer|$YARD|--autotest=classes --class=ogham_seer

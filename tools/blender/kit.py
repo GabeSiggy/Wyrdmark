@@ -6,25 +6,55 @@ Run with the Blender that installs like a Python package (no window needed):
 
 Directions while modelling: +Y is forward, +X is the character's right, +Z is up, metres.
 Each Sculptor becomes one mesh on a shared skeleton. Colours are painted on the corners of the faces
-(vertex colours), so there are no picture files.
+(vertex colours). A colour made with paint() also knows what it is made of, such as "wood". The game
+lays that surface's grain over it (scripts/models/surfaces.gd). Its UVs are plain metres on the model.
 """
 import math
 import random
 
 import bpy
 import numpy as np
-from mathutils import Matrix, Quaternion, Vector
+from mathutils import Matrix, Quaternion, Vector, noise
 from mathutils.bvhtree import BVHTree
 
 V = Vector
 
 
+class Paint(tuple):
+    """A colour that remembers what it is made of."""
+    kind = None
+
+
+def paint(r, g, b, kind):
+    c = Paint((r, g, b))
+    c.kind = kind
+    return c
+
+
+def of(c, kind):
+    """The colour, made of `kind` unless it already knows better."""
+    return c if getattr(c, "kind", None) else paint(*c, kind)
+
+
+def _like(rgb, *old):
+    kind = next((c.kind for c in old if isinstance(c, Paint)), None)
+    return paint(*rgb, kind) if kind else tuple(rgb)
+
+
 def shade(c, k):
-    return tuple(min(1.0, max(0.0, x * k)) for x in c)
+    return _like((min(1.0, max(0.0, x * k)) for x in c), c)
 
 
 def mix(a, b, t):
-    return tuple(x + (y - x) * t for x, y in zip(a, b))
+    return _like((x + (y - x) * t for x, y in zip(a, b)), a, b)
+
+
+# Everything a "Detail" face can be made of, and how strongly its edges and creases show:
+# (light on worn edges, dark in creases, blotches).
+KINDS = {"Cloth": (.40, .54, .20), "Leather": (.80, .58, .18), "Wood": (.80, .60, .20), "Hide": (.22, .54, .14), "Bone": (.45, .62, .16),
+    "Rope": (.30, .60, .16), "Iron": (1.0, .58, .18), "Hairy": (.45, .46, .12), "Stone": (.70, .62, .20)}
+# The same for the materials that are named after a body part or a dye.
+SOFT = {"Skin": (.18, .46, .05), "Hair": (.40, .46, .10), "Metal": (1.0, .58, .14), "Plate": (1.7, .66, .12), "Weapon": (.9, .5, .10), "Crown": (.9, .6, .12), "Blade": (.6, .4, .08)}
 
 
 class Sculptor:
@@ -32,7 +62,8 @@ class Sculptor:
 
     def __init__(self, seed=1):
         self.verts, self.weights = [], []
-        self.faces, self.colors, self.mats = [], [], []
+        self.faces, self.colors, self.mats, self.uvs = [], [], [], []
+        self.lay = random.Random(seed + 99)
         self.rng = random.Random(seed)
 
     def point(self, p, bones):
@@ -40,10 +71,28 @@ class Sculptor:
         self.weights.append(bones if isinstance(bones, dict) else {bones: 1.0})
         return len(self.verts) - 1
 
-    def face(self, ids, color, mat):
+    def face(self, ids, color, mat, uv=None, grain=(0, 0, 1)):
+        """`uv` is one spot per corner, in metres. Without it the face is laid flat, `grain` running down."""
         self.faces.append(list(ids))
         self.colors.append(color)
-        self.mats.append(mat)
+        kind = getattr(color, "kind", None)
+        self.mats.append(kind.capitalize() if kind and mat == "Detail" else mat)
+        self.uvs.append(uv or self._flat(ids, V(grain)))
+
+    def _flat(self, ids, grain):
+        p = [self.verts[i] for i in ids]
+        n = sum(((a - p[0]).cross(b - p[0]) for a, b in zip(p[1:], p[2:])), V((0, 0, 0)))
+        n = n.normalized() if n.length > 1e-12 else V((0, 1, 0))
+        down = grain - n * n.dot(grain)
+        if down.length < .2:
+            down = V((0, 1, 0)) - n * n.y
+        down.normalize()
+        side = n.cross(down)
+        return [(q.dot(side), q.dot(down)) for q in p]
+
+    def _start(self):
+        """Every plank, lock and strap starts at its own spot of the surface."""
+        return self.lay.random(), self.lay.random()
 
     def loft(self, rings, seg=10, color=(1, 1, 1), mat="Detail", caps=(True, True), power=2.0, wobble=0.0):
         """A tube through `rings`. Each ring is a dict: at, rx, ry, bones, and optionally
@@ -81,12 +130,17 @@ class Sculptor:
             flip = V(rings[0]["side"]).cross(V(rings[0]["front"])).dot(up) < 0
         else:
             flip = True
+        u0, down = self._start()
+        around = sum((self.verts[r[i]] - self.verts[r[i - 1]]).length for r in rows for i in range(seg)) / len(rows) / seg
         for k in range(len(rows) - 1):
             c = rings[k].get("color", color)
+            step = sum((self.verts[a] - self.verts[b]).length for a, b in zip(rows[k], rows[k + 1])) / seg
             for i in range(seg):
                 j = (i + 1) % seg
                 q = [rows[k][i], rows[k][j], rows[k + 1][j], rows[k + 1][i]]
-                self.face(q[::-1] if flip else q, c, mat)
+                uv = [(u0 + i * around, down), (u0 + (i + 1) * around, down), (u0 + (i + 1) * around, down + step), (u0 + i * around, down + step)]
+                self.face(q[::-1] if flip else q, c, mat, uv[::-1] if flip else uv)
+            down += step
         for end, on in ((0, caps[0]), (-1, caps[1])):
             if on:
                 loop = rows[end] if (end == -1) != flip else rows[end][::-1]
@@ -96,11 +150,12 @@ class Sculptor:
     def box(self, at, size, axes=None, bones="chest", color=(1, 1, 1), mat="Detail", taper=1.0, bevel=0.25):
         """A box with cut corners. `axes` is a 3x3 matrix whose columns are its x, y and z."""
         m = axes or Matrix.Identity(3)
+        grain = V(m.col[max(range(3), key=lambda i: size[i])])
         if bevel == 0:
             x, y, z = (V(m.col[i]) * size[i] * 0.5 for i in range(3))
             ids = [self.point(V(at) + x * a + y * b + z * c, bones) for c in (-1, 1) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
             for q in ((3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
-                self.face([ids[i] for i in q], color, mat)
+                self.face([ids[i] for i in q], color, mat, grain=grain)
             return
         x, y, z = (V(m.col[i]) for i in range(3))
         sx, sy, sz = (s * 0.5 for s in size)
@@ -113,9 +168,9 @@ class Sculptor:
         for k in range(3):
             for i in range(n):
                 j = (i + 1) % n
-                self.face([ids[k][i], ids[k][j], ids[k + 1][j], ids[k + 1][i]], color, mat)
-        self.face(ids[0][::-1], color, mat)
-        self.face(ids[-1], color, mat)
+                self.face([ids[k][i], ids[k][j], ids[k + 1][j], ids[k + 1][i]], color, mat, grain=grain)
+        self.face(ids[0][::-1], color, mat, grain=grain)
+        self.face(ids[-1], color, mat, grain=grain)
 
     @staticmethod
     def _cut(x, y, b):
@@ -166,11 +221,11 @@ class Sculptor:
             b = V(at(u, min(1, v + e))) - V(at(u, max(0, v - e)))
             n = a.cross(b)
             return n.normalized() if n.length > 1e-12 else V((0, 0, 1))
-        paint = color if callable(color) else (lambda u, v: color)
+        tint = color if callable(color) else (lambda u, v: color)
         spots = [((i + 0.5) / 5, (j + 0.5) / 5) for i in range(5) for j in range(5)]
         middle = V((0, 0, sum(V(at(*q)).z for q in spots) / 25))
         if sum(side(*q).dot(V(at(*q)) - middle) for q in spots) < 0:
-            at, paint = (lambda u, v, f=at: f(1 - u, v)), (lambda u, v, f=paint: f(1 - u, v))
+            at, tint = (lambda u, v, f=at: f(1 - u, v)), (lambda u, v, f=tint: f(1 - u, v))
         rows = [[], []]
         for j in range(nv + 1):
             for k in (0, 1):
@@ -180,17 +235,26 @@ class Sculptor:
                     w = bones(p) if callable(bones) else bones
                     row.append(self.point(p + side(i / nu, j / nv) * (thick * (0.5 - k)), w))
                 rows[k].append(row)
+        wide = sum((self.verts[r[i]] - self.verts[r[i + 1]]).length for r in rows[0] for i in range(nu)) / (nv + 1) / nu
+        tall = sum((self.verts[rows[0][j][i]] - self.verts[rows[0][j + 1][i]]).length for j in range(nv) for i in range(nu + 1)) / (nu + 1) / nv
+        u0, v0 = self._start()
+        # The grain follows the longer side.
+        across = wide * nu > tall * nv * 1.6
+
+        def lay(y, x):
+            q = (u0 + x * wide, v0 + y * tall)
+            return q[::-1] if across else q
         for j in range(nv):
             for i in range(nu):
-                c = paint((i + 0.5) / nu, (j + 0.5) / nv)
+                c = tint((i + 0.5) / nu, (j + 0.5) / nv)
                 a, b = rows
                 # Both sides fold along the same line, so they never cut through each other.
                 for tri in (((j, i), (j, i + 1), (j + 1, i + 1)), ((j, i), (j + 1, i + 1), (j + 1, i))):
-                    self.face([a[y][x] for y, x in tri], c, mat)
-                    self.face([b[y][x] for y, x in reversed(tri)], under or shade(c, 0.6), mat)
+                    self.face([a[y][x] for y, x in tri], c, mat, [lay(*q) for q in tri])
+                    self.face([b[y][x] for y, x in reversed(tri)], under or shade(c, 0.6), mat, [lay(*q) for q in reversed(tri)])
         rim = [(0, i) for i in range(nu)] + [(j, nu) for j in range(nv)] + [(nv, i) for i in range(nu, 0, -1)] + [(j, 0) for j in range(nv, 0, -1)]
         for (j0, i0), (j1, i1) in zip(rim, rim[1:] + rim[:1]):
-            self.face([rows[1][j0][i0], rows[1][j1][i1], rows[0][j1][i1], rows[0][j0][i0]], paint(i0 / nu, j0 / nv), mat)
+            self.face([rows[1][j0][i0], rows[1][j1][i1], rows[0][j1][i1], rows[0][j0][i0]], tint(i0 / nu, j0 / nv), mat)
 
     def leaf(self, base, tip, width, out, bones, color, mat="Detail", curl=0.0):
         """A leaf with a raised middle. `out` is the way its top side faces."""
@@ -214,21 +278,27 @@ class Sculptor:
 
     # -------------------------------------------------------------- to Blender
 
-    def build(self, name, arm, materials, smooth_angle=38.0, ao=0.55, edge_light=0.35, patchy=0.05):
+    def build(self, name, arm, materials, smooth_angle=38.0, ao=0.55, edge_light=0.35, patchy=0.05, worn=False, grime=1.0):
         me = bpy.data.meshes.new(name)
         me.from_pydata(self.verts, [], self.faces)
-        slots = list(materials)
+        # A model that has no material for a kind keeps it in "Detail".
+        self.mats = [m if m in materials else "Detail" for m in self.mats]
+        slots = [m for m in materials if m in set(self.mats)]
         for m in slots:
             me.materials.append(materials[m])
         for p, m in zip(me.polygons, self.mats):
             p.material_index = slots.index(m)
+        lay = me.uv_layers.new(name="UVMap")
+        for p, uv in zip(me.polygons, self.uvs):
+            for li, q in zip(p.loop_indices, uv):
+                lay.data[li].uv = q
         import bmesh
         bm = bmesh.new()
         bm.from_mesh(me)
         bmesh.ops.recalc_face_normals(bm, faces=[f for f in bm.faces])
         bm.to_mesh(me)
         bm.free()
-        self._paint(me, ao, edge_light, patchy)
+        self._paint(me, ao, edge_light, patchy, worn, grime)
         ob = bpy.data.objects.new(name, me)
         bpy.context.collection.objects.link(ob)
         for b in arm.data.bones:
@@ -243,7 +313,7 @@ class Sculptor:
         me.set_sharp_from_angle(angle=math.radians(smooth_angle))
         return ob
 
-    def _paint(self, me, ao, edge_light, patchy):
+    def _paint(self, me, ao, edge_light, patchy, worn, grime):
         """Paint soft shadow into creases and light onto edges, so shapes read without textures."""
         tree = BVHTree.FromPolygons([v.co for v in me.vertices], [tuple(p.vertices) for p in me.polygons], epsilon=0.0)
         rng = random.Random(7)
@@ -283,10 +353,22 @@ class Sculptor:
         for p in me.polygons:
             c = self.colors[p.index]
             jitter = 1.0 + rng.uniform(-patchy, patchy)
+            wear = (KINDS | SOFT).get(self.mats[p.index], KINDS["Cloth"]) if worn else None
             for li, v in zip(p.loop_indices, p.vertices):
+                if wear:
+                    light, dark, blotch = wear
+                    at = me.vertices[v].co
+                    o = occ[(p.index, v)]
+                    spots = noise.fractal(at * 7.0, 1.0, 2.0, 4) * blotch * 1.6 * grime
+                    # Grime gathers in creases and near the ground.
+                    k = (1.0 - dark * o ** .8) * (1.0 + light * max(0.0, out.get(v, 0.0) - .12) * (1.0 - o)) * (1.0 + spots) * (1.0 + .06 * jitter - .06)
+                    k *= 1.0 - .30 * grime * max(0.0, 1.0 - at.z / .55)
+                    col = mix(tuple(shade(c, k)), tuple(shade((.40, .42, .52), k * .4)), o * .22)
+                    attr.data[li].color_srgb = (*[min(1.0, x) for x in col], 1.0)
+                    continue
                 k = (1.0 - ao * occ[(p.index, v)]) * (1.0 + edge_light * out.get(v, 0.0)) * jitter
                 cold = occ[(p.index, v)] * 0.25
-                col = mix(shade(c, k), shade((0.35, 0.45, 0.75), k * 0.3), cold)
+                col = mix(tuple(shade(c, k)), shade((0.35, 0.45, 0.75), k * 0.3), cold)
                 attr.data[li].color_srgb = (*[min(1.0, x) for x in col], 1.0)
 
 
@@ -317,8 +399,9 @@ class Mover:
     """Turns poses into animations. A pose is {bone: (x, y, z) degrees}, plus "move" (hips, metres)
     and "foot_l"/"foot_r" (forward, up, toe degrees), which bend the legs to reach that spot."""
 
-    def __init__(self, arm):
+    def __init__(self, arm, palm=0.085):
         self.arm = arm
+        self.palm = palm
         self.rest = {b.name: b.matrix_local.to_quaternion() for b in arm.data.bones}
         for pb in arm.pose.bones:
             pb.rotation_mode = "QUATERNION"
@@ -405,6 +488,7 @@ class Mover:
     def _arms(self, pose, hips, turns):
         """Optional, instead of turning the arms by hand. All of it moves along with the chest:
         "reach_r"/"reach_l": where the hand goes. "point": which way the weapon points.
+        "point_l": the same for a second weapon in the left hand.
         "grip": the left hand holds the weapon this far along it, instead of "reach_l"."""
         if "reach_r" not in pose:
             return
@@ -422,6 +506,8 @@ class Mover:
             self._point("l", axis, hips, turns)
         elif "reach_l" in pose:
             self._reach("l", spot(pose["reach_l"]), hips, turns)
+            if "point_l" in pose:
+                self._point("l", q @ V(pose["point_l"]).normalized(), hips, turns)
 
     def _reach(self, s, palm, hips, turns):
         bones = self.arm.data.bones
@@ -429,7 +515,7 @@ class Mover:
         start, _ = self._placed("upper_" + s, hips, turns)
         _, cq = self._placed("chest", hips, turns)
         # The palm sits a little past the wrist.
-        a, b = up.length, fo.length + 0.085
+        a, b = up.length, fo.length + self.palm
         to = palm - start
         dist = min(max(to.length, abs(a - b) + 0.02), a + b - 0.004)
         d = to.normalized()
@@ -492,4 +578,4 @@ def export(path):
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_animations=True,
         export_animation_mode="NLA_TRACKS", export_vertex_color="ACTIVE", export_all_vertex_colors=False,
         export_yup=True, export_apply=False, export_skins=True, export_optimize_animation_size=True,
-        export_image_format="NONE", export_texcoords=False)
+        export_image_format="NONE", export_texcoords=True)

@@ -178,7 +178,7 @@ What works in a party today, and what doesn't yet, is in `specs/online-coop/spec
 | `scripts/` | All the code, in typed GDScript, grouped by `combat`, `player`, `enemies`, `bosses`, `dungeon`, `ui`, `levels`, `core` |
 | `data/` | **Tuning numbers.** Abilities, enemies, bosses, loot and scaling as `.tres` files. Change numbers here, not in code |
 | `tests/` | Unit tests and self-playing test scripts |
-| `tools/` | Small Python scripts that wrote the starting data files. `tools/blender/` makes 3D models |
+| `tools/` | Small Python scripts that wrote the starting data files. `tools/blender/` makes 3D models, `make_surfaces.py` their surface pictures |
 
 **Tuning without code:** in Godot's FileSystem panel open `data/abilities/stormcaller/lightning_bolt.tres` (or any other `.tres`), change a number in the Inspector, save, and play again. That's spec requirement C15 in action.
 
