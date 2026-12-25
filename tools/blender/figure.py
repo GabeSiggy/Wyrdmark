@@ -1,0 +1,353 @@
+"""A person-shaped body to build on: measures, skeleton, limbs, clothes and poses.
+
+heroes.py uses the normal body. The bosses call fit() first to change the shoulders, arms and
+trunk, and then use the same boots, sleeves, cloaks and hands. The legs keep their size: a giant
+is built at about two metres and made bigger in the game.
+"""
+import math
+
+import bpy
+from mathutils import Vector
+
+from kit import Sculptor, material, shade
+
+V = Vector
+X, Y, Z = V((1, 0, 0)), V((0, 1, 0)), V((0, 0, 1))
+WHITE = (1.0, 1.0, 1.0)
+GREY = (0.62, 0.62, 0.62)
+LEATHER = (0.44, 0.27, 0.15)
+DARK_LEATHER = (0.26, 0.17, 0.12)
+IRON = (0.50, 0.54, 0.58)
+BRASS = (0.80, 0.64, 0.36)
+GOLD = (0.96, 0.76, 0.38)
+WOOD = (0.50, 0.33, 0.19)
+DRIFTWOOD = (0.66, 0.56, 0.44)
+BONE = (0.92, 0.87, 0.72)
+ROPE = (0.78, 0.66, 0.42)
+LEAF = (0.34, 0.47, 0.22)
+LEAF_LIGHT = (0.52, 0.58, 0.32)
+LINEN = (0.80, 0.74, 0.60)
+TROUSERS = (0.30, 0.27, 0.25)
+STONE = (0.60, 0.60, 0.56)
+
+# ------------------------------------------------------------------ measures
+SH, EL, WR = V((0.232, 0.0, 1.50)), V((0.362, -0.03, 1.245)), V((0.440, 0.045, 1.02))
+HIP, KNEE, ANKLE = V((0.105, 0, 0.95)), V((0.135, 0.035, 0.53)), V((0.155, -0.03, 0.11))
+# Extra distance from the middle to each leg.
+SPREAD = 0.0
+# How far past the wrist the grip is.
+GRIP = 0.085
+# Height, half width, half depth, forward offset.
+TORSO = [(.92, .162, .128, 0), (1.02, .166, .130, 0), (1.12, .158, .124, .004), (1.22, .178, .138, .006), (1.34, .212, .156, .010),
+    (1.45, .226, .154, .006), (1.53, .200, .132, 0), (1.585, .125, .102, 0), (1.62, .088, .082, .008)]
+WAIST = [(1.0, "hips"), (1.14, "spine"), (1.22, "spine"), (1.36, "chest"), (9, "chest")]
+
+
+def fit(shoulder=None, elbow=None, wrist=None, torso=None, waist=None, grip=None, spread=0.0):
+    """Change the body everything below is fitted to."""
+    global SH, EL, WR, D1, D2, PALM, TORSO, WAIST, GRIP, HIP, KNEE, ANKLE, SPREAD
+    SH, EL, WR = V(shoulder or SH), V(elbow or EL), V(wrist or WR)
+    TORSO, WAIST, GRIP = torso or TORSO, waist or WAIST, grip or GRIP
+    D1, D2 = (EL - SH).normalized(), (WR - EL).normalized()
+    PALM = WR + D2 * GRIP
+    HIP, KNEE, ANKLE = (p + X * (spread - SPREAD) for p in (HIP, KNEE, ANKLE))
+    SPREAD = spread
+
+
+fit()
+
+
+def left(p):
+    return V((-p[0], p[1], p[2]))
+
+
+def body_bones():
+    """The skeleton every person-shaped model shares. Add or move bones before calling skeleton()."""
+    bones = {
+        "root": (None, (0, 0, 0), (0, 0.2, 0)),
+        "hips": ("root", (0, 0, 0.97), (0, 0, 1.08)),
+        "spine": ("hips", (0, 0, 1.08), (0, 0, 1.26)),
+        "chest": ("spine", (0, 0, 1.26), (0, 0, 1.56)),
+        "neck": ("chest", (0, 0.01, 1.56), (0, 0.03, 1.66)),
+        "head": ("neck", (0, 0.03, 1.66), (0, 0.03, 1.95)),
+        "beard": ("head", (0, 0.12, 1.67), (0, 0.15, 1.42)),
+        "hair_1": ("head", (0, -0.08, 1.72), (0, -0.12, 1.56)),
+        "hair_2": ("hair_1", (0, -0.12, 1.56), (0, -0.14, 1.36)),
+        "robe_f": ("hips", (0, 0.12, 1.00), (0, 0.20, 0.30)),
+        "robe_b": ("hips", (0, -0.12, 1.00), (0, -0.22, 0.30)),
+        "cape_1": ("chest", (0, -0.17, 1.48), (0, -0.21, 1.20)),
+        "cape_2": ("cape_1", (0, -0.21, 1.20), (0, -0.25, 0.92)),
+        "cape_3": ("cape_2", (0, -0.25, 0.92), (0, -0.29, 0.62)),
+        "cape_4": ("cape_3", (0, -0.29, 0.62), (0, -0.33, 0.32)),
+    }
+    for n, f in (("r", V), ("l", left)):
+        bones["braid_" + n] = ("head", f((0.105, 0.05, 1.72)), f((0.13, 0.10, 1.46)))
+        bones["upper_" + n] = ("chest", f(SH), f(EL))
+        bones["pauldron_" + n] = ("chest", f(SH), f(SH + V((0, 0, 0.12))))
+        bones["fore_" + n] = ("upper_" + n, f(EL), f(WR))
+        bones["hand_" + n] = ("fore_" + n, f(WR), f(WR + D2 * 0.16))
+        bones["thigh_" + n] = ("hips", f(HIP), f(KNEE))
+        bones["shin_" + n] = ("thigh_" + n, f(KNEE), f(ANKLE))
+        bones["foot_" + n] = ("shin_" + n, f(ANKLE), f(ANKLE + V((0.02, 0.2, -0.06))))
+    bones["weapon"] = ("hand_r", PALM, PALM + V((0, 0.4, 0)))
+    return bones
+
+
+parts = {}
+
+
+def empty_scene():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+
+
+def part(name, seed=1):
+    parts[name] = Sculptor(seed + len(parts))
+    return parts[name]
+
+
+def blend(z, stops):
+    for (z0, a), (z1, b) in zip(stops, stops[1:]):
+        if z <= z1:
+            k = min(1.0, max(0.0, (z - z0) / (z1 - z0)))
+            return {a: 1 - k, b: k} if a != b else {a: 1.0}
+    return {stops[-1][1]: 1.0}
+
+
+def torso_w(p):
+    return blend(p.z, WAIST)
+
+
+# ------------------------------------------------------------------ the body everything is fitted to
+def girth(z):
+    """Half width, half depth and forward offset of the body at a height."""
+    for a, b in zip(TORSO, TORSO[1:]):
+        if z <= b[0]:
+            k = min(1, max(0, (z - a[0]) / (b[0] - a[0])))
+            return [x + (y - x) * k for x, y in zip(a[1:], b[1:])]
+    return list(TORSO[-1][1:])
+
+
+def on_body(a, z, off):
+    """A point on the torso: `a` degrees around (0 is the front, 90 the right), `off` metres above it."""
+    rx, ry, y = girth(z)
+    t = math.radians(a)
+    c, s_ = math.sin(t), math.cos(t)
+    p = 2 / 2.4
+    return V((math.copysign(abs(c) ** p, c) * (rx + off), y + math.copysign(abs(s_) ** p, s_) * (ry + off), z))
+
+
+def wrap(s, rows, bones_=torso_w, seg=16, power=2.4, **kw):
+    """A layer around the torso from (height, metres above the body, colour or None) rows."""
+    out = []
+    for r in rows:
+        rx, ry, y = girth(r[0])
+        d = {"at": (0, y, r[0]), "rx": rx + r[1], "ry": ry + r[1], "side": X, "front": Y, "bones": bones_}
+        if len(r) > 2 and r[2]:
+            d["color"] = r[2]
+        out.append(d)
+    s.loft(out, seg=seg, power=power, **kw)
+
+
+def along(t):
+    return SH + (EL - SH) * t if t <= 1 else EL + (WR - EL) * (t - 1)
+
+
+def arm_w(n):
+    def w(p):
+        k = min(1.0, max(0.0, ((V((abs(p.x), p.y, p.z)) - EL).dot((D1 + D2).normalized()) + .05) / .10))
+        return {"upper_" + n: 1 - k, "fore_" + n: k}
+    return w
+
+
+SIDES = (("r", V, 1), ("l", left, -1))
+
+
+def sleeve(s, rows, mat="Main", color=WHITE, seg=12, power=2.0, only=None):
+    """A layer around both arms from (place, radius, colour or None) rows. 0 shoulder, 1 elbow, 2 wrist."""
+    for n, f, sx in SIDES:
+        if only and n != only:
+            continue
+        w = arm_w(n)
+        s.loft([{"at": f(along(r[0])), "rx": r[1], "ry": r[1] * 1.06, "up": Y, "bones": {"chest": .5, "upper_" + n: .5} if r[0] < 0.02 else w,
+            **({"color": r[2]} if len(r) > 2 and r[2] else {})} for r in rows], seg=seg, mat=mat, color=color, power=power)
+
+
+def hands(s, mat="Skin", color=WHITE, cuff=None, size=1.0):
+    k_ = size
+    for n, f, sx in SIDES:
+        ha = "hand_" + n
+        grip, out = f(PALM), f(X)
+        s.loft([{"at": f(WR + D2 * (t * k_)), "rx": a * k_, "ry": b * k_, "up": Y, "bones": ha} for t, a, b in [(-.02, .036, .036), (.02, .040, .046), (.06, .030, .054), (.09, .022, .048)]], seg=10, color=color, mat=mat, power=2.6)
+        for i in range(4):
+            y = .039 - i * .026
+            arc = [20 - 230 * k / 5 for k in range(6)]
+            pts = [grip + out * (.039 * k_ * math.cos(math.radians(a))) + Z * (.039 * k_ * math.sin(math.radians(a))) + Y * (y * k_ * (1 - .1 * k)) for k, a in enumerate(arc)]
+            s.tube(pts, .0152 * k_, ha, color=color, mat=mat, seg=5)
+        s.loft([{"at": grip + (out * a + Y * b + Z * c) * k_, "rx": r * k_, "ry": r * k_, "up": Z, "bones": ha} for a, b, c, r in [(-.026, .03, .045, .017), (-.04, .056, .018, .018), (-.026, .068, -.018, .016), (.0, .066, -.038, .011)]], seg=5, color=color, mat=mat)
+        if cuff:
+            s.loft([{"at": f(WR + D2 * (t * k_)), "rx": r * k_, "ry": r * k_, "up": Y, "bones": {"fore_" + n: .6, ha: .4}} for t, r in [(-.075, .056), (-.065, .063), (-.005, .050), (.01, .040)]], seg=11, color=cuff, mat=mat)
+
+
+def leg_w(n):
+    return lambda p: blend(p.z, [(.44, "shin_" + n), (.60, "thigh_" + n), (.86, "thigh_" + n), (1.02, "hips")])
+
+
+def trousers(s, color=TROUSERS, mat="Detail", slim=1.0):
+    for n, f, sx in SIDES:
+        rows = [(1.0, .078, .086, .102), (.88, .100, .094, .108), (.74, .118, .092, .102), (.62, .128, .084, .092), (.54, .134, .076, .084), (.46, .139, .080, .086), (.40, .143, .074, .080), (.30, .148, .062, .068), (.2, .152, .05, .055)]
+        s.loft([{"at": (sx * (x + SPREAD), .03 * math.sin((1 - z) * 3), z), "rx": a * slim, "ry": b * slim, "side": X, "front": Y, "bones": leg_w(n)} for z, x, a, b in rows],
+            seg=12, color=color, mat=mat, wobble=.02)
+
+
+def boots(s, top=.36, color=DARK_LEATHER, cuff=LEATHER, mat="Detail", wide=1.0, buckles=BRASS):
+    for n, f, sx in SIDES:
+        ft, sn = "foot_" + n, "shin_" + n
+        s.loft([{"at": f((SPREAD + .155, y, z)), "rx": a * wide, "ry": b, "side": X, "front": Z, "bones": ft} for y, z, a, b in
+            [(-.10, .066, .040, .043), (-.08, .07, .056, .062), (-.02, .078, .060, .072), (.06, .068, .064, .061), (.13, .053, .065, .046), (.18, .045, .049, .035), (.20, .042, .026, .022)]], seg=11, color=color, mat=mat, power=2.6)
+        s.loft([{"at": f((SPREAD + .155, y, .013)), "rx": a * wide, "ry": .015, "side": X, "front": Z, "bones": ft} for y, a in [(-.11, .042), (-.085, .061), (0, .067), (.12, .071), (.18, .053), (.205, .028)]], seg=8, color=shade(color, .6), mat=mat, power=4)
+        rows = [(.085, .062, .1), (.14, .060, .6), (.22, .066, 1), (.32, .077, 1), (top - .02, .086, 1), (top, .088, 1)]
+        s.loft([{"at": f((SPREAD + .155 - (z - .11) * .05, -.026 + (z - .11) * .10, z)), "rx": a * wide, "ry": a * 1.1 * wide, "side": X, "front": Y, "bones": {ft: 1 - k, sn: k}} for z, a, k in rows], seg=12, color=color, mat=mat)
+        s.loft([{"at": f((SPREAD + .155 - (z - .11) * .05, -.026 + (z - .11) * .10, z)), "rx": a * wide, "ry": a * 1.1 * wide, "side": X, "front": Y, "bones": sn} for z, a in [(top - .05, .086), (top - .045, .095), (top + .012, .101), (top + .016, .090)]], seg=12, color=cuff, mat=mat)
+        if buckles:
+            s.loft([{"at": f((SPREAD + .155, y, z)), "rx": .068 * wide, "ry": .011, "side": X, "front": V((0, .5, .87)), "bones": ft} for y, z in [(.03, .128), (.052, .114)]], seg=8, color=buckles, mat="Metal")
+
+
+def skirt(s, z0, z1, flare, mat="Main", color=WHITE, hem=None, hem_mat=None, tears=0.0, pleats=9, off=.012, split=0.0, seg=28, drop=0.0):
+    """Cloth hanging from the belt. It swings with both legs and the robe bones."""
+    def w(p):
+        k = min(1.0, max(0.0, (1.0 - p.z) / 0.26))
+        f = min(1.0, abs(p.x) / 0.15)
+        n = "r" if p.x > 0 else "l"
+        front = "robe_f" if p.y > 0 else "robe_b"
+        low = min(1.0, max(0.0, (.66 - p.z) / .3)) * .9
+        out = {"hips": 1 - k, "thigh_" + n: k * f * .86 * (1 - low), "shin_" + n: k * f * .86 * low, front: k * (1 - f * .86)}
+        return out
+    g = girth(z0)
+
+    def at(u, v):
+        # u = 0 and 1 meet at the front, where the split is.
+        a = 2 * math.pi * (split * (.35 + .65 * v) + (1 - 2 * split * (.35 + .65 * v)) * u) + math.pi / 2
+        z = z0 + (z1 - z0) * v
+        r = flare * v ** 1.25
+        wave = 1 + (.012 + .035 * v) * math.sin(a * pleats)
+        torn = -tears * (.5 + .5 * math.sin(a * 5 + 1)) * max(0, v - .75) * 4 - drop * v * max(0, -math.sin(a))
+        return V((math.cos(a) * (g[0] + off + r) * wave, g[2] + math.sin(a) * (g[1] + off + r) * wave, z + torn))
+    rows = 6 if z0 - z1 > .5 else 4
+    if hem:
+        s.sheet(lambda u, v: at(u, v * .9), seg, rows, .010, w, color=color, mat=mat)
+        s.sheet(lambda u, v: at(u, .9 + v * .1) * 1.0 + V((0, 0, 0)), seg, 1, .018, w, color=hem, mat=hem_mat or mat)
+    else:
+        s.sheet(at, seg, rows, .010, w, color=color, mat=mat)
+
+
+def cape(s, z1, width, mat="Trim", color=WHITE, tears=0.0, hem=None, hem_mat=None, collar=True, seg=12):
+    """A cloak on the back. The cape bones make it stream and settle."""
+    def w(p):
+        return blend(-p.z, [(-1.50, "chest"), (-1.40, "cape_1"), (-1.20, "cape_1"), (-1.06, "cape_2"), (-.92, "cape_2"), (-.76, "cape_3"), (-.62, "cape_3"), (-.45, "cape_4"), (9, "cape_4")])
+
+    def at(u, v):
+        x = (u - .5) * 2
+        z = 1.545 + (z1 - 1.545) * v
+        half = .205 + (width - .205) * min(1, v * 1.15) ** .8
+        fold = .022 * math.sin(u * math.pi * 7) * min(1, v * 2)
+        torn = tears * (.5 + .5 * math.sin(u * 23 + 2)) * max(0, v - .8) * 5
+        y = -.150 - .035 * min(1, v * 4) - .15 * v + (.10 - .03 * v) * abs(x) ** 2.2 + fold
+        return V((x * half, y, z + torn + .012 * (1 - abs(x)) * (1 - v)))
+    body = .93 if hem else 1.0
+    s.sheet(lambda u, v: at(u, v * body), seg, 9, .012, w, color=color, mat=mat)
+    if hem:
+        s.sheet(lambda u, v: at(u, body + v * (1 - body)), seg, 1, .020, w, color=hem, mat=hem_mat or mat)
+
+
+def belt(s, z=1.045, color=LEATHER, buckle=BRASS, h=.034, off=.020, mat="Detail"):
+    wrap(s, [(z - h - .008, off - .008), (z - h, off), (z + h, off), (z + h + .008, off - .008)], "hips", color=color, mat=mat)
+    if buckle:
+        y = on_body(0, z, off).y
+        s.box((0, y + .004, z), (.095, .024, .085), color=buckle, bones="hips", mat="Metal", bevel=.5)
+        s.box((0, y + .014, z), (.042, .018, .038), color=DARK_LEATHER, bones="hips")
+
+
+def rune(s, at, right, up, size, bones_, mat, strokes=None, r=.0075):
+    """A carved rune: strokes are pairs of points in the rune's own square."""
+    for a, b in strokes or RUNES[0]:
+        p, q = (V(at) + V(right) * (k[0] * size) + V(up) * (k[1] * size) for k in (a, b))
+        s.tube([p, q], r, bones_, mat=mat, seg=4)
+
+
+RUNES = [
+    [((0, -1), (0, 1)), ((0, .9), (.6, .35)), ((0, .3), (.6, -.25))],
+    [((-.4, -1), (-.4, 1)), ((.4, -1), (.4, 1)), ((-.4, 1), (.4, .1)), ((.4, 1), (-.4, .1))],
+    [((0, -1), (0, 1)), ((-.55, .45), (0, 1)), ((.55, .45), (0, 1))],
+    [((-.35, 1), (.3, .3)), ((.3, .3), (-.3, -.2)), ((-.3, -.2), (.35, -1))],
+]
+
+
+def barnacles(s, at, out, r, bones_, n=3):
+    """A small cluster of shells growing along `out`."""
+    out = V(out).normalized()
+    a = out.cross(Z if abs(out.z) < .9 else X).normalized()
+    b = out.cross(a)
+    for i in range(n):
+        t = 2.4 * i
+        c = V(at) + (a * math.cos(t) + b * math.sin(t)) * (r * .85 * i ** .5 * 1.1)
+        q = r * (1 - .16 * i)
+        s.loft([{"at": c + out * (h * q), "rx": k * q, "ry": k * q, "up": a, "bones": bones_, "color": col} for h, k, col in
+            ((-.4, 1.15, BONE), (.9, .7, BONE), (.8, .5, (.22, .28, .28)))], seg=6, color=BONE)
+
+
+def walk(stance, step=.62, contact=.58, lift=.11, bob=.022, roll=5.0, arms=.06):
+    """A heavy walk. It suits a speed of step / (contact * its length)."""
+    def at(t):
+        c1 = math.cos(TAU * t)
+        p = plus(stance, {"move": (-.022 * math.sin(TAU * t), .02, -.03 - bob * math.cos(2 * TAU * t)), "hips": (-2, roll * .5 * math.sin(TAU * t), 7 * c1),
+            "spine": (0, -roll * .4 * math.sin(TAU * t), -5 * c1), "chest": (-2, -roll * .3 * math.sin(TAU * t), -7 * c1), "head": (0, 0, 5 * c1),
+            "reach_r": (0, -arms * c1, 0), "reach_l": (0, arms * c1, 0), "robe_f": (6 + 5 * abs(c1), 0, 0), "robe_b": (-6 - 5 * abs(c1), 0, 0)})
+        for n, o in (("r", 0), ("l", .5)):
+            u = (t + o) % 1
+            if u < contact:
+                k = u / contact
+                go, z = step * (.5 - k), .05 * max(0, k - .7) / .3
+                r = -30 * max(0, k - .65) / .35 + 14 * max(0, .15 - k) / .15
+            else:
+                k = (u - contact) / (1 - contact)
+                go = step * (k * k * (3 - 2 * k) - .5)
+                z = .05 * (1 - k) + lift * math.sin(math.pi * k)
+                r = -30 * (1 - k) + 14 * k
+            p["foot_" + n] = (go, max(z, 0), r, 0)
+        return p
+    return at
+
+
+def build_parts(arm, mats):
+    """Turn every part into its own mesh on the skeleton."""
+    total = 0
+    for name, sc in parts.items():
+        used = [m for m in mats if m in set(sc.mats)]
+        me = sc.build(name, arm, {m: mats[m] for m in used}, patchy=.018)
+        n = sum(len(p.vertices) - 2 for p in me.data.polygons)
+        total += n
+        print(f"{name:24s} triangles {n:6d}  materials {len(used)}")
+    print("all parts", total)
+
+
+# ------------------------------------------------------------------ poses
+TAU = 2 * math.pi
+
+
+def plus(a, b):
+    out = dict(a)
+    for n, v in b.items():
+        w = tuple(a.get(n, (0,) * len(v)))
+        w += (0,) * (len(v) - len(w))
+        out[n] = tuple(x + y for x, y in zip(w, tuple(v) + (0,) * (len(w) - len(v))))
+    return out
+
+
+def put(a, b):
+    """Like plus, but replaces."""
+    return {**a, **b}
+
+
+def twist(z, lean=0.0, drop=0.0, fwd=0.0, head=None):
+    """Turn the whole trunk: hips lead, chest goes furthest, eyes stay on the target."""
+    return {"move": (0, fwd, -.045 - drop), "hips": (lean * .3, 0, z * .35), "spine": (lean * .3, 0, z * .3), "chest": (lean * .4, 0, z * .35), "neck": (-lean * .4, 0, -z * .35), "head": (-lean * .5, 0, -z * .5 if head is None else head)}

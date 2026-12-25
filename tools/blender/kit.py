@@ -317,8 +317,9 @@ class Mover:
     """Turns poses into animations. A pose is {bone: (x, y, z) degrees}, plus "move" (hips, metres)
     and "foot_l"/"foot_r" (forward, up, toe degrees), which bend the legs to reach that spot."""
 
-    def __init__(self, arm):
+    def __init__(self, arm, palm=0.085):
         self.arm = arm
+        self.palm = palm
         self.rest = {b.name: b.matrix_local.to_quaternion() for b in arm.data.bones}
         for pb in arm.pose.bones:
             pb.rotation_mode = "QUATERNION"
@@ -405,6 +406,7 @@ class Mover:
     def _arms(self, pose, hips, turns):
         """Optional, instead of turning the arms by hand. All of it moves along with the chest:
         "reach_r"/"reach_l": where the hand goes. "point": which way the weapon points.
+        "point_l": the same for a second weapon in the left hand.
         "grip": the left hand holds the weapon this far along it, instead of "reach_l"."""
         if "reach_r" not in pose:
             return
@@ -422,6 +424,8 @@ class Mover:
             self._point("l", axis, hips, turns)
         elif "reach_l" in pose:
             self._reach("l", spot(pose["reach_l"]), hips, turns)
+            if "point_l" in pose:
+                self._point("l", q @ V(pose["point_l"]).normalized(), hips, turns)
 
     def _reach(self, s, palm, hips, turns):
         bones = self.arm.data.bones
@@ -429,7 +433,7 @@ class Mover:
         start, _ = self._placed("upper_" + s, hips, turns)
         _, cq = self._placed("chest", hips, turns)
         # The palm sits a little past the wrist.
-        a, b = up.length, fo.length + 0.085
+        a, b = up.length, fo.length + self.palm
         to = palm - start
         dist = min(max(to.length, abs(a - b) + 0.02), a + b - 0.004)
         d = to.normalized()
