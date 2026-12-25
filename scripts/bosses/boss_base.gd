@@ -34,6 +34,8 @@ func setup(d: BossData) -> void:
 	body_color = d.body_color
 	body_height = d.body_height
 	body_radius = d.body_radius
+	reach = f("reach")
+	move_speed = f("move_speed")
 	is_boss = true
 
 

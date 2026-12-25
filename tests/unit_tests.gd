@@ -1687,3 +1687,22 @@ func test_sf4_a_wrong_kind_of_value_is_ignored() -> void:
 	cfg.set_value("progress", "picked_mark", 4.0)
 	check(SaveFile.value(cfg, "progress", "gold", 5) == 5, "SF4 text where a number belongs gives the default")
 	check(SaveFile.value(cfg, "progress", "picked_mark", 1) == 4, "SF4 a whole number saved as 4.0 still loads")
+
+
+## CLAUDE.md rule 3: a boss's numbers live in its data file. Every value a script asks for
+## must exist, and every value in the file must be used, so neither side can go stale.
+func test_boss_numbers_match_their_data() -> void:
+	var asks := RegEx.create_from_string("(?:\\bf|\\bv|_percent)\\(\"(\\w+)\"\\)")
+	var shared := FileAccess.get_file_as_string("res://scripts/bosses/boss_base.gd")
+	for id: String in ["brannoc", "morrigh", "hrafnkel"]:
+		var data := load("res://data/dungeons/saltgrave/bosses/%s.tres" % id) as BossData
+		var used := {}
+		for m in asks.search_all(shared + FileAccess.get_file_as_string("res://scripts/bosses/%s.gd" % id)):
+			used[m.get_string(1)] = true
+		for key: String in used:
+			check(data.values.has(key), "%s.tres has the value '%s' its script asks for" % [id, key])
+		for key: String in data.values:
+			check(used.has(key), "%s.gd uses '%s' from its data file" % [id, key])
+		for size: int in data.variants:
+			for key: String in data.variants[size]:
+				check(data.values.has(key), "%s's %d-player value '%s' overrides a real value" % [id, size, key])

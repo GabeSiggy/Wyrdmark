@@ -23,11 +23,6 @@ var _hunt_wave: int = 0
 var _name_pickups: Array[RunePickup] = []
 
 
-func _init() -> void:
-	reach = 4.5
-	move_speed = 3.6
-
-
 func _make_model() -> CharacterModel:
 	return HrafnkelModel.new().build(body_color)
 
@@ -46,7 +41,7 @@ func incoming_damage_multiplier(hit: HitInfo) -> float:
 	if p != null and p.carrying == &"hunt_rune":
 		m *= 1.0 + f("hunt_rune_bonus")
 	if named:
-		m *= 1.5
+		m *= 1.0 + f("named_damage_taken_bonus")
 	return m
 
 
@@ -59,34 +54,38 @@ func phase_name() -> String:
 		_:
 			var left := maxf(f("unwriting_seconds") - (fight_time() - _phase3_time), 0.0)
 			if named:
-				return "Phase 3: NAMED, +50% damage taken"
+				return "Phase 3: NAMED, +%d%% damage taken" % _percent("named_damage_taken_bonus")
 			if unwritten:
 				return "Phase 3: UNWRITTEN! Burn him down. Hunt wave %d" % _hunt_wave
 			return "Phase 3: Carve his name! %d/%d carved, Unwriting in %ds" % [names_carved, name_rune_count(), int(left)]
 
 
+func _percent(key: String) -> int:
+	return roundi(f(key) * 100.0)
+
+
 func _start_timers() -> void:
-	timers[&"blade"] = 8.0
-	timers[&"stormbrand"] = 10.0
-	timers[&"bindrune"] = 14.0
+	timers[&"blade"] = f("first_blade")
+	timers[&"stormbrand"] = f("first_stormbrand")
+	timers[&"bindrune"] = f("first_bindrune")
 	timers[&"call_hunt"] = f("call_hunt_interval")
 	timers[&"ghost"] = f("ghost_interval")
 	_drop_hunt_rune()
-	Game.announce("The Hunt Rune appears! Carry it: Hrafnkel takes +20% damage, but the Wild Hunt chases you.", Color(0.5, 1.0, 0.6))
+	Game.announce("The Hunt Rune appears! Carry it: Hrafnkel takes +%d%% damage, but the Wild Hunt chases you." % _percent("hunt_rune_bonus"), Color(0.5, 1.0, 0.6))
 
 
 func _boss_tick(delta: float, p: Player) -> void:
-	var dmg_mult := 1.0 - 0.1 * names_carved
+	var dmg_mult := 1.0 - f("damage_lost_per_name") * names_carved
 	if unwritten:
-		dmg_mult = 1.5
+		dmg_mult = f("unwritten_damage_multiplier")
 	melee(delta, p, f("melee_damage") * dmg_mult)
 	# Phase changes
-	if phase == 1 and health / max_health <= 0.85 and not _huscarls_spawned:
+	if phase == 1 and health / max_health <= f("huscarls_threshold") and not _huscarls_spawned:
 		_huscarls_spawned = true
 		_spawn_huscarls()
-	if phase == 1 and health / max_health <= 0.70:
+	if phase == 1 and health / max_health <= f("phase_2_threshold"):
 		_enter_phase_2()
-	elif phase == 2 and health / max_health <= 0.35:
+	elif phase == 2 and health / max_health <= f("phase_3_threshold"):
 		_enter_phase_3()
 	if phase == 3 and not named and not unwritten and fight_time() - _phase3_time >= f("unwriting_seconds"):
 		_unwriting()
@@ -101,8 +100,8 @@ func _boss_tick(delta: float, p: Player) -> void:
 	if phase < 3 and every(&"call_hunt", f("call_hunt_interval")):
 		_call_the_hunt(p)
 	if every(&"bindrune", f("bindrune_interval")):
-		p.auras.apply(&"bindrune_seal", 6.0)
-		Game.announce("Bindrune Seal! Step onto any grave within 6s or be Bound.", Color(1.0, 0.85, 0.3))
+		p.auras.apply(&"bindrune_seal", f("bindrune_seconds"))
+		Game.announce("Bindrune Seal! Step onto any grave within %ds or be Bound." % int(f("bindrune_seconds")), Color(1.0, 0.85, 0.3))
 	if phase >= 2 and every(&"judgment", f("judgment_interval")):
 		_judgment(p)
 	if phase == 2 and every(&"tidal_crown", f("tidal_crown_interval")):
@@ -111,14 +110,14 @@ func _boss_tick(delta: float, p: Player) -> void:
 		return
 	if every(&"blade", f("blade_interval")):
 		face_toward(p.global_position)
-		track(Telegraph.cone(get_parent(), global_position, forward(), 8.0, 100.0, 1.6, _blade_hit.bind(dmg_mult)))
-		_model().windup_blade(1.6)
-		start_cast("Unwritten Blade", 1.6, false, Callable())
+		track(Telegraph.cone(get_parent(), global_position, forward(), f("blade_range"), f("blade_angle"), f("blade_cast"), _blade_hit.bind(dmg_mult)))
+		_model().windup_blade(f("blade_cast"))
+		start_cast("Unwritten Blade", f("blade_cast"), false, Callable())
 		return
 	if every(&"stormbrand", f("stormbrand_interval")):
 		_stormbrand(p)
 		if phase == 2:
-			get_tree().create_timer(1.2).timeout.connect(func() -> void:
+			get_tree().create_timer(f("stormbrand_repeat_delay")).timeout.connect(func() -> void:
 				var pp := player()
 				if pp != null and not pp.is_dead and is_engaged and not is_dead:
 					_stormbrand(pp))
@@ -133,7 +132,7 @@ func _blade_hit(t: Telegraph, mult: float) -> void:
 
 func _stormbrand(p: Player) -> void:
 	_model().call_storm()
-	track(Telegraph.circle(get_parent(), p.global_position, 3.0, 1.5, _stormbrand_hit, Color(1.0, 0.9, 0.3)))
+	track(Telegraph.circle(get_parent(), p.global_position, f("stormbrand_radius"), f("stormbrand_delay"), _stormbrand_hit, Color(1.0, 0.9, 0.3)))
 
 
 func _stormbrand_hit(t: Telegraph) -> void:
@@ -146,11 +145,11 @@ func _stormbrand_hit(t: Telegraph) -> void:
 
 
 func _judgment(p: Player) -> void:
-	p.auras.apply(&"judgment", 2.0)
+	p.auras.apply(&"judgment", f("judgment_delay"))
 	Game.announce("Judgment of the Dead! Move out of the circle.", Color(1.0, 0.4, 0.3))
 	face_toward(p.global_position)
 	_model().point_judgment()
-	track(Telegraph.circle(get_parent(), p.global_position, 3.5, 2.0, _judgment_hit, Color(0.9, 0.9, 1.0)))
+	track(Telegraph.circle(get_parent(), p.global_position, f("judgment_radius"), f("judgment_delay"), _judgment_hit, Color(0.9, 0.9, 1.0)))
 
 
 func _judgment_hit(t: Telegraph) -> void:
@@ -162,15 +161,15 @@ func _judgment_hit(t: Telegraph) -> void:
 
 func _tidal_crown() -> void:
 	Game.announce("Tidal Crown! Get onto a raised stone!", Color(0.4, 0.7, 1.0))
-	_model().raise_tide(2.5)
-	get_tree().create_timer(2.5).timeout.connect(func() -> void:
+	_model().raise_tide(f("tidal_crown_delay"))
+	get_tree().create_timer(f("tidal_crown_delay")).timeout.connect(func() -> void:
 		if is_dead or not is_engaged:
 			return
 		Fx.disc(get_parent(), arena_center, arena_radius, Fx.WATER_COLOR, 0.8)
 		var p := player()
 		if p != null and not p.is_dead and not _on_stone(p.global_position):
 			p.take_damage(dmg(f("tidal_crown_damage")), &"water", "Tidal Crown")
-			p.knockback(global_position, 12.0))
+			p.knockback(global_position, f("tidal_crown_knockback")))
 
 
 func _on_stone(pos: Vector3) -> bool:
@@ -186,7 +185,7 @@ func _spawn_ghost(p: Player) -> void:
 	var e := Enemy.from_data(d)
 	get_parent().add_child(e)
 	var a := randf() * TAU
-	e.global_position = p.global_position + Vector3(cos(a) * 7.0, 0.2, sin(a) * 7.0)
+	e.global_position = p.global_position + Vector3(cos(a), 0.0, sin(a)) * f("ghost_spawn_distance") + Vector3(0, 0.2, 0)
 	e.spawn_position = e.global_position
 	e.engage()
 	track(e)
@@ -221,8 +220,8 @@ func _drop_hunt_rune() -> void:
 func _call_the_hunt(p: Player) -> void:
 	if p.carrying == &"hunt_rune":
 		Game.announce("Call the Hunt! More ghosts join the chase.", Color(0.5, 1.0, 0.6))
-		_spawn_ghost(p)
-		_spawn_ghost(p)
+		for i in int(f("call_hunt_ghosts")):
+			_spawn_ghost(p)
 		return
 	var on_grave := false
 	for g in graves:
@@ -235,7 +234,7 @@ func _call_the_hunt(p: Player) -> void:
 
 func on_rune_picked() -> void:
 	_rune_ever_picked = true
-	Game.log_text("You carry the Hunt Rune. Hrafnkel takes +20% damage; the Hunt is coming.")
+	Game.log_text("You carry the Hunt Rune. Hrafnkel takes +%d%% damage; the Hunt is coming." % _percent("hunt_rune_bonus"))
 
 
 func on_rune_set_down() -> void:
@@ -264,14 +263,14 @@ func _enter_phase_2() -> void:
 	permanently_soaked = true
 	Game.announce("Phase 2: the tomb floods! Only the raised stones stay dry.", Color(0.4, 0.7, 1.0))
 	if water != null:
-		water.set_level(0.45, 2.5)
+		water.set_level(f("high_tide_level"), 2.5)
 	for g in graves:
 		g.flooded = not _on_stone(g.global_position + Vector3(0, 0.7, 0))
 		if g.flooded and g.holds_rune:
 			g.holds_rune = false
 			_drop_hunt_rune()
-	timers[&"tidal_crown"] = 6.0
-	timers[&"judgment"] = 10.0
+	timers[&"tidal_crown"] = f("first_tidal_crown")
+	timers[&"judgment"] = f("first_judgment")
 
 
 func _enter_phase_3() -> void:
@@ -280,7 +279,7 @@ func _enter_phase_3() -> void:
 	_phase3_time = fight_time()
 	Game.announce("Phase 3: The Unwritten Name! Carry the Name Runes to his runestone and carve them (E).", Color(1.0, 0.85, 0.3))
 	if water != null:
-		water.set_level(-0.6, 2.5)
+		water.set_level(f("low_tide_level"), 2.5)
 	for g in graves:
 		g.holds_rune = false
 		g.flooded = false
@@ -313,7 +312,7 @@ func on_name_carved() -> void:
 	event.emit(&"name_rune_carved", {"count": names_carved, "time": fight_time() - _phase3_time})
 	if names_carved >= name_rune_count():
 		named = true
-		Game.announce("His name is written! Hrafnkel is NAMED and takes 50% more damage!", Color(1.0, 0.85, 0.3))
+		Game.announce("His name is written! Hrafnkel is NAMED and takes %d%% more damage!" % _percent("named_damage_taken_bonus"), Color(1.0, 0.85, 0.3))
 		event.emit(&"name_complete", {"time": fight_time() - _phase3_time})
 	else:
 		Game.announce("Name Rune carved (%d/%d). His blows weaken." % [names_carved, name_rune_count()], Color(1.0, 0.85, 0.3))
@@ -352,7 +351,7 @@ func _on_reset() -> void:
 	_hunt_wave = 0
 	_name_pickups.clear()
 	if water != null:
-		water.set_level(-0.6, 1.0)
+		water.set_level(f("low_tide_level"), 1.0)
 	for g in graves:
 		g.holds_rune = false
 		g.flooded = false
@@ -366,7 +365,7 @@ func _die() -> void:
 	if p != null:
 		p.carrying = &""
 	if water != null:
-		water.set_level(-0.6, 2.0)
+		water.set_level(f("low_tide_level"), 2.0)
 	if runestone != null:
 		runestone.active = false
 	super._die()

@@ -12,11 +12,27 @@ body_height = 3.2
 body_radius = 0.9
 values = {
 "blood_scrawl_interval": 12.0,
+"blood_scrawl_seconds": 8.0,
+"devour_cast": 3.0,
 "devour_interval": 25.0,
+"devour_memory_seconds": 10.0,
 "devour_pull_speed": 1.5,
 "devour_pull_stop_distance": 3.0,
 "devour_rebound": 0.25,
-"hex_damage": 350.0
+"devour_rebound_delay": 1.0,
+"first_devour": 15.0,
+"first_glyphs": 8.0,
+"first_hex": 2.0,
+"glyph_count": 3,
+"glyphs_interval": 30.0,
+"gorge_heal_per_glyph": 0.03,
+"gorge_interval": 30.0,
+"gorge_threshold": 0.5,
+"hex_damage": 350.0,
+"hex_interval": 2.5,
+"move_speed": 2.5,
+"reach": 18.0,
+"seers_blessing_rebound_cut": 0.25
 }
 variants = {
 2: {
