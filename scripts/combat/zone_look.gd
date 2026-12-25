@@ -4,9 +4,9 @@ extends Node3D
 ## Stormcaller, the cloud over an enemy, the bones around a Knight, the grove around a Seer.
 ## Only a picture. GroundZone does the work; friends' screens get a ZoneLook on its own.
 
-const CLOUD_COLOR := Color(0.13, 0.15, 0.26)
-## Every third puff glows, so a storm still shows in a dark barrow.
-const GLOW_COLOR := Color(0.5, 0.47, 0.95)
+const CLOUD_COLOR := Color(0.24, 0.27, 0.42)
+## Every second puff glows, so a storm still shows in a dark barrow.
+const GLOW_COLOR := Color(0.6, 0.68, 0.98)
 const LEAF_COLOR := Color(0.1, 0.3, 0.1)
 
 var look: StringName
@@ -38,7 +38,7 @@ func _ready() -> void:
 			for i in 16:
 				var angle := TAU * i / 16.0
 				var far := 1.25 + 0.35 * (i % 3)
-				_puff(Vector3(cos(angle) * far, 0.35 + 0.45 * (i % 4), sin(angle) * far), 1.1 + 0.2 * (i % 3), 0.62, i % 3 == 0)
+				_puff(Vector3(cos(angle) * far, 0.35 + 0.45 * (i % 4), sin(angle) * far), 1.1 + 0.2 * (i % 3), 0.62, i % 2 == 0)
 			_falling(Fx.WATER_COLOR, 1.9, 2.2, 24)
 			_lit(1.6)
 			_edge(0.5)
@@ -47,7 +47,7 @@ func _ready() -> void:
 			for i in 22:
 				var angle := i * 2.4
 				var far := 0.42 * sqrt(float(i))
-				_puff(Vector3(cos(angle) * far, 5.0 + 0.5 * cos(far) + 0.15 * (i % 3), sin(angle) * far), 2.6 - 0.45 * far, 0.8, i % 3 == 0)
+				_puff(Vector3(cos(angle) * far, 5.0 + 0.5 * cos(far) + 0.15 * (i % 3), sin(angle) * far), 2.6 - 0.45 * far, 0.8, i % 2 == 0)
 			_falling(Fx.WATER_COLOR, 2.0, 4.6, 40)
 			_lit(4.2)
 			_edge(0.3)
@@ -132,7 +132,7 @@ func _lit(height: float) -> void:
 
 func _puff(at: Vector3, size: float, alpha: float, glows: bool) -> void:
 	if glows:
-		Fx.puff(_spinner, at, size * 0.8, Color(GLOW_COLOR, alpha * 0.6))
+		Fx.puff(_spinner, at, size * 0.8, Color(GLOW_COLOR, alpha))
 		return
 	Fx.puff(_spinner, at, size, Color(CLOUD_COLOR.lightened(randf_range(0.0, 0.16)), alpha))
 
