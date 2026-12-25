@@ -255,6 +255,9 @@ func mouse_running() -> bool:
 ## Which way the player wants to go, from keys, stick and mouse together: x is right, y is back.
 ## Movement and dashes both read this.
 func move_input() -> Vector2:
+	# Typing in a text box (the ability search, a party code) mustn't walk you around.
+	if get_viewport().gui_get_focus_owner() is LineEdit:
+		return Vector2.ZERO
 	return combine_move(Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back"), mouse_running())
 
 

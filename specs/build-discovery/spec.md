@@ -40,7 +40,7 @@ The classes spec rules C16 to C24 apply as written. These add what the build nee
 
 - **B7 Build code.** GIVEN an active loadout, WHEN the player clicks **Copy build code**, THEN a short code like `WM1-SC-12A4B5C6D7E8F0-KL-Q` is put on the clipboard. It holds the code version, the class, every slot and both passives, and a check letter.
 - **B8 Load a code.** GIVEN a valid code for the player's class, WHEN they paste it and click **Load code**, THEN the active loadout becomes that build (still following C19 swap timing).
-- **B9 Bad codes.** GIVEN a code with a wrong check letter, an unknown version, a passive on a key, two Ultimates, or no Core ability or spender (U1 to U3), WHEN it is loaded, THEN it is refused with a plain message and the loadout is unchanged.
+- **B9 Bad codes.** GIVEN a code with a wrong check letter, an unknown version, a passive on a key, two Ultimates, or no builder or spender (U1 to U3), WHEN it is loaded, THEN it is refused with a plain message and the loadout is unchanged.
 - **B10 Wrong class.** GIVEN a code for another class, WHEN it is loaded, THEN it is refused with "This build is for the <class>."
 - **B11 Stable codes.** GIVEN a code made today, WHEN new abilities are added to a class pool later, THEN the old code still loads the same build. (New abilities go at the end of the pool list; nothing is ever removed or reordered.)
 

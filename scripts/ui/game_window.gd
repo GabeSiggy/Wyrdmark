@@ -100,6 +100,13 @@ static func button(text: String, on_press: Callable, min_width: float = 0.0) -> 
 	return b
 
 
+## Empties a container now, so new children don't share a frame with the old ones.
+static func clear(box: Node) -> void:
+	for c in box.get_children():
+		box.remove_child(c)
+		c.queue_free()
+
+
 static func centre(c: Control, size: Vector2) -> void:
 	c.custom_minimum_size = size
 	c.set_anchors_preset(Control.PRESET_CENTER)

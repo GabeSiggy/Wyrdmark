@@ -13,12 +13,12 @@ const SLOT_ACTIONS: Array[StringName] = [
 	&"ultimate", &"interrupt", &"dash", &"shield", &"defensive", &"role",
 ]
 const KEY_LABELS: Array[String] = ["1", "2", "3", "4", "5", "6", "Q", "R", "Shift", "T", "F", "G"]
-## Every ability kind, in the order screens list them. Any kind but passive fits any key (U1).
+## What abilities do, in the order screens list them. All but passives fit any key (U1).
 const KINDS: Array[StringName] = [
-	&"core", &"flex", &"spender", &"ultimate", &"interrupt", &"movement", &"guard", &"role", &"passive",
+	&"builder", &"spender", &"skill", &"ultimate", &"interrupt", &"movement", &"guard", &"role", &"passive",
 ]
 ## Kinds a build must hold at least one of (U2).
-const REQUIRED_KINDS: Array[StringName] = [&"core", &"spender"]
+const REQUIRED_KINDS: Array[StringName] = [&"builder", &"spender"]
 ## Kinds a build can do without, but the player is warned (U6).
 const ADVISED_KINDS: Array[StringName] = [&"interrupt", &"movement", &"guard"]
 ## Kinds a build can hold only one of (U3). [Guess] A214
@@ -38,11 +38,23 @@ func _init() -> void:
 	slots.fill("")
 
 
-## file -> slot kind, from file -> AbilityData. Loadout checks take this.
+## What an ability does: builder (carves runes), spender, skill (any other attack or trick),
+## ultimate, interrupt, movement, guard, role or passive. Every Core ability carves a rune, even
+## Pebble Shot, whose rune depends on what it hits.
+static func job_of(a: AbilityData) -> StringName:
+	match a.slot_kind:
+		"core":
+			return &"builder"
+		"flex":
+			return &"builder" if a.carves_rune != &"" else &"skill"
+	return StringName(a.slot_kind)
+
+
+## file -> kind (job_of), from file -> AbilityData. Loadout checks take this.
 static func kinds_of(abilities_by_file: Dictionary) -> Dictionary:
 	var k := {}
 	for f: String in abilities_by_file:
-		k[f] = StringName((abilities_by_file[f] as AbilityData).slot_kind)
+		k[f] = job_of(abilities_by_file[f])
 	return k
 
 
@@ -73,7 +85,7 @@ func passives() -> Array[String]:
 
 ## Puts `file` into slot `i`. If it is already in another slot, the two slots swap (U5). A second
 ## Ultimate replaces the first, and what was in slot `i` takes the old Ultimate's place (U3).
-## `kinds` maps ability file -> slot kind. Returns "" or the reason it was refused.
+## `kinds` maps ability file -> kind. Returns "" or the reason it was refused.
 func place(i: int, file: String, kinds: Dictionary) -> String:
 	if i < 0 or i >= slots.size():
 		return "No such slot"
@@ -138,7 +150,7 @@ func missing_kinds(kinds: Dictionary) -> Array[StringName]:
 func why_invalid(kinds: Dictionary) -> String:
 	var missing := missing_kinds(kinds)
 	if not missing.is_empty():
-		return "Your build needs at least one %s" % ("Core ability" if missing[0] == &"core" else String(missing[0]))
+		return "Your build needs at least one %s" % missing[0]
 	if not invalid_slots(kinds).is_empty():
 		return "Your build holds an ability that can't be there"
 	return ""
@@ -208,7 +220,7 @@ static func normalise_code(code: String) -> String:
 
 
 ## Reads a build code for `class_id`. Returns {"loadout": Loadout} or {"error": "..."}.
-## `kinds` maps ability file -> slot kind, used to refuse builds that break the slot rules (B9).
+## `kinds` maps ability file -> kind, used to refuse builds that break the slot rules (B9).
 static func from_code(code: String, class_id: StringName, pool: Array, kinds: Dictionary, class_titles: Dictionary = {}) -> Dictionary:
 	var c := normalise_code(code)
 	var parts := c.split("-")

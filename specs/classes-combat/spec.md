@@ -417,7 +417,7 @@ Each requirement is a testable GIVEN / WHEN / THEN statement. IDs start at C1 to
 - **C15 Data-driven.** GIVEN a designer edits an ability's numbers in its data file, WHEN the game restarts, THEN the new numbers apply with no code change.
 - **C16 Slot rules** (changed 2026-12-25). Any ability fits any key; passives fit only the 2 passive slots. The full rules are U1 to U4 in `specs/ability-screen/spec.md`.
 - **C17 No duplicates** (changed 2026-12-25). GIVEN an ability already on the bar, WHEN the player puts it on a second key, THEN the two keys swap (U5).
-- **C18 What a build needs** (changed 2026-12-25). GIVEN a loadout with no Core ability or no spender, WHEN the player tries to use it, THEN it is refused and the screen says what is missing (U2).
+- **C18 What a build needs** (changed 2026-12-25). GIVEN a loadout with no builder or no spender, WHEN the player tries to use it, THEN it is refused and the screen says what is missing (U2).
 - **C19 Swap timing.** GIVEN a player in combat, or inside a locked boss arena, WHEN they try to change or switch a loadout, THEN it is refused with a message. Out of combat it works anywhere.
 - **C20 Cooldowns survive swaps.** GIVEN an ability with 20s of cooldown left, WHEN it is taken off the bar and put back, THEN it still has its remaining cooldown.
 - **C21 Combos need both.** GIVEN a combo of abilities A and B, WHEN only A is slotted, THEN the combo never triggers, and A's tooltip lists B under "Pairs with".
