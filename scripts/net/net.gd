@@ -399,12 +399,14 @@ func _sync_remote_players() -> void:
 		rp.class_id = StringName(roster[peer]["class"])
 		rp.display_name = roster[peer]["name"]
 		rp.look_save = roster[peer].get("look", {})
-		_level.add_child(rp)
+		# Placed before it joins the level: it stays there until their first update, which can take
+		# seconds if their machine is still loading.
 		var idx := NetCodec.party_index(roster.keys(), peer)
 		if not _spawn_points.is_empty():
-			rp.global_position = _spawn_points[idx % _spawn_points.size()]
+			rp.position = _spawn_points[idx % _spawn_points.size()]
 		elif local_player() != null:
-			rp.global_position = local_player().global_position + Vector3(2.0 * idx, 0, 0)
+			rp.position = local_player().global_position + Vector3(2.0 * idx, 0, 0)
+		_level.add_child(rp)
 		_remote_players[peer] = rp
 
 

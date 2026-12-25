@@ -87,4 +87,6 @@ func _check_start() -> void:
 	for a in all:
 		for b in all:
 			crowded = crowded or (a != b and a.global_position.distance_to(b.global_position) < 1.0)
+	for m in all:
+		check(m.global_position.distance_to(_run().player.global_position) < 15.0, "N8 %s stands at the start" % m.name)
 	check(not crowded, "N8 nobody stands inside anybody else")
