@@ -51,7 +51,12 @@ void fragment() {
 	float h = waves(flat_pos);
 	vec2 slope = vec2(h - waves(flat_pos + vec2(e, 0.0)), h - waves(flat_pos + vec2(0.0, e))) / e;
 	slope *= 0.55 * ripple * mix(1.0, 0.18, smoothstep(6.0, 70.0, away));
-	vec3 n = normalize((VIEW_MATRIX * vec4(normalize(vec3(slope.x, 1.0, slope.y)), 0.0)).xyz);
+	// A wave can't mirror what is under the water: turn mirror rays that point down back up to the
+	// sky. Without this every wave got a bright outline where the mirrored horizon crossed it.
+	vec3 to_point = (INV_VIEW_MATRIX * vec4(-VIEW, 0.0)).xyz;
+	vec3 ray = reflect(to_point, normalize(vec3(slope.x, 1.0, slope.y)));
+	ray.y = sqrt(ray.y * ray.y + 0.012);
+	vec3 n = normalize((VIEW_MATRIX * vec4(normalize(ray) - to_point, 0.0)).xyz);
 	NORMAL = n;
 	float depth = smoothstep(0.0, 4.5, shore);
 	// Two thin sheets of foam wash in and out; bubbles eat holes in them.
