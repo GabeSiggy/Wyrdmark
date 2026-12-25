@@ -493,6 +493,9 @@ func forward() -> Vector3:
 	return -global_basis.z
 
 
+@onready var _unstick := Unstick.new(_tuning().unstick_patience)
+
+
 ## Subclasses set this each frame to walk.
 func desired_velocity() -> Vector3:
 	return Vector3.ZERO
@@ -521,6 +524,8 @@ func _physics_process(delta: float) -> void:
 		v = Vector3.ZERO
 	elif auras.has(&"slowed"):
 		v *= 1.0 - clampf(auras.value(&"slowed"), 0.0, 0.9)
+	if _unstick.is_pinned(global_position, v, delta):
+		global_position.y += _tuning().unstick_lift
 	velocity.x = v.x + external_velocity.x
 	velocity.z = v.z + external_velocity.z
 	if not is_on_floor():

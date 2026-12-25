@@ -1900,6 +1900,23 @@ func test_n27_registry_forgets_freed_objects() -> void:
 	check(reg.get_obj(id) == null, "N27 a freed object is simply gone")
 
 
+func test_d49_notices_a_pinned_enemy() -> void:
+	var u := Unstick.new(0.5)
+	var want := Vector3(0, 0, -4)
+	var at := Vector3.ZERO
+	var pinned := 0
+	for i in 120:
+		at += want / 60.0
+		pinned += int(u.is_pinned(at, want, 1.0 / 60.0))
+	check(pinned == 0, "D49 a free walker is left alone")
+	for i in 100:
+		pinned += int(u.is_pinned(at, Vector3.ZERO, 1.0 / 60.0))
+	check(pinned == 0, "D49 so is one that stands still on purpose")
+	for i in 70:
+		pinned += int(u.is_pinned(at, want, 1.0 / 60.0))
+	check(pinned == 2, "D49 a pinned one is noticed every half second (%d)" % pinned)
+
+
 func test_d56_shield_covers_the_front() -> void:
 	check(ShieldMath.is_in_front(Vector3.FORWARD, Vector3(1, 0, -3)), "D56 the front is covered")
 	check(not ShieldMath.is_in_front(Vector3.FORWARD, Vector3(0, 0, 3)), "D56 the back is open")
