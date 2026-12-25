@@ -1,166 +1,418 @@
 class_name LoadoutScreen
 extends GameWindow
-## The loadout screen (P): build-discovery B3 to B10, classes spec C16 to C22.
-## Click a slot, then an ability from the pool to put it there. Right-click a slot to empty it.
-## Every valid change goes straight onto the bar and is saved.
+## The ability screen (P): ability-screen spec U8 to U20. Left: your bar. Click a key. Right: every
+## ability. Click one and it goes on that key. Every valid change goes on the bar and is saved.
+
+const SIZE := Vector2(1530, 800)
+const LEFT_WIDTH := 540.0
+## The bar here is spread out a little more than the real one.
+const BAR_SPREAD := 1.13
+const CARD_SIZE := Vector2(98, 122)
+const CARD_ICON := 72.0
+const GOLD := Color(1.0, 0.85, 0.45)
+const GREY := Color(0.62, 0.68, 0.78)
+const GOOD := Color(0.55, 0.9, 0.6)
+const WARN := Color(1.0, 0.8, 0.4)
+const BAD := Color(1.0, 0.45, 0.4)
+## What each kind is for, shown over its section.
+const KIND_NOTES := {
+	&"builder": ["Builders", "carve runes"],
+	&"spender": ["Spenders", "use up your runes"],
+	&"skill": ["Skills", "other tricks"],
+	&"ultimate": ["Ultimates", "one per build"],
+	&"interrupt": ["Interrupt", "stop a cast"],
+	&"movement": ["Movement", "in or out fast"],
+	&"guard": ["Guards", "stay alive"],
+	&"role": ["Role", "group job"],
+	&"passive": ["Passives", "always on, no key to press"],
+}
 
 var combat: ClassCombat
-## The loadout being edited. It goes on the bar as soon as it is valid (C18).
+## The loadout being edited. It goes on the bar as soon as it is valid (U2).
 var working: Loadout
 var selected_slot: int = 0
 var range_filter: String = ""
 
-var _slot_buttons: Array[Button] = []
+var _tiles: Array[AbilityTile] = []
 var _saved_buttons: Array[Button] = []
-var _pool_box: VBoxContainer
+var _range_buttons: Dictionary = {}
+## The card under the mouse, so a key press can place it ("" for none).
+var _hovered_card: String = ""
+var _pool_box: HFlowContainer
+var _pick_title: Label
+var _search: LineEdit
+var _checks: GridContainer
+var _detail_icon: AbilityIcon
 var _detail: RichTextLabel
 var _status: Label
 var _code_edit: LineEdit
 var _title: Label
+var _blocked: String = ""
+var _block_timer: float = 0.0
 
 
 func setup(c: ClassCombat) -> void:
 	combat = c
-	GameWindow.centre(self, Vector2(980, 640))
+	GameWindow.centre(self, SIZE)
+	# Nearly solid: this window is for reading, so the game mustn't show through the words.
+	(get_theme_stylebox("panel") as StyleBoxFlat).bg_color.a = 0.98
 	var root := VBoxContainer.new()
-	root.add_theme_constant_override("separation", 8)
+	root.add_theme_constant_override("separation", 10)
 	add_child(root)
-	# Header: title and the 3 saved loadouts
-	var head := HBoxContainer.new()
-	root.add_child(head)
-	_title = GameWindow.label("", 20, Color(1.0, 0.85, 0.45))
-	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(_title)
-	for i in LoadoutBook.SAVED_COUNT:
-		var idx := i
-		var b := GameWindow.button("Loadout %d" % (i + 1), func() -> void: _switch_saved(idx), 100)
-		head.add_child(b)
-		_saved_buttons.append(b)
-	head.add_child(GameWindow.button("Close (%s)" % Settings.key_for(&"toggle_loadout"), close, 90))
-	# Body: slots on the left, pool on the right
+	root.add_child(_build_header())
 	var body := HBoxContainer.new()
-	body.add_theme_constant_override("separation", 14)
+	body.add_theme_constant_override("separation", 20)
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(body)
-	var slots := GridContainer.new()
-	slots.columns = 2
-	slots.add_theme_constant_override("h_separation", 6)
-	slots.add_theme_constant_override("v_separation", 4)
-	body.add_child(slots)
-	for i in Loadout.SLOT_COUNT + Loadout.PASSIVE_COUNT:
+	body.add_child(_build_left())
+	body.add_child(VSeparator.new())
+	body.add_child(_build_right())
+	root.add_child(_build_footer())
+
+
+# ---------------------------------------------------------------- building
+
+func _build_header() -> Control:
+	var head := HBoxContainer.new()
+	_title = GameWindow.label("", 22, GOLD)
+	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(_title)
+	head.add_child(GameWindow.label("Saved builds", 14, GREY))
+	for i in LoadoutBook.SAVED_COUNT:
 		var idx := i
-		var b := GameWindow.button("", func() -> void: _select_slot(idx), 210)
-		b.custom_minimum_size.y = 34
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.gui_input.connect(func(ev: InputEvent) -> void: _slot_gui_input(idx, ev))
-		b.mouse_entered.connect(func() -> void: _show_detail(_ability_in(idx)))
-		slots.add_child(b)
-		_slot_buttons.append(b)
+		var b := GameWindow.button(str(i + 1), func() -> void: _switch_saved(idx), 40)
+		head.add_child(b)
+		_saved_buttons.append(b)
+	var gap := Control.new()
+	gap.custom_minimum_size.x = 16
+	head.add_child(gap)
+	head.add_child(GameWindow.button("Close (%s)" % Settings.key_for(&"toggle_loadout"), close, 90))
+	return head
+
+
+func _build_left() -> Control:
+	var left := VBoxContainer.new()
+	left.custom_minimum_size.x = LEFT_WIDTH
+	left.add_theme_constant_override("separation", 10)
+	left.add_child(GameWindow.label("1.  Click the key you want to change", 16, Color(0.8, 0.88, 1.0)))
+	# The bar, in the same shape as the real one. Tiles are made in slot order.
+	var bar := Control.new()
+	bar.custom_minimum_size = Vector2(LEFT_WIDTH, Hud.BAR_ROWS.size() * (Hud.SLOT_SIZE + 6) * BAR_SPREAD + 4)
+	left.add_child(bar)
+	var origin := Vector2(Hud.SMALL_SLOT_SIZE + 28, 6)
+	for i in Loadout.SLOT_COUNT:
+		var r := Hud.slot_rect(i)
+		var t := AbilityTile.make_key(r.size.x)
+		t.position = origin + r.position * BAR_SPREAD
+		bar.add_child(t)
+		_wire_key(t, i)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	left.add_child(row)
+	var pl := GameWindow.label("Passives", 14, GREY)
+	pl.custom_minimum_size.x = 76
+	row.add_child(pl)
+	for i in Loadout.PASSIVE_COUNT:
+		var t := AbilityTile.make_key(56)
+		row.add_child(t)
+		_wire_key(t, Loadout.SLOT_COUNT + i)
+	var tip := GameWindow.label("Drag to swap keys.\nRight-click a key to empty it.", 13, GREY)
+	row.add_child(tip)
+	_checks = GridContainer.new()
+	_checks.columns = 3
+	_checks.add_theme_constant_override("h_separation", 22)
+	_checks.add_theme_constant_override("v_separation", 2)
+	left.add_child(_checks)
+	left.add_child(HSeparator.new())
+	# What the hovered (or selected) ability does.
+	var box := HBoxContainer.new()
+	box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_theme_constant_override("separation", 14)
+	left.add_child(box)
+	_detail_icon = AbilityIcon.new()
+	_detail_icon.custom_minimum_size = Vector2(84, 84)
+	_detail_icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	box.add_child(_detail_icon)
+	_detail = GameWindow.rich(LEFT_WIDTH - 100)
+	_detail.fit_content = false
+	_detail.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(_detail)
+	return left
+
+
+func _wire_key(t: AbilityTile, i: int) -> void:
+	t.pressed.connect(func() -> void: _select_slot(i))
+	t.right_clicked.connect(func() -> void: _empty_slot(i))
+	t.dropped.connect(func(f: String) -> void:
+		selected_slot = i
+		_place(f))
+	t.mouse_entered.connect(func() -> void: _show_detail(_ability_in(i)))
+	t.mouse_exited.connect(_show_selected)
+	_tiles.append(t)
+
+
+func _build_right() -> Control:
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.add_child(right)
-	var filters := HBoxContainer.new()
-	right.add_child(filters)
-	filters.add_child(GameWindow.label("Show:", 14))
-	for f: String in ["", "melee", "ranged"]:
-		var ff := f
-		filters.add_child(GameWindow.button("All" if f == "" else f.capitalize(), func() -> void: _set_filter(ff), 70))
+	right.add_theme_constant_override("separation", 8)
+	var top := HBoxContainer.new()
+	right.add_child(top)
+	_pick_title = GameWindow.label("", 16, Color(0.8, 0.88, 1.0))
+	_pick_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(_pick_title)
+	_search = LineEdit.new()
+	_search.placeholder_text = "Search, e.g. pull or stun"
+	_search.clear_button_enabled = true
+	_search.custom_minimum_size.x = 230
+	_search.text_changed.connect(func(_t: String) -> void: _refresh())
+	for r: Array in [["", "Any range"], ["melee", "Melee"], ["ranged", "Ranged"]]:
+		var b := GameWindow.button(r[1], func() -> void: _set_filter(r[0]), 80)
+		top.add_child(b)
+		_range_buttons[r[0]] = b
+	top.add_child(_search)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.custom_minimum_size = Vector2(0, 250)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	right.add_child(scroll)
-	_pool_box = VBoxContainer.new()
+	_pool_box = HFlowContainer.new()
+	_pool_box.add_theme_constant_override("h_separation", 16)
+	_pool_box.add_theme_constant_override("v_separation", 10)
 	_pool_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_pool_box)
-	_detail = GameWindow.rich(500)
-	_detail.custom_minimum_size = Vector2(500, 130)
-	_detail.fit_content = false
-	right.add_child(_detail)
-	# Footer: build codes
+	return right
+
+
+func _build_footer() -> Control:
 	var foot := HBoxContainer.new()
-	root.add_child(foot)
-	foot.add_child(GameWindow.label("Build code:", 14))
+	_status = GameWindow.label("", 14, WARN)
+	_status.custom_minimum_size.x = LEFT_WIDTH
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	foot.add_child(_status)
 	_code_edit = LineEdit.new()
-	_code_edit.placeholder_text = "Paste a friend's code here, e.g. WM1-SC-..."
+	_code_edit.placeholder_text = "Paste a friend's build code, e.g. %s-%s-..." % [Loadout.CODE_VERSION, combat.class_data.code]
 	_code_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	foot.add_child(_code_edit)
 	foot.add_child(GameWindow.button("Copy build code", _copy_code, 140))
 	foot.add_child(GameWindow.button("Load code", _load_code, 100))
-	_status = GameWindow.label("", 14, Color(1.0, 0.8, 0.5))
-	root.add_child(_status)
+	return foot
+
+
+# ---------------------------------------------------------------- opening and closing
+
+## Opens with this key selected (right-clicking the real bar, U15).
+func open_on(slot: int) -> void:
+	selected_slot = slot
+	open()
+	_select_slot(slot)
 
 
 func _on_open() -> void:
 	working = combat.loadout.copy()
-	_status.text = "Click a slot, then an ability. Right-click a slot to empty it."
-	var why := combat.swap_blocked_reason()
-	if why != "":
-		_status.text = why + ". You can look, but changes wait until you are out of combat."
+	_search.text = ""
+	range_filter = ""
+	_blocked = combat.swap_blocked_reason()
+	_say_ready()
 	_select_slot(selected_slot)
 
 
 func _on_close() -> void:
 	_code_edit.release_focus()
-	if not working.is_valid(combat.pool_kinds()):
-		Game.announce("Loadout not changed: it was missing something it needs.", Color(1.0, 0.6, 0.4))
+	_search.release_focus()
+	var why := working.why_invalid(combat.pool_kinds())
+	if why != "":
+		Game.announce("Your bar didn't change. %s." % why, Color(1.0, 0.6, 0.4))
+
+
+func _say_ready() -> void:
+	_say("Changes are saved as you make them." if _blocked == "" else _blocked + ". You can still look.", GREY if _blocked == "" else WARN)
+
+
+func _say(text: String, color: Color = WARN) -> void:
+	_status.text = text
+	_status.add_theme_color_override("font_color", color)
+
+
+## Combat can start or end while the window is open (U17).
+func _process(delta: float) -> void:
+	if not visible:
+		return
+	_block_timer -= delta
+	if _block_timer > 0.0:
+		return
+	_block_timer = 0.3
+	var why := combat.swap_blocked_reason()
+	if why != _blocked:
+		_blocked = why
+		_say_ready()
+		_refresh()
 
 
 # ---------------------------------------------------------------- drawing
 
 func _refresh() -> void:
 	var book := Game.loadout_book(combat.class_id)
-	_title.text = "%s loadout  (%s)" % [combat.class_title, book.current().name]
+	var kinds := combat.pool_kinds()
+	_title.text = "%s abilities" % combat.class_title
 	for i in _saved_buttons.size():
-		_saved_buttons[i].modulate = Color(1.0, 0.9, 0.5) if i == book.active else Color.WHITE
-	var bad := working.invalid_slots(combat.pool_kinds())
-	for i in _slot_buttons.size():
-		var a := _ability_in(i)
-		var key := Settings.key_for(Loadout.SLOT_ACTIONS[i]) if i < Loadout.SLOT_COUNT else "-"
-		_slot_buttons[i].text = "%s: %s" % [key, a.display_name if a != null else "empty"]
-		var col := Color.WHITE
-		if bad.has(i):
-			col = Color(1.0, 0.45, 0.4)
-		if i == selected_slot:
-			col = Color(1.0, 0.9, 0.45)
-		_slot_buttons[i].modulate = col
-	for c in _pool_box.get_children():
-		c.queue_free()
+		_mark(_saved_buttons[i], i == book.active)
+	for v: Variant in _range_buttons:
+		_mark(_range_buttons[v], v == range_filter)
+	var bad := working.invalid_slots(kinds)
+	for i in _tiles.size():
+		var key := Settings.key_for(Loadout.SLOT_ACTIONS[i]) if i < Loadout.SLOT_COUNT else ""
+		_tiles[i].show_ability(working.slots[i], _ability_in(i), key, i == selected_slot, bad.has(i))
+	_refresh_checks(kinds)
+	_refresh_pool(kinds)
+	_show_selected()
+
+
+func _mark(b: Button, on: bool) -> void:
+	b.modulate = Color(1.0, 0.88, 0.5) if on else Color(0.8, 0.84, 0.92)
+
+
+## The build check (U16): there, missing but fine, or missing and needed. The words say it too,
+## so it doesn't rely on colour.
+func _refresh_checks(kinds: Dictionary) -> void:
+	GameWindow.clear(_checks)
+	for k: StringName in [&"builder", &"spender", &"ultimate", &"interrupt", &"movement", &"guard"]:
+		var n := working.slots.filter(func(f: String) -> bool: return kinds.get(f, &"") == k).size()
+		var text := "%s: %d" % [String(k).capitalize(), n]
+		var col := GOOD
+		if n == 0:
+			var needed := k in Loadout.REQUIRED_KINDS
+			text = "%s: %s" % [String(k).capitalize(), "needed!" if needed else "none"]
+			col = BAD if needed else WARN
+		var l := GameWindow.label(text, 14, col)
+		l.custom_minimum_size.x = 130
+		_checks.add_child(l)
+
+
+func _refresh_pool(kinds: Dictionary) -> void:
+	GameWindow.clear(_pool_box)
+	_hovered_card = ""
+	var passive := Loadout.is_passive_slot(selected_slot)
+	_pick_title.text = "2.  Click a passive for this slot" if passive else "2.  Click an ability to put on key %s" % Settings.key_for(Loadout.SLOT_ACTIONS[selected_slot])
 	var shown := 0
-	for f: String in combat.class_data.pool:
-		var a := combat.pool[f] as AbilityData
-		if not Loadout.kind_fits(StringName(a.slot_kind), selected_slot):
+	for k in Loadout.KINDS:
+		if (k == &"passive") != passive:
 			continue
-		if range_filter != "" and a.range_style != range_filter and a.range_style != "any":
+		var files := combat.class_data.pool.filter(func(f: String) -> bool: return kinds.get(f, &"") == k and _matches(combat.pool[f]))
+		if files.is_empty():
 			continue
-		var in_slot := working.slots.find(f)
-		var where := ""
-		if in_slot >= 0:
-			where = "  (in %s)" % (Settings.key_for(Loadout.SLOT_ACTIONS[in_slot]) if in_slot < Loadout.SLOT_COUNT else "passive")
-		var ff := f
-		var b := GameWindow.button("%s  [%s]%s" % [a.display_name, a.range_style.capitalize(), where], func() -> void: _place(ff), 0)
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.mouse_entered.connect(func() -> void: _show_detail(a))
-		_pool_box.add_child(b)
-		shown += 1
+		shown += files.size()
+		var head := HBoxContainer.new()
+		head.add_child(GameWindow.label(KIND_NOTES[k][0], 15, GOLD))
+		head.add_child(GameWindow.label(KIND_NOTES[k][1], 13, GREY))
+		var section := VBoxContainer.new()
+		section.add_child(head)
+		_pool_box.add_child(section)
+		var cards := HBoxContainer.new()
+		cards.add_theme_constant_override("separation", 2)
+		section.add_child(cards)
+		for f: String in files:
+			cards.add_child(_make_card(f))
 	if shown == 0:
-		_pool_box.add_child(GameWindow.label("Nothing fits this slot with that filter.", 14, Color(0.7, 0.7, 0.75)))
+		_pool_box.add_child(GameWindow.label("No ability matches. Clear the search or the filters to see them all.", 14, GREY))
 
 
-func _show_detail(a: AbilityData) -> void:
+func _make_card(f: String) -> AbilityTile:
+	var a := combat.pool[f] as AbilityData
+	var card := AbilityTile.make_card(CARD_ICON, CARD_SIZE)
+	var at := working.slots.find(f)
+	card.show_ability(f, a, _slot_name(at) if at >= 0 else "", at == selected_slot)
+	card.modulate.a = 0.55 if _blocked != "" else 1.0
+	card.pressed.connect(func() -> void: _place(f))
+	if a.carves_rune != &"":
+		card.show_rune(combat.rune_letter(a.carves_rune), combat.rune_color(a.carves_rune))
+	card.mouse_entered.connect(func() -> void:
+		_hovered_card = f
+		_show_detail(a, f))
+	card.mouse_exited.connect(func() -> void:
+		_hovered_card = ""
+		_show_selected())
+	return card
+
+
+func _matches(a: AbilityData) -> bool:
+	if range_filter != "" and a.range_style != range_filter and a.range_style != "any":
+		return false
+	var q := _search.text.strip_edges().to_lower()
+	return q == "" or a.display_name.to_lower().contains(q) or a.tooltip.to_lower().contains(q)
+
+
+func _slot_name(i: int) -> String:
+	return "On" if Loadout.is_passive_slot(i) else Settings.key_for(Loadout.SLOT_ACTIONS[i])
+
+
+func _show_selected() -> void:
+	_show_detail(_ability_in(selected_slot))
+
+
+## `card_file` is set when hovering a card in the list: then it also says what a click would do.
+func _show_detail(a: AbilityData, card_file: String = "") -> void:
+	_detail_icon.ability = a
+	var px := Settings.tooltip_font_size()
+	for t in ["normal_font_size", "bold_font_size"]:
+		_detail.add_theme_font_size_override(t, px)
 	if a == null:
-		_detail.text = ""
+		_detail.text = "[color=#9ab]Nothing here yet. Pick an ability on the right.[/color]"
 		return
-	var bits: Array[String] = ["[b]%s[/b]  [color=#9ab](%s, %s)[/color]" % [a.display_name, a.slot_kind.capitalize(), a.range_style.capitalize()], a.tooltip]
-	var costs: Array[String] = []
-	if a.resource_cost > 0:
-		costs.append("%d %s" % [int(a.resource_cost), combat.resource_name()])
-	if a.cooldown > 0:
-		costs.append("%ds cooldown" % int(a.cooldown))
-	if a.cast_time > 0:
-		costs.append("%.1fs cast" % a.cast_time)
+	var tags: Array[String] = [String(Loadout.job_of(a)).capitalize()]
+	if a.range_style != "any":
+		tags.append(a.range_style.capitalize())
+	var bits: Array[String] = [
+		"[font_size=%d][b][color=#%s]%s[/color][/b][/font_size]" % [px + 4, AbilityIcon.tint(a).to_html(false), a.display_name],
+		"[color=#9ab]%s[/color]" % "   ".join(tags)]
+	var costs := cost_bits(combat, a)
 	if not costs.is_empty():
-		bits.append("[color=#ccd]%s[/color]" % ", ".join(costs))
-	_detail.text = "\n".join(bits) + LoadoutScreen.pairs_line(combat, a, true)
+		bits.append("[color=#9fb6d8]%s[/color]" % "   ".join(costs))
+	bits.append(a.tooltip)
+	if a.carves_rune != &"":
+		bits.append("[color=#9ab]Rune:[/color] [color=#%s]%s[/color]" % [combat.rune_color(a.carves_rune).lightened(0.25).to_html(false), combat.rune_display_name(a.carves_rune)])
+	# What each full Slate does, for abilities that name their patterns.
+	var patterns: Variant = a.get(&"pattern_names")
+	if patterns is Dictionary:
+		for r: StringName in patterns:
+			var label := "Mixed runes" if r == &"weave" else "3 %s" % combat.rune_display_name(r)
+			bits.append("[color=#9ab]%s:[/color] %s" % [label, patterns[r]])
+	var text := "\n".join(bits) + LoadoutScreen.pairs_line(combat, a, true)
+	if card_file != "" and _blocked == "":
+		text += "\n[color=#ffd770]%s[/color]" % _click_hint(card_file)
+	_detail.text = text
+
+
+## "Click: goes on 4 and swaps with Drench" so nothing about a click is a surprise.
+func _click_hint(f: String) -> String:
+	if working.slots[selected_slot] == f:
+		return "Already here."
+	var after := working.copy()
+	after.place(selected_slot, f, combat.pool_kinds())
+	var here := "this slot" if Loadout.is_passive_slot(selected_slot) else _slot_name(selected_slot)
+	var out := "Click: goes on %s." % here
+	for i in working.slots.size():
+		var old := working.slots[i]
+		if old == "" or old == f:
+			continue
+		var now_at := after.slots.find(old)
+		if now_at < 0:
+			out += " %s comes off your bar." % (combat.pool[old] as AbilityData).display_name
+		elif now_at != i:
+			out += " %s moves to %s." % [(combat.pool[old] as AbilityData).display_name, "the other slot" if Loadout.is_passive_slot(now_at) else _slot_name(now_at)]
+	return out
+
+
+## Cost, ammo, cast time and cooldown in short words. The action bar tooltip uses it too.
+static func cost_bits(c: ClassCombat, a: AbilityData) -> Array[String]:
+	var bits: Array[String] = []
+	if a.resource_cost > 0:
+		bits.append("%d %s" % [int(a.resource_cost), c.resource_name()])
+	if a.ammo_cost > 0:
+		bits.append("%d %s" % [a.ammo_cost, String(a.ammo).capitalize()])
+	if a.cast_time > 0:
+		bits.append("%.1fs cast" % a.cast_time)
+	if a.cooldown > 0:
+		bits.append("%ds cooldown" % int(a.cooldown))
+	return bits
 
 
 ## The "Pairs with" line for a tooltip (C21). Partners on the bar show in green.
@@ -198,33 +450,50 @@ func _set_filter(f: String) -> void:
 	_refresh()
 
 
-func _slot_gui_input(i: int, ev: InputEvent) -> void:
-	var mb := ev as InputEventMouseButton
-	if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_RIGHT:
-		working.clear_slot(i)
-		_commit()
+func _empty_slot(i: int) -> void:
+	if _refuse_if_blocked():
+		return
+	working.clear_slot(i)
+	_commit()
 
 
 func _place(file: String) -> void:
+	if _refuse_if_blocked():
+		return
 	var why := working.place(selected_slot, file, combat.pool_kinds())
 	if why != "":
-		_status.text = why
+		_say(why)
 		return
 	_commit()
 
 
-## Puts the working loadout on the bar if it is valid; otherwise says which slot needs filling.
+func _refuse_if_blocked() -> bool:
+	_blocked = combat.swap_blocked_reason()
+	if _blocked != "":
+		_say(_blocked + ".")
+	return _blocked != ""
+
+
+## Puts the working loadout on the bar if it is valid; otherwise says what it still needs.
 func _commit() -> void:
-	var why := combat.set_loadout(working)
-	_status.text = why if why != "" else "Saved to %s." % Game.loadout_book(combat.class_id).current().name
+	var why := working.why_invalid(combat.pool_kinds())
+	if why != "":
+		_say(why + ". Your bar changes once it has one.", BAD)
+		_refresh()
+		return
+	why = combat.set_loadout(working)
 	if why != "":
 		working = combat.loadout.copy()
+		_say(why)
+	else:
+		var warn := working.warnings(combat.pool_kinds())
+		_say("Saved to build %d." % (Game.loadout_book(combat.class_id).active + 1) + ("  " + ". ".join(warn) + "." if not warn.is_empty() else ""), GOOD if warn.is_empty() else WARN)
 	_refresh()
 
 
 func _switch_saved(i: int) -> void:
 	var why := combat.switch_saved_loadout(i)
-	_status.text = why if why != "" else "Switched to Loadout %d." % (i + 1)
+	_say(why if why != "" else "Switched to build %d." % (i + 1), WARN if why != "" else GOOD)
 	working = combat.loadout.copy()
 	_refresh()
 
@@ -233,7 +502,7 @@ func _copy_code() -> void:
 	var code := combat.loadout.to_code(combat.class_id, combat.class_data.pool)
 	DisplayServer.clipboard_set(code)
 	_code_edit.text = code
-	_status.text = "Copied %s. Paste it in Discord for a friend." % code
+	_say("Copied. Paste it in Discord for a friend.", GOOD)
 
 
 func _load_code() -> void:
@@ -243,20 +512,34 @@ func _load_code() -> void:
 		titles[c] = Game.class_title(c)
 	var result := Loadout.from_code(text, combat.class_id, combat.class_data.pool, combat.pool_kinds(), titles)
 	if result.has("error"):
-		_status.text = result["error"]
+		_say(result["error"])
 		return
-	var l: Loadout = result["loadout"]
-	var why := combat.set_loadout(l)
+	var why := combat.set_loadout(result["loadout"])
 	if why != "":
-		_status.text = why
+		_say(why)
 		return
 	working = combat.loadout.copy()
-	_status.text = "Loaded the build into %s." % Game.loadout_book(combat.class_id).current().name
+	_say("Loaded into build %d." % (Game.loadout_book(combat.class_id).active + 1), GOOD)
 	_refresh()
+
+
+## An ability key picks that key instead of casting (U8, U18), or puts the card under the mouse on
+## it (U13). This runs before the game sees the press.
+func _input(event: InputEvent) -> void:
+	if not visible or Settings.is_menu_open() or event is InputEventMouse or get_viewport().gui_get_focus_owner() is LineEdit:
+		return
+	for i in Loadout.SLOT_COUNT:
+		if event.is_action_pressed(Loadout.SLOT_ACTIONS[i]):
+			selected_slot = i
+			if _hovered_card != "":
+				_place(_hovered_card)
+			_refresh()
+			get_viewport().set_input_as_handled()
+			return
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	super._unhandled_input(event)
-	if event.is_action_pressed(&"toggle_loadout") and not _code_edit.has_focus():
+	if event.is_action_pressed(&"toggle_loadout"):
 		toggle()
 		get_viewport().set_input_as_handled()

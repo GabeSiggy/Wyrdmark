@@ -519,8 +519,8 @@ func test_u2_u4_u6_what_a_build_needs() -> void:
 	l.clear_slot(5)
 	check(l.why_invalid(kinds).contains("spender"), "U2 a build with no spender is refused and says so")
 	l = _default(&"stormcaller")
-	l.slots = _without(l.slots, &"core", kinds)
-	check(l.why_invalid(kinds).contains("Core"), "U2 a build with no Core ability is refused and says so")
+	l.slots = _without(l.slots, &"builder", kinds)
+	check(l.why_invalid(kinds).contains("builder"), "U2 a build with no builder is refused and says so")
 	l = _default(&"stormcaller")
 	for i in [7, 8, 9, 10]:
 		l.clear_slot(i)
@@ -529,6 +529,28 @@ func test_u2_u4_u6_what_a_build_needs() -> void:
 	var two := kinds.duplicate()
 	two["tidal_surge"] = &"spender"
 	check(_default(&"stormcaller").is_valid(two), "U4 a build can hold two spenders")
+
+
+func test_u19_ability_art() -> void:
+	var art := AbilityArt.shared()
+	for c: StringName in ClassData.IDS:
+		var pool := ClassData.of(c).load_pool()
+		var looks := {}
+		var missing: Array[String] = []
+		var same: Array[String] = []
+		for f: String in pool:
+			var a := pool[f] as AbilityData
+			var line: Dictionary = art.abilities.get(String(a.id), {})
+			if not art.glyphs.has(line.get("glyph", "")) or not art.schools.has(line.get("tint", "")):
+				missing.append(f)
+				continue
+			var look := "%s %s %s" % [line["glyph"], line["tint"], Loadout.job_of(a)]
+			if looks.has(look):
+				same.append(f)
+			looks[look] = true
+		check(missing.is_empty(), "U19 every %s ability has a picture %s" % [c, missing])
+		check(same.is_empty(), "U19 no two %s icons look the same %s" % [c, same])
+	check(Loadout.KINDS.all(func(k: StringName) -> bool: return art.frames.has(String(k)) and art.glyph_scale.has(String(k))), "U19 every kind of ability has its own outline")
 
 
 func _default(c: StringName) -> Loadout:
