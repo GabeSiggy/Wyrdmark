@@ -486,7 +486,6 @@ func _click_hint(f: String) -> String:
 	return out
 
 
-## Cost, ammo, cast time and cooldown in short words. The action bar tooltip uses it too.
 ## The description. A spender does something different for each rune, so its rune names get their
 ## rune's colour and its pattern names turn gold: that makes the lines easy to scan.
 static func described(c: ClassCombat, a: AbilityData) -> String:
@@ -504,6 +503,7 @@ static func described(c: ClassCombat, a: AbilityData) -> String:
 	return RegEx.create_from_string("= ([^:\\n]+):").sub(text, "= [color=#ffd770]$1[/color]:", true)
 
 
+## Cost, ammo, cast time and cooldown in short words. The action bar tooltip uses it too.
 static func cost_bits(c: ClassCombat, a: AbilityData) -> Array[String]:
 	var bits: Array[String] = []
 	if a.resource_cost > 0:
