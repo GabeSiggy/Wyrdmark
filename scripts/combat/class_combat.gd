@@ -708,13 +708,13 @@ var _follow_zones: Dictionary = {}
 
 ## A zone that moves with `who` and calls `pulse` every `a.tick_seconds`. A new one replaces the old.
 ## Your own zones also show as a buff with the ability's id, so the HUD counts them down.
-func start_follow_zone(a: AbilityData, who: Node3D, radius_m: float, seconds: float, pulse: Callable, on_lost: Callable = Callable(), cloud: bool = false) -> GroundZone:
+func start_follow_zone(a: AbilityData, who: Node3D, radius_m: float, seconds: float, pulse: Callable, look: StringName, on_lost: Callable = Callable()) -> GroundZone:
 	end_follow_zone(a.id)
 	var zone := GroundZone.new()
 	zone.follow = who
 	zone.follows = true
 	zone.on_lost = on_lost
-	zone.has_cloud = cloud
+	zone.look = look
 	zone.radius = radius_m
 	# A hair longer than a whole number of pulses, so rounding never drops the last one.
 	zone.duration = seconds + 0.05
@@ -724,6 +724,9 @@ func start_follow_zone(a: AbilityData, who: Node3D, radius_m: float, seconds: fl
 	player.get_parent().add_child(zone)
 	zone.global_position = who.global_position
 	_follow_zones[a.id] = zone
+	Net.mirror_zone_look(a.id, look, who, radius_m, a.color, seconds)
+	zone.moved.connect(func(z: GroundZone) -> void:
+		Net.mirror_zone_look(a.id, look, z.follow, radius_m, a.color, z.time_left))
 	if who == player:
 		player.auras.apply(a.id, seconds)
 	return zone
@@ -739,6 +742,7 @@ func end_follow_zone(id: StringName) -> void:
 	var z := follow_zone(id)
 	if z != null:
 		z.queue_free()
+		Net.mirror_zone_look(id, &"", player, 0.0, Color.WHITE, 0.0)
 	_follow_zones.erase(id)
 
 

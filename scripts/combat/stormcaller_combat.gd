@@ -602,8 +602,14 @@ func _hammerfall(a: AbilityData, target: EnemyBase) -> void:
 	var parent := player.get_parent()
 	var spent := read_slate()
 	var runes: Array[StringName] = spent["runes"]
-	Fx.streak(parent, target.center() + Vector3(0, 5, 0), target.global_position, a.color, 0.35, 0.3)
-	Fx.burst(parent, target.global_position + Vector3(0, 0.4, 0), a.color, 1.6, 0.35)
+	var ground := target.global_position
+	var tint: Color = Fx.WATER_COLOR if RuneSlate.is_triad_of(runes, &"tide") else Fx.LIGHTNING_COLOR
+	Fx.lightning(parent, ground + Vector3(0, 13, 0), ground, tint, 0.3)
+	Fx.flash(parent, ground + Vector3(0, 1.5, 0), tint, 8.0, 12.0)
+	Fx.ring(parent, ground, tint, 3.0, 0.35)
+	Fx.spray(parent, ground + Vector3(0, 0.3, 0), tint, 32, 9.0)
+	Fx.spray(parent, ground, Fx.STONE_COLOR.darkened(0.3), 12, 6.0, true)
+	Fx.sound(parent, "thunder", ground)
 	for r in runes:
 		if r == &"spark" and not target.is_dead:
 			lightning_hit(target, a.damage, a.chain_targets, a, target.center() + Vector3(0, 6, 0))
@@ -613,12 +619,17 @@ func _hammerfall(a: AbilityData, target: EnemyBase) -> void:
 		Fx.burst(parent, player.center(), Fx.WATER_COLOR, 1.4, 0.4)
 	if spent["triad"] == &"spark":
 		Game.log_text("Shockfront!")
-		Fx.disc(parent, target.global_position, a.radius, Fx.LIGHTNING_COLOR, 0.5)
-		for e in enemies_within(target.global_position, a.radius):
+		Fx.ring(parent, ground, Fx.LIGHTNING_COLOR, a.radius, 0.5)
+		Fx.disc(parent, ground, a.radius, Fx.LIGHTNING_COLOR, 0.35)
+		for e in enemies_within(ground, a.radius):
+			Fx.lightning(parent, ground + Vector3(0, 0.6, 0), e.center(), Fx.LIGHTNING_COLOR, 0.1)
 			deal_damage(e, sp.shockfront_damage, &"lightning", a, "Shockfront")
 	elif spent["triad"] == &"tide":
 		Game.log_text("Breakwater!")
-		Fx.disc(parent, player.global_position, sp.breakwater_radius, Fx.WATER_COLOR, 0.6)
+		Fx.ring(parent, player.global_position, Fx.WATER_COLOR, sp.breakwater_radius, 0.55)
+		Fx.ring(parent, player.global_position, Color(0.8, 0.95, 1.0), sp.breakwater_radius * 0.7, 0.7)
+		Fx.spray(parent, player.global_position, Fx.WATER_COLOR, 40, 11.0)
+		Fx.sound(parent, "wave", player.global_position)
 		for e in enemies_within(player.global_position, sp.breakwater_radius):
 			_soak(e)
 			if not e.is_boss:
@@ -638,7 +649,18 @@ func _skyspear(a: AbilityData) -> void:
 	var spent := read_slate()
 	var runes: Array[StringName] = spent["runes"]
 	var hit := enemies_on_line(from, dir, a.max_range, a.radius)
-	Fx.lightning(player.get_parent(), player.hand_position(), end + Vector3(0, 1.2, 0), a.color, 0.22)
+	var parent := player.get_parent()
+	var wet := RuneSlate.is_triad_of(runes, &"tide")
+	if wet:
+		Fx.wave(parent, from, dir, a.max_range * 0.6, a.radius + 0.6, sp.tidal_bore_seconds)
+		Fx.sound(parent, "wave", from)
+	else:
+		Fx.hurl(parent, &"spear", player.hand_position(), end + Vector3(0, 1.2, 0), Fx.LIGHTNING_COLOR, 0.22, 1.6)
+		Fx.lightning(parent, player.hand_position(), end + Vector3(0, 1.2, 0), Fx.LIGHTNING_COLOR, 0.2)
+		Fx.flash(parent, player.center() + dir * 2.0, Fx.LIGHTNING_COLOR, 6.0, 10.0)
+		Fx.sound(parent, "thunder", from, -4.0)
+	for e in hit:
+		Fx.spray(parent, e.center(), Fx.WATER_COLOR if wet else Fx.LIGHTNING_COLOR, 14, 6.0)
 	for r in runes:
 		for e in hit:
 			if e.is_dead:
@@ -668,7 +690,9 @@ func _returning_bolt(a: AbilityData, from: Vector3, dir: Vector3) -> void:
 		return
 	Game.log_text("Returning Bolt!")
 	Fx.lightning(player.get_parent(), from + dir * a.max_range + Vector3(0, 1.2, 0), from + Vector3(0, 1.2, 0), Fx.LIGHTNING_COLOR, 0.25)
+	Fx.hurl(player.get_parent(), &"spear", from + dir * a.max_range + Vector3(0, 1.2, 0), from + Vector3(0, 1.2, 0), Fx.LIGHTNING_COLOR, 0.22, 1.6)
 	for e in enemies_on_line(from, dir, a.max_range, a.radius):
+		Fx.spray(player.get_parent(), e.center(), Fx.LIGHTNING_COLOR, 12, 6.0)
 		deal_damage(e, sp.returning_bolt_damage, &"lightning", a, "Returning Bolt")
 
 
@@ -710,9 +734,11 @@ func _storm_mantle(a: AbilityData) -> void:
 			deal_damage(e, a.tick_damage * sparks, &"lightning", a)
 			if weave:
 				_soak(e)
-	var zone := start_follow_zone(a, player, a.radius, a.buff_duration + (sp.seacoat_extra_seconds if weave else 0.0), pulse)
+	var zone := start_follow_zone(a, player, a.radius, a.buff_duration + (sp.seacoat_extra_seconds if weave else 0.0), pulse, &"mantle")
 	zone.runes = runes
-	Fx.burst(player.get_parent(), player.center(), a.color, 2.2, 0.6)
+	Fx.ring(player.get_parent(), player.global_position, a.color, a.radius, 0.5)
+	Fx.spray(player.get_parent(), player.global_position, Fx.WATER_COLOR, 24, 7.0)
+	Fx.sound(player.get_parent(), "wave" if tides > sparks else "thunder", player.global_position, -5.0)
 
 
 ## Hanging Storm (SP13): a cloud over the target that keeps striking while you do other things.
@@ -738,12 +764,15 @@ func _hanging_storm(a: AbilityData, target: EnemyBase) -> void:
 			if other != null:
 				struck.append(other)
 		for e in struck:
-			Fx.lightning(player.get_parent(), z.global_position + Vector3(0, 4.6, 0), e.center(), Fx.LIGHTNING_COLOR, 0.13)
+			Fx.lightning(player.get_parent(), z.global_position + Vector3(0, 4.6, 0), e.center(), Fx.LIGHTNING_COLOR, 0.16)
+			Fx.spray(player.get_parent(), e.center(), Fx.LIGHTNING_COLOR, 10, 5.0)
+			Fx.flash(player.get_parent(), e.center(), Fx.LIGHTNING_COLOR, 4.0, 7.0, 0.2)
 			deal_damage(e, a.tick_damage * sparks, &"lightning", a)
 	var on_lost := Callable()
 	if spent["pattern"] == &"weave":
 		on_lost = func() -> Node3D: return _roam_to_next(a)
-	start_follow_zone(a, target, a.radius, a.buff_duration, pulse, on_lost, true)
+	start_follow_zone(a, target, a.radius, a.buff_duration, pulse, &"cloud", on_lost)
+	Fx.sound(player.get_parent(), "thunder", target.global_position, -6.0)
 
 
 func _nearest_fighting(at: Vector3, radius_m: float, skip: EnemyBase = null) -> EnemyBase:

@@ -617,31 +617,39 @@ func _grave_volley(a: AbilityData, target: EnemyBase) -> void:
 	for i in runes.size():
 		var r := runes[i]
 		var from := player.center() + Vector3(0, 1.6, 0) + player.global_basis.x * (i - (runes.size() - 1) * 0.5)
-		Fx.streak(parent, from, target.center(), RUNE_COLORS.get(r, a.color), 0.14, 0.4)
-		if target.is_dead:
-			break
+		Fx.hurl(parent, &"spear", from, target.center(), RUNE_COLORS.get(r, a.color), 0.18 + i * 0.05)
+		Fx.spray(parent, target.center(), RUNE_COLORS.get(r, a.color), 12, 6.0)
 		match r:
 			&"grave":
 				for e: EnemyBase in (group if &"grave" in triads else [target]):
+					if e.is_dead:
+						continue
+					if e != target:
+						Fx.hurl(parent, &"spear", e.global_position + Vector3(0, 9, 0), e.global_position, Fx.GRAVE_COLOR, 0.2 + i * 0.06)
 					deal_damage(e, a.damage, a.school, a)
 			&"bone":
-				deal_damage(target, sp.volley_light_damage, &"physical", a)
+				if not target.is_dead:
+					deal_damage(target, sp.volley_light_damage, &"physical", a)
 			&"blood":
-				deal_damage(target, sp.volley_light_damage, a.school, a)
+				if not target.is_dead:
+					deal_damage(target, sp.volley_light_damage, a.school, a)
 				_heal_share(sp.volley_heal_per_blood)
 	var bones := runes.count(&"bone")
 	if bones > 0 and not target.is_dead:
 		target.auras.apply(&"slowed", sp.volley_slow_seconds, sp.volley_slow_per_bone * bones)
 	if &"grave" in triads:
-		Fx.disc(parent, target.global_position, a.radius, Fx.GRAVE_COLOR, 0.5)
+		Fx.ring(parent, target.global_position, Fx.GRAVE_COLOR, a.radius, 0.5)
+	Fx.sound(parent, "bones" if bones > 0 else "axe", target.global_position, -4.0)
 	if &"bone" in triads and not target.is_boss and not target.is_dead:
+		Fx.spikes(parent, target.global_position, Color(0.93, 0.9, 0.78), 1.4, 9, 1.6, 1.4)
 		target.auras.apply(&"rooted", sp.pinned_seconds)
 	if &"blood" in triads:
 		Game.log_text("Red Tether!")
 		for e in group:
 			if e.is_boss or e.is_dead:
 				continue
-			Fx.streak(parent, player.center(), e.center(), Fx.BLOOD_COLOR, 0.07, 0.6)
+			Fx.lightning(parent, player.center(), e.center(), Fx.BLOOD_COLOR, 0.08)
+			Fx.streak(parent, player.center(), e.center(), Fx.BLOOD_COLOR, 0.09, 0.8)
 			var to := e.global_position - player.global_position
 			to.y = 0.0
 			e.pull_toward(player.global_position + to.normalized() * 2.0, maxf(sp.red_tether_seconds, to.length() / 8.0))
@@ -669,12 +677,10 @@ func _bonewhirl(a: AbilityData) -> void:
 	var weave: bool = spent["pattern"] == &"weave"
 	var pulse := func(z: GroundZone) -> void:
 		var hit := enemies_within(z.global_position, z.radius)
-		Fx.disc(player.get_parent(), z.global_position, z.radius, a.color, 0.35)
-		for i in 3:
-			var angle := Game.time * 9.0 + TAU * i / 3.0
-			var arm := Vector3(cos(angle), 0.0, sin(angle)) * z.radius
-			Fx.streak(player.get_parent(), player.center() + arm * 0.35, player.center() + arm, Fx.STONE_COLOR, 0.16, 0.3)
+		Fx.ring(player.get_parent(), z.global_position, a.color, z.radius, 0.35)
+		Fx.sound(player.get_parent(), "bones", z.global_position, -3.0)
 		for e in hit:
+			Fx.spray(player.get_parent(), e.center(), Fx.GRAVE_COLOR if graves > 0 else Fx.BLOOD_COLOR, 8, 5.0)
 			if graves > 0:
 				deal_damage(e, a.tick_damage * graves, a.school, a)
 			if &"blood" in triads:
@@ -683,12 +689,14 @@ func _bonewhirl(a: AbilityData) -> void:
 			_heal_share(sp.whirl_heal_per_blood * bloods * mini(hit.size(), sp.whirl_heal_max_enemies))
 		if weave:
 			gain_grit(sp.battle_rhythm_grit)
-	var zone := start_follow_zone(a, player, radius_m, a.buff_duration, pulse)
+	var zone := start_follow_zone(a, player, radius_m, a.buff_duration, pulse, &"whirl")
 	zone.runes = runes
 	if &"bone" in triads:
 		zone.ended.connect(func(z: GroundZone) -> void:
 			Game.log_text("Shrapnel!")
-			Fx.burst(player.get_parent(), player.center(), Fx.STONE_COLOR, z.radius, 0.5)
+			Fx.ring(player.get_parent(), player.global_position, Fx.STONE_COLOR, z.radius, 0.4)
+			Fx.spray(player.get_parent(), player.center(), Color(0.93, 0.9, 0.78), 40, 12.0, true)
+			Fx.sound(player.get_parent(), "boulder", player.global_position)
 			for e in enemies_within(z.global_position, z.radius):
 				deal_damage(e, sp.shrapnel_damage, a.school, a, "Shrapnel"))
 
@@ -702,7 +710,13 @@ func _headsmans_due(a: AbilityData, target: EnemyBase) -> void:
 	var power := 1.0
 	if target.health < target.max_health * sp.headsman_threshold:
 		power += sp.headsman_bonus
-	Fx.streak(parent, target.center() + Vector3(0, 3, 0), target.global_position, a.color, 0.3, 0.3)
+	var executing := power > 1.0
+	var tint: Color = Fx.BLOOD_COLOR if executing else Fx.GRAVE_COLOR
+	Fx.hurl(parent, &"axe", target.global_position + Vector3(0, 6.5, 0), target.global_position + Vector3(0, 0.6, 0), tint, 0.16, 1.7 if executing else 1.2)
+	Fx.ring(parent, target.global_position, tint, 4.5 if executing else 3.0, 0.4)
+	Fx.spray(parent, target.center(), tint, 34 if executing else 20, 9.0)
+	Fx.flash(parent, target.center(), tint, 7.0 if executing else 4.0)
+	Fx.sound(parent, "axe", target.global_position)
 	# Dread Sentence and Broken Guard come first, so the chops that follow benefit from the mark.
 	if &"bone" in triads:
 		target.auras.apply(&"grave_mark", sp.broken_guard_seconds)
@@ -718,7 +732,18 @@ func _headsmans_due(a: AbilityData, target: EnemyBase) -> void:
 		_heal_share(sp.headsman_heal_per_blood * power * runes.count(&"blood"))
 	if &"blood" in triads:
 		_heal_share(sp.last_breath_heal * power)
-	if &"grave" in triads and target.is_dead:
-		Game.log_text("Clean Cut: the grave gives back.")
-		for i in sp.clean_cut_runes:
-			slate.carve(&"grave")
+	if &"grave" in triads:
+		if target.is_dead:
+			_clean_cut(target)
+		elif Net.is_client():
+			# The host decides when enemies die, so a friend hears about the kill a moment later.
+			target.died.connect(_clean_cut, CONNECT_ONE_SHOT)
+			get_tree().create_timer(sp.clean_cut_window).timeout.connect(func() -> void:
+				if is_instance_valid(target) and target.died.is_connected(_clean_cut):
+					target.died.disconnect(_clean_cut))
+
+
+func _clean_cut(_killed: EnemyBase) -> void:
+	Game.log_text("Clean Cut: the grave gives back.")
+	for i in sp.clean_cut_runes:
+		slate.carve(&"grave")

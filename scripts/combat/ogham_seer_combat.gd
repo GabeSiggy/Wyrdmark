@@ -846,11 +846,15 @@ func _thornquake(a: AbilityData) -> void:
 	var hawthorn := runes.count(&"hawthorn")
 	var birch := runes.count(&"birch")
 	var rowan := runes.count(&"rowan")
-	Fx.disc(parent, player.global_position, a.radius, a.color, 0.6)
-	for i in 8:
-		var angle := TAU * i / 8.0
-		var at := player.global_position + Vector3(cos(angle), 0.0, sin(angle)) * a.radius * 0.7
-		Fx.streak(parent, at, at + Vector3(0, 1.8, 0), RUNE_COLORS[&"hawthorn"], 0.22, 0.5)
+	var ground := player.global_position
+	var tint: Color = RUNE_COLORS.get(spent["triad"], a.color)
+	Fx.spikes(parent, ground, tint, a.radius, 18, 2.0)
+	Fx.ring(parent, ground, tint, a.radius, 0.4)
+	Fx.spray(parent, ground, Color(0.42, 0.33, 0.22), 26, 8.0, true)
+	Fx.spray(parent, ground, tint, 24, 6.0)
+	Fx.sound(parent, "roots", ground)
+	if birch > 0 or rowan > 0:
+		Fx.ring(parent, ground, Color(0.85, 1.0, 0.8), sp.quake_ally_range, 0.8)
 	if hawthorn > 0:
 		for e in enemies_within(player.global_position, a.radius):
 			deal_damage(e, a.damage * hawthorn, a.school, a)
@@ -908,8 +912,12 @@ func _menhir_land(a: AbilityData, who: Node3D, spent: Dictionary, from: Vector3)
 	var birch := runes.count(&"birch")
 	var rowan := runes.count(&"rowan") * (sp.stoneskin_multiplier if triad == &"rowan" else 1.0)
 	var at := who.global_position
-	Fx.streak(parent, from, unit_center(who), Fx.STONE_COLOR, 0.45, 0.35)
-	Fx.burst(parent, unit_center(who), a.color, 1.6, 0.4)
+	var tint: Color = RUNE_COLORS.get(triad, a.color)
+	Fx.hurl(parent, &"stone", from, unit_center(who), tint, 0.2, 1.3)
+	Fx.ring(parent, at, tint, 3.0, 0.45)
+	Fx.spray(parent, unit_center(who), Fx.STONE_COLOR, 20, 8.0, true)
+	Fx.spray(parent, unit_center(who), tint, 22, 6.0)
+	Fx.sound(parent, "boulder", at)
 	if who is EnemyBase:
 		var e := who as EnemyBase
 		if hawthorn > 0:
@@ -928,7 +936,7 @@ func _menhir_land(a: AbilityData, who: Node3D, spent: Dictionary, from: Vector3)
 			for e in enemies_within(at, a.radius):
 				deal_damage(e, sp.menhir_thorn_damage * hawthorn, a.school, a)
 	if triad == &"hawthorn":
-		Fx.disc(parent, at, a.radius, RUNE_COLORS[&"hawthorn"], 0.5)
+		Fx.spikes(parent, at, RUNE_COLORS[&"hawthorn"], a.radius, 12)
 		for e in enemies_within(at, a.radius):
 			if e != who:
 				deal_damage(e, a.damage * hawthorn * sp.shatterstone_share, a.school, a, "Shatterstone")
@@ -944,7 +952,7 @@ func _walking_grove(a: AbilityData) -> void:
 	var birch := runes.count(&"birch")
 	var hawthorn := runes.count(&"hawthorn")
 	var pulse := func(z: GroundZone) -> void:
-		Fx.disc(player.get_parent(), z.global_position, z.radius, a.color, 0.35)
+		Fx.ring(player.get_parent(), z.global_position, a.color, z.radius, 0.6)
 		if birch > 0:
 			for u in _living_friends_within(z.global_position, z.radius):
 				heal_unit(u, a.heal * birch, false)
@@ -953,12 +961,15 @@ func _walking_grove(a: AbilityData) -> void:
 				deal_damage(e, a.tick_damage * hawthorn, a.school, a)
 				if triad == &"hawthorn":
 					e.auras.apply(&"slowed", a.tick_seconds + 0.5, sp.briar_cloak_slow)
-	var zone := start_follow_zone(a, player, a.radius, a.buff_duration, pulse)
+	var zone := start_follow_zone(a, player, a.radius, a.buff_duration, pulse, &"grove")
 	zone.runes = runes
+	Fx.sound(player.get_parent(), "roots", player.global_position, -4.0)
 	if triad == &"birch":
 		zone.ended.connect(func(z: GroundZone) -> void:
 			Game.log_text("Last Bloom!")
-			Fx.burst(player.get_parent(), player.center(), Fx.NATURE_COLOR, z.radius * 0.6, 0.6)
+			Fx.ring(player.get_parent(), player.global_position, Fx.NATURE_COLOR, z.radius, 0.7)
+			Fx.spray(player.get_parent(), player.center(), Color(1.0, 0.75, 0.85), 44, 9.0)
+			Fx.sound(player.get_parent(), "roots", player.global_position)
 			for u in _living_friends_within(z.global_position, z.radius):
 				heal_unit(u, sp.last_bloom_heal))
 	elif triad == &"rowan":

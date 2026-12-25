@@ -5,6 +5,8 @@ extends Node3D
 ## The class that makes it passes `on_pulse`, which is called with this zone.
 
 signal ended(zone: GroundZone)
+## It lost who it followed and found someone new (Roaming Storm).
+signal moved(zone: GroundZone)
 
 var radius: float = 6.0
 var duration: float = 10.0
@@ -17,8 +19,8 @@ var on_pulse: Callable
 var follow: Node3D = null
 ## Asked for a new node when `follow` dies or is gone. Without it (or with null) the zone ends.
 var on_lost: Callable
-## A dark cloud floating over the middle (Hanging Storm).
-var has_cloud: bool = false
+## What it looks like when it follows someone, see ZoneLook. Empty = only the circle.
+var look: StringName = &""
 ## A standing stone in the middle (Ogham Stone) instead of only a flat circle.
 var has_stone: bool = false
 
@@ -54,8 +56,8 @@ func _ready() -> void:
 	_mat.albedo_color = Color(color, 0.18)
 	fill.material_override = _mat
 	add_child(fill)
-	if has_cloud:
-		_build_cloud()
+	if look != &"":
+		add_child(ZoneLook.build(look, radius, color))
 	if has_stone:
 		var stone := MeshInstance3D.new()
 		var box := BoxMesh.new()
@@ -82,22 +84,6 @@ func contains(p: Vector3) -> bool:
 	return Vector2(p.x - global_position.x, p.z - global_position.z).length() <= radius
 
 
-func _build_cloud() -> void:
-	for i in 5:
-		var puff := MeshInstance3D.new()
-		var sphere := SphereMesh.new()
-		sphere.radius = 1.3 if i == 0 else 0.9
-		sphere.height = sphere.radius * 1.2
-		sphere.radial_segments = 12
-		sphere.rings = 6
-		puff.mesh = sphere
-		var angle := TAU * i / 4.0
-		puff.position = Vector3(0, 5.0, 0) + (Vector3(cos(angle), 0.0, sin(angle)) * 1.3 if i > 0 else Vector3.ZERO)
-		puff.material_override = Greybox.material(Color(0.28, 0.3, 0.4))
-		puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(puff)
-
-
 static func _is_gone(n: Variant) -> bool:
 	return not is_instance_valid(n) or (n as Node).get(&"is_dead") == true
 
@@ -109,6 +95,7 @@ func _process(delta: float) -> void:
 			if follow == null:
 				end()
 				return
+			moved.emit(self)
 		global_position = follow.global_position
 	time_left -= delta
 	_pulse_timer -= delta

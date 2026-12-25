@@ -386,7 +386,7 @@ These replace the slot parts of A160 and A169.
 | A228 | The default builds keep one spender. You add others on the ability screen. | `data/classes/*.tres` `default_loadout` | New |
 | A229 | Hammerfall is the hardest single hit a Stormcaller has, because standing in melee is a risk. | `hammerfall.tres` | New |
 | A230 | Skyspear and Menhir Shot keep your runes when there is nothing to hit. | `stormcaller_combat.gd`, `ogham_seer_combat.gd` | New |
-| A231 | Only one following effect (mantle, cloud, spin, grove) is up at a time. A new one replaces it. | `class_combat.gd` `start_follow_zone` | New |
+| A231 | You can have one of each following effect (mantle, cloud, spin, grove). Using the same spender again replaces its old one. | `class_combat.gd` `start_follow_zone` | New |
 | A232 | Shields from the new spenders stop at 20% of max health in total. | `spender_tuning.tres` | New |
 | A233 | Crown of the Barrow King and Bone Armor work with every Knight spender, not only Barrow Verdict. | `barrow_knight_combat.gd` `spend_slate` | New |
 | A234 | Headsman's Due does 60% more damage below 35% health, and a kill with Clean Cut gives 2 Grave runes back. | `spender_tuning.tres` | New |

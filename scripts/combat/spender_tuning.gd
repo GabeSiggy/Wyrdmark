@@ -69,6 +69,8 @@ extends Resource
 @export var headsman_bonus: float = 0.6
 @export var headsman_heal_per_blood: float = 0.04
 @export var clean_cut_runes: int = 2
+## In co-op the host tells friends about a kill a moment later: how long Clean Cut waits for it.
+@export var clean_cut_window: float = 0.6
 @export var broken_guard_seconds: float = 8.0
 @export var last_breath_heal: float = 0.08
 @export var dread_sentence_grit: float = 15.0
