@@ -75,11 +75,13 @@ Every tell starts when the ability's cast or red telegraph starts, and its relea
 - **V19 Movement you can read.** WHEN the player moves, THEN the legs run the way they move (forward, back, left, right and in between) at a pace that fits the speed. A jump has its own pose, and resting goes down on one knee. Friends see the same.
 - **V20 Every ability moves the body.** WHEN an ability fires, THEN the model swings, throws, thrusts, slams or guards, from how the ability is aimed. The motion starts at once and never delays the hit. Standing still, the whole body joins in; running, the legs keep running. WHILE a cast bar runs, the model holds a casting pose and its staff glows brighter.
 - **V21 Falling.** WHEN the player dies, THEN the model falls on its back and lies there until they stand up again. Rules around death don't change.
-- **V22 Laptop budget for heroes.** GIVEN any look, THEN the model has at most 20,000 triangles and no picture files. \[Guess\] Capes, long hair, braids and beards sway with Godot's own spring bones.
+- **V22 Laptop budget for heroes.** GIVEN any look, THEN the model has at most 20,000 triangles and only the shared surface pictures (V27). \[Guess\] Capes, long hair, braids and beards sway with Godot's own spring bones.
 - **V23 Bosses made in Blender.** GIVEN Brannoc, Morrigh or Hrafnkel spawns, THEN they use a Blender model with the look, body colour and Soaked tint above. Their fights, sizes, hit areas and timings don't change. The name label sits above the mast, bone crown or helm.
 - **V24 Boss tells on a skeleton.** GIVEN a boss tell (V5 to V11), THEN it is an animation stretched to the cast time: the wind-up is up after at most 80% of the cast and waits there until the hit lands. An auto attack swing never cuts a tell short. Every tell still plays by name for friends online.
 - **V25 Bosses fall.** WHEN a boss dies, THEN Brannoc drops to his knees and falls on his face, Morrigh crumples and her runes drop to the floor, and Hrafnkel kneels on his sword. The body stays for 1.6s after that. \[Guess\] Loot, walls and the clear time don't wait for it.
-- **V26 Laptop budget for bosses.** GIVEN a boss, THEN the model has at most 26,000 triangles, 9 separate pieces and no picture files. \[Guess\] Only one boss is fought at a time. Sails, robes, cloaks, hair and beards sway with spring bones.
+- **V26 Laptop budget for bosses.** GIVEN a boss, THEN the model has at most 26,000 triangles, 9 separate pieces and only the shared surface pictures (V27). \[Guess\] Only one boss is fought at a time. Sails, robes, cloaks, hair and beards sway with spring bones.
+- **V27 Each material looks like itself.** GIVEN a class or a Saltgrave boss, THEN its metal, wood, cloth, leather, skin, bone, rope, hair and stone each have their own grain, bumps and shine, so nothing reads as modelling clay. Edges are worn lighter and creases darker. Bosses are more stained than players. \[Guess\] Dyes, body colours and the Soaked tint still show through.
+- **V28 Laptop budget for surfaces.** GIVEN any class or boss, THEN all of them share one set of at most 12 surfaces, each two pictures of 512 by 512. \[Guess\] A script draws the pictures, so nothing is downloaded or licensed.
 
 ## Design (Godot)
 
@@ -89,6 +91,8 @@ Every tell starts when the ability's cast or red telegraph starts, and its relea
 | `scripts/models/brannoc_model.gd`, `morrigh_model.gd`, `hrafnkel_model.gd` | Load each boss and hold its tells as named functions (`windup_harpoon`, `devour_inhale` and so on). |
 | `scripts/models/rigged_boss_model.gd` (`RiggedBossModel`) | Base for the three bosses (V23 to V26): loads the Blender file, gives each boss its own glowing materials, plays, stretches and holds animations. |
 | `scripts/models/sway.gd` (`Sway`) | Spring bones for cloth, hair and beards. Used by the bosses and the classes. |
+| `scripts/models/surfaces.gd` (`Surfaces`) | Which surface each material name wears, how big its pattern is, how metallic and how bumpy (V27). |
+| `tools/make_surfaces.py` | Draws the surface pictures in `assets/textures/surfaces/` (V28). |
 | `scripts/models/devour_vortex.gd` (`DevourVortex`) | The Devour room-suck effect: thin glowing boxes and rune tiles spiralling into her mouth, and three shrinking floor rings. Frees itself when done. |
 | `scripts/models/humanoid_model.gd` (`HumanoidModel`) | Shared people-shaped body plus helms, hoods, beards and weapons. |
 | `scripts/models/trash_model.gd` (`TrashModel`) | One look per trash type, `windup_special()` when a special's cast starts and `release_special()` when it lands (V12). |
@@ -116,13 +120,16 @@ Tell sizes and angles are look-only values, so they live in the model scripts, n
 5. **VT5** Trial of a Blender-made enemy: the Ebbwalker Raider. (V15, V16, V17) *Built.* Gabriel said yes to the rest (2026-12-25): classes first, then the bosses.
 6. **VT6** The three classes in Blender, with every wardrobe look. (V18 to V22) *Built.*
 7. **VT7** Brannoc, Morrigh and Hrafnkel in Blender, with every tell. (V23 to V26) *Built.*
-8. **VT8** The other trash enemies in Blender.
+8. **VT9** Surfaces, worn edges and stains for the bosses and the classes. (V27, V28) *Built.*
+9. **VT8** The other trash enemies in Blender.
 
 ## How to change a Blender model
 
 1. Install the tools once: `pip install bpy numpy` (needs Python 3.13). This is Blender without its window.
 2. Open `tools/blender/ebbwalker_raider.py` and change a number, for example `SHIELD_A` (a shield colour) or `STRIDE` (step length).
 3. Run `python tools/blender/ebbwalker_raider.py`, then open Godot. It picks up the new file by itself.
+
+A colour made with `paint(r, g, b, "wood")` also says what the piece is made of. The kinds are cloth, leather, wood, hide, bone, rope, iron, hairy and stone. To change how a kind looks in the game, edit its line in `scripts/models/surfaces.gd` (pattern size, metal, bumps). To redraw the pictures, change `tools/make_surfaces.py` and run `python tools/make_surfaces.py`.
 
 To add a wardrobe look, add a part to `tools/blender/heroes.py` with `s = part("head_<model_key>")` (or `outfit_`, `weapon_`), then an item with that `model_key` in the cosmetics catalog.
 

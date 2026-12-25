@@ -19,7 +19,7 @@ const SOLID: Array[Array] = [["chest", 0.17, 0.42], ["hips", 0.18, 0.36], ["thig
 
 func build(mail: Color) -> HrafnkelModel:
 	_move_speed = 1.21 * SIZE
-	_load(SCENE, SIZE, mail, {"Eyes": Color(0.55, 0.85, 1.0), "Crown": Color(0.95, 0.75, 0.3), "Blade": Color(0.5, 0.8, 1.0)})
+	_load(SCENE, SIZE, mail, {"Eyes": Color(0.55, 0.85, 1.0), "Crown": Color(0.95, 0.75, 0.3), "Blade": Color(0.5, 0.8, 1.0)}, "Mail")
 	_glow("Crown", CROWN_GLOW, 0.0)
 	_glow("Blade", BLADE_GLOW, 0.0)
 	top = 2.1 * SIZE

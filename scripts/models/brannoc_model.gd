@@ -24,7 +24,7 @@ var _aim_target: Node3D = null
 
 func build(coat: Color) -> BrannocModel:
 	_move_speed = 1.29 * SIZE
-	_load(SCENE, SIZE, coat, {"Eyes": Color(0.4, 1.0, 0.75), "Hot": GLOW})
+	_load(SCENE, SIZE, coat, {"Eyes": Color(0.4, 1.0, 0.75), "Hot": GLOW}, "Cloth")
 	top = 2.55 * SIZE
 	_sway = Sway.add(skeleton, SWAY, [])
 	_harpoon = skeleton.find_child("weapon_harpoon", true, false) as MeshInstance3D

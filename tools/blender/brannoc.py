@@ -14,15 +14,15 @@ import figure  # noqa: E402
 from figure import *  # noqa: E402,F403
 from mathutils import Matrix  # noqa: E402
 
-from kit import Mover, export, keys, material, mix, shade, skeleton  # noqa: E402
+from kit import Mover, export, keys, material, mix, paint, shade, skeleton  # noqa: E402
 
-SKIN = (.44, .56, .52)
-PLANK = (.46, .33, .22)
-RUST = (.52, .34, .24)
-DARK_IRON = (.36, .40, .44)
-KELP, KELP_LIGHT = (.16, .34, .20), (.42, .54, .24)
-OLD_ROPE = (.50, .42, .30)
-SAIL = (.80, .74, .60)
+SKIN = paint(.44, .56, .52, "hide")
+PLANK = paint(.46, .33, .22, "wood")
+RUST = paint(.52, .34, .24, "iron")
+DARK_IRON = paint(.36, .40, .44, "iron")
+KELP, KELP_LIGHT = paint(.16, .34, .20, "hairy"), paint(.42, .54, .24, "hairy")
+OLD_ROPE = paint(.50, .42, .30, "rope")
+SAIL = paint(.80, .74, .60, "cloth")
 
 figure.empty_scene()
 figure.fit(shoulder=(.43, .02, 1.66), elbow=(.62, -.05, 1.29), wrist=(.68, .08, .96), grip=.13, spread=.085,
@@ -183,7 +183,7 @@ def sail(u, v):
     return p + V((.03 * math.sin(v * 5), -.045 - .13 * math.sin(math.pi * v * .8) + .03 * math.sin(u * 16) * v, -.03 - ln * v))
 
 
-s.sheet(sail, 16, 7, .012, SW, color=lambda u, v: shade(mix(SAIL, (.36, .46, .40), .75 * v ** 2), .95 + .08 * (int(u * 8) % 2)), under=(.50, .47, .38))
+s.sheet(sail, 16, 7, .012, SW, color=lambda u, v: shade(mix(SAIL, (.36, .46, .40), .75 * v ** 2), .95 + .08 * (int(u * 8) % 2)), under=paint(.50, .47, .38, "cloth"))
 for i in range(9):
     q = y0.lerp(y1, .05 + .11 * i)
     s.tube([q + V((0, math.cos(a) * .036, math.sin(a) * .036)) for a in [2 * math.pi * k / 7 for k in range(8)]], .008, "mast", color=OLD_ROPE, seg=4, caps=False)

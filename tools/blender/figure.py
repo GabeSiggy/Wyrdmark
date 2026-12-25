@@ -9,26 +9,26 @@ import math
 import bpy
 from mathutils import Vector
 
-from kit import Sculptor, material, shade
+from kit import KINDS, Sculptor, material, of, paint, shade
 
 V = Vector
 X, Y, Z = V((1, 0, 0)), V((0, 1, 0)), V((0, 0, 1))
 WHITE = (1.0, 1.0, 1.0)
 GREY = (0.62, 0.62, 0.62)
-LEATHER = (0.44, 0.27, 0.15)
-DARK_LEATHER = (0.26, 0.17, 0.12)
-IRON = (0.50, 0.54, 0.58)
-BRASS = (0.80, 0.64, 0.36)
-GOLD = (0.96, 0.76, 0.38)
-WOOD = (0.50, 0.33, 0.19)
-DRIFTWOOD = (0.66, 0.56, 0.44)
-BONE = (0.92, 0.87, 0.72)
-ROPE = (0.78, 0.66, 0.42)
-LEAF = (0.34, 0.47, 0.22)
-LEAF_LIGHT = (0.52, 0.58, 0.32)
-LINEN = (0.80, 0.74, 0.60)
-TROUSERS = (0.30, 0.27, 0.25)
-STONE = (0.60, 0.60, 0.56)
+LEATHER = paint(0.44, 0.27, 0.15, "leather")
+DARK_LEATHER = paint(0.26, 0.17, 0.12, "leather")
+IRON = paint(0.50, 0.54, 0.58, "iron")
+BRASS = paint(0.80, 0.64, 0.36, "iron")
+GOLD = paint(0.96, 0.76, 0.38, "iron")
+WOOD = paint(0.50, 0.33, 0.19, "wood")
+DRIFTWOOD = paint(0.66, 0.56, 0.44, "wood")
+BONE = paint(0.92, 0.87, 0.72, "bone")
+ROPE = paint(0.78, 0.66, 0.42, "rope")
+LEAF = paint(0.34, 0.47, 0.22, "leather")
+LEAF_LIGHT = paint(0.52, 0.58, 0.32, "leather")
+LINEN = paint(0.80, 0.74, 0.60, "cloth")
+TROUSERS = paint(0.30, 0.27, 0.25, "cloth")
+STONE = paint(0.60, 0.60, 0.56, "stone")
 
 # ------------------------------------------------------------------ measures
 SH, EL, WR = V((0.232, 0.0, 1.50)), V((0.362, -0.03, 1.245)), V((0.440, 0.045, 1.02))
@@ -71,8 +71,8 @@ def body_bones():
         "neck": ("chest", (0, 0.01, 1.56), (0, 0.03, 1.66)),
         "head": ("neck", (0, 0.03, 1.66), (0, 0.03, 1.95)),
         "beard": ("head", (0, 0.12, 1.67), (0, 0.15, 1.42)),
-        "hair_1": ("head", (0, -0.08, 1.72), (0, -0.12, 1.56)),
-        "hair_2": ("hair_1", (0, -0.12, 1.56), (0, -0.14, 1.36)),
+        "lock_1": ("head", (0, -0.08, 1.72), (0, -0.12, 1.56)),
+        "lock_2": ("lock_1", (0, -0.12, 1.56), (0, -0.14, 1.36)),
         "robe_f": ("hips", (0, 0.12, 1.00), (0, 0.20, 0.30)),
         "robe_b": ("hips", (0, -0.12, 1.00), (0, -0.22, 0.30)),
         "cape_1": ("chest", (0, -0.17, 1.48), (0, -0.21, 1.20)),
@@ -174,6 +174,7 @@ def sleeve(s, rows, mat="Main", color=WHITE, seg=12, power=2.0, only=None):
 
 def hands(s, mat="Skin", color=WHITE, cuff=None, size=1.0, only=None):
     k_ = size
+    color, cuff = of(color, "leather"), cuff and of(cuff, "leather")
     for n, f, sx in SIDES:
         if only and n != only:
             continue
@@ -201,6 +202,7 @@ def hand_bones(bones, *sides):
 def open_hand(s, n, color, joints, claws=None, thick=1.0, long=1.0, mat="Detail"):
     """An empty hand with separate fingers. They point along +Y at rest, so "point" aims them."""
     f = left if n == "l" else V
+    joints, claws = of(joints, "bone"), claws and of(claws, "bone")
     ha, cl, th = "hand_" + n, "claw_" + n, "thumb_" + n
     w0 = WR
     s.loft([{"at": f(w0 + V((0, y, z))), "rx": a * (thick + 1) / 2, "ry": c * thick, "side": X, "front": Z, "bones": ha} for y, z, a, c in ((-.03, .0, .018, .018), (.0, .006, .026, .021), (.05, .008, .043, .019), (.10, .004, .046, .015), (.115, 0, .040, .010))], seg=9, color=color, mat=mat)
@@ -230,6 +232,7 @@ def leg_w(n):
 
 
 def trousers(s, color=TROUSERS, mat="Detail", slim=1.0):
+    color = of(color, "cloth")
     for n, f, sx in SIDES:
         rows = [(1.0, .078, .086, .102), (.88, .100, .094, .108), (.74, .118, .092, .102), (.62, .128, .084, .092), (.54, .134, .076, .084), (.46, .139, .080, .086), (.40, .143, .074, .080), (.30, .148, .062, .068), (.2, .152, .05, .055)]
         s.loft([{"at": (sx * (x + SPREAD), .03 * math.sin((1 - z) * 3), z), "rx": a * slim, "ry": b * slim, "side": X, "front": Y, "bones": leg_w(n)} for z, x, a, b in rows],
@@ -237,6 +240,7 @@ def trousers(s, color=TROUSERS, mat="Detail", slim=1.0):
 
 
 def boots(s, top=.36, color=DARK_LEATHER, cuff=LEATHER, mat="Detail", wide=1.0, buckles=BRASS):
+    color, cuff = of(color, "leather"), of(cuff, "leather")
     for n, f, sx in SIDES:
         ft, sn = "foot_" + n, "shin_" + n
         s.loft([{"at": f((SPREAD + .155, y, z)), "rx": a * wide, "ry": b, "side": X, "front": Z, "bones": ft} for y, z, a, b in
@@ -355,14 +359,15 @@ def walk(stance, step=.62, contact=.58, lift=.11, bob=.022, roll=5.0, arms=.06):
     return at
 
 
-def build_parts(arm, mats):
-    """Turn every part into its own mesh on the skeleton."""
+def build_parts(arm, mats, grime=1.0):
+    """Turn every part into its own mesh on the skeleton. `grime` is how stained and muddy it all is."""
     total = 0
     same = set(parts) & {b.name for b in arm.data.bones}
     assert not same, f"a part and a bone can't share a name, one would be renamed on export: {same}"
+    mats = mats | {k: material(k) for k in KINDS if any(k in sc.mats for sc in parts.values())}
     for name, sc in parts.items():
         used = [m for m in mats if m in set(sc.mats)]
-        me = sc.build(name, arm, {m: mats[m] for m in used}, patchy=.018)
+        me = sc.build(name, arm, {m: mats[m] for m in used}, smooth_angle=32.0, patchy=.018, worn=True, grime=grime)
         n = sum(len(p.vertices) - 2 for p in me.data.polygons)
         total += n
         print(f"{name:24s} triangles {n:6d}  materials {len(used)}")

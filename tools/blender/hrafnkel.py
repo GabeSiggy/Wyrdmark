@@ -14,16 +14,16 @@ import figure  # noqa: E402
 from figure import *  # noqa: E402,F403
 from mathutils import Matrix  # noqa: E402
 
-from kit import Mover, export, keys, material, mix, shade, skeleton  # noqa: E402
+from kit import Mover, export, keys, material, mix, paint, shade, skeleton  # noqa: E402
 
-SKIN = (.60, .72, .76)
-BEARD = (.86, .90, .94)
-CLOAK, CLOAK_IN = (.12, .24, .40), (.07, .11, .18)
-FUR = (.34, .33, .36)
-IRON = (.46, .50, .55)
-TARNISH = (.30, .44, .42)
-OAK = (.34, .25, .18)
-KELP = (.18, .34, .26)
+SKIN = paint(.60, .72, .76, "hide")
+BEARD = paint(.86, .90, .94, "hairy")
+CLOAK, CLOAK_IN = paint(.12, .24, .40, "cloth"), paint(.07, .11, .18, "cloth")
+FUR = paint(.34, .33, .36, "hairy")
+IRON = paint(.46, .50, .55, "iron")
+TARNISH = paint(.30, .44, .42, "iron")
+OAK = paint(.34, .25, .18, "wood")
+KELP = paint(.18, .34, .26, "hairy")
 
 figure.empty_scene()
 figure.fit(shoulder=(.265, .0, 1.51), elbow=(.375, -.07, 1.22), wrist=(.415, .05, .955), grip=.098, spread=.022,

@@ -1,5 +1,5 @@
 extends Node
-## Checks how the player's Blender-made model moves (models spec V18 to V22). Run with:
+## Checks how the player's Blender-made model moves (models spec V18 to V22, V27). Run with:
 ##   godot --headless --path . res://scenes/training_yard.tscn -- --autotest=heroes --class=ogham_seer --fixed-fps 60
 ## With a window it also saves pictures to user://screenshots/heroes/.
 
@@ -90,6 +90,10 @@ func wardrobe() -> void:
 						most = maxi(most, sum)
 	check(missing.is_empty(), "V18 every look has its Blender parts %s" % [missing])
 	check(most <= 20000, "V22 the heaviest look has %d triangles, at most 20000" % most)
+	var hair_bones := ["lock_1", "lock_2"].filter(func(b: String) -> bool: return player().model.skeleton.find_bone(b) >= 0)
+	check(hair_bones.size() == 2, "V22 long hair has bones to sway on")
+	var main := player().model.body_material
+	check(main.albedo_texture != null and main.normal_texture != null, "V27 the outfit has a surface")
 
 
 func run() -> void:

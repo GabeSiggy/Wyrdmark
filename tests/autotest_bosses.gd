@@ -1,10 +1,12 @@
 extends Node
-## Checks the three Blender-made Saltgrave bosses (models spec V23 to V26). Run with:
+## Checks the three Blender-made Saltgrave bosses (models spec V23 to V28). Run with:
 ##   godot --headless --path . res://scenes/saltgrave_barrow.tscn -- --autotest=bosses
 ## With a window it also saves pictures to user://screenshots/bosses/.
 
 const MOST_TRIANGLES := 26000
 const MOST_PIECES := 9
+## Materials that glow or stay smooth on purpose.
+const PLAIN: Array[String] = ["Detail", "Eyes", "Hot", "Maw", "Blade"]
 ## For each boss: its wind-up tells, how long the cast is, the pose that lasts until the hit,
 ## and a bone with the least height it must reach (in metres).
 const WIND_UPS: Dictionary[StringName, Array] = {
@@ -64,6 +66,13 @@ func budget(id: StringName, m: RiggedBossModel) -> void:
 			triangles += mesh.surface_get_array_index_len(i) / 3
 	check(triangles > 5000 and triangles <= MOST_TRIANGLES, "V26 %s has %d triangles, at most %d" % [id, triangles, MOST_TRIANGLES])
 	check(pieces <= MOST_PIECES, "V26 %s has %d pieces, at most %d" % [id, pieces, MOST_PIECES])
+
+	for name: String in m.mats:
+		if name not in PLAIN:
+			var look := m.mats[name]
+			check(look.albedo_texture != null and look.normal_texture != null, "V27 %s's %s has a surface" % [id, name])
+	var pictures := DirAccess.get_files_at(Surfaces.FOLDER)
+	check(Array(pictures).filter(func(f: String) -> bool: return f.ends_with(".import")).size() <= 24, "V28 at most 12 surfaces are shared")
 
 
 func aim_camera(b: BossBase, side: float) -> void:

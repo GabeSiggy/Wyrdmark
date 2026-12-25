@@ -18,7 +18,7 @@ import figure  # noqa: E402
 from figure import *  # noqa: E402,F403
 from mathutils import Matrix  # noqa: E402
 
-from kit import Mover, export, keys, material, mix, shade, skeleton  # noqa: E402
+from kit import Mover, export, keys, material, mix, paint, shade, skeleton  # noqa: E402
 
 figure.empty_scene()
 arm = skeleton("Hero", figure.body_bones())
@@ -112,7 +112,7 @@ s = part("hair_2")
 scalp(s, back=1.70)
 crown_hair(s, .075, 20)
 s = part("hang_2")
-HAIR_W = lambda p: blend(-p.z, [(-1.74, "head"), (-1.62, "hair_1"), (-1.52, "hair_1"), (-1.38, "hair_2"), (9, "hair_2")])  # noqa: E731
+HAIR_W = lambda p: blend(-p.z, [(-1.74, "head"), (-1.62, "lock_1"), (-1.52, "lock_1"), (-1.38, "lock_2"), (9, "lock_2")])  # noqa: E731
 for i in range(13):
     a = math.radians(100 + 160 * i / 12)
     d = V((math.sin(a), math.cos(a), 0))
@@ -273,7 +273,7 @@ for i in range(15):  # kelp and mail curtain at the back
     a = math.radians(98 + 164 * i / 14)
     d = V((math.sin(a), math.cos(a), 0))
     p = V((d.x * .122, .026 + d.y * .142, 1.825))
-    s.spike(p, p + V((d.x * .035, d.y * .03, -.21 * s.rng.uniform(.8, 1.15))), .026, {"head": .6, "neck": .4}, mix((.18, .34, .20), (.42, .56, .24), s.rng.random()), seg=5, flat=.45)
+    s.spike(p, p + V((d.x * .035, d.y * .03, -.21 * s.rng.uniform(.8, 1.15))), .026, {"head": .6, "neck": .4}, mix(paint(.18, .34, .20, "hairy"), (.42, .56, .24), s.rng.random()), seg=5, flat=.45)
 for p, r in (((-.080, .125, 1.885), .015), ((-.098, .100, 1.872), .011), ((-.062, .135, 1.905), .010), ((.10, -.06, 1.90), .014)):
     n = (V(p) - V((0, .026, 1.84))).normalized()
     s.loft([{"at": V(p) + n * h * r, "rx": k * r, "ry": k * r, "up": X, "bones": "head", "color": c} for h, k, c in ((-.3, 1.1, BONE), (.8, .7, BONE), (.8, .5, (.25, .3, .3)))], seg=6, color=BONE)
@@ -547,7 +547,7 @@ for row, (z, off, ln, cnt) in enumerate(((1.50, .046, .120, 24), (1.555, .044, .
         a = 360 * (i + .5 * (row % 2)) / cnt
         p = on_body(a, z, off)
         o = V((p.x, p.y, 0)).normalized()
-        s.spike(p - o * .03 + V((0, 0, .02)), p + o * .050 + V((0, 0, -ln * s.rng.uniform(.8, 1.2))), .034, "chest", mix((.42, .37, .34), (.80, .76, .70), s.rng.random() * .5 + .16 * row), seg=4, flat=.6, bend=o * .022)
+        s.spike(p - o * .03 + V((0, 0, .02)), p + o * .050 + V((0, 0, -ln * s.rng.uniform(.8, 1.2))), .034, "chest", mix(paint(.42, .37, .34, "hairy"), (.80, .76, .70), s.rng.random() * .5 + .16 * row), seg=4, flat=.6, bend=o * .022)
 for sx in (-1, 1):
     s.ball((sx * .105, .190, 1.50), .030, "chest", GOLD, mat="Metal", seg=10, rows=4)
 s.tube([(-.105, .200, 1.49), (-.04, .222, 1.455), (.04, .222, 1.455), (.105, .200, 1.49)], .009, "chest", color=GOLD, mat="Metal", seg=5)
@@ -605,7 +605,7 @@ s = part("weapon_tide_greatsword")
 sword(s, [(.17, .035, .035, .015), (.24, .075, .055, .016), (.40, .048, .060, .015), (.60, .066, .046, .014), (.80, .044, .060, .013), (1.02, .060, .042, .012), (1.22, .038, .046, .010), (1.42, .004, .004, .002)], "Weapon", (.20, .66, .70), (.72, 1.0, .98))
 s.tube([G + V((0, .20 + .10 * k, .012 * math.sin(k * 1.6))) for k in range(12)], [.021] * 10 + [.016, .004], "weapon", mat="GlowStorm", seg=4, flat=.35)
 s.tube([G + V((0, y, z)) for y, z in ((.235, -.165), (.185, -.140), (.150, -.07), (.142, 0), (.150, .07), (.185, .140), (.235, .165))], [.006, .017, .021, .028, .021, .017, .006], "weapon", color=GOLD, mat="Metal", seg=8)
-s.loft([{"at": G + V((0, y, 0)), "rx": .0155, "ry": .0185, "side": X, "front": Z, "bones": "weapon"} for y in (-.25, .14)], seg=8, color=(.18, .30, .36))
+s.loft([{"at": G + V((0, y, 0)), "rx": .0155, "ry": .0185, "side": X, "front": Z, "bones": "weapon"} for y in (-.25, .14)], seg=8, color=paint(.18, .30, .36, "leather"))
 for y in (-.2, -.13, -.05, .05, .11):
     ring(s, y, .021, .006, GOLD)
 s.ball(G + V((0, -.28, 0)), .034, "weapon", (.75, .95, .95), mat="Metal", seg=9, rows=6)
@@ -670,7 +670,7 @@ for k in range(5):
 for y in (-.88, -.10, .10, .82):
     ring(s, y, .026, .011, GOLD)
 
-figure.build_parts(arm, MATS)
+figure.build_parts(arm, MATS, grime=.3)
 
 # ------------------------------------------------------------------ movement
 m = Mover(arm)

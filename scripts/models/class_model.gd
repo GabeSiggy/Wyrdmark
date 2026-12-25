@@ -24,7 +24,7 @@ const UPPER_BODY: Array[String] = ["spine", "chest", "neck", "head", "pauldron_r
 ## Bones that sway (see Sway).
 const SWAY: Array[Array] = [
 	["cape_1", "cape_4", 2.2, 0.5, 2.6, 0.05, true],
-	["hair_1", "hair_2", 2.4, 0.5, 1.6, 0.03, true],
+	["lock_1", "lock_2", 2.4, 0.5, 1.6, 0.03, true],
 	["braid_r", "braid_r", 2.0, 0.45, 1.6, 0.02, false],
 	["braid_l", "braid_l", 2.0, 0.45, 1.6, 0.02, false],
 	["beard", "beard", 3.0, 0.5, 0.8, 0.02, false],
@@ -125,8 +125,11 @@ func _own_material(source: StandardMaterial3D, colors: Dictionary) -> StandardMa
 	var id := source.resource_name
 	var glows := id.begins_with("Glow") or id.begins_with("Focus")
 	if not glows and not colors.has(id):
+		if source.albedo_texture == null:
+			Surfaces.dress(source)
 		return source
 	var m := source.duplicate() as StandardMaterial3D
+	Surfaces.dress(m, "Cloth" if id in ["Main", "Trim"] else "")
 	if glows:
 		m.albedo_color = Color.BLACK
 		m.emission_energy_multiplier = GLOW

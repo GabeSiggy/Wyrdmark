@@ -28,7 +28,8 @@ var _last_position: Vector3
 
 
 ## `glows` is {material name: glow colour}. Those start dark, apart from "Eyes".
-func _load(path: String, size: float, body: Color, glows: Dictionary[String, Color]) -> void:
+## `made_of` is the surface of the "Main" material (see Surfaces).
+func _load(path: String, size: float, body: Color, glows: Dictionary[String, Color], made_of: String = "Cloth") -> void:
 	var scene := (load(path) as PackedScene).instantiate() as Node3D
 	add_child(scene)
 	skeleton = scene.find_children("*", "Skeleton3D")[0] as Skeleton3D
@@ -42,6 +43,7 @@ func _load(path: String, size: float, body: Color, glows: Dictionary[String, Col
 			var id := source.resource_name
 			if not mats.has(id):
 				mats[id] = source.duplicate() as StandardMaterial3D
+				Surfaces.dress(mats[id], made_of if id == "Main" else "")
 				if glows.has(id):
 					mats[id].emission_enabled = true
 					mats[id].emission = glows[id]

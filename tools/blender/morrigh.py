@@ -14,15 +14,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import figure  # noqa: E402
 from figure import *  # noqa: E402,F403
 
-from kit import Mover, export, keys, material, mix, shade, skeleton  # noqa: E402
+from kit import Mover, export, keys, material, mix, paint, shade, skeleton  # noqa: E402
 
-SKIN = (.60, .60, .54)
-SKULL = (.80, .76, .64)
-HAIR = (.62, .62, .68)
-GUM = (.30, .08, .16)
-STONE = (.42, .42, .46)
-FEATHER = (.13, .11, .17)
-OLD_GOLD = (.62, .50, .26)
+SKIN = paint(.60, .60, .54, "hide")
+SKULL = paint(.80, .76, .64, "bone")
+HAIR = paint(.62, .62, .68, "hairy")
+GUM = paint(.30, .08, .16, "hide")
+STONE = paint(.42, .42, .46, "stone")
+FEATHER = paint(.13, .11, .17, "hairy")
+OLD_GOLD = paint(.62, .50, .26, "iron")
 
 figure.empty_scene()
 figure.fit(shoulder=(.165, .0, 1.50), elbow=(.36, -.10, 1.20), wrist=(.44, .10, .90),
