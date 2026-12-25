@@ -149,6 +149,8 @@ func _check_ability_screen(p: Player, hud: Hud, c: ClassCombat) -> void:
 	await _click(_middle(hud._slots[3]["panel"]), MOUSE_BUTTON_RIGHT)
 	check(screen.visible and screen.selected_slot == 3, "U15 right-clicking key 4 on the real bar opens the screen on key 4")
 	# The same with a controller, holding only what a controller has.
+	var scroll := screen._pool_box.get_parent() as ScrollContainer
+	check(screen._pool_box.size.y <= scroll.size.y, "U10 every ability shows without scrolling (%d of %d high)" % [screen._pool_box.size.y, scroll.size.y])
 	await _pad(JOY_BUTTON_DPAD_LEFT)
 	check(screen._tiles.has(get_viewport().gui_get_focus_owner()), "U21 a controller lands on a key of the bar")
 	screen._tiles[3].grab_focus()

@@ -59,7 +59,7 @@ func _build(tile_size: Vector2) -> void:
 	focus.set_expand_margin_all(5 if is_key else 0)
 	add_theme_stylebox_override("focus", focus)
 	add_theme_stylebox_override("hover", hover)
-	var at := Vector2((tile_size.x - icon_size) / 2.0, 0.0 if is_key else 6.0)
+	var at := Vector2((tile_size.x - icon_size) / 2.0, 0.0 if is_key else 5.0)
 	_icon.position = at
 	_icon.size = Vector2(icon_size, icon_size)
 	_icon.pivot_offset = _icon.size / 2.0
@@ -97,8 +97,8 @@ func _build(tile_size: Vector2) -> void:
 	_rune.visible = false
 	add_child(_rune)
 	_name.add_theme_font_size_override("font_size", 14)
-	_name.position = Vector2(0, icon_size + 9)
-	_name.size = Vector2(tile_size.x, tile_size.y - icon_size - 9)
+	_name.position = Vector2(0, icon_size + 7)
+	_name.size = Vector2(tile_size.x, tile_size.y - icon_size - 7)
 	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_name.max_lines_visible = 2
