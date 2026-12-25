@@ -1,6 +1,6 @@
 extends Node3D
 ## The Training Yard: a practice ground with Drenched training dummies, a tide pool,
-## class stones to switch class, sparring dummies that hit back, a sparring partner to heal,
+## sparring dummies that hit back, a sparring partner to heal,
 ## and the portals into Saltgrave Barrow.
 
 var player: Player
@@ -12,7 +12,7 @@ func _ready() -> void:
 	_build_ground()
 	_spawn_dummies()
 	_build_portals()
-	_build_class_corner()
+	_build_sparring_corner()
 	var bench := CarvingBench.new()
 	add_child(bench)
 	bench.position = Vector3(12, 0, 14)
@@ -126,18 +126,9 @@ func _build_portals() -> void:
 	home.position = Vector3(0, 0, 30)
 
 
-## West side: the three class stones, two sparring dummies that hit back and a sparring partner
+## West side: the Mirror, two sparring dummies that hit back and a sparring partner
 ## who keeps taking damage, for tank and healer practice.
-func _build_class_corner() -> void:
-	var x := -12.0
-	for c: StringName in ClassData.IDS:
-		var stone := ClassStone.new()
-		stone.class_id = c
-		stone.color = ClassData.of(c).stone_color
-		add_child(stone)
-		stone.position = Vector3(x, 0, 20)
-		x -= 6.0
-	Greybox.label(self, "CLASS STONES (%s to switch)" % Settings.key_for(&"interact"), Vector3(-18, 5.2, 20), 36)
+func _build_sparring_corner() -> void:
 	# The Mirror: change your look (cosmetics spec K6).
 	var mirror := Mirror.new()
 	add_child(mirror)

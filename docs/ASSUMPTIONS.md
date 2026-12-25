@@ -105,7 +105,7 @@ Ability numbers are in `data/abilities/barrow_knight/` and `data/abilities/ogham
 
 | ID | Assumption | Kind |
 | --- | --- | --- |
-| A56 | **Switching class:** three class stones in the Training Yard (press E). They stand in for a character screen. Your pick is saved. | Confirmed for playtesting |
+| A56 | **Switching class:** three class stones in Runewick (press E; they stood in the Training Yard until 2026-12-25). Your pick is saved. | Confirmed for playtesting |
 | A57 | **Keys** stay the same for every class: 1-6 rotation, R interrupt, Shift movement, T shield or taunt, F defensive. Knight: T is Grave Call (taunt). Seer: T is Rowan Ward. | New |
 | A58 | **Knight health:** 20% more max health than other classes (12,000 at best in slot). | Confirmed by Gabriel |
 | A59 | **Knight damage:** Barrow Cleave 520 to up to 3 enemies in a 120° cone, 5m. Marrow Rend 270 + 70 per second bleed for 12s (6s cooldown); while it bleeds the target takes **5% more damage from everyone** (Rended, the tank's group contribution). Leeching Strike 660 (8s cooldown), heals half. Rot Field 150 per second for 10s, 6m. Melee range 5 to 6m. | New, Rended asked for by Gabriel |
@@ -138,7 +138,7 @@ Ability numbers are in `data/abilities/barrow_knight/` and `data/abilities/ogham
 | A170 | **Cosmetics rule: everything is earned, nothing is sold or gives power.** Every cosmetic lists a source in the game (starter, boss loot, feat, clears, Hard clears or a boss kill) and no cosmetic has a stat. Tested by K14 and K15 in `tests/run_tests.gd`. | Gabriel's lead-designer list, wording New |
 | A171 | **Creation choices:** name 3 to 16 letters with at most one space, ' or -; Build (Slim, Standard, Broad), Height (Short, Average, Tall, looks only, hit box unchanged), 8 skin tones, 5 woad face markings, 6 hair styles, 8 hair colours, 4 beards. All lists and widths in `data/cosmetics/creation.tres`. No body-type choice yet (open question). | New |
 | A172 | **The creation screen opens on first launch** from whatever scene the game started in, and after Begin you go to the hub when it exists, otherwise the Training Yard. `Cosmetics._open_creation_first()`, `Cosmetics.go_home()`. Autotests skip it and play a character called Tester. | New |
-| A173 | **The Mirror** (Training Yard, west of the class stones, E) reopens the creation screen for free. It changes looks and the name, not the class. `scripts/levels/mirror.gd`. | New |
+| A173 | **The Mirror** (Runewick's square and the Training Yard, E) reopens the creation screen for free. It changes looks and the name, not the class. `scripts/levels/mirror.gd`. | New |
 | A174 | **Wardrobe slots:** head, outfit and weapon, plus a main and a trim dye, saved per class. Title is shared by all classes. Opened with **U**. `scripts/ui/wardrobe_panel.gd`. | New |
 | A175 | **Dyes are unlocks, not consumables:** once earned, use them as often as you like (GW2 style). 7 starter dyes, 5 earned. | New |
 | A176 | **Transmog looks unlock when the item first drops for you**, even if your bag is full, and are shared by every class that can wear them. Staffs are Seer and Stormcaller only; the two greatswords are Knight only. | New |
@@ -224,7 +224,7 @@ Numbers are in `data/dungeons/wispmire/bog.tres`. Code is in `scripts/dungeon/bo
 | ID | Assumption | Where | Kind |
 | --- | --- | --- | --- |
 | A110 | The hub is called **Runewick** (*rune* for the world's magic, *wick* from Norse *vík*, a bay). A harbour at dusk: quay south, Rune Square centre, Portal Circle north, Market Row east, Carver's Workshop west, Dummy Yard north-west. | `scripts/levels/runewick.gd` | New |
-| A111 | Runewick is now the **first scene**. Dungeon exit portals and a new Training Yard portal bring you back there. The Training Yard stays for class stones, the tide pool and sparring. | `project.godot`, `scripts/dungeon/dungeon_run.gd`, `scripts/levels/training_yard.gd` | New |
+| A111 | Runewick is where every character arrives (the first scene is now character select). Dungeon exit portals and a new Training Yard portal bring you back there. The Training Yard stays for the tide pool and sparring. | `project.godot`, `scripts/dungeon/dungeon_run.gd`, `scripts/levels/training_yard.gd` | New |
 | A112 | **Gold** comes only from selling gear (White 2 up to Cyan 200) and spare recipes (10) to vendors. Vendors don't buy materials. A new save starts with 0 gold. | `data/hub/runewick.tres` | New |
 | A113 | **Vendor stock:** Ingrid sells Rune Dust (5 for 25 gold), Sigil Shards (40) and Polishing Grit (120). Old Cathal sells four Tidebound recipes (Chest, Legs, Hands, Feet) at 50 gold each, the gearing spec's vendor price. | `data/hub/runewick.tres` | New |
 | A114 | **Enchant recipes:** each Tidebound piece gives +40 of one secondary stat and counts toward the set; it costs 5 Rune Dust (gearing spec). Boss recipes cost the gearing spec's boss cost plus 2 Drowned Salt (Saltgrave's own material); their effects aren't designed yet. Unknown recipes cost 10 Rune Dust and 2 Sigil Shards. | `data/hub/runewick.tres` | Spec + New |
@@ -354,3 +354,13 @@ Fourteen features were built side by side, and some overlapped. These are the ch
 | A204 | Raise Thrall's thrall is a 5,000-health tank bot that lasts 20s and is only in its owner's game in co-op. Raise Thrall is instant (no cast time). | `data/party/barrow_thrall.tres`, `scripts/combat/barrow_knight_combat.gd` | New |
 | A205 | Stone storm: each Gravel Storm pebble fired from inside your stone hits what it meets three times (no spread). Sacred Grove also makes Grind free. | `scripts/combat/ogham_seer_combat.gd` | New |
 | A206 | Number guesses for the new abilities: Ball Lightning 220 a zap, Brine Lance 700, Thorn Sling 300 plus 180 a second, Hawthorn Hedge 150 a second, Shroud gives 0.02 Grit per point soaked, Walk the line heals 600. | `data/abilities/*/`, `data/tuning/loadout_tuning.tres` | New |
+
+## Character select (2026-12-25)
+
+| ID | Assumption | Where | Kind |
+| --- | --- | --- | --- |
+| A209 | Gold, learned enchant recipes, clears, Marks, weekly goals, the Wyrd Cache and Wyrd luck belong to each character. Unlocked cosmetics, rune discoveries and settings are shared. | `scripts/core/game.gd` `save_progress` | New |
+| A210 | You can have up to 10 characters. | `data/cosmetics/creation.tres` (`max_characters`) | New |
+| A211 | A deleted character's file is renamed to `.deleted`, not erased, so it can be rescued by hand. | `scripts/core/character_store.gd` `remove` | New |
+| A212 | Change character isn't possible in a party: you leave the party first. | `scripts/ui/settings_menu.gd` | New |
+| A213 | The class stones stand north-east of Rune Square, behind Market Row. | `scripts/levels/runewick.gd` | New |

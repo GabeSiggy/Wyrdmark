@@ -63,7 +63,7 @@ steps = Array[Dictionary]([{
 "id": "stones",
 "goal": "read",
 "seconds": 8.0,
-"text": "The glowing class stones behind you, to the left of the portals, switch class ({key:interact}). The sparring dummies on the left hit back, for tank and healer practice."
+"text": "The sparring dummies on the left hit back, for tank and healer practice. To try another class, use the class stones in Runewick ({key:interact})."
 }, {
 "id": "portal",
 "goal": "reach",

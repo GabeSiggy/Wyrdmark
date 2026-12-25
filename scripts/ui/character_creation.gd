@@ -1,7 +1,6 @@
 extends Node3D
 ## The character creation screen (cosmetics spec K1 to K6). Also the Mirror's look editor.
 ## Left: name, class and look choices. Right: a turntable preview that rebuilds on every change.
-## Drag with the mouse, or hold Q / E, to turn the preview.
 
 const ROWS: Array[Array] = [
 	["build", "Build", "builds"], ["height", "Height", "heights"], ["skin", "Skin tone", "skin_tones"],
@@ -11,8 +10,10 @@ const ROWS: Array[Array] = [
 
 var look: CharacterLook
 var player_class: StringName = &"stormcaller"
-var preview: ClassModel
-var turntable: Node3D
+var stage: CharacterStage
+var preview: ClassModel:
+	get:
+		return stage.preview
 var options: CreationOptions
 
 var _name_edit: LineEdit
@@ -21,7 +22,6 @@ var _begin: Button
 var _class_buttons: Dictionary = {}
 var _value_labels: Dictionary = {}
 var _swatches: Dictionary = {}
-var _dragging: bool = false
 var _rng := RandomNumberGenerator.new()
 
 
@@ -29,43 +29,22 @@ func _ready() -> void:
 	_rng.randomize()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	options = Cosmetics.options
-	look = CharacterLook.from_save(Cosmetics.look.to_save())
-	player_class = Game.player_class
-	if not Cosmetics.edit_mode and not Cosmetics.has_character:
+	if Cosmetics.edit_mode:
+		look = CharacterLook.from_save(Cosmetics.look.to_save())
+		player_class = Game.player_class
+	else:
+		look = CharacterLook.new()
 		look.randomize_body(options, _rng)
 	look.clamp_to(options)
-	_build_stage()
+	stage = CharacterStage.new()
+	add_child(stage)
 	_build_ui()
 	_rebuild()
 	_refresh_ui()
 
 
-func _build_stage() -> void:
-	Greybox.environment(self, Color(0.16, 0.2, 0.3), Color(0.5, 0.52, 0.55), 0.01, 1.1)
-	Greybox.pillar(self, 2.2, 0.2, Vector3(0, -0.2, 0), Color(0.38, 0.4, 0.42))
-	for x in [-3.2, 3.2]:
-		Greybox.pillar(self, 0.45, 3.2, Vector3(x, 0, -2.5), Color(0.42, 0.44, 0.47))
-		var rune := BoxMesh.new()
-		rune.size = Vector3(0.1, 0.7, 0.05)
-		Greybox.prop(self, rune, Vector3(x, 2.0, -2.05), Color(0.4, 0.9, 1.0), 3.0)
-	var cam := Camera3D.new()
-	cam.fov = 40.0
-	add_child(cam)
-	cam.position = Vector3(-0.9, 1.35, 5.2)
-	cam.look_at(Vector3(-0.9, 1.0, 0))
-	cam.current = true
-	turntable = Node3D.new()
-	add_child(turntable)
-	turntable.position = Vector3(0.0, 0.0, 0.0)
-	turntable.rotation_degrees.y = 200.0
-
-
 func _rebuild() -> void:
-	if preview != null:
-		preview.queue_free()
-	var m := look.model_look(player_class, Game.base_class_look(player_class), options, Cosmetics.catalog)
-	preview = ClassModel.new().build(player_class, m)
-	turntable.add_child(preview)
+	stage.show_character(player_class, look)
 
 
 # ------------------------------------------------------------ UI
@@ -97,7 +76,7 @@ func _build_ui() -> void:
 	box.add_child(_name_edit)
 	_name_error = _label("", 13, Color(1, 0.5, 0.45))
 	box.add_child(_name_error)
-	box.add_child(_label("Class" + ("  (change it at the class stones)" if Cosmetics.edit_mode else ""), 15))
+	box.add_child(_label("Class" + ("  (change it at Runewick's class stones)" if Cosmetics.edit_mode else ""), 15))
 	var classes := HBoxContainer.new()
 	box.add_child(classes)
 	for c: StringName in ClassData.IDS:
@@ -124,6 +103,12 @@ func _build_ui() -> void:
 		cancel.text = "Cancel"
 		cancel.pressed.connect(Cosmetics.cancel_edit)
 		buttons.add_child(cancel)
+	elif Game.store != null and not Game.store.ids().is_empty():
+		# CH3: with other characters saved you can change your mind.
+		var back := Button.new()
+		back.text = "Back"
+		back.pressed.connect(func() -> void: get_tree().change_scene_to_file(Game.CHARACTER_SELECT))
+		buttons.add_child(back)
 	_begin = Button.new()
 	_begin.text = "Save" if Cosmetics.edit_mode else "Begin"
 	_begin.pressed.connect(begin)
@@ -226,19 +211,3 @@ func begin() -> void:
 	if CharacterLook.name_problem(look.char_name, options.name_min_length, options.name_max_length) != "":
 		return
 	Cosmetics.finish_creation(look, player_class)
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		_dragging = event.pressed
-	elif event is InputEventMouseMotion and _dragging:
-		turntable.rotation.y += event.relative.x * 0.01
-
-
-func _process(delta: float) -> void:
-	if _name_edit != null and _name_edit.has_focus():
-		return
-	if Input.is_key_pressed(KEY_Q):
-		turntable.rotation.y -= delta * 2.0
-	if Input.is_key_pressed(KEY_E):
-		turntable.rotation.y += delta * 2.0
