@@ -9,7 +9,7 @@ extends Node
 ##          --film (every stop is a moving shot, saved as numbered frames; add --fixed-fps 30
 ##          before the two dashes. A stop may give "from2", "to2", "seconds", "tells" and "extra".
 ##          "play": true stands the player at "from" and uses the game's own camera)
-##          "open": true opens every gate first
+##          "open": true opens every gate first, "empty": true hides enemies and bosses)
 ## Headless (as in tests/check.sh) it takes no pictures: it checks the scenery rules instead.
 
 ## Shadow lamps the player can be near at once (E2).
@@ -81,6 +81,8 @@ func _pictures() -> void:
 			await get_tree().create_timer(7.0).timeout
 		if s.has("extra"):
 			get_tree().set_group(&"scenery_extra", &"visible", bool(s["extra"]))
+		if s.get("empty", false):
+			get_tree().set_group(&"enemies", &"visible", false)
 		if _tells or s.get("tells", false):
 			_draw_tells(level, cam)
 		for i in 4 if not _tells else 45:
