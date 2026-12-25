@@ -351,6 +351,32 @@ func test_d32_pack_fury() -> void:
 	check(is_equal_approx(ThreatMath.pack_fury_multiplier(20, d.pack_fury_free_enemies, d.pack_fury_per_enemy, d.pack_fury_cap), 1.36), "D32 Pack Fury caps at +36%")
 
 
+## Every enemy that names a Blender model gets one the game can drive (models spec V15 to V17).
+func test_rigged_enemy_models() -> void:
+	var found := 0
+	for file: String in DirAccess.get_files_at("res://data/enemies"):
+		var d := load("res://data/enemies/" + file.trim_suffix(".remap")) as EnemyData
+		if d == null or d.rigged_model == null:
+			continue
+		found += 1
+		var scene := d.rigged_model.instantiate()
+		var meshes := scene.find_children("*", "MeshInstance3D")
+		check(meshes.size() == 1, "V16 %s is one mesh" % d.id)
+		var mesh := (meshes[0] as MeshInstance3D).mesh as ArrayMesh
+		var triangles := 0
+		var materials: Array[String] = []
+		for i: int in mesh.get_surface_count():
+			triangles += mesh.surface_get_array_index_len(i) / 3
+			materials.append(mesh.surface_get_material(i).resource_name)
+		check(triangles <= 15000, "V16 %s has %d triangles, at most 15000" % [d.id, triangles])
+		check(materials.size() <= 4 and "Body" in materials and "Weapon" in materials, "V16 %s has the materials the game colours: %s" % [d.id, materials])
+		var moves := scene.find_child("AnimationPlayer") as AnimationPlayer
+		for id: String in ["idle", "run", "windup", "release", "swing", "death"]:
+			check(moves != null and moves.has_animation(id), "V17 %s has the animation %s" % [d.id, id])
+		scene.free()
+	check(found > 0, "V15 at least one enemy uses a Blender model")
+
+
 func test_pull_pressure_data() -> void:
 	var raider := load("res://data/enemies/ebbwalker_raider.tres") as EnemyData
 	var wight := load("res://data/enemies/barrow_wight.tres") as EnemyData

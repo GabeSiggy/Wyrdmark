@@ -17,6 +17,8 @@ extends Resource
 @export var body_color: Color = Color(0.5, 0.5, 0.5)
 @export var body_height: float = 2.0
 @export var body_radius: float = 0.5
+## A model made in Blender (assets/models/*.glb). Empty = the shapes-in-code model (models spec V15).
+@export var rigged_model: PackedScene = null
 
 @export_group("Special ability")
 ## cleave, harpoon, brine_bolt, grave_chill, keen, ward_glyph, shell_up, strangle, spray, none
