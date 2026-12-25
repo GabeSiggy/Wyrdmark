@@ -344,7 +344,7 @@ func _refresh_pool(kinds: Dictionary) -> void:
 	_key_title.text = "1.  %s the key you want to change" % ("Press A on" if pad else "Click")
 	_tip.text = "Press X on a key to empty it.\nB goes back." if pad else "Drag to swap keys.\nRight-click a key to empty it."
 	var pick := "2.  Press A on" if pad else "2.  Click"
-	_pick_title.text = pick + " a passive for this slot" if passive else pick + " an ability to put on %s" % Settings.key_for(Loadout.SLOT_ACTIONS[selected_slot])
+	_pick_title.text = pick + " a passive for this slot" if passive else pick + (" an ability to put on %s" if pad else " an ability to put on key %s") % Settings.key_for(Loadout.SLOT_ACTIONS[selected_slot])
 	var made_for := "%s|%s|%s" % [passive, range_filter, _search.text]
 	if made_for != _cards_for:
 		_cards_for = made_for
