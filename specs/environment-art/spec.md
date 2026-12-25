@@ -63,6 +63,8 @@ The other choice was a free asset pack (such as Kenney or Quaternius). We can st
 - **E11 Training Yard.** GIVEN the yard, THEN a palisade shows where it ends, and each practice area has its own ground.
 - **E12 Straw dummies.** Training dummies look like straw dummies, and the ones that hit back look different from the ones that don't.
 - **E13 Saltgrave Barrow.** GIVEN the seven areas, THEN each has its own colours and landmark, so a player can say where they are from one look.
+- **E18 Six ways in** (2026-12-25). GIVEN any of the barrow's six starting spots, THEN it has its own landmark and light, and only that spot's areas are built, so the other five cost nothing.
+- **E19 Mountains** (Gabriel, 2026-12-25: "more detail"). GIVEN a far mountain, THEN it is a range and not a cone: jagged crests, shoulders, gullies and ridges, dark rock on steep faces, snow by height and slope, and woods at its foot where the land is green.
 - **E14 Readable bog ground.** GIVEN a bog, THEN peat is dark brown, pools are dark water with reeds, and stone is pale flagstones.
 - **E15 Wispmire walk-through.** GIVEN the Wispmire portal in Runewick, WHEN a player walks in, THEN they can walk the whole route, from the Mirefoot to the Court Under the Hill, with bog ground and fog working and no enemies. A portal at each end leads home. \[Guess: sizes are a first try and may change when the fights are built.\]
 
@@ -108,7 +110,7 @@ Dec 25, 2026. Checked against the design review and level design checklists of [
 
 ## Open questions for Gabriel
 
-- [ ] The skies are now bolder: gold over the cove, violet over Morrigh and the fae court. Too much, or right?
+- [x] The skies are now bolder: gold over the cove, violet over Morrigh and the fae court. Too much, or right? **Gabriel, 2026-12-25: "The skies look great!"**
 - [ ] Runewick is always dusk with northern lights. Keep it, or should it be daytime?
 - [ ] The barrow is open to the sky, so the camera never bumps into a roof. Would you rather have a closed, darker barrow with a camera that zooms in?
 - [ ] Is the low-poly look right, or do you want it chunkier (AdventureQuest 3D) or softer (Fellowship)?

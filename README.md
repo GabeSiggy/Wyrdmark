@@ -153,7 +153,7 @@ To stop the game, close its window or press **F8** in the editor.
 
 ## Play with friends (online co-op, up to 3)
 
-One of you **hosts**; up to two friends **join**. Everyone needs the same version of the game (the same branch).
+One of you **hosts**; up to four friends **join**. Everyone needs the same version of the game (the same branch).
 
 1. **Host:** in Runewick or the Training Yard press **O** to open the Party panel, type your name, and click **Host**. The panel shows your address (for example `192.168.1.20`).
 2. **Friends:** press **O**, type your name and the host's address in *Host address*, and click **Join**. Within a few seconds you appear next to each other and a small health list of the party shows on the left.

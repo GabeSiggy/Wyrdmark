@@ -1,10 +1,10 @@
-# Feature spec: online co-op (1 to 3 players)
+# Feature spec: online co-op (1 to 5 players)
 
 Dec 20, 2026 · Gabriel Sigman
 
 ## Overview
 
-Play Wyrdmark with up to 2 friends over the internet. One friend **hosts** (their game runs the world), and up to 2 friends **join** by typing the host's address. This uses Godot's built-in networking (ENet, a fast game protocol over UDP). Steam lobbies (join through your Steam friends list, no addresses) come later and only replace the "how you find each other" part.
+Play Wyrdmark with up to 4 friends over the internet. One friend **hosts** (their game runs the world), and up to 4 friends **join** by typing the host's address. This uses Godot's built-in networking (ENet, a fast game protocol over UDP). Steam lobbies (join through your Steam friends list, no addresses) come later and only replace the "how you find each other" part.
 
 \[Guess\] marks a call made without Gabriel. Assumptions are logged as A100 to A109 in `docs/ASSUMPTIONS.md`.
 
@@ -15,7 +15,7 @@ Play Wyrdmark with up to 2 friends over the internet. One friend **hosts** (thei
 - Every system built later (hub, open zone, group roles, new dungeons) can plug in by following a short list of conventions (see "Conventions for other features").
 - Solo play is unchanged and needs no network.
 
-**Out of scope for now:** Steam lobbies and the Steam friends list, a dedicated server, joining a dungeon already in progress, voice or text chat, anti-cheat, more than 3 players.
+**Out of scope for now:** Steam lobbies and the Steam friends list, a dedicated server, joining a dungeon already in progress, voice or text chat, anti-cheat, more than 5 players.
 
 ## Words used here
 
@@ -31,8 +31,8 @@ Play Wyrdmark with up to 2 friends over the internet. One friend **hosts** (thei
 
 - **N1 Host.** GIVEN a player in the Training Yard (or the hub) WHEN they open the Party panel (O) and press Host THEN their game listens on port 24680 \[Guess\], shows "Hosting" and their address, and they become party leader.
 - **N2 Join.** GIVEN a host is listening WHEN a friend types the host's address in the Party panel and presses Join THEN within 5s both see each other in the party list with name and class, and the friend's game loads the scene the host is in.
-- **N3 Party size.** GIVEN 1, 2 or 3 players are connected THEN `Game.party_size` on every machine equals that number, so enemy health, damage, pack sizes and boss variants scale exactly as the dungeon spec says.
-- **N4 Three max.** GIVEN 3 players are connected WHEN a 4th tries to join THEN they are refused with "The party is full (3 players)".
+- **N3 Party size.** GIVEN 1 to 5 players are connected THEN `Game.party_size` on every machine equals that number, so enemy health, damage, pack sizes and boss variants scale exactly as the dungeon spec says.
+- **N4 Five max** (3 until 2026-12-25)**.** GIVEN 5 players are connected WHEN a 6th tries to join THEN they are refused with "The party is full (5 players)".
 - **N5 No joining mid-dungeon.** GIVEN the host is inside a dungeon WHEN someone tries to join THEN they are refused with "Your friend is in a dungeon. Join when they are back in town." \[Guess\]
 - **N6 Version check.** GIVEN a friend runs a different game version WHEN they join THEN they are refused with a message naming both versions.
 - **N7 Leaving.** GIVEN a party WHEN a client leaves or drops THEN everyone else sees "<name> left the party", their character disappears and `party_size` drops (enemies already spawned keep their health) \[Guess\]. WHEN the host leaves THEN clients see "The host closed the party" and go back to the Training Yard solo.

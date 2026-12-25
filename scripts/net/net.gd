@@ -1,7 +1,7 @@
 extends Node
-## Autoload "Net": online co-op for up to 3 players (spec specs/online-coop/spec.md).
+## Autoload "Net": online co-op for up to 5 players (spec specs/online-coop/spec.md).
 ##
-## One friend hosts and runs the world (enemies, bosses, the dungeon run). Up to two friends join
+## One friend hosts and runs the world (enemies, bosses, the dungeon run). Up to four friends join
 ## by address. Each player's own game runs their own character in full, so it feels as responsive
 ## as solo; the host's game is the authority for everything else.
 ##

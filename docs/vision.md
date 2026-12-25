@@ -47,12 +47,12 @@ The feeling we want, in order of priority:
 
 The game is built for one friend group of about 5 to 10 people, with content tuned for a Fellowship-style party of 4. That is "MMO-style", not massively multiplayer: a shared persistent world where you see your friends, not thousands of strangers.
 
-**Starting point:** Gabriel plays solo at first, then 1 to 2 friends join. The 4-player party is the long-term target; the v1 dungeon scales for 1 to 3 players.
+**Starting point:** Gabriel plays solo at first, then 1 to 2 friends join. The v1 dungeon scales for 1 to 5 players (widened from 3 on 2026-12-25).
 
-**Dungeons scale by player count.** Each dungeon is one zone that adapts to the party size (1 to 3 players in v1). Smaller or larger parties get different paths, routes or starting spots, and different or tweaked boss mechanics.
+**Dungeons scale by player count.** Each dungeon is one zone that adapts to the party size (1 to 5 players). Smaller or larger parties get different paths, routes or starting spots, and different or tweaked boss mechanics.
 
 - **\[GUESS\]** One shared loot table across party sizes.
-- **Suggestion for v1:** one route with boss mechanic tweaks per party size; extra routes and starting spots come later.
+- **Decided 2026-12-25:** Saltgrave Barrow has two possible starting spots for each of these party sizes: 1 or 2, 3 or 4, and 5. See `specs/saltgrave-barrow/spec.md`, "Starting spots".
 
 | Group shape | Size | What it plays | Inspired by |
 | --- | --- | --- | --- |
