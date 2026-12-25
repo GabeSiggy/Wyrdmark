@@ -1348,6 +1348,7 @@ func test_s2_s3_settings_saved_and_clamped() -> void:
 	s.invert_pad_y = true
 	s.telegraph_palette = 1
 	s.extra_scenery = false
+	s.show_fps = true
 	s.tutorial_state = &"skipped"
 	InputSetup.bind_key(s.bindings, &"rest", KEY_Z)
 	var cfg := ConfigFile.new()
@@ -1361,6 +1362,9 @@ func test_s2_s3_settings_saved_and_clamped() -> void:
 	check(is_equal_approx(s2.ui_scale, 1.25) and is_equal_approx(s2.mouse_sensitivity, 1.7) and s2.invert_pad_y, "S2 settings survive save and load")
 	check(s2.telegraph_palette == 1 and s2.tutorial_state == &"skipped" and s2.bindings[&"rest"]["keys"] == [KEY_Z], "S2 palette, tutorial and keys survive save and load")
 	check(s.extra_scenery != SettingsData.from_defaults(t).extra_scenery and s2.extra_scenery == false, "E6 the Extra scenery switch survives save and load")
+	check(s2.show_fps, "S29 the frame rate switch survives save and load")
+	var frames: Array[Vector2] = [Vector2(0.01, 0), Vector2(0.01, 0), Vector2(0.02, 0)]
+	check(FrameRateLabel.summary(frames) == "75 FPS, slowest 50", "S29 the frame rate is the average, with the slowest frame beside it")
 	cfg2.set_value("display", "ui_scale", 9.0)
 	cfg2.set_value("controller", "deadzone", -1.0)
 	cfg2.set_value("accessibility", "telegraph_palette", 42)
