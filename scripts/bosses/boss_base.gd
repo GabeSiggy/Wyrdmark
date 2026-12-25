@@ -215,7 +215,7 @@ func melee(delta: float, p: Player, damage: float, interval: float = 2.0) -> voi
 	var t := attack_target()
 	if t != null:
 		_melee_at(delta, t, damage, interval)
-	elif p != null:
+	elif p != null and not is_hidden(p):
 		_melee_at(delta, p, damage, interval)
 
 

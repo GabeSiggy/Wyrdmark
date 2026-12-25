@@ -1743,3 +1743,13 @@ func test_sound_volume_setting() -> void:
 	check(back.sound_volume == 1.0, "S27 the volume can't go over 100%")
 	var feel := Sfx.tuning()
 	check(feel.cast_volume_db < feel.hit_volume_db, "G3 cast sounds are quieter than hits")
+
+
+## A yard tip names abilities as {ability_id}, shown as the key it is on.
+func test_yard_hints_name_real_abilities() -> void:
+	var token := RegEx.create_from_string("\\{(\\w+)\\}")
+	for id in ClassData.IDS:
+		var cd := ClassData.of(id)
+		var ids: Array = cd.load_pool().values().map(func(a: AbilityData) -> StringName: return a.id)
+		for m in token.search_all(cd.yard_hint):
+			check(StringName(m.get_string(1)) in ids, "%s's yard tip names a real ability (%s)" % [id, m.get_string(1)])

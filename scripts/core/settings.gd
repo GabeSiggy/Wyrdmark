@@ -54,7 +54,7 @@ func apply(save_too: bool = false) -> void:
 	data.clamp_all(tuning)
 	InputSetup.apply(data.bindings, data.deadzone)
 	var root := get_tree().root
-	root.content_scale_factor = data.ui_scale
+	root.content_scale_factor = data.ui_scale * tuning.ui_base_scale
 	AudioServer.set_bus_mute(0, data.sound_volume <= 0.0)
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(data.sound_volume, 0.001)))
 	if DisplayServer.get_name() != "headless":

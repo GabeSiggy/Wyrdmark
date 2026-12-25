@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"rootbind"
+display_name = "Rootbind"
+tooltip = "Aimed, 20s cooldown. Roots the first enemy where you face for 4s. Bosses are too strong to hold."
+color = Color(0.5, 0.4, 0.25, 1)
+cooldown = 20.0
+targeting = 4
+max_range = 30.0
+buff_duration = 4.0
+school = &"nature"
+is_builder_or_filler = false
+snaps_action_camera = true
+slot_kind = "flex"
+range_style = "ranged"

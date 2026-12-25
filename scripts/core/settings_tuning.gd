@@ -4,6 +4,9 @@ extends Resource
 ## Settings and onboarding spec S3, S8, S10, S11, S13, S14 and S20.
 
 @export_group("UI scale (S8)")
+## The size "100%" really is. Gabriel (2026-12-24): everything was too big, so the whole UI is
+## drawn at this size and the player's slider multiplies it. Applies to old saves too.
+@export var ui_base_scale: float = 0.8
 @export var ui_scale_default: float = 1.0
 @export var ui_scale_min: float = 0.75
 @export var ui_scale_max: float = 1.3

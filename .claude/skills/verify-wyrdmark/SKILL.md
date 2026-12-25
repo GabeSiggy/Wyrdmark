@@ -22,7 +22,7 @@ Run the tests for what you changed while you work, and everything once before th
 | You changed | Run |
 | --- | --- |
 | Pure rules (loot, cooldowns, runes, saves) | `unit` |
-| A class or ability | `classes-knight classes-seer pool-stormcaller pool-knight pool-seer queue mana` |
+| A class or ability | `classes-knight classes-seer pool-stormcaller pool-knight pool-seer combos-stormcaller combos-knight combos-seer queue mana` |
 | Bosses, enemies, the dungeon | `dungeon dungeon-knight dungeon-seer unwriting fixes marks models` |
 | Threat, party buffs, bots | `group-knight group-seer` |
 | Hub, shops, weekly goals | `hub weekly` |

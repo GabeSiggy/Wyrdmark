@@ -125,7 +125,7 @@ func cancel_edit() -> void:
 func open_mirror() -> void:
 	if Net.is_online():
 		# The creation screen is its own scene, so using it would drop you out of the party's world.
-		Game.announce("Leave the party to use the Mirror. Your Wardrobe (U) still works.", Color(1.0, 0.8, 0.5))
+		Game.announce("Leave the party to use the Mirror. Your Wardrobe (%s) still works." % Settings.key_for(&"toggle_wardrobe"), Color(1.0, 0.8, 0.5))
 		return
 	edit_mode = true
 	var scene := get_tree().current_scene

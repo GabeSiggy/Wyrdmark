@@ -238,7 +238,7 @@ func _build_general() -> void:
 	_slider(page, "Field of view", t.fov_min, t.fov_max, 1.0, func() -> float: return d.fov, func(x: float) -> void: d.fov = x, func(x: float) -> String: return "%d°" % int(x))
 	_check(page, "Fullscreen", func() -> bool: return d.fullscreen, func(on: bool) -> void: d.fullscreen = on)
 	_check(page, "V-Sync (smoother, caps frame rate to the screen)", func() -> bool: return d.vsync, func(on: bool) -> void: d.vsync = on)
-	_check(page, "Show the controls panel (H) when a level starts", func() -> bool: return d.show_help_on_start, func(on: bool) -> void: d.show_help_on_start = on)
+	_check(page, "Show the controls panel (%s) when a level starts" % Settings.key_for(&"toggle_help"), func() -> bool: return d.show_help_on_start, func(on: bool) -> void: d.show_help_on_start = on)
 
 
 func _build_controls() -> void:

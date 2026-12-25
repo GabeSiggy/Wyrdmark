@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"sacred_grove"
+display_name = "Sacred Grove"
+tooltip = "Ultimate, 3 min cooldown, off the global cooldown. For 15s you take a tree-spirit form: Pebbles cost nothing, every Pebble Shot also plants a Seed Pebble, and Grind makes Amber Dust. Dust Scatter with Amber Dust also removes a harmful effect from each ally it hits."
+color = Color(0.55, 0.95, 0.5, 1)
+cooldown = 180.0
+on_gcd = false
+targeting = 2
+buff_duration = 15.0
+is_builder_or_filler = false
+slot_kind = "ultimate"
+range_style = "any"
+pairs_with = Array[StringName]([&"pebble_shot", &"dust_scatter"])

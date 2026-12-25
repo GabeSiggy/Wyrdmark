@@ -36,7 +36,7 @@ func setup(c: ClassCombat) -> void:
 		var b := GameWindow.button("Loadout %d" % (i + 1), func() -> void: _switch_saved(idx), 100)
 		head.add_child(b)
 		_saved_buttons.append(b)
-	head.add_child(GameWindow.button("Close (P)", close, 90))
+	head.add_child(GameWindow.button("Close (%s)" % Settings.key_for(&"toggle_loadout"), close, 90))
 	# Body: slots on the left, pool on the right
 	var body := HBoxContainer.new()
 	body.add_theme_constant_override("separation", 14)

@@ -126,7 +126,7 @@ To stop the game, close its window or press **F8** in the editor.
 
 **The Rune Slate.** Your builders carve runes into 3 slots (shown above the action bar). Call the Thunderhead (6) reads them in order: each Spark calls a sky strike that can arc to Soaked enemies near the target; each Tide spreads Soaked around the target. A full Slate also gives a bonus: **3 Sparks = Thunderstorm** (hits every Soaked enemy), **3 Tides = Whirlpool** (pulls enemies together), **a mix = Electrified Water** (a shocking puddle).
 
-**Loadouts and builds.** Press **P**. Click a slot on the left, then an ability on the right to put it there; right-click a slot to empty it. Core, Movement and Guard slots can't be left empty, and the Spender, Interrupt and Role slots always hold your class's own ability. Each class has more abilities than slots, so you can build for melee, ranged or a mix (try the Show: Melee filter). Changes save at once. You can't change your loadout in combat or inside a locked boss arena. **Copy build code** puts a short code like `WM1-SC-12B4356789A0-CD-C` on your clipboard for a friend; they paste it in the box and click **Load code**.
+**Loadouts and builds.** Press **P**. Click a slot on the left, then an ability on the right to put it there; right-click a slot to empty it. Core, Movement and Guard slots can't be left empty, and the Spender, Interrupt and Role slots always hold your class's own ability. Each class has more abilities than slots, so you can build for melee, ranged or a mix (try the Show: Melee filter). Changes save at once. The bar shows as two rows: keys 1 to 6 on the bottom, Q R T F G above, and your movement ability (Shift) as a small icon on the left. You can't change your loadout in combat or inside a locked boss arena. **Copy build code** puts a short code like `WM1-SC-12B4356789A0-CD-C` on your clipboard for a friend; they paste it in the box and click **Load code**.
 
 **Carving runes.** Bosses drop rune stones. In Runewick or the Training Yard, press **E** at the **carving bench**. Pick a gear piece from your bag and a rune stone. One rune just adds its stat. A second rune **fuses** with the first into something new, but you won't know what until you try: undiscovered results show as **???**. Each pair can roll 5 outcomes (Plain 60%, Twisted 30%, Overcharged 6%, Blessed 3%, Mythic 1%). Every outcome you roll goes into your recipe book (**J**) for all your characters. A fused piece is maxed until you **polish** it with Polishing Grit, which wipes its runes. Runes don't change your combat numbers yet; that comes with the stat system.
 
@@ -205,4 +205,13 @@ To **watch** a self-playing test, start it with a window:
 godot --path . res://scenes/saltgrave_barrow.tscn -- --autotest=dungeon
 ```
 
-How the tools, checks and rules fit together is in `docs/engineering.md`.
+Add `--mark=N` to any dungeon run to start at Mark N, and `--affixes=a,b` to force affixes whatever the week.
+
+## How we work (Spec Driven Development)
+
+1. A feature starts as a spec in `specs/` (requirements, design, tasks), written and agreed before code.
+2. Code is written one task at a time, and each task names the requirement IDs it covers (C1, D5 and so on).
+3. Numbers live in `data/`, not in specs or code.
+4. Anything decided without you is marked **[Guess]** in specs or logged in `docs/ASSUMPTIONS.md`, so you can confirm or change it.
+
+See `CLAUDE.md` for the rules AI assistants follow in this repo, and `docs/sdd-guide.md` for the full guide. How the tools, checks and rules fit together is in `docs/engineering.md`.

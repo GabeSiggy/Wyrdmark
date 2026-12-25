@@ -33,8 +33,12 @@ func _ready() -> void:
 	tutorial.name = "Tutorial"
 	tutorial.setup(player, hud)
 	add_child(tutorial)
+	# {ability_id} in a hint shows that ability's key, so rebinding changes the tip too.
 	var cd := ClassData.of(Game.player_class)
-	Game.announce("Training Yard (%s). %s" % [cd.title, cd.yard_hint], Color(0.7, 0.9, 1.0))
+	var hint := cd.yard_hint
+	for a: AbilityData in player.combat.pool.values():
+		hint = hint.replace(" {%s}" % a.id, player.combat.key_hint(a.id))
+	Game.announce("Training Yard (%s). %s" % [cd.title, hint], Color(0.7, 0.9, 1.0))
 
 
 func _build_ground() -> void:
@@ -133,7 +137,7 @@ func _build_class_corner() -> void:
 		add_child(stone)
 		stone.position = Vector3(x, 0, 20)
 		x -= 6.0
-	Greybox.label(self, "CLASS STONES (E to switch)", Vector3(-18, 5.2, 20), 36)
+	Greybox.label(self, "CLASS STONES (%s to switch)" % Settings.key_for(&"interact"), Vector3(-18, 5.2, 20), 36)
 	# The Mirror: change your look (cosmetics spec K6).
 	var mirror := Mirror.new()
 	add_child(mirror)

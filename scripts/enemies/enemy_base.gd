@@ -307,7 +307,13 @@ static func add_heal_threat(tree: SceneTree, healer: Node, healed: float) -> voi
 
 static func _is_valid_target(who: Object) -> bool:
 	var n := who as Node
-	return n != null and n.is_inside_tree() and n.is_in_group(&"party") and n.get(&"is_dead") != true
+	return n != null and n.is_inside_tree() and n.is_in_group(&"party") and n.get(&"is_dead") != true and not is_hidden(n)
+
+
+## Fog Bank (Stormcaller): a member inside sea fog can't be picked as a target (BT10).
+static func is_hidden(n: Node) -> bool:
+	var au: Variant = n.get(&"auras")
+	return au is AuraSet and (au as AuraSet).has(&"fog_bank")
 
 
 ## Living party members (each Player and PartyBot).
@@ -324,6 +330,9 @@ func nearest_party_member() -> Node3D:
 	var best: Node3D = null
 	var best_d := INF
 	for u in party_members():
+		# Fog Bank: a hidden member is not chased, but area attacks still hit them.
+		if is_hidden(u):
+			continue
 		var d := global_position.distance_squared_to(u.global_position)
 		if d < best_d:
 			best_d = d
