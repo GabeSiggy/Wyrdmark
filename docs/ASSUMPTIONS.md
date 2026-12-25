@@ -364,3 +364,22 @@ Fourteen features were built side by side, and some overlapped. These are the ch
 | A211 | A deleted character's file is renamed to `.deleted`, not erased, so it can be rescued by hand. | `scripts/core/character_store.gd` `remove` | New |
 | A212 | Change character isn't possible in a party: you leave the party first. | `scripts/ui/settings_menu.gd` | New |
 | A213 | The class stones stand north-east of Rune Square, behind Market Row. | `scripts/levels/runewick.gd` | New |
+
+## Spenders (added 2026-12-25, `specs/spenders/spec.md`)
+
+| # | Assumption | Where | Status |
+| --- | --- | --- | --- |
+| A226 | The Stormcaller gets 5 spenders, the Knight and Seer 4 each. | `data/classes/*.tres` | New |
+| A227 | The new names (Hammerfall, Skyspear, Storm Mantle, Hanging Storm, Grave Volley, Bonewhirl, Headsman's Due, Thornquake, Menhir Shot, Walking Grove) and every pattern name are placeholders you can change. | `data/abilities/` | New |
+| A228 | The default builds keep one spender. You add others on the ability screen. | `data/classes/*.tres` `default_loadout` | New |
+| A229 | Hammerfall is the hardest single hit a Stormcaller has, because standing in melee is a risk. | `hammerfall.tres` | New |
+| A230 | Skyspear and Menhir Shot keep your runes when there is nothing to hit. | `stormcaller_combat.gd`, `ogham_seer_combat.gd` | New |
+| A231 | Only one following effect (mantle, cloud, spin, grove) is up at a time. A new one replaces it. | `class_combat.gd` `start_follow_zone` | New |
+| A232 | Shields from the new spenders stop at 20% of max health in total. | `spender_tuning.tres` | New |
+| A233 | Crown of the Barrow King and Bone Armor work with every Knight spender, not only Barrow Verdict. | `barrow_knight_combat.gd` `spend_slate` | New |
+| A234 | Headsman's Due does 60% more damage below 35% health, and a kill with Clean Cut gives 2 Grave runes back. | `spender_tuning.tres` | New |
+| A235 | Dread Sentence (one of each rune) makes Headsman's Due a second interrupt. | `barrow_knight_combat.gd` | New |
+| A236 | Grave Volley's drag and root work on trash only, never on bosses. | `barrow_knight_combat.gd` | New |
+| A237 | Menhir Shot heals if it hits an ally and hurts if it hits an enemy. | `ogham_seer_combat.gd` | New |
+| A238 | A Slate with a pattern always gives its bonus. A Knight or Seer mix with no pattern still does each rune's effect. | `rune_slate.gd` `pattern` | New |
+| A239 | All new spenders are open from the start. None has to be earned. | `data/classes/*.tres` `pool` | New |

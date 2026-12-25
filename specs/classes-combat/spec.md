@@ -92,7 +92,7 @@ Added 2026-12-17. Every class works like Neverwinter: a big pool of abilities, b
 | --- | --- | --- | --- |
 | Core | 1, 2 | 2 | Builders with no cooldown or a short one (8s or less). These feed the Rune Slate, so they can never be empty. |
 | Flex | 3, 4, 5 | 3 | Any Core or Flex ability: AoE, control, summons, utility, offensive cooldowns. |
-| Spender | 6 | 1, fixed | The class Slate spender. Always on the bar. |
+| Spender | 6 | 1 or more | A Slate spender. Each class has 4 or 5 to choose from (`specs/spenders/spec.md`). A build needs at least one. |
 | Ultimate | Q | 1 | One major cooldown, picked from the class's ultimates. |
 | Interrupt | R | 1, fixed | The class interrupt. Always on the bar. |
 | Movement | Shift | 1 | One movement ability. |
@@ -180,7 +180,7 @@ Each class has 6 passives and picks 2, so passives are a real choice. Most bend 
 
 - Core: **Drench**, **Lightning Bolt**, Static Arc, Thunder Fist
 - Flex: **Static Arc**, **Tidal Surge**, **Downpour**, Ball Lightning, Brine Lance, Undertow, Waterspout, Breaker
-- Spender: **Call the Thunderhead**. Ultimate: **Maelstrom**, Thunderbird Form
+- Spender: **Call the Thunderhead**, Hammerfall, Skyspear, Storm Mantle, Hanging Storm. Ultimate: **Maelstrom**, Thunderbird Form
 - Interrupt: **Thunderclap**. Movement: **Riptide**, Squall Step
 - Guard: **Tide Barrier**, **Rain Ward**, Fog Bank
 - Passives: **Static**, Stormcharged Skin, **Gale Runner**, Conductor, Tidecaller, Stormborn
@@ -189,7 +189,7 @@ Each class has 6 passives and picks 2, so passives are a real choice. Most bend 
 
 - Core: **Barrow Cleave**, **Leeching Strike**, Marrow Rend, Grave Javelin
 - Flex: **Marrow Rend**, **Rot Field**, **Cairn Slam**, Wight's Grasp, Grave Bargain, Hungering Blade, Raise Thrall, Barrow Lantern
-- Spender: **Barrow Verdict**. Ultimate: **Crown of the Barrow King**, Unquiet Rest (safety or power: pick one)
+- Spender: **Barrow Verdict**, Grave Volley, Bonewhirl, Headsman's Due. Ultimate: **Crown of the Barrow King**, Unquiet Rest (safety or power: pick one)
 - Interrupt: **Hollow Bash**. Role: **Grave Call**. Movement: **Barrow Chains**, Deathless Charge
 - Guard: **Death's Toll**, **Bone Wall**, Shroud of the Barrow
 - Passives: **Bone Armor**, **Chill of the Mound**, Long Shackle, Gravebound, Bloodsworn, Cold Iron
@@ -198,7 +198,7 @@ Each class has 6 passives and picks 2, so passives are a real choice. Most bend 
 
 - Core: **Pebble Shot**, **Dust Scatter**, Seed Pebble, Blackthorn Staff
 - Flex: **Seed Pebble**, **Grind**, **Gravel Storm**, Thorn Sling, Cairn Burst, Rootbind, Root Sweep
-- Spender: **Raise Ogham Stone**. Ultimate: **Grove Circle**, Sacred Grove
+- Spender: **Raise Ogham Stone**, Thornquake, Menhir Shot, Walking Grove. Ultimate: **Grove Circle**, Sacred Grove
 - Interrupt: **Stone's Silence**. Role: **Return from the Mound**. Movement: **Willow Step**, Wayfinder Stone
 - Guard: **Barkskin Ward**, **Rowan Ward**, Hawthorn Hedge
 - Passives: **Ley Line**, Stonehide, **Deep Pouch**, Elder Grove, Swift Sling, Rowan's Shelter
@@ -500,7 +500,7 @@ Build order runs from the shared frame to one playable class, then the other two
 - [ ] One spec per class in v1, or a second spec each (for example a melee Barrow Knight DPS)? Loadouts now cover melee, ranged and hybrid styles inside one class; a role change (tank to DPS) would still need a second spec.
 - [x] Loadout shape: 12 buttons plus 2 passives, confirmed. Each class picks 2 of 6 passives.
 - [ ] Do Q (ultimate) and G (role) feel good as keys?
-- [ ] Should the Spender stay fixed, or could some builds swap it for a second spender later?
+- [x] Should the Spender stay fixed? No. Gabriel asked for 3 to 5 spenders per class (2026-12-25), and a build can hold several.
 - [ ] Which secondary stats from the gearing spec map to each class priority? Needs the final stat list.
 - [ ] Main stat families: physical (Barrow Knight) and spell (Ogham Seer, Stormcaller) \[Guess\], or more? See the class identity spec.
 - [ ] Later: brainstorm the 200+ rare rune procs now that classes are set.

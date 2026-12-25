@@ -49,7 +49,7 @@ Filled in from the classes spec and the decisions so far. Each class has one spe
 | Fantasy | A grave-cursed knight bound to an ancient barrow, swinging a two-hander. |
 | Role | Tank. |
 | Signature | Gets stronger the more it is hit: damage taken becomes Grit, Grit becomes lifesteal. |
-| Weakness | Low single-target damage (about 30% of a DPS in groups). Slow solo clears (about 1.5x a DPS). Short range. |
+| Weakness | Low single-target damage (about 30% of a DPS in groups). Slow solo clears (about 1.5x a DPS). Short range, unless the build takes Grave Volley, which gives up the biggest shields and heals. |
 | Group contribution | Threat, taunt, and Marrow Rend (its target takes more damage from everyone). Its party buff comes from the group roles spec and must follow I4 to I6. |
 | Stats it wants | Its own main stat (a physical, melee family \[Guess\]), then a Mastery-style Grit stat. |
 | Favoured by | Big AoE pulls; Wispmire's peat (Rot Field lingers); fights that hit hard and often. |
@@ -63,7 +63,7 @@ Filled in from the classes spec and the decisions so far. Each class has one spe
 | Fantasy | A Celtic tree-script druid of standing stones. |
 | Role | Healer. |
 | Signature | Aimed stone-shot heals (Pebbles, Dust) and planted Ogham Stones. Heals by aiming, not by clicking frames. |
-| Weakness | The lowest damage (about 20% of a DPS in groups, about 2x slower solo). Heals can miss if aimed badly. |
+| Weakness | The lowest damage (about 20% of a DPS in groups, about 2x slower solo). Heals can miss if aimed badly. Its melee spender, Thornquake, only pays off in danger. |
 | Group contribution | Healing and one combat resurrect per encounter. Its party buff comes from the group roles spec and must follow I4 to I6. |
 | Stats it wants | Its own main stat (a spell family \[Guess\]), then cast speed and healing stats. |
 | Favoured by | Stacked groups; Wispmire's peat (stones take root and last longer). |
@@ -77,7 +77,7 @@ Filled in from the classes spec and the decisions so far. Each class has one spe
 | Fantasy | A sea-storm caster of lightning and water. |
 | Role | Damage. |
 | Signature | Drench Soaks enemies; lightning arcs to Soaked enemies. Best when targets are wet. |
-| Weakness | Fragile. Much slower without Soaked targets (sims: about 2x). Shut down where lightning is grounded. |
+| Weakness | Fragile, most of all when it stands in melee for Hammerfall. Much slower without Soaked targets (sims: about 2x). Shut down where lightning is grounded. |
 | Group contribution | Damage. Nothing else is promised. Its party buff comes from the group roles spec and must follow I4 to I6. |
 | Stats it wants | Its own main stat (a spell family \[Guess\]), then Haste and Crit. |
 | Favoured by | Saltgrave's water (everything is Soaked). |

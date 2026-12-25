@@ -35,3 +35,4 @@ Short notes on choices already made, so they aren't argued again. Newest at the 
 | 2026-12-24 | The action bar is two stacked rows (1 to 6 below; Q, R, T, F, G above). The movement ability is a small icon beside the bar instead of a full slot; Shift still uses it. |
 | 2026-12-24 | The whole UI is smaller: the UI scale slider's 100% now draws at 80% of the old size, for everyone, old saves included. |
 | 2026-12-25 | Several characters: the game starts on a character select screen, and the old single save becomes the first character. The class stones move from the Training Yard to Runewick. Spec: `specs/character-select/spec.md`. |
+| 2026-12-25 | Every class has 3 to 5 spenders, and at least one breaks the class's usual style. Gear that adds rune slots beyond 3 is a future idea, not built. Spec: `specs/spenders/spec.md`, idea: `docs/rune-slate-growth.md`. |

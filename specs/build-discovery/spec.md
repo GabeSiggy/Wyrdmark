@@ -88,7 +88,7 @@ Barrow Knight
 - **B36 Wight's Grasp and Grave pit.** WHEN Wight's Grasp is cast, THEN trash within 10m is rooted for 3s (bosses are not **[Guess]**, A201), you gain 5 Grit per enemy rooted, and if any of them stands in your Rot Field you carve a free Grave rune.
 - **B37 Raise Thrall.** WHEN Raise Thrall is cast, THEN a Barrow Thrall party bot (tank role, taunts enemies hitting others) fights for 20s. Only one at a time. It is local to your game in co-op **[Guess]** (A204).
 - **B38 Open the wound.** GIVEN the target bleeds from Marrow Rend, WHEN a Barrow Verdict spends a Grave rune, THEN the bleed ends and its remaining damage lands at once.
-- **B39 King's verdict.** GIVEN Crown of the Barrow King is up, WHEN the Verdict is a Weave, THEN it keeps its runes and gets all three Triad bonuses (Grave cone, Bone ward, Blood mend). Other Verdicts still count as a Triad of their most common rune.
+- **B39 King's verdict.** GIVEN Crown of the Barrow King is up, WHEN the Verdict (or, since `specs/spenders/spec.md` SP7, any Knight spender) is a Weave, THEN it keeps its runes and gets all three Triad bonuses (Grave cone, Bone ward, Blood mend). Other Verdicts still count as a Triad of their most common rune.
 - **B40 Feast in the rot.** GIVEN you stand in your Rot Field, WHEN you use Death's Toll, THEN it heals 2% of max health more for each enemy in that field.
 
 Ogham Seer
