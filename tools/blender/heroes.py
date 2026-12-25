@@ -35,6 +35,7 @@ elif WHO == "stormcaller":
 else:
     import knight_body as BODY  # noqa: E402
 from figure import *  # noqa: E402,F403
+import weapons  # noqa: E402
 from mathutils import Matrix  # noqa: E402
 
 from kit import Mover, export, keys, material, mix, paint, shade, skeleton  # noqa: E402
@@ -42,7 +43,7 @@ from kit import Mover, export, keys, material, mix, paint, shade, skeleton  # no
 trousers, boots, hands = BODY.trousers, BODY.boots, BODY.hands
 
 figure.empty_scene()
-arm = skeleton("Hero", BODY.bones(figure.body_bones()))
+arm = skeleton("Hero", {**BODY.bones(figure.body_bones()), **weapons.bones(WHO)})
 
 MATS = {
     "Skin": material("Skin", rough=0.7), "Hair": material("Hair", rough=0.8),
@@ -60,6 +61,7 @@ MATS = {
     **{n: material(n, (.45, .85, 1), glow=(.3, .75, 1), paint=False) for n in ("Arc1", "Arc2", "Arc3")},
 }
 MATS.update(BODY.materials())
+MATS.update(weapons.materials())
 # ------------------------------------------------------------------ head and face
 s = part("body_head")
 HEAD = [(1.665, .050, .056, .052), (1.695, .072, .086, .048), (1.735, .084, .104, .040), (1.78, .091, .112, .034), (1.83, .096, .118, .028), (1.875, .092, .112, .022), (1.91, .070, .085, .02), (1.928, .032, .04, .02)]
@@ -374,101 +376,11 @@ cape(s, .16, .37, mat="Trim", hem=GOLD, hem_mat="Metal")
 G = PALM
 
 
-def pole(s, y0, y1, r, color, mat="Detail", bend=.010, seg=8):
-    n = 9
-    s.loft([{"at": G + V((bend * math.sin(k * 1.7), y0 + (y1 - y0) * k / n, bend * math.cos(k * 1.3))), "rx": r * (1.05 - .15 * k / n), "ry": r * (1.05 - .15 * k / n), "side": X, "front": Z, "bones": "weapon"} for k in range(n + 1)], seg=seg, color=color, mat=mat)
-
-
-def ring(s, y, r, h, color, mat="Metal", c=None, seg=9):
-    c = c or G
-    s.loft([{"at": c + V((0, y + d, 0)), "rx": q, "ry": q, "side": X, "front": Z, "bones": "weapon"} for d, q in ((-h - .004, r * .85), (-h, r), (h, r), (h + .004, r * .85))], seg=seg, color=color, mat=mat)
-
-
-def sword(s, rows, mat, color, edge):
-    """Blade rows: (distance along, half width up, half width down, half thickness)."""
-    for sx in (-1, 1):
-        for a, b in zip(rows, rows[1:]):
-            q = []
-            for y, up, dn, t in (a, b):
-                q.append([s.point(G + V((0, y, up)), "weapon"), s.point(G + V((sx * t, y, up * .62)), "weapon"), s.point(G + V((sx * t * .55, y, (up - dn) * .5)), "weapon"), s.point(G + V((sx * t, y, -dn * .62)), "weapon"), s.point(G + V((0, y, -dn)), "weapon")])
-            for i in range(4):
-                s.face([q[0][i], q[1][i], q[1][i + 1], q[0][i + 1]][::sx], edge if i in (0, 3) else color, mat)
-
-
-s = part("weapon_wreck_cleaver")
-sword(s, [(.12, .030, .040, .015), (.18, .070, .100, .017), (.55, .075, .150, .017), (.95, .080, .185, .015), (1.10, .078, .165, .014), (1.20, .020, .085, .010)], "Weapon", (.46, .50, .52), (.80, .84, .86))
-for y, z in ((.32, .02), (.52, .03), (.98, .02)):
-    for sx in (-1, 1):
-        s.ball(G + V((sx * .014, y, z)), .017, "weapon", (.30, .28, .27), mat="Metal", seg=6, rows=3)
-s.loft([{"at": G + V((0, y, 0)), "rx": r, "ry": r * 1.15, "side": X, "front": Z, "bones": "weapon"} for y, r in ((-.27, .024), (-.24, .021), (0, .020), (.10, .024), (.14, .030))], seg=8, color=DRIFTWOOD)
-for y in (-.18, -.14, -.02, .02, .06, .115):
-    ring(s, y, .027, .012, shade(ROPE, .9), "Detail")
-for y, z, r in ((.70, -.115, .018), (.74, -.095, .013), (.80, -.13, .015)):
-    s.loft([{"at": G + V((.014 + h * r, y, z)), "rx": k * r, "ry": k * r, "side": Y, "front": Z, "bones": "weapon", "color": c} for h, k, c in ((-.3, 1.1, BONE), (.8, .7, BONE), (.75, .5, (.25, .3, .3)))], seg=6, color=BONE)
-
-s = part("weapon_tide_greatsword")
-sword(s, [(.17, .035, .035, .015), (.24, .075, .055, .016), (.40, .048, .060, .015), (.60, .066, .046, .014), (.80, .044, .060, .013), (1.02, .060, .042, .012), (1.22, .038, .046, .010), (1.42, .004, .004, .002)], "Weapon", (.20, .66, .70), (.72, 1.0, .98))
-s.tube([G + V((0, .20 + .10 * k, .012 * math.sin(k * 1.6))) for k in range(12)], [.021] * 10 + [.016, .004], "weapon", mat="GlowStorm", seg=4, flat=.35)
-s.tube([G + V((0, y, z)) for y, z in ((.235, -.165), (.185, -.140), (.150, -.07), (.142, 0), (.150, .07), (.185, .140), (.235, .165))], [.006, .017, .021, .028, .021, .017, .006], "weapon", color=GOLD, mat="Metal", seg=8)
-s.loft([{"at": G + V((0, y, 0)), "rx": .0155, "ry": .0185, "side": X, "front": Z, "bones": "weapon"} for y in (-.25, .14)], seg=8, color=paint(.18, .30, .36, "leather"))
-for y in (-.2, -.13, -.05, .05, .11):
-    ring(s, y, .021, .006, GOLD)
-s.ball(G + V((0, -.28, 0)), .034, "weapon", (.75, .95, .95), mat="Metal", seg=9, rows=6)
-
-s = part("weapon_ogham_seer")
-pole(s, -.92, .92, .018, WOOD, bend=.014)
-for k in range(9):
-    s.box(G + V((0, .24 + k * .055, .016)), (.040 if k % 3 else .026, .008, .012), color=(.95, .90, .62), bones="weapon", bevel=0)
-top = G + V((0, .92, 0))
-for a in range(3):
-    t = 2 * math.pi * a / 3
-    d = V((math.cos(t), 0, math.sin(t)))
-    s.tube([top + V((0, -.03, 0)), top + d * .060 + V((0, .05, 0)), top + d * .082 + V((0, .13, 0)), top + d * .045 + V((0, .215, 0)), top + d * .012 + V((0, .25, 0))], [.014, .013, .011, .008, .003], "weapon", color=mix(WOOD, BONE, .25), seg=6)
-    for k in range(2):
-        p = top + d * (.074 - .02 * k) + V((0, .10 + .08 * k, 0))
-        s.leaf(p, p + d * .075 + V((0, .045, .02 * (k - .5))), .020, d.cross(Y), "weapon", mix(LEAF, LEAF_LIGHT, k), curl=.006)
-s.ball(top + V((0, .115, 0)), .046, "weapon", WHITE, mat="FocusLeaf", seg=9, rows=7, squash=(1, 1.1, 1))
-for y in (-.10, .10, .86):
-    ring(s, y, .025, .012, LINEN if y < .5 else BRASS, "Detail" if y < .5 else "Metal")
-s.tube([G + V((.02, .84, -.01)), G + V((.035, .80, -.06)), G + V((.035, .80, -.13))], .005, "weapon", color=ROPE, seg=4)
-s.ball(G + V((.035, .80, -.145)), .019, "weapon", STONE, seg=7, rows=5)
-
-s = part("weapon_witchbone_staff")
-pole(s, -.92, .97, .017, shade(BONE, .9), bend=.012)
-for y in (-.55, -.25, .30, .55, .78):
-    s.ball(G + V((0, y, 0)), .025, "weapon", BONE, seg=8, rows=5, squash=(1, .8, 1))
-top = G + V((0, .96, 0))  # a beast skull that looks down at whoever holds it
-s.ball(top + V((0, .02, 0)), .066, "weapon", BONE, seg=11, rows=8, squash=(.85, 1.0, .95), axis=(0, 1, 0))
-s.loft([{"at": top + V((0, y, z)), "rx": a, "ry": b, "side": X, "front": Y, "bones": "weapon"} for z, y, a, b in ((-.03, .0, .045, .045), (-.085, -.012, .034, .032), (-.135, -.022, .026, .022), (-.150, -.024, .012, .012))], seg=9, color=shade(BONE, .95))
-for sx in (-1, 1):
-    s.ball(top + V((sx * .030, .022, -.056)), .0165, "weapon", WHITE, mat="FocusRune", seg=7, rows=5)
-    s.tube([top + V((sx * .045, .045, .005)), top + V((sx * .100, .085, .02)), top + V((sx * .135, .15, .0)), top + V((sx * .120, .225, -.03))], [.017, .014, .010, .002], "weapon", color=shade(BONE, .8), seg=6)
-    s.spike(top + V((sx * .010, .30 - .30, -.145)), top + V((sx * .012, -.055, -.150)), .007, "weapon", BONE, seg=4)
-for i in range(3):
-    s.tube([G + V((0, .86, -.02)), G + V((.02 * (i - 1), .80, -.05)), G + V((.03 * (i - 1), .74 - .03 * i, -.10))], .004, "weapon", color=(.35, .2, .4), seg=4)
-    s.ball(G + V((.03 * (i - 1), .73 - .03 * i, -.105)), .012, "weapon", mix(BONE, (.6, .3, .9), i / 2), seg=6, rows=4)
-
-s = part("weapon_unwritten_staff")
-pole(s, -.92, .86, .018, (.17, .19, .24), "Metal", bend=.0)
-top = G + V((0, 1.06, 0))
-s.tube([top + V((0, .135 * math.sin(2 * math.pi * k / 22), .135 * math.cos(2 * math.pi * k / 22))) for k in range(23)], .0125, "weapon", color=GOLD, mat="Metal", seg=6, caps=False)
-s.loft([{"at": top + V((0, y, 0)), "rx": a, "ry": b, "side": X, "front": Z, "bones": "weapon"} for y, a, b in ((-.105, .002, .004), (-.05, .016, .034), (.05, .018, .040), (.19, .001, .003))], seg=6, mat="FocusStorm")
-s.tube([G + V((0, .84, 0)), top + V((0, -.135, 0))], [.026, .018], "weapon", color=GOLD, mat="Metal", seg=8)
-for k in range(8):
-    t = 2 * math.pi * k / 8
-    d = V((0, math.sin(t), math.cos(t)))
-    s.spike(top + d * .140, top + d * .178, .012, "weapon", GOLD, mat="Metal", seg=4)
-for k in range(5):
-    rune(s, G + V((.018, .22 + .12 * k, 0)), Z, Y, .024, "weapon", "GlowStorm", RUNES[k % 4], r=.0042)
-for y in (-.88, -.10, .10, .82):
-    ring(s, y, .026, .011, GOLD)
-
 BODY.build(globals())
-STAFFS = {"weapon_witchbone_staff", "weapon_unwritten_staff"}
-SWORDS = {"weapon_wreck_cleaver", "weapon_tide_greatsword"}
+weapons.build(WHO)
 for name in list(parts):
     # Leave out what this class can never wear.
-    if any(name.endswith("_" + c) for c in CLASSES if c != WHO) or name in (STAFFS if WHO == "barrow_knight" else SWORDS):
+    if any(name.endswith("_" + c) for c in CLASSES if c != WHO):
         del parts[name]
 figure.build_parts(arm, MATS, grime=.3)
 
@@ -565,10 +477,12 @@ m.clip("sword_air", .8, seq(S, [(0, {**air_legs, "move": (0, 0, .02), "reach_r":
 m.clip("staff_air", .8, seq("staff", [(0, {**air_legs, "move": (0, 0, .02), "reach_l": (-.44, .06, 1.32)}), (.5, {**air_legs, "foot_l": (.10, .16, -20, 0), "move": (0, 0, .02), "reach_l": (-.46, .05, 1.38)}), (1, {**air_legs, "move": (0, 0, .02), "reach_l": (-.44, .06, 1.32)})]), step=6)
 
 # Barrow Knight: two-handed cuts. The game's damage lands at once, so the cut comes early.
-m.clip("sword_swing_a", .62, seq(S, [(0, {}), (.12, {**twist(-34, 6), "reach_r": (.33, .10, 1.42), "point": (.55, -.55, .62)}), (.30, {**twist(22, -14, .05, .08), "reach_r": (.06, .42, 1.18), "point": (-.35, .92, -.10)}),
-    (.42, {**twist(38, -12, .05, .08), "reach_r": (-.14, .34, 1.08), "point": (-.95, .20, -.20)}), (.62, {**twist(34, -8, .03, .06), "reach_r": (-.15, .31, 1.09), "point": (-.96, -.05, -.10)}), (1, {})]), step=1)
-m.clip("sword_swing_b", .62, seq(S, [(0, {}), (.12, {**twist(36, 0), "reach_r": (-.10, .26, 1.24), "point": (-.85, -.35, .35)}), (.30, {**twist(-14, -10, .05, .08), "reach_r": (.12, .44, 1.20), "point": (.15, .98, .05)}),
-    (.42, {**twist(-34, -4, .03, .06), "reach_r": (.34, .28, 1.30), "point": (.90, .15, .35)}), (.62, {**twist(-30, 0, .02, .04), "reach_r": (.35, .25, 1.31), "point": (.85, -.10, .45)}), (1, {})]), step=1)
+m.clip("sword_swing_a", .66, seq(S, [(0, {}), (.07, {**twist(-38, 8), "reach_r": (.34, .06, 1.46), "point": (.55, -.62, .56)}), (.17, {**twist(24, -15, .07, .10), "reach_r": (.06, .44, 1.18), "point": (-.35, .93, -.10)}),
+    (.28, {**twist(44, -13, .08, .10), "reach_r": (-.16, .33, 1.05), "point": (-.96, .10, -.26)}), (.58, {**twist(40, -9, .06, .08), "reach_r": (-.17, .29, 1.06), "point": (-.95, -.16, -.20)}), (1, {})]), step=1)
+m.clip("sword_swing_b", .66, seq(S, [(0, {}), (.07, {**twist(40, 2), "reach_r": (-.12, .24, 1.26), "point": (-.86, -.40, .30)}), (.17, {**twist(-14, -11, .07, .10), "reach_r": (.12, .46, 1.20), "point": (.15, .98, .05)}),
+    (.28, {**twist(-40, -4, .06, .08), "reach_r": (.36, .26, 1.32), "point": (.92, .05, .36)}), (.58, {**twist(-36, 0, .04, .06), "reach_r": (.36, .22, 1.33), "point": (.84, -.22, .48)}), (1, {})]), step=1)
+m.clip("sword_swing_c", .72, seq(S, [(0, {}), (.09, {**twist(-30, -26, -.02, .14), "reach_r": (.34, .10, .92), "point": (.42, -.50, -.72)}), (.18, {**twist(6, -8, .08, .06), "reach_r": (.16, .48, 1.22), "point": (.08, .98, .06)}),
+    (.29, {**twist(26, 20, .10, -.04), "reach_r": (.04, .26, 1.74), "point": (-.22, .02, .98), "head": (-10, 0, 0)}), (.56, {**twist(24, 16, .08, -.02), "reach_r": (.05, .22, 1.70), "point": (-.26, -.30, .92)}), (1, {})]), step=1)
 m.clip("sword_slam", .80, seq(S, [(0, {}), (.16, {**twist(-6, 20, -.05), "reach_r": (.10, .10, 1.86), "point": (.05, -.75, .60), "grip": (-.17,)}), (.34, {**twist(4, -44, .16, .12), "reach_r": (.06, .44, 1.16), "point": (0, .98, -.02), "foot_l": (.26, 0, 0, -.02)}),
     (.62, {**twist(4, -42, .16, .12), "reach_r": (.06, .43, 1.15), "point": (0, .98, -.04), "foot_l": (.26, 0, 0, -.02)}), (1, {})]), step=1)
 m.clip("sword_guard", .75, seq(S, [(0, {}), (.18, {**twist(-10, -6, .08), "reach_r": (.24, .40, 1.44), "point": (-1, .10, -.10), "grip": (.34,)}), (.65, {**twist(-10, -8, .09), "reach_r": (.24, .39, 1.42), "point": (-1, .10, -.10), "grip": (.34,)}), (1, {"grip": (-.17,)})]))
@@ -602,7 +516,7 @@ for tag, extra in (("sword", {"reach_r": (.12, .40, 1.28), "point": (0, .10, -1)
     m.clip(tag + "_rest", 3.0, lambda t, pose=pose: plus(pose, {"chest": (2 * math.sin(TAU * t), 0, 0), "move": (0, 0, .005 * math.sin(TAU * t - .8))}), step=6)
 
 if hasattr(BODY, "clips"):
-    BODY.clips(m)
+    BODY.clips(m, seq, twist)
 
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "models", "heroes", WHO + ".glb")
 os.makedirs(os.path.dirname(out), exist_ok=True)

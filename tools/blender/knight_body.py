@@ -217,29 +217,6 @@ def wings(s):
             s.tube(pts + [pts[-1] + (pts[-1] - pts[-2]) * .35], [.013, .013, .012, .011, .010, .009, .008, .006, .001], w, mat="Metal", color=shade(GRIM, .75), seg=5)
 
 
-def glaive(h):
-    s = part("weapon_barrow_knight")
-    G = PALM
-    h["pole"](s, -.66, .40, .0185, (.16, .15, .17), bend=.0)
-    for k in range(9):
-        h["ring"](s, -.30 + .066 * k, .0225, .008, DARK_LEATHER if k % 2 else LEATHER, "Detail")
-    for y in (-.62, .33, .39):
-        h["ring"](s, y, .028, .012, GRIM)
-    s.loft([{"at": G + V((0, y, 0)), "rx": r, "ry": r, "side": X, "front": Z, "bones": "weapon"} for y, r in ((-.65, .024), (-.68, .026), (-.74, .016), (-.82, .001))], seg=6, color=GRIM, mat="Metal")
-    # The blade: one long curved edge, a hook at the back, runes along the middle.
-    h["sword"](s, [(.40, .030, .034, .015), (.46, .052, .070, .017), (.58, .046, .100, .016), (.80, .050, .098, .015), (1.02, .052, .104, .014), (1.22, .046, .094, .012), (1.38, .022, .070, .009), (1.52, -.030, .036, .002)], "Weapon", (.40, .47, .50), (.86, .97, .96))
-    for y0, dy, z1 in ((.60, -.050, .175), (.92, .045, .130)):
-        s.tube([G + V((0, y0, .034)), G + V((0, y0 + dy * .2, .090)), G + V((0, y0 + dy + .05, z1))], [.028, .018, .002], "weapon", mat="Weapon", color=(.60, .70, .72), seg=4, flat=.5)
-    for k in range(5):
-        for sx in (-1, 1):
-            rune(s, G + V((sx * .0155, .60 + k * .145, -.022)), Z, Y, .033, "weapon", "FocusGrave", RUNES[k % 4], r=.0050)
-    # A dragon's jaw holds it.
-    for sg in (-1, 1):
-        s.tube([G + V((0, .37, sg * .012)), G + V((0, .385, sg * .075)), G + V((0, .44, sg * .125)), G + V((0, .53, sg * .135))], [.022, .021, .014, .002], "weapon", mat="Metal", color=GRIM, seg=6)
-    for sx in (-1, 1):
-        skull(s, G + V((sx * .024, .405, 0)), (sx, .15, 0), Y, .036, "weapon")
-
-
 def build(h):
     helm(part("head_barrow_knight"))
     s = part("outfit_barrow_knight")
@@ -249,7 +226,6 @@ def build(h):
     limbs(s)
     shoulders(s)
     wings(s)
-    glaive(h)
 
 
 def pose(name, p, t):

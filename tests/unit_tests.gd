@@ -2038,6 +2038,25 @@ func test_camera_settings_saved() -> void:
 
 
 ## V29, K20: every class has its own body, skin colours for every choice, and a start look that exists.
+func test_every_weapon_has_its_own_look() -> void:
+	var keys: Array[StringName] = []
+	keys.assign(ClassData.IDS)
+	for item in (load("res://data/cosmetics/catalog.tres") as CosmeticCatalog).items:
+		if item.slot == &"weapon" and item.model_key not in [&"", &"class"]:
+			keys.append(item.model_key)
+	var seen := {}
+	for key in keys:
+		var look := load(WeaponLook.FOLDER % key) as WeaponLook
+		check(look != null, "W1 %s has a look file" % key)
+		if look == null:
+			continue
+		check(not seen.has(look.style), "W1 %s has its own trail and hit" % key)
+		seen[look.style] = true
+		check(look.trail_to > look.trail_from, "W3 %s has a stretch that draws the trail" % key)
+		for sound: String in [look.swing_sound, look.hit_sound]:
+			check(ResourceLoader.exists("res://assets/sounds/%s.wav" % sound), "W6 %s has the sound %s" % [key, sound])
+
+
 func test_each_class_has_its_own_body() -> void:
 	var options := load("res://data/cosmetics/creation.tres") as CreationOptions
 	var counts := options.counts()

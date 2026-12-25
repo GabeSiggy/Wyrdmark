@@ -19,5 +19,4 @@ trim_color = Color(0.6, 0.67, 0.74, 1)
 model = "res://assets/models/heroes/barrow_knight.glb"
 ui_color = Color(0.6, 0.95, 0.75, 1)
 stone_color = Color(0.5, 1, 0.65, 1)
-release_sound = "release_knight"
 yard_hint = "Let the sparring dummies hit you to build Grit, then spend it on Death's Toll {deaths_toll}."

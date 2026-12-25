@@ -38,6 +38,7 @@ const SWAY: Array[Array] = [
 	["braid_r", "braid_r", 2.0, 0.45, 1.6, 0.02, false],
 	["braid_l", "braid_l", 2.0, 0.45, 1.6, 0.02, false],
 	["beard", "beard", 3.0, 0.5, 0.8, 0.02, false],
+	["chain_a_wreck_cleaver", "chain_b_wreck_cleaver", 0.4, 0.25, 6.0, 0.03, false],
 ]
 ## What the cape and hair can't pass through.
 const SOLID: Array[Array] = [["chest", 0.17, 0.42], ["hips", 0.17, 0.36], ["thigh_r", 0.11, 0.5], ["thigh_l", 0.11, 0.5],
@@ -52,6 +53,9 @@ var _mix: AnimationNodeBlendTree
 var _focus_mats: Array[StandardMaterial3D] = []
 var _arc_mats: Array[StandardMaterial3D] = []
 var _next_flash: float = FLICKER
+var weapon: WeaponFx
+## Seconds the swing still sticks in what it hit.
+var _stuck: float = 0.0
 var _volt: StandardMaterial3D
 ## How charged a Stormcaller is: 0 to 1, where 1 is a ready Overload.
 var _charge: float = 0.0
@@ -63,7 +67,7 @@ var _heading: Vector2 = Vector2.ZERO
 var _amount: Dictionary[StringName, float] = {&"air": 0.0, &"rest": 0.0, &"cast": 0.0, &"overload": 0.0}
 var _last_position: Vector3
 var _fallen: bool = false
-var _second_swing: bool = false
+var _swing: int = 0
 
 
 func build(p_class: StringName, look: Dictionary) -> ClassModel:
@@ -74,9 +78,14 @@ func build(p_class: StringName, look: Dictionary) -> ClassModel:
 	add_child(body)
 	skeleton = body.find_children("*", "Skeleton3D")[0] as Skeleton3D
 	player = body.find_child("AnimationPlayer") as AnimationPlayer
+	var carried: StringName = look.get("weapon", &"class")
+	weapon = WeaponFx.new()
+	add_child(weapon)
+	weapon.setup(skeleton, WeaponLook.of(p_class, carried), String(p_class if carried == &"class" else carried))
 	_dress(look)
 	_make_movement()
-	_sway = Sway.add(skeleton, SWAY, SOLID)
+	# Only some weapons have a chain.
+	_sway = Sway.add(skeleton, SWAY.filter(func(chain: Array) -> bool: return skeleton.find_bone(chain[0]) >= 0), SOLID)
 	var bulk: float = (1.08 if knight else 0.98) * float(look.get("bulk", 1.0))
 	scale = Vector3(bulk, 1.0, bulk) * 0.92 * float(look.get("height", 1.0))
 	if can_overload():
@@ -117,7 +126,7 @@ static func parts_for(p_class: StringName, look: Dictionary) -> Array[String]:
 
 func _dress(look: Dictionary) -> void:
 	var worn := ClassModel.parts_for(player_class, look)
-	var mats: Dictionary[String, StandardMaterial3D] = {}
+	var mats: Dictionary[String, Material] = {}
 	var trim: Color = look["trim"]
 	var default_skin := Color(0.7, 0.62, 0.55) if player_class == &"barrow_knight" else Color(0.76, 0.64, 0.55)
 	var colors := {
@@ -134,7 +143,7 @@ func _dress(look: Dictionary) -> void:
 			var source := piece.mesh.surface_get_material(i) as StandardMaterial3D
 			var id := source.resource_name
 			if not mats.has(id):
-				mats[id] = _own_material(source, colors)
+				mats[id] = weapon.water() if id == "Water" else _own_material(source, colors)
 			piece.set_surface_override_material(i, mats[id])
 	body_material = mats.get("Main")
 	if body_material == null:
@@ -145,6 +154,10 @@ func _dress(look: Dictionary) -> void:
 func _own_material(source: StandardMaterial3D, colors: Dictionary) -> StandardMaterial3D:
 	var id := source.resource_name
 	var arc := id.begins_with("Arc")
+	if id.begins_with("Slate") or id == "Veil":
+		var own := source.duplicate() as StandardMaterial3D
+		weapon.take(own)
+		return own
 	var glows := arc or id.begins_with("Glow") or id.begins_with("Focus")
 	if not glows and not colors.has(id):
 		if source.albedo_texture == null:
@@ -283,9 +296,13 @@ func _process(delta: float) -> void:
 	(_mix.get_node(&"act") as AnimationNodeOneShot).filter_enabled = speed > 0.4 or _amount[&"air"] > 0.5
 	if can_overload():
 		_ease(&"overload", _charge >= 1.0, delta * (4.0 if _charge < 1.0 else 2.2))
-	tree.advance(delta)
+	# A blow that lands sticks for a moment, so it feels like it bit into something.
+	_stuck = maxf(0.0, _stuck - delta)
+	tree.advance(delta * (0.08 if _stuck > 0.0 else 1.0))
 	if can_overload():
 		_dissolve()
+	if weapon.tick(delta, _amount[&"cast"]):
+		_stuck = weapon.look.hit_stop_seconds
 	# A respawn or a skip moves the model across the map: don't whip the cape after it.
 	if is_inside_tree():
 		if global_position.distance_to(_last_position) > 3.0:
@@ -311,6 +328,8 @@ func _watch(p: Player) -> void:
 			fall_down()
 		else:
 			stand_up()
+	if p.combat != null:
+		_show_runes(p.combat)
 	if p.combat is StormcallerCombat:
 		set_charge((p.combat as StormcallerCombat).charge())
 	var casting := false
@@ -322,6 +341,17 @@ func _watch(p: Player) -> void:
 		begin_cast()
 	elif not casting and _casting:
 		end_cast()
+
+
+# ------------------------------------------------------------ the weapon
+
+func _show_runes(combat: ClassCombat) -> void:
+	var colors: Array[Color] = []
+	for r in combat.slate.runes:
+		colors.append(combat.rune_color(r))
+	if colors != weapon.runes:
+		weapon.set_runes(colors)
+		Net.mirror_fx(&"weapon_runes", [colors])
 
 
 # ------------------------------------------------------------ overload (V32)
@@ -388,12 +418,16 @@ func action_for(a: AbilityData) -> StringName:
 			return &"slam"
 	match player_class:
 		&"barrow_knight":
-			# Cuts from the right and from the left take turns.
-			_second_swing = not _second_swing
-			return &"swing_a" if _second_swing else &"swing_b"
+			# From the right, from the left, then up from the ground.
+			return _next_of([&"swing_a", &"swing_b", &"swing_c"])
 		&"ogham_seer":
-			return &"throw"
-	return &"thrust"
+			return _next_of([&"throw", &"sling"])
+	return _next_of([&"thrust", &"hurl"])
+
+
+func _next_of(motions: Array[StringName]) -> StringName:
+	_swing += 1
+	return motions[_swing % motions.size()]
 
 
 ## An ability fired. Play a short motion from how it is aimed.
@@ -413,6 +447,7 @@ func play_action(id: StringName) -> void:
 	for m in _focus_mats:
 		m.emission_energy_multiplier = GLOW_CASTING
 	_glow_to(GLOW, 0.4)
+	weapon.swing(player.get_animation(_clip(id)).length * 0.62)
 
 
 ## Fall over and stay down until stand_up().

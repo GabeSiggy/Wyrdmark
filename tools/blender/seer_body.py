@@ -329,3 +329,10 @@ def pose(name, p, t):
             f = tuple(p[n]) + (0,) * (4 - len(p[n]))
             p[n] = (f[0], f[1], f[2] * .55, f[3])
     return p
+
+
+def clips(m, seq, twist):
+    """Motions only this class has."""
+    # A two-handed sweep of the staff that slings the stones off its crown.
+    m.clip("staff_sling", .66, seq("staff", [(0, {}), (.10, {**twist(-34, 8), "reach_r": (.42, -.04, 1.46), "point": (.55, -.45, .70), "reach_l": (.02, .20, 1.20)}), (.22, {**twist(22, -14, .06, .10), "reach_r": (.12, .50, 1.26), "point": (-.10, .95, .28), "reach_l": (-.24, .28, 1.06)}),
+        (.36, {**twist(36, -12, .05, .08), "reach_r": (-.08, .42, 1.16), "point": (-.80, .50, .30), "reach_l": (-.36, .10, 1.04)}), (.58, {**twist(33, -8, .04, .06), "reach_r": (-.08, .38, 1.16), "point": (-.82, .36, .40), "reach_l": (-.36, .10, 1.04)}), (1, {})]), step=1)

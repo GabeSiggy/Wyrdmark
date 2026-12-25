@@ -359,34 +359,11 @@ def lightning(s, c, size, bones_, seed, rings=2):
             arc(s, rng, p, p + (d + V((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1)))).normalized() * size * .9, size * .14, .0038, bones_, mat, 4)
 
 
-def class_weapon(h):
-    """A gnarled shaman's staff with horns that hold storm glass, and lightning in the free hand."""
-    s = part("weapon_stormcaller")
-    G = PALM
-    h["pole"](s, -.92, .88, .0195, shade(TOTEM, .95), bend=.016)
-    s.tube([G + V((.021 * math.cos(k * .75), .20 + k * .040, .021 * math.sin(k * .75))) for k in range(17)], .0060, "weapon", color=shade(DARK_LEATHER, 1.4), seg=4)
-    top = G + V((0, .88, 0))
-    for sg in (-1, 1):
-        s.tube([top + V((0, -.06, 0)), top + V((0, .010, sg * .075)), top + V((0, .105, sg * .125)), top + V((0, .220, sg * .110)), top + V((0, .315, sg * .055))], [.020, .021, .018, .012, .002], "weapon", color=BONE, seg=7)
-        for y, z in ((.03, .092), (.10, .128)):
-            s.ball(top + V((0, y, sg * z)), .0225, "weapon", SILVER, mat="Metal", seg=8, rows=4, squash=(1, .5, 1))
-    for i, (d, ln, r) in enumerate((((0, 0, 0), .24, .036), ((.036, 0, .022), .14, .019), ((-.036, 0, .018), .16, .019), ((0, 0, -.044), .13, .018))):
-        c = top + V(d) + V((0, .010, 0))
-        s.loft([{"at": c + V((d[0] * k * .8, ln * k, d[2] * k * .8)), "rx": r * q, "ry": r * q, "side": X, "front": Z, "bones": "weapon"} for k, q in ((0, .35), (.35, 1), (.75, .75), (1.1, .04))], seg=5, mat="FocusStorm")
-    s.box(top + V((0, -.085, 0)), (.066, .085, .070), color=TOTEM, bones="weapon", bevel=.35)  # a face under the horns
-    for sg in (-1, 1):
-        s.ball(top + V((.034, -.075, sg * .016)), .0085, "weapon", WHITE, mat="GlowStorm", seg=5, rows=3)
-        s.ball(top + V((-.034, -.075, sg * .016)), .0085, "weapon", WHITE, mat="GlowStorm", seg=5, rows=3)
-    for y in (-.88, -.09, .09, .74):
-        h["ring"](s, y, .027, .011, SILVER)
-    for i, (x, c) in enumerate(((-.03, FEATHER), (.0, FEATHER_LIGHT), (.03, FEATHER))):
-        a = G + V((x, .74, -.028))
-        s.tube([a, a + V((x * .6, -.03, -.055))], .0035, "weapon", color=ROPE, seg=4)
-        s.leaf(a + V((x * .6, -.03, -.055)), a + V((x * 1.8, -.075 + .01 * i, -.215 + .03 * i)), .021, X if x >= 0 else -X, "weapon", c, curl=.006)
-    lightning(s, top + V((0, .13, 0)), .105, "weapon", 5)
-    # The left hand.
+def held_lightning():
+    """Lightning that jumps in the empty hand and around the feet, whatever weapon he carries."""
+    s = part("body_legs")
     c = left(PALM) + left(D2) * .055 + V((.0, .055, .045))
-    s.ball(c, .034, "hand_l", WHITE, mat="FocusStorm", seg=9, rows=6)
+    s.ball(c, .034, "hand_l", WHITE, mat="FocusStorm", seg=7, rows=5)
     lightning(s, c, .100, "hand_l", 11)
     for n, f, sx in SIDES:
         lightning(s, V(f((.155, .06, .05))), .062, "foot_" + n, 21 + sx, 1)
@@ -408,7 +385,7 @@ def build(h):
     place()
     neck(s)
     class_outfit()
-    class_weapon(h)
+    held_lightning()
 
 
 def pose(name, p, t):
@@ -447,6 +424,9 @@ def pose(name, p, t):
     return {**p, **hang(.16 if name.endswith("_air") else .02, 0, .10 if name.endswith("_air") else 0)}
 
 
-def clips(m):
+def clips(m, seq, twist):
     """Motions only this class has."""
+    # The bolt leaves the bare hand while the staff swings back.
+    m.clip("staff_hurl", .58, seq("staff", [(0, {}), (.10, {**twist(34, 8), "reach_l": (-.50, -.16, 1.62), "point_l": (-.35, -.55, .75), "reach_r": (.36, .32, 1.26), "point": (.10, .30, .95)}),
+        (.22, {**twist(-30, -12, .05, .06), "reach_l": (-.12, .62, 1.44), "point_l": (.05, .99, .10), "reach_r": (.50, -.02, 1.22), "point": (.50, -.35, .79)}), (.52, {**twist(-27, -10, .04, .05), "reach_l": (-.10, .60, 1.42), "point_l": (.05, .98, .18), "reach_r": (.50, -.02, 1.22), "point": (.46, -.32, .82)}), (1, {})]), step=1)
     m.clip("staff_overload", 1.6, lambda t: {}, step=4)
