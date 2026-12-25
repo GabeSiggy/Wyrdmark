@@ -646,9 +646,20 @@ var recipe_book_panel: RecipeBookPanel
 
 
 func _build_windows() -> void:
+	# Dims the game around the ability screen, so the eye goes to the abilities.
+	var dim := ColorRect.new()
+	dim.color = Color(0.01, 0.015, 0.03, 0.4)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dim.visible = false
+	_root.add_child(dim)
 	loadout_screen = LoadoutScreen.new()
 	_root.add_child(loadout_screen)
 	loadout_screen.setup(combat)
+	# The controls panel would stick out from under the window.
+	loadout_screen.visibility_changed.connect(func() -> void:
+		dim.visible = loadout_screen.visible
+		_help.modulate.a = 0.0 if loadout_screen.visible else 1.0)
 	carving_panel = CarvingPanel.new()
 	_root.add_child(carving_panel)
 	carving_panel.setup()
@@ -846,7 +857,7 @@ func _update_bar() -> void:
 		var a := combat.abilities[i]
 		var s := _slots[i]
 		var sz: float = s["size"]
-		(s["key"] as Label).text = Settings.key_for(ClassCombat.SLOT_ACTIONS[i])
+		(s["key"] as Label).text = Settings.key_badge(ClassCombat.SLOT_ACTIONS[i])
 		(s["icon"] as AbilityIcon).ability = a
 		if a == null:
 			(s["cd"] as Label).text = ""

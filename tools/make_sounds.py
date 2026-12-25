@@ -93,3 +93,8 @@ write("bones", [sum(env(t - k, 0.05, 0.001, 3) * math.sin(2 * math.pi * (700 + 2
 write("roots", [a + 0.5 * b for a, b in zip(thud(55, 0.8, 0.8), make(0.8, lambda t, T: math.sin(2 * math.pi * (90 + 60 * t / T) * t) * (0.5 + 0.5 * math.sin(2 * math.pi * 23 * t)) * env(t, T, 0.05, 2)))])
 write("boulder", [a + 0.8 * b for a, b in zip(thud(70, 0.6, 1.0), sweep_noise(0.6, 0.5, 0.03, 3.0))])
 print("wrote", len(os.listdir(OUT)), "sounds to", os.path.abspath(OUT))
+# Ability screen: a stone tap with a bright rune ringing over it, and a softer one falling away.
+def ring(freqs, seconds):
+    return make(seconds, lambda t, T: sum(math.sin(2 * math.pi * f * t) * env(t, T, 0.003, 3 + k) / (k + 1) for k, f in enumerate(freqs)))
+write("ui_slot", [a * 0.5 + b * 0.6 for a, b in zip(thud(210, 0.45, 0.5), ring([587, 880, 1319, 1761], 0.45))], 0.6)
+write("ui_empty", [a * 0.6 + b * 0.3 for a, b in zip(thud(140, 0.25, 0.4), ring([440, 330], 0.25))], 0.5)

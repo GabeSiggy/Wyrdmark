@@ -193,6 +193,7 @@ func run() -> void:
 			await _tour("Here is the Barrow Knight. Same screen, different spellbook.", ["bonewhirl", "grave_volley", "headsmans_due"], "Bonewhirl is up close. Grave Volley is ranged. Headsman's Due is for finishing something off.")
 		&"ogham_seer":
 			await _tour("And the Ogham Seer.", ["thornquake", "menhir_shot", "walking_grove"], "Thornquake is the melee spender. Menhir Shot is aimed from range, and Walking Grove goes where you go.")
+			await say("It works with a controller too. Press Escape and choose Abilities.")
 			await say("That's the screen. My guesses and my questions for you are written down in the thread. Tell me what to change.")
 		_:
 			await _main_show()

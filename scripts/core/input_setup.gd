@@ -127,6 +127,12 @@ const STICK_ACTIONS: Array[StringName] = [
 ## Puts the default bindings into Godot's InputMap. The Settings autoload then applies saved changes.
 static func register() -> void:
 	apply(defaults())
+	# Godot's own "press the highlighted button" action has no controller button, so A did
+	# nothing in any menu (ability-screen spec U21).
+	var a := InputEventJoypadButton.new()
+	a.button_index = JOY_BUTTON_A
+	if not InputMap.action_has_event(&"ui_accept", a):
+		InputMap.action_add_event(&"ui_accept", a)
 
 
 ## A fresh copy of the default bindings.

@@ -67,19 +67,42 @@ func _draw() -> void:
 	var outline := PackedVector2Array()
 	for p: Array in art.frames[job]:
 		outline.append(_at(Vector2(p[0], p[1])))
-	draw_colored_polygon(outline, plate)
+	var edge := GOLD if job == "ultimate" else bright
+	_draw_plate(outline, plate, bright)
 	outline.append(outline[0])
-	draw_polyline(outline, GOLD if job == "ultimate" else bright, _px(5.0 if job in ["spender", "ultimate"] else 3.0), true)
+	# A wide soft line under the sharp one makes the edge glow.
+	draw_polyline(outline, Color(edge, 0.16), _px(11.0), true)
+	draw_polyline(outline, edge, _px(5.0 if job in ["spender", "ultimate"] else 3.0), true)
 	# Picture
 	var zoom: float = art.glyph_scale[job]
 	var nudge: Array = art.glyph_offset.get(job, [0, 0])
 	var move := Transform2D(0.0, Vector2(zoom, zoom), 0.0, Vector2(50, 50) + Vector2(nudge[0], nudge[1])) * Transform2D(0.0, Vector2(-50, -50))
 	var glyph := String((art.abilities.get(String(ability.id), {}) as Dictionary).get("glyph", ""))
 	if art.glyphs.has(glyph):
+		# A dark copy just below lifts the picture off the plate.
+		var shadow := plate.darkened(0.65)
+		var lower := move.translated_local(Vector2(0, 5))
+		for step: Array in art.glyphs[glyph]:
+			if not String(step[0]).begins_with("cut"):
+				_draw_step(step, lower, zoom, shadow, shadow)
 		for step: Array in art.glyphs[glyph]:
 			_draw_step(step, move, zoom, plate, bright)
 	else:
 		_draw_name_rune(move, zoom, bright)
+
+
+## The plate: lit in the middle in the school's colour, dark towards the bottom.
+func _draw_plate(outline: PackedVector2Array, plate: Color, bright: Color) -> void:
+	var middle := _at(Vector2(50, 42))
+	var core := plate.lerp(bright, 0.3)
+	for i in outline.size():
+		var a := outline[i]
+		var b := outline[(i + 1) % outline.size()]
+		draw_primitive(PackedVector2Array([middle, a, b]), PackedColorArray([core, _rim(plate, a), _rim(plate, b)]), PackedVector2Array())
+
+
+func _rim(plate: Color, at: Vector2) -> Color:
+	return plate.lightened(0.05).lerp(plate.darkened(0.55), at.y / maxf(size.y, 1.0))
 
 
 func _px(units: float) -> float:

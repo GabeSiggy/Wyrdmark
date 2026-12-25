@@ -383,6 +383,9 @@ func slot_of_kind(kind: StringName) -> int:
 # ---------------------------------------------------------------- input and loop
 
 func _unhandled_input(event: InputEvent) -> void:
+	# A controller steers the open window, so its buttons mustn't also cast (ability-screen U18).
+	if GameWindow.open_count > 0 and (event is InputEventJoypadButton or event is InputEventJoypadMotion):
+		return
 	for i in mini(SLOT_ACTIONS.size(), abilities.size()):
 		if abilities[i] != null and event.is_action_pressed(SLOT_ACTIONS[i]):
 			try_use(i)

@@ -85,6 +85,16 @@ func _press(code: Key) -> void:
 	await wait(0.1)
 
 
+func _pad(b: JoyButton) -> void:
+	for down: bool in [true, false]:
+		var ev := InputEventJoypadButton.new()
+		ev.button_index = b
+		ev.pressed = down
+		ev.pressure = 1.0 if down else 0.0
+		get_viewport().push_input(ev, true)
+	await wait(0.1)
+
+
 func _card(screen: LoadoutScreen, file: String) -> AbilityTile:
 	for n in screen._pool_box.find_children("*", "AbilityTile", true, false):
 		if (n as AbilityTile).file == file:
@@ -138,6 +148,41 @@ func _check_ability_screen(p: Player, hud: Hud, c: ClassCombat) -> void:
 	screen.close()
 	await _click(_middle(hud._slots[3]["panel"]), MOUSE_BUTTON_RIGHT)
 	check(screen.visible and screen.selected_slot == 3, "U15 right-clicking key 4 on the real bar opens the screen on key 4")
+	# The same with a controller, holding only what a controller has.
+	await _pad(JOY_BUTTON_DPAD_LEFT)
+	check(screen._tiles.has(get_viewport().gui_get_focus_owner()), "U21 a controller lands on a key of the bar")
+	screen._tiles[3].grab_focus()
+	var was_ready := c.cooldowns.is_ready(&"thunderclap", true)
+	await _pad(JOY_BUTTON_A)
+	check(get_viewport().gui_get_focus_owner() is AbilityTile and not screen._tiles.has(get_viewport().gui_get_focus_owner()), "U21 A on a key moves to the abilities")
+	var first := (get_viewport().gui_get_focus_owner() as AbilityTile).file
+	await _pad(JOY_BUTTON_DPAD_RIGHT)
+	var next := get_viewport().gui_get_focus_owner() as AbilityTile
+	check(next != null and next.file != first, "U21 the D-pad moves to another ability")
+	var picked := next.file
+	await _pad(JOY_BUTTON_A)
+	check(screen.working.slots[3] == picked and get_viewport().gui_get_focus_owner() == screen._tiles[3], "U21 A puts it on the key and goes back to the bar")
+	await _pad(JOY_BUTTON_X)
+	check(screen.working.slots[3] == "", "U21 X empties the key")
+	await _pad(JOY_BUTTON_DPAD_UP)
+	check(c.casting == null and c.cooldowns.is_ready(&"thunderclap", true) == was_ready and p.is_on_floor(), "U18 controller buttons cast nothing and don't jump while the screen is open")
+	screen._tiles[Loadout.SLOT_COUNT].grab_focus()
+	await _pad(JOY_BUTTON_A)
+	check(get_viewport().gui_get_focus_owner() is AbilityTile and not screen._tiles.has(get_viewport().gui_get_focus_owner()), "U21 the passive list is reachable too, and the focus isn't lost when the list changes")
+	await _pad(JOY_BUTTON_B)
+	check(screen.visible and screen._tiles.has(get_viewport().gui_get_focus_owner()), "U21 B goes back to the bar first")
+	screen._tiles[3].grab_focus()
+	await _pad(JOY_BUTTON_B)
+	check(not screen.visible, "U21 B closes the screen")
+	Settings.open_menu()
+	await wait(0.2)
+	(get_tree().root.find_children("*", "SettingsMenu", true, false)[0] as SettingsMenu)._abilities_button.grab_focus()
+	await _pad(JOY_BUTTON_A)
+	check(screen.visible and not Settings.is_menu_open() and screen._tiles.has(get_viewport().gui_get_focus_owner()), "U21 Abilities in the Esc menu opens the screen, ready for the controller")
+	screen.close()
+	await _press(KEY_H)
+	screen.open()
+	check(screen._tiles[0].focus_mode == Control.FOCUS_NONE, "U21 with a mouse nothing holds the focus, so Space only jumps")
 
 
 func run() -> void:
