@@ -473,7 +473,7 @@ func help_bbcode() -> String:
 		t += "[color=#8a93a6]Passives[/color]  %s\n" % ", ".join(passives)
 	for line in combat.help_notes().split("\n", false):
 		t += "• %s\n" % line
-	t += "\n[color=#8a93a6]Testing: F7 gear, F8 week, F9 god,\nF10 damage, F11 skip[/color]"
+	t += "\n[color=#8a93a6]Testing: F5 next start (Saltgrave), F7 gear, F8 week, F9 god,\nF10 damage, F11 skip[/color]"
 	return t
 
 

@@ -16,6 +16,8 @@ uniform vec2 half_size = vec2(5.0);
 uniform float rim_drop = 0.0;
 // Rounds the corners and makes the shoreline wander, so a pool is never a clean rectangle.
 uniform float wander = 1.0;
+// 0 where two sheets of sea meet: no foam and no fading at the rim.
+uniform float shoreline = 1.0;
 varying vec2 flat_pos;
 varying vec2 local;
 varying float rim;
@@ -37,6 +39,7 @@ void fragment() {
 	vec2 q = abs(local) - half_size + corner;
 	float shore = corner - length(max(q, 0.0)) - min(max(q.x, q.y), 0.0);
 	shore -= texture(grain, flat_pos * 0.045).g * 1.1 * wander;
+	shore = mix(50.0, shore, shoreline);
 	vec2 slope = (a + b - 1.0) * 0.9 * ripple;
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(vec3(slope.x, 1.0, slope.y)), 0.0)).xyz);
 	float n = a.x * b.x;

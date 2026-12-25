@@ -45,6 +45,7 @@ const KEYS := {
 	&"open_menu": [],
 	&"debug_gear": [KEY_F7],
 	&"debug_runes": [KEY_F4],
+	&"debug_next_start": [KEY_F5],
 	&"debug_next_week": [KEY_F8],
 	&"debug_god_mode": [KEY_F9],
 	&"debug_damage": [KEY_F10],
@@ -117,7 +118,7 @@ const REBINDABLE: Array = [
 ]
 
 ## Keys nobody can rebind onto (S6): Esc always clears target and opens the menu; F-keys are testing keys.
-const RESERVED_KEYS: Array[int] = [KEY_ESCAPE, KEY_F4, KEY_F7, KEY_F8, KEY_F9, KEY_F10, KEY_F11, KEY_F12]
+const RESERVED_KEYS: Array[int] = [KEY_ESCAPE, KEY_F4, KEY_F5, KEY_F7, KEY_F8, KEY_F9, KEY_F10, KEY_F11, KEY_F12]
 ## Actions on sticks: their deadzone follows the deadzone setting.
 const STICK_ACTIONS: Array[StringName] = [
 	&"move_forward", &"move_back", &"move_left", &"move_right", &"look_left", &"look_right", &"look_up", &"look_down",

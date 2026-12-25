@@ -29,6 +29,9 @@ var par_seconds: float = 0.0
 var upgrade: int = 0
 var timed: bool = false
 var affix_director: AffixDirector
+## Where this run started (D40), and the gates on the route by id (D43).
+var start: Dictionary = {}
+var gates: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
 ## Group deaths (online co-op spec N19, N20): who was dead last frame, and the stand-up timer.
 var _was_dead: Dictionary = {}
@@ -45,7 +48,12 @@ func _ready() -> void:
 		feats[id] = &"open"
 	if Game.party_size == 1:
 		feats[&"restless_no_more"] = &"n/a"
-	par_seconds = Game.ladder.par_for(&"saltgrave")
+	var dd := Game.dungeon_data()
+	start = StartPicker.by_id(dd.starts, Game.forced_start)
+	if start.is_empty():
+		start = StartPicker.pick(dd.starts, Game.party_size, Game.level_seed)
+	par_seconds = Game.ladder.par_for(&"saltgrave") + float(start["extra_seconds"])
+	assisted = Game.start_was_forced_by_key()
 	affix_director = AffixDirector.new()
 	affix_director.name = "AffixDirector"
 	affix_director.run = self
@@ -87,12 +95,27 @@ func bind(p: Player, h: Hud) -> void:
 
 
 ## Adds a section of the route. `z_start` > `z_end` because the route runs toward -Z.
-func add_section(section_name: String, z_start: float, z_end: float, packs: Array, boss: BossBase = null) -> void:
-	sections.append({"name": section_name, "z_start": z_start, "z_end": z_end, "packs": packs, "boss": boss})
+## Returns the section, so a caller can set more: "x_from" (only counts east of this, for a room beside
+## the route), "entry" (where the F11 skip puts you) and "checkpoint" (saved on first entry, D42).
+func add_section(section_name: String, z_start: float, z_end: float, packs: Array, boss: BossBase = null) -> Dictionary:
+	var s := {"name": section_name, "z_start": z_start, "z_end": z_end, "packs": packs, "boss": boss,
+		"x_from": -INF, "entry": Vector3(0, 1.0, z_start - 2.0), "gates": []}
+	sections.append(s)
 	if boss != null:
 		bosses.append(boss)
 		boss.defeated.connect(_on_boss_defeated)
 		boss.event.connect(_on_boss_event)
+	return s
+
+
+func add_gate(g: RouteGate, section: Dictionary) -> void:
+	gates[String(g.gate_id)] = g
+	section["gates"].append(g)
+
+
+## The Low Tide feat's limit for this start (D47).
+func low_tide_limit() -> float:
+	return Game.dungeon_data().low_tide_seconds + float(start["extra_seconds"])
 
 
 func feats_done() -> int:
@@ -185,11 +208,14 @@ func _process(delta: float) -> void:
 
 
 func _update_section() -> void:
-	var z := player.global_position.z
+	var at := player.global_position
 	for i in sections.size():
 		var s := sections[i]
-		if z <= s["z_start"] and z > s["z_end"]:
+		if at.z <= s["z_start"] and at.z > s["z_end"] and at.x > s["x_from"]:
 			if i != current_section:
+				if s.has("checkpoint") and Net.is_authority():
+					set_checkpoint(s["checkpoint"])
+					s.erase("checkpoint")
 				current_section = i
 				Game.announce(s["name"], Color(0.85, 0.9, 1.0))
 			return
@@ -356,7 +382,7 @@ func _decide_boss_feats(boss: BossBase) -> void:
 			complete_feat(&"grounded")
 			fail_feat(&"written_in_time")
 			end_time = now()
-			if elapsed() <= 1200.0 and deaths == 0 and not assisted:
+			if elapsed() <= low_tide_limit() and deaths == 0 and not assisted:
 				complete_feat(&"low_tide")
 			else:
 				fail_feat(&"low_tide")
@@ -473,6 +499,8 @@ func mark_summary_lines() -> Array[String]:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"debug_skip"):
 		skip_section()
+	elif event.is_action_pressed(&"debug_next_start") and Net.is_authority():
+		Game.change_level(Game.SALTGRAVE, -1, StartPicker.next_id(Game.dungeon_data().starts, StringName(start["id"])))
 
 
 ## Clears the current section's trash and moves you to the next section.
@@ -487,13 +515,14 @@ func skip_section() -> void:
 	fail_feat(&"low_tide")
 	for pk: Pack in sections[i]["packs"]:
 		pk.skip()
+	for g: RouteGate in sections[i]["gates"]:
+		g.open()
 	if i + 1 < sections.size():
 		# Skipping past a boss takes it out of the run, so its pulls and walls can't drag you back.
 		var boss: BossBase = sections[i]["boss"]
 		if boss != null:
 			boss.skip_boss()
-		var z: float = sections[i + 1]["z_start"] - 2.0
-		player.global_position = Vector3(0, 1.0, z)
+		player.global_position = sections[i + 1]["entry"]
 		Game.announce("Skipped to " + sections[i + 1]["name"], Color.ORANGE)
 
 
@@ -514,7 +543,10 @@ func net_state() -> Dictionary:
 	var f: Dictionary = {}
 	for id: StringName in feats:
 		f[String(id)] = String(feats[id])
-	return {"feats": f, "deaths": deaths, "assisted": assisted, "elapsed": elapsed(),
+	var locks: Dictionary = {}
+	for id: String in gates:
+		locks[id] = (gates[id] as RouteGate).net_state()
+	return {"locks": locks, "feats": f, "deaths": deaths, "assisted": assisted, "elapsed": elapsed(),
 		"cleared": end_time > 0.0, "checkpoint": checkpoint, "blessing": seers_blessing}
 
 
@@ -527,6 +559,10 @@ func apply_net_state(s: Dictionary) -> void:
 			Cosmetics.record_feat(id)
 			Game.announce("Feat complete: %s! (+1.25%% recipe luck this run)" % FEATS[id][0], Color(1.0, 0.85, 0.3))
 		feats[id] = st
+	var locks: Dictionary = s.get("locks", {})
+	for id: String in locks:
+		if gates.has(id):
+			(gates[id] as RouteGate).apply_net_state(locks[id])
 	deaths = int(s.get("deaths", deaths))
 	assisted = bool(s.get("assisted", assisted))
 	seers_blessing = bool(s.get("blessing", seers_blessing))

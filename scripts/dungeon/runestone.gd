@@ -59,10 +59,10 @@ func set_grooves(n: int) -> void:
 	for i in n:
 		var g := MeshInstance3D.new()
 		var m := BoxMesh.new()
-		m.size = Vector3(0.35, 0.6, 0.1)
+		m.size = Vector3(0.35, minf(0.6, 2.7 / n), 0.1)
 		g.mesh = m
 		g.material_override = Greybox.material(Color(0.15, 0.15, 0.15))
-		g.position = Vector3(0, 3.8 - i * 0.75, 0.45)
+		g.position = Vector3(0, 3.8 - i * minf(0.75, 3.4 / n), 0.45)
 		add_child(g)
 		_groove_meshes.append(g)
 	carved_count = 0

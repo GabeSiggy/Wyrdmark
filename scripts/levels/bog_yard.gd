@@ -30,7 +30,7 @@ func _ready() -> void:
 	add_child(player)
 	player.global_position = Vector3(0, 0.3, 18)
 	player.respawn_point = player.global_position
-	Net.setup_level(self, player, [Vector3(0, 0.3, 18), Vector3(-2.5, 0.3, 18), Vector3(2.5, 0.3, 18)])
+	Net.setup_level(self, player, [Vector3(0, 0.3, 18), Vector3(-2.5, 0.3, 18), Vector3(2.5, 0.3, 18), Vector3(-1.3, 0.3, 16), Vector3(1.3, 0.3, 16)])
 	hud = Hud.new()
 	add_child(hud)
 	hud.bind(player)

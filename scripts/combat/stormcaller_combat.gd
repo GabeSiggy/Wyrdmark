@@ -127,11 +127,11 @@ func resource_rested() -> bool:
 
 
 func lone_path_damage_reduction() -> float:
-	return tuning.lone_path_damage_reduction[clampi(Game.party_size, 1, 3) - 1]
+	return Party.by_size(tuning.lone_path_damage_reduction, Game.party_size)
 
 
 func lone_path_heal_bonus() -> float:
-	return tuning.lone_path_heal_bonus[clampi(Game.party_size, 1, 3) - 1]
+	return Party.by_size(tuning.lone_path_heal_bonus, Game.party_size)
 
 
 func damage_taken_multiplier() -> float:

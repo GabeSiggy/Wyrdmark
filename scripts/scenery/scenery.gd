@@ -196,11 +196,12 @@ static func water_mesh(size: Vector2) -> PlaneMesh:
 	return p
 
 
-## Open sea: only to look at.
-static func sea(parent: Node, center: Vector3, size: Vector2, deep: Color, shallow: Color) -> MeshInstance3D:
+## Open sea: only to look at. `shoreline` off joins it to another sheet without a line of foam.
+static func sea(parent: Node, center: Vector3, size: Vector2, deep: Color, shallow: Color, shoreline: bool = true) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = water_mesh(size)
 	mi.material_override = water_material(size, deep, shallow, 0.8, 0.93, 1.6)
+	(mi.material_override as ShaderMaterial).set_shader_parameter("shoreline", 1.0 if shoreline else 0.0)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(mi)
 	mi.position = center

@@ -45,5 +45,11 @@ variants = {
 },
 3: {
 "harpoon_volley_interval": 30.0
+},
+4: {
+"harpoon_volley_interval": 27.0
+},
+5: {
+"harpoon_volley_interval": 24.0
 }
 }

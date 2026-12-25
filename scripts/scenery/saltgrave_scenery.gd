@@ -20,9 +20,12 @@ const COLD_CORE := Color(0.8, 0.95, 1.0)
 
 var root: Node3D
 var s: Sculpt
+## The way in this run picked (dungeon spec D40): decides what lies south and east of the cove.
+var start: StringName = &"shingle"
 
 
-func build(level: Node3D) -> void:
+func build(level: Node3D, start_id: StringName = &"shingle") -> void:
+	start = start_id
 	root = Node3D.new()
 	root.name = "Scenery"
 	level.add_child(root)
@@ -31,10 +34,20 @@ func build(level: Node3D) -> void:
 	path.name = "MoodPath"
 	path.environment = we.environment
 	path.sun = root.get_node("Sun")
-	path.stops = [[10.0, Scenery.mood("saltgrave_cove")], [-96.0, Scenery.mood("saltgrave_stair")], [-150.0, Scenery.mood("saltgrave_hall")],
+	match start:
+		&"cave":
+			path.rooms = [[Rect2(21, -50, 44, 52), Scenery.mood("saltgrave_cave")]]
+		&"reef", &"headland":
+			path.stops = [[90.0, Scenery.mood("saltgrave_" + String(start))]]
+		&"ship":
+			path.stops = [[150.0, Scenery.mood("saltgrave_ship")], [82.0, Scenery.mood("saltgrave_reef")]]
+		&"camp":
+			path.stops = [[150.0, Scenery.mood("saltgrave_camp")], [78.0, Scenery.mood("saltgrave_headland")]]
+	path.stops += [[4.0, Scenery.mood("saltgrave_cove")], [-96.0, Scenery.mood("saltgrave_stair")], [-150.0, Scenery.mood("saltgrave_hall")],
 		[-200.0, Scenery.mood("saltgrave_morrigh")], [-242.0, Scenery.mood("saltgrave_causeway")], [-300.0, Scenery.mood("saltgrave_tomb")]]
 	root.add_child(path)
 	_outer_land()
+	SaltgraveStartsScenery.new().build(root, start)
 	_cove()
 	_brannoc()
 	_barrow_mouth()
@@ -48,15 +61,18 @@ func build(level: Node3D) -> void:
 # ------------------------------------------------------------ shared pieces
 
 ## Walls of cut stone up to `height`, with raw rock above leaning away, on both sides of the route.
-func _barrow_walls(z0: float, z1: float, width: float, height: float, color: Color, block: Vector2 = Vector2(2.1, 1.05)) -> void:
+## `thin` is for walls with a room behind them: no hillside there, only the back of the rock.
+func _barrow_walls(z0: float, z1: float, width: float, height: float, color: Color, block: Vector2 = Vector2(2.1, 1.05), thin: bool = false) -> void:
 	for side: float in [-1.0, 1.0]:
 		var x := side * (width * 0.5 + 0.1)
 		var inward := Vector3(-side, 0, 0)
 		s.quad(Vector3(x + side * 0.12, 0, z0 if side < 0 else z1), Vector3(x + side * 0.12, 0, z1 if side < 0 else z0), Vector3(x + side * 0.12, height, z1 if side < 0 else z0), Vector3(x + side * 0.12, height, z0 if side < 0 else z1), color.darkened(0.45))
 		Props.block_wall(s, Vector3(x, 0, z0), Vector3(x, 0, z1), height, inward, color, block, 0.5)
 		s.begin(Vector3(0, height - 0.5, 0))
-		Props.cliff(s, Vector3(x + side * 0.4, 0, z0 + 0.5), Vector3(x + side * 0.4, 0, z1 - 0.5), 4.6, inward, CLIFF, HEATH, 2.0)
+		Props.cliff(s, Vector3(x + side * 0.4, 0, z0 + 0.5), Vector3(x + side * 0.4, 0, z1 - 0.5), 4.6 if not thin else 1.6, inward, CLIFF, HEATH, 2.0 if not thin else 0.5, 5.5 if not thin else 1.0)
 		s.end()
+		if thin:
+			continue
 		# Hillside behind the wall, so nothing is hollow when you zoom out.
 		var in_x := width * 0.5 + 2.6
 		s.ground(Rect2(in_x if side > 0 else -30.0, z1, 30.0 - in_x, z0 - z1), 6.0, func(px: float, pz: float) -> float: return height + 3.0 + 0.8 * sin(px * 0.5 + pz * 0.3), func(px: float, pz: float) -> Color: return HEATH.lerp(CLIFF, Scenery.blotch(px, pz, 9.0) * 0.8))
@@ -94,17 +110,40 @@ func _torch(at: Vector3, turn: float, color: Color) -> void:
 
 ## The land you glimpse over the walls, and the open sea west of the cove.
 func _outer_land() -> void:
-	Scenery.sea(root, Vector3(-140, 0.12, -30), Vector2(240, 260), Color(0.05, 0.1, 0.15), Color(0.22, 0.32, 0.36))
+	Scenery.sea(root, Vector3(-140, 0.12, 30), Vector2(240, 380), Color(0.05, 0.1, 0.15), Color(0.22, 0.32, 0.36), not SaltgraveStarts.uses_reef(start))
+	if SaltgraveStarts.uses_reef(start):
+		Scenery.sea(root, Vector3(70, 0.12, 149), Vector2(180, 142), Color(0.05, 0.1, 0.15), Color(0.22, 0.32, 0.36), false)
 	var o := Sculpt.new(51)
 	o.floor_dark = 0.0
 	var tint := func(x: float, z: float) -> Color: return HEATH.lerp(CLIFF, Scenery.blotch(x, z, 9.0) * 0.8)
 	var rise := func(x: float, z: float) -> float:
 		return 9.5 + 3.0 * sin(x * 0.06 + z * 0.04) + 2.0 * sin(z * 0.09) + maxf(absf(x) - 40.0, 0.0) * 0.12
-	o.ground(Rect2(25.5, -375, 130, 400), 8.0, rise, tint)
-	o.ground(Rect2(-150, -375, 124.5, 268), 8.0, func(x: float, z: float) -> float: return rise.call(x, z) * smoothstep(-106.0, -122.0, z) - 2.0 * (1.0 - smoothstep(-106.0, -122.0, z)), tint)
+	# Holes are left where a room beside the route is open to the sky.
+	o.ground(Rect2(25.5, -375, 130, 264), 8.0, rise, tint, Rect2(25.5, -202, 20, 30))
+	o.ground(Rect2(25.5, -111, 130, 136), 8.0, rise, tint, Rect2(25.5, -51, 38, 52) if start == &"cave" else Rect2())
+	o.ground(Rect2(-150, -375, 124.5, 268), 8.0, func(x: float, z: float) -> float: return rise.call(x, z) * smoothstep(-106.0, -122.0, z) - 2.0 * (1.0 - smoothstep(-106.0, -122.0, z)), tint, Rect2(-45.5, -202, 20, 30))
 	o.ground(Rect2(-26, -400, 52, 44), 8.0, func(x: float, z: float) -> float: return rise.call(x, z) + 2.0, tint)
-	o.ground(Rect2(-60, 6, 220, 40), 8.0, func(x: float, z: float) -> float: return rise.call(x, z) * smoothstep(-34.0, -20.0, x), tint)
-	Scenery.mountains(o, Vector3(0, 0, -160), 320.0, 85.0, 22, Color(0.2, 0.24, 0.31), Color(0.42, 0.47, 0.54), -75.0, 160.0)
+	if SaltgraveStarts.uses_reef(start):
+		# Cliffs east of the reef, falling away to open sea in the south.
+		o.ground(Rect2(25.5, 25, 130, 80), 8.0, func(x: float, z: float) -> float: return rise.call(x, z) * smoothstep(100.0, 78.0, z) - 1.0, tint)
+	elif SaltgraveStarts.uses_headland(start):
+		# Rolling heath round the clifftop.
+		var far := 134.0 if start == &"camp" else 78.0
+		var moor := func(x: float, z: float) -> float: return 6.5 + 4.0 * smoothstep(22.0, 60.0, x) + 5.0 * smoothstep(far, far + 24.0, z) * smoothstep(-60.0, -20.0, x) + 1.5 * sin(x * 0.07 + z * 0.05)
+		o.ground(Rect2(25.5, 6, 130, 190), 8.0, moor, tint)
+		if start == &"headland":
+			o.ground(Rect2(21.0, 26, 4.6, 54), 4.6, func(_x: float, _z: float) -> float: return 6.2, tint)
+		o.ground(Rect2(-60, far + 3.0, 86, 80), 8.0, func(x: float, z: float) -> float: return moor.call(x, z) * smoothstep(-44.0, -26.0, x) - 1.0, tint)
+	else:
+		o.ground(Rect2(-60, 6, 220, 40), 8.0, func(x: float, z: float) -> float: return rise.call(x, z) * smoothstep(-34.0, -20.0, x), tint)
+	# The range stands back far enough to leave room for the starts in the south.
+	var rock := Color(0.2, 0.24, 0.31)
+	var snow := Color(0.5, 0.55, 0.62)
+	if SaltgraveStarts.from_the_south(start):
+		Scenery.mountains(o, Vector3(0, 0, -160), 320.0, 85.0, 12, rock, snow, -75.0, 32.0)
+		Scenery.mountains(o, Vector3(20, 0, 60), 300.0, 95.0, 11, rock, snow, 0.0, 150.0)
+	else:
+		Scenery.mountains(o, Vector3(0, 0, -160), 320.0, 85.0, 22, rock, snow, -75.0, 160.0)
 	# Sea-stacks standing off the beach.
 	for p: Array in [[Vector3(-42, -1, -18), 15.0, 7.0], [Vector3(-60, -1, -52), 22.0, 11.0], [Vector3(-52, -1, 8), 10.0, 6.0], [Vector3(-85, -1, -20), 26.0, 13.0], [Vector3(-40, -1, -80), 12.0, 7.0], [Vector3(-75, -1, -95), 20.0, 12.0]]:
 		Props.standing_stone(o, p[0], p[1], p[2], CLIFF)
@@ -134,8 +173,18 @@ func _sea_rocks(z0: float, z1: float, x: float) -> void:
 func _cove() -> void:
 	_sand(Rect2(-20, -50, 40, 54.5), -6.0)
 	s = Sculpt.new(53)
-	Props.cliff(s, Vector3(20.2, 0, 4.5), Vector3(20.2, 0, -50.5), 11.0, Vector3(-1, 0, 0), CLIFF, HEATH, 3.0)
-	Props.cliff(s, Vector3(-21, 0, 4.2), Vector3(21, 0, 4.2), 10.0, Vector3(0, 0, -1), CLIFF, HEATH, 2.5)
+	if start == &"cave":
+		# The cliff opens where the smugglers' cave comes out, under an arch of rock.
+		var mouth := SaltgraveStarts.CAVE_MOUTH_Z
+		Props.cliff(s, Vector3(20.2, 0, 4.5), Vector3(20.2, 0, mouth.x + 0.4), 11.0, Vector3(-1, 0, 0), CLIFF, HEATH, 3.0, 4.5)
+		Props.cliff(s, Vector3(20.2, 0, mouth.y - 0.4), Vector3(20.2, 0, -50.5), 11.0, Vector3(-1, 0, 0), CLIFF, HEATH, 3.0, 4.5)
+	else:
+		Props.cliff(s, Vector3(20.2, 0, 4.5), Vector3(20.2, 0, -50.5), 11.0, Vector3(-1, 0, 0), CLIFF, HEATH, 3.0)
+	if SaltgraveStarts.uses_headland(start):
+		for side: float in [-1.0, 1.0]:
+			Props.cliff(s, Vector3(minf(side * 6.8, side * 21), 0, 4.2), Vector3(maxf(side * 6.8, side * 21), 0, 4.2), 9.6, Vector3(0, 0, -1), CLIFF, HEATH, 2.0, 2.4)
+	elif not SaltgraveStarts.uses_reef(start):
+		Props.cliff(s, Vector3(-21, 0, 4.2), Vector3(21, 0, 4.2), 10.0, Vector3(0, 0, -1), CLIFF, HEATH, 2.5)
 	_sea_rocks(3.0, -50.0, -20.5)
 	# Three wrecks lie where the collision boxes are.
 	Props.longship(s, Vector3(-14, 0.5, -10), 20, 11.5, SAIL, Props.BONE, true, Vector2(4, 16))
@@ -152,7 +201,8 @@ func _cove() -> void:
 		Props.barrel(s, p)
 	Props.barrel(s, Vector3(9.4, 0, -25.8), 1.0, 40)
 	Props.whale_ribs(s, Vector3(-14.5, 0, -25), 12, 7, 1.25)
-	Props.anchor(s, Vector3(17.6, 0, -36), 30, 1.5, Vector2(-24, 10))
+	if start != &"cave":
+		Props.anchor(s, Vector3(17.6, 0, -36), 30, 1.5, Vector2(-24, 10))
 	Props.rowboat(s, Vector3(16.6, 0, -43), 35)
 	Props.fish_rack(s, Vector3(17.0, 0, -22.6), 90)
 	# Driftwood and kelp along the tideline.
@@ -310,7 +360,11 @@ func _hall() -> void:
 	s.commit(root, 0.55, 1.8, false)
 	s = Sculpt.new(59)
 	_cross_wall(-150, 36, 21.4, 7.0, BLOCKS)
-	_barrow_walls(-150.5, -200, 36, 8.6, BLOCKS.lerp(Color(0.32, 0.42, 0.36), 0.35))
+	var hall := BLOCKS.lerp(Color(0.32, 0.42, 0.36), 0.35)
+	_barrow_walls(-150.5, -176, 36, 8.6, hall)
+	_barrow_walls(-176, -185, 36, 8.6, hall, Vector2(2.1, 1.05), true)
+	_barrow_walls(-189, -200, 36, 8.6, hall, Vector2(2.1, 1.05), true)
+	_side_rooms(hall)
 	# The standing stones, eight a side, all carved with Ogham.
 	for i in 8:
 		var z := -154.0 - i * 6.0
@@ -352,6 +406,129 @@ func _hall() -> void:
 		Scenery.shaft(root, Vector3(-9, 14, z - 4), Vector3(-15, 0.3, z), SEER, 0.2, 2.6)
 	Scenery.fireflies(root, Vector3(0, 1.6, -175), Vector3(32, 3, 46), 60, SEER)
 	Scenery.mist(root, Vector3(0, 0.6, -175), Vector3(30, 0.5, 44), 9, Color(0.4, 0.62, 0.5, 0.07), Vector2(4, 8))
+
+
+## The Bone Crypt (west) and the Drowned Chapel (east), each behind a doorway in the hall's side wall.
+func _side_rooms(hall: Color) -> void:
+	for side: float in [-1.0, 1.0]:
+		var glow := COLD_CORE if side < 0.0 else TIDE
+		var stone := hall.lerp(Color(0.42, 0.38, 0.34), 0.5) if side < 0.0 else BLOCKS.lerp(Color(0.2, 0.4, 0.46), 0.4)
+		# The lintel over the door, and a carved frame on the hall's side.
+		s.box(Vector3(0.9, 4.6, 4.2), Vector3(side * 18.5, 6.3, -187), hall)
+		s.begin(Vector3(side * 18.1, 0, -187), 90)
+		Props.gateway(s, Vector3.ZERO, 3.6, 4.0, hall.lightened(0.1), glow, 1.2)
+		s.end()
+		var near := side * 18.9
+		var far := side * 39.0
+		s.box(Vector3(20.6, 0.3, 18.4), Vector3(side * 29.0, -0.16, -187), stone.darkened(0.6))
+		Props.flagstones(s, Rect2(minf(near, far), -196, 20.1, 18), 1.6, 0.045, stone.lightened(0.05))
+		for wall: Array in [[Vector3(near, 0, -178), Vector3(far, 0, -178), Vector3(0, 0, -1)], [Vector3(near, 0, -196), Vector3(far, 0, -196), Vector3(0, 0, 1)], [Vector3(far, 0, -196), Vector3(far, 0, -178), Vector3(-side, 0, 0)]]:
+			var a: Vector3 = wall[0]
+			var b: Vector3 = wall[1]
+			if a.x > b.x:
+				var swap := a
+				a = b
+				b = swap
+			var toward: Vector3 = wall[2]
+			var behind := (a + b) * 0.5 - toward * 0.35 + Vector3(0, 3.4, 0)
+			s.box(Vector3(maxf(absf(b.x - a.x), 0.5), 6.8, maxf(absf(b.z - a.z), 0.5)), behind, stone.darkened(0.5))
+			Props.block_wall(s, a, b, 6.8, toward, stone, Vector2(1.9, 0.95), 0.5)
+			s.begin(Vector3(0, 6.2, 0))
+			Props.cliff(s, a - toward * 0.4, b - toward * 0.4, 4.0, toward, CLIFF, HEATH, 1.6, 5.0)
+			s.end()
+		if side < 0.0:
+			# Shelves of skulls and open coffins.
+			for f: float in [-1.0, 1.0]:
+				for i in 4:
+					var x := -22.4 - i * 4.4
+					s.begin(Vector3(x, 0, -187 + f * 8.9), 0.0 if f < 0.0 else 180.0)
+					for y: float in [1.3, 2.7, 4.1]:
+						s.box(Vector3(3.4, 0.16, 0.7), Vector3(0, y, 0.3), stone.lightened(0.12))
+						for k in 5:
+							if s.rng.randf() < 0.8:
+								Props.skull(s, Vector3(-1.3 + k * 0.64, y + 0.08, 0.36), s.rng.randf_range(-20, 20), 1.2)
+					Props.candles(s, Vector3(1.4, 0, 0.9), 4, COLD_CORE)
+					s.end()
+			for z: float in [-181.4, -192.6]:
+				Props.sarcophagus(s, Vector3(-34.6, 0, z), 90, stone.lightened(0.1), COLD_CORE, true)
+			Props.bones(s, Vector3(-23.4, 0, -181.6), 12, 1.8)
+			Props.urn(s, Vector3(-20.4, 0, -194.4), 1.3)
+			Props.urn(s, Vector3(-21.6, 0, -194.8), 0.9)
+		else:
+			# Broken pillars, drowned statues' plinths and weed on everything.
+			for p: Array in [[Vector3(23.0, 0, -181.0), false], [Vector3(23.0, 0, -193.0), true], [Vector3(34.4, 0, -181.0), true], [Vector3(34.4, 0, -193.0), false]]:
+				Props.pillar(s, p[0], 6.4, 0.6, stone.lightened(0.1), TIDE, p[1])
+			for i in 16:
+				var f := -1.0 if i % 2 == 0 else 1.0
+				s.begin(Vector3(20.4 + i * 1.15, s.rng.randf_range(4.4, 6.6), -187 + f * 8.6))
+				Props.hanging(s, Vector3.ZERO, s.rng.randf_range(1.2, 2.8), 6, 0.7, KELP.lightened(0.08))
+				s.end()
+			for i in 12:
+				Props.mushroom(s, Vector3(s.rng.randf_range(20, 38), 0, -187 + (8.3 if i % 2 == 0 else -8.3)), s.rng.randf_range(0.7, 1.5), Color(0.3, 0.42, 0.46), TIDE)
+		_torch(Vector3(far - side * 0.2, 3.4, -181.4), -90.0 * side, glow)
+		_torch(Vector3(far - side * 0.2, 3.4, -192.6), -90.0 * side, glow)
+		Scenery.lamp(root, Vector3(side * 34.0, 3.6, -187), glow, 2.6, 14.0, 0.0)
+		Scenery.shaft(root, Vector3(side * 27.0, 14, -190), Vector3(side * 28.0, 0.2, -186), glow, 0.2, 2.6)
+
+
+## The glowing seals across Morrigh's door. They sink into the floor when they break.
+static func sealed_door(gate: Node3D) -> Node3D:
+	var door := Node3D.new()
+	gate.add_child(door)
+	var b := Sculpt.new(66)
+	b.floor_dark = 0.0
+	b.layer = Sculpt.Layer.GLOW
+	for f: float in [-1.0, 1.0]:
+		for x in 5:
+			for y in 3:
+				b.begin(Vector3(-3.4 + x * 1.7, 0.9 + y * 1.5, 0.08 * f), 0.0 if f > 0.0 else 180.0)
+				for st: Array in RuneShapes.FUTHARK[(x * 3 + y) % 12]:
+					RuneShapes._stroke(b, Vector3.ZERO, Vector2(st[0], st[1]), Vector2(st[2], st[3]), 0.09, HAG)
+				b.end()
+	for i in 10:
+		b.box(Vector3(0.05, 5.0, 0.05), Vector3(-4.3 + i * 0.955, 2.5, 0), HAG.darkened(0.35))
+	b.commit(door, 0.0, 1.8, false)
+	var pane := MeshInstance3D.new()
+	var quad := BoxMesh.new()
+	quad.size = Vector3(9.2, 5.2, 0.04)
+	pane.mesh = quad
+	pane.position.y = 2.6
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(0.32, 0.12, 0.5, 0.42)
+	pane.material_override = mat
+	pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	door.add_child(pane)
+	return door
+
+
+## One seal: a violet stone in a clawed stand. It goes dark and cracks apart when broken.
+static func seal_stone(sw: RouteSwitch, facing: float) -> void:
+	var b := Sculpt.new(67)
+	b.cyl(1.3, 1.0, 0.5, Vector3.ZERO, BLOCKS, 8)
+	for i in 4:
+		var a := TAU * (i + 0.5) / 4.0
+		var d := Vector3(cos(a), 0, sin(a))
+		b.tube([d * 0.9 + Vector3(0, 0.3, 0), d * 1.25 + Vector3(0, 1.3, 0), d * 0.7 + Vector3(0, 2.4, 0)], 0.14, 0.04, Color(0.2, 0.18, 0.24), 5)
+	b.commit(sw, 0.3)
+	var gem := Node3D.new()
+	gem.position.y = 1.6
+	gem.rotation.y = facing
+	sw.add_child(gem)
+	b = Sculpt.new(68)
+	b.floor_dark = 0.0
+	b.layer = Sculpt.Layer.GLOW
+	b.lathe([Vector2(0, -0.85), Vector2(0.55, -0.1), Vector2(0.5, 0.35), Vector2(0, 0.95)], Vector3.ZERO, HAG, 6)
+	b.commit(gem, 0.0, 1.7, false)
+	Scenery.lamp(sw, Vector3(0, 1.8, 0), HAG, 1.8, 8.0)
+	sw.finished.connect(func() -> void:
+		Fx.burst(sw, sw.global_position + Vector3(0, 1.6, 0), HAG, 2.2, 0.6)
+		for l in sw.find_children("*", "OmniLight3D", true, false):
+			(l as Node3D).visible = false
+		var tw := gem.create_tween()
+		tw.tween_property(gem, "scale", Vector3.ONE * 0.01, 0.35).set_trans(Tween.TRANS_BACK)
+		tw.tween_callback(gem.hide))
 
 
 # ------------------------------------------------------------ 5. Morrigh's Carving Room

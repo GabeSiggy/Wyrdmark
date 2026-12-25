@@ -201,11 +201,11 @@ func reset_for_respawn() -> void:
 
 ## Living Stone share for the current party size (smaller solo).
 func living_stone_fraction() -> float:
-	return st.living_stone_fraction_by_party_size[clampi(Game.party_size, 1, 3) - 1]
+	return Party.by_size(st.living_stone_fraction_by_party_size, Game.party_size)
 
 
 func lone_path_damage_bonus() -> float:
-	return st.lone_path_damage_bonus[clampi(Game.party_size, 1, 3) - 1]
+	return Party.by_size(st.lone_path_damage_bonus, Game.party_size)
 
 
 func damage_taken_multiplier() -> float:

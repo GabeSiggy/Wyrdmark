@@ -850,10 +850,10 @@ func test_net_codec_round_trip() -> void:
 
 
 func test_n4_n5_n6_join_refusals() -> void:
-	check(NetCodec.refuse_reason("v1", "v1", 1, 3, false) == "", "N2 a friend may join a party of 1 in town")
-	check(NetCodec.refuse_reason("v1", "v1", 3, 3, false).contains("full"), "N4 a 4th player is refused")
-	check(NetCodec.refuse_reason("v1", "v1", 2, 3, true).contains("dungeon"), "N5 no joining while the host is in a dungeon")
-	check(NetCodec.refuse_reason("v1", "v2", 1, 3, false).contains("v2"), "N6 a different version is refused and named")
+	check(NetCodec.refuse_reason("v1", "v1", 1, 5, false) == "", "N2 a friend may join a party of 1 in town")
+	check(NetCodec.refuse_reason("v1", "v1", 5, 5, false).contains("full (5"), "N4 a 6th player is refused")
+	check(NetCodec.refuse_reason("v1", "v1", 2, 5, true).contains("dungeon"), "N5 no joining while the host is in a dungeon")
+	check(NetCodec.refuse_reason("v1", "v2", 1, 5, false).contains("v2"), "N6 a different version is refused and named")
 
 
 func test_net_aura_snapshot_keeps_pending() -> void:
@@ -1611,7 +1611,7 @@ func test_z16_tiers_and_rewards() -> void:
 
 func test_zone_files() -> void:
 	var z := load("res://data/zones/cairnmoor/zone.tres") as ZoneData
-	check(z != null and z.health_by_party_size.size() == 3 and z.tier_rune_dust.size() == 3, "Z4 zone.tres loads with a 3-size scaling table")
+	check(z != null and z.health_by_party_size.size() == 5 and z.tier_rune_dust.size() == 3, "Z4 zone.tres loads with a 5-size scaling table")
 	var ids: Array[StringName] = []
 	for f in DirAccess.get_files_at("res://data/zones/cairnmoor/events"):
 		if f.ends_with(".tres"):
@@ -1859,3 +1859,33 @@ func test_e5_moods_blend() -> void:
 	var half := SceneryMood.blend(a, b, 0.5)
 	check(half.sky_horizon.is_equal_approx(a.sky_horizon.lerp(b.sky_horizon, 0.5)), "E5 the sky blends between two moods")
 	check(is_equal_approx(half.sun_energy, (a.sun_energy + b.sun_energy) * 0.5), "E5 the light blends between two moods")
+
+
+func test_d40_starting_spots() -> void:
+	var starts := (load("res://data/dungeons/saltgrave/dungeon.tres") as DungeonData).starts
+	check(starts.size() == 6, "D40 there are six ways in")
+	for n in range(1, 6):
+		check(StartPicker.options(starts, n).size() == 2, "D40 a party of %d has two" % n)
+		var seen := {}
+		for i in 40:
+			seen[StartPicker.pick(starts, n, i * 7919)["id"]] = true
+		check(seen.size() == 2, "D40 both come up for a party of %d" % n)
+		check(StartPicker.pick(starts, n, 1234)["id"] == StartPicker.pick(starts, n, 1234)["id"], "D40 the same seed gives the same start")
+	var id: StringName = starts[0]["id"]
+	var visited := {}
+	for i in 6:
+		visited[id] = true
+		id = StartPicker.next_id(starts, id)
+	check(visited.size() == 6 and id == StringName(starts[0]["id"]), "D48 F5 visits all six and comes back round")
+	check(StartPicker.by_id(starts, &"").is_empty(), "D40 no forced start means a roll")
+
+
+func test_d46_lists_by_party_size() -> void:
+	check(Party.by_size([1, 2, 3], 1) == 1 and Party.by_size([1, 2, 3], 3) == 3, "D46 a list is read by party size")
+	check(Party.by_size([1, 2, 3], 5) == 3 and Party.by_size([1, 2, 3], 0) == 1, "D46 sizes past the end use the nearest entry")
+	var dd := load("res://data/dungeons/saltgrave/dungeon.tres") as DungeonData
+	check(dd.health_by_party_size.size() == Net.MAX_PLAYERS and dd.damage_by_party_size.size() == Net.MAX_PLAYERS and dd.seals_by_party_size.size() == Net.MAX_PLAYERS, "D46 the dungeon has numbers for every party size")
+	for boss: String in ["brannoc", "morrigh", "hrafnkel"]:
+		var b := load("res://data/dungeons/saltgrave/bosses/%s.tres" % boss) as BossData
+		for n in [4, 5]:
+			check(b.variants.has(n), "D46 %s has a version for %d players" % [boss, n])

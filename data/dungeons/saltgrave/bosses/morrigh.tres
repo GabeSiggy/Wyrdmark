@@ -40,5 +40,13 @@ variants = {
 },
 3: {
 "devour_rebound": 0.5
+},
+4: {
+"devour_rebound": 0.5,
+"glyph_count": 4
+},
+5: {
+"devour_rebound": 0.6,
+"glyph_count": 5
 }
 }

@@ -6,3 +6,46 @@
 script = ExtResource("1_dungeon")
 display_name = "Saltgrave Barrow"
 trash_health_multiplier = 1.4
+starts = Array[Dictionary]([{
+"id": &"shingle",
+"name": "Shingle Landing",
+"line": "Your boat grinds onto the shingle.",
+"min_party": 1,
+"max_party": 2,
+"extra_seconds": 60.0
+}, {
+"id": &"cave",
+"name": "Smugglers' Cave",
+"line": "A sea cave leads in behind the beach. Something clicks in the dark.",
+"min_party": 1,
+"max_party": 2,
+"extra_seconds": 60.0
+}, {
+"id": &"reef",
+"name": "Breaker Reef",
+"line": "Low tide bares the reef. Watch the blowholes.",
+"min_party": 3,
+"max_party": 4,
+"extra_seconds": 180.0
+}, {
+"id": &"headland",
+"name": "Watcher's Headland",
+"line": "The raiders keep watch from the clifftop. Take it from them.",
+"min_party": 3,
+"max_party": 4,
+"extra_seconds": 180.0
+}, {
+"id": &"ship",
+"name": "The Drowned Longship",
+"line": "Clear one side of the deck, then ring the bell to drop the gangplank.",
+"min_party": 5,
+"max_party": 5,
+"extra_seconds": 330.0
+}, {
+"id": &"camp",
+"name": "Raiders' War Camp",
+"line": "Free three captives, in any order. They will open the gate.",
+"min_party": 5,
+"max_party": 5,
+"extra_seconds": 420.0
+}])

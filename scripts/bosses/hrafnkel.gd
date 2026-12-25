@@ -198,7 +198,7 @@ func _spawn_huscarls() -> void:
 	for i in n:
 		var e := Enemy.from_data(d)
 		get_parent().add_child(e)
-		e.global_position = arena_center + Vector3(-6 + i * 6, 0.2, 14)
+		e.global_position = arena_center + Vector3((i - (n - 1) * 0.5) * minf(6.0, 24.0 / n), 0.2, 14)
 		e.spawn_position = e.global_position
 		e.engage()
 		track(e)

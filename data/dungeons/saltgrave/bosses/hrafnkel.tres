@@ -68,5 +68,15 @@ variants = {
 3: {
 "huscarls": 3,
 "name_runes": 5
+},
+4: {
+"damage_lost_per_name": 0.09,
+"huscarls": 4,
+"name_runes": 6
+},
+5: {
+"damage_lost_per_name": 0.08,
+"huscarls": 5,
+"name_runes": 7
 }
 }

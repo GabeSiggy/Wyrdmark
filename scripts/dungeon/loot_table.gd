@@ -9,7 +9,7 @@ extends Resource
 @export var mats_chance: float = 0.20
 @export var both_chance: float = 0.10
 ## Drops per boss kill by party size (1, 2, 3 players), plus a small chance of one more. Extra chance is a [Guess].
-@export var drops_by_party_size: Array[int] = [1, 1, 2]
+@export var drops_by_party_size: Array[int] = [1, 1, 2, 2, 3]
 @export var extra_drop_chance: float = 0.10
 @export var base_item_level: int = 100
 @export var recipe_base_chance: float = 0.05

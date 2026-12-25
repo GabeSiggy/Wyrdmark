@@ -16,6 +16,16 @@ var _mat: ShaderMaterial
 var _target_level: float
 
 
+## Puts water in the level. `level_` is the surface height above `center`.
+static func place(parent: Node, center: Vector3, size_: Vector3, level_: float) -> WaterZone:
+	var w := WaterZone.new()
+	w.size = size_
+	w.level = level_
+	w.position = center
+	parent.add_child(w)
+	return w
+
+
 func _ready() -> void:
 	add_to_group(&"water")
 	_target_level = level

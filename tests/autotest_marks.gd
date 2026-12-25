@@ -21,7 +21,7 @@ func run() -> void:
 	var d := dungeon()
 	d.affix_director.triggered.connect(func(a: StringName) -> void: counts[a] = int(counts.get(a, 0)) + 1)
 	expect(Game.mark == 7, "L3 the run is at Mark 7 (got %d)" % Game.mark)
-	expect(d.tracker_text().contains("Mark 7") and d.tracker_text().contains("/ 25:00"), "L4 the tracker shows the Mark and par")
+	expect(d.tracker_text().contains("Mark 7") and d.tracker_text().contains("/ " + d._clock(d.par_seconds)), "L4 the tracker shows the Mark and par")
 	expect(d.tracker_text().contains("Rallying"), "L4 the tracker lists the affixes")
 	# L3 and L10: a trash enemy's health is base x party x Mark x Hardened.
 	var trash: Enemy = null

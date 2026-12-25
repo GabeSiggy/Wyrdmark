@@ -15,9 +15,9 @@ signal roster_changed
 signal status_changed(text: String)
 
 ## Bump this whenever the messages below or the abilities change, so mismatched builds refuse to join (N6).
-const VERSION := "wyrdmark-coop-6"
+const VERSION := "wyrdmark-coop-7"
 const DEFAULT_PORT := 24680
-const MAX_PLAYERS := 3
+const MAX_PLAYERS := 5
 const SEND_INTERVAL := 0.05
 ## Every enemy is re-sent at least this often, even if nothing changed.
 const FULL_SNAPSHOT_INTERVAL := 1.0
@@ -282,7 +282,7 @@ func _rpc_hello(version: String, info: Dictionary) -> void:
 	Game.announce("%s joined the party." % roster[sender]["name"], Color(0.6, 1.0, 0.7))
 	_roster_updated()
 	_rpc_roster.rpc(roster)
-	_rpc_load_scene.rpc_id(sender, current_scene_path(), Game.mark, Game.active_affixes, Game.party_size, Game.level_seed)
+	_rpc_load_scene.rpc_id(sender, current_scene_path(), Game.mark, Game.active_affixes, Game.party_size, Game.level_seed, Game.forced_start)
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -311,12 +311,13 @@ func _roster_updated() -> void:
 ## Host side of Game.change_level: every client loads the same scene.
 func broadcast_level(path: String) -> void:
 	if is_host():
-		_rpc_load_scene.rpc(path, Game.mark, Game.active_affixes, Game.party_size, Game.level_seed)
+		_rpc_load_scene.rpc(path, Game.mark, Game.active_affixes, Game.party_size, Game.level_seed, Game.forced_start)
 
 
 @rpc("authority", "call_remote", "reliable")
-func _rpc_load_scene(path: String, mark: int, affixes: Array, party_size: int, level_seed: int) -> void:
+func _rpc_load_scene(path: String, mark: int, affixes: Array, party_size: int, level_seed: int, start: StringName) -> void:
 	Game.level_seed = level_seed
+	Game.forced_start = start
 	Game.mark = mark
 	Game.active_affixes.clear()
 	for a: Variant in affixes:

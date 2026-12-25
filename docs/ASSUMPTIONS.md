@@ -381,4 +381,11 @@ Fourteen features were built side by side, and some overlapped. These are the ch
 | A249 | Cairnmoor waits for its own pass. It only got the new water and portals. | `scripts/levels/cairnmoor.gd` | New |
 | A251 | Every area of a dungeon has its own sky, even under the open barrow: gold, night blue, green, violet. Mood beats realism. | `data/scenery/` | New |
 | A252 | Copies of the game from before this change can't join a party with it (co-op version 6), because the Wispmire portal leads to a place they don't have. | `scripts/net/net.gd` `VERSION` | New |
+| A253 | The bigger the party, the farther out it starts: 1 or 2 at the cove, 3 or 4 one area before it, 5 two areas before it. Which of the two spots you get is rolled each run. | `data/dungeons/saltgrave/dungeon.tres` `starts` | New |
+| A254 | All starts lead to the cove and the same three bosses. No start has its own boss yet. | `scripts/levels/saltgrave_starts.gd` | New |
+| A255 | Party numbers for 4 and 5: enemy health 325% and 400%, damage 130% and 140%, one more enemy per pack per player, 2 and 3 gear drops, more name runes, glyphs and huscarls. Never tried by real people. | `dungeon.tres`, `bosses/*.tres`, `scripts/dungeon/loot_table.gd` | New |
+| A256 | Extra par time: beach and cave 1 minute, reef and headland 3, longship 5.5, war camp 7. | `dungeon.tres` `extra_seconds` | New |
+| A257 | Morrigh's door is sealed. Parties of 1 to 3 break one seal (their choice of side room), 4 or 5 break both. | `dungeon.tres` `seals_by_party_size` | New |
+| A258 | Locks open by standing next to them for 2 seconds after the guards die, with no key press. | `scripts/dungeon/route_switch.gd` | New |
+| A259 | Copies of the game from before this change can't join a party with it (co-op version 7), because the dungeon is laid out differently. | `scripts/net/net.gd` `VERSION` | New |
 | A250 | The scenery limits (lamps, triangles, meshes) are guesses, because it was only run without a real graphics card. | `tests/scenery_shots.json` (`rules`) | New |

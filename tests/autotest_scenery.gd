@@ -9,6 +9,7 @@ extends Node
 ##          --film (every stop is a moving shot, saved as numbered frames; add --fixed-fps 30
 ##          before the two dashes. A stop may give "from2", "to2", "seconds", "tells" and "extra".
 ##          "play": true stands the player at "from" and uses the game's own camera)
+##          "open": true opens every gate first
 ## Headless (as in tests/check.sh) it takes no pictures: it checks the scenery rules instead.
 
 var _out: String = "/tmp/scenery"
@@ -70,6 +71,11 @@ func _pictures() -> void:
 			_stand_player(_v(s["from"]), _v(s["to"]))
 		else:
 			cam.make_current()
+		if s.get("open", false):
+			for g: RouteGate in level.find_children("*", "RouteGate", true, false):
+				for sw in g.switches:
+					sw.finish()
+			await get_tree().create_timer(7.0).timeout
 		if s.has("extra"):
 			get_tree().set_group(&"scenery_extra", &"visible", bool(s["extra"]))
 		if _tells or s.get("tells", false):

@@ -75,6 +75,10 @@ var _scaling: Resource = null
 ## Every machine in a party gets the same seed for a level, so its random packs match (D34, N11).
 var level_seed: int = randi()
 var _forced_affixes: Array[StringName] = []
+## Dungeon starting spot picked by hand instead of rolled ("" = roll): the F5 testing key, or
+## `-- --start=reef` on the command line. The host's choice is sent to friends (dungeon spec D48).
+var forced_start: StringName = &""
+var _command_line_start: StringName = &""
 ## Game clock in seconds. Use this instead of the wall clock so recordings and
 ## slow frames keep every timer in step with the game.
 var time: float = 0.0
@@ -116,6 +120,18 @@ func _ready() -> void:
 			for a in arg.trim_prefix("--affixes=").split(",", false):
 				_forced_affixes.append(StringName(a))
 			active_affixes = _forced_affixes.duplicate()
+	# Developer hook: `-- --start=ship` always starts Saltgrave there. Autotests start on the beach
+	# unless they say otherwise, so they are the same every time.
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--autotest=") and _command_line_start == &"":
+			_command_line_start = &"shingle"
+		elif arg.begins_with("--start="):
+			_command_line_start = StringName(arg.trim_prefix("--start="))
+		elif arg.begins_with("--party="):
+			party_size = clampi(int(arg.trim_prefix("--party=")), 1, Net.MAX_PLAYERS)
+	if _command_line_start == &"roll":
+		_command_line_start = &""
+	forced_start = _command_line_start
 	# Developer hook: `godot -- --autotest=NAME` runs res://tests/autotest_NAME.gd,
 	# a script that plays the game by itself and takes screenshots.
 	for arg in OS.get_cmdline_user_args():
@@ -313,14 +329,13 @@ func enemy_damage_scale() -> float:
 func _scale_value(kind: StringName) -> float:
 	if _scaling == null:
 		return 1.0
-	var idx := clampi(party_size, 1, 3) - 1
 	var v: float = 1.0
 	if kind == &"health":
-		v = _scaling.health_by_party_size[idx]
+		v = Party.by_size(_scaling.health_by_party_size, party_size)
 		if ladder != null:
 			v *= ladder.health_scale(mark)
 	else:
-		v = _scaling.damage_by_party_size[idx]
+		v = Party.by_size(_scaling.damage_by_party_size, party_size)
 		if ladder != null:
 			v *= ladder.damage_scale(mark)
 	return v
@@ -414,7 +429,12 @@ func go_to_dungeon(p_mark: int) -> void:
 ## party leader (host) every friend loads it too, at the same Mark and affixes. A friend can only
 ## reload the scene they are already in (class stones do that); anything else is the leader's call.
 ## p_mark -1 keeps the current Mark.
-func change_level(path: String, p_mark: int = -1) -> bool:
+## True after the F5 testing key: the run doesn't count for Low Tide or the Mark timer.
+func start_was_forced_by_key() -> bool:
+	return forced_start != _command_line_start
+
+
+func change_level(path: String, p_mark: int = -1, start: StringName = &"") -> bool:
 	if Net.is_client() and path != Net.current_scene_path():
 		announce("Only the party leader can move the party.", Color(1.0, 0.6, 0.4))
 		return false
@@ -422,6 +442,7 @@ func change_level(path: String, p_mark: int = -1) -> bool:
 		mark = p_mark
 		active_affixes = _forced_affixes.duplicate() if not _forced_affixes.is_empty() else ladder.affixes_for(mark, current_week())
 	level_seed = randi()
+	forced_start = start if start != &"" else _command_line_start
 	Net.broadcast_level(path)
 	get_tree().call_deferred(&"change_scene_to_file", path)
 	return true

@@ -360,6 +360,8 @@ Each requirement is a testable GIVEN / WHEN / THEN statement. IDs start with D t
 - **D47 Fair clocks.** GIVEN a start that adds areas, THEN its extra seconds are added to the Mark par time and to the Low Tide limit.
 - **D48 Testing the starts.** GIVEN the F5 testing key in Saltgrave (leader only), THEN the dungeon loads again at the next of the six spots, whatever the party size, and the run counts as assisted.
 
+- **D49 Out of the room.** GIVEN a pack in a room with walls (side rooms, cave, the ship's lanes), WHEN it fights a player on the other side of a wall, THEN its enemies walk through a doorway and reach the player instead of pushing at the wall.
+
 **Tide**
 
 - **D5 Soaked from water.** GIVEN any player or enemy stands in water for 2s, WHEN the check runs, THEN it gains Soaked for 15s, refreshed while it stays in water. Enemies standing in the rising tide count as Soaked for lightning arcs.

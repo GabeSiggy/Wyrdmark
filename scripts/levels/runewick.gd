@@ -7,7 +7,7 @@ extends Node3D
 ## Dummy Yard north-west.
 
 ## Where friends arrive on the quay (H4). The co-op code places remote players here too.
-var spawn_points: Array[Vector3] = [Vector3(0, 0.2, 21), Vector3(-3, 0.2, 21), Vector3(3, 0.2, 21)]
+var spawn_points: Array[Vector3] = [Vector3(0, 0.2, 21), Vector3(-3, 0.2, 21), Vector3(3, 0.2, 21), Vector3(-1.5, 0.2, 19), Vector3(1.5, 0.2, 19)]
 
 var player: Player
 var hud: Hud

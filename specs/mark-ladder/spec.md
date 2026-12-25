@@ -45,7 +45,7 @@ Mark 1 is unlocked from the start while we are testing (the same rule Hard had).
 
 | Dungeon | Par time | Death penalty |
 | --- | --- | --- |
-| Saltgrave Barrow | 25:00 \[Guess\] | +10s per death \[Guess\] |
+| Saltgrave Barrow | 25:00 \[Guess\], plus the extra time of your starting spot (1 to 7 minutes, dungeon spec D47) | +10s per death \[Guess\] |
 
 The par timer starts when the run starts, like the clear timer. Each death adds the penalty to the clock. The Low Tide feat (20 minutes, no deaths) stays as it is: it is a harder, separate goal.
 
