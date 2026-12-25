@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"hawthorn_hedge"
+display_name = "Hawthorn Hedge"
+tooltip = "Guard, 45s cooldown. Raise a 10m wall of thorns at the reticle, across the way you face, for 6s. Enemies that touch it take damage and are pushed back. A Triad of Hawthorn stone raised next to it keeps the hedge up until the stone ends (Thicket)."
+color = Color(0.35, 0.6, 0.25, 1)
+cooldown = 45.0
+targeting = 5
+max_range = 30.0
+buff_duration = 6.0
+school = &"nature"
+is_builder_or_filler = false
+snaps_action_camera = false
+slot_kind = "guard"
+range_style = "any"
+pairs_with = Array[StringName]([&"raise_ogham_stone"])

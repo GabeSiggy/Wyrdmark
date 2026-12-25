@@ -272,6 +272,12 @@ func help_text() -> String:
 	return "\n".join(out)
 
 
+## " (key)" for an ability on the bar, using the player's own binding, or "" when it isn't slotted.
+func key_hint(id: StringName) -> String:
+	var i := slot_of(id)
+	return " (%s)" % Settings.key_for(SLOT_ACTIONS[i]) if i >= 0 else ""
+
+
 ## Class rules worth a reminder in the help panel.
 func help_notes() -> String:
 	return ""
@@ -527,6 +533,16 @@ func _class_damage_multiplier(_target: EnemyBase, _school: StringName) -> float:
 	return 1.0
 
 
+## A class shield that only soaks some schools (the Barrow Knight's Shroud). Returns what is left.
+func absorb_school_damage(amount: float, _school: StringName) -> float:
+	return amount
+
+
+## True when the class makes this hit a sure critical (the Stormcaller's Waterspout).
+func _forces_crit(_target: EnemyBase, _school: StringName) -> bool:
+	return false
+
+
 ## Deals damage from the player to an enemy, adding gear, Lone Path, class bonuses and crits.
 ## Aimed abilities mark the hit as aimed (it breaks Ward Glyphs).
 func deal_damage(target: EnemyBase, base: float, school: StringName, a: AbilityData, ability_name: String = "", is_aimed: bool = false) -> HitInfo:
@@ -538,7 +554,7 @@ func deal_damage(target: EnemyBase, base: float, school: StringName, a: AbilityD
 	if school == &"physical":
 		amount *= player.party_buff("physical_damage")
 	var hit := HitInfo.new()
-	hit.is_crit = randf() < tuning.crit_chance
+	hit.is_crit = _forces_crit(target, school) or randf() < tuning.crit_chance
 	if hit.is_crit:
 		amount *= tuning.crit_multiplier
 	hit.amount = amount

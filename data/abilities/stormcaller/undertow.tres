@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"undertow"
+display_name = "Undertow"
+tooltip = "30s cooldown. Drags every Soaked enemy within 15m of your target toward it and slows them 30% for 4s. Each one dragged into your Downpour takes 2s off Downpour's cooldown. Breaker Soaks them twice as long."
+color = Color(0.2, 0.4, 0.75, 1)
+resource_cost = 15.0
+cooldown = 30.0
+targeting = 0
+max_range = 35.0
+radius = 15.0
+buff_duration = 4.0
+damage_reduction = 0.3
+school = &"water"
+is_builder_or_filler = false
+slot_kind = "flex"
+range_style = "ranged"
+pairs_with = Array[StringName]([&"downpour", &"breaker"])

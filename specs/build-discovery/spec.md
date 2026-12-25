@@ -62,6 +62,53 @@ Gearing spec R8 (carve), R9 (fuse, with ??? previews), R10 (recipe book), R11 (p
 - **B20 Defaults are complete.** GIVEN each class's default loadout from the classes spec (the bold names), WHEN the game loads, THEN every ability in it is built and the loadout passes C16 and C18.
 - **B21 Real choice.** GIVEN any class, WHEN the loadout screen opens, THEN Core and Flex together offer more abilities than their 5 slots, Movement offers at least 2, and there are at least 4 passives to pick 2 from. (Second Ultimate and Guard picks for every class come with BT10.)
 
+### The last pool abilities and combos (BT10, 2026-12-24)
+
+Plain words first: these are the abilities from the classes spec's "more abilities" tables that were still missing, and the combos that need them. Numbers live in the ability files (`data/abilities/<class>/`) and in `data/tuning/loadout_tuning.tres`.
+
+Stormcaller
+
+- **B22 Waterspout.** GIVEN a target, WHEN Waterspout lands, THEN it is Lifted for 3s: trash is also stunned, a boss is not **[Guess]** (A201), and every lightning hit on a Lifted enemy is a critical hit.
+- **B23 Brine Lance.** GIVEN an enemy with a buff from the strip list (Frenzy, Warded, Shelled **[Guess]**, A202), WHEN Brine Lance hits, THEN the first listed buff is removed and the enemy is Soaked. Carves Tide.
+- **B24 Undertow.** GIVEN Soaked enemies within 15m of the target, WHEN Undertow is cast, THEN trash is dragged toward the target and every one is slowed 30% for 4s.
+- **B25 Riptide reset.** GIVEN the target stands in your Downpour, WHEN Undertow drags enemies to it, THEN each one takes 2s off Downpour's cooldown.
+- **B26 Undertow + Breaker.** GIVEN enemies Undertow dragged in the last 4s, WHEN Breaker hits them, THEN their Soak lasts twice as long.
+- **B27 Fog Bank.** GIVEN Fog Bank is up (4s), THEN enemies don't pick you as their target or walk to you, and you move 30% faster. Area attacks and telegraphs still hit you **[Guess]** (A203). Your threat is kept, so they find you again after.
+- **B28 Thunderbird Form.** GIVEN Thunderbird Form is up (15s), THEN every spell can be cast while moving, and each lightning ability carves one extra Spark.
+- **B29 Eye of the storm.** GIVEN Maelstrom is up, WHEN an Overloaded Lightning Bolt chains, THEN every enemy in the chain is hit twice.
+- **B30 Grounded.** GIVEN the Bolt's target stands in Electrified Water, WHEN Lightning Bolt hits, THEN every other enemy in that puddle is hit too, with no jump limit. (Not the same as Wispmire's peat "Grounded", see open questions.)
+- **B31 Live wire.** GIVEN a Riptide trail from the last 6s, WHEN Static Arc hits an enemy standing on it, THEN the trail becomes Electrified Water for 6s. Older trails do nothing.
+- **B32 Ball Lightning and Storm cell.** GIVEN the orb (8s, drifts toward the target), THEN each second it zaps every Soaked, fighting enemy within 6m. Inside your Downpour it zaps every enemy in the rain, Soaked or not. Carves Spark.
+
+Barrow Knight
+
+- **B33 Grave Bargain and Blood price.** WHEN Grave Bargain is used, THEN you pay 20% of current health (it never kills you), gain 30 Grit, and the payment counts as damage taken for Death's Toll.
+- **B34 Shroud of the Barrow.** GIVEN the shroud (5s, 20% max health), THEN it soaks magic damage (any school but physical) before health and other shields, never physical damage, and absorbed damage becomes Grit.
+- **B35 Hungering Blade.** GIVEN Hungering Blade is up (10s), THEN Leeching Strike has no cooldown and Blood healing is doubled.
+- **B36 Wight's Grasp and Grave pit.** WHEN Wight's Grasp is cast, THEN trash within 10m is rooted for 3s (bosses are not **[Guess]**, A201), you gain 5 Grit per enemy rooted, and if any of them stands in your Rot Field you carve a free Grave rune.
+- **B37 Raise Thrall.** WHEN Raise Thrall is cast, THEN a Barrow Thrall party bot (tank role, taunts enemies hitting others) fights for 20s. Only one at a time. It is local to your game in co-op **[Guess]** (A204).
+- **B38 Open the wound.** GIVEN the target bleeds from Marrow Rend, WHEN a Barrow Verdict spends a Grave rune, THEN the bleed ends and its remaining damage lands at once.
+- **B39 King's verdict.** GIVEN Crown of the Barrow King is up, WHEN the Verdict is a Weave, THEN it keeps its runes and gets all three Triad bonuses (Grave cone, Bone ward, Blood mend). Other Verdicts still count as a Triad of their most common rune.
+- **B40 Feast in the rot.** GIVEN you stand in your Rot Field, WHEN you use Death's Toll, THEN it heals 2% of max health more for each enemy in that field.
+
+Ogham Seer
+
+- **B41 Thorn Sling.** Aimed, 1 Pebble: the first enemy where you face takes a hit and bleeds for 10s. Carves Hawthorn. It is a Core ability.
+- **B42 Rootbind.** Aimed: the first enemy where you face is rooted for 4s. Bosses are not **[Guess]** (A201).
+- **B43 Hawthorn Hedge and Thicket.** WHEN cast, THEN a 10m wall of thorns stands at the reticle across the way you face for 6s; enemies touching it take damage and trash is pushed back. GIVEN a hedge, WHEN a Triad of Hawthorn stone is raised within 8m of it, THEN the hedge lasts as long as the stone.
+- **B44 Cairn Burst.** GIVEN one of your stones stands, WHEN Cairn Burst is used, THEN the newest stone fires every pulse it had left at once and crumbles. Refused with no stone.
+- **B45 Sacred Grove.** GIVEN Sacred Grove is up (15s), THEN Pebble costs are free (Grind too), every Pebble Shot also plants a Seed Pebble on what it hits, and each Grind also makes one Amber Dust.
+- **B46 Amber Dust.** GIVEN you hold Amber Dust, WHEN Dust Scatter is used, THEN one Amber Dust is spent and each ally it heals, and you, lose one harmful effect.
+- **B47 Burst of bloom.** GIVEN an ally holds a seed, WHEN Dust Scatter heals them, THEN the seed blooms now for 50% more.
+- **B48 Stone storm.** GIVEN you stand inside your own Ogham Stone, WHEN Gravel Storm fires, THEN each pebble lands three times **[Guess]** (A205: "splits into three" is three hits on what it meets, not a spread).
+- **B49 Walk the line.** GIVEN Ley Line is slotted and you stand on the line, WHEN Willow Step is used, THEN it goes twice as far and heals each ally on the path.
+
+Action bar (Gabriel, 2026-12-24)
+
+- **B50 Two stacked bars.** GIVEN any class, THEN the action bar is two rows: the bottom row holds slots 1 to 6, the row above holds Q, R, T, F and G. The movement slot (Shift) is a small icon to the left of the bottom row. Keys, tooltips and cooldowns work the same on every slot.
+
+Class identity (I1 to I13): these abilities add no new class or spec, and no party buff. Fog Bank (Stormcaller only), Raise Thrall (a mostly solo tank tool) and Sacred Grove's cleanse stay owned by one class (I4, I9). Undertow, Brine Lance and Storm cell lean on Soaked water, so Saltgrave's water favours them (I12).
+
 ## Design
 
 ### Loadout data
@@ -133,15 +180,19 @@ Each task names the requirements it covers.
 - [x] **BT7** Carving bench and recipe book windows; a test key to get rune stones and a gear piece. (B12, B14, B15, B17, B18, B19, gearing T11)
 - [x] **BT8** Default-loadout abilities: Stormcaller Downpour, Static, Gale Runner; Knight Cairn Slam, Crown of the Barrow King, Bone Armor, Chill of the Mound; Seer Seed Pebble, Gravel Storm, Ley Line, Deep Pouch. (B20)
 - [x] **BT9** Playstyle abilities and passives (classes spec T18) so each class has real choices, plus their 4 combos (Javelin + Chains, Lantern + Rot Field, Staff + Seed Pebble, Root Sweep + Ogham Stone). (B21)
-- [ ] **BT10** The rest of each class's "more abilities" table and the combos, a class at a time.
+- [x] **BT10** The rest of each class's "more abilities" table and the combos, a class at a time. (B22 to B49; tests: `--autotest=bt10 --class=<class>` and `--autotest=pool`)
+- [x] **BT11** Two stacked action bars with movement as a small icon. (B50)
 
 ## As built (2026-12-20)
 
-- Pools now: Stormcaller 21, Barrow Knight 24, Ogham Seer 24 (passives included). The last six (Grave Warcry, Curse of the Grave, Sap Blessing, Birch Blessing, Hawthorn Hex, Squall Hex) are the party buff and curse passives from the group roles work (PR 13); their effects live there. Still to build (BT10): Ball Lightning, Brine Lance, Undertow, Waterspout, Fog Bank, Thunderbird Form; Wight's Grasp, Grave Bargain, Hungering Blade, Shroud of the Barrow, Raise Thrall; Thorn Sling, Cairn Burst, Rootbind, Hawthorn Hedge, Sacred Grove; and the combos that need them.
+- Pools now: Stormcaller 21, Barrow Knight 24, Ogham Seer 24 (passives included). The last six (Grave Warcry, Curse of the Grave, Sap Blessing, Birch Blessing, Hawthorn Hex, Squall Hex) are the party buff and curse passives from the group roles work (PR 13); their effects live there. BT10 (2026-12-24) appended Ball Lightning, Brine Lance, Undertow, Waterspout, Fog Bank, Thunderbird Form to the Stormcaller pool (27); Wight's Grasp, Grave Bargain, Hungering Blade, Shroud of the Barrow, Raise Thrall to the Knight pool (29); Thorn Sling, Cairn Burst, Rootbind, Hawthorn Hedge, Sacred Grove to the Seer pool (29). New code: `ball_lightning.gd`, `hawthorn_hedge.gd`, `data/party/barrow_thrall.tres`, and two class hooks in `ClassCombat` (`_forces_crit`, `absorb_school_damage`).
 - Tests: `tests/run_tests.gd` (loadout rules, codes, fusion table, carving, book), `--autotest=builds` (windows, swaps, codes and carving in the real game, with screenshots), `--autotest=pool --class=<class>` (every pool ability fires, every passive runs).
 - Guesses are logged as A160 to A169 in `docs/ASSUMPTIONS.md`.
 
 ## Open questions
+
+- The combo "Grounded" (Bolt in Electrified Water) shares its name with Wispmire's peat "Grounded" (lightning never arcs). Rename one of them?
+- Raise Thrall and Fog Bank in co-op: the thrall only exists in its owner's game, and enemies run by the host only lose track of a friend in Fog Bank once the friend's aura reaches the host.
 
 - Keys Q (ultimate) and G (role) are still the classes spec's guesses. Do they feel right?
 - Should a build code also carry rune choices once rune stats affect combat?

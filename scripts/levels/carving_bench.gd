@@ -20,7 +20,7 @@ func _ready() -> void:
 	stone.position = Vector3(0.4, 1.22, 0)
 	stone.material_override = Greybox.material(Color(0.45, 0.8, 1.0), 2.0)
 	add_child(stone)
-	Greybox.label(self, "CARVING BENCH (E)", Vector3(0, 2.4, 0), 30)
+	Greybox.label(self, "CARVING BENCH (%s)" % Settings.key_for(&"interact"), Vector3(0, 2.4, 0), 30)
 
 
 func interact(_player: Player) -> void:

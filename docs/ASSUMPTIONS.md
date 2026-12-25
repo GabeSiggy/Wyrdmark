@@ -338,6 +338,12 @@ Fourteen features were built side by side, and some overlapped. These are the ch
 | A195 | In Cairnmoor the host runs the events and weather. Each player gets their own reward. When someone dies in a party, the enemies keep fighting the others; alone, they reset. | `scripts/zone/zone_director.gd`, `scripts/levels/cairnmoor.gd` | New |
 | A196 | You reach Cairnmoor from Runewick's Portal Circle, not from the Training Yard. | `scripts/levels/runewick.gd` | New |
 | A197 | Selling or salvaging a fused piece asks you to confirm first, like other valuable gear. | `scripts/hub/shop.gd` | New |
+| A201 | Bosses can't be lifted (Waterspout) or rooted (Wight's Grasp, Rootbind). A lifted boss still takes sure crits from lightning. | `scripts/combat/stormcaller_combat.gd`, `barrow_knight_combat.gd`, `ogham_seer_combat.gd` | New |
+| A202 | Brine Lance can strip Frenzy, Warded and Shelled, in that order, one per cast. | `data/tuning/loadout_tuning.tres` (`brine_strip_auras`) | New |
+| A203 | Fog Bank stops enemies choosing or chasing you, but their area attacks and telegraphs still hit you, and your threat is kept for when it ends. | `scripts/enemies/enemy_base.gd` (`is_hidden`), `scripts/bosses/boss_base.gd` | New |
+| A204 | Raise Thrall's thrall is a 5,000-health tank bot that lasts 20s and is only in its owner's game in co-op. Raise Thrall is instant (no cast time). | `data/party/barrow_thrall.tres`, `scripts/combat/barrow_knight_combat.gd` | New |
+| A205 | Stone storm: each Gravel Storm pebble fired from inside your stone hits what it meets three times (no spread). Sacred Grove also makes Grind free. | `scripts/combat/ogham_seer_combat.gd` | New |
+| A206 | Number guesses for the new abilities: Ball Lightning 220 a zap, Brine Lance 700, Thorn Sling 300 plus 180 a second, Hawthorn Hedge 150 a second, Shroud gives 0.02 Grit per point soaked, Walk the line heals 600. | `data/abilities/*/`, `data/tuning/loadout_tuning.tres` | New |
 
 ## Mouse movement and exit to hub (2026-12-24)
 

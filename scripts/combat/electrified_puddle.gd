@@ -28,6 +28,11 @@ func _ready() -> void:
 	add_child(mi)
 
 
+## Flat distance from the centre: true when a point stands inside (Grounded combo).
+func contains(p: Vector3) -> bool:
+	return Vector2(p.x - global_position.x, p.z - global_position.z).length() <= radius
+
+
 func _process(delta: float) -> void:
 	duration -= delta
 	_tick -= delta

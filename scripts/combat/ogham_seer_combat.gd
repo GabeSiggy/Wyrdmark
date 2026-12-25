@@ -33,6 +33,10 @@ var _ley_timer: float = 0.0
 var _ley_mesh: MeshInstance3D = null
 ## Root Sweep's Birch heals over time: {"unit", "left", "per_second"}.
 var hots: Array[Dictionary] = []
+## Hawthorn Hedges standing now (Thicket combo reads them).
+var hedges: Array[HawthornHedge] = []
+## Amber Dust ground during Sacred Grove: each Dust Scatter with one also cleanses.
+var amber_dust: int = 0
 
 
 func _init() -> void:
@@ -71,6 +75,8 @@ func _set_resource(v: float) -> void:
 
 func extra_resource_text() -> String:
 	var t := "Pebbles %d/%d   Dust %d/%d" % [pebbles, pebble_cap(), dust, dust_cap()]
+	if amber_dust > 0:
+		t += " (%d Amber)" % amber_dust
 	if free_pebble:
 		t += "   (next Pebble free)"
 	return t
@@ -96,9 +102,16 @@ func ammo_count(kind: StringName) -> int:
 	return pebbles if kind == &"pebble" else dust
 
 
+## Sacred Grove: Pebbles cost nothing while it lasts.
+func in_grove_form() -> bool:
+	return player.auras.has(&"sacred_grove")
+
+
 func can_afford(a: AbilityData) -> bool:
 	if sap < a.resource_cost:
 		return false
+	if a.ammo == &"pebble" and in_grove_form():
+		return true
 	if a.ammo_cost > 0 and not (a.id == &"pebble_shot" and free_pebble):
 		return ammo_count(a.ammo) >= a.ammo_cost
 	return true
@@ -111,6 +124,8 @@ func _pay(a: AbilityData) -> void:
 	if a.id == &"pebble_shot" and free_pebble:
 		free_pebble = false
 		return
+	if a.ammo == &"pebble" and in_grove_form():
+		return
 	if a.ammo == &"pebble":
 		pebbles -= a.ammo_cost
 	else:
@@ -120,11 +135,11 @@ func _pay(a: AbilityData) -> void:
 func _check_use(a: AbilityData, _target: EnemyBase) -> String:
 	match a.id:
 		&"grind":
-			if pebbles < st.grind_pebbles:
+			if pebbles < st.grind_pebbles and not in_grove_form():
 				return "Not enough Pebbles to grind"
 			if dust >= dust_cap():
 				return "Your Dust pouch is full"
-		&"wayfinder_stone":
+		&"wayfinder_stone", &"cairn_burst":
 			if _newest_stone() == null:
 				return "You have no Ogham Stone standing"
 		&"return_from_the_mound":
@@ -171,6 +186,7 @@ func reset_for_respawn() -> void:
 	pebbles = pebble_cap()
 	dust = dust_cap()
 	free_pebble = false
+	amber_dust = 0
 	seeds.clear()
 	hots.clear()
 	gravel_left = 0.0
@@ -265,14 +281,14 @@ func meter_lines() -> Array[String]:
 
 
 func help_notes() -> String:
-	return """Pebbles heal the first ally they hit, or hurt
-the first enemy and heal you. Grind: 2 Pebbles -> 1 Dust.
-Living Stone: 30% of your damage heals the
-lowest-health ally (you, solo)"""
+	return """Pebbles heal the first ally hit, or hurt an enemy
+Grind turns 2 Pebbles into 1 Dust
+30% of your damage heals the most hurt ally"""
 
 
 func slot_highlighted(a: AbilityData) -> bool:
-	return (a.id == &"barkskin_ward" and player.auras.has(&"barkskin_ward")) or (a.id == &"willow_step" and free_pebble)
+	return (a.id == &"barkskin_ward" and player.auras.has(&"barkskin_ward")) or (a.id == &"willow_step" and free_pebble) \
+		or (a.id == &"sacred_grove" and in_grove_form())
 
 
 # ---------------------------------------------------------------- abilities
@@ -303,7 +319,11 @@ func _execute_ability(a: AbilityData, _target: EnemyBase) -> void:
 		&"dust_scatter":
 			_dust_scatter(a)
 		&"grind":
-			pebbles -= st.grind_pebbles
+			# Sacred Grove: grinding is free and makes Amber Dust.
+			if in_grove_form():
+				amber_dust = mini(amber_dust + 1, dust_cap())
+			else:
+				pebbles -= st.grind_pebbles
 			dust += 1
 			Fx.burst(parent, player.hand_position(), Fx.STONE_COLOR, 0.5)
 		&"grove_circle":
@@ -339,6 +359,18 @@ func _execute_ability(a: AbilityData, _target: EnemyBase) -> void:
 		&"barkskin_ward":
 			player.auras.apply(&"barkskin_ward", a.buff_duration)
 			Fx.burst(parent, player.center(), Color(0.55, 0.4, 0.25), 1.6, 0.6)
+		&"thorn_sling":
+			_thorn_sling(a)
+		&"cairn_burst":
+			_cairn_burst()
+		&"rootbind":
+			_rootbind(a)
+		&"hawthorn_hedge":
+			_hawthorn_hedge(a)
+		&"sacred_grove":
+			player.auras.apply(&"sacred_grove", a.buff_duration)
+			Fx.burst(parent, player.center() + Vector3(0, 1.0, 0), Fx.NATURE_COLOR, 3.0, 0.8)
+			Game.announce("Sacred Grove! Pebbles are free, shots plant seeds, Grind makes Amber Dust.", Fx.NATURE_COLOR)
 
 
 static func unit_max_health(u: Node3D) -> float:
@@ -373,6 +405,9 @@ func _pebble_shot(a: AbilityData) -> void:
 	else:
 		heal_unit(hit, a.heal)
 		slate.carve(&"birch")
+	# Sacred Grove: every Pebble Shot is also a Seed Pebble.
+	if in_grove_form() and ability(&"seed_pebble") != null:
+		seeds.append({"unit": hit, "left": lt.seed_bloom_seconds, "ability": ability(&"seed_pebble")})
 
 
 ## Dust Scatter: a cone that heals every ally and hurts every enemy inside. Carves Rowan.
@@ -382,6 +417,10 @@ func _dust_scatter(a: AbilityData) -> void:
 		deal_damage(e, a.damage, a.school, a)
 	var origin := player.global_position
 	var fwd := player.facing()
+	var amber := amber_dust > 0
+	if amber:
+		amber_dust -= 1
+		_cleanse_one(player)
 	for u in friendly_units():
 		if u == player or unit_is_dead(u):
 			continue
@@ -389,6 +428,16 @@ func _dust_scatter(a: AbilityData) -> void:
 		to.y = 0.0
 		if to.length() <= a.max_range and (to.length() < 0.8 or rad_to_deg(fwd.angle_to(to.normalized())) <= a.cone_angle_degrees * 0.5):
 			heal_unit(u, a.heal)
+			# Amber Dust: also removes one harmful effect.
+			if amber:
+				_cleanse_one(u)
+			# Burst of bloom: a seed in this ally blooms now, for more.
+			for i in range(seeds.size() - 1, -1, -1):
+				if seeds[i]["unit"] == u:
+					var sd: Dictionary = seeds[i]
+					seeds.remove_at(i)
+					Game.log_text("Burst of bloom!")
+					bloom(sd, lt.burst_of_bloom_multiplier)
 
 
 func _raise_stone(a: AbilityData) -> void:
@@ -421,6 +470,12 @@ func _raise_stone(a: AbilityData) -> void:
 			Fx.disc(player.get_parent(), cast_point, a.radius, RUNE_COLORS[&"hawthorn"], 0.8)
 	elif pat == &"weave":
 		Game.log_text("Weave: the stone stands longer.")
+	# Thicket: a Hawthorn Triad stone next to a hedge keeps the hedge up until the stone ends.
+	if pat == &"triad" and runes[0] == &"hawthorn":
+		for h in hedges:
+			if is_instance_valid(h) and not h.is_queued_for_deletion() and h.global_position.distance_to(cast_point) <= lt.thicket_reach:
+				h.time_left = maxf(h.time_left, zone.duration)
+				Game.log_text("Thicket! The hedge stands with the stone.")
 
 
 func _stone_pulse(z: GroundZone, cleanses: bool) -> void:
@@ -476,10 +531,24 @@ func _willow_step(a: AbilityData) -> void:
 	if dir.length() < 0.1:
 		dir = player.facing()
 	dir = dir.normalized()
-	player.dash(dir, a.dash_distance, a.dash_seconds)
+	# Walk the line: stepping along your Ley Line goes farther and heals allies you pass.
+	var dist := a.dash_distance
+	var pair := ley_pair()
+	var on_line := not pair.is_empty() and _near_segment(player.global_position, pair[0].global_position, pair[1].global_position)
+	if on_line:
+		dist *= lt.walk_the_line_multiplier
+		Game.log_text("Walk the line!")
+		var start := player.global_position
+		var end := start + dir * dist
+		for u in friendly_units():
+			if u != player and not unit_is_dead(u):
+				var c := Geometry3D.get_closest_point_to_segment(u.global_position, start, end)
+				if c.distance_to(u.global_position) <= lt.ley_width + 1.0:
+					heal_unit(u, lt.walk_the_line_heal)
+	player.dash(dir, dist, a.dash_seconds)
 	free_pebble = true
 	for i in 4:
-		Fx.burst(player.get_parent(), player.global_position + dir * a.dash_distance * i / 3.0 + Vector3(0, 0.3, 0), Fx.NATURE_COLOR, 0.6, 0.5)
+		Fx.burst(player.get_parent(), player.global_position + dir * dist * i / 3.0 + Vector3(0, 0.3, 0), Fx.NATURE_COLOR, 0.6, 0.5)
 
 
 func _fallen_ally() -> Node3D:
@@ -506,10 +575,10 @@ func _process_seeds(delta: float) -> void:
 	for i in range(seeds.size() - 1, -1, -1):
 		var s: Dictionary = seeds[i]
 		s["left"] = float(s["left"]) - delta
-		var u: Node3D = s["unit"]
-		if not is_instance_valid(u):
+		if not is_instance_valid(s["unit"]):
 			seeds.remove_at(i)
 			continue
+		var u: Node3D = s["unit"]
 		if float(s["left"]) <= 0.0:
 			seeds.remove_at(i)
 			bloom(s)
@@ -517,10 +586,10 @@ func _process_seeds(delta: float) -> void:
 
 ## A seed blooms: heal an ally, or hurt an enemy.
 func bloom(s: Dictionary, power: float = 1.0) -> void:
+	if not is_instance_valid(s["unit"]):
+		return
 	var u: Node3D = s["unit"]
 	var a: AbilityData = s["ability"]
-	if not is_instance_valid(u):
-		return
 	Fx.burst(player.get_parent(), unit_center(u), Color(0.75, 1.0, 0.55), 1.4, 0.5)
 	if u is EnemyBase:
 		deal_damage(u as EnemyBase, a.damage * power, a.school, a, "Seed bloom")
@@ -552,11 +621,14 @@ func _gravel_shot(a: AbilityData) -> void:
 	Fx.streak(player.get_parent(), player.hand_position(), _line_end(a.max_range, hit), Fx.STONE_COLOR, 0.06)
 	if hit == null:
 		return
-	if hit is EnemyBase:
-		deal_damage(hit as EnemyBase, shot.damage * lt.gravel_power, a.school, a, "Gravel Storm", true)
-		heal_unit(player, shot.heal * st.pebble_self_heal_fraction * lt.gravel_power, false)
-	else:
-		heal_unit(hit, shot.heal * lt.gravel_power)
+	# Stone storm: fired from inside your own stone, each pebble splits into three.
+	var split := lt.stone_storm_split if in_own_stone() else 1
+	for i in split:
+		if hit is EnemyBase:
+			deal_damage(hit as EnemyBase, shot.damage * lt.gravel_power, a.school, a, "Stone storm" if split > 1 else "Gravel Storm", true)
+			heal_unit(player, shot.heal * st.pebble_self_heal_fraction * lt.gravel_power, false)
+		elif not unit_is_dead(hit):
+			heal_unit(hit, shot.heal * lt.gravel_power)
 
 
 ## Ley Line: two stones close enough are joined by a line that heals allies and hurts enemies on it.
@@ -680,3 +752,76 @@ func _newest_stone() -> GroundZone:
 		if is_instance_valid(stones[i]) and not stones[i].is_queued_for_deletion():
 			return stones[i]
 	return null
+
+
+
+# ---------------------------------------------------------------- more abilities (BT10)
+
+## True while you stand inside one of your Ogham Stones (Stone storm).
+func in_own_stone() -> bool:
+	for z in stones:
+		if is_instance_valid(z) and not z.is_queued_for_deletion() and z.contains(player.global_position):
+			return true
+	return false
+
+
+## Thorn Sling: the first enemy where you face takes a hit and bleeds.
+func _thorn_sling(a: AbilityData) -> void:
+	var hit := player.targeting.first_on_line(a.max_range, st.shot_width, false, true) as EnemyBase
+	Fx.streak(player.get_parent(), player.hand_position(), _line_end(a.max_range, hit), RUNE_COLORS[&"hawthorn"], 0.1)
+	if hit == null:
+		return
+	deal_damage(hit, a.damage, a.school, a, "", true)
+	hit.apply_dot(&"thorn_sling", self, a, a.tick_damage, a.tick_seconds, a.buff_duration, a.school)
+	if hit.has_method(&"engage"):
+		hit.call(&"engage")
+
+
+## Cairn Burst: the newest stone fires every pulse it had left, then crumbles.
+func _cairn_burst() -> void:
+	var z := _newest_stone()
+	if z == null:
+		return
+	var left := maxi(1, floori(z.time_left / z.pulse_seconds))
+	Fx.burst(player.get_parent(), z.global_position + Vector3(0, 1.2, 0), Fx.STONE_COLOR, z.radius * 0.6, 0.5)
+	for i in left:
+		if z.on_pulse.is_valid():
+			z.on_pulse.call(z)
+	Game.log_text("Cairn Burst: %d pulses at once." % left)
+	z.end()
+
+
+## Rootbind: root the first enemy where you face.
+func _rootbind(a: AbilityData) -> void:
+	var hit := player.targeting.first_on_line(a.max_range, st.shot_width, false, true) as EnemyBase
+	Fx.streak(player.get_parent(), player.hand_position(), _line_end(a.max_range, hit), Color(0.5, 0.4, 0.25), 0.12)
+	if hit == null:
+		return
+	if hit.is_boss:
+		Fx.floating_text(player.get_parent(), hit.center() + Vector3(0, 1.4, 0), "Too strong", Color.GRAY)
+		return
+	hit.auras.apply(&"rooted", a.buff_duration)
+	if hit.has_method(&"engage"):
+		hit.call(&"engage")
+
+
+## Hawthorn Hedge: a wall of thorns at the reticle, across the way you face.
+func _hawthorn_hedge(a: AbilityData) -> void:
+	var hedge := HawthornHedge.new()
+	hedge.combat = self
+	hedge.ability = a
+	hedge.length = lt.hedge_length
+	hedge.width = lt.hedge_width
+	hedge.damage_per_second = lt.hedge_damage_per_second
+	hedge.push = lt.hedge_push
+	hedge.time_left = a.buff_duration
+	player.get_parent().add_child(hedge)
+	hedge.global_position = cast_point
+	var fwd := player.facing()
+	fwd.y = 0.0
+	if fwd.length() > 0.01:
+		hedge.global_basis = Basis.looking_at(fwd.normalized(), Vector3.UP)
+	for i in range(hedges.size() - 1, -1, -1):
+		if not is_instance_valid(hedges[i]) or hedges[i].is_queued_for_deletion():
+			hedges.remove_at(i)
+	hedges.append(hedge)

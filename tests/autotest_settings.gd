@@ -56,6 +56,10 @@ func run() -> void:
 	var r := Settings.bind_key(&"ability_1", KEY_N)
 	await wait(0.2)
 	expect(r["ok"] and (hud._slots[0]["key"] as Label).text == "N", "S4 the bar shows a rebound key")
+	var r2 := Settings.bind_key(&"toggle_bag", KEY_K)
+	await wait(0.2)
+	expect(r2["ok"] and hud.help_bbcode().contains("K[/color]") and hud._help_text.text.contains("K[/color]"), "S4 the controls panel shows a rebound key")
+	expect(player_combat_hint().contains("(N)"), "S4 key hints read the bindings")
 	Settings.reset_controls()
 	await wait(0.1)
 	expect((hud._slots[0]["key"] as Label).text == "1", "S7 reset puts the bar back to 1")
@@ -110,3 +114,8 @@ func run() -> void:
 			t.cancel()
 	print("settings autotest: %d failed" % fails)
 	get_tree().quit(1 if fails > 0 else 0)
+
+
+func player_combat_hint() -> String:
+	var p := get_tree().get_first_node_in_group(&"player") as Player
+	return p.combat.key_hint(p.combat.abilities[0].id)
