@@ -29,6 +29,8 @@ extends Resource
 @export var cast_volume_db: float = -20.0
 @export var hurt_volume_db: float = -4.0
 @export var boss_volume_db: float = 0.0
+## Clicks in the ability screen.
+@export var ui_volume_db: float = -14.0
 ## Hurt sound only plays for hits above this share of your max health.
 @export var hurt_sound_min_fraction: float = 0.03
 

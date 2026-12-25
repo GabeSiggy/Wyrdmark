@@ -52,6 +52,8 @@ A longer research report with 15 more sources is in the project files (`research
 - **U18 No accidental casts.** GIVEN the screen is open, WHEN an ability key is pressed, THEN it selects that key and casts nothing.
 - **U19 Icons.** GIVEN any ability, THEN it has its own icon. The outline shows what it does (circle for builders, hexagon for spenders, shield for guards), the colour shows its school (yellow lightning, blue water), and the picture shows which one it is. An ability with no picture yet gets a rune made from its name. The real action bar shows the same icons, without the names; names are in the tooltips **[Guess]** (A216).
 - **U20 Saved builds and codes.** The 3 saved loadouts and build codes work as before (B4, B7, B8).
+- **U21 Controller.** GIVEN a controller, WHEN the player opens the screen (Esc menu > Abilities), THEN the D-pad or left stick moves, A picks a key and then an ability, X empties a key, and B goes back and then closes. The character stands still meanwhile.
+- **U22 It feels good.** WHEN an ability lands on a key, THEN its icon drops in, a ring in its colour spreads out, and a short stone and rune sound plays. Icons grow a little under the mouse. **[Guess]** (A219)
 
 ## Design
 
@@ -72,6 +74,7 @@ A longer research report with 15 more sources is in the project files (`research
 - [x] **UT4** The new screen. (U8 to U14, U16 to U18, U20)
 - [x] **UT5** Right-click the real bar. (U15)
 - [x] **UT6** `--autotest=builds` covers the screen, and `--autotest=ability_screen_video` records a walkthrough.
+- [x] **UT7** Review rounds: controller support, sound and motion, richer icons and window. (U21, U22)
 
 ## Questions for Gabriel
 

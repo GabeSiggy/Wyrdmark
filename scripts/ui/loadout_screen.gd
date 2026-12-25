@@ -7,7 +7,7 @@ const SIZE := Vector2(1530, 800)
 const LEFT_WIDTH := 540.0
 ## The bar here is spread out a little more than the real one.
 const BAR_SPREAD := 1.13
-const CARD_SIZE := Vector2(98, 122)
+const CARD_SIZE := Vector2(96, 124)
 const CARD_ICON := 72.0
 const GOLD := Color(1.0, 0.85, 0.45)
 const GREY := Color(0.62, 0.68, 0.78)
@@ -36,6 +36,11 @@ var range_filter: String = ""
 var _tiles: Array[AbilityTile] = []
 var _saved_buttons: Array[Button] = []
 var _range_buttons: Dictionary = {}
+## Cards on show, by ability file, and what they were made for: they are only rebuilt when the
+## search, the filter or the kind of slot changes.
+var _cards: Dictionary = {}
+var _cards_for: String = "-"
+var _sound := AudioStreamPlayer.new()
 ## The card under the mouse, so a key press can place it ("" for none).
 var _hovered_card: String = ""
 var _pool_box: HFlowContainer
@@ -60,6 +65,9 @@ func setup(c: ClassCombat) -> void:
 	root.add_theme_constant_override("separation", 10)
 	add_child(root)
 	root.add_child(_build_header())
+	var under_header := Control.new()
+	under_header.custom_minimum_size.y = 4
+	root.add_child(under_header)
 	var body := HBoxContainer.new()
 	body.add_theme_constant_override("separation", 20)
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -68,6 +76,29 @@ func setup(c: ClassCombat) -> void:
 	body.add_child(VSeparator.new())
 	body.add_child(_build_right())
 	root.add_child(_build_footer())
+	add_child(_sound)
+	Settings.device_changed.connect(func(_pad: bool) -> void: _update_focus())
+
+
+## The header band in the class's colour, a carved gold line and corner strokes.
+func _draw() -> void:
+	if combat == null:
+		return
+	var c := combat.class_data.ui_color
+	var top := Color(c, 0.3)
+	var none := Color(c, 0.0)
+	draw_polygon(PackedVector2Array([Vector2(2, 2), Vector2(size.x - 2, 2), Vector2(size.x - 2, 92), Vector2(2, 92)]), PackedColorArray([top, top.darkened(0.4), none, none]))
+	var y := 52.0
+	draw_line(Vector2(14, y), Vector2(size.x - 14, y), Color(GOLD, 0.45), 1.5, true)
+	for i in 3:
+		var at := Vector2(size.x / 2.0 + (i - 1) * 22.0, y)
+		var r := 7.0 if i == 1 else 4.0
+		draw_colored_polygon(PackedVector2Array([at + Vector2(0, -r), at + Vector2(r, 0), at + Vector2(0, r), at + Vector2(-r, 0)]), GOLD)
+	for corner: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(0, 1), Vector2(1, 1)]:
+		var at := corner * size
+		var into := Vector2(1, 1) - corner * 2.0
+		draw_polyline(PackedVector2Array([at + into * Vector2(7, 40), at + into * Vector2(7, 7), at + into * Vector2(40, 7)]), GOLD, 2.0, true)
+		draw_line(at + into * Vector2(7, 24), at + into * Vector2(24, 7), Color(GOLD, 0.7), 2.0, true)
 
 
 # ---------------------------------------------------------------- building
@@ -141,7 +172,11 @@ func _build_left() -> Control:
 
 
 func _wire_key(t: AbilityTile, i: int) -> void:
-	t.pressed.connect(func() -> void: _select_slot(i))
+	t.pressed.connect(func() -> void:
+		_select_slot(i)
+		if Settings.using_pad:
+			_focus_card())
+	t.focus_entered.connect(func() -> void: _show_detail(_ability_in(i)))
 	t.right_clicked.connect(func() -> void: _empty_slot(i))
 	t.dropped.connect(func(f: String) -> void:
 		selected_slot = i
@@ -175,8 +210,8 @@ func _build_right() -> Control:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	right.add_child(scroll)
 	_pool_box = HFlowContainer.new()
-	_pool_box.add_theme_constant_override("h_separation", 16)
-	_pool_box.add_theme_constant_override("v_separation", 10)
+	_pool_box.add_theme_constant_override("h_separation", 12)
+	_pool_box.add_theme_constant_override("v_separation", 12)
 	_pool_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_pool_box)
 	return right
@@ -212,7 +247,15 @@ func _on_open() -> void:
 	range_filter = ""
 	_blocked = combat.swap_blocked_reason()
 	_say_ready()
+	_cards_for = "-"
 	_select_slot(selected_slot)
+	_update_focus()
+	modulate.a = 0.0
+	pivot_offset = size / 2.0
+	scale = Vector2.ONE * 0.97
+	var t := create_tween().set_parallel()
+	t.tween_property(self, "modulate:a", 1.0, 0.12)
+	t.tween_property(self, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
 func _on_close() -> void:
@@ -288,48 +331,71 @@ func _refresh_checks(kinds: Dictionary) -> void:
 
 
 func _refresh_pool(kinds: Dictionary) -> void:
-	GameWindow.clear(_pool_box)
-	_hovered_card = ""
 	var passive := Loadout.is_passive_slot(selected_slot)
 	_pick_title.text = "2.  Click a passive for this slot" if passive else "2.  Click an ability to put on key %s" % Settings.key_for(Loadout.SLOT_ACTIONS[selected_slot])
-	var shown := 0
+	var made_for := "%s|%s|%s" % [passive, range_filter, _search.text]
+	if made_for != _cards_for:
+		_cards_for = made_for
+		_build_cards(kinds, passive)
+	for f: String in _cards:
+		var card := _cards[f] as AbilityTile
+		var at := working.slots.find(f)
+		card.show_ability(f, combat.pool[f], _slot_name(at) if at >= 0 else "", at == selected_slot)
+		card.modulate.a = 0.55 if _blocked != "" else 1.0
+
+
+func _build_cards(kinds: Dictionary, passive: bool) -> void:
+	GameWindow.clear(_pool_box)
+	_cards.clear()
+	_hovered_card = ""
 	for k in Loadout.KINDS:
 		if (k == &"passive") != passive:
 			continue
 		var files := combat.class_data.pool.filter(func(f: String) -> bool: return kinds.get(f, &"") == k and _matches(combat.pool[f]))
 		if files.is_empty():
 			continue
-		shown += files.size()
+		var plate := PanelContainer.new()
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.09, 0.12, 0.17, 0.75)
+		sb.border_color = Color(0.25, 0.31, 0.41, 0.8)
+		sb.set_border_width_all(1)
+		sb.set_corner_radius_all(8)
+		sb.set_content_margin_all(7)
+		plate.add_theme_stylebox_override("panel", sb)
+		_pool_box.add_child(plate)
+		var section := VBoxContainer.new()
+		plate.add_child(section)
 		var head := HBoxContainer.new()
 		head.add_child(GameWindow.label(KIND_NOTES[k][0], 15, GOLD))
 		head.add_child(GameWindow.label(KIND_NOTES[k][1], 13, GREY))
-		var section := VBoxContainer.new()
 		section.add_child(head)
-		_pool_box.add_child(section)
 		var cards := HBoxContainer.new()
-		cards.add_theme_constant_override("separation", 2)
+		cards.add_theme_constant_override("separation", 1)
 		section.add_child(cards)
 		for f: String in files:
-			cards.add_child(_make_card(f))
-	if shown == 0:
-		_pool_box.add_child(GameWindow.label("No ability matches. Clear the search or the filters to see them all.", 14, GREY))
+			_cards[f] = _make_card(f)
+			cards.add_child(_cards[f])
+	if _cards.is_empty():
+		_pool_box.add_child(GameWindow.label("No ability matches. Clear the search or the filter to see them all.", 14, GREY))
+	_update_focus()
 
 
 func _make_card(f: String) -> AbilityTile:
 	var a := combat.pool[f] as AbilityData
 	var card := AbilityTile.make_card(CARD_ICON, CARD_SIZE)
-	var at := working.slots.find(f)
-	card.show_ability(f, a, _slot_name(at) if at >= 0 else "", at == selected_slot)
-	card.modulate.a = 0.55 if _blocked != "" else 1.0
-	card.pressed.connect(func() -> void: _place(f))
 	if a.carves_rune != &"":
 		card.show_rune(combat.rune_letter(a.carves_rune), combat.rune_color(a.carves_rune))
-	card.mouse_entered.connect(func() -> void:
+	card.pressed.connect(func() -> void: _place(f))
+	var point_at := func() -> void:
 		_hovered_card = f
-		_show_detail(a, f))
-	card.mouse_exited.connect(func() -> void:
+		_show_detail(a, f)
+	var leave := func() -> void:
 		_hovered_card = ""
-		_show_selected())
+		_show_selected()
+	card.mouse_entered.connect(point_at)
+	card.focus_entered.connect(point_at)
+	card.mouse_exited.connect(leave)
+	card.focus_exited.connect(leave)
 	return card
 
 
@@ -445,8 +511,9 @@ func _set_filter(f: String) -> void:
 
 
 func _empty_slot(i: int) -> void:
-	if _refuse_if_blocked():
+	if _refuse_if_blocked() or working.slots[i] == "":
 		return
+	_play("ui_empty")
 	# The emptied key is the one you'll want to fill next.
 	selected_slot = i
 	working.clear_slot(i)
@@ -454,13 +521,65 @@ func _empty_slot(i: int) -> void:
 
 
 func _place(file: String) -> void:
-	if _refuse_if_blocked():
+	if _refuse_if_blocked() or working.slots[selected_slot] == file:
 		return
+	var before := working.slots.duplicate()
 	var why := working.place(selected_slot, file, combat.pool_kinds())
 	if why != "":
 		_say(why)
 		return
 	_commit()
+	_play("ui_slot")
+	for i in _tiles.size():
+		if working.slots[i] != before[i]:
+			_tiles[i].stamp()
+	if _hovered_card == file:
+		_show_detail(combat.pool[file], file)
+	if Settings.using_pad:
+		_tiles[selected_slot].grab_focus()
+
+
+func _play(id: String) -> void:
+	if Sfx.tuning().sound_enabled:
+		_sound.stream = Sfx.stream(id)
+		_sound.volume_db = Sfx.tuning().ui_volume_db
+		_sound.play()
+
+
+# ---------------------------------------------------------------- controller (U21)
+
+## With a controller, tiles and buttons can hold the focus. With a mouse they don't, so Space
+## still only jumps.
+func _update_focus() -> void:
+	if not visible:
+		return
+	var mode := Control.FOCUS_ALL if Settings.using_pad else Control.FOCUS_NONE
+	for n in find_children("*", "Button", true, false):
+		(n as Button).focus_mode = mode
+	if Settings.using_pad and get_viewport().gui_get_focus_owner() == null:
+		_tiles[selected_slot].grab_focus()
+
+
+func _focus_card() -> void:
+	var f := working.slots[selected_slot]
+	if _cards.has(f):
+		(_cards[f] as AbilityTile).grab_focus()
+	elif not _cards.is_empty():
+		(_cards.values()[0] as AbilityTile).grab_focus()
+
+
+## A picks, B goes back, X empties a key. The D-pad and left stick move, which Godot does itself.
+func _pad_button(button: JoyButton) -> void:
+	var at := get_viewport().gui_get_focus_owner()
+	match button:
+		JOY_BUTTON_B:
+			if _tiles.has(at):
+				close()
+			else:
+				_tiles[selected_slot].grab_focus()
+		JOY_BUTTON_X:
+			if _tiles.has(at):
+				_empty_slot(_tiles.find(at))
 
 
 func _refuse_if_blocked() -> bool:
@@ -522,7 +641,15 @@ func _load_code() -> void:
 ## An ability key picks that key instead of casting (U8, U18), or puts the card under the mouse on
 ## it (U13). This runs before the game sees the press.
 func _input(event: InputEvent) -> void:
-	if not visible or Settings.is_menu_open() or event is InputEventMouse or get_viewport().gui_get_focus_owner() is LineEdit:
+	if not visible or Settings.is_menu_open() or event is InputEventMouse:
+		return
+	var pad := event as InputEventJoypadButton
+	if pad != null:
+		if pad.pressed and pad.button_index in [JOY_BUTTON_B, JOY_BUTTON_X]:
+			_pad_button(pad.button_index)
+			get_viewport().set_input_as_handled()
+		return
+	if not event is InputEventKey or get_viewport().gui_get_focus_owner() is LineEdit:
 		return
 	for i in Loadout.SLOT_COUNT:
 		if event.is_action_pressed(Loadout.SLOT_ACTIONS[i]):

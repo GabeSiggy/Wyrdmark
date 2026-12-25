@@ -85,3 +85,8 @@ write("devour_inhale", sweep_noise(2.8, 0.02, 0.35, 1.5, rising=True))
 write("slam", [a + b * 0.6 for a, b in zip(thud(48, 0.7, 0.6), sweep_noise(0.7, 0.4, 0.02, 3.0))])
 write("harpoon_throw", sweep_noise(0.3, 0.6, 0.08, 1.5))
 print("wrote", len(os.listdir(OUT)), "sounds to", os.path.abspath(OUT))
+# Ability screen: a stone tap with a bright rune ringing over it, and a softer one falling away.
+def ring(freqs, seconds):
+    return make(seconds, lambda t, T: sum(math.sin(2 * math.pi * f * t) * env(t, T, 0.003, 3 + k) / (k + 1) for k, f in enumerate(freqs)))
+write("ui_slot", [a * 0.5 + b * 0.6 for a, b in zip(thud(210, 0.45, 0.5), ring([587, 880, 1319, 1761], 0.45))], 0.6)
+write("ui_empty", [a * 0.6 + b * 0.3 for a, b in zip(thud(140, 0.25, 0.4), ring([440, 330], 0.25))], 0.5)

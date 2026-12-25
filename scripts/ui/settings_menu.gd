@@ -23,6 +23,7 @@ var _hub_button: Button
 ## The first click on "Exit to hub" only asks; the second one goes (S25).
 var _hub_confirming: bool = false
 var _character_button: Button
+var _abilities_button: Button
 var _character_confirming: bool = false
 
 
@@ -101,6 +102,8 @@ func _build() -> void:
 	buttons.add_child(resume)
 	_hub_button = _button("Exit to hub", _on_hub_pressed)
 	buttons.add_child(_hub_button)
+	_abilities_button = _button("Abilities", _on_abilities_pressed)
+	buttons.add_child(_abilities_button)
 	_character_button = _button("Change character", _on_character_pressed)
 	buttons.add_child(_character_button)
 	var quit := _button("Quit game", func() -> void: get_tree().quit())
@@ -114,11 +117,20 @@ func _refresh_hub_button() -> void:
 	var has_player := get_tree().get_first_node_in_group(&"player") != null
 	_hub_button.visible = has_player and Net.current_scene_path() != Game.RUNEWICK
 	_character_button.visible = has_player
+	_abilities_button.visible = has_player
 	_character_button.text = "Click again to leave" if _character_confirming else "Change character"
 	if _hub_confirming:
 		_hub_button.text = "Click again to leave"
 	else:
 		_hub_button.text = "Leave party, exit to hub" if Net.is_client() else "Exit to hub"
+
+
+## The way in for a controller, which has no button of its own for the ability screen.
+func _on_abilities_pressed() -> void:
+	Settings.close_menu()
+	var hud := get_tree().get_first_node_in_group(&"hud") as Hud
+	if hud != null and hud.loadout_screen != null:
+		hud.loadout_screen.open()
 
 
 ## What the player gives up by leaving, or "" when there is nothing to warn about.
