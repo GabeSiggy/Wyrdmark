@@ -464,7 +464,7 @@ These replace the slot parts of A160 and A169.
 | # | Assumption | Where | Status |
 | --- | --- | --- | --- |
 | A350 | Every health, damage and timing number in Wispmire is a guess. Only self-playing bots have tested them, never a person. | `data/enemies/`, `data/dungeons/wispmire/` | New |
-| A351 | A boss attack from the boss's own body has no shape on the ground. One that lands somewhere else keeps it. | `hidden_warnings` in each boss `.tres` | New |
+| A351 | A boss attack from the boss's own body has no shape on the ground. One that lands somewhere else keeps it. | `hidden_warnings` in each boss `.tres` | Confirmed by Gabriel, 2026-12-26 |
 | A352 | Four and five players get the trio's boss rules with a little more of everything, and Fiachra marks a second player. | boss `.tres` `variants`, `threefold.gd` | New |
 | A353 | With one or two players you can dash out of Fiachra's Cord yourself. With three or more a friend cuts it. | `threefold.gd` | New |
 | A354 | Changelings turn your abilities into enemy moves. They don't cast your real spells. | `mirror_move.gd` | New |

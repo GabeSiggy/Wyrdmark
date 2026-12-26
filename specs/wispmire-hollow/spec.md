@@ -266,9 +266,9 @@ IDs start with W (Wispmire) to stay apart from Saltgrave (D), gearing (R) and cl
 
 ## How it was built (2026-12-26)
 
-Everything here was decided while building, so all of it is \[Guess\].
+Everything here was decided while building, so all of it is \[Guess\], except the boss warnings.
 
-**Boss warnings.** Gabriel's rule (2026-12-26): a boss attack only gets a shape on the ground where that makes sense, so players have to learn the boss. Cast bars stay. We read that as: an attack that starts at the boss's own body, with a clear wind-up, has no shape. One that lands away from the boss keeps it.
+**Boss warnings.** Gabriel's rule (2026-12-26): a boss attack only gets a shape on the ground where that makes sense, so players have to learn the boss. Cast bars stay. Gabriel picked the list below on the same day: a swing from the boss's own body, with a clear wind-up, has no shape. One that lands on a random player or far away keeps it.
 
 | Boss | No shape on the ground | Keeps its shape |
 | --- | --- | --- |
