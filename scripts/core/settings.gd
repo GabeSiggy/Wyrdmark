@@ -175,7 +175,7 @@ func open_menu() -> void:
 		menu = SettingsMenu.new()
 		add_child(menu)
 	menu.open()
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	MousePointer.show(get_viewport())
 	# Solo pauses; a group game keeps running (A151).
 	if Game.party_size <= 1 and not Net.is_online() and not get_tree().paused:
 		get_tree().paused = true

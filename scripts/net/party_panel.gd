@@ -24,7 +24,7 @@ func toggle() -> void:
 	if _window.visible:
 		_name_edit.text = Net.player_name
 		_refresh_members()
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		MousePointer.show(get_viewport())
 
 
 func _build_window() -> void:

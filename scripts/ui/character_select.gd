@@ -21,7 +21,7 @@ var _delete_confirming: bool = false
 
 
 func _ready() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	MousePointer.show(get_viewport())
 	# `-- --host` and `-- --join=` start in the world with the character played last.
 	if Net.take_party_start() and Game.character_id > 0:
 		Game.go_to_hub()
