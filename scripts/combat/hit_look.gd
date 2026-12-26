@@ -146,7 +146,7 @@ static func _own_mark(root: Node3D, kind: StringName, size: float, ground: Vecto
 			_light(root, tint, 1.8, 0.8)
 		&"nature":
 			pop.call(0.75)
-			var thorns := _on_floor(root, "nature_trace", tint.darkened(0.2), size * 1.4, ground, randf() * TAU)
+			var thorns := _on_floor(root, "nature_trace", tint.darkened(0.6), size * 1.4, ground, randf() * TAU)
 			_grow(thorns, 0.2, 1.0, 0.18)
 			_fade(thorns, 1.0, t.ground_mark_seconds, Tween.EASE_IN)
 			_pieces(root, kind, tint, 14, 0.3, 4.4, -5.5, 0.95)
