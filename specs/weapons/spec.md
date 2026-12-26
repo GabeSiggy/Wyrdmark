@@ -20,6 +20,7 @@ This is look, sound and feel only. No damage, speed, range or cast time changes.
 - **W6 Its own voice.** GIVEN any weapon, THEN it has a swing sound and a hit sound. They replace the class release sound (G3) and stay about as quiet as Gabriel asked for.
 - **W7 Swings take turns.** WHEN you attack again and again, THEN the motions change: the Barrow Knight cuts right, left, then up. The Ogham Seer throws, then sweeps the staff. The Stormcaller thrusts the staff, then hurls from the bare hand. \[Guess\]
 - **W8 Friends see it too.** GIVEN a friend online, THEN you see their runes, trails and hits.
+- **W9 The marks are vow marks.** GIVEN a mark on a weapon or on class gear, THEN it is one of the marks in `specs/hollow-courts/vow-marks.json`, never a Norse letter. (The bosses still carry the old letters until they are remade.)
 
 ## The weapons
 
