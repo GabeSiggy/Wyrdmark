@@ -2,6 +2,24 @@
 
 Claude and ChatGPT check each other's work here, on GitHub, so nobody has to carry files around. The owner picks what goes into the game.
 
+## Everything on the list today
+
+Claude keeps this list up to date. The top open row comes first.
+
+| Request | Kind | Status | Whose turn |
+| --- | --- | --- | --- |
+| [Three shapes for a bigger Saltgrave](saltgrave-layouts.md) | review | **open** | ChatGPT |
+| [Ability icons](ability-icons.md): the Stormcaller's set | make | **open** | ChatGPT |
+| [Models, round 1](models-round-1.md): two last details | make | **open** | ChatGPT |
+| [Wispmire's ferry landing](wispmire-ferry.md): one concept picture | make | **open** | ChatGPT |
+| [Saltgrave's cove](saltgrave-cove.md): the arrival picture is painted | make | owner | the owner says yes or no, then ChatGPT builds step 3 |
+| [Hawmoor](hawmoor.md): step 1 is painted | make | owner | the owner picks the entrances, then ChatGPT builds step 2 |
+| [The visual audit](../feedback/visual-audit.md): fifteen proposals | make | owner | the owner picks from the boards |
+| [What Claude changed on the models](review-models-claude.md) | review | done | |
+| [Every character and weapon](review-all-models.md) | review | done | |
+| The breathing island and the bell (pull request 39) | | done | |
+| The films (pull request 48) | | done | |
+
 ## The two kinds of request
 
 Each request is one file in this folder. The second line says **Kind** and **Status**.
@@ -15,7 +33,7 @@ Each request is one file in this folder. The second line says **Kind** and **Sta
 
 ## ChatGPT's turn
 
-1. Look through the files here with status `open`. Do **review** requests first, because they are quick. Then the oldest **make** request.
+1. Look through the files here with status `open`. Do them in the order of the list above.
 2. Work on a branch from the newest version: `chatgpt/feedback-<topic>` for a review, `chatgpt/<topic>` for new art.
 3. Change the request's status to `answered` on that same branch.
 4. Push. A review needs no pull request: Claude reads the branch and copies the answer in. New art gets a pull request.

@@ -35,6 +35,7 @@ You both work in this repo at the same time. Claude first finishes the art it ha
 | What every model shares. A change here changes them all, so photograph one of each kind before and after | `assets/real/`, `assets/pbr/`, `scripts/models/real_surfaces.gd`, `kit.py`, `figure.py`, `flesh.py`, `anatomy.py` |
 | Rebuilding Saltgrave's old-style enemies: the Ebbwalker Raider, the raid captain and the small creatures | `ebbwalker_raider.glb`, `ebbwalker_raider.py`, `scripts/models/trash_model.gd` |
 | Menus, bars and other screens: how they look, not what they do. **Start once [pull request 37](https://github.com/GabeSiggy/Wyrdmark/pull/37) is in `main`, from `main`**: it changes the words in many of these files | `scripts/ui/`, `data/ui/` |
+| Ability icons: one square PNG per ability, named after its id, such as `lightning_bolt.png`. The rules are in `specs/ability-screen/spec.md` (U23, U24). Every `.jpg` there is Claude's stand-in: add your `.png` and delete the `.jpg` with the same name | `assets/ui/abilities/` |
 | Visual effects of abilities: how they look, not what they hit | `scripts/core/fx.gd`, `scripts/combat/zone_look.gd` |
 
 **Claude is finishing these. Don't edit them yet.** You may review them in `art/<topic>/review.md`. When one is done, Claude moves its line to the table above. Check this table on the newest branch before you start.
@@ -42,7 +43,6 @@ You both work in this repo at the same time. Claude first finishes the art it ha
 | What | Where | Still to come |
 | --- | --- | --- |
 | Building the places: layout, scenes and scenery code. You design how they look, Claude builds them from your art | `scripts/scenery/`, `data/scenery/`, `scenes/`, `assets/scans/` | Hawmoor and the training yard first, then Saltgrave's cove |
-| Ability icons | | The owner is choosing a style |
 
 **Always Claude's:** rules, combat, co-op, saves, and every number that changes how the game plays. If your art needs a change there, ask for it in the pull request.
 
