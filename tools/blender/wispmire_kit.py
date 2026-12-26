@@ -35,7 +35,7 @@ RUSH = paint(.46, .39, .22, "hairy")
 OLD_GOLD = paint(.86, .62, .24, "iron")
 OLD_BRONZE = paint(.44, .34, .20, "iron")
 PEAT = paint(.13, .095, .07, "stone")
-FOX = paint(.42, .15, .055, "hairy")
+FOX = paint(.27, .115, .060, "hairy")
 
 
 class Creature:
@@ -79,6 +79,8 @@ class Creature:
         self.tree = BVHTree.FromPolygons(self.points.tolist(), self.faces)
         slim = [f for f in self.faces if self.arms[f[0]] < .5 and self.w["head"][f[0]] < .2]
         self.trunk = BVHTree.FromPolygons(self.points.tolist(), slim)
+        low = [f for f in self.faces if self.w["head"][f[0]] < .05 and self.points[f[0], 2] < self.j["neck"][0].z + .05]
+        self.shoulders = BVHTree.FromPolygons(self.points.tolist(), low)
         self.s = figure.part("body")
 
     def stretch(self, z):
@@ -200,6 +202,23 @@ class Creature:
             return V((math.sin(a) * r, y + math.cos(a) * r, z))
         self.s.sheet(at, nu, nv, thick, bones or self.cloth_bones, mat=mat, color=color if callable(color) else (lambda u, v: shade(color, 1.05 - .45 * v)))
 
+    def shawl(self, low, color, wide=(.33, .25), tears=.35, top=.045, off=.018, seed=0, mat="Detail", deep=.012):
+        """Cloth laid over the shoulders and the upper arms, open to the neck. `low` is how far it hangs."""
+        c0 = self.j["chest"][1].z
+        neck = self.j["neck"][0].y
+
+        def at(u, v):
+            a = TAU * u
+            o = V((math.sin(a), math.cos(a), 0))
+            v2 = v * (1 - tears * (.5 + noise.noise(V((o.x * 4 + seed, o.y * 4, seed))) + .6 * noise.noise(V((o.x * 13, o.y * 13 + seed, 3)))))
+            k = min(1, v2 * 1.5) ** .8
+            q = V((o.x * (.075 + (wide[0] - .075) * k), neck + o.y * (.07 + (wide[1] - .07) * k), c0 + top - (top + low) * v2 ** 1.25))
+            p = self.shoulders.find_nearest(q)[0]
+            wave = math.sin(a * 9 + 2 * noise.noise(V((a, v * 2, seed)))) * .6 + noise.noise(V((o.x * 5, o.y * 5, v * 4 + seed)))
+            fall = q if (q - p).length < .10 else p + (q - p).normalized() * .10
+            return p.lerp(fall, .55 * v2) + (V((o.x, o.y, .5)).normalized()) * (off + deep * wave * v2)
+        self.s.sheet(at, 46, 14, .004, self.bones_at, color=color if callable(color) else (lambda u, v: shade(color, 1.05 - .35 * v)), mat=mat)
+
     def rope(self, z, r=.012, off=.004, color=CORD, tilt=0.0, turns=1, mat="Detail", drop=0.0):
         """A twisted cord around the trunk or the neck."""
         for k in range(turns):
@@ -275,14 +294,27 @@ class Creature:
             tip = p + o * (flare * ln * rng.uniform(.6, 1.25)) + side * ln - Z * ln
             self.s.strand([p, p.lerp(tip, .33) + o * .022, p.lerp(tip, .7) + o * .016, tip], wide * rng.uniform(.6, 1.5), bones or self.cloth_bones, shade(color, rng.uniform(.5, 1.3)), "Detail", o + Z * .25)
 
-    def hair(self, color, n=60, long=.22, r=.014, low=.0, face=.35, lie=.6, bones=None):
-        """Wet locks that grow from the back and top of the head."""
+    def hair(self, color, n=60, long=.22, r=.022, low=.0, face=.35, lie=.6, bones=None, cap=True):
+        """Wet locks of hair cards (kit.Sculptor.lock) from the back and top of the head."""
         rng = self.s.rng
         me = self.points
         # Close wet hair on the skull, so that no bald skin shows between the locks.
         hy, hz = self.eye.y, self.eye.z
-        self.snug(lambda c: (c.w["head"] > .6) & ((me[:, 2] > hz + .068 - np.clip(hy - me[:, 1], 0, .09) * 1.15) & (np.abs(me[:, 0]) < .2)), .005, shade(color, .75), "Hairy", .004)
+        if cap:
+            self.snug(lambda c: (c.w["head"] > .6) & ((me[:, 2] > hz + .068 - np.clip(hy - me[:, 1], 0, .09) * 1.15) & (np.abs(me[:, 0]) < .2)), .005, shade(color, .75), "Hairy", .004)
         ok = np.nonzero((self.w["head"] > .8) & ~self.eyes & (me[:, 2] > self.eye.z + .012 + low) | (self.w["head"] > .8) & (me[:, 1] < self.eye.y - .10) & (me[:, 2] > self.eye.z - .04))[0]
+        # Hair that lies flat on the skull and runs from the parting outward and down.
+        flat_ = [i for i in range(len(me)) if self.w["head"][i] > .6 and me[i, 2] > hz + .072 - np.clip(hy - me[i, 1], 0, .09) * 1.15]
+        for i in rng.sample(flat_, min(300, len(flat_)) if cap else 0):
+            p, way = V(me[i]), []
+            for k in range(5):
+                q, n_ = self.near(p, .0075 + .004 * math.sin(k * .8))
+                way.append(q)
+                go = V((1.0 if q.x > 0 else -1.0, -.55, -.75))
+                go = (go - n_ * go.dot(n_)).normalized()
+                p = q + go * min(long, .30) * .11 * rng.uniform(.8, 1.2)
+            o = (way[0] - V((0, hy - .09, hz))).normalized()
+            self.s.card(way, .034, bones or "head", shade(color, rng.uniform(.75, 1.12)), "Hairy", o, rng.randrange(3), root=.75, away=o)
         for i in rng.sample(list(ok), min(n, len(ok))):
             p = V(me[i])
             mid = V((0, self.eye.y - .09, self.eye.z + .01))
@@ -295,13 +327,7 @@ class Creature:
                 flat = (X * (1 if p.x > 0 else -1) * 1.7 - Y * .9).normalized() * 1.5
             m = p + o * .012 + flat * (.05 + .10 * (p.z - self.eye.z)) - Z * ln * .25
             tip = m + flat * .015 - Z * ln * lie * 1.2 - Y * .02
-            tone = shade(color, rng.uniform(.6, 1.2))
-            self.s.lock(p - o * .004, m, tip, r * rng.uniform(.35, .65), .55, bones or "head", tone, "Detail")
-            for _ in range(16):  # loose hairs between the locks
-                q = V((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, 1))) * .012
-                if o.y > -.1 and abs(p.x) < .045 and p.z < self.eye.z + .10:
-                    continue
-                self.s.strand([p + q * .8, p.lerp(m, .6) + o * .010 + q, m + q * 1.2, m.lerp(tip, .6) + q * 1.7, tip + q * 2.4 - Z * ln * rng.uniform(-.15, .12)], .0028, bones or "head", shade(tone, rng.uniform(.7, 1.3)), "Detail", o)
+            self.s.lock(p - o * .006, m, tip, r * rng.uniform(.85, 1.3), .55, bones or "head", shade(color, rng.uniform(.75, 1.15)), "Hairy")
 
     def bark(self, a, b, r0, r1, bones, color, n=9, wide=.8, lift=.0, mat="Detail"):
         """Long plates of bark or horn around a limb from `a` to `b`, overlapping like a cuirass."""

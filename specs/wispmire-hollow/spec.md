@@ -31,7 +31,7 @@ Wispmire Hollow is a Celtic fairy mound (a *sídhe*, the hills where the fair fo
 
 ## Setting and route
 
-A sunken path from the bog's edge, down through the mound's broken halls, to the queen's court at the heart of the hill. Celtic flavour throughout: Ogham stones, bog bodies, torcs (twisted metal neck rings), hawthorn and fairy rings. One Norse touch: a drowned longship crew who rowed up the river looking for fairy gold \[Guess\].
+A sunken path from the bog's edge, down through the mound's broken halls, to the queen's court at the heart of the hill. Celtic flavour throughout: Ogham stones, bog bodies, torcs (twisted metal neck rings), hawthorn and fairy rings. At the bog's edge lies a ruined ferry landing. The court's ferrymen once rowed lost travellers to the mound from here, and they drowned under their own boats \[Guess\].
 
 1. **The Mirefoot (entrance).** Open bog with peat banks, black pools and stone causeways. 2 packs teach fog and grounding. Fog: Light.
 2. **Old Lanthorn the Wisp-Herder (boss 1).** A ring of standing stones half-sunk in the mire.
@@ -96,7 +96,7 @@ Four families, 9 enemy types, 9 packs. Every trash kill keeps the gearing spec's
 | Hollow Courtier | Hollow Court (fair folk) | Halls | Caster | Glamour (interruptible): makes one enemy look like an ally for 6s | Interrupt; a glamoured enemy flickers when hit |
 | Thornknight | Hollow Court | Trench, Halls | Elite | Briar Ward: reflects 50% of damage dealt from more than 8m away \[Guess\] | Fight it in melee; ranged players switch targets |
 | Changeling | Hollow Court | Halls | Mimic | Takes the shape of the last player who hit it and copies their last-used ability | Hit it with weak abilities; save spenders |
-| Drowned Rower | River raiders (a drowned Norse crew) | Mirefoot | Ranged | Oar Throw: knockback into peat | Stand with your back to stone, not pools |
+| Drowned Ferryman \[Guess\] (id `drowned_rower`) | Ferrymen of the Hollow Court, drowned | Mirefoot | Ranged | Oar Throw: knockback into peat | Stand with your back to stone, not pools |
 
 **The Lost Wake (optional event, the Fairy Ring).** A funeral wake for the bog's lost. A true wisp appears and drifts across the clearing; false wisps copy it. Follow the true wisp for 30s while bog dead climb out to stop you. Touching a false wisp spawns an extra Peat Thrall; a second mistake ends the event (same rule as Stonecircle). Success grants **Lanternlight** for boss 3: +5m sight range and Glamour shows the real Síofra \[Guess\]. Solo: 1 true wisp. Duo: 2 true wisps at once, one per player. Trio: 2 true wisps, and the third player escorts a lantern-bearer who must not take 3 hits. Lanternlight survives a wipe.
 

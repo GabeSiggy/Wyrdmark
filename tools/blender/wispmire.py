@@ -32,7 +32,7 @@ def peat_thrall():
     s, j = c.s, c.j
     c.skin(tanned((.36, .20, .115), (.15, .088, .055)))
     c.eyeballs(.0085, .006)
-    c.hair(FOX, 90, .20, .011)
+    c.hair(FOX, 60, .22)
     waist = j["hips"][0].z
     # Rotten hide around the hips, tied with a cord.
     c.drape(waist + .06, waist - .40, .010, .05, paint(.20, .125, .075, "hide"), tears=.55, pleats=7, deep=.012, seed=3)
@@ -80,14 +80,14 @@ def fiachra():
     s, j, rng = c.s, c.j, c.s.rng
     c.skin(tanned((.30, .155, .085), (.115, .066, .042)))
     c.eyeballs(.0095, .005)
-    c.hair(FOX, 130, .34, .013)
+    c.hair(FOX, 85, .36, .024)
     # Beard of the same bog-red hair.
     e = c.eye
     for i in range(46):
         a = rng.uniform(-1.25, 1.25)
         p, n = c.near((math.sin(a) * .09, e.y - .07 + math.cos(a) * .11, e.z - rng.uniform(.082, .125)), -.003)
         tip = p + V((math.sin(a) * .02, .045 + .03 * math.cos(a), -.21 * rng.uniform(.6, 1.15) * (.45 + .55 * math.cos(a))))
-        s.lock(p, p.lerp(tip, .5) + n * .022, tip, .011, .6, lambda q: blend(q.z, [(e.z - .20, "beard"), (e.z - .10, "head")]), shade(FOX, rng.uniform(.65, 1.2)), "Detail")
+        s.lock(p, p.lerp(tip, .5) + n * .022, tip, .020, .6, lambda q: blend(q.z, [(e.z - .20, "beard"), (e.z - .10, "head")]), shade(FOX, rng.uniform(.75, 1.15)), "Hairy")
     waist = j["hips"][0].z
     # The torc: two gold rods twisted together, open at the throat, with a ball on each end.
     z0 = j["neck"][0].z - .004
@@ -279,6 +279,7 @@ def bog_keener():
     c.drape(chest - .15, waist - .35, .026, .10, shade(linen, .72), tears=.50, pleats=8, deep=.022, seed=6, nu=52, nv=20)
     for z, t in ((chest - .25, .02), (waist + .06, -.015), (waist - .02, .02)):
         c.rope(z, .0085, .030, tilt=t, turns=1)
+    c.shawl(.24, shade(linen, .62), seed=7, tears=.45)
     for n, f, sx in SIDES:  # torn sleeves
         a, b, h = j["upper_" + n][0], j["fore_" + n][0], j["hand_" + n][0]
         for i in range(120):
@@ -289,8 +290,8 @@ def bog_keener():
             s.strand([q, q + o * .02 - Z * .05, q + o * .015 - Z * rng.uniform(.10, .26)], .022, c.bones_at(q), of(shade(linen, rng.uniform(.4, 1.0)), "hairy"), "Detail", o)
     # Long black hair, wet, with weed in it, hanging over half her face.
     black = paint(.045, .040, .030, "hairy")
-    c.hair(black, 230, .74, .012, face=.45, lie=.75, bones=lambda p: blend(p.z, [(c.eye.z - .30, "chest"), (c.eye.z - .10, "head")]))
-    c.hair(mix(MOSS, black, .4), 26, .66, .009, face=.45, lie=.8, bones=lambda p: blend(p.z, [(c.eye.z - .30, "chest"), (c.eye.z - .10, "head")]))
+    c.hair(black, 110, .74, .024, face=.45, lie=.75, bones=lambda p: blend(p.z, [(c.eye.z - .30, "chest"), (c.eye.z - .10, "head")]))
+    c.hair(mix(MOSS, black, .4), 12, .66, .018, cap=False, face=.45, lie=.8, bones=lambda p: blend(p.z, [(c.eye.z - .30, "chest"), (c.eye.z - .10, "head")]))
     for _ in range(40):
         a = rng.uniform(0, TAU)
         p, n = c.near((math.sin(a) * .3, math.cos(a) * .3, chest + .01), .012, True)
@@ -433,7 +434,7 @@ def thornknight():
         q = lambda r, x=0: g + V((.05 * (r / .4) ** 2 + x, math.cos(a) * r * .8, math.sin(a) * r * 1.15))  # noqa: E731
         c.root([q(.02), q(.2), q(.40), q(.40 + rng.uniform(.05, .13), -.03)], .015, BOG_OAK, "fore_l", end=.12, gnarl=.15)
     c.finish((.75, 1.0, .35), dirt=.40)
-    dead_clips(c, hunch=.12, staff=True)
+    dead_clips(c, hunch=.12, staff=True, bow=.35)
     c.save()
 
 
@@ -461,7 +462,7 @@ def hollow_courtier():
             q = V((0, j["neck"][0].y, neck - .01)) + V((o.x * .115, o.y * .085, 0))
             tip = q + o * (.10 + .035 * k) + Z * (.20 - .055 * k) * (1 - .35 * o.y)
             s.leaf(q, tip, .040, -o + Z * .4, "chest", mix(paint(.10, .15, .08, "leaf"), paint(.36, .24, .09, "leaf"), k / 3 + rng.uniform(0, .3)), "Detail", curl=.02)
-    c.hair(paint(.50, .47, .38, "hairy"), 200, .52, .010, face=.35, lie=.7, bones=lambda p: blend(p.z, [(c.eye.z - .28, "chest"), (c.eye.z - .10, "head")]))
+    c.hair(paint(.50, .47, .38, "hairy"), 105, .52, .022, face=.35, lie=.7, bones=lambda p: blend(p.z, [(c.eye.z - .28, "chest"), (c.eye.z - .10, "head")]))
     # A mask of birch bark without a mouth.
     e, birch = c.eye, paint(.66, .62, .52, "hide")
 
@@ -526,45 +527,131 @@ def changeling():
     c.save()
 
 
+def swollen(p, eye):
+    """Skin that was weeks under bog water: slate blue, blotched violet where the blood settled, dark veins."""
+    c = (.31, .335, .385)
+    blotch = ease(min(1, max(0, (noise.noise(p * 6.5) + .25) / .6)))
+    c = mix(c, (.29, .19, .32), min(1, .60 * blotch + .55 * max(0, 1 - p.z / .9)))
+    q = p + noise.noise_vector(p * 14) * .02
+    vein = max(0, 1 - abs(noise.noise(q * 17)) * 15) * max(0, noise.noise(p * 5 + V((9, 0, 0))) + .45)
+    c = mix(c, (.13, .08, .24), min(1, .75 * vein))
+    c = mix(c, (.50, .53, .50), .28 * ease(min(1, max(0, (noise.noise(p * 10) - .15) / .4))))
+    for sx in (-1, 1):  # bruised round the eyes
+        c = mix(c, (.17, .08, .24), .75 * math.exp(-((p - V((sx * eye.x, eye.y, eye.z))).length / .026) ** 2))
+    return mix(c, (.16, .08, .22), .8 * math.exp(-(p.x / .026) ** 2 - ((p.z - eye.z + .066) / .008) ** 2) * (p.y > eye.y - .05))
+
+
 def drowned_rower():
-    c = Creature("drowned_rower", "barrow_knight", 1.92, hands=(FIST, CLAW), thin=lambda c: dried(c, .004, .01, .06, .010, .011))
+    """A ferryman of the Hollow Court. He rowed the lost to the mound in a boat of hide and hazel (a
+    currach), and drowned under it. He still carries it on his back, the way such boats are carried."""
+    c = Creature("drowned_rower", "drowned_raider", 1.88, hands=(FIST, CLAW))  # the name in the files; players see Drowned Ferryman
     s, j, rng = c.s, c.j, c.s.rng
-    c.skin(tanned((.25, .245, .20), (.13, .125, .10)))
-    c.eyeballs(.0095, .005)
+    c.skin(WHITE, keep=lambda c: (c.arms > .3) | (c.w["head"] > .02) | (c.w["neck"] > .3) | (c.points[:, 2] < .56))
+    s.dyes["Skin"] = lambda p: swollen(V(p), c.eye)
+    c.eyeballs(.0105, .003)
     waist, chest, e = j["hips"][0].z, j["chest"][1].z, c.eye
-    tunic, wool = paint(.085, .115, .135, "cloth"), paint(.17, .145, .11, "cloth")
-    c.snug(lambda c: ((c.w["thigh_r"] + c.w["thigh_l"] + c.w["shin_r"] + c.w["shin_l"] + c.w["hips"]) > .5) & (c.points[:, 2] > .13), .010, wool, "Cloth", .010)
-    c.snug(lambda c: (c.w["head"] < .05) & (c.points[:, 2] > waist - .06) & (c.points[:, 2] < chest + .03) & (c.w["fore_r"] + c.w["fore_l"] + c.w["hand_r"] + c.w["hand_l"] < .3), .013, tunic, "Cloth", .010)
-    c.drape(waist + .06, waist - .36, .018, .09, tunic, tears=.32, pleats=10, deep=.02, seed=31)
-    c.rope(waist + .04, .014, .022, turns=2)
-    for n, f, sx in SIDES:  # leg bindings
-        a, b = j["shin_" + n][0], j["foot_" + n][0]
-        c.cord([c.near(a.lerp(b, .15 + .75 * k / 60) + V((math.cos(k * .8), math.sin(k * .8), 0)) * .14, .012)[0] for k in range(61)], .008)
-    # A wolf-grey pelt and a mooring rope over the shoulders.
-    for i in range(5200):
-        a = rng.uniform(0, TAU)
+    # A long linen shirt, once saffron yellow, and a sash of rushes.
+    linen = paint(.27, .205, .105, "cloth")
+    c.snug(lambda c: (c.w["head"] < .05) & (c.points[:, 2] > waist - .06) & (c.points[:, 2] < chest - .04) & (c.w["fore_r"] + c.w["fore_l"] + c.w["hand_r"] + c.w["hand_l"] < .3), .013, shade(linen, .8), "Cloth", .014)
+    c.drape(chest - .125, waist - .02, .018, .030, lambda u, v: shade(linen, 1.05 - .3 * v), tears=.05, pleats=17, deep=.012, seed=33, nu=60, nv=20, bones=torso_bones(c))
+    c.drape(waist + .06, .46, .014, .11, lambda u, v: mix(linen, paint(.07, .058, .04, "cloth"), v ** .8), tears=.36, pleats=12, deep=.022, seed=31, nu=60, nv=26)
+    c.rope(waist + .035, .012, .040, turns=3, tilt=.012)
+    c.shawl(.20, paint(.105, .125, .085, "cloth"), seed=34)
+    c.hair(paint(.060, .048, .036, "hairy"), 70, .30)
+    # The boat. `t` runs from the stern at his calves to the bow over his head; `a` goes across it.
+    back, front = V((0, -.56, .50)), V((0, .02, 2.12))
+    d = (front - back).normalized()
+    out = V((0, -d.z, d.y))
+
+    def hull(t, a, lift=0.0):
+        w = .43 * math.sin(math.pi * min(1, .13 + .80 * t)) ** .62 * (1 - .50 * max(0, t - .72) / .28)
+        deep = .33 * math.sin(math.pi * min(1, .16 + .72 * t)) ** .6
+        middle = back.lerp(front, t) + Y * (.46 * max(0, t - .66) ** 1.5 / .34 ** .5) - Z * (.10 * max(0, t - .8))
+        q = math.radians(a)
+        return middle + X * ((w + lift) * math.copysign(abs(math.sin(q)) ** .8, q)) + out * ((deep + lift) * max(0, math.cos(q)) ** .75)
+    hazel, tar = paint(.33, .235, .14, "wood"), paint(.085, .062, .046, "hide")
+    gone = {(2, 0), (4, 3), (6, 1)}  # panels the bog has eaten
+    for i in range(8):
+        for k in range(4):
+            seed = rng.uniform(0, 50)
+
+            def panel(u, v, i=i, k=k, seed=seed):
+                rag = .5 * noise.noise(V((u * 5 + seed, v * 5, 1)))
+                u2, v2 = u, v
+                if (i, k) in gone:  # what is left is a torn flap along one side
+                    v2 = v * (.34 + rag * .7)
+                a = -90 + 45 * (k + u2 * 1.05 - .025)
+                sag = -.022 * math.sin(math.pi * u) * math.sin(math.pi * v)
+                return hull((i + v2 * 1.04) / 8.04, max(-90, min(90, a)), .012 + sag + .006 * noise.noise(V((u * 4 + seed, v * 4, 7))))
+            tone = shade(tar, rng.uniform(.75, 1.7))
+            s.sheet(panel, 7, 7, .006, "chest", lambda u, v, tone=tone: shade(tone, .6 if v < .07 or u < .05 else 1.0), "Detail", under=shade(paint(.20, .135, .085, "hide"), rng.uniform(.7, 1.1)))
+    for i in range(9):  # ribs of bent hazel, and laths along them
+        s.tube([hull(min(.995, i / 8), a, -.010) for a in range(-90, 91, 12)], .0125, "chest", shade(hazel, rng.uniform(.7, 1.15)), seg=6)
+    for a in (-66, -40, -14, 14, 40, 66):
+        s.tube([hull(t / 24, a, -.022) for t in range(25)], .0085, "chest", shade(hazel, rng.uniform(.7, 1.1)), seg=5)
+    for sx in (-1, 1):  # the rim, two rods lashed together
+        for lift in (.004, .026):
+            c.root([hull(t / 12, 90 * sx, lift) for t in range(13)], .0150, hazel, "chest", end=1, gnarl=.10)
+        for t in range(26):
+            q, nx = hull(t / 25, 90 * sx, .015), hull(min(1, t / 25 + .01), 90 * sx, .015)
+            s.tube([q + (X * math.cos(k) + out * math.sin(k)) * .030 + (nx - q) * k * .10 for k in [TAU * m / 8 for m in range(10)]], .0045, "chest", shade(CORD, rng.uniform(.5, 1.0)), seg=4)
+    for t in (.30, .56):  # the seat boards
+        l, r_ = hull(t, -88, -.02), hull(t, 88, -.02)
+        s.loft([{"at": l.lerp(r_, k / 6) + out * (.05 + .01 * math.sin(k)), "rx": .055, "ry": .011, "side": d, "front": out, "bones": "chest"} for k in range(7)], seg=8, color=shade(hazel, .75), power=4)
+    # Ropes that hold it on his shoulders.
+    for sx in (-1, 1):
+        sh = V((sx * .135, 0, chest))
+        way = [hull(.80, 60 * sx, -.02)] + [c.near(sh + V(q), .014, True)[0] for q in ((0, -.05, .06), (0, .06, .04), (-sx * .01, .16, -.08), (sx * .02, .16, -.20), (sx * .07, .06, -.30))] + [hull(.44, 70 * sx, -.02)]
+        c.cord(way, .012, bones="chest")
+    # What grows on a boat that lay in a bog.
+    for _ in range(150):
+        t, a = rng.random(), rng.uniform(-85, 85)
+        if noise.noise(V((t * 4, a / 30, 3))) > -.05:
+            for _ in range(60):
+                t2, a2 = min(1, max(0, t + rng.gauss(0, .022))), max(-90, min(90, a + rng.gauss(0, 7)))
+                q = hull(t2, a2, .004)
+                n = (q - hull(t2, a2, -.05)).normalized()
+                g = shade(mix(MOSS, MOSS_LIGHT, rng.random() * .8), rng.uniform(.6, 1.2))
+                s.strand([q, q + n * .014 - Z * .006, q + n * .012 - Z * rng.uniform(.018, .045)], .0060, "chest", g, "Leaf", n)
+    for sx in (-1, 1):  # weed trails from the rim
+        for i in range(44):
+            q = hull(.06 + .90 * rng.random() ** .8, 90 * sx, .02)
+            ln = rng.uniform(.10, .38)
+            s.lock(q, q + X * sx * .02 - Z * ln * .5, q + V((sx * rng.uniform(0, .05), rng.gauss(0, .03), -ln)), .016, .4, "chest", shade(mix(KELP_GREEN, RUSH, rng.random() * .5), rng.uniform(.7, 1.3)), "Hairy")
+    # A lantern hangs from the bow, right before his face, with somebody's wisp in it.
+    bow = hull(.99, 0, .0)
+    lamp = V((.0, max(e.y + .22, bow.y + .02), e.z - .10))
+    c.root([bow - d * .10, bow + V((0, .05, .02)), V((0, lamp.y, bow.z + .01))], .014, hazel, "chest", end=.7, gnarl=.1)
+    top = V((0, lamp.y, bow.z + .01))
+    lamp = V((0, lamp.y, max(lamp.z, top.z - .36)))
+    s.tube([top, top.lerp(lamp, .5), lamp + Z * .075], .0035, "chest", CORD, seg=4)
+    for k in range(7):
+        a = TAU * k / 7
         o = V((math.sin(a), math.cos(a), 0))
-        q, n = c.near((o.x * rng.uniform(.10, .27), -.03 + o.y * .16, chest + .02), .014)
-        if c.eye.z - q.z > .15:
-            ln = rng.uniform(.05, .10)
-            s.strand([q, q + n * .022 + o * ln * .4 - Z * ln * .2, q + n * .014 + o * ln * .5 - Z * ln], .0036, c.bones_at(q) if i % 4 == 0 else {"chest": 1.0}, shade(paint(.20, .195, .175, "hairy"), rng.uniform(.45, 1.4)), "Detail", n)
-    for k in range(3):
-        c.cord([c.near((math.sin(a) * .30 - .02 * k, math.cos(a) * .24, chest - .13 + .20 * math.sin(a) - .035 * k), .030 + .006 * k, True)[0] for a in [TAU * i / 40 for i in range(41)]], .014, bones="chest")
-    blond = paint(.30, .235, .12, "hairy")
-    c.hair(blond, 200, .30, .011, face=.35)
-    for i in range(70):
-        a = rng.uniform(-1.3, 1.3)
-        p, n = c.near((math.sin(a) * .09, e.y - .07 + math.cos(a) * .11, e.z - rng.uniform(.078, .125)), -.003)
-        tip = p + V((math.sin(a) * .02, .04 + .03 * math.cos(a), -.24 * rng.uniform(.6, 1.15) * (.4 + .6 * math.cos(a))))
-        s.lock(p, p.lerp(tip, .5) + n * .022, tip, .008, .6, lambda q: blend(q.z, [(e.z - .20, "beard"), (e.z - .10, "head")]), shade(mix(blond, MOSS, .5 if i % 5 == 0 else 0), rng.uniform(.6, 1.2)), "Detail")
-    # His oar, snapped once and lashed together again.
-    lo, hi = c.pole(.55, 2.35, .022, paint(.33, .25, .17, "wood"), .05)
-    s.sheet(lambda u, v: hi + V(((u - .5) * (.07 + .13 * min(1, v * 2)) * (1 if v < .93 else .8), .010 * math.cos((u - .5) * 3), -.06 + .66 * v + (.05 * noise.noise(V((u * 6, 1, 1))) if v > .95 else 0))), 8, 18, .022, "weapon", lambda u, v: shade(paint(.33, .25, .17, "wood"), .6 if abs(u - .5) < .07 else 1.0), "Detail")
+        s.tube([lamp + Z * .080, lamp + o * .044 + Z * .045, lamp + o * .056 - Z * .01, lamp + o * .040 - Z * .062, lamp - Z * .075], .0048, "chest", shade(hazel, .8), seg=5)
+    for z, r_ in ((.040, .047), (-.012, .058), (-.058, .043)):
+        s.tube([lamp + V((math.sin(TAU * k / 16) * r_, math.cos(TAU * k / 16) * r_, z)) for k in range(17)], .0045, "chest", shade(hazel, .9), seg=5)
+    s.ball(lamp - Z * .008, .027, "chest", (1, 1, 1), "Eyes", seg=10, rows=7, squash=(1, 1, 1.35))
+    for _ in range(26):  # bog weed caught on his arms, chest and sash
+        n_ = rng.choice("rl")
+        q = rng.choice((j["fore_" + n_][0].lerp(j["hand_" + n_][0], rng.uniform(.1, .7)), j["upper_" + n_][0].lerp(j["fore_" + n_][0], rng.uniform(.5, 1)), V((rng.uniform(-.16, .16), .2, waist + rng.uniform(.0, .06)))))
+        p, n = c.near(q + V((rng.gauss(0, .05), .10, .04)), .006)
+        ln = rng.uniform(.08, .24)
+        s.lock(p, p + n * .012 - Z * ln * .5, p + n * .006 - Z * ln, .013, .4, c.bones_at(p), shade(mix(KELP_GREEN, MOSS, rng.random()), rng.uniform(.7, 1.3)), "Hairy")
+    # Rag wrappings on the shins.
+    for n, f, sx in SIDES:
+        a, b = j["shin_" + n][0], j["foot_" + n][0]
+        c.cord([c.near(a.lerp(b, .12 + .80 * k / 60) + V((math.cos(k * .8), math.sin(k * .8), 0)) * .14, .008)[0] for k in range(61)], .008)
+    # The long narrow oar such boats use: hardly any blade. It broke, and he tied it together.
+    wood = paint(.30, .225, .15, "wood")
+    lo, hi = c.pole(.04, 1.50, .021, wood, .05)
+    s.sheet(lambda u, v: lo + V(((u - .5) * (.044 + .062 * min(1, v * 1.6)), .009 * math.cos((u - .5) * 3), .62 - .60 * v + (.035 * noise.noise(V((u * 6, 1, 1))) if v > .94 else 0))), 6, 16, .020, "weapon", lambda u, v: shade(wood, .7 + .3 * abs(math.sin(u * 9))), "Detail")
     w = j["weapon"][0]
-    c.cord([V((w.x + .02 + math.cos(k * .9) * .030, w.y + .01 + math.sin(k * .9) * .030, 1.45 + .004 * k)) for k in range(50)], .0065, bones="weapon")
-    c.tuft(hi + Z * .2, X, 30, .30, KELP_GREEN, "weapon", wide=.010, spread=.06)
-    c.finish((.45, .85, 1.0), dirt=.70)
-    dead_clips(c, hunch=.4, staff=True)
+    c.root([V((w.x + .045, w.y + .01, 1.30)), V((w.x + .03, w.y + .02, 1.60)), V((w.x + .035, w.y, 2.05))], .020, wood, "weapon", end=.85, gnarl=.08)
+    for z in (1.33, 1.44):
+        c.cord([V((w.x + .032 + math.cos(k * .9) * .036, w.y + .01 + math.sin(k * .9) * .030, z + .003 * k)) for k in range(26)], .0062, bones="weapon")
+    c.finish((.45, 1.0, .75), dirt=.75)
+    dead_clips(c, hunch=.55, staff=True, bow=.6)
     c.save()
 
 
@@ -721,12 +808,12 @@ def siofra():
     for i in range(3600):  # a ruff of moth fur
         a = rng.uniform(0, TAU)
         o = V((math.sin(a), math.cos(a), 0))
-        p = c.near((o.x * .13, -.02 + o.y * .11, neck + rng.uniform(-.015, .03)), .004, True)[0]
+        p = V(c.shoulders.find_nearest(V((o.x * .15, -.02 + o.y * .13, neck - .015 - .030 * max(0, o.y) + rng.uniform(-.015, .02))))[0]) + o * .004
         ln = rng.uniform(.05, .11)
-        s.strand([p, p + o * ln * .55 + Z * ln * .30, p + o * ln - Z * ln * .12], .0032, {"chest": .8, "neck": .2}, shade(mix(pale_wing, rust, rng.random() ** 3), rng.uniform(.6, 1.25)), "Hairy", o + Z * .5)
+        s.strand([p, p + o * ln * .55 + Z * ln * (.30 - .3 * max(0, o.y)), p + o * ln - Z * ln * (.12 + .4 * max(0, o.y))], .0032, {"chest": .8, "neck": .2}, shade(mix(pale_wing, rust, rng.random() ** 3), rng.uniform(.6, 1.25)), "Hairy", o + Z * .5)
     # White hair to the waist.
     white = paint(.72, .74, .68, "hairy")
-    c.hair(white, 260, .70, .010, face=.40, lie=.70, bones=lambda p: blend(p.z, [(c.eye.z - .30, "chest"), (c.eye.z - .10, "head")]))
+    c.hair(white, 130, .70, .022, face=.40, lie=.70, bones=lambda p: blend(p.z, [(c.eye.z - .30, "chest"), (c.eye.z - .10, "head")]))
     # A crown of hawthorn, grown into antlers, with red haws and a thin gold moon.
     top = c.eye.z + .055
     m2, r2 = c.ring(top, band=.014)
@@ -782,7 +869,7 @@ def queen_clips(c):
     m.clip("death", 1.8, keys([(0, low), (.45, knees), (.9, dead), (1, dead)]))
 
 
-def dead_clips(c, hunch=1.0, heavy=False, staff=False):
+def dead_clips(c, hunch=1.0, heavy=False, staff=False, bow=1.0):
     """How the bog dead move: bent forward, head hanging, one shoulder low, and then suddenly fast."""
     m = Mover(c.arm)
     h = hunch
@@ -816,7 +903,7 @@ def dead_clips(c, hunch=1.0, heavy=False, staff=False):
             p["foot_" + n] = (y, z, r, .03 if n == "r" else -.03)
         return p
     up = plus(base, {"move": (0, -.07, .03), "hips": (6, 0, -18), "spine": (12, 0, -8), "chest": (18, 0, -14), "head": (-10, 0, 20), "upper_r": (105 if not staff else 60, -14, 0), "fore_r": (10, 0, 0), "upper_l": (60, 18, 0), "fore_l": (16, 0, 0)})
-    down = plus(base, {"move": (0, .16, -.12), "hips": (-10, 0, 16), "spine": (-12, 0, 8), "chest": (-14, 0, 16), "head": (14, 0, -12), "upper_r": (18, 8, 14), "fore_r": (-30, 0, 0), "upper_l": (10, 0, -10), "fore_l": (-14, 0, 0)})
+    down = plus(base, {"move": (0, .16, -.12), "hips": (-10 * bow, 0, 16), "spine": (-12 * bow, 0, 8), "chest": (-14 * bow, 0, 16), "head": (14 * bow, 0, -12), "upper_r": (18, 8, 14), "fore_r": (-30, 0, 0), "upper_l": (10, 0, -10), "fore_l": (-14, 0, 0)})
     half = plus(base, {"chest": (8, 0, -16), "hips": (0, 0, -10), "upper_r": (52, -18, 0), "fore_r": (24, 0, 0), "head": (-4, 0, 12)})
     cut = plus(base, {"move": (0, .09, -.05), "chest": (-10, 0, 20), "hips": (-4, 0, 10), "upper_r": (14, 16, 26), "fore_r": (-22, 0, 0), "head": (6, 0, -14)})
     dead = {"move": (0, .30, -.80 - big), "hips": (-84, 4, 10), "spine": (-4, 0, 6), "chest": (6, 0, 8), "neck": (6, 0, 12), "head": (12, 0, 30), "upper_r": (120, -20, 0), "fore_r": (30, 0, 0), "upper_l": (20, 24, 0), "fore_l": (24, 0, 0), "thigh_r": (6, -6, 0), "shin_r": (-10, 0, 0), "thigh_l": (18, 8, 0), "shin_l": (-34, 0, 0)}
