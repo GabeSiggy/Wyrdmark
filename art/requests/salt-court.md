@@ -1,6 +1,6 @@
 # Review: the Salt Court, Saltgrave as a mega dungeon
 
-**Kind:** review first, then concept pictures. **Status:** open. Answer in `art/feedback/salt-court.md`, pictures in `art/salt-court/`.
+**Kind:** review first, then concept pictures. **Status:** answered in pull request 71 (`art/feedback/salt-court.md`, pictures in `art/salt-court/`). The four bosses go on in [salt-court-bosses.md](salt-court-bosses.md).
 
 **[Gabriel]** wants all three mixes in one long dungeon, with more bosses: "You start in the undercity for your first 2 or 3 bosses, then progress up to the streets of alleyways and a living city of drowned. then after killing those bosses in the streets the dam breaks and you have to retreat to higher ground to fight the final 2 bosses". It takes the place of `saltgrave-mixes.md`.
 
