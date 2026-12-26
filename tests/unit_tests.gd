@@ -1329,6 +1329,15 @@ func test_h13_salvage() -> void:
 	check(r["ok"], "H13 confirmed salvage of runed gear works")
 	r = Workshop.salvage(data, bag, 0, rng)
 	check(not r["ok"], "H13 materials can't be salvaged")
+	# A full bag: the piece frees one slot, and Blue gear gives two kinds of material.
+	var full := Bag.new()
+	while full.free_slots() > 0:
+		full.add({"kind": "gear", "name": "Hawser Belt", "rarity": "Blue", "slot": "Waist", "item_level": 100})
+	r = Workshop.salvage(data, full, 0, rng)
+	check(not r["ok"] and full.count_of("Hawser Belt") == full.slots, "H13 salvage never throws materials away when the bag is full")
+	full.remove_at(0)
+	r = Workshop.salvage(data, full, 0, rng)
+	check(r["ok"] and full.count_of("Rune Dust") > 0 and full.count_of("Sigil Shards") > 0, "H13 with room for both materials, salvage works")
 
 
 func test_h14_h15_learn_and_enchant() -> void:
