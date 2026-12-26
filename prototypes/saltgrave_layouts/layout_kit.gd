@@ -270,15 +270,22 @@ func waterfall(at: Vector3, wide: float, high: float, facing: Vector3) -> void:
 	Scenery.mist(root, at + facing * 2.0 - Vector3(0, high - 1.5, 0), Vector3(wide, 2.0, 3.0), 7, Color(0.7, 0.8, 0.85, 0.16), Vector2(4, 7))
 
 
-## Open sea with a round hole in it, for the sunken city.
-func sea_round(center: Vector3, hole: float, reach: float, ripple: float = 1.6) -> void:
+## Open sea with a round hole in it, for the sunken city. `pit` is one more hole, seen from above (x, z).
+func sea_round(center: Vector3, hole: float, reach: float, ripple: float = 1.6, pit: Rect2 = Rect2()) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rings: Array[float] = [hole, lerpf(hole, reach, 0.03), lerpf(hole, reach, 0.1), lerpf(hole, reach, 0.3), reach]
+	var parts := 96
+	if pit.has_area():
+		rings = [hole, 128.0, 145.0, 152.0, 161.0, 180.0, 300.0, reach]
+		parts = 240
 	for k in rings.size() - 1:
-		for i in 96:
-			var a := TAU * i / 96.0
-			var b := TAU * (i + 1) / 96.0
+		for i in parts:
+			var a := TAU * i / parts
+			var b := TAU * (i + 1) / parts
+			var mid := Vector2(cos((a + b) * 0.5), sin((a + b) * 0.5)) * (rings[k] + rings[k + 1]) * 0.5
+			if pit.grow(2.0).has_point(mid):
+				continue
 			var q: Array[Vector3] = [Vector3(cos(a), 0, sin(a)) * rings[k], Vector3(cos(b), 0, sin(b)) * rings[k], Vector3(cos(b), 0, sin(b)) * rings[k + 1], Vector3(cos(a), 0, sin(a)) * rings[k + 1]]
 			for j: int in [0, 2, 1, 0, 3, 2]:
 				st.set_normal(Vector3.UP)

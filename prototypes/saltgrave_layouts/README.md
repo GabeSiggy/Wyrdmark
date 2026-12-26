@@ -26,11 +26,19 @@ Gabriel picked `both` on Dec 26, 2026, with a note: "Let's brainstorm how we can
 
 Not built: ringing the bell doesn't move the water yet, and deep water doesn't stop you.
 
+## All three in one: the mega dungeon
+
+Gabriel chose to use all three, one after the other, with more bosses (`specs/salt-court/spec.md`). `mega` joins them: down a drain on the beach, through the undercity, up the king's well into the streets, then over the roofs when the dam breaks.
+
+- `--flood` lets the sea in a second after the start. `--tide=high` starts with the streets already under water.
+- Figures with blue eyes are townsfolk going about their day. Orange eyes are enemies.
+- Rough spots: the alleys are thinner than in `crooked`, because the roofs and boss places need room. The smugglers' tunnel isn't there yet. Deep water doesn't stop you.
+
 ## Try them
 
     godot --path . res://prototypes/saltgrave_layouts/layout.tscn -- --autotest=layouts --layout=both
 
-`--layout=` takes `well`, `city`, `both`, `under`, `crooked` or `tide`. `--marks` shows the ways through. Add `--headless --fixed-fps 60` before the two dashes and `--walk` after them to send the real character along every route. It prints which routes work and how long they are. `--chase` instead of `--walk` puts a real enemy at the end of every route and checks that it finds you at the start.
+`--layout=` takes `well`, `city`, `both`, `under`, `crooked`, `tide` or `mega`. `--marks` shows the ways through. Add `--headless --fixed-fps 60` before the two dashes and `--walk` after them to send the real character along every route. It prints which routes work and how long they are. `--chase` instead of `--walk` puts a real enemy at the end of every route and checks that it finds you at the start.
 
 ## Rules the layouts follow
 

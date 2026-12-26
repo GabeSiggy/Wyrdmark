@@ -1,0 +1,117 @@
+# The Salt Court: Saltgrave as a mega dungeon
+
+> Draft of 2026-12-26. Nothing here is built yet, except a rough walkable shape in `prototypes/saltgrave_layouts/` (`--layout=mega`). When a part is built, it replaces the matching text in `specs/saltgrave-barrow/spec.md`. Until then that file holds for the game you can play.
+>
+> **[Guess]** marks a call made without Gabriel.
+
+## What Gabriel asked for
+
+- The straight line felt rigid, "with clear cut entry and exit". It needs length, sections, height, depth and more open ways (2026-12-26).
+- Layout C, the city with the well below, but with the "ability to get lost" of layout B (2026-12-26).
+- Then: "3 or 4 more bosses and using all 3". Start in the undercity for the first 2 or 3 bosses, "progress up to the streets of alleyways and a living city of drowned", then "the dam breaks and you have to retreat to higher ground to fight the final 2 bosses". Longer sessions, "more meaningful dungeons and much less linear progression", like WoW's mega dungeons.
+
+## The run in one picture
+
+| Part | Where | Bosses | You get lost because | It feels like |
+| --- | --- | --- | --- | --- |
+| 1. The Undercity | Drains under the city, on two levels | 2, in either order | Tunnels, dead ends, two levels | Dread. No sky, one glimpse of the king's well |
+| 2. The Drowned City | Alleys, harbour, choir, toll yard | 3, in any order | A maze of streets | A place that is alive, and shouldn't be |
+| 3. The Dam Breaks | Rooftops, then the bell court | 2, in order | The streets you learned are gone | A chase, then a last stand |
+
+The way up from part 1 to part 2 is the king's well: you climb its stair from the drains to the middle of the city. So the first daylight you see is the king's island, with the whole city around it.
+
+**Story [Guess].** Corran swore that the gates would stay shut while he was king. He broke the vow, and the city has drowned every night since. By day the court goes on as if it hadn't, and the bell calls the next night. So when the dam breaks in your run, you live through that night. The sea wall still stands, but only because three of his court hold it: Brannoc the harbour, the Nine the song, the Tollman the toll. Kill all three and it gives way. This borrows the shape of the Breton legend of Ys, a city below the sea whose gates were opened.
+
+## Bosses
+
+Three we have, four new. The new ones have one idea each. Their abilities and numbers come in their own task, after Gabriel has seen the ideas. All names and ideas of the new four are [Guess].
+
+| # | Boss | Where | The one idea | Status |
+| --- | --- | --- | --- | --- |
+| 1 | **Senan the Drainwarden** | The great sluice, upper drains | He opens and shuts sluice gates. Each gate you turn floods one half of the room and dries the other, so you choose where the water is | New |
+| 1 | **Morrigh** | Her larder, lower drains | She eats what you cast | Has a fight, moves here |
+| 2 | **Brannoc the Wreck-Warden** | The harbour | Cover against his harpoons | Has a fight, stays at the water |
+| 2 | **The Nine** | The choir | Nine drowned singers share one song. Each one you silence changes it, so the order you choose is the fight | New |
+| 2 | **Oran the Tollman** | The toll yard | The townsfolk are in the room. He takes a toll from anyone who hurts them, and calls them in when he is losing | New |
+| 3 | **Dahan, who opened the gates** | The rooftops | The fight moves from roof to roof as each one goes under | New |
+| 3 | **Corran the Unsworn** | The bell court | His whole fight, on the last dry place, with the sea rising each phase | Has a fight, moves here |
+
+Class identity rule I12, on purpose: Senan and Brannoc are wet and suit lightning. The Nine suit whoever can interrupt. The Tollman punishes careless area damage. Dahan suits long range and quick feet. Corran's court starts dry and ends wet.
+
+## The living city
+
+The drowned in the streets go about their day: they sweep, carry, haggle and pray. They ignore you [Guess]. Two things turn them: hurting one, or the bell. After each boss in part 2 the bell tolls once, and one more quarter turns on you. So the city gets more dangerous in the order you choose.
+
+## Why you are here: the six starts
+
+Gabriel, 2026-12-26: the starting zones need "some sort of story or lore on why we are there, and how we progress from the start down to the dungeon entrance", with "a short cinematic that is skippable", and a narrator who still tells "where you are, what your goal is, and how we will use it to move to the city" if you skip it. Also: "please only use sections you think are useful ... do not force them all into the game".
+
+**One question ties them together [Guess]:** a bell rings under the sea every night, and nobody who goes to look comes back. Each start is one more person's reason to go and look. All of it is a first draft.
+
+| Party | Start | Why you are here | How you get down | The narrator, if you skip |
+| --- | --- | --- | --- | --- |
+| 1 or 2 | **Shingle Landing** | You heard the bell yourself, and the lowest tide of the year has bared the shore | The tide has uncovered the mouth of an old drain, beside the fallen bell | "The tide is out further than it has ever been. Beside the fallen bell, an old drain lies open. The city is under your feet. Go down." |
+| 1 or 2 | **Smugglers' Cave** | A smuggler in Hawmoor dug a tunnel to rob the drowned city. The partner who went in never came out | Through the back of the cave, straight into the cistern | "Smugglers dug this way in to rob the dead. One is still down there. Follow the tunnel to the old cistern, and find out who is ringing the bell." |
+| 3 or 4 | **Breaker Reef** | Your boat steered for the bell in the fog and broke on the reef | Over the reef to the cove and its drain | "Your boat is gone, and the sea will be back. Cross the reef to the cove. There is one way off this shore, and it leads down." |
+| 3 or 4 | **Watcher's Headland** | Hawmoor keeps a watch on the lights under the water. Tonight the watch stopped answering | Down the watchers' path to the cove | "The watch fire is out. From up here you can see the city's lights under the waves. Take the path to the cove, and go where the watchers went." |
+| 5 | **The Drowned Ship** | Long ago a crew sailed to shut the city's gates. They are still trying, and they need your hands | Ring the ship's bell to drop the plank, then over the reef to the cove | "They came to shut the gates, and drowned at it. Ring their bell and cross the reef. Someone has to finish the job." |
+| 5 | **Wreckers' Camp** | Wreckers light false fires and sell the shipwrecked to the city's Tollman | Free the captives. They know the drain, because they were to be taken down it | "They sell the living to the drowned. Break the cages. The captives know the way down." |
+
+**The opening.** About 15 seconds: the camera flies over the real place, from the start to the way down, and ends behind your character. It uses the game's own scenery, so it costs little to make and always matches the level.
+
+**What we use and what we leave out [Guess]:**
+
+- Used: a reason, a way down, a skippable opening and a narrator line for every start.
+- Changed: the opening plays the first time you see a start. After that you only get the narrator line, because the same film every run gets old. A menu entry can play it again.
+- Changed: six starts share two ways into the drains (the beach drain and the cave tunnel), not six. They already differ on top.
+- Left out for now: a recorded voice. The narrator is text on screen until the words are settled. The vision lists voice acting and cinematics as out of scope, so that line changes with this spec.
+
+## Requirements
+
+- **SC1 Three parts.** GIVEN a run of the Salt Court, WHEN every boss of a part is dead, THEN the way to the next part opens.
+- **SC2 Any order inside a part.** GIVEN part 1 or 2, THEN its bosses can be fought in any order, and each can be reached by at least two ways.
+- **SC3 Progress is kept.** GIVEN a finished part, WHEN the party wipes or leaves, THEN they can start again from the next part. [Guess, asked 2026-12-26]
+- **SC4 One part is a session.** GIVEN a party that has finished a part before, WHEN they enter, THEN they can play just that part, and it takes about 20 to 25 minutes on Normal. [Guess]
+- **SC5 Not every pack.** GIVEN a part, THEN a tally fills as you clear. Its bosses' doors don't ask for every pack. [Guess]
+- **SC6 Lost, not stuck.** GIVEN a fork in the drains, THEN blue lamps lead on to the bosses and the well, and violet lamps lead to side rooms. GIVEN a dead end, THEN there is something in it.
+- **SC7 The townsfolk.** GIVEN a townsperson who hasn't turned, WHEN you walk past, THEN nothing happens. WHEN you hurt one, THEN those in sight turn on you.
+- **SC8 The bell.** GIVEN part 2, WHEN one of its bosses dies, THEN the bell tolls and one more quarter turns.
+- **SC9 The dam breaks.** GIVEN part 2, WHEN its third boss dies, THEN the sea wall cracks in plain sight, the water rises, and from every street there is a way up to a roof in less time than the water needs. The time is a number in data.
+- **SC10 The water doesn't kill a run.** GIVEN the flood, WHEN a player is caught by the water, THEN they are carried to the last dry roof they stood on and lose some health. They don't die.
+- **SC11 The streets are gone.** GIVEN the dam has broken, THEN the streets are under water until the run ends, and the ways between places are roofs, planks and bridges.
+- **SC12 The last stand.** GIVEN Corran's fight, WHEN a phase starts, THEN the sea is one step higher and the dry floor smaller.
+- **SC13 All sizes.** GIVEN 1 to 5 players, THEN every part can be cleared. Solo keeps the rule that a death reversed by a life-saving proc never fails the fight.
+- **SC14 The six starts stay.** GIVEN the starting spots of `specs/saltgrave-barrow` (D40 to D48), THEN each leads to the drains: the Smugglers' Cave straight into the cistern, the others by way of Wreckers' Cove and its drain.
+- **SC15 A reason to be here.** GIVEN any start, WHEN the run begins, THEN the player learns where they are, what they want and how to get down, from the opening or from the narrator.
+- **SC16 The opening.** GIVEN a start this character hasn't seen, WHEN the run begins, THEN an opening of about 15 seconds plays. Nothing can hurt the party until it ends. GIVEN a start they have seen, THEN only the narrator line shows.
+- **SC17 Skipping.** WHEN a player skips the opening, THEN it ends for them at once and the narrator line shows on their screen while they play. In a party, each player skips only their own [Guess].
+
+## What else has to change
+
+- **Difficulty clock.** The Mark ladder's par time assumes one 25-minute run. Each part needs its own [Guess].
+- **Loot.** Seven bosses would more than double what a run gives. Loot per boss has to go down, or the new bosses get their own tables. To be decided with the gearing spec.
+- **"Short dungeons".** CLAUDE.md and the vision say dungeons are short. Proposed wording: dungeons are short, and a mega dungeon is a rare big one made of short parts.
+- **Warnings and floors.** Ground warnings ignore height today. With drains under streets they must not (new task, see below).
+
+## Tasks
+
+Each task is one pull request, tested, and leaves today's Saltgrave playable until its part is ready.
+
+1. **SCT1** Rough shape of all three parts, walked by a test player and by real enemies. (SC2, SC9, SC11)
+2. **SCT2** Ground warnings and zones only reach people on the same floor.
+3. **SCT3** `DungeonRun` works with areas in any order, parts, and a kept checkpoint. (SC1, SC3, SC5)
+4. **SCT4** Part 1: the drains with real packs, Morrigh moved in. (SC2, SC6, SC14)
+5. **SCT5** The openings and narrator lines for the starts. (SC15 to SC17) **SCT5b** Senan the Drainwarden.
+6. **SCT6** Part 2: the streets, the townsfolk, the bell, Brannoc moved in. (SC7, SC8)
+7. **SCT7** The Nine. **SCT8** Oran the Tollman.
+8. **SCT9** The flood. (SC9, SC10, SC11)
+9. **SCT10** Dahan. **SCT11** Corran at the bell court. (SC12)
+10. **SCT12** Marks, loot and feats for seven bosses. (SC4, SC13)
+
+Part 1 can be played by friends before parts 2 and 3 exist.
+
+## Open questions
+
+- [ ] Is progress kept between parts, or is it one long run? (Asked 2026-12-26; building with it kept.)
+- [ ] Do the four new bosses sound right?
+- [ ] Do the townsfolk ignore you, or fear you?

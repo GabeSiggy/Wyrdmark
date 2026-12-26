@@ -13,6 +13,9 @@ const UPPER := -23.5
 const LOWER := -32.5
 const BED := -14.8
 const HIGH_WATER := -11.6
+## Where Oran the Tollman waits, in the mega dungeon.
+const TOLL_YARD := Vector3(-63, -14, 63)
+const HALL_ROOF := Vector3(52, -6.5, -47)
 const STEPS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 const VIOLET := Color(0.8, 0.5, 1.0)
 
@@ -25,6 +28,10 @@ var _cells: Dictionary[Vector2i, float] = {}
 var _slopes: Dictionary[Vector2i, Dictionary] = {}
 ## Squares cut out of the canal bed, where stairs and drops go down.
 var _holes: Array[Vector2i] = []
+## Squares with a higher roof: the two boss halls.
+var _tall: Dictionary[Vector2i, float] = {}
+var _bed: float = BED
+var _mega: bool = false
 
 
 func _init(p_kit: LayoutKit) -> void:
@@ -37,7 +44,11 @@ static func spot(c: Vector2i, y: float) -> Vector3:
 
 # ------------------------------------------------------------ 1: the Undercity
 
-func plan_undercity() -> void:
+func plan_undercity(mega: bool = false) -> void:
+	_mega = mega
+	if mega:
+		_plan_mega()
+		return
 	for l: Array in [[5, 0, 8, 0], [8, -6, 8, 5], [8, 5, -3, 5], [5, 3, 8, 3], [5, 3, 5, 5], [8, -6, -2, -6], [3, -6, 3, -9], [3, -9, 6, -9],
 			[-2, -6, -2, -9], [-2, -9, -8, -9], [-1, 5, -1, 7], [9, -3, 9, -3], [-5, -9, -5, -7]]:
 		_carve(l[0], l[1], l[2], l[3], UPPER)
@@ -55,6 +66,56 @@ func plan_undercity() -> void:
 	_slope(Vector2i(-7, -12), Vector2i(0, 1), LayoutMixes.street(), UPPER, true)
 	# The harbour drain: a hole you jump into.
 	_holes.append(Vector2i(-11, 5))
+
+
+## The drains as part 1 of the mega dungeon: in from the beach, two boss halls, out by the well.
+func _plan_mega() -> void:
+	for l: Array in [[1, 16, 1, 12], [1, 12, 0, 12], [0, 12, 0, 11], [-1, 5, -1, 7], [8, -6, 8, 5], [8, 5, -3, 5], [5, 0, 8, 0], [5, 3, 8, 3], [5, 3, 5, 5],
+			[8, -6, -2, -6], [3, -6, 3, -9], [3, -9, 6, -9], [-2, -6, -2, -9], [-2, -9, -8, -9], [9, -3, 9, -3], [-5, -9, -5, -7]]:
+		_carve(l[0], l[1], l[2], l[3], UPPER)
+	_carve_room(-2, 8, 0, 10, UPPER)
+	_hall(10, -6, 13, -3, UPPER, 7.0)
+	for l: Array in [[-5, 0, -8, 0], [-8, -5, -8, 5], [-8, 5, -7, 5], [-9, -3, -9, -3], [-5, 3, -8, 3], [-9, 3, -10, 3]]:
+		_carve(l[0], l[1], l[2], l[3], LOWER)
+	_hall(-13, -5, -10, -2, LOWER, 12.0)
+	_slope(Vector2i(-4, 5), Vector2i(-1, 0), UPPER, LOWER)
+	_slope(Vector2i(-8, -8), Vector2i(0, 1), UPPER, LOWER)
+
+
+func _hall(x0: int, z0: int, x1: int, z1: int, y: float, high: float) -> void:
+	_carve_room(x0, z0, x1, z1, y)
+	for x in range(x0, x1 + 1):
+		for z in range(z0, z1 + 1):
+			_tall[Vector2i(x, z)] = high
+
+
+## From a pit on the beach, under the sea wall, to the first square of the drains.
+func way_in_from_the_beach() -> void:
+	var top := Vector3(7, 0, 160)
+	var foot := Vector3(7, UPPER, 117)
+	kit.stairs(top, foot, CELL, 1.2)
+	kit.deck(Vector3(7, UPPER, 116), Vector2(CELL, 3), 0, 1.0)
+	for x: float in [3.5, 10.5]:
+		var n := 9
+		for i in n:
+			var a := top.lerp(foot, float(i) / n)
+			var b := top.lerp(foot, float(i + 1) / n)
+			var high := minf(a.y + 6.0, 0.9 if b.z > 147.0 else -2.9) - b.y
+			kit.wall(Vector3(x, b.y, a.z), Vector3(x, b.y, b.z), high, 0.8)
+			if b.z <= 147.0 and x < 5.0:
+				_lid(Vector3(3.5, minf(a.y + 6.0, -2.9), b.z), Vector2(CELL, a.z - b.z))
+	_lid(Vector3(3.5, UPPER + HALL, 114.5), Vector2(CELL, 3))
+	for x: float in [3.5, 10.5]:
+		kit.wall(Vector3(x, UPPER, 117.2), Vector3(x, UPPER, 115.4), HALL, 0.8)
+	kit.lamp(Vector3(9.6, -0.1, 161.5))
+	kit.arch(Vector3(7, -6.9, 146.0), 0, 5.4, 1.4)
+	for z: float in [138.0, 126.0]:
+		kit.lamp(Vector3(4.4, top.lerp(foot, inverse_lerp(160.0, 117.0, z)).y, z), LayoutKit.LAMP, 4.5, 16.0)
+
+
+func _lid(corner: Vector3, size: Vector2) -> void:
+	var q: Array[Vector3] = [corner, corner + Vector3(size.x, 0, 0), corner + Vector3(size.x, 0, size.y), corner + Vector3(0, 0, size.y)]
+	kit.s.quad(q[0], q[1], q[2], q[3], LayoutKit.STONE.darkened(0.35))
 
 
 static func street() -> float:
@@ -91,10 +152,12 @@ func is_hole(x: float, z: float) -> bool:
 
 
 ## The canal bed and its water in strips, so stairs can go down through them.
-func bed_with_holes(rim: float) -> void:
+func bed_with_holes(rim: float, level: float = BED, wet: bool = true) -> void:
+	_bed = level
+	var stuff := Color(0.27, 0.27, 0.26, 2.0 + Sculpt.Stuff.PEBBLES) if wet else LayoutKit.STREET
 	var water := SurfaceTool.new()
 	water.begin(Mesh.PRIMITIVE_TRIANGLES)
-	kit.ring(Vector3.ZERO, 26.0, 37.0, 0, 360, BED - 0.02, BED - 0.02, 1.0, Color(0.27, 0.27, 0.26, 2.0 + Sculpt.Stuff.PEBBLES))
+	kit.ring(Vector3.ZERO, 26.0, 37.0, 0, 360, _bed - 0.02, _bed - 0.02, 1.0, stuff)
 	for z in range(-16, 17):
 		var start := 999
 		for x in range(-17, 18):
@@ -105,10 +168,12 @@ func bed_with_holes(rim: float) -> void:
 			if start != 999 and (not solid or x == 17):
 				var last := x - 1 if not solid else x
 				var wide := (last - start + 1) * CELL
-				kit.deck(Vector3((start + last) * 0.5 * CELL, BED, z * CELL), Vector2(wide, CELL), 0, 1.0, Color(0.27, 0.27, 0.26, 2.0 + Sculpt.Stuff.PEBBLES))
+				kit.deck(Vector3((start + last) * 0.5 * CELL, _bed, z * CELL), Vector2(wide, CELL), 0, 1.0, stuff)
 				for k in range(start, last + 1):
 					_quad(water, spot(Vector2i(k, z), BED + 0.45))
 				start = 999
+	if not wet:
+		return
 	var mi := MeshInstance3D.new()
 	mi.mesh = water.commit()
 	var m := Scenery.water_material(Vector2(rim, rim) * 2.0, Color(0.04, 0.1, 0.15), Color(0.2, 0.31, 0.36), 0.8, 0.8, 0.7)
@@ -135,12 +200,13 @@ func build_undercity() -> void:
 	for c: Vector2i in _cells:
 		var y := _cells[c]
 		var at := spot(c, y)
-		var top := y + HALL
+		var high: float = _tall.get(c, HALL)
+		var top := y + high
 		var slope: Dictionary = _slopes.get(c, {})
 		if slope.is_empty():
 			kit.deck(at, Vector2(CELL, CELL), 0, 1.0, LayoutKit.STREET if posmod(c.x + c.y, 3) > 0 else LayoutKit.PAVE)
 			if not c in _holes:
-				_ceiling(at + Vector3(0, HALL, 0))
+				_ceiling(at + Vector3(0, high, 0))
 			_dress(c, at)
 		else:
 			var way := Vector3(slope["way"].x, 0, slope["way"].y)
@@ -159,20 +225,28 @@ func build_undercity() -> void:
 			top = BED + 1.0
 		for d in STEPS:
 			var n := c + d
-			if n in _cells and not (c in _holes and slope.is_empty()):
+			var over: float = _tall.get(n, HALL)
+			if n in _cells and not (c in _holes and slope.is_empty()) and (slope.has("way") or _slopes.has(n) or high <= over):
 				continue
 			if slope.get("open", false) and n == c - (slope["way"] as Vector2i):
 				continue
 			var out := Vector3(d.x, 0, d.y)
 			var bottom := y
 			if n in _cells:
-				bottom = y + HALL - 0.2
+				bottom = y + (over if high > over else HALL) - 0.2
+			elif n == Vector2i(1, 17):
+				continue
 			elif _is_well_door(c, n):
 				_well_door(c, n, y)
 				continue
 			var across := out.cross(Vector3.UP) * h
 			var edge := Vector3(at.x, bottom, at.z) + out * h
 			kit.wall(edge + across, edge - across, top - bottom, 0.8, 1 if (-2.0 * across).cross(Vector3.UP).dot(out) < 0.0 else 2)
+	if _mega:
+		_dress_halls()
+		below = kit.floors
+		kit.floors = street_floors
+		return
 	# The drop from the harbour lane, with water going down it.
 	var drop := spot(Vector2i(-11, 5), LOWER)
 	kit.waterfall(Vector3(drop.x - 3.0, BED + 0.4, drop.z), 5.0, BED - LOWER, Vector3(1, 0, 0))
@@ -184,6 +258,25 @@ func build_undercity() -> void:
 	Props.sarcophagus(s, spot(Vector2i(11, -3), UPPER), 90, LayoutKit.STONE, VIOLET)
 	below = kit.floors
 	kit.floors = street_floors
+
+
+func _dress_halls() -> void:
+	var sluice := Vector3(11.5 * CELL, UPPER, -4.5 * CELL)
+	kit.boss(sluice, 12.5, 4.2, Color(0.4, 0.95, 0.7))
+	for z: float in [-10.0, 0.0, 10.0]:
+		kit.waterfall(sluice + Vector3(13.6, 6.6, z), 4.0, 6.6, Vector3(-1, 0, 0))
+	kit.pool(sluice + Vector3(7.2, 0.2, 0), Vector2(13, 27), false)
+	var larder := Vector3(-11.5 * CELL, LOWER, -3.5 * CELL)
+	kit.boss(larder, 12.5, 3.4, Color(0.8, 0.45, 1.0))
+	for a: float in [45.0, 135.0, 225.0, 315.0]:
+		Props.pillar(kit.s, LayoutKit.on_ring(larder, 16.0, a, LOWER), 12.0, 1.0, LayoutKit.STONE)
+	for i in 8:
+		Props.hanging(kit.s, LayoutKit.on_ring(larder, 8.0, i * 45.0, LOWER + 12.0), 5.0, 9, 1.2, LayoutKit.WEED)
+	for p: Vector3 in [larder + Vector3(-11, 0, 9), larder + Vector3(9, 0, -11), larder + Vector3(-11, 0, -9)]:
+		kit.lamp(p, VIOLET, 5.0, 19.0)
+	for p: Vector3 in [sluice + Vector3(-11, 0, 9), sluice + Vector3(-11, 0, -9)]:
+		kit.lamp(p, LayoutKit.LAMP, 5.0, 19.0)
+	kit.pool(spot(Vector2i(-1, 9), UPPER + 0.25), Vector2(21, 21), false)
 
 
 func _is_well_door(c: Vector2i, n: Vector2i) -> bool:
@@ -224,6 +317,8 @@ func _dress(c: Vector2i, at: Vector3) -> void:
 		for side: float in [-1.0, 1.0]:
 			s.tube([Vector3(side * 3.1, 0, 0), Vector3(side * 3.0, 3.4, 0), Vector3(side * 1.6, 4.9, 0), Vector3(0, 5.3, 0)], 0.32, 0.26, LayoutKit.STONE.lightened(0.05), 6)
 		s.end()
+	if c in _tall:
+		return
 	var main := absi(c.x) == 8 or c.y == 0 or c.y == 5
 	if posmod(c.x * 3 + c.y * 5, 7) < (3 if links != 2 else 2):
 		kit.lamp(at + Vector3(2.4, 0, 2.4), LayoutKit.LAMP if main else VIOLET, 4.2, 15.0)
@@ -257,13 +352,14 @@ static func taken(p: Vector2) -> bool:
 
 
 ## Buildings everywhere, with alleys cut through them: a maze with a few loops, the same every time.
-func build_alleys() -> void:
+func build_alleys(mega: bool = false) -> void:
+	_mega = mega
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 29
 	var free: Dictionary[Vector2i, bool] = {}
 	for x in range(-14, 15):
 		for z in range(-14, 15):
-			if not taken(Vector2(x, z) * CELL):
+			if not _taken_here(Vector2(x, z) * CELL):
 				free[Vector2i(x, z)] = true
 	var nodes: Array[Vector2i] = []
 	for c in free:
@@ -307,7 +403,10 @@ func build_alleys() -> void:
 		for d in STEPS:
 			seen = seen or c + d in open or not c + d in free
 		var tall := rng.randf_range(-7.0, -1.5) + (1.5 if Vector2(c).length() * CELL > 76.0 else 0.0)
-		if seen:
+		var low := _under_planks(spot(c, 0.0))
+		if low < 90.0:
+			kit.house(spot(c, BED), Vector2(CELL + 0.1, CELL + 0.1), 0, minf(tall, low - 1.2))
+		elif seen:
 			kit.house(spot(c, BED), Vector2(CELL + 0.1, CELL + 0.1), 0, tall, true, rng.randf_range(1.6, 3.2) if rng.randf() < 0.6 else 0.0)
 		else:
 			kit.deck(spot(c, tall), Vector2(CELL, CELL), 0, tall - BED)
@@ -319,10 +418,7 @@ func _alley(c: Vector2i, rng: RandomNumberGenerator) -> void:
 	if rng.randf() < 0.24:
 		kit.lamp(at + Vector3(2.4, 0, 2.4), LayoutKit.LAMP if rng.randf() < 0.75 else VIOLET, 4.0, 14.0)
 	var kind := rng.randf()
-	if kind < 0.14:
-		# Washing lines and weed between the houses.
-		Props.hanging(kit.s, at + Vector3(0, 5.5, 0), 2.6, 16, 3.2, LayoutKit.WEED)
-	elif kind < 0.22:
+	if kind < 0.12:
 		CourtProps.coral(kit.s, at + Vector3(-2.4, 0, -2.3), 1.0, CourtProps.CORALS[rng.randi() % 4])
 	elif kind < 0.3:
 		Props.basket(kit.s, at + Vector3(-2.3, 0, 2.2), Color(0.4, 0.3, 0.3))
@@ -340,11 +436,37 @@ func way_through(from: Vector3, to: Vector3) -> Array[Vector3]:
 	return out
 
 
+func _taken_here(p: Vector2) -> bool:
+	if taken(p):
+		return true
+	if not _mega:
+		return false
+	if p.distance_to(Vector2(TOLL_YARD.x, TOLL_YARD.z)) < 19.0:
+		return true
+	for q: Vector3 in [Vector3(-34, 78, 9), Vector3(-60, 28, 8), Vector3(-44, 14, 8), Vector3(70, -30, 9), Vector3(-40, 60, 8), Vector3(-44, 38, 8)]:
+		if p.distance_to(Vector2(q.x, q.y)) < q.z:
+			return true
+	return p.distance_to(Vector2(HALL_ROOF.x, HALL_ROOF.z)) < 15.0
+
+
+## The height of the lowest plank or bridge over this place, or 99.
+func _under_planks(p: Vector3) -> float:
+	var low := 99.0
+	if _mega:
+		for line in _roof_lines():
+			for i in line.size() - 1:
+				var a := Vector2(line[i].x, line[i].z)
+				var b := Vector2(line[i + 1].x, line[i + 1].z)
+				if Geometry2D.get_closest_point_to_segment(Vector2(p.x, p.z), a, b).distance_to(Vector2(p.x, p.z)) < 7.5:
+					low = minf(low, minf(line[i].y, line[i + 1].y))
+	return low
+
+
 ## The open square just outside an alley's mouth, or INF if it isn't one.
 func _doorstep(c: Vector2i) -> Vector3:
 	for d in STEPS:
 		var q := c + d
-		if _maze.is_point_solid(q) and taken(Vector2(q) * CELL) and Vector2(q).length() * CELL < 100.0:
+		if _maze.is_point_solid(q) and _taken_here(Vector2(q) * CELL) and Vector2(q).length() * CELL < 100.0:
 			return spot(q, street())
 	return Vector3.INF
 
@@ -364,27 +486,35 @@ func _near(p: Vector3, from: Vector2i = Vector2i(99, 99)) -> Vector2i:
 
 # ------------------------------------------------------------ 3: the Turning Tide
 
-## What you walk on when the sea is in: planks from roof to roof and lashed boats between them.
-func build_high_ways() -> Array[Array]:
-	var ways: Array[Array] = []
-	var roofs := func(points: Array, last: Vector3) -> Array[Vector3]:
-		var line: Array[Vector3] = []
-		for p: Vector3 in points:
-			line.append(p)
-		line.append(last)
-		return line
+func _roof_lines() -> Array[Array]:
 	# West: market, over the roofs, to the harbour's upper quay, then the king's island.
-	ways.append(roofs.call([Vector3(-17, -6, 80), Vector3(-34, -7, 78), Vector3(-52, -7.5, 66), Vector3(-64, -8, 48), Vector3(-60, -8.5, 28)], Vector3(-44, -9, 14)))
-	# East: from the choir straight over to the island, and round to the bells.
-	ways.append(roofs.call([Vector3(74, -8, -17), Vector3(66, -7.5, -34), Vector3(50, -6.5, -48)], Vector3(35, -5, -62)))
+	var west: Array[Vector3] = [Vector3(-17, -6, 80), Vector3(-34, -7, 78), Vector3(-52, -7.5, 66), Vector3(-64, -8, 48), Vector3(-60, -8.5, 28), Vector3(-44, -9, 14)]
+	if _mega:
+		# Round the toll yard, not over it.
+		west = [Vector3(-17, -6, 80), Vector3(-34, -7, 78), Vector3(-40, -7.5, 60), Vector3(-44, -8, 38), Vector3(-44, -9, 14)]
+	# East: from the choir over the roofs to the bells.
+	var east: Array[Vector3] = [Vector3(74, -8, -17), Vector3(66, -7.5, -34), Vector3(50, -6.5, -48), Vector3(35, -5, -62)]
+	if _mega:
+		east[1] = Vector3(70, -7.5, -30)
+		east[2] = HALL_ROOF
+	return [west, east]
+
+
+## What you walk on when the sea is in: planks from roof to roof and lashed boats between them.
+func build_high_ways(mega: bool = false) -> Array[Array]:
+	_mega = mega
+	var ways := _roof_lines()
 	for line: Array[Vector3] in ways:
 		for i in line.size() - 1:
 			# From roof edge to roof edge.
-			var way := Vector3(line[i + 1].x - line[i].x, 0, line[i + 1].z - line[i].z).normalized() * 4.0
-			kit.stairs(line[i] + (way if i > 0 else Vector3.ZERO), line[i + 1] - way, 3.0, 0.3, LayoutKit.WOOD)
+			var way := Vector3(line[i + 1].x - line[i].x, 0, line[i + 1].z - line[i].z).normalized()
+			var out := way * (14.0 if line[i] == HALL_ROOF else 4.0) if i > 0 else Vector3.ZERO
+			var back := way * (14.0 if line[i + 1] == HALL_ROOF else 4.0)
+			kit.stairs(line[i] + out, line[i + 1] - back, 3.0, 0.3, LayoutKit.WOOD)
 		for i in range(1, line.size()):
-			var last := i == line.size() - 1
-			if not last:
+			if line[i] == HALL_ROOF and mega:
+				_market_hall()
+			elif i < line.size() - 1:
 				kit.house(Vector3(line[i].x, BED, line[i].z), Vector2(10, 9), 30.0 * i, line[i].y + 0.01)
 			else:
 				kit.deck(line[i] + Vector3(0, 0.01, 0), Vector2(8, 8), 40, 0.6, LayoutKit.WOOD)
@@ -393,11 +523,63 @@ func build_high_ways() -> Array[Array]:
 	kit.stairs(Vector3(35, -5, -62), Vector3(17.5, -4, -74), 3.0, 0.3, LayoutKit.WOOD)
 	(ways[0] as Array[Vector3]).append(Vector3(-21, -10, 3.7))
 	(ways[1] as Array[Vector3]).append_array([Vector3(17, -4, -74.4), Vector3(8, -4, -77)] as Array[Vector3])
-	ways.append([Vector3(72, -8, 6), Vector3(62.5, -8, 8), Vector3(24.2, -10, 7), Vector3(19.5, -10, 6)] as Array[Vector3])
+	var bridge: Array[Vector3] = [Vector3(72, -8, 6), Vector3(62.5, -8, 8), Vector3(24.2, -10, 7), Vector3(19.5, -10, 6)]
+	if mega:
+		bridge.reverse()
+	ways.append(bridge)
 	return ways
 
 
-func flood() -> void:
-	kit.sea_round(Vector3(0, HIGH_WATER, 0), 26.0, 114.0, 0.9)
-	for p: Array in [[-54, 40, 20], [52, 12, 60], [-40, -30, 100], [38, -34, 10], [30, 50, 70], [-88, 20, 45]]:
-		CourtProps.round_boat(kit.s, Vector3(p[0], HIGH_WATER - 0.4, p[1]), p[2], 5.0, Color(0, 0, 0, 0), true, Vector2(3, 5))
+## The rooftop where Dahan fights: a round market hall on pillars, open below.
+func _market_hall() -> void:
+	kit.disc(HALL_ROOF, 14.6, 0.9)
+	for i in 10:
+		var at := LayoutKit.on_ring(HALL_ROOF, 13.0, i * 36.0 + 10.0, street())
+		Props.pillar(kit.s, at, HALL_ROOF.y - street() - 0.8, 0.7, LayoutKit.STONE)
+		Scenery.block_round(kit.root, 0.8, HALL_ROOF.y - street() - 0.9, at)
+	kit.boss(HALL_ROOF, 12.0, 3.0, Color(1.0, 0.55, 0.75))
+
+
+## The sea over the streets. `out` puts it just under them, ready to rise.
+func flood(out: bool = false) -> Node3D:
+	var sea := Node3D.new()
+	kit.root.add_child(sea)
+	var home := kit.root
+	kit.root = sea
+	kit.sea_round(Vector3.ZERO, 26.0, 114.0, 0.9)
+	kit.root = home
+	sea.position.y = street() - 0.6 if out else HIGH_WATER
+	if not out:
+		for p: Array in [[-54, 40, 20], [52, 12, 60], [-40, -30, 100], [38, -34, 10], [30, 50, 70], [-88, 20, 45]]:
+			CourtProps.round_boat(kit.s, Vector3(p[0], HIGH_WATER - 0.4, p[1]), p[2], 5.0, Color(0, 0, 0, 0), true, Vector2(3, 5))
+	return sea
+
+
+# ------------------------------------------------------------ the living city
+
+const CALM := Color(0.45, 0.8, 1.0)
+
+
+## Nine drowned singers in a half ring.
+func the_nine(c: Vector3) -> void:
+	kit.boss(c, 16.0, 2.6, Color(0.9, 0.9, 0.6))
+	for i in 8:
+		kit.foe(LayoutKit.on_ring(c, 9.0, -100.0 + i * 28.0, c.y), 2.5, Color(0.9, 0.9, 0.6))
+
+
+## The drowned going about their day: calm blue eyes instead of angry orange ones.
+func townsfolk() -> void:
+	kit.boss(TOLL_YARD, 14.0, 4.0, Color(1.0, 0.8, 0.3))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	for i in 12:
+		kit.foe(LayoutKit.on_ring(TOLL_YARD, 15.5, i * 30.0, TOLL_YARD.y), 1.8, CALM)
+	for x in range(-14, 15):
+		for z in range(-14, 15):
+			if not _maze.is_point_solid(Vector2i(x, z)) and rng.randf() < 0.22:
+				for k in rng.randi_range(1, 2):
+					kit.foe(spot(Vector2i(x, z), street()) + Vector3(rng.randf_range(-2, 2), 0, rng.randf_range(-2, 2)), rng.randf_range(1.6, 1.95), CALM)
+	for i in 14:
+		kit.foe(LayoutKit.on_ring(Vector3.ZERO, rng.randf_range(38, 46), i * 26.0, street()), rng.randf_range(1.6, 1.95), CALM)
+	for x: float in [-13.0, -8.5, 8.5, 13.0]:
+		kit.foe(Vector3(x, -6, 74.5), 1.8, CALM)
