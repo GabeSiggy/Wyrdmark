@@ -10,7 +10,7 @@ Built, 2026-12-20 (tasks HT1 to HT7 done). \[Guess\] marks a call made without G
 
 The name is world-wide on purpose (naming rule in `CLAUDE.md`): *rune* for the world's core magic, *wick* from the Norse *vík*, a bay. It is not themed on any one dungeon. \[Guess: the name\]
 
-**Look.** A small Norse and Celtic harbour at dusk: a stone quay and wooden jetties, two moored longships, turf-roofed longhouses, a carved rune-stone in the square, a stone circle where the dungeon portals stand. Simple shapes and a few lamps that cast no shadows, so the weak laptop runs it (budget and full look: `specs/environment-art/spec.md`, E2 and E10).
+**Look.** A small Celtic harbour at dusk: a stone quay and wooden jetties, two moored round-bellied boats, round thatched houses, the Oathtree on the green, a stone circle where the dungeon portals stand. Simple shapes and a few lamps that cast no shadows, so the weak laptop runs it (budget and full look: `specs/environment-art/spec.md`, E2 and E10).
 
 **Inspired by:** Fellowship's Stronghold (a hub you form up in before a dungeon), AQW's Battleon and Wizard101's Ravenwood commons (a town where everyone hangs out and shows off), WoW's target dummies with a damage meter, and WoW Retail's weekly vault board.
 
@@ -24,14 +24,14 @@ Players arrive on the **quay** facing north, into the square.
 
 | Place | Where | What it does |
 | --- | --- | --- |
-| The Quay (arrival) | South | Three spawn points for up to 3 friends. Two longships moored. |
-| Rune Square | Centre | The big carved rune-stone with a sign naming every place. Rest here. |
+| The Quay (arrival) | South | Three spawn points for up to 3 friends. Two round-bellied boats moored. |
+| Oathtree Green | Centre | The Oathtree, a giant hawthorn, with a sign naming every place. Rest here. |
 | Portal Circle | North | A ring of standing stones with the dungeon portals. |
 | Market Row | East | Two vendor stalls: the material merchant and the recipe seller. |
 | Carver's Workshop | West | The enchanting bench (salvage, learn and enchant). |
 | Dummy Yard | North-west | Training dummies and the meter board. |
 | Class Stones | North-east of the square | Switch your character's class, for testing (character-select CH9). |
-| Weekly Board | Square, beside the rune-stone | This week's goals and the weekly cache. |
+| Weekly Board | Square, beside the Oathtree | This week's goals and the weekly cache. |
 
 The Training Yard stays as a separate practice scene (tide pool, sparring partner). A portal in the Portal Circle leads to it, and it gets a portal back to Runewick.
 

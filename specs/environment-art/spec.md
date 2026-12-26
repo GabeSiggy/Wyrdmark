@@ -14,7 +14,7 @@ Until now every place was a greybox: plain boxes that show where the walls are. 
 
 Since 2026-12-25 the scenery is **semi-realistic** (Gabriel: "semi realistic graphics", ignore the laptop, and "I LOVE the environments now!!" after the first test room). It is built from **photo scans**: free pictures and models made by photographing real stone, wood, sand and plants. A scan has a colour picture and pictures of its bumps, its shine and its height.
 
-- **Shapes** are still laid out by short pieces of code, called **props**, so a longhouse or rune stone can be tweaked with a number. Their edges are rounded and they wear a scan.
+- **Shapes** are still laid out by short pieces of code, called **props**, so a house or vow stone can be tweaked with a number. Their edges are rounded and they wear a scan.
 - **Walls** are pushed in and out by the scan's height picture, so each stone really stands out.
 - **Rocks, cliffs, barrels, chests, fallen wood and ferns** are scanned models.
 - **Grass and reeds** are real blades. Leaves are cut out of scanned pictures.
@@ -30,7 +30,7 @@ The old flat-coloured low-poly look is gone.
 | The pictures-to-surface programs (**shaders**) | `assets/scenery/*.gdshader` |
 | Turning downloaded models into small game models | `tools/blender/scan_props.py`, `tools/blender/leaf_cards.py` |
 | The pen that draws triangles into one big mesh | `scripts/scenery/sculpt.gd` |
-| The props: longship, longhouse, standing stone, dead tree… | `scripts/scenery/props.gd` |
+| The props: house, boat, standing stone, dead tree… | `scripts/scenery/props.gd`, `court_props.gd` |
 | Rune and ogham letter shapes | `scripts/scenery/runes.gd` |
 | Sky, water, grass, mist, lamps, birds | `scripts/scenery/scenery.gd` |
 | What stands where in each place | `scripts/scenery/runewick_scenery.gd`, `yard_scenery.gd`, `saltgrave_scenery.gd`, `wispmire_scenery.gd` |
@@ -44,7 +44,7 @@ The old flat-coloured low-poly look is gone.
 
 | Place | Idea | Colours | Made of |
 | --- | --- | --- | --- |
-| Runewick | A safe harbour at dusk with northern lights | Warm lamps on cool blue | Quay, jetties, longships, turf-roofed longhouses, market stalls, rune-stone square, stone circle |
+| Hawmoor | A safe harbour at dusk with northern lights | Warm lamps on cool blue | Quay, jetties, round-bellied boats, round thatched houses, market stalls, the Oathtree, stone circle |
 | Training Yard | A ring fort on a clear morning | Fresh green and pale wood | Palisade, straw dummies, weapon racks, tide pool, camp |
 | Saltgrave Barrow | From a wreck beach down to a king's ship grave | Sand, then drowned blue, then green, violet and cold blue | Wrecks, whale bones, burial shelves, stone circle, carved chamber, broken causeway, burial ship |
 | Wispmire Hollow | A bog that leads you astray, then a court under the hill | Brown and moss, then violet | Causeway, reeds, dead trees, leaning ogham stones, turf cutting, fairy ring, burial pool, mirrors, root-held hall |
@@ -72,7 +72,7 @@ The old flat-coloured low-poly look is gone.
 
 ### Places
 
-- **E10 Runewick.** GIVEN a player arrives, THEN they can see the harbour, Rune Square and the Portal Circle's glow from the quay, and every shop and bench is a different shape you can recognise.
+- **E10 Hawmoor.** GIVEN a player arrives, THEN they can see the harbour, the Oathtree and the Portal Circle's glow from the quay, and every shop and bench is a different shape you can recognise.
 - **E11 Training Yard.** GIVEN the yard, THEN a palisade shows where it ends, and each practice area has its own ground.
 - **E12 Straw dummies.** Training dummies look like straw dummies, and the ones that hit back look different from the ones that don't.
 - **E13 Saltgrave Barrow.** GIVEN the seven areas, THEN each has its own colours and landmark, so a player can say where they are from one look.

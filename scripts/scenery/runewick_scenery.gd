@@ -1,22 +1,23 @@
 class_name RunewickScenery
 extends RefCounted
-## Everything you look at in Runewick: ground, streets, houses, harbour and the land around it.
+## Everything you look at in Hawmoor: ground, streets, houses, harbour and the land around it.
 ## runewick.gd owns the layout, the collision and everything you can use (environment-art spec E10).
 
 const GRASS := Color(0.36, 0.43, 0.23)
 const DIRT := Color(0.42, 0.34, 0.25)
 const COBBLE := Color(0.49, 0.47, 0.46)
 const QUAY := Color(0.45, 0.45, 0.48)
-const RED := Color(0.62, 0.2, 0.16)
-const BLUE := Color(0.2, 0.34, 0.5)
-const CREAM := Color(0.86, 0.79, 0.64)
-const GOLD := Color(0.9, 0.68, 0.3)
+const SAIL := Color(0.34, 0.24, 0.17)
 
 ## Streets as x,z rectangles; the layout matches the boxes in runewick.gd.
 const STREETS: Array[Rect2] = [
 	Rect2(-11, -11, 22, 22), Rect2(-3, -28, 6, 18), Rect2(9, -2.5, 16, 5), Rect2(-25, -2.5, 16, 5),
 	Rect2(-3, 10, 6, 10), Rect2(4, -16, 18, 6)]
+## Fairy hills in the woods behind the town: where, how wide, and the light in the door.
+const HILLS: Array = [[Vector3(-33, 6, -66), 14.0, Color(0.45, 1.0, 0.62)], [Vector3(35, 7, -70), 15.0, Color(0.72, 0.45, 1.0)], [Vector3(3, 10, -92), 15.0, Color(0.4, 0.8, 1.0)]]
 const PORTAL_CIRCLE := Rect2(-12, -34, 24, 14)
+## The wicker giant stands outside the yard's fence (hollow-courts spec, Hawmoor).
+const GIANT := Vector3(-37.6, 0, -24.0)
 const DUMMY_YARD := Rect2(-35, -25, 18, 14)
 const TOWN := Rect2(-45, -38, 90, 58)
 
@@ -115,7 +116,7 @@ func _streets() -> void:
 			for k in i:
 				if STREETS[k].has_point(Vector2(x, z)):
 					return false
-			if i == 0 and Vector2(x, z).length() < 3.6:
+			if i == 0 and Vector2(x, z).length() < 4.5:
 				return false
 			var edge := minf(minf(x - r.position.x, r.end.x - x), minf(z - r.position.y, r.end.y - z))
 			return edge > 0.75 or s.rng.randf() < 0.55)
@@ -133,13 +134,13 @@ func _streets() -> void:
 	s.commit(root, 0.5, 1.8, false)
 
 
-## The great rune-stone, its paved ring, benches, the well and the banners.
+## The Oathtree, its paved ring, benches, the well and the oath posts.
 func _square() -> void:
 	s = Sculpt.new(15)
-	# A ring of carved flagstones around the stone.
+	# A ring of carved flagstones around the tree.
 	for ring in 2:
-		var r0 := 1.35 + ring * 1.15
-		var n := 10 + ring * 6
+		var r0 := 2.3 + ring * 1.15
+		var n := 16 + ring * 6
 		for i in n:
 			var a0 := TAU * i / n + 0.02
 			var a1 := TAU * (i + 1) / n - 0.02
@@ -152,54 +153,34 @@ func _square() -> void:
 	for i in 12:
 		var a := TAU * (i + 0.5) / 12.0
 		var pen := s.pen
-		s.pen = Transform3D(Basis(Vector3.UP, -a - PI * 0.5) * Basis(Vector3.RIGHT, -PI * 0.5), Vector3(cos(a) * 3.35, 0.1, sin(a) * 3.35))
-		RuneShapes.rune(s, i, Vector3.ZERO, 0.6, Props.RUNE_BLUE)
+		s.pen = Transform3D(Basis(Vector3.UP, -a - PI * 0.5) * Basis(Vector3.RIGHT, -PI * 0.5), Vector3(cos(a) * 4.45, 0.1, sin(a) * 4.45))
+		VowMarks.mark(s, i, Vector3.ZERO, 0.6, Props.LANTERN)
 		s.pen = pen
 	s.layer = Sculpt.Layer.SOLID
-	# The stone itself, carved on all four sides.
-	Props.standing_stone(s, Vector3.ZERO, 6.4, 2.35, Props.STONE.lightened(0.04))
-	s.layer = Sculpt.Layer.GLOW
-	for f in 2:
-		s.begin(Vector3.ZERO, f * 180.0)
-		for i in 5:
-			RuneShapes.rune(s, i * 2 + f, Vector3(0, 1.35 + i * 0.84, 0.76 - i * 0.045), 0.62, Props.RUNE_BLUE, 0.13)
-		# A serpent band winding round the runes, as on Viking rune-stones.
-		for side: float in [-1.0, 1.0]:
-			var last := Vector3.ZERO
-			for i in 15:
-				var t := i / 14.0
-				var p := Vector3(side * (0.62 - t * 0.17 + sin(t * 15.0) * 0.05), 0.95 + t * 4.6, 0.775 - t * 0.24)
-				if i > 0:
-					var n := Vector3(0.03, 0, 0)
-					s.quad(last - n, last + n, p + n, p - n, Props.RUNE_BLUE.darkened(0.25))
-				last = p
-		s.end()
-	s.layer = Sculpt.Layer.SOLID
+	CourtProps.oathtree(s, Vector3.ZERO)
 	for p: Vector3 in [Vector3(-6, 0, 6), Vector3(6, 0, -6), Vector3(-6, 0, -6)]:
 		Props.bench(s, p, 0)
 	Props.signpost(s, Vector3(4, 0, 7), [90.0, 0.0, 180.0, 140.0, 48.0])
 	Props.well(s, Vector3(8.4, 0, 8.4))
 	Scenery.block_round(root, 1.3, 1.0, Vector3(8.4, 0, 8.4))
-	# Offerings left at the stone.
-	Props.candles(s, Vector3(1.6, 0.1, 1.0), 5)
-	Props.candles(s, Vector3(-1.5, 0.1, 1.3), 4)
-	Props.basket(s, Vector3(0.9, 0.08, 1.75), Color(0.7, 0.25, 0.18), 0.7)
-	Props.shield(s, Vector3(-0.75, 0.42, 1.35), 0.4, RED, CREAM, Vector3(-28, -12, 0))
-	for p: Array in [[Vector3(-10, 0, 10.6), RED, 0], [Vector3(10, 0, 10.6), BLUE, 6], [Vector3(-10, 0, -10.6), BLUE, 1], [Vector3(10, 0, -10.6), RED, 11]]:
-		var at: Vector3 = p[0]
-		Props.banner_pole(s, at, 0.0 if at.z > 0 else 0.0, p[1], GOLD, p[2], 5.6)
+	# Offerings left at the tree.
+	Props.candles(s, Vector3(1.5, 0.1, 2.7), 5)
+	Props.candles(s, Vector3(-1.7, 0.1, 2.6), 4)
+	Props.basket(s, Vector3(2.3, 0.08, 2.5), Color(0.7, 0.25, 0.18), 0.7)
+	for p: Array in [[Vector3(-10, 0, 10.6), 0, 20.0], [Vector3(10, 0, 10.6), 6, -20.0], [Vector3(-10, 0, -10.6), 1, 20.0], [Vector3(10, 0, -10.6), 11, -20.0]]:
+		CourtProps.oath_post(s, p[0], p[2], 4.2, p[1])
 	s.commit(root)
-	Scenery.motes(root, Vector3(0, 1.0, 0), Vector3(4.5, 0.6, 4.5), 26, {"color": Props.RUNE_BLUE, "bright": 2.0, "travel": Vector3(0, 4.5, 0), "wander": 0.35, "life": 6.0, "size": Vector2(0.04, 0.09), "hard": 0.4})
-	Scenery.lamp(root, Vector3(0, 2.4, 2.4), Props.RUNE_BLUE, 1.6, 9.0)
+	# Petals drift down from the tree, and its hollow glows.
+	Scenery.motes(root, Vector3(0, 8.0, 0), Vector3(16, 5.0, 16), 40, {"color": CourtProps.BLOSSOM, "end": CourtProps.BLOSSOM, "travel": Vector3(2.0, -7.5, 1.4), "wander": 0.8, "life": 9.0, "size": Vector2(0.05, 0.1), "hard": 0.75, "far": 60.0})
+	Scenery.lamp(root, Vector3(0, 2.2, 3.4), Props.LANTERN, 3.4, 12.0)
 
 
 func _houses(houses: Array) -> void:
 	s = Sculpt.new(16)
-	var colors: Array[Color] = [RED, BLUE, GOLD, Color(0.3, 0.42, 0.28), BLUE, RED, GOLD]
 	for i in houses.size():
 		var at: Vector3 = houses[i][0]
 		var turn: float = houses[i][1]
-		Props.longhouse(s, at, turn, Vector3(9, 3, 5), colors[i % colors.size()], Props.WOOD.lerp([Props.DARK_WOOD, Props.PALE_WOOD, Props.WOOD][i % 3], 0.3))
+		CourtProps.round_house(s, at, turn)
 		# Each house gets its own clutter by the door and smoke from the roof.
 		s.begin(at, turn)
 		Props.woodpile(s, Vector3(-3.6, 0, 3.2), 0, 4, 3)
@@ -209,9 +190,9 @@ func _houses(houses: Array) -> void:
 			Props.crate(s, Vector3(4.3, 0, 3.4), 0.7, 20)
 		else:
 			Props.basket(s, Vector3(2.8, 0, 3.1), Color(0.55, 0.6, 0.62))
-			Props.bench(s, Vector3(-1.9, 0, 3.3), 0, 1.5)
+			Props.bench(s, Vector3(0.9, 0, 3.2), 0, 1.5)
 		s.end()
-		Scenery.smoke(root, at + Vector3(0, 5.4, 0))
+		Scenery.smoke(root, at + (CourtProps.ROOMS[0][0] as Vector3).rotated(Vector3.UP, deg_to_rad(turn)) + Vector3(0, 7.4, 0))
 	s.commit(root)
 
 
@@ -226,7 +207,7 @@ func _portal_circle() -> void:
 		var a := PI + PI * i / 8.0
 		var at := c + Vector3(cos(a) * 12, 0, sin(a) * 6 - 1)
 		var turn := rad_to_deg(atan2(-at.x, -26.0 - at.z + 8.0))
-		Props.standing_stone(s, at, 3.6 + (i % 2) * 1.0, 1.25, Props.STONE, "ogham" if i % 2 == 0 else "runes", Color(0.45, 0.95, 0.75), turn, Vector2(s.rng.randf_range(-3, 3), s.rng.randf_range(-3, 3)))
+		Props.standing_stone(s, at, 3.6 + (i % 2) * 1.0, 1.25, Props.STONE, "ogham" if i % 2 == 0 else "vows", Color(0.45, 0.95, 0.75), turn, Vector2(s.rng.randf_range(-3, 3), s.rng.randf_range(-3, 3)))
 	# Two trilithons (stone doorways) crown the back of the ring.
 	for x: float in [-4.6, 4.6]:
 		s.begin(c + Vector3(x, 0, -8.6), -x * 2.0)
@@ -272,7 +253,7 @@ func _market() -> void:
 	Scenery.lamp(root, Vector3(18, 3.6, -1.2), Props.LANTERN, 2.4, 13.0)
 
 
-## The Carver's Workshop: an open shed with a forge, tools and half-carved stones.
+## The Enchanter's Workshop: an open shed with a forge, tools and half-carved stones.
 func _workshop() -> void:
 	s = Sculpt.new(19)
 	var c := Vector3(-18, 0, -5)
@@ -283,9 +264,10 @@ func _workshop() -> void:
 		for i in 7:
 			s.box(Vector3(0.16, 3.2, 0.42), Vector3(x, 1.6, -1.6 + i * 0.5), s.vary(Props.WOOD, 0.16))
 		s.cyl(0.2, 0.17, 3.9, Vector3(x, 0, 1.9), Props.DARK_WOOD, 7)
-		Props.dragon_head(s, Vector3(x, 3.95, 2.0), signf(x), 0.8, Props.DARK_WOOD.lightened(0.08))
+		s.tube([Vector3(x * 1.12, -0.1, 2.5), Vector3(x * 0.98, 1.2, 2.0), Vector3(x * 1.03, 2.6, 2.05), Vector3(x * 0.8, 3.8, 2.1)], 0.18, 0.08, CourtProps.ROOT, 6)
+		CourtProps.antler(s, Vector3(x, 3.95, 2.1), signf(x), 0.8)
 	s.box(Vector3(8.4, 0.3, 0.3), Vector3(0, 3.75, 1.9), Props.DARK_WOOD)
-	Props.gable_roof(s, Vector3(0, 3.7, 0.05), Vector3(9.4, 1.9, 5.4), Color(0.33, 0.41, 0.2), true)
+	Props.gable_roof(s, Vector3(0, 3.7, 0.05), Vector3(9.4, 2.9, 5.6), CourtProps.THATCH, false)
 	Props.flagstones(s, Rect2(-3.7, -1.7, 7.4, 4.2), 0.06, Props.STONE.darkened(0.15))
 	# Forge in the corner.
 	s.box(Vector3(1.5, 0.95, 1.2), Vector3(-2.8, 0.47, -0.95), Props.STONE.darkened(0.25))
@@ -297,16 +279,17 @@ func _workshop() -> void:
 		s.cyl(0.03, 0.03, 0.7, Vector3(x, 1.7, -1.66), Props.PALE_WOOD, 4)
 		s.box(Vector3(0.24, 0.14, 0.1), Vector3(x, 2.42, -1.64), Props.IRON.lightened(0.15), Vector3(0, 0, i * 12.0 - 30.0))
 	s.box(Vector3(3.6, 0.1, 0.12), Vector3(0.2, 2.3, -1.7), Props.DARK_WOOD)
-	Props.shield(s, Vector3(2.8, 2.5, -1.68), 0.5, BLUE, CREAM)
+	for k in 3:
+		Props.hanging(s, Vector3(2.2 + k * 0.5, 3.0, -1.6), 1.3, 4, 0.18, CourtProps.RIBBONS[k])
 	Props.urn(s, Vector3(3.2, 0, -1.2), 1.0)
 	Props.urn(s, Vector3(2.7, 0, -1.35), 0.7, Color(0.36, 0.38, 0.42))
 	s.end()
 	# Stones waiting to be carved, outside.
-	Props.standing_stone(s, c + Vector3(-9.4, 0, 1.2), 2.2, 0.95, Props.STONE.lightened(0.08), "runes", Props.RUNE_BLUE, 25)
+	Props.standing_stone(s, c + Vector3(-9.4, 0, 1.2), 2.2, 0.95, Props.STONE.lightened(0.08), "vows", Props.RUNE_BLUE, 25)
 	Props.standing_stone(s, c + Vector3(-10.6, 0, 0.0), 1.7, 0.9, Props.STONE.lightened(0.12), "", Props.RUNE_BLUE, -10, Vector2(-14, 0))
 	Props.rubble(s, c + Vector3(-9.6, 0, 2.5), 1.0, 7)
 	Props.woodpile(s, c + Vector3(5.2, 0, -0.6), 90, 5, 4)
-	Props.banner(s, c + Vector3(0, 3.5, 2.12), 0, 1.0, 1.1, BLUE, GOLD, 5)
+	Props.banner(s, c + Vector3(0, 3.5, 2.12), 0, 1.0, 1.1, CourtProps.MADDER, CourtProps.WOOL, 5)
 	s.commit(root)
 	Scenery.block(root, Vector3(1.2, 1.5, 2.6), c + Vector3(5.2, 0.75, -0.6))
 	Scenery.block_round(root, 0.5, 2.2, c + Vector3(-9.4, 0, 1.2))
@@ -317,6 +300,7 @@ func _workshop() -> void:
 
 
 func _dummy_yard() -> void:
+	Scenery.block_round(root, 1.2, 4.0, GIANT)
 	s = Sculpt.new(20)
 	s.floor_dark = 0.0
 	s.ground(DUMMY_YARD, 1.0, func(_x: float, _z: float) -> float: return 0.05,
@@ -339,8 +323,9 @@ func _dummy_yard() -> void:
 	Props.barrel(s, c + Vector3(-8.2, 0, -1.2))
 	Scenery.block(root, Vector3(2.4, 1.4, 1.6), c + Vector3(6.9, 0.7, -4.9), 25)
 	Props.archery_target(s, c + Vector3(-7.4, 0, -4.0), 50)
-	Props.banner_pole(s, c + Vector3(-4.2, 0, -6.9), 0, RED, GOLD, 2, 5.4)
-	Props.banner_pole(s, c + Vector3(4.2, 0, -6.9), 0, BLUE, GOLD, 7, 5.4)
+	CourtProps.oath_post(s, c + Vector3(-4.6, 0, -6.9), 0, 4.0, 2, CourtProps.MOSS_GREEN)
+	CourtProps.oath_post(s, c + Vector3(4.6, 0, -6.9), 0, 4.0, 7)
+	CourtProps.wicker_giant(s, GIANT, 62)
 	s.commit(root)
 
 
@@ -363,7 +348,7 @@ func _harbour() -> void:
 		for z: float in [27.5, 31.5, 35.5, 39.5]:
 			for dx: float in [-1.55, 1.55]:
 				s.cyl(0.2, 0.18, 2.9 + s.rng.randf() * 0.5, Vector3(x + dx, -2.2, z), Props.DARK_WOOD, 6)
-		Props.longship(s, Vector3(x + 4.7 * side, -0.55, 35.5), 180.0 if x > 0 else 0.0, 15.0, RED if x > 0 else BLUE, CREAM)
+		CourtProps.round_boat(s, Vector3(x + 3.7 * side, -0.45, 34.5), 180.0 if x > 0 else 0.0, 9.0, SAIL if x > 0 else SAIL.lerp(CourtProps.WOOL, 0.35))
 		s.tube([Vector3(x + 1.5 * side, 0.5, 31.5), Vector3(x + 2.4 * side, 0.2, 32), Vector3(x + 3.0 * side, 0.7, 32.4)], 0.04, 0.04, Props.ROPE, 4)
 		Props.lantern_post(s, Vector3(x - 1.3 * side, 0, 39.6), 180)
 		Scenery.post_glow(root, Vector3(x - 1.3 * side, 0, 39.6), 180, Props.LANTERN)
@@ -373,9 +358,9 @@ func _harbour() -> void:
 	# Working clutter on the quay, kept clear of the arrival spot.
 	Props.fish_rack(s, Vector3(-22, 0, 23.4), 0)
 	Props.fish_rack(s, Vector3(-27, 0, 23.8), 8)
-	Props.rowboat(s, Vector3(-34, 0.0, 23.0), 74, BLUE.lerp(Props.WOOD, 0.4))
+	Props.rowboat(s, Vector3(-34, 0.0, 23.0), 74, CourtProps.MOSS_GREEN.lerp(Props.WOOD, 0.4))
 	Props.rowboat(s, Vector3(34, -0.75, 29.5), 30)
-	Props.rowboat(s, Vector3(-5, -0.75, 31), 100, RED.lerp(Props.WOOD, 0.5))
+	Props.rowboat(s, Vector3(-5, -0.75, 31), 100, CourtProps.MADDER.lerp(Props.WOOD, 0.5))
 	Props.anchor(s, Vector3(8.6, 0, 24.6), 20, 1.0, Vector2(-14, 0))
 	Props.crate(s, Vector3(20.5, 0, 24.3), 1.0, 10)
 	Props.crate(s, Vector3(21.7, 0, 24.2), 1.0, -6)
@@ -418,9 +403,9 @@ func _edges() -> void:
 		Scenery.block_round(root, 0.35, 3.0, p)
 		Props.rocks(s, p + Vector3(0.7, 0, 0.4), 0.35, 2)
 	s.commit(root)
-	# The pine woods on the hills.
+	# Crooked old woods on the hills.
 	var forest := Sculpt.new(24)
-	Props.pine(forest, Vector3.ZERO, 9.0)
+	CourtProps.far_tree(forest, 9.0, Color(0.2, 0.3, 0.2))
 	var places: Array[Transform3D] = []
 	var tints: Array[Color] = []
 	var rng := RandomNumberGenerator.new()
@@ -431,7 +416,7 @@ func _edges() -> void:
 		if (absf(x) < 49.0 and z > -43.0) or Scenery.blotch(x, z, 15.0) < 0.42:
 			continue
 		var h := land_height(x, z)
-		if h < 0.1:
+		if h < 0.1 or _hides_a_hill(x, z):
 			continue
 		places.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.6, 1.35)), Vector3(x, h - 0.3, z)))
 		var v := rng.randf_range(0.8, 1.2)
@@ -439,19 +424,30 @@ func _edges() -> void:
 	Scenery.scatter(root, forest.mesh(), places, tints, 60.0, 0.0, false, false)
 
 
+## True on a fairy hill, or on the line from the town to its door.
+static func _hides_a_hill(x: float, z: float) -> bool:
+	for hill: Array in HILLS:
+		var at: Vector3 = hill[0]
+		if Vector2(x - at.x, z - at.z).length() < 16.0 or (absf(x - at.x) < 7.0 and z > at.z):
+			return true
+	return false
+
+
 func _far_away() -> void:
 	s = Sculpt.new(25)
 	s.floor_dark = 0.0
 	Scenery.mountains(s, Vector3(0, 0, -20), 230.0, 95.0, 17, Color(0.3, 0.3, 0.42), Color(0.78, 0.72, 0.8), 160.0, 380.0, Color(0.2, 0.25, 0.24))
-	# Headlands and sea-stacks across the bay, one with a beacon fire.
+	for hill: Array in HILLS:
+		var at: Vector3 = hill[0]
+		CourtProps.hollow_hill(s, at, -at.x * 0.35, hill[1], hill[2])
+		Scenery.halo(root, at + Vector3(0, 3, (hill[1] as float) + 1.0), hill[2], 13.0, 0.5)
+	# Headlands and sea-stacks across the bay, one with a lit tower.
 	Scenery.mountains(s, Vector3(0, 0, 40), 210.0, 34.0, 5, Color(0.27, 0.28, 0.38), Color(0.36, 0.38, 0.42), 28.0, 62.0)
 	Scenery.mountains(s, Vector3(0, 0, 40), 210.0, 30.0, 4, Color(0.27, 0.28, 0.38), Color(0.36, 0.38, 0.42), 118.0, 150.0)
 	var stack := Vector3(-34, -2, 92)
 	Props.standing_stone(s, stack, 17.0, 11.0, Color(0.34, 0.35, 0.42))
 	Props.standing_stone(s, stack + Vector3(12, 0, 8), 11.0, 7.0, Color(0.32, 0.33, 0.4))
-	s.cyl(2.2, 1.7, 6.0, stack + Vector3(0, 15.5, 0), Color(0.44, 0.44, 0.48), 8)
-	s.cyl(2.3, 2.3, 0.5, stack + Vector3(0, 21.5, 0), Props.DARK_WOOD, 8)
-	Props.flame(s, stack + Vector3(0, 22, 0), 4.0)
+	CourtProps.round_tower(s, stack + Vector3(0, 15, 0), 20.0, 2.4, Props.LANTERN)
 	s.commit(root, 0.0, 1.8, false)
 	Scenery.aurora(root, Vector3(0, 62, -230), 0.55)
 	Scenery.birds(root, Vector3(-6, 13, 36), 13.0, 7, Color(0.92, 0.9, 0.88), 26.0)
@@ -462,7 +458,7 @@ func _far_away() -> void:
 func _lights() -> void:
 	s = Sculpt.new(26)
 	# Lantern posts along the streets.
-	for p: Array in [[Vector3(-3.7, 0, 12), 90], [Vector3(3.7, 0, 16.5), -90], [Vector3(-3.7, 0, -14), 90], [Vector3(3.7, 0, -18.5), -90], [Vector3(-13, 0, 3.2), 180], [Vector3(-22, 0, 3.2), 180], [Vector3(5, 0, -16.8), 0], [Vector3(21, 0, -16.8), 0]]:
+	for p: Array in [[Vector3(-3.7, 0, 12), 90], [Vector3(3.7, 0, 16.5), -90], [Vector3(-3.7, 0, -14), 90], [Vector3(3.7, 0, -18.5), -90], [Vector3(-13, 0, 3.2), 180], [Vector3(-22, 0, 3.2), 180], [Vector3(5, 0, -16.8), 0], [Vector3(21, 0, -16.8), 0], [Vector3(-29, 0, -10.2), 180]]:
 		Props.lantern_post(s, p[0], p[1])
 		Scenery.post_glow(root, p[0], p[1], Props.LANTERN)
 	s.commit(root)
@@ -470,6 +466,7 @@ func _lights() -> void:
 	Scenery.lamp(root, Vector3(-9, 2.4, 15.8), Props.LANTERN, 2.2, 10.0, 0.0)
 	Scenery.lamp(root, Vector3(9, 2.4, 15.8), Props.LANTERN, 2.2, 10.0, 0.0)
 	Scenery.lamp(root, Vector3(0, 2.8, 20.8), Props.LANTERN, 1.8, 11.0, 0.0)
+	Scenery.lamp(root, Vector3(-27, 4.2, -12.5), Props.LANTERN, 3.0, 15.0, 0.0)
 	Scenery.lamp(root, Vector3(13, 3.0, -15.6), Props.LANTERN, 1.8, 11.0, 0.0)
 	# Leaves blow off the autumn birches and across the square.
 	for tint: Color in [Color(0.95, 0.5, 0.14), Color(0.92, 0.72, 0.2)]:

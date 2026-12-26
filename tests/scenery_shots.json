@@ -3,7 +3,7 @@
   {"name": "hub_arrival", "from": [0, 3.4, 27], "to": [0, 2.2, 0]},
   {"name": "hub_aerial", "from": [34, 26, 34], "to": [-4, 0, -10]},
   {"name": "hub_harbour", "from": [-24, 7, 16], "to": [-6, 0, 38]},
-  {"name": "hub_square", "from": [6.5, 3.6, 3.2], "to": [-3, 2.4, -6]},
+  {"name": "hub_square", "from": [5.5, 2.4, 10.5], "to": [-0.5, 4.6, 0]},
   {"name": "hub_market", "from": [13, 3.2, 5], "to": [20, 1.6, -5]},
   {"name": "hub_workshop", "from": [-14.5, 2.8, 2.6], "to": [-19, 1.6, -6]},
   {"name": "hub_portals", "from": [0, 3.4, -14.5], "to": [0, 2.6, -29]},

@@ -13,7 +13,7 @@ func _ready() -> void:
 	for x: float in [-0.78, 0.78]:
 		s.box(Vector3(0.2, 2.7, 0.2), Vector3(x, 1.35, 0), Props.DARK_WOOD, Vector3.ZERO, Vector2(0.8, 0.8))
 		s.box(Vector3(0.24, 0.14, 1.0), Vector3(x, 0.07, 0), Props.DARK_WOOD)
-		Props.dragon_head(s, Vector3(x, 2.7, 0), signf(x), 0.42, Props.DARK_WOOD.lightened(0.1))
+		CourtProps.antler(s, Vector3(x, 2.7, 0), signf(x), 0.42)
 	for y: float in [0.3, 2.5]:
 		s.box(Vector3(1.7, 0.16, 0.16), Vector3(0, y, 0), Props.WOOD)
 	for i in 12:
