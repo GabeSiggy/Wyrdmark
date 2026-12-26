@@ -6,7 +6,7 @@
 script = ExtResource("1_ability")
 id = &"wights_grasp"
 display_name = "Wight's Grasp"
-tooltip = "30s cooldown. Skeletal hands burst from the ground and root every enemy within 10m for 3s. +5 Grit per enemy rooted. If any of them stands in your Rot Field, carve a free Grave rune (Grave pit). Bosses are too strong to hold."
+tooltip = "30s cooldown. Skeletal hands burst from the ground and root every enemy within 10m for 3s. +5 Grit per enemy rooted. If any of them stands in your Rot Field, swear a free Grave vow (Grave pit). Bosses are too strong to hold."
 color = Color(0.5, 0.75, 0.55, 1)
 cooldown = 30.0
 targeting = 2

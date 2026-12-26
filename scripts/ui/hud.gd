@@ -582,7 +582,7 @@ func _refresh_bag() -> void:
 	var lines: Array[String] = ["[b]Worn gear[/b]  Gear score [b]%.1f[/b] (%d%% power)" % [eq.gear_score(), int(eq.power() * 100)]]
 	for slot in Game.progression.slots:
 		var w := eq.item_in(slot)
-		lines.append("  [color=#9aa]%s:[/color] [color=%s]%s[/color] %d" % [slot, LootRoller.RARITY_COLORS.get(w.get("rarity", "White"), "#fff"), w.get("name", "-"), int(w.get("item_level", 0))])
+		lines.append("  [color=#9aa]%s:[/color] [color=%s]%s[/color] %d" % [slot, LootRoller.RARITY_COLORS.get(w.get("rarity", "White"), "#fff"), ShownNames.of(w.get("name", "-")), int(w.get("item_level", 0))])
 	lines.append("")
 	lines.append("[b]Bag[/b]  %d / %d slots   (B closes, click gear to wear it)" % [b.used(), b.slots])
 	if b.items.is_empty():
@@ -753,12 +753,12 @@ func _aura_text(auras: AuraSet, names: Dictionary) -> String:
 const PLAYER_AURAS := {
 	&"soaked": "Soaked", &"mire_grip": "Mire Grip", &"tide_barrier": "Tide Barrier", &"rain_ward": "Rain Ward", &"maelstrom": "Maelstrom",
 	&"stunned": "Stunned", &"rooted": "Rooted", &"silenced": "Silenced", &"grave_chill": "Grave Chill",
-	&"bindrune_seal": "BINDRUNE SEAL (step on a grave or get healed!)", &"blood_scrawl": "Blood Scrawl", &"seers_blessing": "Seer's Blessing",
+	&"bindrune_seal": "BINDING OATH (step on a grave or get healed!)", &"blood_scrawl": "Blood Scrawl", &"seers_blessing": "Seer's Blessing",
 	&"judgment": "JUDGED (move or brace!)", &"chained": "CHAINED (run apart!)", &"strangled": "Strangled", &"resting": "Resting",
 	&"bone_wall": "Bone Wall", &"bone_ward": "Bone Ward", &"bone_shield": "Bone shield", &"blood_mend": "Blood Mend",
 	&"unquiet_rest": "SHADE (get healed!)", &"barkskin_ward": "Barkskin Ward", &"rowan_ward": "Rowan Ward",
 	&"bleed": "Bleed", &"rot": "Rot (less healing)", &"sunder": "Sunder (more damage taken)", &"cc_immune": "CC immune",
-	&"rune_shield": "Rune shield", &"storm_mantle": "Storm Mantle", &"bonewhirl": "Bonewhirl",
+	&"rune_shield": "Vow shield", &"storm_mantle": "Storm Mantle", &"bonewhirl": "Bonewhirl",
 	&"walking_grove": "Walking Grove", &"wildwood_stride": "Wildwood Stride",
 }
 const ENEMY_AURAS := {
@@ -779,9 +779,9 @@ func _update_player() -> void:
 	_player_extra.visible = _player_extra.text != ""
 	var t := _aura_text(player.auras, PLAYER_AURAS)
 	if player.carrying == &"hunt_rune":
-		t = "Carrying the HUNT RUNE  " + t
+		t = "Carrying the HUNT'S VOW  " + t
 	elif player.carrying == &"name_rune":
-		t = "Carrying a NAME RUNE (carve it at the runestone)  " + t
+		t = "Carrying a BROKEN VOW (swear it at the Oathstone)  " + t
 	var buffs: Array[String] = []
 	for b in player.party_buffs:
 		buffs.append(GroupBuffs.display_name(b))

@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"ebbwalker_raider"
-display_name = "Ebbwalker Raider"
+display_name = "Ebbwalker Wrecker"
 family = "Ebbwalkers"
 role = &"melee"
 max_health = 12000.0

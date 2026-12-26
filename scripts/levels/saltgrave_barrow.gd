@@ -239,7 +239,7 @@ func _build_morrigh() -> void:
 	m.door_widths = [10.0, 8.0] as Array[float]
 	m.arena_z_range = Vector2(-200, -242)
 	m.face_toward(Vector3(0, 0, -200))
-	run.add_section("Morrigh's Carving Room", -200.0, -242.0, [], m)
+	run.add_section("Morrigh's Vow Larder", -200.0, -242.0, [], m)
 	_gate(-242, 34, 8)
 
 
@@ -252,7 +252,7 @@ func _build_causeway() -> void:
 	Scenery.block(self, Vector3(8, 0.4, 58), Vector3(0, 0.2, -271))
 	WaterZone.place(self, Vector3(-9, 0, -271), Vector3(10, 0, 58), 0.35)
 	WaterZone.place(self, Vector3(9, 0, -271), Vector3(10, 0, 58), 0.35)
-	Greybox.label(self, "THE UNWRITTEN CAUSEWAY\nWaves wash over the path every 12s.\nJump onto driftwood and the wave washes under you.", Vector3(0, 5, -246), 48)
+	Greybox.label(self, "THE UNSWORN CAUSEWAY\nWaves wash over the path every 12s.\nJump onto driftwood and the wave washes under you.", Vector3(0, 5, -246), 48)
 	# Driftwood logs on the path: stand on one and a wave can't knock you off or Soak you,
 	# but you fight from a small perch.
 	var logs := [Vector3(-2.2, 0, -252), Vector3(2.2, 0, -264), Vector3(-2.2, 0, -276), Vector3(2.2, 0, -288)]
@@ -264,7 +264,7 @@ func _build_causeway() -> void:
 	var p1 := Pack.place(self, "Causeway pack 1", Vector3(0, 0.6, -258), [&"skerry_crab", &"skerry_crab", &"kelp_strangler"], [&"skerry_crab", &"barrow_wight", &"skerry_crab", &"wight_keener"])
 	Pack.place_patrol(self, "Causeway patrol", [Vector3(3, 0.6, -252), Vector3(3, 0.6, -288)] as Array[Vector3], [&"skerry_crab", &"skerry_crab"])
 	var p2 := Pack.place(self, "Causeway pack 2", Vector3(0, 0.6, -282), [&"saltwyrm_hatchling", &"barrow_wight"], [&"skerry_crab", &"kelp_strangler", &"barrow_wight", &"skerry_crab"])
-	run.add_section("The Unwritten Causeway", -242.0, -300.0, [p1, p2])
+	run.add_section("The Unsworn Causeway", -242.0, -300.0, [p1, p2])
 
 
 # ---------------------------------------------------------------- 7. Hrafnkel's tomb
@@ -326,5 +326,5 @@ func _build_tomb() -> void:
 	stone.position = center + Vector3(0, 0, -22)
 	stone.carved.connect(h.on_name_carved)
 	h.runestone = stone
-	run.add_section("Tomb of the Unwritten King", -300.0, -360.0, [], h)
-	Greybox.label(self, "TOMB OF THE UNWRITTEN KING", Vector3(0, 7, -303), 64)
+	run.add_section("Tomb of the Unsworn King", -300.0, -360.0, [], h)
+	Greybox.label(self, "TOMB OF THE UNSWORN KING", Vector3(0, 7, -303), 64)

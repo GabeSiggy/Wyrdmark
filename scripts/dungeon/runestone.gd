@@ -53,7 +53,7 @@ func _ready() -> void:
 	for i in 7:
 		s.box(Vector3(1.3, 0.05, 0.03), Vector3(s.rng.randf_range(-0.1, 0.1), 0.72 + i * 0.08, 0.425), Color(0.12, 0.12, 0.14), Vector3(0, 0, s.rng.randf_range(-24, 24)))
 	s.commit(stone, 0.0, 1.0)
-	Greybox.label(self, "Hrafnkel's Runestone", Vector3(0, 5.2, 0), 40)
+	Greybox.label(self, "Corran's Oathstone", Vector3(0, 5.2, 0), 40)
 	set_grooves(3)
 
 
@@ -94,9 +94,9 @@ func current_prompt(p: Player) -> String:
 		return ""
 	if _channels.has(p.peer_id):
 		var left: float = CARVE_SECONDS - _channels[p.peer_id]
-		return "Carving... %.1fs" % left if left > 0.0 else "Hold! A friend must carve the other face"
+		return "Swearing... %.1fs" % left if left > 0.0 else "Hold! A friend must swear at the other face"
 	if p.carrying == &"name_rune":
-		return "Carve the Name Rune (stand still 2s)" + (". The last two go together, one on each face" if needs_pair() else "")
+		return "Swear the Broken Vow (stand still 2s)" + (". The last two go together, one on each face" if needs_pair() else "")
 	return ""
 
 

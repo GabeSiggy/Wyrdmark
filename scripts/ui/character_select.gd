@@ -137,7 +137,7 @@ func delete() -> void:
 	if not _delete_confirming:
 		_delete_confirming = true
 		_delete.text = "Click again to delete"
-		_message.text = "Delete %s? Their gear, gold and progress go too. Unlocked looks and rune discoveries stay." % _character(picked)["look"].char_name
+		_message.text = "Delete %s? Their gear, gold and progress go too. Unlocked looks and bargain discoveries stay." % _character(picked)["look"].char_name
 		_message.add_theme_color_override(&"font_color", RED)
 		return
 	_stop_delete()

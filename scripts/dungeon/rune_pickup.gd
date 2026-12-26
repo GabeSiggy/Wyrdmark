@@ -14,7 +14,7 @@ func _ready() -> void:
 	Net.things.register(self, &"rune_pickup")
 	touch_radius = 1.4
 	var color := Color(0.4, 1.0, 0.5) if kind == &"hunt_rune" else Color(1.0, 0.85, 0.3)
-	_orb = BarrowPieces.rune_orb(self, color, "Hunt Rune" if kind == &"hunt_rune" else "Name Rune")
+	_orb = BarrowPieces.rune_orb(self, color, "Hunt's Vow" if kind == &"hunt_rune" else "Broken Vow")
 
 
 func _process(delta: float) -> void:

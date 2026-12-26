@@ -6,7 +6,7 @@
 script = ExtResource("1_ability")
 id = &"barrow_lantern"
 display_name = "Barrow Lantern"
-tooltip = "Ground, 20s cooldown. Place a grave-fire lantern at the reticle for 10s. Enemies within 8m of it lose health to you each second, which heals you. Carves Blood."
+tooltip = "Ground, 20s cooldown. Place a grave-fire lantern at the reticle for 10s. Enemies within 8m of it lose health to you each second, which heals you. Swears Blood."
 color = Color(0.6, 0.9, 0.5, 1)
 cooldown = 20.0
 targeting = 5

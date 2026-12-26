@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_event")
 id = &"shieling_raid"
-title = "Raiders at the Shieling"
-objective = "Ebbwalker raiders are coming up from the shore. Defend the hut until every wave is beaten."
+title = "Wreckers at the Shieling"
+objective = "Ebbwalker wreckers are coming up from the shore. Defend the hut until every wave is beaten."
 kind = &"defend"
 site = &"shieling"
 radius = 30.0

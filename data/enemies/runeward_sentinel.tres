@@ -5,12 +5,12 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"runeward_sentinel"
-display_name = "Runeward Sentinel"
-family = "Rune constructs"
+display_name = "Oathward Sentinel"
+family = "Oath constructs"
 role = &"elite"
 max_health = 30000.0
 on_hit_threat = &"sunder"
-threat_name = "Rune Sunder"
+threat_name = "Oath Sunder"
 move_speed = 3.0
 attack_range = 3.0
 attack_damage = 450.0

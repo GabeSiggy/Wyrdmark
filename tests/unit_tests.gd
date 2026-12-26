@@ -779,7 +779,7 @@ func test_b17_book_lists_only_found() -> void:
 	var f := RuneFusion.new()
 	var book := RecipeBook.new()
 	var empty := RecipeBook.page_text(f, book, &"stormcaller")
-	check(empty.contains("0 of 55 fusions found") and not empty.contains("Phoenix"), "R10.2 an empty book names nothing")
+	check(empty.contains("0 of 55 bargains found") and not empty.contains("Phoenix"), "R10.2 an empty book names nothing")
 	book.record("Fire+Haste", "plain")
 	var one := RecipeBook.page_text(f, book, &"stormcaller")
 	check(one.contains("Phoenix") and one.contains("Plain") and not one.contains("Mythic") and not one.contains("Magma"), "R10.2 the book lists only found pairs and tiers")
@@ -1869,6 +1869,78 @@ func test_boss_numbers_match_their_data() -> void:
 		for size: int in data.variants:
 			for key: String in data.variants[size]:
 				check(data.values.has(key), "%s's %d-player value '%s' overrides a real value" % [id, size, key])
+
+
+## Every line of text in the game's scripts, data and scenes. Code words ("name_rune"), file paths and
+## saved item names are left out: players never read those.
+func _shown_texts(folder: String) -> Array[String]:
+	var out: Array[String] = []
+	for sub in DirAccess.get_directories_at(folder):
+		out.append_array(_shown_texts(folder.path_join(sub)))
+	var literal := RegEx.create_from_string("(?s)\"((?:[^\"\\\\]|\\\\.)*)\"")
+	var code_word := RegEx.create_from_string("^[a-z0-9_./:&%]*$")
+	var saved := ShownNames.list()
+	for file in DirAccess.get_files_at(folder):
+		var path := folder.path_join(file)
+		if not file.get_extension() in ["gd", "tres", "tscn"] or path == ShownNames.PATH:
+			continue
+		var text := ""
+		for line in FileAccess.get_file_as_string(path).split("\n"):
+			if file.get_extension() != "gd" or not line.strip_edges().begins_with("#"):
+				text += line + "\n"
+		for found in literal.search_all(text):
+			var words := found.get_string(1)
+			if code_word.search(words) != null or words.begins_with("res://") or saved.names.has(words) or saved.starts.has(words):
+				continue
+			out.append("%s: %s" % [path, words])
+	return out
+
+
+func test_hc1_no_old_words_on_screen() -> void:
+	# Node names and script class names in data and scene files are not shown.
+	var internal := ["RuneTable", "Runewick", "RuneSlate", "Hrafnkel"]
+	var old := RegEx.create_from_string("(?i)rune|norse|viking|jarl|huscarl|raid(er|\\b)|hrafnkel|unwritten|longship")
+	var texts: Array[String] = []
+	for folder: String in ["res://scripts", "res://data", "res://scenes"]:
+		texts.append_array(_shown_texts(folder))
+	check(texts.size() > 1000, "HC1 the game's text was read (%d pieces)" % texts.size())
+	for t in texts:
+		var words := t.substr(t.find(": ") + 2)
+		if old.search(words) != null and not words in internal:
+			check(false, "HC1 no old word in %s" % t)
+
+
+func test_hc3_old_saves_keep_their_items() -> void:
+	# A bag exactly as the game saved it before the rename.
+	var bag := Bag.new()
+	bag.load_from([
+		{"kind": "gear", "name": "Drowned Jarl's Helm", "rarity": "Purple", "slot": "Head", "item_level": 105, "stats": "+40 Crit", "runes": [{"rune": "Fire", "value": 3.1}]},
+		{"kind": "gear", "name": "Unwritten Staff", "rarity": "Blue", "slot": "Weapon", "item_level": 100, "stats": "", "runes": [], "enchant": "Enchant Weapon: Rune-Eater's Hunger",
+			"fused": {"pair": "Fire+Haste", "family": "Phoenix", "tier": "twisted", "tier_name": "Phoenix", "a": "Fire", "b": "Haste", "values": [3.0, 80.0]}},
+		{"kind": "material", "name": "Rune Dust", "count": 9},
+		{"kind": "material", "name": "Rune stone: Fire", "count": 2},
+		{"kind": "material", "name": "Polishing Grit", "count": 1},
+		{"kind": "recipe", "name": "Recipe: Enchant Weapon: Rune-Eater's Hunger"}])
+	var shown: Array[String] = []
+	for it in bag.items:
+		shown.append(ShownNames.of_item(it))
+	check(shown == ["Drowned Lord's Helm", "Unsworn Staff", "Vow Dust", "Vow stone: Fire", "Oathbreaker's Salt", "Recipe: Enchant Weapon: Vow-Eater's Hunger"], "HC3 old items show their new names %s" % [shown])
+	var fusion := RuneFusion.new()
+	check(fusion.stones_in(bag).get("Fire", 0) == 2, "HC3 old vow stones can still be sworn")
+	check(fusion.describe(bag.items[0]).begins_with("Fire") and RuneFusion.is_maxed(bag.items[1]), "HC3 old vows and bargains stay on their gear")
+	var data := load("res://data/hub/runewick.tres") as HubData
+	check(int(Workshop.recipe_cost(data, Workshop.recipe_name(bag.items[5])).get("Rune Dust", 0)) == 15, "HC3 an old recipe still finds its cost")
+	check(Bag.new().add(bag.items[2]) and bag.add({"kind": "material", "name": LootTable.new().common_material, "count": 1}) and bag.count_of("Rune Dust") == 10, "HC4 new dust stacks with old dust")
+	check(ShownNames.of("Wreckwalker Boots") == "Wreckwalker Boots", "HC2 a name that isn't listed stays the same")
+
+
+func test_hc4_renamed_items_still_exist() -> void:
+	var text := ""
+	for path: String in ["res://data/dungeons/saltgrave/loot.tres", "res://data/hub/runewick.tres"]:
+		text += FileAccess.get_file_as_string(path)
+	for saved: String in ShownNames.list().names:
+		if saved != "Hrafnkel":
+			check(text.contains('"%s"' % saved), "HC4 '%s' is still the saved name in the data" % saved)
 
 
 ## CLAUDE.md rule 4: Gabriel answers assumptions by number, so a number means one thing.

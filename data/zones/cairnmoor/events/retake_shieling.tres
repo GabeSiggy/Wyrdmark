@@ -6,7 +6,7 @@
 script = ExtResource("1_event")
 id = &"retake_shieling"
 title = "Retake the Shieling"
-objective = "The raiders hold the burning hut. Kill them all before they loot it bare."
+objective = "The wreckers hold the burning hut. Kill them all before they loot it bare."
 kind = &"kill"
 site = &"shieling"
 radius = 30.0

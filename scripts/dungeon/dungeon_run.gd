@@ -200,7 +200,7 @@ func _process(delta: float) -> void:
 		fail_feat(&"low_tide")
 	_update_section()
 	# Causeway waves: a wave crosses the path every 12s and knocks you sideways into the water.
-	if current_section >= 0 and sections[current_section]["name"] == "The Unwritten Causeway" and not player.is_dead:
+	if current_section >= 0 and sections[current_section]["name"] == "The Unsworn Causeway" and not player.is_dead:
 		_wave_timer -= delta
 		if _wave_timer <= 0.0:
 			_wave_timer = _wave_interval()
@@ -442,7 +442,7 @@ func _finish_run(boss: BossBase) -> void:
 	Game.announce("Saltgrave Barrow cleared in %d:%02d! A portal home has opened." % [int(t) / 60, int(t) % 60], Color(0.6, 1.0, 0.6))
 	var portal := Portal.new()
 	portal.destination = &"runewick"
-	portal.title = "Return to Runewick"
+	portal.title = "Return to Hawmoor"
 	get_parent().add_child(portal)
 	portal.global_position = boss.arena_center + Vector3(0, 0, 6)
 	hud.show_summary(summary_text())

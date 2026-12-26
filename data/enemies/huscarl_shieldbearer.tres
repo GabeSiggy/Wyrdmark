@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"huscarl_shieldbearer"
-display_name = "Huscarl Shield-Bearer"
+display_name = "Drowned Gate-Warden"
 family = "Barrow dead"
 role = &"elite"
 max_health = 35000.0
@@ -25,7 +25,7 @@ rigged_model = ExtResource("2_model")
 weapon_tip = 1.15
 model_height = 2.04
 special = &"cleave"
-special_name = "Huscarl Chop"
+special_name = "Bell Toll"
 special_interval = 10.0
 special_cast_time = 1.4
 special_damage = 1600.0

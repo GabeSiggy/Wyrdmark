@@ -13,7 +13,7 @@ func setup() -> void:
 	add_child(root)
 	var head := HBoxContainer.new()
 	root.add_child(head)
-	var t := GameWindow.label("Recipe book: rune fusions", 20, Color(1.0, 0.85, 0.45))
+	var t := GameWindow.label("Recipe book: bargains", 20, Color(1.0, 0.85, 0.45))
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(t)
 	head.add_child(GameWindow.button("Close (%s)" % Settings.key_for(&"toggle_recipe_book"), close, 90))

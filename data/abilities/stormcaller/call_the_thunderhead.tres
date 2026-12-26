@@ -6,7 +6,7 @@
 script = ExtResource("1_ability")
 id = &"call_the_thunderhead"
 display_name = "Call the Thunderhead"
-tooltip = "Ranged spender (40m). Calls the storm down on your target, one rune at a time in the order you carved them.
+tooltip = "Ranged spender (40m). Calls the storm down on your target, one vow at a time in the order you swore them.
 Spark: a sky strike that can arc to 2 Soaked enemies near the target.
 Tide: spreads Soaked within 8m.
 3 Spark = Thunderstorm: strikes every Soaked enemy within 15m.

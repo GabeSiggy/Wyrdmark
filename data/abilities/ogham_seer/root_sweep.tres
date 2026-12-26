@@ -6,7 +6,7 @@
 script = ExtResource("1_ability")
 id = &"root_sweep"
 display_name = "Root Sweep"
-tooltip = "Melee, 12s cooldown. Sweep around you: hurts enemies within 6m and puts a Birch heal over time on allies within 10m (you too). Next to your Ogham Stone, the stone pulses once more. Carves Birch."
+tooltip = "Melee, 12s cooldown. Sweep around you: hurts enemies within 6m and puts a Birch heal over time on allies within 10m (you too). Next to your Ogham Stone, the stone pulses once more. Swears Birch."
 color = Color(0.6, 0.8, 0.45, 1)
 resource_cost = 10.0
 cooldown = 12.0

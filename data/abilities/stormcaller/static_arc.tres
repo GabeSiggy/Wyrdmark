@@ -6,7 +6,7 @@
 script = ExtResource("1_ability")
 id = &"static_arc"
 display_name = "Static Arc"
-tooltip = "Instant, can be cast while moving. Quick lightning that can arc to 1 Soaked enemy within 6m of the target (50%). Carves Spark."
+tooltip = "Instant, can be cast while moving. Quick lightning that can arc to 1 Soaked enemy within 6m of the target (50%). Swears Spark."
 key_label = "3"
 color = Color(0.95, 0.9, 0.4, 1)
 resource_cost = 10.0

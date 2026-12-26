@@ -8,7 +8,7 @@ func _ready() -> void:
 	super._ready()
 	use_radius = 3.0
 	touch_radius = 0.0
-	prompt = "Carve runes into your gear"
+	prompt = "Swear vows onto your gear"
 	var top := Scenery.block(self, Vector3(2.4, 1.1, 1.2), Vector3(0, 0.55, 0))
 	top.name = "BenchTop"
 	var s := Sculpt.new(88)
@@ -26,7 +26,7 @@ func _ready() -> void:
 	Props.candles(s, Vector3(-0.95, 1.1, -0.35), 3)
 	Props.rubble(s, Vector3(0.9, 0, 0.9), 0.35, 5)
 	s.commit(self)
-	Greybox.label(self, "CARVING BENCH (%s)" % Settings.key_for(&"interact"), Vector3(0, 2.4, 0), 30)
+	Greybox.label(self, "OATH BENCH (%s)" % Settings.key_for(&"interact"), Vector3(0, 2.4, 0), 30)
 
 
 func interact(_player: Player) -> void:

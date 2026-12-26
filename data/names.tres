@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ShownNames" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/shown_names.gd" id="1_names"]
+
+[resource]
+script = ExtResource("1_names")
+names = Dictionary[String, String]({
+"Rune Dust": "Vow Dust",
+"Polishing Grit": "Oathbreaker's Salt",
+"Drowned Jarl's Helm": "Drowned Lord's Helm",
+"Unwritten Staff": "Unsworn Staff",
+"Crown of the Unwritten": "Crown of the Unsworn",
+"Rune-Gnawed Mantle": "Vow-Gnawed Mantle",
+"Enchant Weapon: Rune-Eater's Hunger": "Enchant Weapon: Vow-Eater's Hunger",
+"Hrafnkel": "Corran"
+})
+starts = Dictionary[String, String]({
+"Rune stone: ": "Vow stone: ",
+"Recipe: ": "Recipe: "
+})

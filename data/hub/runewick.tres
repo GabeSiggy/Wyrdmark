@@ -41,7 +41,7 @@ enchant_recipes = {
 "Enchant Legs: Tidebound": {"cost": {"Rune Dust": 5}, "effect": "+40 Mastery. Tidebound set piece.", "slot": "Legs"},
 "Enchant Waist: Undertow Coil": {"cost": {"Drowned Salt": 2, "Rune Dust": 15, "Sigil Shards": 3, "Threadlight": 1}, "effect": "Brannoc's best-in-slot recipe (effect not designed yet).", "slot": "Waist"},
 "Enchant Weapon: Rune-Eater's Hunger": {"cost": {"Drowned Salt": 2, "Rune Dust": 15, "Sigil Shards": 3, "Threadlight": 1}, "effect": "Morrigh's best-in-slot recipe (effect not designed yet).", "slot": "Weapon"},
-"Enchant Head: Stormbrand Crown": {"cost": {"Drowned Salt": 2, "Rune Dust": 15, "Sigil Shards": 3, "Threadlight": 1}, "effect": "Hrafnkel's best-in-slot recipe (effect not designed yet).", "slot": "Head"}
+"Enchant Head: Stormbrand Crown": {"cost": {"Drowned Salt": 2, "Rune Dust": 15, "Sigil Shards": 3, "Threadlight": 1}, "effect": "Corran's best-in-slot recipe (effect not designed yet).", "slot": "Head"}
 }
 default_enchant_cost = {
 "Rune Dust": 10,

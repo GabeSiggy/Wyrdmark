@@ -36,6 +36,8 @@ A rule that nothing checks gets broken sooner or later. When the same mistake ha
 | Boss numbers live in data files | Unit test: scripts and boss files must match. It can't spot a new number typed into a script, so look for those in review |
 | Facts about a class live in its data file | One owner: `ClassData` |
 | Saves survive crashes, tests never touch them | One owner: `SaveFile`, with unit tests (SF1 to SF4) |
+| No old words (rune, Runewick, Norse names) on screen | Unit test `test_hc1_no_old_words_on_screen` |
+| Items keep their saved name when renamed | One owner: `ShownNames`, with unit tests (HC3, HC4) |
 | Each assumption has its own number | Unit test on `docs/ASSUMPTIONS.md` |
 | Numbers live in data files (everything else) | Review only |
 | Typed GDScript | Review only, for now (see below) |
