@@ -12,8 +12,8 @@
 
 **Questions**
 
-1. Are the compass icons clear at 20 pixels? Against the bright sky and the Oathtree's ribbons they get lost for Claude. What would you put behind them, without making a heavy bar?
-2. Do dark and pale characters both stand out at the gate? The Stormcaller's face burns out to white here. Is that the light, or the character?
+1. Are the compass icons clear at 20 pixels, also against the bright sky and the Oathtree's ribbons? There is a soft dark band behind them now. Is it enough, or too much?
+2. Please take a real screenshot of the gate on your graphics card, for each class. Claude could only set the light on a slow software renderer that shows some colours wrong. Do dark and pale characters both stand out?
 3. Is the Party tab fun at first glance, or is it a spreadsheet? What should be bigger?
 4. Which funny award is hardest to draw at 64 pixels, and what would you draw?
 
