@@ -34,7 +34,7 @@ func source_text() -> String:
 		Source.STARTER:
 			return "Starter"
 		Source.LOOT:
-			return "Loot: %s" % source_id
+			return "Loot: %s" % ShownNames.of(source_id)
 		Source.FEAT:
 			var feat: Array = SaltgraveFeats.FEATS.get(StringName(source_id), [source_id.capitalize()])
 			return "Feat: %s" % feat[0]
@@ -43,5 +43,5 @@ func source_text() -> String:
 		Source.HARD_CLEARS:
 			return "Clear Saltgrave Barrow at any Mark %d time%s" % [source_count, "" if source_count == 1 else "s"]
 		Source.BOSS_KILL:
-			return "Defeat %s" % source_id.capitalize()
+			return "Defeat %s" % ShownNames.of(source_id.capitalize())
 	return "?"

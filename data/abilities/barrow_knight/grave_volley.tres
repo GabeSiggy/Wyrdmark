@@ -12,7 +12,7 @@ max_range = 30.0
 school = &"shadow"
 damage = 620.0
 radius = 5.0
-tooltip = "Ranged spender (30m). Hurl your runes as grave-spears.
+tooltip = "Ranged spender (30m). Hurl your vows as grave-spears.
 Grave: a heavy spear.
 Bone: a shard that hurts and slows by 15%.
 Blood: a barb that hurts and heals you for 3% max health.

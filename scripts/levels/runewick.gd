@@ -38,7 +38,7 @@ func _ready() -> void:
 	window.add_to_group(&"hub_window")
 	add_child(window)
 	_spawn_local_player()
-	Game.announce("Runewick. Portals north, market east, Carver's Workshop west, dummies north-west, class stones north-east, Weekly Board by the rune-stone.", Color(1.0, 0.85, 0.5))
+	Game.announce("Hawmoor. Portals north, market east, Enchanter's Workshop west, dummies north-west, class stones north-east, Weekly Board by the great stone.", Color(1.0, 0.85, 0.5))
 	if Settings.tutorial_active() and not Net.is_online():
 		Game.announce("New here? Take the Training Yard portal for a short tutorial.", Color(0.5, 0.95, 1.0))
 
@@ -77,10 +77,10 @@ func _build_harbour() -> void:
 func _build_square() -> void:
 	# The great carved rune-stone in the middle of the square.
 	Scenery.block_round(self, 1.2, 5.5, Vector3.ZERO)
-	Greybox.label(self, "RUNE SQUARE", Vector3(0, 7.4, 0), 64)
+	Greybox.label(self, "OATHTREE GREEN", Vector3(0, 7.4, 0), 64)
 	# A signpost naming every place, facing the quay.
 	Scenery.block_round(self, 0.12, 3.2, Vector3(4, 0, 7))
-	Greybox.label(self, "North: Portal Circle\nEast: Market Row\nWest: Carver's Workshop\nNorth-west: Dummy Yard\nNorth-east: Class Stones", Vector3(4, 3.9, 7.2), 30)
+	Greybox.label(self, "North: Portal Circle\nEast: Market Row\nWest: Enchanter's Workshop\nNorth-west: Dummy Yard\nNorth-east: Class Stones", Vector3(4, 3.9, 7.2), 30)
 	# Benches to rest on (C works anywhere; these just look the part).
 	for p: Vector3 in [Vector3(-6, 0, 6), Vector3(6, 0, -6), Vector3(-6, 0, -6)]:
 		Scenery.block(self, Vector3(2.4, 0.5, 0.7), p + Vector3(0, 0.25, 0))

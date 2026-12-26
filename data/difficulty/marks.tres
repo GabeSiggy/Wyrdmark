@@ -60,9 +60,9 @@ affixes = {
 &"runeburst": {
 "damage": 600.0,
 "delay": 2.5,
-"name": "Runeburst",
+"name": "Vowburst",
 "radius": 4.0,
-"text": "Trash leaves a rune circle where it dies that bursts after 2.5s. Step out."
+"text": "Trash leaves a vow circle where it dies that bursts after 2.5s. Step out."
 },
 &"wyrdfall": {
 "damage": 800.0,

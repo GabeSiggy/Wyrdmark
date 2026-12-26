@@ -80,7 +80,7 @@ func refresh() -> void:
 	window.heading("For sale   (you have %d gold)" % Game.gold)
 	var v: Dictionary = data.vendors.get(vendor_id, {})
 	for entry: Dictionary in v.get("items", []):
-		var label := String(entry["name"])
+		var label := ShownNames.of_item(entry)
 		if int(entry.get("count", 1)) > 1:
 			label += " x%d" % int(entry["count"])
 		if entry.get("kind") == "recipe":
@@ -113,7 +113,7 @@ func _sell(index: int, confirmed: bool) -> void:
 	Game.gold = int(r["gold"])
 	_after(r)
 	if r.get("confirm", false):
-		window.row("[color=#fd6]Confirm: sell it and lose its runes and enchant?[/color]", "Yes, sell", _sell.bind(index, true))
+		window.row("[color=#fd6]Confirm: sell it and lose its vows and enchant?[/color]", "Yes, sell", _sell.bind(index, true))
 
 
 func _after(r: Dictionary) -> void:

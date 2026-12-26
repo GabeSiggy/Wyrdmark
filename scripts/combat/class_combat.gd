@@ -242,7 +242,7 @@ func rune_display_name(r: StringName) -> String:
 ## Text over the Slate: what the full Slate would do with each spender on your bar (SP3).
 func pattern_hint() -> String:
 	if slate.is_empty():
-		return "Rune Slate"
+		return "Tally"
 	var pat := pattern()
 	if pat == &"none":
 		return ""
@@ -507,10 +507,10 @@ func try_use(index: int) -> bool:
 	var target: EnemyBase = null
 	if a.is_spender():
 		if slate.is_empty():
-			error.emit("Your Rune Slate is empty")
+			error.emit("Your Tally is empty")
 			return false
 		if player.carrying == &"name_rune":
-			error.emit("You can't read the Slate while carrying a Name Rune")
+			error.emit("You can't read the Tally while carrying a Broken Vow")
 			return false
 	if _needs_enemy_target(a):
 		target = player.targeting.resolve_enemy()
@@ -641,7 +641,7 @@ func break_seal(unit: Node3D) -> void:
 		return
 	on.remove(&"bindrune_seal")
 	Fx.burst(player.get_parent(), unit_center(unit), Color(1.0, 0.9, 0.4), 1.5)
-	Game.announce("You broke the Bindrune Seal!", Color(1.0, 0.9, 0.5))
+	Game.announce("You broke the Binding Oath!", Color(1.0, 0.9, 0.5))
 
 
 ## The player plus any friendly units nearby (training allies now, party members later).

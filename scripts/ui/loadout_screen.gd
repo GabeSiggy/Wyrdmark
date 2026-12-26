@@ -16,9 +16,9 @@ const WARN := Color(1.0, 0.8, 0.4)
 const BAD := Color(1.0, 0.45, 0.4)
 ## What each kind is for, shown over its section.
 const KIND_NOTES := {
-	&"builder": ["Builders", "carve runes"],
-	&"spender": ["Spenders", "use up your runes"],
-	&"skill": ["Skills", "carve no runes"],
+	&"builder": ["Builders", "swear vows"],
+	&"spender": ["Spenders", "use up your vows"],
+	&"skill": ["Skills", "swear no vows"],
 	&"ultimate": ["Ultimates", "one per build"],
 	&"interrupt": ["Interrupt", "stop a cast"],
 	&"movement": ["Movement", "in or out fast"],
@@ -450,7 +450,7 @@ func _show_detail(a: AbilityData, card_file: String = "") -> void:
 		bits.append("[color=#9fb6d8]%s[/color]" % "   ".join(costs))
 	bits.append(described(combat, a))
 	if a.carves_rune != &"":
-		bits.append("[color=#9ab]Rune:[/color] [color=#%s]%s[/color]" % [combat.rune_color(a.carves_rune).lightened(0.25).to_html(false), combat.rune_display_name(a.carves_rune)])
+		bits.append("[color=#9ab]Vow:[/color] [color=#%s]%s[/color]" % [combat.rune_color(a.carves_rune).lightened(0.25).to_html(false), combat.rune_display_name(a.carves_rune)])
 	var text := "\n".join(bits) + LoadoutScreen.pairs_line(combat, a, true)
 	if card_file != "" and _blocked == "":
 		text += "\n[color=#ffd770]%s[/color]" % _click_hint(card_file)

@@ -78,7 +78,7 @@ func _runeburst(at: Vector3) -> void:
 
 func _runeburst_hit(tg: Telegraph) -> void:
 	Fx.disc(_level(), tg.global_position, ladder.affix_value(&"runeburst", "radius", 4.0), Color(0.95, 0.4, 1.0), 0.5)
-	_hit_if_inside(tg, ladder.affix_value(&"runeburst", "damage", 600.0), "Runeburst")
+	_hit_if_inside(tg, ladder.affix_value(&"runeburst", "damage", 600.0), "Vowburst")
 
 
 func _hit_if_inside(tg: Telegraph, damage: float, source: String) -> void:

@@ -6,7 +6,7 @@
 script = ExtResource("1_ability")
 id = &"brine_lance"
 display_name = "Brine Lance"
-tooltip = "10s cooldown. A high-pressure jet of sea water: hits the target, strips one buff from it (Frenzy, Warded or Shelled) and Soaks it. Carves Tide."
+tooltip = "10s cooldown. A high-pressure jet of sea water: hits the target, strips one buff from it (Frenzy, Warded or Shelled) and Soaks it. Swears Tide."
 color = Color(0.3, 0.65, 0.85, 1)
 resource_cost = 10.0
 cooldown = 10.0

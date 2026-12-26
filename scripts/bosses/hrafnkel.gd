@@ -98,10 +98,10 @@ func phase_name() -> String:
 		_:
 			var left := maxf(f("unwriting_seconds") - (fight_time() - _phase3_time), 0.0)
 			if named:
-				return "Phase 3: NAMED, +%d%% damage taken" % _percent("named_damage_taken_bonus")
+				return "Phase 3: OATHBOUND, +%d%% damage taken" % _percent("named_damage_taken_bonus")
 			if unwritten:
-				return "Phase 3: UNWRITTEN! Burn him down. Hunt wave %d" % _hunt_wave
-			return "Phase 3: Carve his name! %d/%d carved, Unwriting in %ds" % [names_carved, name_rune_count(), int(left)]
+				return "Phase 3: UNSWORN! Burn him down. Hunt wave %d" % _hunt_wave
+			return "Phase 3: Mend his vow! %d/%d mended, the Unswearing in %ds" % [names_carved, name_rune_count(), int(left)]
 
 
 func _percent(key: String) -> int:
@@ -120,7 +120,7 @@ func _start_timers() -> void:
 		if is_group() and g.is_hand_grave:
 			_reach_out(g)
 	_drop_hunt_rune()
-	call_out("The Hunt Rune appears! Carry it: Hrafnkel takes +%d%% damage, but the Wild Hunt chases you." % _percent("hunt_rune_bonus"), Color(0.5, 1.0, 0.6))
+	call_out("The Hunt's Vow appears! Carry it: Corran takes +%d%% damage, but the Wild Hunt chases you." % _percent("hunt_rune_bonus"), Color(0.5, 1.0, 0.6))
 
 
 func _boss_tick(delta: float, p: Player) -> void:
@@ -159,7 +159,7 @@ func _boss_tick(delta: float, p: Player) -> void:
 	if every(&"bindrune", f("bindrune_interval")):
 		var sealed := random_member()
 		sealed.auras.apply(&"bindrune_seal", f("bindrune_seconds"))
-		sealed.tell("Bindrune Seal! %s within %ds or be Bound." % ["Get healed by a friend, or step onto any grave," if is_group() else "Step onto any grave", int(f("bindrune_seconds"))], Color(1.0, 0.85, 0.3))
+		sealed.tell("Binding Oath! %s within %ds or be Bound." % ["Get healed by a friend, or step onto any grave," if is_group() else "Step onto any grave", int(f("bindrune_seconds"))], Color(1.0, 0.85, 0.3))
 		for m in party():
 			if m != sealed:
 				m.tell("A friend is sealed. A heal or a ward breaks it!", Color(1.0, 0.85, 0.3))
@@ -173,7 +173,7 @@ func _boss_tick(delta: float, p: Player) -> void:
 		face_toward(aim_target(p).global_position)
 		track(Telegraph.cone(get_parent(), global_position, forward(), f("blade_range"), f("blade_angle"), f("blade_cast"), _blade_hit.bind(dmg_mult)))
 		pose_tell(&"windup_blade", {"seconds": f("blade_cast")})
-		start_cast("Unwritten Blade", f("blade_cast"), false, Callable())
+		start_cast("Unsworn Blade", f("blade_cast"), false, Callable())
 		return
 	if every(&"stormbrand", f("stormbrand_interval")):
 		_stormbrand()
@@ -185,7 +185,7 @@ func _boss_tick(delta: float, p: Player) -> void:
 
 func _blade_hit(t: Telegraph, mult: float) -> void:
 	pose_tell(&"sweep_blade")
-	hit_all_in(t, dmg(f("blade_damage")) * mult, &"physical", "Unwritten Blade")
+	hit_all_in(t, dmg(f("blade_damage")) * mult, &"physical", "Unsworn Blade")
 
 
 ## On someone at random. With two players it always hunts a rune carrier (dungeon spec, party of 2).
@@ -293,7 +293,7 @@ func _spawn_ghost(m: Player) -> void:
 
 
 func _spawn_huscarls() -> void:
-	call_out("Drowned Huscarls walk out of the water!", Color(0.5, 0.8, 1.0))
+	call_out("Drowned Bell-Wardens walk out of the water!", Color(0.5, 0.8, 1.0))
 	var n := int(f("huscarls"))
 	for i in n:
 		var shield := i < int(f("shieldbearers"))
@@ -309,7 +309,7 @@ func _reach_out(g: Grave) -> void:
 	g.hands = spawn_add(load(HANDS) as EnemyData, g.global_position + Vector3(0, 0.05, 0))
 	g.hands.died.connect(func(h: EnemyBase) -> void:
 		if h.health <= 0.0 and is_engaged:
-			Game.log_text("The hands crumble. That grave can hold the Hunt Rune now."))
+			Game.log_text("The hands crumble. That grave can hold the Hunt's Vow now."))
 
 
 ## Some hand graves start to Rise: kill the hands before the cast ends, or a skeleton climbs out.
@@ -378,7 +378,7 @@ func _swallow(peer: int) -> void:
 	Fx.lightning(get_parent(), urn.center(), center(), Color(0.45, 1.0, 0.85), 0.25)
 	urn.queue_free()
 	heal(max_health * f("urn_heal"))
-	call_out("Hrafnkel swallows the spirit and heals!", Color(1.0, 0.4, 0.4))
+	call_out("Corran swallows the spirit and heals!", Color(1.0, 0.4, 0.4))
 
 
 # ---------------------------------------------------------------- the runes
@@ -433,7 +433,7 @@ func _call_the_hunt() -> void:
 		if g.holds_rune:
 			on_grave = true
 	if not on_grave and (_rune_pickup == null or not is_instance_valid(_rune_pickup)):
-		call_out("Call the Hunt! A new Hunt Rune appears.", Color(0.5, 1.0, 0.6))
+		call_out("Call the Hunt! A new Hunt's Vow appears.", Color(0.5, 1.0, 0.6))
 		_drop_hunt_rune()
 
 
@@ -441,13 +441,13 @@ func on_rune_picked(by: Player) -> void:
 	_rune_ever_picked = true
 	_rune_carried = true
 	_rune_missing = 0.0
-	by.tell("You carry the Hunt Rune. Hrafnkel takes +%d%% damage; the Hunt is coming." % _percent("hunt_rune_bonus"), Color(0.5, 1.0, 0.6))
+	by.tell("You carry the Hunt's Vow. Corran takes +%d%% damage; the Hunt is coming." % _percent("hunt_rune_bonus"), Color(0.5, 1.0, 0.6))
 
 
 func on_rune_set_down() -> void:
 	_rune_carried = false
 	_despawn_ghosts()
-	Game.log_text("You set the Hunt Rune down in a grave. The ghosts fade.")
+	Game.log_text("You set the Hunt's Vow down in a grave. The ghosts fade.")
 	if phase < 3:
 		event.emit(&"hunt_rune_dropped", {})
 
@@ -456,7 +456,7 @@ func on_rune_snatched() -> void:
 	_rune_carried = false
 	_despawn_ghosts()
 	_rune_in_play = false
-	call_out("Skeletal hands snatch the Hunt Rune!", Color(0.9, 0.9, 0.8))
+	call_out("Skeletal hands snatch the Hunt's Vow!", Color(0.9, 0.9, 0.8))
 	if phase < 3:
 		event.emit(&"hunt_rune_dropped", {})
 
@@ -486,7 +486,7 @@ func _enter_phase_3() -> void:
 	phase = 3
 	permanently_soaked = false
 	_phase3_time = fight_time()
-	call_out("Phase 3: The Unwritten Name! Carry the Name Runes to his runestone and carve them ({interact}).", Color(1.0, 0.85, 0.3))
+	call_out("Phase 3: The Broken Vow! Carry the Broken Vows to his Oathstone and swear them again ({interact}).", Color(1.0, 0.85, 0.3))
 	if water != null:
 		water.set_level(f("low_tide_level"), 2.5)
 	for g in graves:
@@ -502,7 +502,7 @@ func _enter_phase_3() -> void:
 	for m in _carriers(&"hunt_rune"):
 		m.carry(&"name_rune")
 		to_spawn -= 1
-		m.tell("The Hunt Rune shatters into the first Name Rune, already in your hands.", Color(1.0, 0.85, 0.3))
+		m.tell("The Hunt's Vow shatters into the first Broken Vow, already in your hands.", Color(1.0, 0.85, 0.3))
 	_spawn_name_runes(to_spawn)
 
 
@@ -526,10 +526,10 @@ func on_name_carved() -> void:
 	event.emit(&"name_rune_carved", {"count": names_carved, "time": fight_time() - _phase3_time})
 	if names_carved >= name_rune_count():
 		named = true
-		call_out("His name is written! Hrafnkel is NAMED and takes %d%% more damage!" % _percent("named_damage_taken_bonus"), Color(1.0, 0.85, 0.3))
+		call_out("His vow is whole! Corran is OATHBOUND and takes %d%% more damage!" % _percent("named_damage_taken_bonus"), Color(1.0, 0.85, 0.3))
 		event.emit(&"name_complete", {"time": fight_time() - _phase3_time})
 	else:
-		call_out("Name Rune carved (%d/%d). His blows weaken." % [names_carved, name_rune_count()], Color(1.0, 0.85, 0.3))
+		call_out("Broken Vow mended (%d/%d). His blows weaken." % [names_carved, name_rune_count()], Color(1.0, 0.85, 0.3))
 
 
 ## Soft wipe: his name is gone for good. He rages, and the Wild Hunt comes in growing waves
@@ -539,7 +539,7 @@ func _unwriting() -> void:
 	names_carved = 0
 	runestone.reset_carving()
 	runestone.active = false
-	call_out("UNWRITING! His name is lost. Hrafnkel rages and the Wild Hunt rises. Burn him down!", Color(1.0, 0.3, 0.3))
+	call_out("THE UNSWEARING! His vow is lost. Corran rages and the Wild Hunt rises. Burn him down!", Color(1.0, 0.3, 0.3))
 	_empty_hands()
 	for r in _name_pickups:
 		if is_instance_valid(r):
@@ -594,4 +594,4 @@ func _die() -> void:
 	if runestone != null:
 		runestone.active = false
 	super._die()
-	call_out("\"Written... at last.\"  Hrafnkel's name glows whole on the stone.", Color(1.0, 0.9, 0.5))
+	call_out("\"Sworn... at last.\"  Corran's vow glows whole on the stone.", Color(1.0, 0.9, 0.5))

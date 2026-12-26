@@ -6,7 +6,7 @@
 script = ExtResource("1_ability")
 id = &"breaker"
 display_name = "Breaker"
-tooltip = "Melee, 10s cooldown. A wave bursts out around you: Soaks every enemy within 6m, hits them with water and knocks trash back a little. Carves Tide."
+tooltip = "Melee, 10s cooldown. A wave bursts out around you: Soaks every enemy within 6m, hits them with water and knocks trash back a little. Swears Tide."
 color = Color(0.3, 0.55, 0.95, 1)
 resource_gain = 5.0
 cooldown = 10.0

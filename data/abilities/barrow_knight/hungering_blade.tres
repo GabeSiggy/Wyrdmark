@@ -6,7 +6,7 @@
 script = ExtResource("1_ability")
 id = &"hungering_blade"
 display_name = "Hungering Blade"
-tooltip = "45s cooldown, off the global cooldown. For 10s Leeching Strike has no cooldown and Blood runes heal twice as much."
+tooltip = "45s cooldown, off the global cooldown. For 10s Leeching Strike has no cooldown and Blood vows heal twice as much."
 color = Color(0.8, 0.2, 0.25, 1)
 cooldown = 45.0
 on_gcd = false

@@ -72,7 +72,7 @@ func on_touch(p: Player) -> void:
 	if p.auras.has(&"bindrune_seal"):
 		p.auras.remove(&"bindrune_seal")
 		Fx.burst(get_parent(), p.center(), Color(1.0, 0.9, 0.4), 1.5)
-		p.tell("Bindrune Seal broken!", Color(1.0, 0.9, 0.5))
+		p.tell("Binding Oath broken!", Color(1.0, 0.9, 0.5))
 	if boss == null:
 		return
 	if p.carrying == &"hunt_rune":

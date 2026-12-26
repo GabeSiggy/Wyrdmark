@@ -213,12 +213,12 @@ func _ship() -> void:
 	for side: float in [-1.0, 1.0]:
 		_wall(Vector2(side * 4.0, 78.5), Vector2(side * 4.0, 89))
 		_wall(Vector2(side * 4.0, 78.5), Vector2(side * 20, 78.5))
-	Greybox.label(level, "THE DROWNED LONGSHIP\nClear one side of the deck, then ring the bell.", Vector3(0, DECK + 6, 128), 48)
+	Greybox.label(level, "THE DROWNED SHIP\nClear one side of the deck, then ring the bell.", Vector3(0, DECK + 6, 128), 48)
 	var port := Pack.place(level, "Port crew", Vector3(-9, DECK + 0.2, 112), [&"barrow_wight", &"barrow_wight"], [&"wight_keener", &"barrow_skeleton", &"barrow_skeleton"], Vector3.BACK)
 	var starboard := Pack.place(level, "Starboard crew", Vector3(9, DECK + 0.2, 112), [&"ebbwalker_raider", &"ebbwalker_tidecaller"], [&"ebbwalker_harpooner", &"ebbwalker_raider", &"ebbwalker_tidecaller"], Vector3.BACK)
 	port.live_in(Rect2(-14.5, 100.5, 11.5, 26), [Vector3(0, DECK, 98.6), Vector3(0, DECK, 128.4)] as Array[Vector3])
 	starboard.live_in(Rect2(3, 100.5, 11.5, 26), [Vector3(0, DECK, 98.6), Vector3(0, DECK, 128.4)] as Array[Vector3])
-	var s := run.add_section("The Drowned Longship", 145.0, 78.0, [port, starboard])
+	var s := run.add_section("The Drowned Ship", 145.0, 78.0, [port, starboard])
 	s["entry"] = arrival
 	var gate := RouteGate.new()
 	gate.gate_id = &"gangplank"
@@ -245,7 +245,7 @@ func _camp() -> void:
 		_wall(Vector2(side * 5.5, 78), Vector2(side * 24, 78), HEADLAND)
 	# The chieftain's tent stands in the middle.
 	Scenery.block_round(level, 4.2, 5.0, Vector3(0, HEADLAND, 102))
-	Greybox.label(level, "RAIDERS' WAR CAMP\nFree three captives, in any order.", Vector3(0, HEADLAND + 6, 122), 48)
+	Greybox.label(level, "WRECKERS' CAMP\nFree three captives, in any order.", Vector3(0, HEADLAND + 6, 122), 48)
 	var guard_core: Array = [[&"ebbwalker_raider", &"ebbwalker_harpooner"], [&"ebbwalker_raider", &"ebbwalker_tidecaller"], [&"ebbwalker_harpooner", &"ebbwalker_tidecaller"], [&"ebbwalker_raider", &"ebbwalker_raider"]]
 	var packs: Array[Pack] = []
 	var gate := RouteGate.new()
@@ -269,6 +269,6 @@ func _camp() -> void:
 		Scenery.block(level, Vector3(2.6, 3, 2.6), at + Vector3(signf(at.x) * 1.4, 1.5, 0))
 		var cage := _switch("Free the captive", at + Vector3(-signf(at.x) * 0.6, 0, 0), [guard] as Array[Pack], gate)
 		SaltgraveStartsScenery.cage(cage, i, signf(at.x), gate.position)
-	var s := run.add_section("Raiders' War Camp", 134.0, 78.0, packs)
+	var s := run.add_section("Wreckers' Camp", 134.0, 78.0, packs)
 	s["entry"] = arrival
 	run.add_gate(gate, s)

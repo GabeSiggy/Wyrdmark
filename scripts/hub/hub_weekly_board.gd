@@ -51,4 +51,4 @@ func _claim(index: int) -> void:
 		window.show_result({"ok": false, "message": "Nothing to claim there."})
 	else:
 		Game.save_progress()
-		window.show_result({"ok": true, "message": "Claimed %s." % got["name"]})
+		window.show_result({"ok": true, "message": "Claimed %s." % ShownNames.of_item(got)})

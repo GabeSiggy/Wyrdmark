@@ -80,7 +80,7 @@ func _build_ui() -> void:
 	box.add_child(_name_edit)
 	_name_error = _label("", 13, Color(1, 0.5, 0.45))
 	box.add_child(_name_error)
-	box.add_child(_label("Class" + ("  (change it at Runewick's class stones)" if Cosmetics.edit_mode else ""), 15))
+	box.add_child(_label("Class" + ("  (change it at Hawmoor's class stones)" if Cosmetics.edit_mode else ""), 15))
 	var classes := HBoxContainer.new()
 	box.add_child(classes)
 	for c: StringName in ClassData.IDS:

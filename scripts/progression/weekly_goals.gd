@@ -123,7 +123,7 @@ func reward_text(g: Dictionary) -> String:
 	var parts: Array[String] = []
 	var mats: Dictionary = g.get("materials", {})
 	for m in mats:
-		parts.append("%d %s" % [int(mats[m]), m])
+		parts.append("%d %s" % [int(mats[m]), ShownNames.of(m)])
 	parts.append("+%.2f%% Wyrd recipe luck" % tuning.wyrd_points_per_goal)
 	return ", ".join(parts)
 

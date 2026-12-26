@@ -6,7 +6,7 @@
 script = ExtResource("1_ability")
 id = &"tidal_surge"
 display_name = "Tidal Surge"
-tooltip = "Aimed cone in front of you (15m). Water damage and Soaked on every enemy hit. Breaks Ward Glyphs. Carves Tide."
+tooltip = "Aimed cone in front of you (15m). Water damage and Soaked on every enemy hit. Breaks Ward Glyphs. Swears Tide."
 key_label = "4"
 color = Color(0.25, 0.55, 0.95, 1)
 resource_cost = 10.0

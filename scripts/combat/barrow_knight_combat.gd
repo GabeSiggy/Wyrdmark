@@ -572,7 +572,7 @@ func _wights_grasp(a: AbilityData) -> void:
 	gain_grit(lt.grasp_grit_per_enemy * rooted)
 	if pit:
 		slate.carve(&"grave")
-		Game.log_text("Grave pit: a free Grave rune.")
+		Game.log_text("Grave pit: a free Grave vow.")
 
 
 ## Grave Bargain: pay health for Grit. Blood price: the payment counts for Death's Toll.

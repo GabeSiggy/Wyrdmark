@@ -93,7 +93,7 @@ func _build_road() -> void:
 	Greybox.box(self, Vector3(40, 0.05, 4), Vector3(22, 0.03, 8), Color(0.45, 0.42, 0.36)).collision_layer = 0
 	var back := Portal.new()
 	back.destination = &"runewick"
-	back.title = "Return to Runewick"
+	back.title = "Return to Hawmoor"
 	back.color = Color(0.9, 0.85, 0.6)
 	add_child(back)
 	back.position = Vector3(0, 0, 58)

@@ -21,7 +21,7 @@ extends Resource
 @export var power_curve_values: Array[float] = [0.5, 0.6, 0.75, 0.9, 1.0]
 ## WG10: gear track milestones (score and name).
 @export var track_scores: Array[float] = [95.0, 100.0, 105.0, 110.0, 115.0]
-@export var track_names: Array[String] = ["Starter", "Normal geared", "Ready for Mark 1", "Mark geared", "Best in slot (needs enchants and runes)"]
+@export var track_names: Array[String] = ["Starter", "Normal geared", "Ready for Mark 1", "Mark geared", "Best in slot (needs enchants and vows)"]
 
 @export_group("Weekly reset")
 ## WG5.1: 0 = Sunday ... 2 = Tuesday. Hour in UTC.
