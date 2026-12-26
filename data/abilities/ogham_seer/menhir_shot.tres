@@ -12,6 +12,7 @@ spends_slate = true
 resource_cost = 20.0
 max_range = 30.0
 school = &"nature"
+magic = &"stone"
 damage = 380.0
 heal = 2200.0
 radius = 5.0

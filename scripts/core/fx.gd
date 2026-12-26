@@ -51,6 +51,9 @@ static func lightning(parent: Node, from: Vector3, to: Vector3, color: Color = L
 	Net.mirror_fx(&"lightning", [from, to, color, thickness])
 	if parent == null or not parent.is_inside_tree():
 		return
+	if HitLook.style() != HitLook.Style.TODAY:
+		HitLook.bolt(parent, from, to, color, thickness)
+		return
 	var root := Node3D.new()
 	parent.add_child(root)
 	var mat := _material(color.lightened(0.45))

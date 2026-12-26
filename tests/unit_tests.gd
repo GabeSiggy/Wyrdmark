@@ -2229,3 +2229,56 @@ func test_each_class_has_its_own_body() -> void:
 		for f in cd.start_look:
 			check(int(look.get(f)) == cd.start_look[f], "K20 a new %s starts with its %s" % [id, f])
 	check(models.size() == ClassData.IDS.size(), "V29 no two classes share a model")
+
+
+# ---------------------------------------------------------------- combat look spec
+
+func test_cl1_zones_match_the_data() -> void:
+	var circle := AbilityZone.circle(4.0, AbilityZone.Anchor.POINT)
+	check(circle.contains(Vector3(0, 9, 3.9)) and not circle.contains(Vector3(3, 0, 3)), "CL1 a circle ends at its radius, height doesn't count")
+	var cone := AbilityZone.cone(6.0, 90.0)
+	check(cone.contains(Vector3(2, 0, -2.1)) and not cone.contains(Vector3(2.2, 0, -2)) and not cone.contains(Vector3(0, 0, 2)), "CL1 a cone covers half its angle each side")
+	var line := AbilityZone.line(10.0, 1.0)
+	check(line.contains(Vector3(0.9, 0, -9)) and not line.contains(Vector3(1.1, 0, -9)) and not line.contains(Vector3(0, 0, 1)), "CL1 a line starts at you")
+	var wall := AbilityZone.wall(8.0, 1.0)
+	check(wall.contains(Vector3(-3.9, 0, 0.4)) and not wall.contains(Vector3(0, 0, 0.6)), "CL1 a wall lies across the way you face")
+
+
+func test_cl5_quick_abilities_never_wait() -> void:
+	var a := AbilityData.new()
+	a.targeting = AbilityData.Targeting.AIMED_CONE
+	a.cooldown = 0.0
+	check(not AbilityZone.can_aim(a), "CL5 a filler fires at the press")
+	a.cooldown = 8.0
+	check(AbilityZone.can_aim(a), "CL4 a cooldown can be aimed")
+	a.slot_kind = "interrupt"
+	check(not AbilityZone.can_aim(a), "CL5 an interrupt never waits")
+
+
+func test_cl12_hidden_attacks_have_a_cast() -> void:
+	var folder := "res://data/dungeons/saltgrave/bosses/"
+	var hidden := 0
+	for file in DirAccess.get_files_at(folder):
+		var b := load(folder + file.trim_suffix(".remap")) as BossData
+		if b == null:
+			continue
+		for attack in b.hidden_warnings:
+			hidden += 1
+			check(float(b.values.get("%s_cast" % attack, 0.0)) >= 1.0, "CL12 %s: %s has a cast you can react to" % [b.display_name, attack])
+	check(hidden == 2, "CL10 two Saltgrave attacks have no red shape (%d)" % hidden)
+
+
+func test_cl20_look_settings_saved() -> void:
+	var t := load("res://data/ui/settings_tuning.tres") as SettingsTuning
+	var s := SettingsData.from_defaults(t)
+	check(s.hold_to_aim and s.hit_look == 0, "CL4, CL20 aiming is on and hits look like today at first")
+	s.hold_to_aim = false
+	s.hit_look = 2
+	var cfg := ConfigFile.new()
+	s.write_to(cfg)
+	var back := SettingsData.from_defaults(t)
+	back.read_from(cfg, t)
+	check(not back.hold_to_aim and back.hit_look == 2, "CL20 both are remembered")
+	cfg.set_value("combat", "hit_look", 99)
+	back.read_from(cfg, t)
+	check(back.hit_look < SettingsData.HIT_LOOK_NAMES.size(), "CL20 a look that no longer exists can't break the game")

@@ -220,11 +220,11 @@ func _camp() -> void:
 	Props.hay_bale(s, Vector3(23.8, 0, -18), 15)
 	Props.crate(s, Vector3(18.6, 0, -22.4), 1.0, 14)
 	Props.crate(s, Vector3(19.7, 0, -22.8), 0.8, 40)
-	for p: Vector3 in [Vector3(26.5, 0, -9), Vector3(28, 0, 5.5), Vector3(13, 0, -27.5), Vector3(-9.5, 0, 31.0)]:
+	for p: Vector3 in [Vector3(26.5, 0, -9), Vector3(28.5, 0, 14.5), Vector3(13, 0, -27.5), Vector3(-9.5, 0, 31.0)]:
 		Props.birch(s, p, s.rng.randf_range(6.5, 8.5), Color(0.55, 0.65, 0.25))
 		Props.rocks(s, p + Vector3(0.8, 0, 0.5), 0.4, 2)
 	s.commit(root)
-	for p: Vector3 in [Vector3(26.5, 0, -9), Vector3(28, 0, 5.5), Vector3(13, 0, -27.5), Vector3(-9.5, 0, 31.0), Vector3(-30, 0, 13.5), Vector3(-28.5, 0, -4)]:
+	for p: Vector3 in [Vector3(26.5, 0, -9), Vector3(28.5, 0, 14.5), Vector3(13, 0, -27.5), Vector3(-9.5, 0, 31.0), Vector3(-30, 0, 13.5), Vector3(-28.5, 0, -4)]:
 		Scenery.block_round(root, 0.35, 3.0, p)
 	# Big things you shouldn't walk through: tents, the fire, the cart, crates and hay.
 	Scenery.block(root, Vector3(3.0, 2.0, 3.4), Vector3(-24.5, 1.0, -22.5), 70)

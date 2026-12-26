@@ -277,6 +277,8 @@ func _build_general() -> void:
 	_check(page, "Extra scenery: grass, mist, light beams and soft shading (turn off on a slow laptop)", func() -> bool: return d.extra_scenery, func(on: bool) -> void: d.extra_scenery = on)
 	_check(page, "Show frame rate (FPS) in the corner", func() -> bool: return d.show_fps, func(on: bool) -> void: d.show_fps = on)
 	_check(page, "Show the controls panel (%s) when a level starts" % Settings.key_for(&"toggle_help"), func() -> bool: return d.show_help_on_start, func(on: bool) -> void: d.show_help_on_start = on)
+	_check(page, "Hold an ability's key to see its zone, let go to use it", func() -> bool: return d.hold_to_aim, func(on: bool) -> void: d.hold_to_aim = on)
+	_options(page, "Spell hits", SettingsData.HIT_LOOK_NAMES, func() -> int: return d.hit_look, func(i: int) -> void: d.hit_look = i)
 
 
 func _build_camera() -> void:

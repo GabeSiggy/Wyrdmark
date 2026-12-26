@@ -171,7 +171,7 @@ func _boss_tick(delta: float, p: Player) -> void:
 		return
 	if every(&"blade", f("blade_interval")):
 		face_toward(aim_target(p).global_position)
-		track(Telegraph.cone(get_parent(), global_position, forward(), f("blade_range"), f("blade_angle"), f("blade_cast"), _blade_hit.bind(dmg_mult)))
+		track(Telegraph.cone(get_parent(), global_position, forward(), f("blade_range"), f("blade_angle"), f("blade_cast"), _blade_hit.bind(dmg_mult), data.shows_warning(&"blade")))
 		pose_tell(&"windup_blade", {"seconds": f("blade_cast")})
 		start_cast("Unsworn Blade", f("blade_cast"), false, Callable())
 		return
@@ -197,7 +197,7 @@ func _stormbrand() -> void:
 	if m == null:
 		return
 	pose_tell(&"call_storm")
-	track(Telegraph.circle(get_parent(), m.global_position, f("stormbrand_radius"), f("stormbrand_delay"), _stormbrand_hit, Color(1.0, 0.9, 0.3)))
+	track(Telegraph.circle(get_parent(), m.global_position, f("stormbrand_radius"), f("stormbrand_delay"), _stormbrand_hit, Color(1.0, 0.9, 0.3), data.shows_warning(&"stormbrand")))
 
 
 func _stormbrand_hit(t: Telegraph) -> void:
@@ -247,7 +247,7 @@ func _judgment() -> void:
 	pose_tell(&"point_judgment")
 	if not is_group():
 		call_out("Judgment of the Dead! Move out of the circle.", Color(1.0, 0.4, 0.3))
-		track(Telegraph.circle(get_parent(), m.global_position, f("judgment_radius"), f("judgment_delay"), _judgment_hit, Color(0.9, 0.9, 1.0)))
+		track(Telegraph.circle(get_parent(), m.global_position, f("judgment_radius"), f("judgment_delay"), _judgment_hit, Color(0.9, 0.9, 1.0), data.shows_warning(&"judgment")))
 		return
 	call_out("Judgment of the Dead falls on the hardest hitter!", Color(1.0, 0.4, 0.3))
 	m.tell("YOU are judged! Use a defensive!", Color(1.0, 0.3, 0.3))

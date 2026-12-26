@@ -10,6 +10,8 @@ var tick_seconds: float = 1.0
 var duration: float = 8.0
 var _tick: float = 0.0
 var _mat: StandardMaterial3D
+var _mark: ZoneMark
+var _told_friends: bool = false
 
 
 func _ready() -> void:
@@ -26,6 +28,8 @@ func _ready() -> void:
 	mi.material_override = _mat
 	mi.position.y = 0.07
 	add_child(mi)
+	_mark = ZoneMark.make(AbilityZone.circle(radius, AbilityZone.Anchor.SELF), &"lightning", Color(0.75, 0.88, 1.0), ZoneMark.Mode.LIVE)
+	add_child(_mark)
 
 
 ## Flat distance from the centre: true when a point stands inside (Grounded combo).
@@ -34,9 +38,12 @@ func contains(p: Vector3) -> bool:
 
 
 func _process(delta: float) -> void:
+	if not _told_friends:
+		_told_friends = true
+		ZoneMark.tell_friends(self, _mark.zone, &"lightning", _mark.color, &"", global_position, duration)
 	duration -= delta
 	_tick -= delta
-	_mat.albedo_color = Color(0.4, 0.7, 1.0, 0.35 + 0.2 * sin(Game.time * 1000.0 / 60.0))
+	_mat.albedo_color = Color(0.4, 0.7, 1.0, 0.22 + 0.08 * sin(Game.time * 1000.0 / 60.0))
 	if _tick <= 0.0:
 		_tick = tick_seconds
 		if combat != null and is_instance_valid(combat):

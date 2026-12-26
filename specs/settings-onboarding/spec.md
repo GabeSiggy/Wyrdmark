@@ -145,6 +145,7 @@ Every telegraph has a **kind**, and the kind decides colour and symbol:
 - **S28 Free look.** GIVEN the left mouse button is held and the right one isn't, WHEN the mouse moves, THEN the camera turns around the character, and the character keeps facing and walking the way it was. (In action camera the mouse already steers, so left only targets there.)
 - **S29 A left click still targets.** GIVEN the player left-clicks an enemy, THEN it becomes the target at once, even if the mouse moves a little and the camera with it. After a longer drag the pointer comes back to where the button was pressed.
 - **S30 Slow drift back.** GIVEN a free look has ended, THEN the camera stays where it is while the character stands still, and slowly drifts back behind the character while it walks. An aimed ability brings it back quickly. WHEN the right button is pressed, THEN the character turns to face where the camera looks. Turning with the right stick or switching on the action camera does the same.
+- **S32 Aiming and hits.** GIVEN the General tab, THEN "Hold a key to aim" and "Spell hits" can be changed there, and both are saved (`specs/combat-look/spec.md` CL4, CL20).
 - **S31 Drift is your choice.** GIVEN the Camera tab, THEN the player can turn the drift off, so the camera stays where they left it, and set its speed. Both are saved.
 
 ## Design (Godot)

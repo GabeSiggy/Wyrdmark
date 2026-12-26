@@ -55,6 +55,9 @@ heroes-knight|$YARD|--autotest=heroes --class=barrow_knight
 heroes-seer|$YARD|--autotest=heroes --class=ogham_seer
 hub|res://scenes/runewick.tscn|--autotest=hub
 scenery-runewick|res://scenes/runewick.tscn|--autotest=scenery
+combat-look|$YARD|--autotest=combat_look
+combat-look-knight|$YARD|--autotest=combat_look --class=barrow_knight
+combat-look-seer|$YARD|--autotest=combat_look --class=ogham_seer
 scenery-yard|$YARD|--autotest=scenery
 scenery-barrow|$BARROW|--autotest=scenery
 sleeper|res://assets/sleeper/preview.tscn|--autotest=sleeper --check
