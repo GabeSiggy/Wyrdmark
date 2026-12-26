@@ -27,6 +27,7 @@ func _own_materials(mesh: MeshInstance3D, d: EnemyData) -> void:
 		var worn: Material = _eyes() if id == "EyesGlow" else RealSurfaces.dress(id, Color.WHITE, mesh.mesh.surface_get_format(i) & Mesh.ARRAY_FORMAT_TEX_UV2 != 0)
 		if worn != null:
 			mesh.set_surface_override_material(i, worn)
+	ShadowTwin.give(mesh.get_parent())
 	_hang_warning(mesh.get_parent() as Skeleton3D, d.weapon_tip)
 
 

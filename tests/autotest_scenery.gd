@@ -190,7 +190,8 @@ func _rules() -> void:
 	var pieces := 0
 	for n in scenery.find_children("*", "MeshInstance3D", true, false):
 		var inst := n as MeshInstance3D
-		if inst.mesh == null:
+		# Shadow copies are never seen (E30), and a plain twin never at the same time as the real thing (E29).
+		if inst.mesh == null or inst.visibility_range_begin > 0.0 or inst.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
 			continue
 		pieces += 1
 		# Light beams and glows are see-through and can be switched off, so they can't hide a warning.
@@ -206,7 +207,7 @@ func _rules() -> void:
 						bumps += 1
 	for n in scenery.find_children("*", "MultiMeshInstance3D", true, false):
 		var many := (n as MultiMeshInstance3D).multimesh
-		if many != null and many.mesh != null:
+		if many != null and (n as MultiMeshInstance3D).visibility_range_begin <= 0.0 and many.mesh != null:
 			triangles += many.mesh.get_faces().size() / 3 * many.instance_count
 	check(triangles > 0 and triangles <= int(rule["triangles"]), "E2 %d scenery triangles, at most %d" % [triangles, int(rule["triangles"])])
 	check(pieces <= int(rule["pieces"]), "E2 %d scenery meshes, at most %d" % [pieces, int(rule["pieces"])])

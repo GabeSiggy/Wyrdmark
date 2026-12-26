@@ -137,7 +137,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--autotest="):
 			# Most autotests play in the Training Yard, so they start there unless they name a scene.
-			if not arg.trim_prefix("--autotest=") in ["hub", "characters", "scenery"]:
+			if not arg.trim_prefix("--autotest=") in ["hub", "characters", "scenery", "perf"]:
 				_autotest_in_yard.call_deferred()
 			var script := load("res://tests/autotest_%s.gd" % arg.trim_prefix("--autotest=")) as GDScript
 			if script == null or not script.can_instantiate():

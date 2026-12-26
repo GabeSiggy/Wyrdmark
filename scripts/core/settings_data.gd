@@ -19,6 +19,8 @@ var fullscreen: bool = false
 var vsync: bool = true
 ## Grass, smoke, mist and birds (environment-art spec E6). Off helps a slow laptop.
 var extra_scenery: bool = true
+## S32: 0 Low, 1 Medium, 2 High.
+var graphics: int = Graphics.HIGH
 ## S29: frames per second in the corner.
 var show_fps: bool = false
 var show_help_on_start: bool = true
@@ -56,6 +58,7 @@ func reset_general(t: SettingsTuning) -> void:
 	fullscreen = false
 	vsync = true
 	extra_scenery = true
+	graphics = Graphics.first_guess()
 	show_fps = false
 	show_help_on_start = true
 	pad_look_speed = t.pad_look_speed_default
@@ -76,6 +79,7 @@ func clamp_all(t: SettingsTuning) -> void:
 	pad_look_speed = clampf(pad_look_speed, t.pad_look_speed_min, t.pad_look_speed_max)
 	deadzone = clampf(deadzone, t.deadzone_min, t.deadzone_max)
 	tooltip_size = clampi(tooltip_size, 0, t.tooltip_font_sizes.size() - 1)
+	graphics = clampi(graphics, 0, Graphics.FILES.size() - 1)
 	telegraph_palette = clampi(telegraph_palette, 0, t.palette_names.size() - 1)
 
 
@@ -85,6 +89,7 @@ func write_to(cfg: ConfigFile) -> void:
 	cfg.set_value("display", "fullscreen", fullscreen)
 	cfg.set_value("display", "vsync", vsync)
 	cfg.set_value("display", "extra_scenery", extra_scenery)
+	cfg.set_value("display", "graphics", graphics)
 	cfg.set_value("display", "show_fps", show_fps)
 	cfg.set_value("display", "show_help_on_start", show_help_on_start)
 	cfg.set_value("camera", "recenter", recenter_camera)
@@ -109,6 +114,7 @@ func read_from(cfg: ConfigFile, t: SettingsTuning) -> void:
 	fullscreen = bool(cfg.get_value("display", "fullscreen", fullscreen))
 	vsync = bool(cfg.get_value("display", "vsync", vsync))
 	extra_scenery = bool(cfg.get_value("display", "extra_scenery", extra_scenery))
+	graphics = int(cfg.get_value("display", "graphics", graphics))
 	show_fps = bool(cfg.get_value("display", "show_fps", show_fps))
 	show_help_on_start = bool(cfg.get_value("display", "show_help_on_start", show_help_on_start))
 	cinematic_action_camera = bool(cfg.get_value("camera", "cinematic_action", cinematic_action_camera))

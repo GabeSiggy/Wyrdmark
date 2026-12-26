@@ -96,7 +96,7 @@ void fragment() {
 	c *= 1.0 + worn * 0.35;
 	float rough = clamp(o.g + rough_add, 0.05, 1.0);
 	weather(c, rough, depth, grain, world_pos, up, low, slow, wet, damp, moss, 0.0);
-	float cloud = smoothstep(0.42, 0.62, texture(grain, drift(world_pos.xz, 2.2, TIME) * 0.007).g);
+	float cloud = smoothstep(0.42, 0.62, texture(grain, drift(world_pos.xz, 2.2, scenery_time) * 0.007).g);
 	c *= 1.0 - 0.42 * cloud * scenery_clouds;
 	NORMAL = normalize(n + lean * depth);
 	ALBEDO = c;

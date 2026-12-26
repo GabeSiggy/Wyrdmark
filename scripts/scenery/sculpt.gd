@@ -28,6 +28,13 @@ class Buffer:
 	var spots := PackedVector2Array()
 	var sizes := PackedVector2Array()
 
+	func take(from: Buffer, first: int, last: int) -> void:
+		points.append_array(from.points.slice(first, last))
+		normals.append_array(from.normals.slice(first, last))
+		colors.append_array(from.colors.slice(first, last))
+		spots.append_array(from.spots.slice(first, last))
+		sizes.append_array(from.sizes.slice(first, last))
+
 const SHADERS: Array[String] = ["res://assets/scenery/solid.gdshader", "res://assets/scenery/sway.gdshader", "res://assets/scenery/glow.gdshader", "res://assets/scenery/leaf.gdshader"]
 const LAND := preload("res://assets/scenery/land.gdshader")
 const WALL := preload("res://assets/scenery/wall.gdshader")
@@ -35,6 +42,18 @@ const MODEL := preload("res://assets/scenery/model.gdshader")
 const FIRE := preload("res://assets/scenery/fire.gdshader")
 const GRAIN := "res://assets/scenery/grain.png"
 const SCANS := "res://assets/scans/"
+## A Sculpt with more triangles than this is cut into blocks this many metres wide, in runs of this many points.
+const BLOCK_TRIANGLES := 6000
+const BLOCK_SIZE := 22.0
+const BLOCK_RUN := 96
+## The camera looks over walls lower than this, in metres.
+const BLIND_HEIGHT := 3.5
+## Things made of many small parts have a plainer twin that takes over this far from the camera, in metres.
+const PLAIN_FROM := 26.0
+const PANEL_STEP_PLAIN := 0.3
+## The visual layer of things that move in the wind. Only the sun gives them shadows: a lamp redraws all its
+## shadows whenever something in its light moves, and otherwise draws them once (environment-art E26).
+const MOVING := 2
 const LAID := Vector2(-1.0, 0.0)
 ## Scanned walls are built from pieces this long, with a point every so many metres.
 const PANEL_LENGTH := 6.0
@@ -73,6 +92,9 @@ var _panels: Array[Array] = []
 ## [Transform3D, Color, slim].
 var _fires: Array[Array] = []
 var _coins: Array[Transform3D] = []
+## Walls that hide what is behind them, as triangles.
+var _blind_points := PackedVector3Array()
+var _blind_order := PackedInt32Array()
 
 
 func _init(seed_value: int = 1) -> void:
@@ -499,11 +521,23 @@ func panel(a: Vector3, b: Vector3, height: float, toward: Vector3, color: Color,
 		a = b
 		b = swap
 	var length := a.distance_to(b)
+	_hides(a, right, toward, length, height - ragged - 0.1)
 	var n := maxi(1, roundi(length / PANEL_LENGTH))
 	for i in n:
 		var from := a.lerp(b, float(i) / n)
 		var middle := a.lerp(b, (i + 0.5) / n) + Vector3(0, height * 0.5, 0)
 		_panels.append([pen * Transform3D(Basis(right, Vector3.UP, toward), middle), length / n, height, from.dot(right) + a.dot(toward) * 3.7, a.y, kind, Color(color, ragged)])
+
+
+## What stands behind a high wall isn't drawn (E28). The broken top is left out, because you can see past it.
+func _hides(a: Vector3, right: Vector3, toward: Vector3, length: float, height: float) -> void:
+	if height < BLIND_HEIGHT:
+		return
+	var from := _blind_points.size()
+	for corner: Vector2 in [Vector2(0.1, 0.0), Vector2(length - 0.1, 0.0), Vector2(length - 0.1, height), Vector2(0.1, height)]:
+		_blind_points.append(pen * (a + right * corner.x + Vector3.UP * corner.y - toward * 0.05))
+	for i: int in [0, 1, 2, 0, 2, 3]:
+		_blind_order.append(from + i)
 
 
 ## One loose gold coin.
@@ -682,13 +716,45 @@ static func parts(set_name: StringName) -> Array:
 ## The finished mesh of all shapes made in code. `wet` 0 to 1 makes flat tops shine;
 ## `energy` is how bright the GLOW layer is. Scanned props, walls and fire only come with commit().
 func mesh(wet: float = 0.0, energy: float = 1.8) -> ArrayMesh:
+	var m := _still_mesh(wet, energy)
+	_add_moving(m)
+	return m
+
+
+func _still_mesh(wet: float, energy: float) -> ArrayMesh:
 	var m := ArrayMesh.new()
 	for kind: int in _solids:
 		_surface(m, _solids[kind], solid_material(kind as Stuff, wet))
-	_surface(m, _buffers[Layer.SWAY], material(Layer.SWAY))
 	_surface(m, _buffers[Layer.GLOW], material(Layer.GLOW, energy))
-	_surface(m, _buffers[Layer.LEAF], material(Layer.LEAF))
 	return m
+
+
+## A big Sculpt cut into blocks of ground, so the camera, the sun's shadow and every lamp's shadow only
+## draw the blocks they reach (E27). Shapes are drawn one after the other, so a short run of triangles
+## lies together: whole runs go to the block where they start.
+func _blocks(wet: float, energy: float) -> Array[ArrayMesh]:
+	var found: Dictionary[Vector2i, ArrayMesh] = {}
+	for kind: int in _solids.keys() + [-1]:
+		var buf := _buffers[Layer.GLOW] if kind < 0 else _solids[kind]
+		var parts: Dictionary[Vector2i, Buffer] = {}
+		var size := buf.points.size()
+		for from in range(0, size, BLOCK_RUN):
+			var at := buf.points[from]
+			var key := Vector2i(floori(at.x / BLOCK_SIZE), floori(at.z / BLOCK_SIZE))
+			if not parts.has(key):
+				parts[key] = Buffer.new()
+			parts[key].take(buf, from, mini(from + BLOCK_RUN, size))
+		for key in parts:
+			if not found.has(key):
+				found[key] = ArrayMesh.new()
+			_surface(found[key], parts[key], material(Layer.GLOW, energy) if kind < 0 else solid_material(kind as Stuff, wet))
+	return found.values()
+
+
+## Cloth and leaves.
+func _add_moving(m: ArrayMesh) -> void:
+	_surface(m, _buffers[Layer.SWAY], material(Layer.SWAY))
+	_surface(m, _buffers[Layer.LEAF], material(Layer.LEAF))
 
 
 static func _surface(m: ArrayMesh, buf: Buffer, look: Material) -> void:
@@ -708,21 +774,49 @@ static func _surface(m: ArrayMesh, buf: Buffer, look: Material) -> void:
 ## Adds everything to the level: the mesh, and under it the scanned props, walls and flames.
 func commit(parent: Node, wet: float = 0.0, energy: float = 1.8, shadows: bool = true) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
-	mi.mesh = mesh(wet, energy)
+	var blocks: Array[ArrayMesh] = []
+	if shadows and triangle_count() > BLOCK_TRIANGLES:
+		blocks = _blocks(wet, energy)
+	if blocks.is_empty():
+		blocks.append(_still_mesh(wet, energy))
+	mi.mesh = blocks[0]
 	var casts := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.cast_shadow = casts
 	parent.add_child(mi)
+	if shadows:
+		ShadowTwin.simplify(mi, [SHADERS[Layer.GLOW]])
+	for i in range(1, blocks.size()):
+		var block := MeshInstance3D.new()
+		block.mesh = blocks[i]
+		block.cast_shadow = casts
+		mi.add_child(block)
+		if shadows:
+			ShadowTwin.simplify(block, [SHADERS[Layer.GLOW]])
+	# What moves in the wind is a mesh of its own, so that lamps can leave it out of their shadows.
+	var moving := ArrayMesh.new()
+	_add_moving(moving)
+	if moving.get_surface_count() > 0:
+		var flags := MeshInstance3D.new()
+		flags.mesh = moving
+		flags.cast_shadow = casts
+		flags.layers = MOVING
+		mi.add_child(flags)
 	for p in _panels:
-		var wall := MeshInstance3D.new()
-		wall.mesh = _panel_mesh(p[1], p[2])
-		wall.material_override = wall_material(p[5], wet)
-		wall.set_instance_shader_parameter(&"place", Vector4(p[3], p[4], p[1], p[2]))
-		wall.set_instance_shader_parameter(&"colour", p[6])
-		wall.extra_cull_margin = 0.5
-		# Something solid always stands behind a panel and casts the wall's shadow.
-		wall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi.add_child(wall)
-		wall.transform = p[0]
+		for plain: bool in [false, true]:
+			var wall := MeshInstance3D.new()
+			wall.mesh = _panel_mesh(p[1], p[2], PANEL_STEP_PLAIN if plain else PANEL_STEP)
+			wall.material_override = wall_material(p[5], wet)
+			wall.set_instance_shader_parameter(&"place", Vector4(p[3], p[4], p[1], p[2]))
+			wall.set_instance_shader_parameter(&"colour", p[6])
+			wall.extra_cull_margin = 0.5
+			# Something solid always stands behind a panel and casts the wall's shadow.
+			wall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if plain:
+				wall.visibility_range_begin = PLAIN_FROM
+			else:
+				wall.visibility_range_end = PLAIN_FROM
+			mi.add_child(wall)
+			wall.transform = p[0]
 	for p in _models:
 		var prop := MeshInstance3D.new()
 		var set_name: StringName = p[0]
@@ -736,6 +830,12 @@ func commit(parent: Node, wet: float = 0.0, energy: float = 1.8, shadows: bool =
 		var size := prop.mesh.get_aabb().get_longest_axis_size() * prop.transform.basis.get_scale().x
 		if size < 1.6:
 			prop.visibility_range_end = 45.0 + size * 40.0
+	if not _blind_order.is_empty():
+		var shape := ArrayOccluder3D.new()
+		shape.set_arrays(_blind_points, _blind_order)
+		var blind := OccluderInstance3D.new()
+		blind.occluder = shape
+		mi.add_child(blind)
 	if not _fires.is_empty():
 		_light_fires(mi)
 	if not _coins.is_empty():
@@ -743,16 +843,16 @@ func commit(parent: Node, wet: float = 0.0, energy: float = 1.8, shadows: bool =
 	return mi
 
 
-static var _panel_meshes: Dictionary[Vector2i, PlaneMesh] = {}
+static var _panel_meshes: Dictionary[Vector3i, PlaneMesh] = {}
 
-static func _panel_mesh(width: float, height: float) -> PlaneMesh:
-	var key := Vector2i(roundi(width * 100.0), roundi(height * 100.0))
+static func _panel_mesh(width: float, height: float, step: float) -> PlaneMesh:
+	var key := Vector3i(roundi(width * 100.0), roundi(height * 100.0), roundi(step * 100.0))
 	if not _panel_meshes.has(key):
 		var m := PlaneMesh.new()
 		m.orientation = PlaneMesh.FACE_Z
 		m.size = Vector2(width, height)
-		m.subdivide_width = maxi(1, int(width / PANEL_STEP))
-		m.subdivide_depth = maxi(1, int(height / PANEL_STEP))
+		m.subdivide_width = maxi(1, int(width / step))
+		m.subdivide_depth = maxi(1, int(height / step))
 		_panel_meshes[key] = m
 	return _panel_meshes[key]
 
@@ -812,4 +912,6 @@ func _strew_coins(parent: Node3D) -> void:
 	var mi := MultiMeshInstance3D.new()
 	mi.multimesh = mm
 	mi.visibility_range_end = 60.0
+	# Thousands of coins 4 cm wide: their shadows cost more than the room and can't be seen.
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(mi)

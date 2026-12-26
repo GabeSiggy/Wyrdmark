@@ -1,6 +1,9 @@
 // Shared by the scenery shaders.
 // How strongly cloud shadows drift over the ground, 0 (none, underground) to 1. Set per place.
 global uniform float scenery_clouds;
+// Seconds, for the clouds. Set by SceneryAir. Don't use TIME in a shader that also has a `discard`: Godot
+// then thinks the shape itself moves, and redraws the shadows of every lamp near it in every frame.
+global uniform float scenery_time;
 
 // Mesh colours are written in sRGB, like a colour picker shows them.
 vec3 to_linear(vec3 c) {

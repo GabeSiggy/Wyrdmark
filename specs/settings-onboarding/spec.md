@@ -20,7 +20,7 @@ Draft, 2026-12-20. Part of the lead-designer top-10 list Gabriel asked the team 
 - Text you need to read (tooltips, menus) is big enough on a laptop screen.
 - Nothing here changes combat numbers or difficulty.
 
-**Out of scope for now:** separate volumes per kind of sound, graphics quality presets, gamepad on-screen tooltips for every UI element, a full button-prompt icon set (we show text like "A" or "RB"), multiplayer pause rules beyond "solo pauses".
+**Out of scope for now:** separate volumes per kind of sound, gamepad on-screen tooltips for every UI element, a full button-prompt icon set (we show text like "A" or "RB"), multiplayer pause rules beyond "solo pauses".
 
 ## How it works for the player
 
@@ -140,7 +140,8 @@ Every telegraph has a **kind**, and the kind decides colour and symbol:
 - **Change character** sits next to Exit to hub. Its rules are in `specs/character-select` (CH6).
 - **S26 Exit to hub in a party.** GIVEN the party leader exits to hub, THEN the whole party goes to Runewick. GIVEN a friend does it, THEN they leave the party and go to Runewick alone, and the others play on.
 - **S28 Extra scenery.** GIVEN the General tab, WHEN the player turns Extra scenery off, THEN grass, smoke, mist and birds are hidden, to help slow laptops (environment-art E6).
-- **S29 Frame rate.** GIVEN the General tab, WHEN the player turns Show frame rate on, THEN the bottom right corner shows frames per second, the slowest moment of the last 5 seconds, the picture size and the graphics card. It is off by default and the choice is saved.
+- **S29 Frame rate.** GIVEN the General tab, WHEN the player turns Show frame rate on, THEN the bottom right corner shows frames per second, the slowest moment of the last 5 seconds, the milliseconds the graphics card and the processor need for a frame, the picture size, the graphics quality and the graphics card. It is off by default and the choice is saved.
+- **S32 Graphics quality.** GIVEN the General tab, WHEN the player picks Low, Medium or High, THEN the picture changes at once and the choice is saved. High is the full look. Medium drops bounced light and floor mirrors and draws the 3D world a little smaller. Low also drops soft shade, thick air and far shadows. Text and menus stay sharp. What each level holds is in `data/graphics/*.tres`. A new player starts on High, or on Low when the graphics are part of the processor. \[Guess\]
 - **S27 Sound volume.** GIVEN the General tab, WHEN the player moves Sound volume, THEN every sound gets quieter or louder at once, 0% is silent, and the choice is saved.
 - **S28 Free look.** GIVEN the left mouse button is held and the right one isn't, WHEN the mouse moves, THEN the camera turns around the character, and the character keeps facing and walking the way it was. (In action camera the mouse already steers, so left only targets there.)
 - **S29 A left click still targets.** GIVEN the player left-clicks an enemy, THEN it becomes the target at once, even if the mouse moves a little and the camera with it. After a longer drag the pointer comes back to where the button was pressed.

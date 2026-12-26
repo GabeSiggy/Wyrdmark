@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="GraphicsLevel" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/graphics_level.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "Medium"
+render_scale = 0.85
+msaa = 1
+detail_pixels = 2.0
+bounced_light = false
+mirrors = false
+sun_shadow_pixels = 4096
+lamp_shadow_pixels = 2048
+sun_shadow_metres = 80.0
+sun_shadow_steps = 4
+blend_steps = false

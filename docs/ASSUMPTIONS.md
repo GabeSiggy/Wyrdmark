@@ -458,3 +458,12 @@ These replace the slot parts of A160 and A169.
 | A237 | Menhir Shot heals if it hits an ally and hurts if it hits an enemy. | `ogham_seer_combat.gd` | New |
 | A238 | A Slate with a pattern always gives its bonus. A Knight or Seer mix with no pattern still does each rune's effect. | `rune_slate.gd` `pattern` | New |
 | A239 | All new spenders are open from the start. None has to be earned. | `data/classes/*.tres` `pool` | New |
+
+## Running smoothly (2026-12-26)
+
+| ID | Assumption | Where | Kind |
+| --- | --- | --- | --- |
+| A332 | Enemies further than 85 metres from the camera aren't drawn or moved, and their shadows end at 45 metres. | `scripts/models/rigged_trash_model.gd` | New |
+| A333 | What Low and Medium give up, and that a new player starts on High unless the graphics are part of the processor. Never tried on a real graphics card. | `data/graphics/*.tres`, `scripts/core/graphics.gd` | New |
+| A334 | Lamps cast no shadows of cloth and leaves; the sun does. | `scripts/scenery/scenery.gd` | New |
+| A335 | The limits on separate scenery meshes went up (Hawmoor 220 to 240, yard 60 to 90, Saltgrave 900 to 950), because big scenery is now cut into blocks. | `tests/scenery_shots.json` | Changed |

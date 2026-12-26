@@ -70,6 +70,17 @@ The old flat-coloured low-poly look is gone.
 - **E23 No flat glow.** Fires, coals and candles use the fire shader and a warm light. Coloured magic glow is kept for runes, class effects and warnings.
 - **E24 Judge it in the real renderer.** Pictures for review come from Forward+ (Godot's full renderer), never from the simple one.
 
+### Running smoothly
+
+Added 2026-12-26, after measuring what a frame draws. A **triangle** is the smallest piece of a 3D shape. A **draw call** is one order from the processor to the graphics card. Fewer of both is faster. Nothing here should be visible.
+
+- **E25 Costs can be measured.** GIVEN any level, WHEN the `perf` test runs (see *How it is checked*), THEN it prints the triangles, draw calls and memory at the spots in `tests/perf_spots.json`, and can say what one part costs.
+- **E26 Lamps rest.** GIVEN a lamp with nothing moving in its light, THEN its shadows are drawn once and kept. So a scenery shader never uses `TIME` in the same file as `discard` (Godot then thinks the shape moves), and cloth and leaves cast shadows from the sun only.
+- **E27 Blocks.** GIVEN a Sculpt with more than 6,000 triangles that casts shadows, THEN it is cut into blocks of 22 metres, so the camera and each shadow only draw the blocks they reach.
+- **E28 Walls hide.** GIVEN a scanned wall higher than 3.5 metres, THEN what stands behind it isn't drawn. The broken top of a wall doesn't count, because you can see past it.
+- **E29 Plain far away.** GIVEN a scanned wall or pebbles further than 26 metres from the camera, THEN a version with fewer triangles is shown.
+- **E30 Simple shadows.** GIVEN scenery made in code with more than 400 triangles, THEN one plain copy without materials casts its shadow, at most 4 cm off. Loose coins cast none.
+
 ### Places
 
 - **E10 Hawmoor.** GIVEN a player arrives, THEN they can see the harbour, the Oathtree and the Portal Circle's glow from the quay, and every shop and bench is a different shape you can recognise.
@@ -94,6 +105,8 @@ Gabriel, Dec 25, 2026: aim for a "Triple I" game (a top-end indie) with "polishe
 ## How it is checked
 
 - `bash tests/check.sh scenery-runewick scenery-yard scenery-barrow scenery-bog scenery-hollow` checks E1 to E4, E6 and E9 in each level.
+- `unit` checks E26, E27 and E30.
+- What a place costs (E25), on a computer with a graphics card or with `xvfb-run -a` in front: `godot --path . --rendering-driver vulkan res://scenes/runewick.tscn -- --autotest=perf`. Add `--compare` to see what the sun, lamps, people and scenery each cost, `--party=5` for a full party, `--quality=0` for Low.
 - By eye: every boss room and the busiest floors with one warning of each colour on them.
 - `unit` checks that the setting saves and that the pen draws what it says.
 - Looks are checked by eye: `verify-wyrdmark` explains how to take the pictures and how to draw test warnings on the floors.
@@ -119,6 +132,7 @@ Dec 25, 2026. Checked against the design review and level design checklists of [
 - **ET4** Saltgrave Barrow. (E4, E5, E13) *Built.*
 - **ET5** Bog Yard and Wispmire walk-through. (E14, E15) *Built.*
 - **ET9** Every place redone with photo scans. (E2, E9, E17, E20 to E24) *Built.*
+- **ET10** Running smoothly. (E25 to E30) *Built.*
 - **ET6** Gabriel's tweaks after the first look.
 - **ET7** Cairnmoor.
 - **ET8** Sounds of each place: gulls, waves, wind, drips.

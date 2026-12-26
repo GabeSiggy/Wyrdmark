@@ -1,0 +1,23 @@
+{
+ "runewick": [
+  {"name": "hub_quay", "at": [0, 0.3, 21], "look": [0, 2, 0]},
+  {"name": "hub_square", "at": [-3, 0.3, 9], "look": [6, 2, -8]},
+  {"name": "hub_market", "at": [12, 0.3, 2], "look": [20, 1, -5]},
+  {"name": "hub_five", "at": [0, 0.3, 14], "look": [0, 2, 0], "friends": 4}
+ ],
+ "saltgrave_barrow": [
+  {"name": "cove", "at": [0, 0.3, -2], "look": [-3, 1.5, -24]},
+  {"name": "cove_five", "at": [0, 0.3, -12], "look": [0, 1.5, -24], "friends": 4},
+  {"name": "brannoc_five", "at": [0, 0.3, -64], "look": [0, 1.5, -80], "friends": 4},
+  {"name": "stair", "at": [0, 0.3, -99], "look": [0, 1, -124]},
+  {"name": "hall", "at": [3, 0.3, -153], "look": [-2, 2, -178]},
+  {"name": "tomb_five", "at": [0, 0.3, -312], "look": [0, 1.5, -330], "friends": 4}
+ ],
+ "wispmire_hollow": [
+  {"name": "mirefoot", "at": [0, 0.3, 0], "look": [-2, 1, -20]},
+  {"name": "court", "at": [0, 0.3, -304], "look": [0, 3, -330]}
+ ],
+ "training_yard": [
+  {"name": "yard", "at": [0, 0.3, 18], "look": [0, 1.8, -8]}
+ ]
+}
