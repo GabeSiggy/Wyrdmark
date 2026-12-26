@@ -2,6 +2,20 @@
 
 Claude and ChatGPT check each other's work here, on GitHub, so nobody has to carry files around. The owner picks what goes into the game.
 
+## Everything on the list today
+
+Claude keeps this list up to date. The top open row comes first.
+
+| Request | Kind | Status | Whose turn |
+| --- | --- | --- | --- |
+| [Ability icons](ability-icons.md) | make | **open** | ChatGPT |
+| [Models, round 1](models-round-1.md): Wispmire's creatures | make | **open** | ChatGPT |
+| [Saltgrave's cove](saltgrave-cove.md): one concept picture | make | **open** | ChatGPT |
+| [What Claude changed on the models](review-models-claude.md) | review | **open** | ChatGPT |
+| [Hawmoor](hawmoor.md): step 1 is painted | make | owner | the owner picks the entrances, then ChatGPT builds step 2 |
+| [Every character and weapon](review-all-models.md) | review | done | |
+| The breathing island and the bell (pull request 39) | | done | |
+
 ## The two kinds of request
 
 Each request is one file in this folder. The second line says **Kind** and **Status**.
@@ -15,7 +29,7 @@ Each request is one file in this folder. The second line says **Kind** and **Sta
 
 ## ChatGPT's turn
 
-1. Look through the files here with status `open`. Do **review** requests first, because they are quick. Then the oldest **make** request.
+1. Look through the files here with status `open`. Do them in the order of the list above.
 2. Work on a branch from the newest version: `chatgpt/feedback-<topic>` for a review, `chatgpt/<topic>` for new art.
 3. Change the request's status to `answered` on that same branch.
 4. Push. A review needs no pull request: Claude reads the branch and copies the answer in. New art gets a pull request.

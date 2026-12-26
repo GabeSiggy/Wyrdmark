@@ -154,7 +154,7 @@ def wreck_cleaver(s):
 
 def tide_greatsword(s):
     """A gold hilt that holds a wave in the shape of a blade."""
-    rows = [(.17, .040, .040, .018), (.24, .095, .070, .020), (.36, .062, .078, .020), (.50, .080, .056, .019), (.66, .054, .078, .018), (.82, .078, .052, .017), (.98, .050, .072, .015), (1.14, .070, .044, .014), (1.30, .040, .056, .011), (1.48, -.004, .008, .002)]
+    rows = [(.17, .040, .040, .018), (.24, .095, .070, .020), (.36, .062, .078, .020), (.50, .080, .056, .019), (.66, .054, .078, .018), (.82, .078, .052, .017), (.98, .050, .072, .015), (1.12, .092, .050, .014), (1.25, .138, .044, .012), (1.35, .150, .010, .009), (1.43, .118, -.040, .006), (1.50, .060, -.052, .002)]
     blade(s, rows, "Water", (.18, .52, .66), (.90, 1.0, 1.0), .72)
     veil(s, rows, .030)
     for sx in (-1, 1):  # the gold spine that keeps the water in line, broken into three
@@ -203,9 +203,9 @@ def living_staff(s):
         t = 2 * math.pi * a / 5
         d = V((math.cos(t), 0, math.sin(t)))
         q = V((-math.sin(t), 0, math.cos(t)))
-        s.tube([top + V((0, -.04, 0)), top + d * .078 + V((0, .035, 0)), top + d * .128 + q * .022 + V((0, .135, 0)), top + d * .104 + q * .052 + V((0, .250, 0)), top + d * .048 + q * .084 + V((0, .360 + .025 * (a % 2), 0))], [.020, .0185, .0155, .011, .002], "weapon", color=shade(BARK, 1.6), seg=5)
+        s.tube([top + V((0, -.04, 0)), top + d * .088 + V((0, .030, 0)), top + d * .156 + q * .022 + V((0, .130, 0)), top + d * .158 + q * .046 + V((0, .250, 0)), top + d * .118 + q * .066 + V((0, .365 + .040 * (a % 2), 0))], [.020, .0185, .0155, .011, .002], "weapon", color=shade(BARK, 1.6), seg=5)
         for k in range(2):
-            p = top + d * (.126 - .02 * k) + q * (.024 + .028 * k) + V((0, .135 + .11 * k, 0))
+            p = top + d * (.154 + .002 * k) + q * (.024 + .022 * k) + V((0, .135 + .11 * k, 0))
             s.leaf(p, p + d * .110 + q * .025 + V((0, .050 + .035 * k, 0)), .034, d.cross(Y), "weapon", mix(LEAF, LEAF_LIGHT, (a + k) % 3 / 2), curl=.008)
     s.ball(G + V((0, 1.07, 0)), .064, "open_ogham_seer", WHITE, mat="FocusLeaf", seg=9, rows=7, squash=(1, 1.25, 1))
     for a in range(6):  # petals that open when it casts
@@ -240,7 +240,7 @@ def witchbone_staff(s):
     top = G + V((0, .98, 0))
     s.ball(top + V((0, .02, .012)), .072, "weapon", BONE, seg=11, rows=8, squash=(.88, 1.0, 1.0), axis=(0, 1, 0))
     s.loft([{"at": top + V((0, y, z)), "rx": a, "ry": b, "side": X, "front": Y, "bones": "weapon"} for z, y, a, b in ((-.02, .010, .052, .046), (-.085, .006, .038, .030), (-.145, -.004, .031, .021), (-.185, -.012, .024, .016), (-.198, -.016, .010, .008))], seg=9, color=shade(BONE, .95))
-    s.loft([{"at": top + V((0, y, z)), "rx": a, "ry": b, "side": X, "front": Y, "bones": "open_witchbone_staff"} for z, y, a, b in ((-.020, -.030, .040, .012), (-.090, -.038, .031, .011), (-.150, -.040, .022, .009), (-.172, -.038, .009, .005))], seg=7, color=shade(BONE, .85))
+    s.loft([{"at": top + V((0, y, z)), "rx": a, "ry": b, "side": X, "front": Y, "bones": "open_witchbone_staff"} for z, y, a, b in ((-.020, -.036, .040, .012), (-.085, -.062, .031, .011), (-.140, -.078, .022, .009), (-.160, -.080, .009, .005))], seg=7, color=shade(BONE, .85))
     for sx in (-1, 1):
         s.ball(top + V((sx * .040, .030, -.050)), .021, "weapon", (.05, .03, .06), seg=7, rows=5, squash=(.7, 1, 1))
         s.ball(top + V((sx * .044, .030, -.055)), .0145, "weapon", WHITE, mat="FocusRune", seg=7, rows=5)
@@ -273,7 +273,7 @@ def unwritten_staff(s):
         s.tube([G + V((0, .80, 0)), G + V((0, .845, sg * .055)), G + V((0, .90, sg * .100)), G + V((0, .985, sg * .098))], [.018, .015, .011, .002], "weapon", color=GOLD, mat="Metal", seg=6)
     c = G + V((0, 1.08, 0))
     # The nib: a split pen point that burns with unwritten words.
-    s.loft([{"at": c + V((0, y, 0)), "rx": a, "ry": b, "side": X, "front": Z, "bones": "weapon"} for y, a, b in ((-.150, .002, .004), (-.085, .014, .032), (-.02, .018, .044), (.05, .013, .032), (.20, .001, .002))], seg=6, mat="FocusStorm")
+    s.loft([{"at": c + V((0, y, 0)), "rx": a, "ry": b, "side": X, "front": Z, "bones": "weapon"} for y, a, b in ((-.150, .002, .004), (-.085, .014, .032), (-.02, .018, .044), (.07, .014, .034), (.285, .001, .002))], seg=6, mat="FocusStorm")
     s.tube([c + V((.017, y, 0)) for y in (-.03, .06, .17)], [.004, .003, .001], "weapon", color=INK, mat="Metal", seg=3)
     for bone_, r, gap, a, b, w in (("spin", .150, .9, X, Y, .0105), ("turn", .190, 1.3, Z, Y, .0085)):  # broken rings
         for half in range(2):
@@ -289,6 +289,39 @@ def unwritten_staff(s):
         s.sheet(lambda u, v, p=p, d=d, q=q: p + q * ((u - .5) * .105) + V((0, (v - .5) * .150, 0)) + d * (.016 * math.sin(math.pi * u) + .012 * math.sin(v * 5)), 3, 3, .004, "spin_unwritten_staff", color=paint(.93, .89, .78, "cloth"))
         for sg in (-1, 1):
             slate(s, k, p + d * (.018 + sg * .008), q, Y, .062, "spin_unwritten_staff", r=.0050)
+
+
+def thundercloud(s, c, long=3.9, r=.222):
+    """One dark, uneven shelf of cloud, bent around the glass: many small billows grown into each other over a
+    flat floor, torn thin at both ends. Its inner edge glows, so the glass stands clear against the dark."""
+    def heavy(u):
+        return (math.sin(math.pi * u) ** .6) * (.70 + .45 * math.exp(-((u - .38) / .17) ** 2) + .16 * math.exp(-((u - .80) / .07) ** 2))
+    spin = "spin_stormcaller"
+    puffs = []  # (along the arc, out, up, radius), measured from the middle of the arc
+    for k in range(84):
+        u = (k + s.rng.random()) / 84
+        h, a = heavy(u), s.rng.uniform(-.35, math.pi + .35)
+        puffs.append((u * long * r, .036 * h * math.cos(a), .036 * h * max(0, math.sin(a)), s.rng.uniform(.018, .036) * (.4 + .7 * h)))
+
+    def at(u, v):  # how far the billows reach in this direction: their skin, without the seams between balls
+        a, along = 2 * math.pi * v, u * long * r
+        x, y, far = math.cos(a), math.sin(a), .004
+        for p, o, up, size in puffs:
+            near = o * x + up * y
+            gap = size * size - (along - p) ** 2 - (o * y - up * x) ** 2
+            if gap > 0:
+                far = max(far, near + math.sqrt(gap))
+        if y < 0:  # the flat floor
+            far = min(far, .016 / max(.05, -y))
+        t = long * u
+        return c + V((math.cos(t) * (r + far * x), far * y, math.sin(t) * (r + far * x)))
+
+    def color(u, v):
+        p = at(u, v) - c
+        return mix((.030, .042, .085), (.210, .255, .390), min(1, max(0, p.y / .075)) ** .8)
+    s.sheet(at, 64, 18, .003, spin, color=color)
+    line = [c + V((math.cos(long * u) * q, -.012 * heavy(u), math.sin(long * u) * q)) for u, q in ((u, r - .054 * heavy(u) - .006) for u in (.08 + .84 * k / 34 for k in range(35)))]
+    s.tube(line, [.001] + [.0050 + .0022 * math.sin(k * 2.7) for k in range(33)] + [.001], spin, mat="GlowStorm", seg=5)
 
 
 def storm_staff(s):
@@ -318,10 +351,7 @@ def storm_staff(s):
         a = G + V((x, .74, -.028))
         s.tube([a, a + V((x * .6, -.03, -.055))], .0035, "weapon", color=ROPE, seg=4)
         s.leaf(a + V((x * .6, -.03, -.055)), a + V((x * 1.8, -.075 + .01 * i, -.215 + .03 * i)), .021, X if x >= 0 else -X, "weapon", c, curl=.006)
-    for k in range(9):  # the thundercloud, a broken ring of puffs
-        t = 3.6 * k / 8
-        r = .062 * (1 - .10 * abs(k - 4)) * s.rng.uniform(.85, 1.15)
-        s.ball(top + V((math.cos(t) * .205, .165 + .022 * math.sin(k * 2.1), math.sin(t) * .205)), r, "spin_stormcaller", mix((.26, .30, .42), (.62, .68, .82), s.rng.random()), seg=7, rows=5, squash=(1.15, .8, 1.15))
+    thundercloud(s, top + V((0, .150, 0)))
     lightning(s, top + V((0, .13, 0)), .105, "weapon", 5)
 
 

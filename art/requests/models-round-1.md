@@ -4,7 +4,7 @@
 
 **What and why:** your own review, [all models](../feedback/all-models.md), listed what to change on the characters and weapons. This puts those points in order. Make the parts one at a time, one pull request each, so a finished part can go into the game while you work on the next.
 
-**Who does what:** the owner plays with friends on the evening of December 26. So Claude makes the changes on what is in the game today, following your review. You review them afterwards and can redo any of them. Please leave these files alone until Claude's pull request is in `main`: `weapons.py`, `knight_body.py`, `idles.py`, `folk.py`, `npc_goban.py` and the models they build.
+**Who does what:** Claude made the changes on what is in the game today (see [the review request](review-models-claude.md)). The Wispmire creatures are yours.
 
 **Your part, in this order**
 
