@@ -32,11 +32,11 @@ func _ready() -> void:
 	Scenery.block_round(self, 0.8, 3.2, Vector3.ZERO)
 	var s := Sculpt.new(33)
 	var gold := Color(1.0, 0.78, 0.36)
-	Props.standing_stone(s, Vector3.ZERO, 3.6, 1.5, Props.STONE, "runes", gold)
-	# Three shields for the three roles.
+	Props.standing_stone(s, Vector3.ZERO, 3.6, 1.5, Props.STONE, "vows", gold)
+	# Three little oath posts, one ribbon colour for each role.
 	for i in 3:
 		var c: Color = [Color(0.25, 0.4, 0.6), Color(0.35, 0.55, 0.3), Color(0.65, 0.25, 0.2)][i]
-		Props.shield(s, Vector3(-0.75 + i * 0.75, 0.42, 0.85 + (0.15 if i == 1 else 0.0)), 0.36, c, Color(0.85, 0.8, 0.66), Vector3(-20, 0, 0))
+		CourtProps.oath_post(s, Vector3(-0.95 + i * 0.95, 0, 0.95 + (0.15 if i == 1 else 0.0)), 0, 1.7, i * 4, c)
 	s.commit(self)
 	Greybox.label(self, "GROUP DRILL\nPractise your role with stand-in allies", Vector3(0, 4.3, 0), 30)
 

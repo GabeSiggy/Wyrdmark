@@ -37,7 +37,7 @@ func _build_arch() -> void:
 		for i in 14:
 			var a := TAU * (i + 0.5) / 14.0
 			s.begin(Vector3(cos(a) * 1.62, sin(a) * 1.62, 0.325), 0.0, 1.0, Vector2(0, rad_to_deg(a) - 90.0))
-			RuneShapes.rune(s, i + face * 5, Vector3.ZERO, 0.32, open_glow, 0.14)
+			VowMarks.mark(s, i + face * 5, Vector3.ZERO, 0.32, open_glow, 0.1)
 			s.end()
 		s.end()
 	s.commit(self, 0.0, 1.6)

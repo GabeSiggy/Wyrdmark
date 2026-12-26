@@ -28,7 +28,7 @@ func _ready() -> void:
 	for side in 4:
 		carving.begin(Vector3.ZERO, side * 90.0)
 		var wide := side % 2 == 0
-		RuneShapes.ogham(carving, Vector3(0, 0.8, 0.45 if wide else 0.7), 2.0, Color.WHITE, 0.3 if wide else 0.16)
+		VowMarks.ogham(carving, Vector3(0, 0.8, 0.45 if wide else 0.7), 2.0, Color.WHITE, 0.3 if wide else 0.16)
 		carving.box(Vector3(1.32 if wide else 0.86, 0.14, 0.05), Vector3(0, 2.05, 0.41 if wide else 0.64), Color.WHITE)
 		carving.end()
 	_rune.mesh = carving.mesh()

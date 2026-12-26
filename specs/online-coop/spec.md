@@ -35,7 +35,7 @@ Play Wyrdmark with up to 4 friends over the internet. One friend **hosts** (thei
 - **N4 Five max** (3 until 2026-12-25)**.** GIVEN 5 players are connected WHEN a 6th tries to join THEN they are refused with "The party is full (5 players)".
 - **N5 No joining mid-dungeon.** GIVEN the host is inside a dungeon WHEN someone tries to join THEN they are refused with "Your friend is in a dungeon. Join when they are back in town." \[Guess\]
 - **N6 Version check.** GIVEN a friend runs a different game version WHEN they join THEN they are refused with a message naming both versions.
-- **N7 Leaving.** GIVEN a party WHEN a client leaves or drops THEN everyone else sees "<name> left the party", their character disappears and `party_size` drops (enemies already spawned keep their health) \[Guess\]. WHEN the host leaves THEN clients see "The host closed the party" and go back to the Training Yard solo.
+- **N7 Leaving.** GIVEN a party WHEN a client leaves or drops THEN everyone else sees "<name> left the party", their character disappears and `party_size` drops (enemies already spawned keep their health) \[Guess\]. WHEN the host leaves, closes the game or drops, also in a dungeon, THEN clients see "The host closed the party" and go back to Hawmoor solo.
 
 ### Moving together
 
@@ -129,7 +129,7 @@ This is why levels must build the same enemies on every machine (party size is s
 
 "Unreliable" messages can be lost; the next one 50 ms later replaces them. "Reliable" ones always arrive, in order.
 
-A game that is loading reads no messages. If the 20-a-second updates keep coming, the computer's small waiting room for messages overflows and some reliable ones are lost too. A lost one is only sent again after a wait based on how slowly the friend answered before, and a loading game answers very slowly. Every later message waits in line behind it, up to 20 seconds in our tests. So unreliable messages only go to friends who have said they loaded the same level (N29).
+A game that is loading reads no messages. If the 20-a-second updates keep coming, the computer's small waiting room for messages overflows and some reliable ones are lost too. A lost one is only sent again after a wait based on how slowly the friend answered before, and a loading game answers very slowly. Every later message waits in line behind it, up to 20 seconds in our tests. So unreliable messages only go to friends who have said they loaded the same level (N29). A game says so two frames after the level is built, not while it is still being built, because the message leaves at once.
 
 ### Scene changes
 

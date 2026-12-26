@@ -28,7 +28,7 @@ func _ready() -> void:
 	var s := Sculpt.new(44)
 	for x: float in [-2.9, 2.9]:
 		s.box(Vector3(0.3, 5.1, 0.3), Vector3(x, 2.55, 0), Props.DARK_WOOD, Vector3.ZERO, Vector2(0.8, 0.8))
-		Props.dragon_head(s, Vector3(x, 5.05, 0), signf(x), 0.8, Props.DARK_WOOD.lightened(0.08))
+		CourtProps.antler(s, Vector3(x, 5.05, 0), signf(x), 0.8)
 	for i in 7:
 		s.box(Vector3(5.7, 0.48, 0.14), Vector3(0, 1.55 + i * 0.49, -0.02), s.vary(Color(0.2, 0.15, 0.11), 0.1))
 	for y: float in [1.22, 4.78]:

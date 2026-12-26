@@ -48,7 +48,7 @@ func _ready() -> void:
 			var p := Vector3(side * (0.95 - t * 0.12 + sin(t * 20.0) * 0.06 - smoothstep(0.86, 1.0, t) * 0.5), 0.4 + t * 3.9, 0.42)
 			s.quad(last + Vector3(-0.035, 0, 0), last + Vector3(0.035, 0, 0), p + Vector3(0.035, 0, 0), p + Vector3(-0.035, 0, 0), gold)
 			last = p
-	RuneShapes.row(s, 1, 4, Vector3(0, 0.75, 0.42), 0.4, 0.36, gold)
+	VowMarks.row(s, 1, 4, Vector3(0, 0.75, 0.42), 0.4, 0.36, gold)
 	s.layer = Sculpt.Layer.SOLID
 	for i in 7:
 		s.box(Vector3(1.3, 0.05, 0.03), Vector3(s.rng.randf_range(-0.1, 0.1), 0.72 + i * 0.08, 0.425), Color(0.12, 0.12, 0.14), Vector3(0, 0, s.rng.randf_range(-24, 24)))

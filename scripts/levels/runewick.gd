@@ -1,9 +1,9 @@
 extends Node3D
-## Runewick, the harbour hub town (specs/hub-town). Every session starts here and every run
+## Hawmoor, the harbour hub town (specs/hub-town; "runewick" in file names and saves). Every session starts here and every run
 ## ends here. This script owns the layout, the collision and everything you can use. What the
 ## town looks like is in scripts/scenery/runewick_scenery.gd (specs/environment-art).
-## Layout: the quay and harbour to the south (+Z), Rune Square in the middle, the Portal
-## Circle to the north (-Z), Market Row east (+X), the Carver's Workshop west (-X), and the
+## Layout: the quay and harbour to the south (+Z), Oathtree Green in the middle, the Portal
+## Circle to the north (-Z), Market Row east (+X), the Enchanter's Workshop west (-X), and the
 ## Dummy Yard north-west.
 
 ## Where friends arrive on the quay (H4). The co-op code places remote players here too.
@@ -13,7 +13,7 @@ var player: Player
 var hud: Hud
 var window: HubWindow
 
-## Longhouses: where, and which way the door faces.
+## Round houses: where, and which way the door faces.
 const HOUSES: Array = [
 	[Vector3(-12, 0, 12), 0.0], [Vector3(12, 0, 12), 0.0],
 	[Vector3(-30, 0, 12), 0.0], [Vector3(30, 0, 12), 0.0],
@@ -38,7 +38,7 @@ func _ready() -> void:
 	window.add_to_group(&"hub_window")
 	add_child(window)
 	_spawn_local_player()
-	Game.announce("Hawmoor. Portals north, market east, Enchanter's Workshop west, dummies north-west, class stones north-east, Weekly Board by the great stone.", Color(1.0, 0.85, 0.5))
+	Game.announce("Hawmoor. Portals north, market east, Enchanter's Workshop west, dummies north-west, class stones north-east, Weekly Board by the Oathtree.", Color(1.0, 0.85, 0.5))
 	if Settings.tutorial_active() and not Net.is_online():
 		Game.announce("New here? Take the Training Yard portal for a short tutorial.", Color(0.5, 0.95, 1.0))
 
@@ -75,16 +75,16 @@ func _build_harbour() -> void:
 
 
 func _build_square() -> void:
-	# The great carved rune-stone in the middle of the square.
-	Scenery.block_round(self, 1.2, 5.5, Vector3.ZERO)
-	Greybox.label(self, "OATHTREE GREEN", Vector3(0, 7.4, 0), 64)
+	# The Oathtree in the middle of the green.
+	Scenery.block_round(self, CourtProps.TRUNK, 7.0, Vector3.ZERO)
+	Greybox.label(self, "OATHTREE GREEN", Vector3(0, 6.6, 3.0), 64)
 	# A signpost naming every place, facing the quay.
 	Scenery.block_round(self, 0.12, 3.2, Vector3(4, 0, 7))
 	Greybox.label(self, "North: Portal Circle\nEast: Market Row\nWest: Enchanter's Workshop\nNorth-west: Dummy Yard\nNorth-east: Class Stones", Vector3(4, 3.9, 7.2), 30)
 	# Benches to rest on (C works anywhere; these just look the part).
 	for p: Vector3 in [Vector3(-6, 0, 6), Vector3(6, 0, -6), Vector3(-6, 0, -6)]:
 		Scenery.block(self, Vector3(2.4, 0.5, 0.7), p + Vector3(0, 0.25, 0))
-	# The Weekly Board beside the rune-stone (H21).
+	# The Weekly Board beside the Oathtree (H21).
 	var weekly := HubWeeklyBoard.new()
 	add_child(weekly)
 	weekly.position = Vector3(-5, 0, 3)
@@ -98,7 +98,8 @@ func _build_square() -> void:
 
 func _build_houses() -> void:
 	for h: Array in HOUSES:
-		Scenery.block(self, Vector3(9, 3, 5), (h[0] as Vector3) + Vector3(0, 1.5, 0), h[1])
+		for room: Array in CourtProps.ROOMS:
+			Scenery.block_round(self, room[1], room[2], (h[0] as Vector3) + (room[0] as Vector3).rotated(Vector3.UP, deg_to_rad(h[1])))
 
 
 func _build_portal_circle() -> void:
@@ -137,12 +138,12 @@ func _build_market() -> void:
 	Greybox.label(self, "MARKET ROW", Vector3(18, 5.0, -3.5), 56)
 	var mats := VendorStall.new()
 	mats.vendor_id = "materials"
-	mats.awning_color = Color(0.25, 0.4, 0.6)
+	mats.awning_color = CourtProps.MOSS_GREEN
 	add_child(mats)
 	mats.position = Vector3(15, 0, -4.5)
 	var recipes := VendorStall.new()
 	recipes.vendor_id = "recipes"
-	recipes.awning_color = Color(0.65, 0.3, 0.2)
+	recipes.awning_color = CourtProps.MADDER
 	add_child(recipes)
 	recipes.position = Vector3(21, 0, -4.5)
 	# Crates and barrels.

@@ -17,7 +17,7 @@ func _ready() -> void:
 	s.box(Vector3(0.75, 0.24, 0.55), Vector3(0.35, 1.22, 0), Props.STONE, Vector3(0, 12, 0), Vector2(0.92, 0.9))
 	s.layer = Sculpt.Layer.GLOW
 	s.begin(Vector3(0.35, 1.345, 0.17), 12.0, 1.0, Vector2(-90, 0))
-	RuneShapes.row(s, 2, 2, Vector3.ZERO, 0.34, 0.3, Props.RUNE_BLUE)
+	VowMarks.row(s, 2, 2, Vector3.ZERO, 0.34, 0.3, Props.RUNE_BLUE)
 	s.end()
 	s.layer = Sculpt.Layer.SOLID
 	for i in 3:
