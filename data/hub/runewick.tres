@@ -35,13 +35,19 @@ salvage_bonus_chance = {
 "Purple": {"Threadlight": 0.25}
 }
 enchant_recipes = {
-"Enchant Chest: Tidebound": {"cost": {"Rune Dust": 5}, "effect": "+40 Versatility. Tidebound set piece.", "slot": "Chest"},
-"Enchant Feet: Tidebound": {"cost": {"Rune Dust": 5}, "effect": "+40 Haste. Tidebound set piece.", "slot": "Feet"},
-"Enchant Hands: Tidebound": {"cost": {"Rune Dust": 5}, "effect": "+40 Crit. Tidebound set piece.", "slot": "Hands"},
-"Enchant Legs: Tidebound": {"cost": {"Rune Dust": 5}, "effect": "+40 Mastery. Tidebound set piece.", "slot": "Legs"},
-"Enchant Waist: Undertow Coil": {"cost": {"Drowned Salt": 2, "Rune Dust": 15, "Sigil Shards": 3, "Threadlight": 1}, "effect": "Brannoc's best-in-slot recipe (effect not designed yet).", "slot": "Waist"},
-"Enchant Weapon: Rune-Eater's Hunger": {"cost": {"Drowned Salt": 2, "Rune Dust": 15, "Sigil Shards": 3, "Threadlight": 1}, "effect": "Morrigh's best-in-slot recipe (effect not designed yet).", "slot": "Weapon"},
-"Enchant Head: Stormbrand Crown": {"cost": {"Drowned Salt": 2, "Rune Dust": 15, "Sigil Shards": 3, "Threadlight": 1}, "effect": "Corran's best-in-slot recipe (effect not designed yet).", "slot": "Head"}
+"Enchant Chest: Tidebound": {"cost": {"Rune Dust": 5}, "set": "Tidebound", "slot": "Chest", "stats": {"Versatility": 40}},
+"Enchant Feet: Tidebound": {"cost": {"Rune Dust": 5}, "set": "Tidebound", "slot": "Feet", "stats": {"Haste": 40}},
+"Enchant Hands: Tidebound": {"cost": {"Rune Dust": 5}, "set": "Tidebound", "slot": "Hands", "stats": {"Crit": 40}},
+"Enchant Legs: Tidebound": {"cost": {"Rune Dust": 5}, "set": "Tidebound", "slot": "Legs", "stats": {"Mastery": 40}},
+"Enchant Waist: Undertow Coil": {"cost": {"Drowned Salt": 2, "Rune Dust": 15, "Sigil Shards": 3, "Threadlight": 1}, "slot": "Waist", "stats": {"Mastery": 70, "Haste": 40}},
+"Enchant Weapon: Rune-Eater's Hunger": {"cost": {"Drowned Salt": 2, "Rune Dust": 15, "Sigil Shards": 3, "Threadlight": 1}, "slot": "Weapon", "stats": {"Might": 70, "Crit": 40}},
+"Enchant Head: Stormbrand Crown": {"cost": {"Drowned Salt": 2, "Rune Dust": 15, "Sigil Shards": 3, "Threadlight": 1}, "slot": "Head", "stats": {"Haste": 70, "Crit": 40}}
+}
+enchant_sets = {
+"Tidebound": {
+2: {"effects": {"soaked_power": 0.05}, "text": "+5% damage to Soaked enemies and healing on Soaked friends"},
+4: {"effects": {"water_heal": 0.01}, "text": "standing in water heals 1% of your health every second"}
+}
 }
 default_enchant_cost = {
 "Rune Dust": 10,

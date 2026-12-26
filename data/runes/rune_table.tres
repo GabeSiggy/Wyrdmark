@@ -7,26 +7,26 @@ script = ExtResource("1_runes")
 runes = Array[Dictionary]([{
 "name": "Fire",
 "kind": "element",
-"min": 2.0,
-"max": 4.0,
+"min": 1.2,
+"max": 2.4,
 "unit": "%"
 }, {
 "name": "Frost",
 "kind": "element",
-"min": 2.0,
-"max": 4.0,
+"min": 1.2,
+"max": 2.4,
 "unit": "%"
 }, {
 "name": "Storm",
 "kind": "element",
-"min": 2.0,
-"max": 4.0,
+"min": 1.2,
+"max": 2.4,
 "unit": "%"
 }, {
 "name": "Earth",
 "kind": "element",
-"min": 2.0,
-"max": 4.0,
+"min": 1.2,
+"max": 2.4,
 "unit": "%"
 }, {
 "name": "Stamina",
@@ -176,8 +176,16 @@ twists = {
 "plain": "Fire and haste blended.",
 "twisted": "Each spell cast adds a Burning stack on you. Stacks fade 1 per second while moving, 0.5 standing still.",
 "overcharged": "Max stats, plus Burning.",
-"blessed": "Max stats, plus a stacking fire buff on crit.",
-"mythic": "Rebirth: a random proc opens a 20s window. Dying to fire in it revives you at full health and mana with a 10s crit damage buff. 15 min cooldown."
+"blessed": "Max stats. Your crits stoke an ember: more Fire damage for 8s, stacking up to 5 times.",
+"mythic": "Rebirth: each cast has a 2% chance to open a 20s window in which your casts set you Burning. Die while Burning and you rise with full health and mana, and your crits hit harder for 10s. Once every 15 minutes."
+}
+}
+twist_effects = {
+"Fire+Haste": {
+"twisted": [&"burning"],
+"overcharged": [&"burning"],
+"blessed": [&"ember"],
+"mythic": [&"rebirth"]
 }
 }
 default_twists = {

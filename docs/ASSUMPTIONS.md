@@ -458,3 +458,18 @@ These replace the slot parts of A160 and A169.
 | A237 | Menhir Shot heals if it hits an ally and hurts if it hits an enemy. | `ogham_seer_combat.gd` | New |
 | A238 | A Slate with a pattern always gives its bonus. A Knight or Seer mix with no pattern still does each rune's effect. | `rune_slate.gd` `pattern` | New |
 | A239 | All new spenders are open from the start. None has to be earned. | `data/classes/*.tres` `pool` | New |
+
+## Gear stats in fights (added 2026-12-26, `specs/gearing/spec.md` R17 to R24)
+
+| # | Assumption | Where | Status |
+| --- | --- | --- | --- |
+| A360 | Every rarity has its own item level (White 95 to Cyan 115), and a Mark adds +2 per level above Mark 1 instead of +5 and then +2. | `gear_stats.tres`, `marks.tres` | New |
+| A361 | How strong 100 points of each stat are, and what Mastery does for each class. Finished Blue gear ends about 20% above the old Best in slot. | `gear_stats.tres` | New |
+| A362 | Heals can crit, but only by the Crit your gear gives. | `class_combat.gd` `heal_unit` | New |
+| A363 | Element vows are 1.2% to 2.4% (was 2% to 4%), and give half on hits of another element so every class can use them. | `rune_table.tres`, `gear_stats.tres` | New |
+| A364 | Water weakens Fire vows to a quarter on Soaked enemies and helps Frost and Storm. Peat helps Earth and Fire. | `gear_stats.tres` | New |
+| A365 | The three boss enchants that said "not designed yet" have stand-in stats until the new boss loot is designed. | `data/hub/runewick.tres` | New |
+| A366 | Phoenix: any ability on the global cooldown adds Burning, not only fire ones. Blessed gives +0.6% Fire a crit, up to +3%. Rebirth gives +25% crit damage and works once every 15 minutes. | `gear_stats.tres`, `vow_effects.gd` | New |
+| A367 | You can enchant and swear vows on gear you wear. | `workshop_bench.gd`, `carving_panel.gd` | New |
+| A368 | Old saves: item levels rise to the rarity's level, and element vows shrink by 40% to match the new range. | `gear_item.gd` `bring_up_to_date` | New |
+| A369 | Gear power keeps growing past item level 115, up to 115% at 130, so high Marks still reward you. | `progression_tuning.gd` | New |

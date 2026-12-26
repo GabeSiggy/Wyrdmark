@@ -50,8 +50,8 @@ extends Resource
 @export var maelstrom_max_arcs: int = 4
 @export var water_seconds_to_soak: float = 2.0
 ## Water douses fire (dungeon spec D25): becoming Soaked removes these auras, and they can't be
-## applied while Soaked. Burning is the Phoenix rune's stack; future fire debuffs go here too.
-@export var fire_auras: Array[StringName] = [&"burning"]
+## applied while Soaked. Both come from the Phoenix bargain; future fire debuffs go here too.
+@export var fire_auras: Array[StringName] = [&"burning", &"phoenix_ember"]
 
 @export_group("Call the Thunderhead (Slate spender)")
 @export var spark_strike_damage: float = 1200.0

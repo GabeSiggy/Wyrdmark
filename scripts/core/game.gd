@@ -185,6 +185,12 @@ func gear_power(t: CombatTuning) -> float:
 	return t.gear_tier_power[clampi(gear_tier, 0, t.gear_tier_power.size() - 1)]
 
 
+## Stats, enchants and vows of worn gear. The F7 testing tiers stand for finished gear, so they add
+## nothing on top (gearing spec R18.5).
+func gear_stats(for_class: StringName) -> GearStats:
+	return equipment.stats(for_class) if gear_tier < 0 else GearStats.new()
+
+
 func gear_label(t: CombatTuning) -> String:
 	if gear_tier < 0:
 		return "Worn gear (score %.1f)" % equipment.gear_score()
@@ -211,6 +217,17 @@ func equip_from_bag(index: int) -> bool:
 func upgrade_tag(item: Dictionary) -> String:
 	var up := equipment.upgrade_amount(item)
 	return " [color=#6f6]▲ +%d[/color]" % up if up > 0 else ""
+
+
+## R22.2: how a piece compares with what you wear in its slot, or "".
+func compare_text(item: Dictionary) -> String:
+	return GearStats.difference_text(item, equipment.item_in(String(item.get("slot", ""))))
+
+
+## Call after an enchant or vow changed: saves, and updates fights if the piece is worn.
+func gear_changed_by_hand() -> void:
+	save_progress()
+	gear_changed.emit()
 
 
 ## WG6.2: a boss died this run.
@@ -605,7 +622,7 @@ func give_test_rune_kit() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	var table := load("res://data/runes/rune_table.tres") as RuneTable
-	var piece := {"kind": "gear", "name": "Test Vow Bracers", "rarity": "Green", "slot": "Wrists", "item_level": 100, "stats": ""}
+	var piece := {"kind": "gear", "name": "Test Vow Bracers", "rarity": "Green", "slot": "Wrists", "item_level": 100, "rolls": {}}
 	var ok := bag.add(piece)
 	for i in 4:
 		var r: String = table.runes[rng.randi_range(0, table.runes.size() - 1)]["name"]

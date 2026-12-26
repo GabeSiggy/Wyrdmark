@@ -17,8 +17,8 @@ extends Resource
 }
 ## WG3.2: gear score -> power. Straight lines between points; flat past the ends.
 ## Power multiplies damage; max health is multiplied by 0.5 + 0.5 x power (as the F7 tiers did).
-@export var power_curve_scores: Array[float] = [95.0, 100.0, 105.0, 110.0, 115.0]
-@export var power_curve_values: Array[float] = [0.5, 0.6, 0.75, 0.9, 1.0]
+@export var power_curve_scores: Array[float] = [95.0, 100.0, 105.0, 110.0, 115.0, 130.0]
+@export var power_curve_values: Array[float] = [0.5, 0.6, 0.75, 0.9, 1.0, 1.15]
 ## WG10: gear track milestones (score and name).
 @export var track_scores: Array[float] = [95.0, 100.0, 105.0, 110.0, 115.0]
 @export var track_names: Array[String] = ["Starter", "Normal geared", "Ready for Mark 1", "Mark geared", "Best in slot (needs enchants and vows)"]

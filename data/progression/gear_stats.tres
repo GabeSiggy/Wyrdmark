@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="GearTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/gear_tuning.gd" id="1_gear"]
+
+[resource]
+script = ExtResource("1_gear")
+rarity_item_level = Dictionary[String, int]({
+"White": 95,
+"Green": 100,
+"Blue": 105,
+"Purple": 110,
+"Orange": 110,
+"Cyan": 115
+})
+rolled_stats = Dictionary[String, int]({
+"White": 1,
+"Green": 2,
+"Blue": 2,
+"Purple": 2,
+"Orange": 2,
+"Cyan": 2
+})
+mastery_per_100 = Dictionary[StringName, float]({
+&"barrow_knight": 0.06,
+&"ogham_seer": 0.08,
+&"stormcaller": 0.03
+})
+mastery_text = Dictionary[StringName, String]({
+&"barrow_knight": "healing on yourself",
+&"ogham_seer": "healing on badly hurt friends",
+&"stormcaller": "lightning damage to Soaked enemies"
+})
+element_schools = Dictionary[String, PackedStringArray]({
+"Earth": PackedStringArray("nature", "stone"),
+"Fire": PackedStringArray("fire"),
+"Frost": PackedStringArray("water", "frost"),
+"Storm": PackedStringArray("lightning")
+})
+element_on_soaked = Dictionary[String, float]({
+"Fire": 0.25,
+"Frost": 1.1,
+"Storm": 1.2
+})
+element_on_peat = Dictionary[String, float]({
+"Earth": 1.25,
+"Fire": 1.25
+})

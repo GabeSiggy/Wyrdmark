@@ -67,10 +67,18 @@ static func recipe_cost(data: HubData, recipe: String) -> Dictionary:
 	return data.default_enchant_cost
 
 
+## What a recipe gives, read from its numbers so the text can't be wrong (R20.2).
 static func recipe_effect(data: HubData, recipe: String) -> String:
-	if data.enchant_recipes.has(recipe):
-		return String(data.enchant_recipes[recipe].get("effect", ""))
-	return "Effect not designed yet."
+	var r: Dictionary = data.enchant_recipes.get(recipe, {})
+	var parts: Array[String] = []
+	var stats: Dictionary = r.get("stats", {})
+	for stat: String in stats:
+		parts.append("+%d %s" % [int(stats[stat]), stat])
+	if r.has("text"):
+		parts.append(String(r["text"]))
+	if r.has("set"):
+		parts.append("part of the %s set" % r["set"])
+	return ", ".join(parts) + "." if not parts.is_empty() else "Effect not designed yet."
 
 
 static func can_afford(bag: Bag, cost: Dictionary) -> bool:
@@ -106,14 +114,18 @@ static func spend(bag: Bag, mat: String, count: int) -> bool:
 	return true
 
 
-## Puts a known recipe on the gear piece at index (H15, R6.2, R6.3). A piece that already has
-## an enchant needs confirmed = true and otherwise returns "confirm".
+## Puts a known recipe on the gear piece at index in the bag (H15).
 static func enchant(data: HubData, bag: Bag, known: Array, index: int, recipe: String, confirmed: bool = false) -> Dictionary:
-	if not (recipe in known):
-		return {"ok": false, "message": "You don't know %s yet." % ShownNames.of(recipe)}
 	if index < 0 or index >= bag.items.size() or bag.items[index].get("kind") != "gear":
 		return {"ok": false, "message": "Pick a gear piece to enchant."}
-	var item := bag.items[index]
+	return enchant_item(data, bag, known, bag.items[index], recipe, confirmed)
+
+
+## Puts a known recipe on a piece in the bag or worn (H15, R6.2, R6.3). A piece that already has
+## an enchant needs confirmed = true and otherwise returns "confirm".
+static func enchant_item(data: HubData, bag: Bag, known: Array, item: Dictionary, recipe: String, confirmed: bool = false) -> Dictionary:
+	if not (recipe in known):
+		return {"ok": false, "message": "You don't know %s yet." % ShownNames.of(recipe)}
 	var slot := recipe_slot(data, recipe)
 	if String(item.get("slot", "")) != slot:
 		return {"ok": false, "message": "%s only goes on %s gear." % [ShownNames.of(recipe), slot]}
@@ -127,6 +139,5 @@ static func enchant(data: HubData, bag: Bag, known: Array, index: int, recipe: S
 		return {"ok": false, "confirm": true, "message": "%s already has %s. Replace it?" % [ShownNames.of_item(item), ShownNames.of(old)]}
 	for mat: String in cost:
 		spend(bag, mat, int(cost[mat]))
-	# Spending can remove emptied material stacks, so find the piece again.
 	item["enchant"] = recipe
 	return {"ok": true, "message": "Enchanted %s with %s." % [ShownNames.of_item(item), ShownNames.of(recipe)]}
