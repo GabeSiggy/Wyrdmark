@@ -108,7 +108,7 @@ The Saltgrave spec lists "Hard extras" per boss (Brannoc's Undertow pulls piles,
 
 ## Requirements
 
-- **L1 Pick a Mark.** GIVEN the player is at the Mark Stone in the Training Yard, WHEN they press E, THEN the chosen Mark goes up by 1, wrapping from the highest unlocked Mark back to 1, and the Saltgrave Mark portal shows the chosen Mark.
+- **L1 Pick a Mark.** GIVEN the player is at the Mark Stone in the Training Yard, WHEN they press E, THEN the chosen Mark goes up by 1, wrapping from the highest unlocked Mark back to 1, and the Saltgrave Mark portal shows the chosen Mark. In Hawmoor the stone beside the drowned bell also offers Normal (hub-town H27).
 - **L2 Unlocks.** GIVEN a new save, WHEN the player opens the Mark Stone, THEN Mark 1 is available. GIVEN a timed clear of Mark N with an upgrade U, WHEN the run ends, THEN Marks up to min(N + U, max Mark) are unlocked and stay unlocked.
 - **L3 Tier scaling.** GIVEN a run at Mark N ≥ 1, WHEN enemies and bosses spawn, THEN their health is multiplied by `mark1_health × health_growth^(N−1)` and their damage by `mark1_damage × damage_growth^(N−1)`, on top of party-size scaling. GIVEN Normal, THEN neither multiplier applies.
 - **L4 Par timer.** GIVEN a Mark run, WHEN the tracker updates, THEN it shows the Mark, the time used (including death penalties), the par time and the affixes, and says OVER PAR once over par.

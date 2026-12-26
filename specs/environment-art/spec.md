@@ -83,7 +83,7 @@ Added 2026-12-26, after measuring what a frame draws. A **triangle** is the smal
 
 ### Places
 
-- **E10 Hawmoor.** GIVEN a player arrives, THEN they can see the harbour, the Oathtree and the Portal Circle's glow from the quay, and every shop and bench is a different shape you can recognise.
+- **E10 Hawmoor.** GIVEN a player arrives, THEN they can see the harbour, the Oathtree and the drowned bell at the end of the street from the quay, and every shop and bench is a different shape you can recognise.
 - **E11 Training Yard.** GIVEN the yard, THEN a palisade shows where it ends, and each practice area has its own ground.
 - **E12 Straw dummies.** Training dummies look like straw dummies, and the ones that hit back look different from the ones that don't.
 - **E13 Saltgrave Barrow.** GIVEN the seven areas, THEN each has its own colours and landmark, so a player can say where they are from one look.
