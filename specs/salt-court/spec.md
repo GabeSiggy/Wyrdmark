@@ -38,6 +38,14 @@ Three we have, four new. The new ones have one idea each. Their abilities and nu
 
 Class identity rule I12, on purpose: Senan and Brannoc are wet and suit lightning. The Nine suit whoever can interrupt. The Tollman punishes careless area damage. Dahan suits long range and quick feet. Corran's court starts dry and ends wet.
 
+**Other ideas, if Gabriel doesn't like one of the four [Guess]:**
+
+- **The Sluice-Keeper**, chained to the gate wheel. A different take on Senan.
+- **The Saltwife**, who pickled the dead for burial and never stopped. Brine that poisons slowly.
+- **The Bell-Ringer**, who rang for a feast when it should have been the flood. Rings of sound, and townsfolk who dance to them.
+- **A seller at the Tide Market**, who sells places on boats that never left.
+- **Corran's daughter**, who holds the key. The gates open when she falls, so your own win breaks the dam. She could take Dahan's place.
+
 ## The living city
 
 The drowned in the streets go about their day: they sweep, carry, haggle and pray. They ignore you [Guess]. Two things turn them: hurting one, or the bell. After each boss in part 2 the bell tolls once, and one more quarter turns on you. So the city gets more dangerous in the order you choose.
