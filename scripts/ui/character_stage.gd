@@ -1,6 +1,6 @@
 class_name CharacterStage
 extends Node3D
-## The 3D turntable that shows one character, shared by the creation screen (cosmetics K3) and the
+## The hawthorn gate with your character turning in it (character-select CH10), shared by the creation screen (cosmetics K3) and the
 ## select screen (character-select CH1). Drag with the mouse, or hold Q / E, to turn it.
 
 var preview: ClassModel
@@ -9,13 +9,7 @@ var _dragging: bool = false
 
 
 func _ready() -> void:
-	Greybox.environment(self, Color(0.16, 0.2, 0.3), Color(0.5, 0.52, 0.55), 0.01, 1.1)
-	Greybox.pillar(self, 2.2, 0.2, Vector3(0, -0.2, 0), Color(0.38, 0.4, 0.42))
-	for x: float in [-3.2, 3.2]:
-		Greybox.pillar(self, 0.45, 3.2, Vector3(x, 0, -2.5), Color(0.42, 0.44, 0.47))
-		var rune := BoxMesh.new()
-		rune.size = Vector3(0.1, 0.7, 0.05)
-		Greybox.prop(self, rune, Vector3(x, 2.0, -2.05), Color(0.4, 0.9, 1.0), 3.0)
+	HawthornGate.build(self)
 	var cam := Camera3D.new()
 	cam.fov = 40.0
 	add_child(cam)

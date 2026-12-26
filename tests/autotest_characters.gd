@@ -73,6 +73,7 @@ func run() -> void:
 	Game.store = CharacterStore.new(FOLDER)
 	await open_select()
 	expect(in_scene(Cosmetics.CREATION_SCENE), "CH4 with no characters the creation screen opens")
+	expect(scene().find_child("HawthornGate", true, false) != null, "CH10 the character stands at the hawthorn gate")
 	expect(scene().find_children("*", "Button", true, false).all(func(b: Button) -> bool: return b.text != "Back"), "CH4 the first character has no Back button")
 
 	write_old_save()
