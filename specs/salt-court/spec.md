@@ -110,7 +110,7 @@ Gabriel, 2026-12-26: a fence you slowly become friends with until he does it for
 - **SC7 The townsfolk.** GIVEN a calm townsperson, WHEN you walk past, THEN nothing happens. WHEN an area attack hits one once, THEN they run. WHEN you hurt them again, THEN those in sight turn on you. Tab targeting and chains skip calm townsfolk. Enemy packs are separate and always hostile.
 - **SC8 The bell.** GIVEN part 2, WHEN one of its bosses dies, THEN the bell tolls and one more quarter turns.
 - **SC9 The dam breaks.** GIVEN part 2, WHEN its third boss dies, THEN the sea wall cracks in plain sight and a boat waits. WHEN the party leaves or stays, THEN the wall breaks. From every street there is a way up to a roof in less time than the water needs. The time is a number in data.
-- **SC10 The water doesn't kill a run.** GIVEN the flood, WHEN a player is caught by the water, THEN they are carried to the last dry roof they stood on and lose some health. They don't die.
+- **SC10 Falling in.** GIVEN the flood, WHEN a player falls in between fights, THEN they are carried to the last dry roof and lose a little health, and they don't die. GIVEN Dahan's or Corran's fight, WHEN a player falls in, THEN they lose 35% of max health, and drown if they had 35% or less. (The 35% and drowning: Gabriel, 2026-12-26, for Dahan. Using it for Corran, and the softer rule elsewhere: [Guess])
 - **SC11 The streets are gone.** GIVEN the dam has broken, THEN the streets are under water until the run ends, and the ways between places are roofs, planks and bridges.
 - **SC12 The last stand.** GIVEN Corran's fight, WHEN a phase starts, THEN the sea is one step higher and the dry floor smaller.
 - **SC13 All sizes.** GIVEN 1 to 5 players, THEN every part can be cleared. Solo keeps the rule that a death reversed by a life-saving proc never fails the fight.
@@ -131,7 +131,7 @@ Gabriel, 2026-12-26: a fence you slowly become friends with until he does it for
 - **SC28 Hidden merchants.** GIVEN a run, THEN one or two hidden merchants are in it and no map or marker shows them. (Gabriel asked whether we should; which and how many: [Guess])
 - **SC29 Never power.** Hidden merchants sell looks, toys and titles for Drowned Salt, and nothing that makes you stronger, so nobody needs a guide to keep up. [Guess]
 - **SC30 The jar is a sneak toy.** GIVEN the Saltwife's jar, WHEN you use it (once per run), THEN townsfolk who have turned take you for one of their own for about 20 seconds. It ends if you attack, and it doesn't fool bosses. The tally (SC5) still asks for some packs. (Gabriel asked for the sneaking; the limits are [Guess])
-- **SC31 The Raftman helps.** GIVEN the flood, WHEN you throw the Raftman a rope in time, THEN in Corran's fight he picks up players who fall in, and once per fight brings his raft in as dry ground. He deals no damage. (Gabriel asked for his help; how he helps is [Guess])
+- **SC31 The Raftman helps.** GIVEN the flood, WHEN you throw the Raftman a rope in time, THEN in the last two fights he brings back players who drown, a limited number of times. On his last rope he yells "I am all out of rope!" (Gabriel). How many: 1 to 3 by party size, counted afresh for each fight. In Corran's fight he also brings his raft in once as dry ground. He deals no damage. [Guess]
 
 ## Leaving, and loot: the sums
 

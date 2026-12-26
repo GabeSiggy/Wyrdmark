@@ -141,10 +141,18 @@ Each hurt townsperson since the last cast adds one more. Half the yard is the mo
 | **Chain Sweep** | Every 15 to 22s | He swings the chain round himself | Run in close: only the ring from 5 to 10 m hurts | Wind-up and cast bar |
 | **Leap** | At 80%, 55% and 30% health | He jumps to the next roof. The one you're on sinks in 15s | Cross a plank. There are always two | Loose slates lift, from the low side to the high side (ChatGPT) |
 | **Cut the Plank** | Once on each roof | He chops at one plank for 4s | Hit him out of it with an interrupt, or take the other one | His hook catches on that plank first (ChatGPT) |
-| **Swell** | Every 20 to 30s on roofs 2 to 4 | A wave washes over the low side of the roof | Go to the high side | Red shape |
+| **Swell (Gabriel)** | Every 20 to 30s on roofs 2 to 4, 3s warning | A wave rushes over the whole roof and pushes everyone 8 m the way the water runs. It comes from a different side each time | Get to the side it comes from, so there is roof behind you. Movement abilities also bring you back | The water piles up on one side, and foam lines on the roof show the way it will run |
 | **Shut It** | On the last roof, below 30% | He stops fighting and pulls at the gate chain behind a wall of water. If he finishes, the sea throws him back and everyone takes a heavy hit | Break the water wall in time. He is open to double damage for 6s | The wall of water |
 
-Falling in the water never kills you: you're carried back to the roof and lose some health (SC10).
+**Falling in (Gabriel).** The water takes 35% of your max health. If you have more than that, you climb back onto the nearest roof. If you have 35% or less, you drown. Shields and defensives don't lower it [Guess]. The party only wipes when nobody is left alive.
+
+**The Raftman's ropes (Gabriel).** If the party saved him during the flood, he pulls drowned players out and brings them back at 50% health. He only has so many ropes. When he throws the last one he yells "I am all out of rope!", and after that a drowned player stays dead until an ally revives them. If the party never saved him, there are no ropes.
+
+| Party | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- |
+| Ropes in this fight | 1 | 2 | 2 | 3 | 3 |
+
+His raft keeps to the outer side of the roofs, where players can see how many coils of rope hang on it.
 
 | Party | Change |
 | --- | --- |
