@@ -26,6 +26,7 @@ You both work in this repo at the same time. Claude first finishes the art it ha
 | Concept pictures, paint-overs and reviews | `art/<topic>/` |
 | New props, characters, textures and materials, under new file names | `assets/` and `tools/blender/` |
 | Rebuilding the three old Saltgrave bosses, which still look Norse | `assets/models/{brannoc,morrigh,hrafnkel}.glb` and their scripts in `tools/blender/` |
+| The 12 Wispmire creatures (finished by Claude, handed over Dec 26). Review them first, then improve | `assets/models/wispmire/`, `tools/blender/wispmire*.py` |
 | Menus, bars and other screens: how they look, not what they do. **Start once [pull request 37](https://github.com/GabeSiggy/Wyrdmark/pull/37) is in `main`, from `main`**: it changes the words in many of these files | `scripts/ui/`, `data/ui/` |
 | Visual effects of abilities: how they look, not what they hit | `scripts/core/fx.gd`, `scripts/combat/zone_look.gd` |
 
@@ -36,7 +37,6 @@ You both work in this repo at the same time. Claude first finishes the art it ha
 | The three classes and the weapons | `assets/models/heroes/`, `heroes.py`, `*_body.py`, `weapons.py`, `idles.py`, `data/weapons/`, `scripts/models/weapon_*.gd` | New weapons, lighter versions |
 | Saltgrave's enemies | `assets/models/folk/`, `ebbwalker_raider.glb`, `folk.py` | Fight animations, lighter versions |
 | Hawmoor's townsfolk | `assets/models/npcs/`, `npc*.py`, `bodies/npc_*`, `scripts/models/npc_model.gd` | Better standing poses, lighter versions |
-| The Wispmire creatures | `assets/models/wispmire/`, `wispmire*.py` | Lighter versions. The models follow soon, the scripts are here |
 | What all of them share | `assets/real/`, `assets/pbr/`, `scripts/models/real_surfaces.gd`, `kit.py`, `figure.py`, `flesh.py`, `anatomy.py` | Hair shine fix |
 | Places and the town's new look | `scripts/scenery/`, `data/scenery/`, `scenes/` | The Hollow Courts look |
 | Ability icons | | The owner is choosing a style |
@@ -44,6 +44,8 @@ You both work in this repo at the same time. Claude first finishes the art it ha
 **Always Claude's:** rules, combat, co-op, saves, and every number that changes how the game plays. If your art needs a change there, ask for it in the pull request.
 
 A new model doesn't appear in the game by itself. Say in the pull request where it should go.
+
+**Good to know about the Wispmire creatures:** they aren't in any fight yet, because their moves aren't built. The bosses have only the six standard movements. In the game they get their materials from `RealSurfaces`, the way `tests/autotest_studio.gd` does it. Never give a solid shape the material "Hairy": Godot stretches a picture of hairs over it, and Blender doesn't show that. Dark hair and pale worn edges look too bright under the studio lamps.
 
 ## How to hand work back
 
