@@ -2,6 +2,8 @@
 
 # v1 dungeon spec: Saltgrave Barrow
 
+> The story, names and look are changing to the Salt Court, a drowned city (`specs/hollow-courts/spec.md`). The rules, route and numbers here still hold. This text changes when the dungeon does.
+
 Dec 16, 2026 · Gabriel Sigman
 
 ## Overview

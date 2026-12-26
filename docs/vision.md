@@ -39,9 +39,9 @@ The feeling we want, in order of priority:
 3. **A world with personality.** Whimsy and humor sit next to real danger, with a strong art identity over realism. Inspired by W101's school-of-magic charm and AQW's goofy, self-aware tone. **\[GUESS\]** on tone: lighthearted over grimdark.
 4. **Always something to chase.** Cosmetics, titles and collections give a reason to log in that is not just power. Inspired by AQW's huge cosmetic catalog and GW2's fashion endgame.
 
-**Name: Wyrdmark.** "Wyrd" is the Old English word for fate, tied to the Norns weaving fate in Norse myth. Wyrdmark means fate carved into you, which fits a world where carving runes is magic: players carve their own fate.
+**Name: Wyrdmark.** "Wyrd" is the Old English word for fate. A wyrdmark is the mark a bargain leaves on you: swear a vow to one of the courts under the hills and you gain its power, and your fate is changed. Players choose their own bargains, so they make their own fate.
 
-**Setting.** An original world where carved sigils and runes are how magic works, so the rune system is the heart of the lore, not a bolt-on. Each zone and dungeon can borrow its own cultural flavor, such as Norse or Celtic, the way WoW and GW2 mix cultures across zones. One example premise: a shattered world held together by inscriptions. **\[GUESS\]**
+**Setting.** **The Hollow Courts**, an original dark Celtic fairy tale (decided 26 Dec 2026). Fairy courts under the hills grant power for a vow, and every vow has a price. Vows are how magic works, so the vow system is the heart of the lore, not a bolt-on. Each dungeon is a hollow court whose ruler broke a vow, and each can borrow from a different Celtic culture. The hub, Hawmoor, is the truce town where no vow may be broken. Details: `specs/hollow-courts/spec.md`.
 
 ## Target group size
 
@@ -143,7 +143,9 @@ This keeps steady progress like Fellowship's personal loot without guaranteed dr
 
 - **Set bonuses live in enchants: matching enchants across slots unlock bonuses, and gear pieces carry no set bonus of their own**.
 
-### Runes (replace Fellowship's gems; inspired by W101 pins and WoW gem sockets)
+### Runes, now called vows (replace Fellowship's gems; inspired by W101 pins and WoW gem sockets)
+
+Since 26 Dec 2026 players see **vow** for rune, **bargain** for fusion and **breaking the vow** for polishing. The rules below are the same. The text keeps the old words until the game changes (`specs/hollow-courts/spec.md`).
 
 - Any piece can have a rune carved into it for extra stats.
 - One rune is clean and predictable.
@@ -206,7 +208,7 @@ These are out of scope for version 1, so the project stays buildable by one lear
 ## Open questions for Gabriel
 
 - [ ] Fellowship is the base: which part of it do you most want to change or make your own?
-- [ ] Partly decided: Gabriel plays solo at first, then with 1 to 2 friends. The v1 dungeon scales for 1 to 3 players. Theme decided: an original world where carving is magic, with Norse or Celtic flavor per zone.
+- [ ] Partly decided: Gabriel plays solo at first, then with 1 to 2 friends. The v1 dungeon scales for 1 to 3 players. Theme decided: The Hollow Courts, a dark Celtic fairy tale where vows are magic.
 - [ ] Tone and art: whimsical and bright (W101, AQW) or grounded fantasy (WoW, GW2)? 2D, stylized 3D, or low-poly?
 - [ ] What moment from these six games do you most want your friends to feel? One story is worth more than a list.
 - [ ] Which game from the six do you play most right now, and what bugs you about it?
