@@ -30,6 +30,8 @@ Written by the Claude thread that made them. The models are in `assets/models/wi
 
 ### Peat Thrall (`peat_thrall`)
 
+[Round one](../wispmire-stake/README.md) - One broken hazel stake now rises past the shoulder. The paler cut end sits clear of the hair in the game view.
+
 ![Peat Thrall: front, back and close](pictures/peat_thrall.jpg)
 
 - **Idea:** a man killed and pinned down in the bog long ago, who pulled himself loose. Real bog bodies have been found with cords round their necks, and some were held down with stakes or hazel rods.
