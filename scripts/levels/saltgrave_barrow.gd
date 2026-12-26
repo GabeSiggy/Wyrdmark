@@ -94,6 +94,8 @@ func _build_cove() -> void:
 	_wreck(Vector3(-14, 0, -10), 20)
 	_wreck(Vector3(-12, 0, -40), -15)
 	_wreck(Vector3(14, 0, -28), 70)
+	# The fallen bell, the cove's landmark (hollow-courts HC9).
+	Scenery.block_round(self, 3.0, 5.0, SaltgraveScenery.BELL)
 	Greybox.label(self, "WRECKERS' COVE", Vector3(0, 5, -8), 80)
 	Greybox.label(self, "Tip: pull enemies into the water.\nSoaked enemies chain your lightning.", Vector3(-8, 3, -14), 36, Color(0.7, 0.9, 1.0))
 	var p1 := Pack.place(self, "Cove pack 1", Vector3(-4, 0.2, -20), [&"ebbwalker_raider", &"ebbwalker_tidecaller"], [&"ebbwalker_raider", &"ebbwalker_harpooner", &"ebbwalker_raider", &"ebbwalker_tidecaller"])
