@@ -1911,6 +1911,45 @@ func test_yard_hints_name_real_abilities() -> void:
 			check(StringName(m.get_string(1)) in ids, "%s's yard tip names a real ability (%s)" % [id, m.get_string(1)])
 
 
+## V14, V16: every class has its own long idle and at least two gestures to choose from.
+func test_idle_stances() -> void:
+	for id in ClassData.IDS:
+		var library := load(ClassModel.IDLES % id) as AnimationLibrary
+		check(library != null, "V14 %s has its own way to stand" % id)
+		if library == null:
+			continue
+		var idles := 0
+		var gestures := 0
+		for clip in library.get_animation_list():
+			if "_fidget_" in clip:
+				gestures += 1
+			elif clip.ends_with("_idle"):
+				idles += 1
+				check(library.get_animation(clip).length >= 14.0, "V14 %s's idle is long enough not to look like a loop" % id)
+		check(idles == 1, "V14 %s has one idle" % id)
+		check(gestures >= 2, "V16 %s has %d gestures, at least 2" % [id, gestures])
+
+
+## W1, W3, W6: every weapon has its own trail, hit and sounds.
+func test_every_weapon_has_its_own_look() -> void:
+	var keys: Array[StringName] = []
+	keys.assign(ClassData.IDS)
+	for item in (load("res://data/cosmetics/catalog.tres") as CosmeticCatalog).items:
+		if item.slot == &"weapon" and item.model_key not in [&"", &"class"]:
+			keys.append(item.model_key)
+	var seen := {}
+	for key in keys:
+		var look := load(WeaponLook.FOLDER % key) as WeaponLook
+		check(look != null, "W1 %s has a look file" % key)
+		if look == null:
+			continue
+		check(not seen.has(look.style), "W1 %s has its own trail and hit" % key)
+		seen[look.style] = true
+		check(look.trail_to > look.trail_from, "W3 %s has a stretch that draws the trail" % key)
+		for sound: String in [look.swing_sound, look.hit_sound]:
+			check(ResourceLoader.exists("res://assets/sounds/%s.wav" % sound), "W6 %s has the sound %s" % [key, sound])
+
+
 # ---------------------------------------------------------------- environment art spec
 
 func test_e2_sculpt_makes_one_mesh() -> void:

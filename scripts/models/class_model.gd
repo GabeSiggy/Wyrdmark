@@ -12,6 +12,9 @@ extends CharacterModel
 ##
 ## Movement is a mix of animations: run in any direction, jump, rest and cast, with a one-off
 ## action (swing, throw, guard) on top. Capes, long hair, braids and beards sway by themselves.
+##
+## Standing still has its own file for each class, made by tools/blender/idles.py: one long idle, and
+## little gestures (fidgets) that a hero left alone makes now and then (V46). HeadLook turns the head.
 
 ## The speed at which the running feet don't slide, in metres per second.
 const RUN_SPEED := 4.3
@@ -23,11 +26,24 @@ const GLOW_CASTING := 5.0
 const FLICKER := 0.07
 ## The colour of hands and feet that are made of lightning, and how much they glow without and with
 ## a full charge.
-const VOLT := Color(0.3, 0.66, 1.0)
-const VOLT_GLOW := Vector2(0.55, 1.5)
+const VOLT := Color(0.02, 0.16, 0.75)
+const VOLT_GLOW := Vector2(0.9, 2.2)
 ## Limbs that dissolve into the ball during an Overload (V32), and the middle of the ball.
 const LIMBS: Array[String] = ["fore_r", "fore_l", "shin_r", "shin_l"]
 const BALL_AT := Vector3(0, 1.72, 0)
+## Where the idles are, and what the library of them is called.
+const IDLES := "res://assets/models/heroes/idles/%s.glb"
+const STAND := &"stand"
+## Seconds a hero stands still before the first fidget, and then between two of them.
+const FIRST_FIDGET := Vector2(4.0, 8.0)
+const NEXT_FIDGET := Vector2(9.0, 18.0)
+## Seconds to ease in and out of a fidget.
+const FIDGET_FADE := Vector2(0.35, 0.6)
+## How fast a hero settles into standing, and how fast they start to run (share per second).
+const SETTLE := 4.0
+const SET_OFF := 9.0
+## How far a breeze leans hanging cloth and hair while standing: sideways, and away from the front.
+const BREEZE := Vector2(0.16, 0.14)
 ## Bones that follow the action while the legs keep running.
 const UPPER_BODY: Array[String] = ["spine", "chest", "neck", "head", "pauldron_r", "pauldron_l",
 	"upper_r", "upper_l", "fore_r", "fore_l", "hand_r", "hand_l", "weapon"]
@@ -37,9 +53,10 @@ const SWAY: Array[Array] = [
 	["lock_1", "lock_2", 2.4, 0.5, 1.6, 0.03, true],
 	["braid_r", "braid_r", 2.0, 0.45, 1.6, 0.02, false],
 	["braid_l", "braid_l", 2.0, 0.45, 1.6, 0.02, false],
-	["beard", "beard", 3.0, 0.5, 0.8, 0.02, false],
+	["beard", "beard", 3.0, 0.5, 0.8, 0.035, true],
+	["chain_a_wreck_cleaver", "chain_b_wreck_cleaver", 0.4, 0.25, 6.0, 0.03, false],
 ]
-## What the cape and hair can't pass through.
+## What the cape, hair and beard can't pass through.
 const SOLID: Array[Array] = [["chest", 0.17, 0.42], ["hips", 0.17, 0.36], ["thigh_r", 0.11, 0.5], ["thigh_l", 0.11, 0.5],
 	["shin_r", 0.10, 0.45], ["shin_l", 0.10, 0.45]]
 
@@ -52,6 +69,9 @@ var _mix: AnimationNodeBlendTree
 var _focus_mats: Array[StandardMaterial3D] = []
 var _arc_mats: Array[StandardMaterial3D] = []
 var _next_flash: float = FLICKER
+var weapon: WeaponFx
+## Seconds the swing still sticks in what it hit.
+var _stuck: float = 0.0
 var _volt: StandardMaterial3D
 ## How charged a Stormcaller is: 0 to 1, where 1 is a ready Overload.
 var _charge: float = 0.0
@@ -63,7 +83,16 @@ var _heading: Vector2 = Vector2.ZERO
 var _amount: Dictionary[StringName, float] = {&"air": 0.0, &"rest": 0.0, &"cast": 0.0, &"overload": 0.0}
 var _last_position: Vector3
 var _fallen: bool = false
-var _second_swing: bool = false
+var _swing: int = 0
+var _idle: AnimationNodeBlendTree
+var _air_time: float = randf() * 60.0
+var _fidgets: Array[StringName] = []
+var _last_fidget: StringName = &""
+var _fidget_in: float = 6.0
+var _fidget_left: float = 0.0
+var head_look: HeadLook
+## Something to look at when there is no enemy to watch.
+var watching: Node3D
 
 
 func build(p_class: StringName, look: Dictionary) -> ClassModel:
@@ -74,11 +103,20 @@ func build(p_class: StringName, look: Dictionary) -> ClassModel:
 	add_child(body)
 	skeleton = body.find_children("*", "Skeleton3D")[0] as Skeleton3D
 	player = body.find_child("AnimationPlayer") as AnimationPlayer
+	var carried: StringName = look.get("weapon", &"class")
+	weapon = WeaponFx.new()
+	add_child(weapon)
+	weapon.setup(skeleton, WeaponLook.of(p_class, carried), String(p_class if carried == &"class" else carried))
 	_dress(look)
+	_add_idles()
 	_make_movement()
-	_sway = Sway.add(skeleton, SWAY, SOLID)
-	var bulk: float = (1.08 if knight else 0.98) * float(look.get("bulk", 1.0))
-	scale = Vector3(bulk, 1.0, bulk) * 0.92 * float(look.get("height", 1.0))
+	# Before the springs, so that hair and beard feel the head turn.
+	head_look = HeadLook.new()
+	skeleton.add_child(head_look)
+	# Only some weapons have a chain.
+	_sway = Sway.add(skeleton, SWAY.filter(func(chain: Array) -> bool: return skeleton.find_bone(chain[0]) >= 0), SOLID)
+	var bulk: float = float(look.get("bulk", 1.0))
+	scale = Vector3(bulk, 1.0, bulk) * 0.90 * float(look.get("height", 1.0))
 	if can_overload():
 		_ball = OverloadBall.new()
 		_ball.position = BALL_AT
@@ -117,11 +155,11 @@ static func parts_for(p_class: StringName, look: Dictionary) -> Array[String]:
 
 func _dress(look: Dictionary) -> void:
 	var worn := ClassModel.parts_for(player_class, look)
-	var mats: Dictionary[String, StandardMaterial3D] = {}
+	var mats: Dictionary[String, Material] = {}
 	var trim: Color = look["trim"]
 	var default_skin := Color(0.7, 0.62, 0.55) if player_class == &"barrow_knight" else Color(0.76, 0.64, 0.55)
 	var colors := {
-		"Skin": look.get("skin", default_skin), "Fur": look.get("skin", default_skin), "Hair": look.get("hair_color", Color(0.25, 0.16, 0.1)),
+		"Skin": look.get("skin", default_skin), "Fur": look.get("skin", default_skin), "Mane": look.get("skin", default_skin), "Hair": look.get("hair_color", Color(0.25, 0.16, 0.1)),
 		"Main": look["body"], "Trim": trim, "Plate": trim, "Volt": VOLT, "Woad": look.get("marking_color", Color(0.2, 0.35, 0.85)),
 	}
 	for node in skeleton.find_children("*", "MeshInstance3D", true, false):
@@ -134,8 +172,23 @@ func _dress(look: Dictionary) -> void:
 			var source := piece.mesh.surface_get_material(i) as StandardMaterial3D
 			var id := source.resource_name
 			if not mats.has(id):
-				mats[id] = _own_material(source, colors)
-			piece.set_surface_override_material(i, mats[id])
+				mats[id] = weapon.water() if id == "Water" else _own_material(source, colors)
+			var real: Material = null
+			if true:
+				real = RealSurfaces.dress(id, colors.get(id, Color.WHITE), piece.mesh.surface_get_format(i) & Mesh.ARRAY_FORMAT_TEX_UV2 != 0)
+				if id == "Veil":
+					var w := ShaderMaterial.new()
+					w.shader = RealSurfaces.WISP
+					w.set_shader_parameter("grain", load("res://assets/scenery/grain.png"))
+					real = w
+				elif id in ["GlowGrave", "FocusGrave", "GlowStorm", "GlowLeaf"]:
+					var g := StandardMaterial3D.new()
+					g.albedo_color = Color.BLACK
+					g.emission_enabled = true
+					g.emission = {"GlowStorm": Color(0.10, 0.45, 1.0), "GlowLeaf": Color(0.30, 0.8, 0.10)}.get(id, Color(0.02, 0.62, 0.44))
+					g.emission_energy_multiplier = 5.0
+					real = g
+			piece.set_surface_override_material(i, real if real != null else mats[id])
 	body_material = mats.get("Main")
 	if body_material == null:
 		body_material = CharacterModel.mat(look["body"])
@@ -145,6 +198,10 @@ func _dress(look: Dictionary) -> void:
 func _own_material(source: StandardMaterial3D, colors: Dictionary) -> StandardMaterial3D:
 	var id := source.resource_name
 	var arc := id.begins_with("Arc")
+	if id.begins_with("Slate") or id == "Veil":
+		var own := source.duplicate() as StandardMaterial3D
+		weapon.take(own)
+		return own
 	var glows := arc or id.begins_with("Glow") or id.begins_with("Focus")
 	if not glows and not colors.has(id):
 		if source.albedo_texture == null:
@@ -155,6 +212,9 @@ func _own_material(source: StandardMaterial3D, colors: Dictionary) -> StandardMa
 	if glows:
 		m.albedo_color = Color.BLACK
 		m.emission_energy_multiplier = GLOW
+		if id == "FocusStorm" or arc:  # brighter than white, so that it blooms
+			m.emission = Color(0.35, 1.15, 2.6)
+			m.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
 		if id.begins_with("Focus") or arc:
 			_focus_mats.append(m)
 		if arc:
@@ -173,10 +233,77 @@ func _own_material(source: StandardMaterial3D, colors: Dictionary) -> StandardMa
 			m.rim = 0.8
 			m.rim_tint = 0.3
 			_volt = m
+			var veins := ShaderMaterial.new()
+			veins.shader = load("res://assets/real/volt.gdshader")
+			veins.set_shader_parameter("grain", load("res://assets/scenery/grain.png"))
+			m.next_pass = veins
 	return m
 
 
 # ------------------------------------------------------------ movement
+
+## The class's own way to stand, laid over the plain idle that is in the model.
+func _add_idles() -> void:
+	var file := IDLES % player_class
+	if not ResourceLoader.exists(file):
+		return
+	var library := load(file) as AnimationLibrary
+	player.add_animation_library(STAND, library)
+	for id in library.get_animation_list():
+		if "_fidget_" in id:
+			_fidgets.append(StringName("%s/%s" % [STAND, id]))
+
+
+## Standing still: the idle, with a fidget over it now and then.
+func _idle_node() -> AnimationNode:
+	_idle = AnimationNodeBlendTree.new()
+	var own := StringName("%s/%s" % [STAND, _clip("idle")])
+	var stand := AnimationNodeAnimation.new()
+	stand.animation = own if player.has_animation(own) else _clip("idle")
+	player.get_animation(stand.animation).loop_mode = Animation.LOOP_LINEAR
+	_idle.add_node(&"stand", stand)
+	var once := AnimationNodeOneShot.new()
+	once.fadein_time = FIDGET_FADE.x
+	once.fadeout_time = FIDGET_FADE.y
+	_idle.add_node(&"fidget", once)
+	_idle.add_node(&"fidget_clip", AnimationNodeAnimation.new())
+	_idle.connect_node(&"fidget", 0, &"stand")
+	_idle.connect_node(&"fidget", 1, &"fidget_clip")
+	_idle.connect_node(&"output", 0, &"fidget")
+	return _idle
+
+
+## Make a small gesture while standing. `id` is one of fidgets(), or empty for any but the last one.
+func fidget(id: StringName = &"") -> void:
+	if _fidgets.is_empty():
+		return
+	if id == &"":
+		var others := _fidgets.filter(func(f: StringName) -> bool: return f != _last_fidget)
+		id = (others if not others.is_empty() else _fidgets).pick_random()
+	_last_fidget = id
+	(_idle.get_node(&"fidget_clip") as AnimationNodeAnimation).animation = id
+	tree.set("parameters/run/idle/fidget/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+	_fidget_left = player.get_animation(id).length - FIDGET_FADE.y
+
+
+func fidgets() -> Array[StringName]:
+	return _fidgets
+
+
+## A hero who is left alone makes a small gesture now and then. A fight or a step ends it.
+func _fidget_now_and_then(delta: float, at_ease: bool) -> void:
+	if not at_ease:
+		if _fidget_left > 0.0:
+			tree.set("parameters/run/idle/fidget/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
+		_fidget_left = 0.0
+		_fidget_in = randf_range(FIRST_FIDGET.x, FIRST_FIDGET.y)
+		return
+	_fidget_left = maxf(0.0, _fidget_left - delta)
+	_fidget_in -= delta
+	if _fidget_in <= 0.0:
+		fidget()
+		_fidget_in = _fidget_left + randf_range(NEXT_FIDGET.x, NEXT_FIDGET.y)
+
 
 func _clip(id: String) -> StringName:
 	return StringName(id if id == "death" else "%s_%s" % [_stance, id])
@@ -195,7 +322,8 @@ func _make_movement() -> void:
 	run.sync = true
 	for spot: Array in [["idle", Vector2.ZERO], ["run_f", Vector2.UP], ["run_b", Vector2.DOWN], ["run_r", Vector2.RIGHT], ["run_l", Vector2.LEFT]]:
 		# Up on the map is forward.
-		run.add_blend_point(_node_for(spot[0], true), Vector2(spot[1].x, -spot[1].y))
+		var motion: AnimationNode = _idle_node() if spot[0] == "idle" else _node_for(spot[0], true)
+		run.add_blend_point(motion, Vector2(spot[1].x, -spot[1].y), -1, StringName(spot[0]))
 	_mix = AnimationNodeBlendTree.new()
 	_mix.add_node(&"run", run)
 	_mix.add_node(&"pace", AnimationNodeTimeScale.new())
@@ -219,7 +347,7 @@ func _make_movement() -> void:
 		last = &"overload"
 	var act := AnimationNodeOneShot.new()
 	act.fadein_time = 0.05
-	act.fadeout_time = 0.22
+	act.fadeout_time = 0.35
 	_upper_body_only(act)
 	_mix.add_node(&"act", act)
 	_mix.add_node(&"act_clip", _node_for("guard", false))
@@ -234,6 +362,8 @@ func _make_movement() -> void:
 	player.get_parent().add_child(tree)
 	tree.anim_player = tree.get_path_to(player)
 	tree.active = true
+	# Friends who stand side by side shouldn't breathe as one.
+	tree.advance(randf() * 14.0)
 
 
 func _upper_body_only(node: AnimationNode) -> void:
@@ -273,24 +403,45 @@ func _process(delta: float) -> void:
 	if speed > 0.4:
 		var local := global_basis.orthonormalized().inverse() * flat / speed
 		want = Vector2(local.x, -local.z) * clampf(speed / 2.0, 0.3, 1.0)
-	_heading = _heading.move_toward(want, delta * 9.0)
+	_heading = _heading.move_toward(want, delta * (SETTLE if want == Vector2.ZERO else SET_OFF))
 	tree.set("parameters/run/blend_position", _heading)
 	tree.set("parameters/pace/scale", clampf(speed / RUN_SPEED, 0.7, 1.9) if speed > 0.4 else 1.0)
 	_ease(&"air", _in_air(v), delta * 8.0)
 	_ease(&"rest", p != null and speed < 0.4 and p.auras.has(&"resting"), delta * 3.0)
 	_ease(&"cast", _casting, delta * 6.0)
+	var foe: Node3D = p.targeting.current_target if p != null and p.targeting != null else null
+	var busy: bool = speed > 0.4 or _casting or _amount[&"air"] > 0.0 or _amount[&"rest"] > 0.0 or _amount[&"overload"] > 0.0 or tree.get("parameters/act/active")
+	_fidget_now_and_then(delta, not busy and foe == null)
+	head_look.target = foe if foe != null else watching
+	head_look.wander = not busy
+	head_look.amount = 0.0 if _fidget_left > 0.0 else 1.0
 	# Standing still, the whole body puts its weight into an action. Running, only the upper half.
 	(_mix.get_node(&"act") as AnimationNodeOneShot).filter_enabled = speed > 0.4 or _amount[&"air"] > 0.5
 	if can_overload():
 		_ease(&"overload", _charge >= 1.0, delta * (4.0 if _charge < 1.0 else 2.2))
-	tree.advance(delta)
+	# A blow that lands sticks for a moment, so it feels like it bit into something.
+	_stuck = maxf(0.0, _stuck - delta)
+	tree.advance(delta * (0.08 if _stuck > 0.0 else 1.0))
 	if can_overload():
 		_dissolve()
+	if weapon.tick(delta, _amount[&"cast"]):
+		_stuck = weapon.look.hit_stop_seconds
+	_blow(delta)
 	# A respawn or a skip moves the model across the map: don't whip the cape after it.
 	if is_inside_tree():
 		if global_position.distance_to(_last_position) > 3.0:
 			_sway.reset()
 		_last_position = global_position
+
+
+## Air is never quite still: slow gusts of different lengths lean the cape, hair and beard.
+func _blow(delta: float) -> void:
+	_air_time += delta
+	var t := _air_time
+	var gust := 0.55 + 0.45 * sin(t * 0.7) * sin(t * 0.31 + 1.0)
+	var lean := Vector3(BREEZE.x * sin(t * 1.9 + 2.0 * sin(t * 0.4)) * gust, -1.0, BREEZE.y * gust * (0.6 + 0.4 * sin(t * 2.7))).normalized()
+	for i in _sway.setting_count:
+		_sway.set_gravity_direction(i, lean)
 
 
 func _ease(id: StringName, on: bool, step: float) -> void:
@@ -311,6 +462,8 @@ func _watch(p: Player) -> void:
 			fall_down()
 		else:
 			stand_up()
+	if p.combat != null:
+		_show_runes(p.combat)
 	if p.combat is StormcallerCombat:
 		set_charge((p.combat as StormcallerCombat).charge())
 	var casting := false
@@ -322,6 +475,17 @@ func _watch(p: Player) -> void:
 		begin_cast()
 	elif not casting and _casting:
 		end_cast()
+
+
+# ------------------------------------------------------------ the weapon
+
+func _show_runes(combat: ClassCombat) -> void:
+	var colors: Array[Color] = []
+	for r in combat.slate.runes:
+		colors.append(combat.rune_color(r))
+	if colors != weapon.runes:
+		weapon.set_runes(colors)
+		Net.mirror_fx(&"weapon_runes", [colors])
 
 
 # ------------------------------------------------------------ overload (V32)
@@ -388,12 +552,16 @@ func action_for(a: AbilityData) -> StringName:
 			return &"slam"
 	match player_class:
 		&"barrow_knight":
-			# Cuts from the right and from the left take turns.
-			_second_swing = not _second_swing
-			return &"swing_a" if _second_swing else &"swing_b"
+			# From the right, from the left, then up from the ground.
+			return _next_of([&"swing_a", &"swing_b", &"swing_c"])
 		&"ogham_seer":
-			return &"throw"
-	return &"thrust"
+			return _next_of([&"throw", &"sling"])
+	return _next_of([&"thrust", &"hurl"])
+
+
+func _next_of(motions: Array[StringName]) -> StringName:
+	_swing += 1
+	return motions[_swing % motions.size()]
 
 
 ## An ability fired. Play a short motion from how it is aimed.
@@ -413,12 +581,14 @@ func play_action(id: StringName) -> void:
 	for m in _focus_mats:
 		m.emission_energy_multiplier = GLOW_CASTING
 	_glow_to(GLOW, 0.4)
+	weapon.swing(player.get_animation(_clip(id)).length * 0.62)
 
 
 ## Fall over and stay down until stand_up().
 func fall_down() -> float:
 	_fallen = true
 	_casting = false
+	head_look.active = false
 	if can_overload():
 		set_charge(0.0)
 		_amount[&"overload"] = 0.0
@@ -430,6 +600,7 @@ func fall_down() -> float:
 
 func stand_up() -> void:
 	_fallen = false
+	head_look.active = true
 	player.stop()
 	tree.active = true
 	_sway.reset()

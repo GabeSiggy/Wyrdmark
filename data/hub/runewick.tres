@@ -7,7 +7,7 @@ script = ExtResource("1_hub")
 vendors = {
 "materials": {
 "items": [{"count": 5, "kind": "material", "name": "Rune Dust", "price": 25}, {"count": 1, "kind": "material", "name": "Sigil Shards", "price": 40}, {"count": 1, "kind": "material", "name": "Polishing Grit", "price": 120}],
-"title": "Ingrid, Material Merchant"
+"title": "Muirne, Material Merchant"
 },
 "recipes": {
 "items": [{"count": 1, "kind": "recipe", "name": "Recipe: Enchant Chest: Tidebound", "price": 50}, {"count": 1, "kind": "recipe", "name": "Recipe: Enchant Legs: Tidebound", "price": 50}, {"count": 1, "kind": "recipe", "name": "Recipe: Enchant Hands: Tidebound", "price": 50}, {"count": 1, "kind": "recipe", "name": "Recipe: Enchant Feet: Tidebound", "price": 50}],

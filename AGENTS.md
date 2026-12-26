@@ -1,0 +1,83 @@
+# Instructions for ChatGPT (Codex) and other AI helpers
+
+Read `CLAUDE.md` first. Its rules count for every helper, whatever its name. This page adds what you need for art. The one exception: art is now made for a gaming PC, so the "weak laptop" rule doesn't limit models.
+
+**Your job:** graphics, artwork, Blender assets, textures, UI and visual effects. **Claude's job:** overseeing development: rules, combat, co-op, saves, specs and joining the pull requests. The owner decided this on Dec 26, 2026.
+
+You both work in this repo at the same time. Claude first finishes the art it has already started. Then you review it and take it over.
+
+## The look, in short
+
+- **The Hollow Courts**: a dark Celtic fairy tale. Fairy courts under the hills give power for a vow, and every vow has a price. Names, words and the look of each place: `specs/hollow-courts/spec.md`. Read it before you draw anything.
+- **Nothing Viking or Norse.** No longships, round shields, horned helmets, fur collars, paired brooches or Norse runes. The old bosses and the town still have some. They will be rebuilt.
+- Letters are **vow marks** (`specs/hollow-courts/vow-marks.png`, shapes in `vow-marks.json`) or Ogham. Never add real runes. Some are used as hate symbols.
+- Semi-realistic people and materials, at the level of a high-end indie game. Pretty things have something wrong with them. Nothing cute, plastic or doll-like.
+- Every character must be told apart by its outline from 8 metres away, the normal camera distance.
+- The owner likes the skies, the layouts, the class outlines and the Stormcaller's robe. Keep them.
+
+## Who may change what
+
+**Yours now**
+
+| What | Where |
+| --- | --- |
+| Concept pictures, paint-overs and reviews | `art/<topic>/` |
+| New props, characters, textures and materials, under new file names | `assets/` and `tools/blender/` |
+| Rebuilding the three old Saltgrave bosses, which still look Norse | `assets/models/{brannoc,morrigh,hrafnkel}.glb` and their scripts in `tools/blender/` |
+| Menus, bars and other screens: how they look, not what they do | `scripts/ui/`, `data/ui/` |
+| Visual effects of abilities: how they look, not what they hit | `scripts/core/fx.gd`, `scripts/combat/zone_look.gd` |
+
+**Claude is finishing these. Don't edit them yet.** You may review them in `art/<topic>/review.md`. When one is done, Claude moves its line to the table above. Check this table on the newest branch before you start.
+
+| What | Where | Still to come |
+| --- | --- | --- |
+| The three classes and the weapons | `assets/models/heroes/`, `heroes.py`, `*_body.py`, `weapons.py`, `idles.py`, `data/weapons/`, `scripts/models/weapon_*.gd` | New weapons, lighter versions |
+| Saltgrave's enemies | `assets/models/folk/`, `ebbwalker_raider.glb`, `folk.py` | Fight animations, lighter versions |
+| Hawmoor's townsfolk | `assets/models/npcs/`, `npc*.py`, `bodies/npc_*`, `scripts/models/npc_model.gd` | Better standing poses, lighter versions |
+| The Wispmire creatures | `assets/models/wispmire/`, `wispmire*.py` | Lighter versions. The models follow soon, the scripts are here |
+| What all of them share | `assets/real/`, `assets/pbr/`, `scripts/models/real_surfaces.gd`, `kit.py`, `figure.py`, `flesh.py`, `anatomy.py` | Hair shine fix |
+| Places and the town's new look | `scripts/scenery/`, `data/scenery/`, `scenes/` | The Hollow Courts look |
+| Ability icons | | The owner is choosing a style |
+
+**Always Claude's:** rules, combat, co-op, saves, and every number that changes how the game plays. If your art needs a change there, ask for it in the pull request.
+
+A new model doesn't appear in the game by itself. Say in the pull request where it should go.
+
+## How to hand work back
+
+1. Start from the newest `main`. While the pull request with the new models is still open, start from its branch, `claude/project-thread-reg76o`. GitHub may show another branch first, so always name the one you want.
+2. Make a branch called `chatgpt/<topic>`. One topic per branch.
+3. Push it and open a pull request into the branch you started from. Never push to `main` or to a `claude/` branch. Never merge. The owner decides.
+4. In the pull request, say in plain words what changed and why. Add before and after pictures of any model.
+
+## Rules for files
+
+- The repo is public. Add only things you made yourself or CC0 files (free for any use). For every CC0 file, write its web address in a `SOURCES.md` next to it.
+- GitHub refuses files over 100 MB. Aim for under 10 MB per model.
+- Every version of a big file stays in the history for good. Commit a `.glb` once, when it is finished, not after every try.
+- Models made by a script are rebuilt from it. Change the script, not the `.glb`, or the next build undoes your work.
+- No private details, keys or passwords in any file.
+
+## Tools
+
+Godot 4.8, and Blender without its window: `pip install bpy numpy` (needs Python 3.13).
+
+Build a model (about a minute each):
+
+```
+python tools/blender/heroes.py ogham_seer
+python tools/blender/folk.py barrow_wight
+python tools/blender/npcs.py goban
+python tools/blender/wispmire.py siofra
+```
+
+Photograph it from the front, side and back. `--close` adds the head, and `--game` adds the view from the normal camera:
+
+```
+godot --path . --import
+godot --path . res://tests/empty_room.tscn -- --autotest=studio --model=folk/barrow_wight --close --game --out=C:/temp/studio
+```
+
+Other names for `--model`: `npcs/goban`, `ogham_seer`, `brannoc`.
+
+If you touched anything outside `art/`, run `bash tests/check.sh` before the pull request (on Windows, in Git Bash). If you can't run it, say so in the pull request.

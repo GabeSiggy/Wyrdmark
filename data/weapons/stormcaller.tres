@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WeaponLook" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/models/weapon_look.gd" id="1_look"]
+
+[resource]
+script = ExtResource("1_look")
+style = 6
+glow = Color(0.25, 0.6, 1, 1)
+edge = Color(0.9, 0.98, 1, 1)
+trail_from = 0.5
+trail_to = 1.25
+trail_seconds = 0.24
+contact_seconds = 0.1
+hit_stop_seconds = 0.02
+shake = 0.01
+spin = 0.18
+jaw_degrees = 0.0
+bud = 1.0
+motes_at = 1.05
+motes = 8
+swing_sound = "swing_stormcaller"
+hit_sound = "strike_stormcaller"

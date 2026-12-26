@@ -1,0 +1,181 @@
+class_name WeaponBurst
+extends Node3D
+## What flies off when a weapon hits, and what drifts around it at rest (weapons spec W4, W5).
+## Small and short, and never more than MOST at once, so a big pull stays readable and cheap.
+
+const MOST := 8
+const LIFE := 0.55
+## style -> [pieces, box size (zero = a soft glow), speed, gravity, lifetime, solid colour or glow, spin]
+const PIECES: Dictionary[int, Array] = {
+	WeaponLook.Style.GHOST: [12, Vector3.ZERO, 2.6, 1.8, 0.5, true, 0.0],
+	WeaponLook.Style.SCRAP: [16, Vector3(0.014, 0.13, 0.014), 6.0, -14.0, 0.5, true, 700.0],
+	WeaponLook.Style.WATER: [18, Vector3(0.03, 0.075, 0.03), 4.5, -12.0, 0.5, true, 200.0],
+	WeaponLook.Style.LEAF: [12, Vector3(0.10, 0.008, 0.17), 3.4, -2.5, 0.55, false, 500.0],
+	WeaponLook.Style.BONE: [12, Vector3(0.035, 0.12, 0.035), 4.2, -9.0, 0.5, false, 600.0],
+	WeaponLook.Style.INK: [12, Vector3(0.025, 0.18, 0.025), 3.4, 0.8, 0.55, true, 160.0],
+	WeaponLook.Style.STORM: [14, Vector3(0.018, 0.22, 0.018), 6.5, -3.0, 0.3, true, 900.0],
+}
+const BONE_WHITE := Color(0.86, 0.82, 0.7)
+
+static var _alive: int = 0
+var _age: float = 0.0
+var _flash: MeshInstance3D
+var _mat: StandardMaterial3D
+var _size: float = 1.0
+
+
+static func _glow_material(color: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.vertex_color_use_as_albedo = true
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.albedo_color = color
+	return m
+
+
+## A soft round dot that faces the camera.
+static func _dot(color: Color, size: float) -> Mesh:
+	var q := QuadMesh.new()
+	q.size = Vector2.ONE * size
+	var m := _glow_material(color)
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	var t := GradientTexture2D.new()
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5)
+	t.fill_to = Vector2(0.5, 0.0)
+	t.width = 32
+	t.height = 32
+	t.gradient = Gradient.new()
+	t.gradient.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0)])
+	m.albedo_texture = t
+	q.material = m
+	return q
+
+
+static func _piece(look: WeaponLook, size: float) -> Mesh:
+	var p: Array = PIECES[look.style]
+	if p[1] == Vector3.ZERO:
+		return _dot(look.glow, 0.2 * size)
+	var b := BoxMesh.new()
+	b.size = p[1] * size
+	if p[5]:
+		b.material = _glow_material(Color(look.glow.lerp(look.edge, 0.3), 0.9))
+	else:
+		var m := StandardMaterial3D.new()
+		m.albedo_color = BONE_WHITE if look.style == WeaponLook.Style.BONE else look.glow.darkened(0.25)
+		# Leaves and bone chips stay readable in a dark room.
+		m.emission_enabled = true
+		m.emission = m.albedo_color
+		m.emission_energy_multiplier = 0.45
+		b.material = m
+	return b
+
+
+static func _fade() -> Curve:
+	var c := Curve.new()
+	c.add_point(Vector2(0, 0.3))
+	c.add_point(Vector2(0.2, 1))
+	c.add_point(Vector2(1, 0))
+	return c
+
+
+## The few specks that drift off a weapon at rest.
+static func motes(look: WeaponLook) -> CPUParticles3D:
+	var c := CPUParticles3D.new()
+	c.amount = look.motes
+	c.lifetime = 1.6
+	c.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	c.emission_sphere_radius = 0.16
+	c.direction = Vector3.UP
+	c.spread = 60.0
+	c.initial_velocity_min = 0.05
+	c.initial_velocity_max = 0.25
+	c.gravity = Vector3(0, -1.6, 0) if look.style in [WeaponLook.Style.WATER, WeaponLook.Style.LEAF] else Vector3(0, 0.5, 0)
+	c.scale_amount_curve = _fade()
+	c.scale_amount_min = 0.4
+	c.angular_velocity_max = 200.0
+	c.mesh = _piece(look, 0.5) if look.style in [WeaponLook.Style.LEAF, WeaponLook.Style.INK, WeaponLook.Style.WATER] else _dot(look.glow, 0.055)
+	c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return c
+
+
+## `way` is the direction the blow travelled.
+static func spawn(parent: Node, look: WeaponLook, at: Vector3, way: Vector3, big: bool) -> void:
+	if parent == null or _alive >= MOST:
+		return
+	var b := WeaponBurst.new()
+	b._size = 1.35 if big else 0.9
+	parent.add_child(b)
+	b.global_position = at
+	b._build(look, way, big)
+
+
+func _enter_tree() -> void:
+	_alive += 1
+
+
+func _exit_tree() -> void:
+	_alive -= 1
+
+
+func _build(look: WeaponLook, way: Vector3, big: bool) -> void:
+	var p: Array = PIECES[look.style]
+	var c := CPUParticles3D.new()
+	c.one_shot = true
+	c.explosiveness = 0.95
+	c.amount = int(p[0]) * (2 if big else 1)
+	c.lifetime = p[4]
+	c.direction = (way + Vector3.UP * 0.5).normalized()
+	c.spread = 55.0
+	c.initial_velocity_min = float(p[2]) * 0.4
+	c.initial_velocity_max = float(p[2]) * _size
+	c.gravity = Vector3(0, p[3], 0)
+	c.angle_max = 360.0
+	c.angular_velocity_max = p[6]
+	# Sparks and drops point where they fly.
+	c.particle_flag_align_y = look.style in [WeaponLook.Style.SCRAP, WeaponLook.Style.WATER, WeaponLook.Style.STORM, WeaponLook.Style.INK, WeaponLook.Style.BONE]
+	c.scale_amount_curve = _fade()
+	c.scale_amount_min = 0.6
+	c.scale_amount_max = 1.3
+	c.mesh = _piece(look, _size)
+	c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(c)
+	c.emitting = true
+	# A cut of light along the blow for blades, or a star for staffs.
+	_mat = _glow_material(Color.WHITE)
+	_flash = MeshInstance3D.new()
+	var mesh := ImmediateMesh.new()
+	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	var cam := get_viewport().get_camera_3d()
+	var view := (cam.global_position - global_position).normalized() if cam != null else Vector3.BACK
+	var along := (way - view * way.dot(view)).normalized()
+	if along.length() < 0.5:
+		along = Vector3.UP.cross(view).normalized()
+	var melee := look.style in [WeaponLook.Style.GHOST, WeaponLook.Style.SCRAP, WeaponLook.Style.WATER]
+	var rays := [[0.0, 0.8, 0.10], [0.5, 0.4, 0.05]] if melee else [[0.0, 0.75, 0.10], [PI * 0.5, 0.75, 0.10], [PI * 0.25, 0.42, 0.07], [PI * 0.75, 0.42, 0.07]]
+	var clear := Color(look.glow, 0.0)
+	for r: Array in rays:
+		var d := along.rotated(view, r[0]) * float(r[1]) * _size
+		var s := d.normalized().cross(view) * float(r[2]) * _size
+		# Bright in the middle and gone at the rim, so it reads as light and not as paper.
+		for layer: Array in [[1.0, Color(look.glow, 0.9)], [0.45, Color(look.edge, 1.0)]]:
+			for corner: Array in [[-d, s], [s, d], [d, -s], [-s, -d]]:
+				for v: Array in [[Vector3.ZERO, layer[1]], [corner[0], clear], [corner[1], clear]]:
+					mesh.surface_set_color(v[1])
+					mesh.surface_add_vertex(Vector3(v[0]) * float(layer[0]) + view * 0.3)
+	mesh.surface_end()
+	_flash.mesh = mesh
+	_flash.material_override = _mat
+	_flash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_flash)
+
+
+func _process(delta: float) -> void:
+	_age += delta
+	var k := clampf(_age / 0.16, 0.0, 1.0)
+	_flash.visible = k < 1.0
+	_flash.scale = Vector3.ONE * lerpf(0.65, 1.15, k)
+	_mat.albedo_color.a = 1.0 - k * k
+	if _age > LIFE + 0.1:
+		queue_free()

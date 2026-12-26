@@ -58,6 +58,11 @@ The Training Yard stays as a separate practice scene (tide pool, sparring partne
 - **H11 Material merchant.** GIVEN the material merchant, WHEN their window opens, THEN they sell Polishing Grit and Rune Dust for gold (vision decision: polish materials drop from bosses and sell at a material merchant).
 - **H12 Recipe seller.** GIVEN the recipe seller, WHEN their window opens, THEN they sell the vendor enchant recipes (the Tidebound set recipes, gearing spec "Enchant recipe sources": vendor, baseline power).
 
+### Townsfolk
+
+- **H22 People, not dolls.** GIVEN Runewick, WHEN a player looks at the two stalls and the Carver's Workshop, THEN a person with a human body, real materials and hanging clothes stands at each: Muirne (metal and rune dust), Cathal (recipes) and Goban (the workshop smith). They breathe, shift their weight and look around. Up close their faces hold up too: skin with pores and wrinkles, shadowed eyes with lashes, soft hair, and no face the same left and right. From the game camera, brow, eye sockets, cheekbones and jaw still read. Their clothes show their work: soot, stains and a muddy hem. Each wears a hawthorn sprig, the token of the town, and one small dull vow mark: Muirne on the back of her hand, Cathal at the wrist, Goban burnt into the apron. No fur, paired brooches, plaited beards or Norse letters. Names and characters are \[Guess\].
+- **H23 They notice you.** GIVEN one of them, WHEN a player opens their window, THEN they lean in and nod.
+
 ### Carver's Workshop (enchanting)
 
 The workshop is the station the gearing spec's salvage and enchant rules (R5, R6) need. Rune carving and polishing come later.
@@ -95,6 +100,7 @@ The workshop is the station the gearing spec's salvage and enchant rules (R5, R6
 5. **HT5** Dummy Yard, `MeterBoard` logic and the board. (H17 to H20)
 6. **HT6** Weekly Board window reading `Game.weekly`. (H21)
 7. **HT7** `--autotest=hub` walks the town, uses each station and takes screenshots.
+8. **HT8** Models of the townsfolk: `tools/blender/npcs.py`, `NpcModel`. (H22, H23)
 
 ## Open questions
 

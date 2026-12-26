@@ -97,6 +97,9 @@ func run() -> void:
 	await shot("hub_market")
 	mats.interact(p)
 	check(window.visible, "H10 E at a stall opens the trade window")
+	for stall: VendorStall in stalls:
+		check(stall.trader.player.has_animation(&"idle"), "H22 the %s seller is a living person" % stall.vendor_id)
+	check(mats.trader.player.current_animation == "talk" or recipes.trader.player.current_animation == "talk", "H23 the trader nods when you talk to them")
 	mats.call(&"_buy", mats.data.vendors["materials"]["items"][0])
 	check(Game.bag.count_of("Rune Dust") == 5 and Game.gold == 175, "H10 bought 5 Rune Dust for 25 gold")
 	await wait(0.2)
