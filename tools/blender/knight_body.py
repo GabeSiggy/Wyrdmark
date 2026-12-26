@@ -108,8 +108,8 @@ def helm(s):
             u = .45 + .16 * k
             p = V((sx * (.126 - .112 * u ** 2.2), .024 + .165 * u ** .85, 1.782 + .035 * (u - .6)))
             s.spike(p - Z * .008, p + Z * .020 + Y * .004, .0085, "head", OLD_BONE, seg=4, flat=.8)
-        # Long horns that sweep back, ringed near the root, and a lower pair.
-        h = [V((sx * .098, .020, 1.905)), V((sx * .150, -.035, 1.965)), V((sx * .180, -.130, 2.005)), V((sx * .172, -.240, 2.035)), V((sx * .140, -.335, 2.100)), V((sx * .120, -.385, 2.185))]
+        # Long horns laid back along the skull, ringed near the root, and a lower pair.
+        h = [V((sx * .098, .020, 1.905)), V((sx * .150, -.035, 1.965)), V((sx * .176, -.130, 1.985)), V((sx * .166, -.240, 1.975)), V((sx * .136, -.345, 1.985)), V((sx * .104, -.435, 2.030))]
         s.tube(h, [.034, .031, .027, .021, .013, .002], "head", color=shade(OLD_BONE, .42), seg=7)
         for k in (.25, .55, .85, 1.2, 1.6):
             i = int(k)
@@ -121,7 +121,7 @@ def helm(s):
         blade_fin(s, (sx * .118, .015, 1.850), (sx * .185, -.080, 1.880), (sx * .180, -.215, 1.955), (0, .045, .075), "head")
     for i in range(5):  # the crest
         y, z = .075 - .062 * i, 1.965 - .010 * i ** 1.4
-        blade_fin(s, (0, y, z - .02), (0, y - .035, z + .075 - .006 * i), (0, y - .130, z + .105 - .012 * i), (0, .070, .012), "head", DARK)
+        blade_fin(s, (0, y, z - .02), (0, y - .060, z + .050 - .004 * i), (0, y - .175, z + .052 - .008 * i), (0, .070, .012), "head", DARK)
 
 
 def gorget(s):
