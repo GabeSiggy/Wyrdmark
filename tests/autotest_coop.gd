@@ -7,6 +7,9 @@ extends Node
 
 var _failures: int = 0
 var _role: String = ""
+var _arrived_at: float = 0.0
+var _slowest_message: float = 0.0
+var _clock_count: int = 0
 
 
 func check(cond: bool, what: String) -> void:
@@ -31,7 +34,32 @@ func wait_until(cond: Callable, seconds: float) -> bool:
 
 
 func _ready() -> void:
+	# N28: the friend plays on a slow PC. Their game stands still while the dungeon loads.
+	if not Net.is_host():
+		get_tree().node_added.connect(_load_slowly)
 	go.call_deferred()
+
+
+## Host: a reliable message every quarter second, stamped with the time. Both copies run on one machine,
+## so they share a clock and the friend can tell how long each one took (N29).
+func send_clock() -> void:
+	while Net.roster.size() >= 2:
+		_clock.rpc(Time.get_unix_time_from_system())
+		await wait(0.25)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _clock(sent_at: float) -> void:
+	# Messages sent while this copy was still loading are late for a good reason.
+	if _arrived_at > 0.0 and sent_at > _arrived_at:
+		_slowest_message = maxf(_slowest_message, Time.get_unix_time_from_system() - sent_at)
+		_clock_count += 1
+
+
+func _load_slowly(node: Node) -> void:
+	if node.scene_file_path == Game.SALTGRAVE:
+		get_tree().node_added.disconnect(_load_slowly)
+		OS.delay_msec(6000)
 
 
 ## With `--shot=FOLDER` (and a window), saves a screenshot for the docs.
@@ -89,6 +117,7 @@ func run_host() -> void:
 		var rp := Net.remote_player(friend_peer)
 		return rp != null and rp._has_state
 	check(await wait_until(rp_ready, 15.0), "N9 the friend's character appears and moves on the host")
+	send_clock()
 	var rp := Net.remote_player(friend_peer)
 	# N17: the friend's character makes the motion of the ability they used.
 	check(await wait_until(func() -> bool: return rp.model.current_pose == &"slam", 15.0), "N17 the friend's strike shows on the host")
@@ -144,6 +173,7 @@ func run_friend() -> void:
 	check(await wait_until(func() -> bool: return Net.is_client() and Net.roster.size() >= 2, 20.0), "N2 joined the host")
 	check(Game.party_size == 2, "N3 party size is 2 on the friend")
 	check(await wait_until(func() -> bool: return Net.current_scene_path() == Game.SALTGRAVE and Net.local_player() != null, 20.0), "N8 the friend followed the host into the dungeon")
+	_arrived_at = Time.get_unix_time_from_system()
 	print_packs()
 	var p := Net.local_player()
 	var run := get_tree().get_first_node_in_group(&"dungeon_run") as DungeonRun
@@ -192,6 +222,7 @@ func run_friend() -> void:
 	check(await wait_until(func() -> bool: return p.is_dead, 10.0), "N20 the friend dies to the host's hit")
 	check(await wait_until(func() -> bool: return not p.is_dead, 10.0), "N20 the friend stands up after the wipe")
 	await wait(1.5)
+	check(_clock_count > 20 and _slowest_message < 1.0, "N29 after a slow loading screen no message is late (slowest %.2fs of %d)" % [_slowest_message, _clock_count])
 	check(run.deaths >= 2, "N23 the friend's tracker shows the party's deaths (%d)" % run.deaths)
 
 
