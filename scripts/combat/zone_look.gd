@@ -41,7 +41,9 @@ func _ready() -> void:
 				_puff(Vector3(cos(angle) * far, 0.35 + 0.45 * (i % 4), sin(angle) * far), 1.1 + 0.2 * (i % 3), 0.62, i % 2 == 0)
 			_falling(Fx.WATER_COLOR, 1.9, 2.2, 24)
 			_lit(1.6)
-			_edge(0.5)
+			_edge(&"lightning")
+		&"rain":
+			_falling(Fx.WATER_COLOR, radius * 0.68, 6.0, 90)
 		&"cloud":
 			_spin_speed = 0.5
 			for i in 22:
@@ -50,7 +52,7 @@ func _ready() -> void:
 				_puff(Vector3(cos(angle) * far, 5.0 + 0.5 * cos(far) + 0.15 * (i % 3), sin(angle) * far), 2.6 - 0.45 * far, 0.8, i % 2 == 0)
 			_falling(Fx.WATER_COLOR, 2.0, 4.6, 40)
 			_lit(4.2)
-			_edge(0.3)
+			_edge(&"water")
 		&"whirl":
 			_spin_speed = 11.0
 			for i in 6:
@@ -67,7 +69,7 @@ func _ready() -> void:
 			dust.gravity = Vector3(0, 3, 0)
 			dust.position.y = 0.3
 			add_child(dust)
-			_edge(0.6)
+			_edge(&"grave")
 		&"grove":
 			for i in 12:
 				var angle := TAU * i / 12.0
@@ -82,7 +84,7 @@ func _ready() -> void:
 			leaves.orbit_velocity_min = 0.05
 			leaves.position.y = 0.2
 			add_child(leaves)
-			_edge(0.6)
+			_edge(&"nature")
 
 
 func _process(delta: float) -> void:
@@ -181,13 +183,10 @@ func _sapling(at: Vector3, height: float, delay: float) -> void:
 	tree.create_tween().tween_property(tree, "scale", Vector3.ONE, 0.35).set_delay(delay).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
-## A thin line on the ground showing exactly how far it reaches.
-func _edge(alpha: float) -> void:
-	if time_left < 0.0:
+## A friend's outline on the ground showing exactly how far it reaches. Your own comes from GroundZone.
+func _edge(magic: StringName) -> void:
+	if time_left < 0.0 or radius <= 0.0:
 		return
-	var torus := TorusMesh.new()
-	torus.inner_radius = radius - 0.1
-	torus.outer_radius = radius
-	var edge := Fx._part(self, torus, Vector3(0, 0.08, 0), Vector3.ZERO, Fx._material(color, true, alpha))
-	edge.scale.y = 0.15
-	edge.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mark := ZoneMark.make(AbilityZone.circle(radius, AbilityZone.Anchor.SELF), magic, color.lightened(0.15), ZoneMark.Mode.LIVE)
+	mark.strength = ZoneMark.tuning().friend_strength
+	add_child(mark)

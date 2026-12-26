@@ -28,34 +28,20 @@ var has_stone: bool = false
 var follows: bool = false
 var time_left: float = 0.0
 var _pulse_timer: float = 0.0
-var _mat: StandardMaterial3D
+## Its outline on the ground (combat look spec CL1). Set by ClassCombat.place_zone().
+var magic: StringName = &"weapon"
+var ability_id: StringName = &""
+var outlined: bool = true
+var _mark: ZoneMark = null
+var _told_friends: bool = false
 
 
 func _ready() -> void:
 	time_left = duration
 	_pulse_timer = pulse_seconds
-	var ring := MeshInstance3D.new()
-	var torus := TorusMesh.new()
-	torus.inner_radius = radius - 0.12
-	torus.outer_radius = radius
-	ring.mesh = torus
-	ring.scale = Vector3(1, 0.15, 1)
-	ring.position.y = 0.08
-	ring.material_override = Greybox.material(color, 1.5)
-	add_child(ring)
-	var fill := MeshInstance3D.new()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = radius
-	cyl.bottom_radius = radius
-	cyl.height = 0.03
-	fill.mesh = cyl
-	fill.position.y = 0.05
-	_mat = StandardMaterial3D.new()
-	_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_mat.albedo_color = Color(color, 0.18)
-	fill.material_override = _mat
-	add_child(fill)
+	if outlined:
+		_mark = ZoneMark.make(AbilityZone.circle(radius, AbilityZone.Anchor.SELF), magic, color.lightened(0.15), ZoneMark.Mode.LIVE, ability_id)
+		add_child(_mark)
 	if look != &"":
 		add_child(ZoneLook.build(look, radius, color))
 	if has_stone:
@@ -99,7 +85,13 @@ func _process(delta: float) -> void:
 		global_position = follow.global_position
 	time_left -= delta
 	_pulse_timer -= delta
-	_mat.albedo_color = Color(color, 0.12 + 0.08 * sin(Game.time * 4.0))
+	if _mark != null and time_left < 1.0:
+		# The last second fades, so you see it end.
+		_mark.set_strength(ZoneMark.tuning().live_strength * maxf(time_left, 0.0))
+	# Zones that follow someone reach friends through ZoneLook instead.
+	if not _told_friends and not follows and outlined:
+		_told_friends = true
+		ZoneMark.tell_friends(self, _mark.zone, magic, _mark.color, ability_id, global_position, time_left)
 	if _pulse_timer <= 0.0:
 		_pulse_timer += pulse_seconds
 		if on_pulse.is_valid():
@@ -112,5 +104,7 @@ func _process(delta: float) -> void:
 func end() -> void:
 	if is_queued_for_deletion():
 		return
+	if _told_friends:
+		ZoneMark.tell_friends(self, _mark.zone, magic, _mark.color, ability_id, global_position, 0.0)
 	ended.emit(self)
 	queue_free()

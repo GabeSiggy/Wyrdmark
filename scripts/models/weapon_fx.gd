@@ -241,7 +241,9 @@ func burst(at: Vector3, big: bool, heard: bool = true) -> void:
 	var way := Vector3.UP
 	if _slices.size() > 2:
 		way = (_tip(_slices[0].pose) - _tip(_slices[2].pose)).normalized()
-	WeaponBurst.spawn(get_tree().current_scene, look, at, way, big)
+	# The new hit looks draw the blow themselves (combat look spec CL20). The sound and the held swing stay.
+	if HitLook.style() == HitLook.Style.TODAY:
+		WeaponBurst.spawn(get_tree().current_scene, look, at, way, big)
 	if heard:
 		Sfx.play(get_tree().current_scene, look.hit_sound, at, Sfx.tuning().weapon_hit_volume_db + (3.0 if big else 0.0), 0.1)
 

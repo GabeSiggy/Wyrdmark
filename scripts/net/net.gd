@@ -15,7 +15,7 @@ signal roster_changed
 signal status_changed(text: String)
 
 ## Bump this whenever the messages below or the abilities change, so mismatched builds refuse to join (N6).
-const VERSION := "wyrdmark-coop-12"
+const VERSION := "wyrdmark-coop-14"
 const DEFAULT_PORT := 24680
 const MAX_PLAYERS := 5
 const SEND_INTERVAL := 0.05
@@ -881,6 +881,14 @@ func mirror_fx(kind: StringName, args: Array) -> void:
 	_rpc_fx.rpc(current_scene_path(), kind, args)
 
 
+## Runs something whose effects stay on this screen.
+func quietly(what: Callable) -> void:
+	var was := _replaying
+	_replaying = true
+	what.call()
+	_replaying = was
+
+
 @rpc("any_peer", "call_remote", "reliable")
 func _rpc_fx(path: String, kind: StringName, a: Array) -> void:
 	var scene := get_tree().current_scene
@@ -930,6 +938,10 @@ func _rpc_fx(path: String, kind: StringName, a: Array) -> void:
 			Fx.wave(scene, a[0], a[1], a[2], a[3], a[4])
 		&"sound":
 			Fx.sound(scene, a[0], a[1], a[2])
+		&"zone":
+			ZoneMark.from_friend(scene, multiplayer.get_remote_sender_id(), a)
+		&"hit":
+			HitLook.land(scene, a[0], a[1], a[2], a[3], a[4], a[5])
 	_replaying = false
 
 

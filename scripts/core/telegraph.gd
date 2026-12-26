@@ -5,6 +5,8 @@ extends Node3D
 ## Every telegraph has a kind (settings spec S13): the kind picks its colour from the palette chosen
 ## in Settings (Standard, Colour-blind safe, High contrast), and its symbol (S15). A solid edge
 ## shows the border on any floor. Callers that pass a colour still work: the colour picks the kind.
+## A boss attack you should read from the boss itself passes shown = false (combat look spec CL10):
+## nothing is drawn until it lands, then the ground cracks where it hit. Timing and hits don't change.
 
 enum Shape { CIRCLE, CONE, LINE }
 ## Danger: get out. Spread: follows you, move away from others. Mark: it's on you, move or
@@ -29,6 +31,8 @@ var color: Color = Color(1.0, 0.2, 0.1)
 var kind: Kind = Kind.DANGER
 ## True once a caller set `kind` itself; otherwise it comes from `color`.
 var kind_set: bool = false
+## False: not drawn, on no screen (CL10). Still times the attack and knows who is inside.
+var shown: bool = true
 ## Optional node to follow (for example the boss turning with a cleave).
 var follow: Node3D = null
 
@@ -57,7 +61,7 @@ static func kind_from_color(c: Color) -> Kind:
 func set_kind(k: Kind) -> Telegraph:
 	kind = k
 	kind_set = true
-	if is_node_ready():
+	if is_node_ready() and shown:
 		var st := _settings()
 		if st != null:
 			color = st.telegraph_color(kind)
@@ -71,8 +75,9 @@ func set_kind(k: Kind) -> Telegraph:
 	return self
 
 
-static func circle(parent: Node, at: Vector3, p_radius: float, seconds: float, done: Callable, p_color: Color = Color(1.0, 0.2, 0.1)) -> Telegraph:
+static func circle(parent: Node, at: Vector3, p_radius: float, seconds: float, done: Callable, p_color: Color = Color(1.0, 0.2, 0.1), p_shown: bool = true) -> Telegraph:
 	var t := Telegraph.new()
+	t.shown = p_shown
 	t.shape = Shape.CIRCLE
 	t.radius = p_radius
 	t.duration = seconds
@@ -80,12 +85,14 @@ static func circle(parent: Node, at: Vector3, p_radius: float, seconds: float, d
 	t.color = p_color
 	parent.add_child(t)
 	t.global_position = Vector3(at.x, at.y, at.z)
-	Net.mirror_telegraph(t)
+	if t.shown:
+		Net.mirror_telegraph(t)
 	return t
 
 
-static func cone(parent: Node, at: Vector3, forward: Vector3, p_radius: float, p_angle: float, seconds: float, done: Callable) -> Telegraph:
+static func cone(parent: Node, at: Vector3, forward: Vector3, p_radius: float, p_angle: float, seconds: float, done: Callable, p_shown: bool = true) -> Telegraph:
 	var t := Telegraph.new()
+	t.shown = p_shown
 	t.shape = Shape.CONE
 	t.radius = p_radius
 	t.angle_degrees = p_angle
@@ -94,12 +101,14 @@ static func cone(parent: Node, at: Vector3, forward: Vector3, p_radius: float, p
 	parent.add_child(t)
 	t.global_position = at
 	t.face(forward)
-	Net.mirror_telegraph(t)
+	if t.shown:
+		Net.mirror_telegraph(t)
 	return t
 
 
-static func line(parent: Node, at: Vector3, forward: Vector3, length: float, p_width: float, seconds: float, done: Callable, p_color: Color = Color(1.0, 0.2, 0.1)) -> Telegraph:
+static func line(parent: Node, at: Vector3, forward: Vector3, length: float, p_width: float, seconds: float, done: Callable, p_color: Color = Color(1.0, 0.2, 0.1), p_shown: bool = true) -> Telegraph:
 	var t := Telegraph.new()
+	t.shown = p_shown
 	t.color = p_color
 	t.shape = Shape.LINE
 	t.radius = length
@@ -109,7 +118,8 @@ static func line(parent: Node, at: Vector3, forward: Vector3, length: float, p_w
 	parent.add_child(t)
 	t.global_position = at
 	t.face(forward)
-	Net.mirror_telegraph(t)
+	if t.shown:
+		Net.mirror_telegraph(t)
 	return t
 
 
@@ -126,6 +136,8 @@ func _ready() -> void:
 	var st := _settings()
 	if st != null:
 		color = st.telegraph_color(kind)
+	if not shown:
+		return
 	var area_alpha: float = 0.18 if st == null else st.tuning.area_alpha
 	var fill_alpha: float = 0.45 if st == null else st.tuning.fill_alpha
 	_outline = MeshInstance3D.new()
@@ -268,15 +280,32 @@ func _process(delta: float) -> void:
 	if follow != null and is_instance_valid(follow):
 		global_position = Vector3(follow.global_position.x, global_position.y, follow.global_position.z)
 	var t := clampf(_elapsed / duration, 0.0, 1.0)
-	if shape == Shape.LINE:
+	if not shown:
+		pass
+	elif shape == Shape.LINE:
 		_fill.scale = Vector3(1, 1, maxf(t, 0.01))
 	else:
 		_fill.scale = Vector3(maxf(t, 0.01), 1, maxf(t, 0.01))
 	if _elapsed >= duration:
 		set_process(false)
+		if not shown:
+			_crack_ground()
 		if on_done.is_valid():
 			on_done.call(self)
 		queue_free()
+
+
+## You didn't see it coming, so see where it was: that is how you learn its size (CL13).
+func _crack_ground() -> void:
+	var z: AbilityZone
+	match shape:
+		Shape.CONE:
+			z = AbilityZone.cone(radius, angle_degrees)
+		Shape.LINE:
+			z = AbilityZone.line(radius, width * 0.5)
+		_:
+			z = AbilityZone.circle(radius, AbilityZone.Anchor.SELF)
+	ZoneMark.stamp(get_parent(), z, &"stone", ZoneMark.CRACK_COLOR, &"", global_position, -global_basis.z, ZoneMark.tuning().crack_seconds, ZoneMark.Mode.CRACKED)
 
 
 ## True if a world position is inside the shape (height ignored).

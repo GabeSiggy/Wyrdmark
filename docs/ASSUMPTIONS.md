@@ -458,3 +458,14 @@ These replace the slot parts of A160 and A169.
 | A237 | Menhir Shot heals if it hits an ally and hurts if it hits an enemy. | `ogham_seer_combat.gd` | New |
 | A238 | A Slate with a pattern always gives its bonus. A Knight or Seer mix with no pattern still does each rune's effect. | `rune_slate.gd` `pattern` | New |
 | A239 | All new spenders are open from the start. None has to be earned. | `data/classes/*.tres` `pool` | New |
+
+## How fights look (2026-12-26, `specs/combat-look/spec.md`)
+
+| ID | Guess | Where | Status |
+| --- | --- | --- | --- |
+| A332 | Hold a key to see an ability's zone, let go to use it. On from the start, can be turned off. | `scripts/combat/ability_aim.gd` | New |
+| A333 | Interrupts, movement, guards and abilities without a cooldown never wait for the key to come up. | `scripts/combat/ability_zone.gd` `can_aim` | New |
+| A334 | Only Hullsmash and Unsworn Blade lose their red shape. Attacks on a random player, from the sky, by smaller enemies or by the level keep theirs. | `hidden_warnings` in `data/dungeons/saltgrave/bosses/*.tres` | New |
+| A335 | An attack without a red shape cracks the ground where it landed. | `scripts/core/telegraph.gd` | New |
+| A336 | Friends see your zones, a little fainter. | `scripts/combat/zone_mark.gd` | New |
+| A337 | At most 24 hit effects at once, and one per enemy every 0.12 seconds. | `data/tuning/combat_look.tres` | New |

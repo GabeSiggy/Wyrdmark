@@ -82,14 +82,14 @@ func _boss_tick(delta: float, p: Player) -> void:
 	if every(&"hullsmash", f("hullsmash_interval")):
 		face_toward(aim_target(p).global_position)
 		var cast := f("hullsmash_cast")
-		var t := Telegraph.cone(get_parent(), global_position, forward(), f("hullsmash_range"), f("hullsmash_angle"), cast, _hullsmash_hit)
+		var t := Telegraph.cone(get_parent(), global_position, forward(), f("hullsmash_range"), f("hullsmash_angle"), cast, _hullsmash_hit, data.shows_warning(&"hullsmash"))
 		track(t)
 		pose_tell(&"windup_hullsmash", {"seconds": cast})
 		start_cast("Hullsmash", cast, false, Callable())
 		return
 	if every(&"wreck_toss", f("wreck_toss_interval")):
 		var at := random_member().global_position
-		var t := Telegraph.circle(get_parent(), at, f("wreck_toss_radius"), f("wreck_toss_delay"), _wreck_toss_hit)
+		var t := Telegraph.circle(get_parent(), at, f("wreck_toss_radius"), f("wreck_toss_delay"), _wreck_toss_hit, Color(1.0, 0.2, 0.1), data.shows_warning(&"wreck_toss"))
 		track(t)
 		pose_tell(&"toss_wreck", {"at": at, "seconds": f("wreck_toss_delay")})
 		return

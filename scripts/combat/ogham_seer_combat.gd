@@ -132,6 +132,15 @@ func _pay(a: AbilityData) -> void:
 		dust -= a.ammo_cost
 
 
+## The Seer's shots share one width, and the hedge has its own size.
+func zone_of(a: AbilityData) -> AbilityZone:
+	if a.targeting == AbilityData.Targeting.AIMED_LINE:
+		return AbilityZone.line(a.max_range, st.shot_width)
+	if a.id == &"hawthorn_hedge":
+		return AbilityZone.wall(lt.hedge_length, lt.hedge_width + 1.0)
+	return super(a)
+
+
 func _check_use(a: AbilityData, _target: EnemyBase) -> String:
 	match a.id:
 		&"grind":
@@ -460,8 +469,7 @@ func _raise_stone(a: AbilityData) -> void:
 	zone.has_stone = true
 	var triad_birch := pat == &"triad" and runes[0] == &"birch"
 	zone.on_pulse = func(z: GroundZone) -> void: _stone_pulse(z, triad_birch)
-	player.get_parent().add_child(zone)
-	zone.global_position = cast_point
+	place_zone(zone, a, cast_point)
 	stones.append(zone)
 	Fx.ring(player.get_parent(), cast_point, zone.color, a.radius, 0.5)
 	Fx.spray(player.get_parent(), cast_point, Fx.STONE_COLOR.darkened(0.3), 24, 7.0, true)
@@ -524,8 +532,7 @@ func _grove_circle(a: AbilityData) -> void:
 		for u in friendly_units():
 			if not unit_is_dead(u) and z.contains(u.global_position):
 				heal_unit(u, unit_max_health(u) * a.heal_per_second_fraction, true, false)
-	player.get_parent().add_child(zone)
-	zone.global_position = player.global_position
+	place_zone(zone, a, player.global_position)
 	_grove = zone
 	Fx.burst(player.get_parent(), player.center(), Fx.NATURE_COLOR, a.radius * 0.5, 0.8)
 
