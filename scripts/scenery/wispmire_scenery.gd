@@ -220,10 +220,10 @@ func _mirefoot() -> void:
 	Props.cliff(s, Vector3(-24, 0, 7), Vector3(24, 0, 7), 4.0, Vector3(0, 0, -1), PEAT.lightened(0.04), MOSS.darkened(0.25), 1.2)
 	for p: Array in [[Vector3(-3.2, 0, -5), 90], [Vector3(3.2, 0, -14), -90], [Vector3(-10.6, 0, -28), 90], [Vector3(-4.4, 0, -37), -90], [Vector3(3.4, 0, -52), 90], [Vector3(9.6, 0, -58), -90]]:
 		_wisp_post(p[0], p[1])
-	# The one Norse touch: a drowned crew's longship, half swallowed by the biggest pool.
-	Props.longship(s, Vector3(15.5, -0.2, -42), 14, 12.0, Color(0.32, 0.34, 0.24), Props.BONE, true, Vector2(12, -20))
+	# The ferry landing: the last ferry of the Hollow Court, half swallowed by the biggest pool.
+	CourtProps.ferry(s, Vector3(15.5, -0.1, -42), 14, Vector2(7, -9), TRUE_WISP)
 	Scenery.block(root, Vector3(2.6, 2.4, 10.0), Vector3(15.5, 0.8, -42), 14)
-	Props.shield(s, Vector3(10.6, 0.3, -36.4), 0.45, Color(0.4, 0.42, 0.26), Props.BONE, Vector3(-50, 20, 0))
+	CourtProps.ferry_landing(s, Vector3(9.0, 0, -42.6), 90, 5.0, WISP)
 	# An old wooden sign nobody should trust.
 	Props.signpost(s, Vector3(3.6, 0, -2), [85.0, 200.0, -30.0])
 	Props.skull(s, Vector3(3.6, 0, -1.4), 10, 1.2)
@@ -402,7 +402,7 @@ func _burial_pool() -> void:
 				s.lathe([Vector2(0.2, 0), Vector2(0.5, 0.2), Vector2(0.55, 0.5), Vector2(0.42, 0.62), Vector2(0.48, 0.7), Vector2(0.38, 0.66)], p, Props.BRONZE.darkened(0.2), 9)
 				s.ball(Vector3(0.36, 0.16, 0.36), p + Vector3(0, 0.6, 0), Color(0.88, 0.66, 0.26), 0.15, 1)
 			2:
-				Props.shield(s, p + Vector3(0, 0.35, 0), 0.6, Props.BRONZE, Props.BRONZE.darkened(0.3), Vector3(-40, rad_to_deg(-a) + 90.0, 0))
+				CourtProps.torc(s, p + Vector3(0, 0.45, 0), 0.5, Vector3(-40, rad_to_deg(-a) + 90.0, 0), Props.BRONZE)
 	# The three ways he died: a noose, an axe, and the pool.
 	var post := Vector3(-13.5, 0, -207)
 	s.tube([post, post + Vector3(0, 4.6, 0), post + Vector3(1.8, 5.0, 0)], 0.2, 0.13, BARK, 6)

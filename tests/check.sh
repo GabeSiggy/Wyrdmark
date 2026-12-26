@@ -69,6 +69,7 @@ scenery-camp|$BARROW|--autotest=scenery --start=camp
 scenery-bog|res://scenes/bog_yard.tscn|--autotest=scenery
 scenery-hollow|res://scenes/wispmire_hollow.tscn|--autotest=scenery
 moor|res://scenes/cairnmoor.tscn|--autotest=moor
+scenery-moor|res://scenes/cairnmoor.tscn|--autotest=scenery
 cosmetics|res://scenes/character_creation.tscn|--autotest=cosmetics
 characters|res://scenes/character_select.tscn|--autotest=characters
 "

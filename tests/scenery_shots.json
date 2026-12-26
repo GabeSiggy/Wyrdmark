@@ -38,7 +38,7 @@
  ],
  "wispmire_hollow": [
   {"name": "hollow_mirefoot", "from": [0, 3.6, 3], "to": [-2, 1, -20]},
-  {"name": "hollow_ship", "from": [6, 4.2, -33], "to": [16, 0.8, -44]},
+  {"name": "hollow_ferry", "from": [4.5, 3.6, -36.5], "to": [13.5, 1.2, -43]},
   {"name": "hollow_lanthorn", "from": [0, 4.5, -65], "to": [0, 1.5, -88]},
   {"name": "hollow_trench", "from": [0, 3.4, -109], "to": [-1.5, 1.6, -126]},
   {"name": "hollow_fairy", "from": [4, 4, -162], "to": [0, 2.4, -180]},
@@ -48,10 +48,21 @@
   {"name": "hollow_court", "from": [0, 5, -297], "to": [0, 3, -330]},
   {"name": "hollow_throne", "from": [3.5, 3.2, -331], "to": [0, 3, -345]}
  ],
+ "cairnmoor": [
+  {"name": "moor_arrival", "from": [0, 3.6, 54], "to": [0, 4.5, 0]},
+  {"name": "moor_shieling", "from": [8, 3.6, 13], "to": [0, 1.8, 0]},
+  {"name": "moor_vow_stone", "from": [-8, 3.4, -28], "to": [3, 8, -74]},
+  {"name": "moor_ridge", "from": [-24, 4.2, 14], "to": [-41, 1.8, -2]},
+  {"name": "moor_wreck_point", "from": [33, 4, -1], "to": [49, 1.4, -13]},
+  {"name": "moor_portals", "from": [38, 3.6, 30], "to": [58, 2.5, 14]},
+  {"name": "moor_tarn", "from": [-11, 3.6, 39], "to": [-23, 0.5, 28]},
+  {"name": "moor_aerial", "from": [44, 40, 60], "to": [-6, 0, -8]}
+ ],
  "rules": {
   "runewick": {"lamps": 14, "triangles": 2500000, "pieces": 220, "boss_floors": []},
   "training_yard": {"lamps": 6, "triangles": 1500000, "pieces": 60, "boss_floors": []},
   "saltgrave_barrow": {"lamps": 44, "triangles": 9500000, "pieces": 900, "boss_floors": [[0, -74, 14], [0, -221, 14], [0, -326, 18]]},
+  "cairnmoor": {"lamps": 14, "triangles": 6000000, "pieces": 900, "boss_floors": []},
   "bog_yard": {"lamps": 6, "triangles": 2200000, "pieces": 260, "boss_floors": []},
   "wispmire_hollow": {"lamps": 28, "triangles": 5500000, "pieces": 750, "boss_floors": [[0, -84, 11], [0, -321, 18]]}
  }

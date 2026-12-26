@@ -78,6 +78,8 @@ The old flat-coloured low-poly look is gone.
 - **E13 Saltgrave Barrow.** GIVEN the seven areas, THEN each has its own colours and landmark, so a player can say where they are from one look.
 - **E18 Six ways in** (2026-12-25). GIVEN any of the barrow's six starting spots, THEN it has its own landmark and light, and only that spot's areas are built, so the other five cost nothing.
 - **E19 Mountains** (Gabriel, 2026-12-25: "more detail"). GIVEN a far mountain, THEN it is a range and not a cone: jagged crests, shoulders, gullies and ridges, dark rock on steep faces, snow by height and slope, and woods at its foot where the land is green.
+- **E25 Cairnmoor.** GIVEN a player arrives on the Hubward Road, THEN they see the Vow Stone on its hill in the north, the Shieling ahead, the sea in the east and the hills in the west. Each of the five spots can be told apart from one look. A ring of white stones shows how far a cairn's shelter reaches.
+- **E26 The moor's weather shows.** GIVEN a squall starts or ends, THEN sky, light and air blend to the storm or back within a few seconds. GIVEN the Shieling is lost, THEN its roof is burnt rafters and fire until the next raid begins.
 - **E14 Readable bog ground.** GIVEN a bog, THEN peat is dark brown, pools are dark water with reeds, and stone is pale flagstones.
 - **E15 Wispmire walk-through.** GIVEN the Wispmire portal in Runewick, WHEN a player walks in, THEN they can walk the whole route, from the Mirefoot to the Court Under the Hill, with bog ground and fog working and no enemies. A portal at each end leads home. \[Guess: sizes are a first try and may change when the fights are built.\]
 
@@ -120,7 +122,7 @@ Dec 25, 2026. Checked against the design review and level design checklists of [
 - **ET5** Bog Yard and Wispmire walk-through. (E14, E15) *Built.*
 - **ET9** Every place redone with photo scans. (E2, E9, E17, E20 to E24) *Built.*
 - **ET6** Gabriel's tweaks after the first look.
-- **ET7** Cairnmoor.
+- **ET7** Cairnmoor. (E25, E26) *Built with plain stand-ins; art request `cairnmoor`.*
 - **ET8** Sounds of each place: gulls, waves, wind, drips.
 
 ## Open questions for Gabriel
