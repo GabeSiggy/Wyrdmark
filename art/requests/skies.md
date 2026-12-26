@@ -10,7 +10,7 @@
 - **[Gabriel]** Moving clouds with depth and texture. They shift while you play and uncover huge branches in the northern lights.
 - **[Gabriel]** wonders if the far tree could be so massive that you lose sight of it, with branches that reach into the sky of every dungeon.
 - **[Gabriel]** likes your arrival beach, and wants more from the sky and the horizon there.
-- **Claude's idea [Guess]:** it is one tree. The town's Oathtree grew from its root. In Hawmoor you see the trunk rise behind the mountains until the clouds take it. Everywhere else you only see branches, always from the direction of home.
+- **Claude's idea [Guess]:** it is one tree. The town's Oathtree grew from its root. This fits the story in `specs/hollow-courts/spec.md`. It stays a bare hawthorn, never an ash, and gets no name from Norse myth. In Hawmoor you see the trunk rise behind the mountains until the clouds take it. Everywhere else you only see branches, always from the direction of home.
 
 ## The risk: it must not look like Valheim
 
