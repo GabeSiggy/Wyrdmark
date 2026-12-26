@@ -29,6 +29,7 @@ if WHO is None:
 import anatomy  # noqa: E402
 import kit  # noqa: E402
 kit.FINE = True
+kit.LIGHT, kit.COAT = .30, .55  # lighter for the game (models spec V45)
 import figure  # noqa: E402
 # A body module can fit the figure to itself, so it has to come before the figure's measures.
 if WHO == "ogham_seer":

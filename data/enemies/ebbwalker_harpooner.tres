@@ -1,6 +1,8 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="1_enemy"]
+
+[ext_resource type="PackedScene" path="res://assets/models/folk/ebbwalker_harpooner.glb" id="2_model"]
 
 [resource]
 script = ExtResource("1_enemy")
@@ -17,6 +19,9 @@ aggro_radius = 14.0
 body_color = Color(0.3, 0.45, 0.5, 1)
 body_height = 1.9
 body_radius = 0.45
+rigged_model = ExtResource("2_model")
+weapon_tip = 1.45
+model_height = 1.88
 special = &"harpoon"
 special_name = "Harpoon"
 special_interval = 11.0

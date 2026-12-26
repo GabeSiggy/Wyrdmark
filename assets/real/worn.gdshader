@@ -23,6 +23,7 @@ uniform vec4 dirt_color : source_color = vec4(0.09, 0.065, 0.045, 1.0);
 uniform float dirt_amount = 0.8;
 uniform float fuzz = 0.0;
 uniform bool masked = true;
+instance uniform vec3 aura = vec3(0.0); // the colour of Soaked or a ward, laid over one character
 
 void fragment() {
 	vec2 at = UV * tile;
@@ -55,6 +56,7 @@ void fragment() {
 	ROUGHNESS = r;
 	METALLIC = m;
 	SPECULAR = 0.5;
+	EMISSION = aura * (0.35 + 0.65 * open) * 0.5;
 	AO = mix(0.25, 1.0, pow(open, 1.2)) * mix(0.6, 1.0, o.r);
 	AO_LIGHT_AFFECT = 0.55;
 	vec3 n = texture(bumps, at).rgb;

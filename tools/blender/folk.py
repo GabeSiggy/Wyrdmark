@@ -22,8 +22,10 @@ if NAME is None:
 import anatomy  # noqa: E402
 import kit  # noqa: E402
 kit.FINE = True
+kit.LIGHT, kit.COAT = .30, .55  # V45
 import figure  # noqa: E402
 import flesh  # noqa: E402
+import folk_moves  # noqa: E402
 from figure import SIDES, TAU, V, WHITE, X, Y, Z, paint, part, plus, shade  # noqa: E402
 from kit import Mover, export, material, mix, skeleton  # noqa: E402
 
@@ -899,8 +901,8 @@ def raider(s):
     for n in "rl":
         s.tube([LIMB["fore_" + n].at(360 * 6 * k / 90, .30 + .55 * k / 90, .017) for k in range(91)], .0042, "fore_" + n, color=paint(.66, .56, .37, "rope"), seg=5)
     # Wet hair to the shoulders, parted so that the swollen face shows.
-    wet = (.20, .24, .20)
-    s.sheet(lambda u, v: skull.at(66 + 228 * u, .55 + .30 * v, .010), 18, 4, .006, "head", color=wet, mat="Hair")
+    wet = (.15, .18, .16)
+    s.sheet(lambda u, v: skull.at(66 + 228 * u, .55 + .36 * v, .010), 18, 4, .006, "head", color=wet, mat="Hair")
     # A cap over the crown, and wet locks that part on it, so that no scalp shows.
     ring_ = [skull.at(a, .84, .006) for a in range(0, 360, 15)]
     top = sum(ring_, V((0, 0, 0))) / len(ring_)
@@ -1067,7 +1069,10 @@ def idle(t):
         "robe_f": (1.5 * w(1, .5), 0, 0), "robe_b": (-1.5 * w(1), 0, 0), "cape_2": (1.5 * w(1, 1), 0, 0), "cape_3": (2 * w(1, .3), 0, 0)})
 
 
-Mover(arm).clip("idle", 8.0, idle, step=3)
+mover = Mover(arm)
+mover.clip("idle", 8.0, idle, step=3)
+if NAME in folk_moves.GAIT:
+    folk_moves.moves(NAME, STAND, SHOULDER, J["hips"].z, mover)
 out = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "models", "folk", NAME + ".glb"))
 os.makedirs(os.path.dirname(out), exist_ok=True)
 export(out)

@@ -368,8 +368,15 @@ func test_rigged_enemy_models() -> void:
 		for i: int in mesh.get_surface_count():
 			triangles += mesh.surface_get_array_index_len(i) / 3
 			materials.append(mesh.surface_get_material(i).resource_name)
-		check(triangles <= 15000, "V16 %s has %d triangles, at most 15000" % [d.id, triangles])
-		check(materials.size() <= 4 and "Body" in materials and "Weapon" in materials, "V16 %s has the materials the game colours: %s" % [d.id, materials])
+		if d.weapon_tip > 0.0:
+			check(triangles <= 400000, "V45 %s has %d triangles, at most 400000" % [d.id, triangles])
+			for id: String in materials:
+				check(id == "EyesGlow" or RealSurfaces.WEARS.has(id), "V44 %s has no real surface for %s" % [d.id, id])
+			var bones := scene.find_children("*", "Skeleton3D")[0] as Skeleton3D
+			check(bones.find_bone("weapon") >= 0, "V44 %s has a weapon bone for its warning light" % d.id)
+		else:
+			check(triangles <= 15000, "V16 %s has %d triangles, at most 15000" % [d.id, triangles])
+			check(materials.size() <= 4 and "Body" in materials and "Weapon" in materials, "V16 %s has the materials the game colours: %s" % [d.id, materials])
 		var moves := scene.find_child("AnimationPlayer") as AnimationPlayer
 		for id: String in ["idle", "run", "windup", "release", "swing", "death"]:
 			check(moves != null and moves.has_animation(id), "V17 %s has the animation %s" % [d.id, id])

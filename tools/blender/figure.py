@@ -452,7 +452,7 @@ def rune(s, at, right, up, size, bones_, mat, strokes=None, r=.0075):
 
 def _vows():
     """The vow marks of the Hollow Courts, moved into a square from -1 to 1. The game reads the same file."""
-    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "vow-marks.json"), encoding="utf-8") as f:
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "vow_marks.json"), encoding="utf-8") as f:
         return {m["vow"]: [[(2 * x, 2 * y - .92) for x, y in line] for line in m["lines"]] for m in json.load(f)["marks"]}
 
 

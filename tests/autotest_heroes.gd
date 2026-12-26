@@ -89,7 +89,7 @@ func wardrobe() -> void:
 								missing.append(part)
 						most = maxi(most, sum)
 	check(missing.is_empty(), "V18 every look has its Blender parts %s" % [missing])
-	check(most <= 23000, "V22 the heaviest look has %d triangles, at most 23000" % most)
+	check(most <= 350000, "V45 the heaviest look has %d triangles, at most 350000" % most)
 	var hair_bones := ["lock_1", "lock_2"].filter(func(b: String) -> bool: return player().model.skeleton.find_bone(b) >= 0)
 	check(hair_bones.size() == 2, "V22 long hair has bones to sway on")
 	var main := player().model.body_material

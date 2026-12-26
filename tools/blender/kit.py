@@ -18,6 +18,7 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Quaternion, Vector, noise
 from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
 
 V = Vector
 
@@ -64,6 +65,9 @@ SOFT = {"Skin": (.18, .46, .05), "Drowned": (.18, .46, .05), "Hair": (.40, .46, 
 FINE = False
 # Added to the U of a hair card, so that the hair shader can tell cards from solid shapes.
 CARD = 16.0
+# How much of a fine model is kept for the game (models spec V45), and how much of its short fur.
+LIGHT = 1
+COAT = 1
 HAIRY = ("Hair", "Hairy", "Mane", "Fur", "Skin")
 CARDS = ("Hair", "Hairy", "Mane")  # long hair is made of cards, short fur of single hairs
 
@@ -563,6 +567,7 @@ class Sculptor:
                         tint[li].color_srgb = seen[v]
         self._wrinkle(me)
         self._masks(me)
+        me = self._lighten(ob)
         for coat in self.coats:
             self._grow(ob, arm, materials, **coat)
         me.shade_smooth()
@@ -572,6 +577,45 @@ class Sculptor:
         ob.parent = arm
         ob.modifiers.new("Armature", "ARMATURE").object = arm
         return ob
+
+    def _lighten(self, ob):
+        """Take away the triangles that nobody can see: flat and gently bent places need few, a bent edge keeps
+        its own. FULL=1 leaves everything in."""
+        flat = sum(len(p.vertices) - 2 for p in ob.data.polygons)
+        if os.environ.get("FULL") or flat < 4000 or LIGHT >= 1:
+            return ob.data
+
+        def read(me):
+            """For every corner: its point and its two masks (the second is 1 where nothing is worn)."""
+            corner, mask = np.empty(len(me.loops), dtype=np.int64), np.empty(len(me.loops) * 2)
+            me.loops.foreach_get("vertex_index", corner)
+            me.uv_layers["Masks"].data.foreach_get("uv", mask)
+            return corner, mask.reshape(-1, 2)
+        old = ob.data
+        corner, mask = read(old)
+        here = np.empty((len(old.vertices), 2))
+        here[corner] = mask
+        tree = KDTree(len(old.vertices))
+        for i, v in enumerate(old.vertices):
+            tree.insert(v.co, i)
+        tree.balance()
+        mod = ob.modifiers.new("Lighter", "DECIMATE")
+        mod.ratio = max(LIGHT, 3000 / flat)
+        bpy.context.view_layer.objects.active = ob
+        bpy.ops.object.modifier_apply(modifier="Lighter")
+        me = ob.data
+        # A big flat face now has corners only at the edges of its plank or plate, and would look worn all over.
+        # What its middle was like before decides.
+        corner, mask = read(me)
+        for p in me.polygons:
+            at = slice(p.loop_start, p.loop_start + p.loop_total)
+            middle = here[tree.find(p.center)[1]]
+            off = middle[1] - mask[at, 1].mean()
+            if off > .2:  # only where it shows, because every change cuts the face loose from its neighbours
+                mask[at, 1] = np.clip(mask[at, 1] + off, 0, 1)
+        me.uv_layers["Masks"].data.foreach_set("uv", mask.ravel())
+        me.uv_layers.active_index = 0
+        return me
 
     def _wrinkle(self, me):
         """Cloth is never smooth: long soft folds that run down, and small creases between them."""
@@ -615,7 +659,7 @@ class Sculptor:
             if lie.length < .15:
                 lie = n.orthogonal()
             lie.normalize()
-            count = p.area * density * (.06 if os.environ.get("PARTS") else 1)
+            count = p.area * density * (.06 if os.environ.get("PARTS") else 1 if os.environ.get("FULL") else COAT)
             count = int(count) + (rng.random() < count % 1)
             cs = [me.vertices[v].co for v in p.vertices]
             c = tint[p.loop_indices[0]].color_srgb
@@ -628,7 +672,7 @@ class Sculptor:
                 swirl = noise.noise(at * 9) * .7
                 d = (lie + n.cross(lie) * (swirl + rng.gauss(0, .12))).normalized()
                 tone = rng.uniform(.62, 1.25) * (1 + .25 * noise.noise(at * 16))
-                self.strand([at - n * .002, at + d * k * .5 + n * k * .24, at + d * k + n * k * rng.uniform(.10, .30)], wide * rng.uniform(.8, 1.4), weight,
+                self.strand([at - n * .002, at + d * k * .5 + n * k * .24, at + d * k + n * k * rng.uniform(.10, .30)], wide * (1 if os.environ.get("FULL") else 1.3) * rng.uniform(.8, 1.4), weight,
                     tuple(min(1, x * tone) for x in c[:3]), mat, n, root=.55)
 
     def _add_thin(self, ob, arm, materials):
