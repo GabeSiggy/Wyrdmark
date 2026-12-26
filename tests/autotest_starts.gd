@@ -17,7 +17,7 @@ const REST := [Vector2(0, -52), Vector2(0, -98), Vector2(0, -152), Vector2(0, -1
 
 var _fails: int = 0
 var d: Node3D
-var run: DungeonRun
+var run: SaltgraveRun
 var p: Player
 
 

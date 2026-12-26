@@ -11,7 +11,7 @@ const TRAINING_YARD := "res://scenes/training_yard.tscn"
 const SALTGRAVE := "res://scenes/saltgrave_barrow.tscn"
 ## Test room for Wispmire Hollow's bog rules (WT1).
 const BOG_YARD := "res://scenes/bog_yard.tscn"
-## Wispmire Hollow's route to walk through, no enemies yet (environment-art spec E15).
+## Dungeon 2, Wispmire Hollow (specs/wispmire-hollow).
 const WISPMIRE := "res://scenes/wispmire_hollow.tscn"
 ## The hub town (specs/hub-town): every session starts here and every run ends here.
 const RUNEWICK := "res://scenes/runewick.tscn"

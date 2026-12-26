@@ -108,6 +108,8 @@ func _process(delta: float) -> void:
 	elif cast_name != "":
 		text += "\n" + cast_name
 	_label.text = text
+	# Síofra stole it (Wispmire spec, Name Thief).
+	_label.visible = not auras.has(&"name_stolen")
 	_carry_orb.visible = carrying != &""
 	if carrying == &"hunt_rune":
 		_carry_mat.albedo_color = Color(0.4, 1.0, 0.5)

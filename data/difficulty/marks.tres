@@ -10,7 +10,8 @@ mark1_damage = 1.25
 health_growth = 1.1
 damage_growth = 1.08
 par_seconds = {
-&"saltgrave": 1500.0
+&"saltgrave": 1500.0,
+&"wispmire": 1500.0
 }
 death_penalty_seconds = 10.0
 upgrade_thresholds = Array[float]([0.6, 0.8, 1.0])

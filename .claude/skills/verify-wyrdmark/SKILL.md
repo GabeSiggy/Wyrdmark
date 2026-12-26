@@ -28,7 +28,8 @@ Run the tests for what you changed while you work, and everything once before th
 | Hub, shops, weekly goals | `hub weekly` |
 | Character select, or what gets saved | `unit characters cosmetics` |
 | Loadouts, runes, recipes | `builds` |
-| Cairnmoor or Wispmire | `moor`, `bog` |
+| Cairnmoor | `moor` |
+| Wispmire's rules, enemies or bosses | `bog bog-moves bog-moves-three hollow hollow-five` and `coop-bog` |
 | How a place looks (`scripts/scenery/`, `data/scenery/`) | `scenery-runewick scenery-yard scenery-barrow scenery-bog scenery-hollow`, then take pictures |
 | Settings, controls, tutorial, character looks | `settings controls tutorial cosmetics` |
 | Boss models, `tools/blender/{brannoc,morrigh,hrafnkel}.py` | `bosses models dungeon coop-duo` |

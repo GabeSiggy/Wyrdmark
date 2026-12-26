@@ -60,7 +60,7 @@ func _update_mesh() -> void:
 
 
 func contains(p: Vector3) -> bool:
-	var local := p - global_position
+	var local := to_local(p)
 	return absf(local.x) <= size.x * 0.5 and absf(local.z) <= size.z * 0.5 and local.y < level - 0.05
 
 

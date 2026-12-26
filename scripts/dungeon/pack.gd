@@ -13,6 +13,8 @@ signal cleared(pack: Pack)
 
 ## The way the pack stands in a line. Along the route on a narrow deck, across it everywhere else.
 @export var line_axis: Vector3 = Vector3.RIGHT
+## Metres between two members in the line.
+@export var line_gap: float = 3.0
 ## Bigger packs than this stand in two lines.
 const LINE_LENGTH := 5
 
@@ -34,12 +36,13 @@ var _cone_cos: float = 0.7071
 
 
 ## Puts a pack in the level.
-static func place(parent: Node, p_name: String, at: Vector3, p_core: Array[StringName], p_extras: Array[StringName] = [], axis: Vector3 = Vector3.RIGHT) -> Pack:
+static func place(parent: Node, p_name: String, at: Vector3, p_core: Array[StringName], p_extras: Array[StringName] = [], axis: Vector3 = Vector3.RIGHT, gap: float = 3.0) -> Pack:
 	var p := Pack.new()
 	p.pack_name = p_name
 	p.core = p_core
 	p.extras = p_extras
 	p.line_axis = axis
+	p.line_gap = gap
 	p.position = at
 	parent.add_child(p)
 	return p
@@ -56,7 +59,10 @@ static func place_patrol(parent: Node, p_name: String, points: Array[Vector3], m
 
 func _ready() -> void:
 	add_to_group(&"packs")
-	var dd := load("res://data/dungeons/saltgrave/dungeon.tres") as DungeonData
+	var dd := Game.dungeon_data()
+	if dd == null:
+		# An open zone has no dungeon data of its own: its packs behave like Saltgrave's.
+		dd = load("res://data/dungeons/saltgrave/dungeon.tres") as DungeonData
 	if dd != null:
 		_radius = dd.social_aggro_radius
 		_cone_cos = cos(deg_to_rad(dd.social_aggro_cone_degrees * 0.5))
@@ -85,7 +91,7 @@ func _ready() -> void:
 		e.pack = self
 		var in_line := mini(n, LINE_LENGTH) if i < LINE_LENGTH else n - LINE_LENGTH
 		var back := line_axis.cross(Vector3.UP).abs()
-		var offset := line_axis * ((i % LINE_LENGTH - (in_line - 1) * 0.5) * 3.0) + back * ((i % 2) * 2.0 - (i / LINE_LENGTH) * 3.0)
+		var offset := line_axis * ((i % LINE_LENGTH - (in_line - 1) * 0.5) * line_gap) + back * ((i % 2) * 2.0 - (i / LINE_LENGTH) * 3.0)
 		# D35: a small random nudge and turn.
 		offset += Vector3(rng.randf_range(-jitter, jitter), 0, rng.randf_range(-jitter, jitter))
 		add_child(e)

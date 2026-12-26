@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/bosses/boss_data.gd" id="1_boss"]
+
+[resource]
+script = ExtResource("1_boss")
+id = &"fiachra"
+display_name = "Fiachra the Peat King"
+max_health = 220000.0
+body_color = Color(0.4, 0.3, 0.2, 1)
+body_height = 3.0
+body_radius = 0.8
+values = {
+"burial_pools": 8,
+"burial_radius": 4.5,
+"burial_reach": 13.0,
+"burial_threshold": 0.25,
+"curse_damage": 2200.0,
+"curse_seconds": 8.0,
+"drown_radius": 3.5,
+"first_slam": 7.0,
+"first_threefold": 16.0,
+"first_torc": 12.0,
+"model": "res://assets/models/wispmire/fiachra.glb",
+"model_height": 2.34,
+"move_speed": 3.4,
+"reach": 3.6,
+"rise_cutters": 0,
+"rise_first": 0.7,
+"rise_second": 0.4,
+"rise_thralls": 2,
+"slam_cast": 1.8,
+"slam_damage": 1500.0,
+"slam_interval": 15.0,
+"slam_peat_seconds": 60.0,
+"slam_radius": 4.0,
+"stair_damage_taken": 0.15,
+"stair_slam_bonus": 0.25,
+"swing_damage": 450.0,
+"swing_interval": 2.2,
+"threefold_cast": 1.5,
+"threefold_interval": 35.0,
+"torc_cast": 1.3,
+"torc_damage": 900.0,
+"torc_interval": 20.0,
+"torc_length": 24.0,
+"torc_return": 2.0,
+"torc_width": 2.4,
+"weapon_tip": 0.9
+}
+variants = {
+3: {
+"rise_cutters": 1
+},
+4: {
+"rise_cutters": 1
+},
+5: {
+"rise_cutters": 1,
+"rise_thralls": 3
+}
+}

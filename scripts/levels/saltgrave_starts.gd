@@ -24,13 +24,13 @@ const STACKS: Array[Vector3] = [Vector3(-12, 49, 2.4), Vector3(13, 41, 2.8), Vec
 const BOULDERS: Array[Vector3] = [Vector3(-11, 61, 2.0), Vector3(10, 44, 2.2), Vector3(-12, 39, 1.8)]
 
 var level: Node3D
-var run: DungeonRun
+var run: SaltgraveRun
 var id: StringName
 ## Where players arrive, and which way "forward" is.
 var arrival: Vector3 = Vector3(0, 0.3, -2)
 
 
-func _init(p_level: Node3D, p_run: DungeonRun) -> void:
+func _init(p_level: Node3D, p_run: SaltgraveRun) -> void:
 	level = p_level
 	run = p_run
 	id = StringName(run.start["id"])

@@ -63,8 +63,10 @@ func can_see(e: EnemyBase) -> bool:
 	var bog := BogController.active(get_tree())
 	if bog == null or player == null:
 		return true
-	var d := player.global_position.distance_to(e.global_position)
-	return BogRules.can_lock(d, bog.sight_from(player.global_position), bog.in_clear_patch(player.global_position))
+	# A glamoured enemy passes for a friend until something makes it flicker, and Old Lanthorn hides.
+	if e.auras.has(&"snuffed") or (e.auras.has(&"glamoured") and not e.auras.has(&"flickering")):
+		return false
+	return BogRules.can_lock(player.global_position.distance_to(e.global_position), bog.my_sight(player), false)
 
 
 func _find_reticle_target() -> EnemyBase:

@@ -15,7 +15,7 @@ Right now it contains a playable prototype:
 - **Cairnmoor**, a small open zone where events start on their own and rain squalls Soak anyone in the open.
 - **Saltgrave Barrow**, the whole v1 dungeon, with a first pass of scenery: trash packs, the rising tide, the Stonecircle event, all three bosses (Brannoc, Morrigh, Corran), feats, Wyrd luck and loot rolls. Solo or online co-op, Normal or a Mark (difficulty tiers 1 to 10 with a par timer and weekly affixes; pick one at the Mark Stone next to the red portal).
 
-- **Wispmire Hollow**, the second dungeon, to walk through only: the scenery is there, the enemies aren't yet. Use its portal in Hawmoor.
+- **Wispmire Hollow**, the second dungeon, for 1 to 5 players: a foggy bog with nine kinds of enemy, the Lost Wake event and three bosses (Old Lanthorn, Fiachra and Síofra). Use its portal in Hawmoor.
 
 Places have a first pass of semi-realistic scenery, made with free photo scans (`specs/environment-art/spec.md`). Characters and enemies are still simple shapes; the goal now is to see if the combat and the dungeon feel fun.
 
