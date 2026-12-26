@@ -19,6 +19,8 @@ Pictures and maps: `art/requests/saltgrave-layouts-reference/`. How to walk thro
 | B | [map](saltgrave-layouts-reference/2-the-sunken-city.jpg) | [picture](saltgrave-layouts-reference/b-sunken-city-above.jpg) | [picture](saltgrave-layouts-reference/b-sunken-city-inside.jpg) |
 | C | [map](saltgrave-layouts-reference/3-down-through-the-city.jpg) | [picture](saltgrave-layouts-reference/c-down-through-the-city-above.jpg) | [picture](saltgrave-layouts-reference/c-down-through-the-city-inside.jpg) |
 
+**News, December 26:** **[Gabriel]** wants the idea of C with the feeling of B, where you can get lost. Claude is building three mixes of the two. So read the questions below with that in mind, and add one: how do you let players get lost without making them bored or stuck?
+
 **Questions**
 
 1. Which one would you pick, and why? Which is weakest?

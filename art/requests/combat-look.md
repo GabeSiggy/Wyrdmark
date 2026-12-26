@@ -1,0 +1,29 @@
+# How fights look: hits, ground effects and gear
+
+**Kind:** make. **Status:** open. One pull request per part. Folder: `art/combat/`.
+
+**[Gabriel]** marks the owner's wishes. The rest is Claude's guess.
+
+## 1. Spell hits: two versions to try in the game
+
+**[Gabriel]** wants to see both B (one sharp flash, then a fading trace) and C (each magic has its own mark) in the game before picking, and more than only lightning. [The board](../visual-audit/concepts/magic.jpg) shows the lightning.
+
+Paint one sheet per version, with the same hit for each kind of magic: lightning, water, grave magic, nature (with a stone version) and a plain weapon hit. Show three moments: the hit, a fifth of a second later, and the trace that stays.
+
+Then make the textures, in `assets/fx/hits/` as PNG with a see-through background: a flash and a trace for each kind, 512 x 512. Claude builds both versions with a switch, so the owner can try them in the training yard. Damage and timing don't change.
+
+## 2. Ground effects: every ability has its own
+
+**[Gabriel]** wants it the way the game SMITE does it: every ability that covers ground shows its own shape. For bosses, a warning only where it makes sense, because learning a boss is part of the fun. Cast bars stay.
+
+- Draw the ground shape for each class's area abilities. The names are in `data/abilities/`. A circle of roots should look like roots, not like a green disc.
+- Start from the ring of leaves the owner picked: thin edge, clear middle, small signs that point inward.
+- **Friend and enemy must differ in shape, not only in colour,** because some players can't tell red from green. Enemy edges stay solid and unbroken.
+- The painted edge is exactly where the effect ends. Textures are square, seen from above, 1024 x 1024.
+- First a sheet with four per class. Then stop, so Claude can test them on the ground.
+
+## 3. Gear with choices
+
+**[Gabriel]** loves collecting looks and wants as much freedom as possible with outfits. All three finishes on [the board](../visual-audit/concepts/surfaces.jpg) are wanted: sharp and clean, one colour accent, and well used. So each becomes a choice in the Wardrobe.
+
+Paint one outfit per class in all three finishes, from the front and at 8 metres. Say which parts could be swapped one by one (head, shoulders, chest, hands, legs, cloak, weapon) without holes or clipping. Then stop. Claude plans the Wardrobe from this.
