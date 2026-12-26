@@ -409,7 +409,7 @@ Each requirement is a testable GIVEN / WHEN / THEN statement. IDs start with D t
 - **D22 Bindrune Seal.** GIVEN a sealed player, WHEN 6s pass without the seal broken (ally heal or aimed ability in groups, stepping onto a grave solo), THEN they are rooted and silenced for 4s.
 - **D23 Soul Urn.** GIVEN a party of 2 or more, WHEN a player dies in this fight, THEN an urn holds their spirit; smashing it within 15s revives them at 30% health, otherwise Hrafnkel swallows it and heals.
 - **D24 Judgment.** GIVEN phase 2 or 3, WHEN Judgment of the Dead fires, THEN the player with the most damage dealt in the last 10s is marked for 2s and then smitten.
-- **D54 A dropped rune is never lost.** GIVEN a carrier dies or leaves the game, THEN the rune lies where they fell and anyone can pick it up. GIVEN a Name Rune goes missing any other way, THEN a new one appears by the runestone.
+- **D54 A dropped rune is never lost.** GIVEN a carrier dies or leaves the game, THEN the rune lies where they fell and anyone can pick it up. GIVEN a Name Rune goes missing any other way, THEN a new one appears by the runestone. GIVEN the boss clears the Hunt Rune away as phase 3 starts, THEN nobody can pick it up any more, not even in that same moment.
 - **D55 The last two names.** GIVEN a party of 3 or more with two Name Runes left, WHEN two players carve on opposite faces of the stone at the same time, THEN both runes are carved together. WHILE only one player carves, THEN the carving waits for the second.
 - **D56 Shield-bearer.** GIVEN a party of 3 or more, WHEN the huscarls rise, THEN one is a shield-bearer. WHEN an aimed ability hits it from the front, THEN it does no damage. Tab-target abilities, and aimed ones from the side or behind, hit as usual.
 

@@ -28,7 +28,7 @@ This checks both models for visible meshes and verifies they add no collision or
 
 ## Placement for the scenery pass
 
-The game does not load the study on a dungeon run. The two parts of `assets/sleeper/landmarks.tscn` can be placed separately. The preview camera and lighting live in `tests/autotest_sleeper.gd`.
+Since pull request "Saltgrave's cove" the game shows both parts of `assets/sleeper/landmarks.tscn` in the cove. `_landmarks()` in `scripts/scenery/saltgrave_scenery.gd` places them. The raised water, the spray and the sky stay in the preview. The preview camera and lighting live in `tests/autotest_sleeper.gd`.
 
 - Keep the whale beyond the western stacks. Its local positive Z faces shore. Check the sightline from each entrance when the stacks and wrecks change.
 - Move the bell onto a dry rock beside the approaching player's route when the coast is ready. Keep it clear of targets, gates and the usable water edge. The camera study puts it offshore to avoid the existing bones and wrecks.
