@@ -145,14 +145,31 @@ func _under_the_hill() -> void:
 	timers[&"lantern"] = 0.0
 
 
+## Somewhere in the court you have to walk to: never right on top of a player.
+func _lantern_spot() -> Vector3:
+	var best := arena_center
+	var best_gap := -1.0
+	for i in 12:
+		var a := randf() * TAU
+		var spot := arena_center + Vector3(cos(a), 0, sin(a)) * randf_range(4.0, f("step_far"))
+		var gap := INF
+		for m in party():
+			gap = minf(gap, Vector2(m.global_position.x - spot.x, m.global_position.z - spot.z).length())
+		if gap >= f("lantern_min_gap"):
+			return spot
+		if gap > best_gap:
+			best = spot
+			best_gap = gap
+	return best
+
+
 func _tick_dark() -> void:
 	if every(&"lantern", f("lantern_interval")):
 		_lanterns = _lanterns.filter(func(l: Variant) -> bool: return is_instance_valid(l) and not (l as Node).is_queued_for_deletion())
 		if _lanterns.size() < int(f("lanterns_max")):
-			var a := randf() * TAU
 			var l := WispLantern.new()
 			l.seconds = bog().tuning.lantern_seconds
-			l.position = arena_center + Vector3(cos(a), 0, sin(a)) * randf_range(4.0, f("step_far"))
+			l.position = _lantern_spot()
 			get_parent().add_child(l)
 			_lanterns.append(l)
 			track(l)

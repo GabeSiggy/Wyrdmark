@@ -360,6 +360,11 @@ func siofra(b: Siofra) -> void:
 	await wait(0.3)
 	check(b.phase == 2 and is_equal_approx(bog.sight_from(me.global_position), 8.0), "phase 2: the court goes dark")
 	check(b._lanterns.size() == 1, "a wisp lantern appears")
+	for i in 200:
+		var spot := b._lantern_spot()
+		if Party.members(get_tree()).any(func(m: Player) -> bool: return Vector2(m.global_position.x - spot.x, m.global_position.z - spot.z).length() < 4.0):
+			check(false, "a lantern never appears on top of a player")
+			break
 	put_me(b._lanterns[0].global_position)
 	await wait(0.3)
 	check(me.auras.has(&"wisp_lantern") and bog.sight_of(me) == INF, "W2 carrying it lights the way")

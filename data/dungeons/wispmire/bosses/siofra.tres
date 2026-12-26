@@ -32,6 +32,7 @@ values = {
 "first_twins": 5.0,
 "glamour_step_interval": 20.0,
 "lantern_interval": 8.0,
+"lantern_min_gap": 4.0,
 "lantern_peat_radius": 3.0,
 "lantern_peat_seconds": 25.0,
 "lanterns_max": 2,
