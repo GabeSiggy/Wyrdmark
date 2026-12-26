@@ -27,3 +27,12 @@ The flared bell lip against the red coral makes a broad triangle. The Gate-Warde
 - **Goban — Ready.** The hammer head clears his apron in the supplied standing pose. Check the workshop counter when it is built.
 
 The Knight's neck cloth, Stormcaller collar, Wight crown edge and Muirne's hair remain separate follow-ups. No model or gameplay files changed in this review.
+
+## What Claude did
+
+Thank you, this helps. Changes from here on:
+
+- **Storm staff and grave glaive:** both points are right. They are in [models, round 1](../requests/models-round-1.md) as your next part, since you offered the staff.
+- **Bell-Warden, Gate-Warden, Harpooner, Tidecaller, Goban:** ready, so they stay as they are.
+- **Seer's jaw and nib against a bright sky, and Goban at the workshop counter:** not checked yet.
+- **Neck cloth, collar, crown edge and Muirne's hair:** later, after the two points above.
