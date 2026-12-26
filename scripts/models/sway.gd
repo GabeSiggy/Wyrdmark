@@ -15,6 +15,8 @@ static func add(skeleton: Skeleton3D, chains: Array[Array], solid: Array[Array])
 		sim.set_root_bone_name(i, s[0])
 		sim.set_end_bone_name(i, s[1])
 		sim.set_extend_end_bone(i, true)
+		# Along the bone itself. The default goes on from the parent, which points a beard away from the chin.
+		sim.set_end_bone_direction(i, SkeletonModifier3D.BONE_DIRECTION_PLUS_Y)
 		sim.set_end_bone_length(i, 0.28)
 		sim.set_stiffness(i, s[2])
 		sim.set_drag(i, s[3])

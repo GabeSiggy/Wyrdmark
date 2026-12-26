@@ -28,7 +28,7 @@ func build(d: EnemyData) -> TrashModel:
 	for id: StringName in [&"idle", &"run"]:
 		player.get_animation(id).loop_mode = Animation.LOOP_LINEAR
 	_own_materials(body.find_children("*", "MeshInstance3D")[0] as MeshInstance3D, d)
-	scale = Vector3.ONE * (d.body_height / 2.0)
+	scale = Vector3.ONE * (d.body_height / d.model_height)
 	player.play(&"idle")
 	# A pack shouldn't breathe in step.
 	player.seek(randf() * player.current_animation_length, true)

@@ -4,10 +4,12 @@ heroes.py uses the normal body. The bosses call fit() first to change the should
 trunk, and then use the same boots, sleeves, cloaks and hands. The legs keep their size: a giant
 is built at about two metres and made bigger in the game.
 """
+import json
 import math
+import os
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 from kit import KINDS, Sculptor, material, of, paint, shade
 
@@ -93,6 +95,122 @@ def body_bones():
     return bones
 
 
+# ------------------------------------------------------------------ proportions
+# Every shape above is drawn on the old, stocky body: large head, short legs, thick waist. These numbers
+# turn it into a tall, heroic grown-up, about seven and a half heads high (models spec V34).
+# bone: (longer along the bone, thicker across it), or for the upright trunk (wider, deeper, taller).
+# "_" stands for both sides.
+PROPORTIONS = {"eye": (.038, .1275, 1.802), "hips": (.92, .92, 1.0), "spine": (.86, .86, 1.0), "chest": (1.10, .95, 1.0), "neck": (1.15, .92), "head": (.81, .81), "beard": (.84, .84),
+    "lock_1": (.92, .84), "lock_2": (.92, .84), "braid_": (.92, .84), "pauldron_": (.94, .94), "upper_": (1.12, .92), "fore_": (1.12, .92),
+    "thigh_": (1.15, .90), "shin_": (1.15, .80), "foot_": (.90, .90), "robe_f": (1.13, .96), "robe_b": (1.13, .96),
+    "cape_1": (1.02, .98), "cape_2": (1.12, .98), "cape_3": (1.15, .98), "cape_4": (1.15, .98)}
+_reshape = {}
+# The real human body the class is measured on (anatomy.Body), or None.
+human = None
+# Limbs whose clothes are pulled onto the human shape. Bones with "_" are on both sides.
+hugs = ("upper_", "fore_", "thigh_", "shin_")
+
+
+def human_joints(bones, numbers):
+    """Where the human body has its joints, measured from its hips, and how long its limbs are."""
+    h = human
+    j = {k: V(p) for k, p in h.joint.items()}
+    base = j["thigh_r"].copy()
+    base.x, base.y = 0, j["pelvis"].y
+    spots = {"spine": j["spine_01"] - base, "chest": j["spine_03"] - base, "neck": j["neck_01"] - base, "head": j["head"] - base}
+    size = {}
+    for n, sx in (("r", 1), ("l", -1)):
+        spots["upper_" + n], spots["thigh_" + n] = j["upperarm_" + n] - base, V((j["thigh_" + n].x, 0, 0))
+        for bone, a, b in (("upper_", "upperarm_", "lowerarm_"), ("fore_", "lowerarm_", "hand_"), ("thigh_", "thigh_", "calf_"), ("shin_", "calf_", "foot_")):
+            if bone + n in ("thigh_" + n, "shin_" + n) and numbers.get("own_legs"):
+                continue
+            old = (V(bones[bone + n][2]) - V(bones[bone + n][1])).length
+            size[bone + n] = (j[b + n] - j[a + n]).length / old
+    return spots, size
+
+
+def reshape(bones, numbers=None, body=None):
+    """The skeleton with better proportions. build_parts() then moves every shape along with its bones."""
+    global human
+    human = body
+    numbers = PROPORTIONS | (numbers or {})
+    spots, lengths = human_joints(bones, numbers) if body else ({}, {})
+    after = {"hips": "spine", "spine": "chest", "chest": "neck", "neck": "head"}
+    out = {}
+    lift = 0.0
+
+    def fitted(name, lift):
+        parent, head, tail = bones[name]
+        head, tail = V(head), V(tail)
+        size = numbers.get(name, numbers.get(name[:-1], (1.0, 1.0)))
+        if parent is None:
+            at = head
+        elif name == "hips":
+            at = head + Z * lift
+        else:
+            at = move(parent, head)
+        if name in spots:
+            at = _reshape["hips"][1] + spots[name]
+        if name[:-2] == "pauldron" and body and "sit" in numbers:  # a real shoulder is slimmer than the old sleeve
+            x, y, z = numbers["sit"]
+            at = at + V((x if name[-1] == "r" else -x, y, z))
+        if name == "weapon" and body:
+            import flesh
+            at = flesh.grip_point("r")
+        if name == "head" and body and numbers["eye"]:  # hats and hair sit where a real skull is
+            seen, eye = V(body.spot["r-eye"]) - V(body.joint["head"]), V(numbers["eye"])
+            size = (seen.x / eye.x,) * 2
+            head = eye - seen / size[0]
+            head.x = 0
+        d = (tail - head).normalized()
+        if name in lengths:
+            size = (lengths[name], size[1])
+        if len(size) == 3 or name == "neck":
+            turn_ = Matrix.Diagonal(size if len(size) == 3 else (size[1], size[1], size[0]))
+            if name in after and spots:  # follow the curve of a real back
+                next_ = spots[after[name]] - spots.get(name, V((0, 0, 0)))
+                gap = V(bones[after[name]][1]) - head
+                turn_[2][2] = next_.z / gap.z
+                turn_[1][2] = (next_.y - turn_[1][1] * gap.y) / gap.z
+        else:
+            long, wide = size
+            turn_ = Matrix.Identity(3) * wide + Matrix([[d[i] * d[j] * (long - wide) for j in range(3)] for i in range(3)])
+        _reshape[name] = (head, at, turn_)
+        out[name] = (parent, at, at + turn_ @ (tail - head))
+
+    def move(name, p):
+        head, at, turn_ = _reshape[name]
+        return at + turn_ @ (p - head)
+    # Longer legs lift the hips until the ankles stand where the shoes need them.
+    for _ in range(2):
+        for name in bones:
+            fitted(name, lift)
+        ankle = _reshape["foot_r"]
+        lift += ankle[0].z * numbers.get("foot_", (1, 1))[0] - ankle[1].z
+    return out
+
+
+def _moved(verts, weights, fixed=()):
+    """Points, moved along with the bones they hang on."""
+    out = []
+    for i, (p, w) in enumerate(zip(verts, weights)):
+        if i in fixed:
+            out.append(p)
+            continue
+        total = sum(w.values())
+        q = V((0, 0, 0))
+        if human and p[2] > .86:  # the top of a skirt belongs to the belt, not to the legs
+            k, w = min(1, (p[2] - .86) / .10), dict(w)
+            for bone in [b for b in w if b[:6] == "thigh_"]:
+                w["hips"] = w.get("hips", 0) + w[bone] * k
+                w[bone] *= 1 - k
+        for bone, k in w.items():
+            head, at, turn_ = _reshape[bone]
+            q += (at + turn_ @ (p - head)) * (k / total)
+        out.append(q)
+    return out
+
+
 parts = {}
 
 
@@ -136,6 +254,16 @@ def on_body(a, z, off):
     return V((math.copysign(abs(c) ** p, c) * (rx + off), y + math.copysign(abs(s_) ** p, s_) * (ry + off), z))
 
 
+def folds(a, z, deep=.010):
+    """How far cloth on the chest stands off at angle `a` and height `z`: gathered at the belt, pulled
+    slantwise from the shoulders above it."""
+    t = math.radians(a)
+    low = min(1, max(0, (1.30 - z) / .26))
+    gather = (1 - abs(math.sin(t * 9 + 1.6 * math.sin(t * 4 + 1) + z * 3))) ** 2
+    slant = (1 - abs(math.sin(t * 3.5 + (z - 1.3) * 11 + .8 * math.sin(t * 5)))) ** 2.5
+    return deep * (gather * low * 1.1 + slant * (1 - .6 * low))
+
+
 def wrap(s, rows, bones_=torso_w, seg=16, power=2.4, **kw):
     """A layer around the torso from (height, metres above the body, colour or None) rows."""
     out = []
@@ -172,7 +300,12 @@ def sleeve(s, rows, mat="Main", color=WHITE, seg=12, power=2.0, only=None):
             **({"color": r[2]} if len(r) > 2 and r[2] else {})} for r in rows], seg=seg, mat=mat, color=color, power=power)
 
 
-def hands(s, mat="Skin", color=WHITE, cuff=None, size=1.0, only=None):
+def hands(s, mat="Skin", color=WHITE, cuff=None, size=1.0, only=None, puff=0.0, open_hands=()):
+    """Closed hands. With a human body these are its own."""
+    if human:
+        import flesh
+        names = {f"{b}_{n}" for n in (only or "rl") for b in ("hand", "claw", "thumb")}
+        return flesh.wear(s, lambda w, p: sum(v for k, v in w.items() if k in names) > .02, mat, color, open_hands, puff)
     k_ = size
     color, cuff = of(color, "leather"), cuff and of(cuff, "leather")
     for n, f, sx in SIDES:
@@ -263,7 +396,7 @@ def skirt(s, z0, z1, flare, mat="Main", color=WHITE, hem=None, hem_mat=None, tea
         low = min(1.0, max(0.0, (.66 - p.z) / .3)) * .9
         out = {"hips": 1 - k, "thigh_" + n: k * f * .86 * (1 - low), "shin_" + n: k * f * .86 * low, front: k * (1 - f * .86)}
         return out
-    g = girth(z0)
+    g, first = girth(z0), len(s.verts)
 
     def at(u, v):
         # u = 0 and 1 meet at the front, where the split is.
@@ -279,6 +412,7 @@ def skirt(s, z0, z1, flare, mat="Main", color=WHITE, hem=None, hem_mat=None, tea
         s.sheet(lambda u, v: at(u, .9 + v * .1) * 1.0 + V((0, 0, 0)), seg, 1, .018, w, color=hem, mat=hem_mat or mat)
     else:
         s.sheet(at, seg, rows, .010, w, color=color, mat=mat)
+    s.hang |= set(range(first, len(s.verts)))
 
 
 def cape(s, z1, width, mat="Trim", color=WHITE, tears=0.0, hem=None, hem_mat=None, collar=True, seg=12):
@@ -311,18 +445,19 @@ def belt(s, z=1.045, color=LEATHER, buckle=BRASS, h=.034, off=.020, mat="Detail"
 
 
 def rune(s, at, right, up, size, bones_, mat, strokes=None, r=.0075):
-    """A carved rune: strokes are pairs of points in the rune's own square."""
-    for a, b in strokes or RUNES[0]:
-        p, q = (V(at) + V(right) * (k[0] * size) + V(up) * (k[1] * size) for k in (a, b))
-        s.tube([p, q], r, bones_, mat=mat, seg=4)
+    """A carved mark: strokes are lines of points in the mark's own square."""
+    for line in strokes or RUNES[0]:
+        s.tube([V(at) + V(right) * (x * size) + V(up) * (y * size) for x, y in line], r, bones_, mat=mat, seg=4)
 
 
-RUNES = [
-    [((0, -1), (0, 1)), ((0, .9), (.6, .35)), ((0, .3), (.6, -.25))],
-    [((-.4, -1), (-.4, 1)), ((.4, -1), (.4, 1)), ((-.4, 1), (.4, .1)), ((.4, 1), (-.4, .1))],
-    [((0, -1), (0, 1)), ((-.55, .45), (0, 1)), ((.55, .45), (0, 1))],
-    [((-.35, 1), (.3, .3)), ((.3, .3), (-.3, -.2)), ((-.3, -.2), (.35, -1))],
-]
+def _vows():
+    """The vow marks of the Hollow Courts, moved into a square from -1 to 1. The game reads the same file."""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "vow_marks.json"), encoding="utf-8") as f:
+        return {m["vow"]: [[(2 * x, 2 * y - .92) for x, y in line] for line in m["lines"]] for m in json.load(f)["marks"]}
+
+
+VOWS = _vows()
+RUNES = [VOWS[k] for k in ("Storm", "Stamina", "Might", "Haste")]
 
 
 def barnacles(s, at, out, r, bones_, n=3):
@@ -366,9 +501,20 @@ def build_parts(arm, mats, grime=1.0):
     total = 0
     same = set(parts) & {b.name for b in arm.data.bones}
     assert not same, f"a part and a bone can't share a name, one would be renamed on export: {same}"
-    mats = mats | {k: material(k) for k in KINDS if any(k in sc.mats for sc in parts.values())}
+    mats = mats | {k: material(k) for k in KINDS if any(k in sc.mats or k in sc.thin["mats"] for sc in parts.values())}
+    only = os.environ.get("PARTS")  # a quick build of a few parts, for trying things out
     for name, sc in parts.items():
-        used = [m for m in mats if m in set(sc.mats)]
+        if only and name not in only.split(","):
+            continue
+        used = [m for m in mats if m in set(sc.mats) | set(sc.thin["mats"])]
+        if _reshape:
+            sc.verts = _moved(sc.verts, sc.weights, sc.fixed | sc.cut[0])
+            sc.thin["verts"] = _moved(sc.thin["verts"], sc.thin["weights"], sc.cut[1])
+            if human and name.split("_")[0] in ("outfit", "body") and name != "body_head":
+                import flesh
+                many = len(sc.verts)
+                both = flesh.hug(sc.verts + sc.thin["verts"], sc.weights + sc.thin["weights"], sc.fixed | sc.cut[0] | {many + i for i in sc.cut[1]}, hugs, sc.hang)
+                sc.verts, sc.thin["verts"] = both[:many], both[many:]
         me = sc.build(name, arm, {m: mats[m] for m in used}, smooth_angle=32.0, patchy=.018, worn=True, grime=grime)
         n = sum(len(p.vertices) - 2 for p in me.data.polygons)
         total += n

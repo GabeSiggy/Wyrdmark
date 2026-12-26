@@ -22,5 +22,4 @@ start_look = Dictionary[String, int]({"beard": 1, "hair_color": 1, "hair_style":
 hair_shows = true
 ui_color = Color(0.7, 1, 0.55, 1)
 stone_color = Color(0.75, 1, 0.5, 1)
-release_sound = "release_seer"
 yard_hint = "Aim Pebble Shot {pebble_shot} at the sparring partner to heal, or at dummies to hurt them."

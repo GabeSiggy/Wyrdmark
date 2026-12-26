@@ -1,0 +1,53 @@
+# Hawmoor, the hub town
+
+**Kind:** make, with a review of what stands there now. **Status:** open. Make step 1 first.
+
+Read `AGENTS.md`, the theme notes (`art/design-notes/README.md`) and `specs/hollow-courts/spec.md` first. This request is about the town only. **[Gabriel]** marks the owner's decisions. The rest is Claude's guess, and you may improve it.
+
+## What the place is
+
+- **[Gabriel]** Hawmoor is the hub town, the new name of Runewick. The Norse look goes. The skies, the light and the layout stay, because the owner loves them.
+- It is the truce town. No fairy court may break a vow inside its walls, so enemies trade here politely. It grew around the **Oathtree**, a huge old hawthorn ("haw" is its red berry).
+- **Mood:** safe, and slightly wrong. A warm evening after a long road. The town is kind to you because it promised to be.
+- **Colours:** lime-washed walls, undyed wool, grey thatch, moss, dull bronze. One accent: hawthorn-berry red. Cold blue dusk outside, small warm lights inside.
+- **Shapes:** round, woven, leaning, grown. Roots hold the houses up. Nothing is quite straight, but everything looks cared for.
+- **Not:** longships, longhouses with crossed gables, dragon heads, round shields, striped sails, rune stones, horned anything on a person. Not a cosy hobbit village either. Not a graveyard.
+
+The pictures in `art/requests/hawmoor-reference/` whose names start with `town-now` show the town as Claude has built it, with plain stand-ins (`scripts/scenery/court_props.gd`, pull request 40). Paint over those. The other two are older rough ideas. All of them show direction, not quality. Beat them, and say what you would change in the layout or the look: that review is part of the job.
+
+## Step 1: three concept pictures (do this first)
+
+Paint over a screenshot or make a new picture, 16:9, from a player's eye level. Put them in `art/hawmoor/` with a short note on your choices.
+
+1. **Arrival:** from the quay, looking up the street to the Oathtree in the middle of the green. This is the first thing a player sees.
+2. **The green at close range:** the trunk, the hanging ribbons and tokens, a vow mark or two, the notice board, people for scale.
+3. **Market Row and the Enchanter's Workshop:** two stalls with woven awnings, and an open workshop with a forge.
+
+Then stop. The owner picks before anything is modelled.
+
+## Step 2: props, after the owner has picked
+
+One `.glb` each in `assets/models/hawmoor/`, with its build script in `tools/blender/`. One unit is 1 metre. The origin is on the ground in the middle, and the front faces +Z. Claude puts them in the game in place of simple stand-ins, so please keep these sizes.
+
+| File | What | Size | Triangles, at most |
+| --- | --- | --- | --- |
+| `oathtree.glb` | The great hawthorn, twisted trunk of several stems grown together, ribbons and small tokens on the low branches | Trunk about 4 m wide up to 3 m high, with a hollow facing +Z. About 17 m tall. Lowest leaves 8 m up, so the camera stays clear | 200,000 |
+| `house_a.glb`, `house_b.glb`, `house_c.glb` | Round lime-washed houses, held by living roots, with tall crooked thatch | Fits in 9 x 5 m, walls about 3 m, door on the long side | 40,000 each |
+| `stall.glb` | Market stall with a woven awning. Leave the counter empty | 4 m wide, 2.5 m deep | 20,000 |
+| `workshop.glb` | Open-fronted shed with a forge corner | 8 x 4 m, open to the front | 50,000 |
+| `boat.glb` | Round-bellied hide or plank boat with a plain brown sail | About 9 m long | 25,000 |
+| `oath_post.glb` | Leaning post hung with ribbons and tokens, used along the streets | 3.5 m tall | 6,000 |
+| `lantern_post.glb` | Crooked branch with one wicker lantern | 3.2 m tall, light at about 2.6 m | 5,000 |
+| `portal_stone.glb` | Tall leaning stone with a moss cap and a carved vow mark, for the Portal Circle | 1.2 m wide, 4 m tall | 8,000 |
+
+Cloth and leaves: make them separate parts named `sway_...`, so the game can move them in the wind.
+
+## Leave to Claude
+
+Where things stand, what you can bump into, vendors and windows, portals, lights, sky, fog, and every file in `scripts/` and `scenes/`. If the art needs a change there, ask in the pull request.
+
+## Checks
+
+1. Cover the colours. Would it fit in a Viking game? Then change it.
+2. From the quay, can you see the Oathtree at once?
+3. Is there one warm light that draws you in, and not ten?

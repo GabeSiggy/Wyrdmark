@@ -352,6 +352,9 @@ Fourteen features were built side by side, and some overlapped. These are the ch
 | A288 | The cinematic framing is for the action camera on V only. The short switch during aimed abilities, and the normal camera, look the same as before. Numbers and sources: `docs/camera-research.md`. | `data/tuning/camera_tuning.tres` | New |
 | A201 | Bosses can't be lifted (Waterspout) or rooted (Wight's Grasp, Rootbind). A lifted boss still takes sure crits from lightning. | `scripts/combat/stormcaller_combat.gd`, `barrow_knight_combat.gd`, `ogham_seer_combat.gd` | New |
 | A202 | Brine Lance can strip Frenzy, Warded and Shelled, in that order, one per cast. | `data/tuning/loadout_tuning.tres` (`brine_strip_auras`) | New |
+| A267 | "Unique" weapons means looks, motion and sound. No weapon got stronger, faster or longer. | `specs/weapons/spec.md` | New |
+| A268 | Weapon hit effects wait for the blade (0.09 to 0.13 s) while the damage number still shows at once, so abilities stay as quick as before. | `scripts/models/weapon_fx.gd`, `data/weapons/*.tres` | New |
+| A269 | The triangle limit for a hero went from 20,000 to 23,000 to fit the new weapons. Not measured on a real laptop yet. | `tests/autotest_heroes.gd` | New |
 | A266 | The Overload ball stays up for as long as Static is full, and only shows if the Static passive is slotted (it is by default). The staff disappears into the ball with the hands. The ball hits nothing by itself. | `scripts/models/overload_ball.gd`, `scripts/models/class_model.gd` | New |
 | A265 | A new Seer starts with a mane and short beard, a new Stormcaller with long white hair and beard. Characters made before keep their choices, so an old Stormcaller may have no beard until you visit the Mirror. | `data/classes/*.tres` (`start_look`) | New |
 | A264 | Each class has its own body: the Seer is a stag-folk druid, the Stormcaller a floating wizard whose hands and feet are lightning, the Knight a dragon-helmed lancer with a glaive. The skin tones of the first two are fur colours and ghostly ones. The Knight's model hops on ground-aimed abilities. The knight's glaive counts as the same two-handed sword in the rules. Look only. | `tools/blender/*_body.py`, `data/classes/*.tres` | New |
@@ -364,6 +367,7 @@ Fourteen features were built side by side, and some overlapped. These are the ch
 | A205 | Stone storm: each Gravel Storm pebble fired from inside your stone hits what it meets three times (no spread). Sacred Grove also makes Grind free. | `scripts/combat/ogham_seer_combat.gd` | New |
 | A206 | Number guesses for the new abilities: Ball Lightning 220 a zap, Brine Lance 700, Thorn Sling 300 plus 180 a second, Hawthorn Hedge 150 a second, Shroud gives 0.02 Grit per point soaked, Walk the line heals 600. | `data/abilities/*/`, `data/tuning/loadout_tuning.tres` | New |
 | A320 | The Hollow Courts: the story details, every new word and name except Hawmoor, the shapes of the vow marks and each place's landmark. The words and names are in the game; the letters and landmarks aren't yet. | `specs/hollow-courts/spec.md`, `data/names.tres` | New |
+| A321 | Townsfolk may have up to 300,000 triangles, make a gesture every 9 to 18 seconds, and turn their head to a player within 6.5 metres. Which gestures each one makes is made up too. Nobody has measured the frame rate on a real graphics card yet. | `tools/blender/npc_moves.py`, `scripts/models/npc_model.gd` (H24, H25) | New |
 
 ## Character select (2026-12-25)
 
@@ -423,6 +427,10 @@ These replace the slot parts of A160 and A169.
 | A279 | Ghosts chase only the rune carrier. | `scripts/bosses/hrafnkel.gd` | New |
 | A280 | Only one shield-bearer comes, also with 4 or 5 players. | `hrafnkel.tres` `shieldbearers` | New |
 | A281 | Anyone still dead when Hrafnkel falls stands back up. | `scripts/bosses/hrafnkel.gd` | New |
+| A295 | The Knight carries the glaive in one hand while standing, so the same stance fits the shorter swords. Attacks still use both hands. | `tools/blender/idles.py` `Knight` | New |
+| A296 | Gestures: Knight rolls his shoulders and turns the glaive, or looks over his shoulder. Stormcaller plays with a spark, strokes his beard, or looks at the sky. Seer stands alert like a deer, offers a hand as if to a bird, or paws the ground. First one after 4 to 8 seconds, then every 9 to 18. | `tools/blender/idles.py`, `class_model.gd` `FIRST_FIDGET`, `NEXT_FIDGET` | New |
+| A297 | Heads turn at most 60 degrees and give up when the target is far behind. | `scripts/models/head_look.gd` `REACH`, `GIVE_UP` | New |
+| A300 | The people of Runewick are Muirne, a strong trader in metal and rune dust with a red braid, Cathal, a thin old scholar who sells recipes, and Goban, the smith of the Carver's Workshop. Names, ages, looks and characters are made up, and so are which vow mark each one wears (Earth, Haste, Fire) and the hawthorn sprig as the token of the town. | `tools/blender/npc_*.py`, `scripts/hub/` | New |
 | A250 | The scenery limits (lamps, triangles, meshes) are guesses for a gaming PC. Frame rate has never been measured on a real graphics card. | `tests/scenery_shots.json` (`rules`) | New |
 | A282 | Scenery uses free CC0 scans from Poly Haven and ambientCG only. They add about 110 MB to the repo. | `tools/scans.json`, `assets/scans/` | New |
 | A283 | Houses, ships and rune stones are still our own shapes wearing scanned wood and stone. Rocks, cliffs, barrels, chests, fallen wood and ferns are scanned models. | `scripts/scenery/props.gd` | New |

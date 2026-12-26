@@ -368,8 +368,15 @@ func test_rigged_enemy_models() -> void:
 		for i: int in mesh.get_surface_count():
 			triangles += mesh.surface_get_array_index_len(i) / 3
 			materials.append(mesh.surface_get_material(i).resource_name)
-		check(triangles <= 15000, "V16 %s has %d triangles, at most 15000" % [d.id, triangles])
-		check(materials.size() <= 4 and "Body" in materials and "Weapon" in materials, "V16 %s has the materials the game colours: %s" % [d.id, materials])
+		if d.weapon_tip > 0.0:
+			check(triangles <= 400000, "V45 %s has %d triangles, at most 400000" % [d.id, triangles])
+			for id: String in materials:
+				check(id == "EyesGlow" or RealSurfaces.WEARS.has(id), "V44 %s has no real surface for %s" % [d.id, id])
+			var bones := scene.find_children("*", "Skeleton3D")[0] as Skeleton3D
+			check(bones.find_bone("weapon") >= 0, "V44 %s has a weapon bone for its warning light" % d.id)
+		else:
+			check(triangles <= 15000, "V16 %s has %d triangles, at most 15000" % [d.id, triangles])
+			check(materials.size() <= 4 and "Body" in materials and "Weapon" in materials, "V16 %s has the materials the game colours: %s" % [d.id, materials])
 		var moves := scene.find_child("AnimationPlayer") as AnimationPlayer
 		for id: String in ["idle", "run", "windup", "release", "swing", "death"]:
 			check(moves != null and moves.has_animation(id), "V17 %s has the animation %s" % [d.id, id])
@@ -1981,6 +1988,45 @@ func test_yard_hints_name_real_abilities() -> void:
 		var ids: Array = cd.load_pool().values().map(func(a: AbilityData) -> StringName: return a.id)
 		for m in token.search_all(cd.yard_hint):
 			check(StringName(m.get_string(1)) in ids, "%s's yard tip names a real ability (%s)" % [id, m.get_string(1)])
+
+
+## V46, V48: every class has its own long idle and at least two gestures to choose from.
+func test_idle_stances() -> void:
+	for id in ClassData.IDS:
+		var library := load(ClassModel.IDLES % id) as AnimationLibrary
+		check(library != null, "V46 %s has its own way to stand" % id)
+		if library == null:
+			continue
+		var idles := 0
+		var gestures := 0
+		for clip in library.get_animation_list():
+			if "_fidget_" in clip:
+				gestures += 1
+			elif clip.ends_with("_idle"):
+				idles += 1
+				check(library.get_animation(clip).length >= 14.0, "V46 %s's idle is long enough not to look like a loop" % id)
+		check(idles == 1, "V46 %s has one idle" % id)
+		check(gestures >= 2, "V48 %s has %d gestures, at least 2" % [id, gestures])
+
+
+## W1, W3, W6: every weapon has its own trail, hit and sounds.
+func test_every_weapon_has_its_own_look() -> void:
+	var keys: Array[StringName] = []
+	keys.assign(ClassData.IDS)
+	for item in (load("res://data/cosmetics/catalog.tres") as CosmeticCatalog).items:
+		if item.slot == &"weapon" and item.model_key not in [&"", &"class"]:
+			keys.append(item.model_key)
+	var seen := {}
+	for key in keys:
+		var look := load(WeaponLook.FOLDER % key) as WeaponLook
+		check(look != null, "W1 %s has a look file" % key)
+		if look == null:
+			continue
+		check(not seen.has(look.style), "W1 %s has its own trail and hit" % key)
+		seen[look.style] = true
+		check(look.trail_to > look.trail_from, "W3 %s has a stretch that draws the trail" % key)
+		for sound: String in [look.swing_sound, look.hit_sound]:
+			check(ResourceLoader.exists("res://assets/sounds/%s.wav" % sound), "W6 %s has the sound %s" % [key, sound])
 
 
 # ---------------------------------------------------------------- environment art spec
