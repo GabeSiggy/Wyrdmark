@@ -27,6 +27,10 @@ static func salvage(data: HubData, bag: Bag, index: int, rng: RandomNumberGenera
 	for mat: String in bonus:
 		if rng.randf() < float(bonus[mat]):
 			got[mat] = int(got.get(mat, 0)) + 1
+	# The piece frees one slot. Each material you don't carry yet needs one, or it would be lost.
+	var new_stacks := got.keys().filter(func(mat: String) -> bool: return bag.count_of(mat) == 0).size()
+	if new_stacks > bag.free_slots() + 1:
+		return {"ok": false, "message": "Your bag is too full for the materials. Sell something first."}
 	bag.remove_at(index)
 	var parts: Array[String] = []
 	for mat: String in got:

@@ -350,11 +350,15 @@ func mouse_running() -> bool:
 ## Which way the player wants to go, from keys, stick and mouse together: x is right, y is back.
 ## Movement and dashes both read this.
 func move_input() -> Vector2:
-	# Typing in a text box (the ability search, a party code) mustn't walk you around.
-	# A controller steers the open window instead of the character.
-	if get_viewport().gui_get_focus_owner() is LineEdit or _pad_in_window():
+	if _keys_are_taken():
 		return Vector2.ZERO
 	return combine_move(Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back"), mouse_running())
+
+
+## Typing in a text box (the ability search, a party code) mustn't walk you around or make you jump.
+## A controller steers the open window instead of the character.
+func _keys_are_taken() -> bool:
+	return get_viewport().gui_get_focus_owner() is LineEdit or _pad_in_window()
 
 
 func _pad_in_window() -> bool:
@@ -435,7 +439,7 @@ func _physics_process(delta: float) -> void:
 		velocity.x = _dash_velocity.x
 		velocity.z = _dash_velocity.z
 	if is_on_floor():
-		if Input.is_action_just_pressed(&"jump") and can_move() and not _pad_in_window():
+		if Input.is_action_just_pressed(&"jump") and can_move() and not _keys_are_taken():
 			velocity.y = JUMP_VELOCITY
 	else:
 		velocity.y -= _gravity * delta

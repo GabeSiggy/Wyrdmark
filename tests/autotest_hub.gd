@@ -96,6 +96,73 @@ func _check_person(who: NpcModel, place: String) -> void:
 	check(String(who.player.current_animation).begins_with("stand/fidget"), "H24 the %s person makes a gesture" % place)
 
 
+func _text_in_prompt(class_label: String) -> bool:
+	for stone in find("ClassStone"):
+		var said := str(stone.call(&"current_prompt", player()))
+		if said.contains(class_label):
+			return said.contains("an " + class_label)
+	return false
+
+
+func _tap(action: StringName) -> void:
+	var e := InputEventAction.new()
+	e.action = action
+	e.pressed = true
+	Input.parse_input_event(e)
+	await wait(0.1)
+	e = e.duplicate()
+	e.pressed = false
+	Input.parse_input_event(e)
+	await wait(0.1)
+
+
+## WG2.5: a full bag stays on the screen, scrolls, shrinks again, and Esc closes it.
+func _check_bag() -> void:
+	var kept: Array[Dictionary] = Game.bag.items.duplicate(true)
+	while Game.bag.free_slots() > 0:
+		Game.bag.add({"kind": "gear", "name": "Undertow Coil Bracers", "rarity": "Blue", "slot": "Hands", "item_level": 100, "stats": "+31 Haste, +12 Crit"})
+	var hud := get_tree().get_first_node_in_group(&"hud") as Hud
+	var bag_panel: Control = hud.get(&"_bag")
+	# Without a window the screen is a tall square, which hides the problem.
+	var window_size := get_window().size
+	get_window().size = Vector2i(1600, 900)
+	await wait(0.1)
+	await _tap(&"toggle_bag")
+	var screen := hud.get_viewport().get_visible_rect()
+	check(bag_panel.visible and screen.encloses(bag_panel.get_global_rect()), "WG2.5 a full bag fits on the screen")
+	var bar := (hud.get(&"_bag_scroll") as ScrollContainer).get_v_scroll_bar()
+	check(bar.max_value > bar.page, "WG2.5 the rest of a full bag is reached by scrolling (%d of %d, screen %d)" % [bar.page, bar.max_value, screen.size.y])
+	var tall := bag_panel.size.y
+	Game.bag.items.assign(kept)
+	hud.call(&"_refresh_bag")
+	await wait(0.2)
+	check(bag_panel.size.y < tall, "WG2.5 the bag window shrinks again with fewer items")
+	await _tap(&"clear_target")
+	check(not bag_panel.visible and not Settings.is_menu_open(), "WG2.5 Esc closes the bag, not opens the menu")
+	get_window().size = window_size
+
+
+## S33: the space bar in a text box types a space, the character stays on the ground.
+func _check_typing() -> void:
+	var p := player()
+	var box := LineEdit.new()
+	get_tree().current_scene.add_child(box)
+	box.grab_focus()
+	await wait(0.3)
+	var ground := p.global_position.y
+	Input.action_press(&"jump")
+	await wait(0.2)
+	check(p.global_position.y < ground + 0.1, "S33 typing in a text box doesn't make the character jump")
+	Input.action_release(&"jump")
+	box.free()
+	await wait(0.2)
+	Input.action_press(&"jump")
+	await wait(0.2)
+	check(p.global_position.y > ground + 0.1, "S33 the character jumps again once the text box is gone")
+	Input.action_release(&"jump")
+	await wait(0.8)
+
+
 func run() -> void:
 	await wait(1.0)
 	var p := player()
@@ -182,8 +249,12 @@ func run() -> void:
 	check(window.visible, "H21 the Weekly Board opens its window")
 	check(_text_in(window).contains(str(Game.weekly.goals()[0]["title"])), "H21 the board lists this week's goals")
 	await wait(0.2)
+	check(_text_in(window).contains("Nothing in it yet"), "H21 with no cache to open, the board says how to get one")
 	await shot("hub_weekly_window")
 	window.close_window()
+	check(_text_in_prompt("Ogham Seer"), "CH9 class stone prompts read as English (an Ogham Seer)")
+	await _check_bag()
+	await _check_typing()
 
 	# Dummy Yard: a short trial.
 	var sign := find("MeterBoardSign")[0] as MeterBoardSign

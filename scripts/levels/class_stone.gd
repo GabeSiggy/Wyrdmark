@@ -38,8 +38,13 @@ func _ready() -> void:
 
 func current_prompt(_player: Player) -> String:
 	if Game.player_class == class_id:
-		return "You are a " + Game.class_title(class_id)
-	return "Become a " + Game.class_title(class_id)
+		return "You are " + _with_article()
+	return "Become " + _with_article()
+
+
+func _with_article() -> String:
+	var title := Game.class_title(class_id)
+	return ("an " if title[0] in "AEIOU" else "a ") + title
 
 
 func interact(_player: Player) -> void:

@@ -9,6 +9,8 @@ const SMALL_SLOT_SIZE := 40
 ## Action bar rows, bottom first: the 1-6 rotation row, then the cooldown row (Q R T F G).
 const BAR_ROWS: Array = [[0, 1, 2, 3, 4, 5], [6, 7, 9, 10, 11]]
 const MOVEMENT_SLOT := 8
+## Screen height the bag leaves free: 120 below it, and its border and a little air above.
+const BAG_MARGIN := 160.0
 
 ## The player hovered a bar slot and its tooltip showed (the tutorial listens).
 signal tooltip_shown
@@ -68,7 +70,9 @@ var _loot_text: RichTextLabel
 var _tooltip: PanelContainer
 var _tooltip_text: RichTextLabel
 var _bag: PanelContainer
+var _bag_scroll: ScrollContainer
 var _bag_text: RichTextLabel
+var _loot_until: float = 0.0
 
 
 func _ready() -> void:
@@ -156,10 +160,14 @@ func _place(c: Control, anchor: int, offset: Vector2) -> void:
 
 func _layout() -> void:
 	var vp := get_viewport().get_visible_rect().size
+	_bag_scroll.custom_minimum_size = Vector2(456, minf(_bag_text.get_combined_minimum_size().y, vp.y - BAG_MARGIN))
 	for entry in _placed:
 		var c: Control = entry[0]
 		var a: Vector2 = entry[1]
 		var off: Vector2 = entry[2]
+		if c is PanelContainer:
+			# Panels only grow by themselves. Without this a long bag or log leaves an empty box behind.
+			c.reset_size()
 		var pos := vp * a + off
 		# Keep bottom-anchored panels growing upward.
 		if a.y >= 1.0 and c is PanelContainer:
@@ -559,9 +567,18 @@ func _build_bag() -> void:
 	_bag_text.bbcode_enabled = true
 	_bag_text.fit_content = true
 	_bag_text.custom_minimum_size = Vector2(440, 0)
-	_bag_text.mouse_filter = Control.MOUSE_FILTER_STOP
+	_bag_text.scroll_active = false
+	# PASS, so the mouse wheel reaches the scroll box around it.
+	_bag_text.mouse_filter = Control.MOUSE_FILTER_PASS
 	_bag_text.meta_clicked.connect(_on_bag_clicked)
-	_bag.add_child(_bag_text)
+	# A full bag is taller than the screen, so it scrolls (weekly-progression WG2.1).
+	_bag_scroll = ScrollContainer.new()
+	_bag_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	# At the end of the list the wheel stops here instead of zooming the camera behind it.
+	_bag.mouse_filter = Control.MOUSE_FILTER_STOP
+	_bag.mouse_force_pass_scroll_events = false
+	_bag.add_child(_bag_scroll)
+	_bag_scroll.add_child(_bag_text)
 	_bag.visible = false
 	Game.gear_changed.connect(func() -> void:
 		if _bag.visible:
@@ -584,7 +601,7 @@ func _refresh_bag() -> void:
 		var w := eq.item_in(slot)
 		lines.append("  [color=#9aa]%s:[/color] [color=%s]%s[/color] %d" % [slot, LootRoller.RARITY_COLORS.get(w.get("rarity", "White"), "#fff"), ShownNames.of(w.get("name", "-")), int(w.get("item_level", 0))])
 	lines.append("")
-	lines.append("[b]Bag[/b]  %d / %d slots   (B closes, click gear to wear it)" % [b.used(), b.slots])
+	lines.append("[b]Bag[/b]  %d / %d slots   (%s closes, click gear to wear it)" % [b.used(), b.slots, Settings.key_for(&"toggle_bag")])
 	if b.items.is_empty():
 		lines.append("[color=#9aa]Empty. Kill bosses in Saltgrave Barrow to fill it.[/color]")
 	var fusion := RuneFusion.new()
@@ -603,7 +620,11 @@ func show_loot(bbcode: String, seconds: float = 14.0) -> void:
 	_loot.visible = true
 	if _bag.visible:
 		_refresh_bag()
-	get_tree().create_timer(seconds).timeout.connect(func() -> void: _loot.visible = false)
+	_loot_until = Game.time + seconds
+	get_tree().create_timer(seconds).timeout.connect(func() -> void:
+		# Newer loot restarted the clock: its own timer hides the panel.
+		if Game.time >= _loot_until - 0.05:
+			_loot.visible = false)
 
 
 # ---------------------------------------------------------------- events
@@ -631,6 +652,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_help.visible = not _help.visible
 	elif event.is_action_pressed(&"clear_target") and _summary.visible:
 		_summary.visible = false
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"clear_target") and _bag.visible:
+		_bag.visible = false
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"toggle_bag"):
 		_bag.visible = not _bag.visible
