@@ -296,6 +296,7 @@ To change one, edit the `hidden_warnings` list in that boss's file in `data/dung
 
 **Not in yet**
 
+- Fire burning away fog and Smouldering peat (WT2, W6).
 - Feats, the Changeling's Mantle, the three Cyan items and the Mirelight enchants (WT9). Bosses drop their normal gear, Wisp-Amber and one recipe each.
 - The lantern-bearer in the Lost Wake has a plain stand-in body.
 - The hub portal opens the Normal dungeon. There is no portal for Wispmire at a Mark (the harder levels) yet.
