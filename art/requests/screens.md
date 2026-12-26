@@ -23,7 +23,7 @@
 | `assets/models/stage/hawthorn_gate.glb` | Stone threshold to stand on, about 3 m wide, a low arch or two leaning stones, the hawthorn over it, one lantern | 60,000 triangles |
 | `assets/ui/stage_far.jpg` | The far view behind it: evening sky, hills, small town lights, out of focus | 2048 x 1024 |
 
-The character stands at the origin and turns. Nothing may cover the hands, the weapon or the hat, and the Stormcaller floats. Light parts and dark parts behind the figure, so both black hair and pale robes stand out.
+The character stands at the origin, on top of the threshold, so the top of the threshold is at height 0. The game's lantern light is at x -1.5, y 1.95, z -0.75 metres, so hang the lantern there. The far view is shown 76 x 38 m, 40 m behind the character. The character turns. Nothing may cover the hands, the weapon or the hat, and the Stormcaller floats. Light parts and dark parts behind the figure, so both black hair and pale robes stand out.
 
 ## 3. After the dungeon: tabs
 
