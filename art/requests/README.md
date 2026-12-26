@@ -16,7 +16,7 @@ The owner picked from the proposals on December 26, so there is a lot to do. Wor
 | 4 | [The great tree and the skies](skies.md) | make | **open** | ChatGPT |
 | 5 | [Hawmoor](hawmoor.md): the two entrances, the models, signs and town life | make | **open** | ChatGPT |
 | 6 | [Screens](screens.md): four menu ideas, character screen, results, compass | make | **open** | ChatGPT |
-| 7 | [How fights look](combat-look.md): hits, ground effects, gear | make | **open** | ChatGPT |
+| 7 | [How fights look](combat-look.md): hits, ground effects, gear. Game pictures of both hit versions and the stand-ins are in pull request 69 | make | **open** | ChatGPT |
 | 8 | [Ability icons](ability-icons.md): the Stormcaller's set | make | **open** | ChatGPT |
 | 9 | [Saltgrave's cove](saltgrave-cove.md): the models | make | **open** | ChatGPT |
 | 10 | [Places](places-next.md): two giants, the long halls | make | **open** | ChatGPT |
