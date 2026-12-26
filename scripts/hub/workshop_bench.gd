@@ -10,7 +10,7 @@ var _picked: int = -1
 
 func _ready() -> void:
 	super._ready()
-	title = "Carver's Workshop"
+	title = "Enchanter's Workshop"
 	_rng.randomize()
 	# Workbench, an anvil and an enchanting bowl with a rune burning over it.
 	Scenery.block(self, Vector3(3.0, 0.9, 1.2), Vector3(0, 0.45, 0))
@@ -29,11 +29,11 @@ func _ready() -> void:
 	Props.urn(s, Vector3(-0.85, 0.95, 0.15), 0.32)
 	Props.sword(s, Vector3(1.2, 0.98, 0.35), 1.1, Vector3(90, 60, 0))
 	s.commit(self)
-	Greybox.label(self, "CARVER'S WORKSHOP\nSalvage · Learn · Enchant", Vector3(0, 3.0, 0), 36)
+	Greybox.label(self, "ENCHANTER'S WORKSHOP\nSalvage · Learn · Enchant", Vector3(0, 3.0, 0), 36)
 
 
 func current_prompt(_player: Player) -> String:
-	return "Use the Carver's Workshop"
+	return "Use the Enchanter's Workshop"
 
 
 func refresh() -> void:
@@ -51,7 +51,7 @@ func refresh() -> void:
 		var cost := Workshop.recipe_cost(data, r)
 		var afford := Workshop.can_afford(bag, cost)
 		var slot := Workshop.recipe_slot(data, r)
-		var line := "[color=#7fe0ff]%s[/color] [color=#9aa](%s)[/color]\n   %s  [color=%s]Cost: %s[/color]" % [r, slot, Workshop.recipe_effect(data, r), "#ddd" if afford else "#866", Workshop.cost_text(cost)]
+		var line := "[color=#7fe0ff]%s[/color] [color=#9aa](%s)[/color]\n   %s  [color=%s]Cost: %s[/color]" % [ShownNames.of(r), slot, Workshop.recipe_effect(data, r), "#ddd" if afford else "#866", Workshop.cost_text(cost)]
 		var can := afford and _picked >= 0 and String(bag.items[_picked].get("slot", "")) == slot
 		window.row(line, "Enchant", _enchant.bind(r, false), can)
 	# Gear to salvage or pick (H13, H15)
@@ -83,7 +83,7 @@ func refresh() -> void:
 	var mats: Array[String] = []
 	for it in bag.items:
 		if it.get("kind") == "material":
-			mats.append("%s x%d" % [it.get("name"), int(it.get("count", 1))])
+			mats.append("%s x%d" % [ShownNames.of_item(it), int(it.get("count", 1))])
 	window.row(", ".join(mats) if not mats.is_empty() else "[color=#9aa]None[/color]")
 	if _picked >= 0:
 		window.status("Picked: %s. Enchants for its slot light up." % item_text(bag.items[_picked]))
@@ -102,7 +102,7 @@ func _salvage(i: int, confirmed: bool) -> void:
 		_picked = -1
 	_after(r)
 	if r.get("confirm", false):
-		window.row("[color=#fd6]Confirm: salvage it and lose its runes and enchant?[/color]", "Yes, salvage", _salvage.bind(i, true))
+		window.row("[color=#fd6]Confirm: salvage it and lose its vows and enchant?[/color]", "Yes, salvage", _salvage.bind(i, true))
 
 
 func _learn(i: int) -> void:

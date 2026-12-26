@@ -6,7 +6,7 @@
 script = ExtResource("1_ability")
 id = &"long_shackle"
 display_name = "Long Shackle"
-tooltip = "Passive. Barrow Chains reaches 10m further and carves Grave."
+tooltip = "Passive. Barrow Chains reaches 10m further and swears Grave."
 color = Color(0.6, 0.6, 0.55, 1)
 on_gcd = false
 targeting = 2

@@ -25,7 +25,7 @@ func setup() -> void:
 	add_child(root)
 	var head := HBoxContainer.new()
 	root.add_child(head)
-	var t := GameWindow.label("Carving bench", 20, Color(0.6, 0.85, 1.0))
+	var t := GameWindow.label("Oath bench", 20, Color(0.6, 0.85, 1.0))
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(t)
 	head.add_child(GameWindow.button("Recipe book (%s)" % Settings.key_for(&"toggle_recipe_book"), func() -> void: get_tree().call_group(&"hud", &"toggle_recipe_book"), 130))
@@ -35,7 +35,7 @@ func setup() -> void:
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(body)
 	_gear_box = _column(body, "1. Pick a gear piece", 330)
-	_stone_box = _column(body, "2. Pick a rune stone", 200)
+	_stone_box = _column(body, "2. Pick a vow stone", 200)
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(right)
@@ -45,9 +45,9 @@ func setup() -> void:
 	right.add_child(_preview)
 	var buttons := HBoxContainer.new()
 	right.add_child(buttons)
-	_carve_button = GameWindow.button("Carve", _carve, 120)
+	_carve_button = GameWindow.button("Swear", _carve, 120)
 	buttons.add_child(_carve_button)
-	_polish_button = GameWindow.button("Polish (wipe runes)", _polish, 170)
+	_polish_button = GameWindow.button("Break the vow", _polish, 170)
 	buttons.add_child(_polish_button)
 	_status = GameWindow.label("", 14, Color(1.0, 0.8, 0.5))
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD
@@ -70,7 +70,7 @@ func _column(parent: Control, title: String, width: float) -> VBoxContainer:
 
 
 func _on_open() -> void:
-	_status.text = "Runes stay on a piece until you polish it. Two runes fuse into one, and the piece is then maxed."
+	_status.text = "Vows stay on a piece until you break them. Two vows become one bargain, and the piece is then maxed."
 	_refresh()
 
 
@@ -100,14 +100,14 @@ func _refresh() -> void:
 	for i in gear:
 		var it := Game.bag.items[i]
 		var runes := fusion.describe(it)
-		var text := "%s%s" % [it.get("name", "?"), ("\n   " + runes) if runes != "" else ""]
+		var text := "%s%s" % [ShownNames.of_item(it), ("\n   " + runes) if runes != "" else ""]
 		var idx := i
 		var b := GameWindow.button(text, func() -> void: _pick_gear(idx))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.modulate = Color(1.0, 0.9, 0.5) if i == selected_gear else Color.WHITE
 		_gear_box.add_child(b)
 	if stones.is_empty():
-		_stone_box.add_child(GameWindow.label("No rune stones.\nBosses drop them.", 14, Color(0.7, 0.7, 0.75)))
+		_stone_box.add_child(GameWindow.label("No vow stones.\nBosses drop them.", 14, Color(0.7, 0.7, 0.75)))
 	var names: Array = stones.keys()
 	names.sort()
 	for n: String in names:
@@ -127,21 +127,21 @@ func _draw_preview() -> void:
 		_carve_button.disabled = true
 		_polish_button.disabled = true
 		return
-	lines.append("[b]%s[/b]" % gear.get("name", "?"))
+	lines.append("[b]%s[/b]" % ShownNames.of_item(gear))
 	var now_text := fusion.describe(gear)
-	lines.append("Runes: " + (now_text if now_text != "" else "none"))
+	lines.append("Vows: " + (now_text if now_text != "" else "none"))
 	if RuneFusion.is_maxed(gear):
 		var f: Dictionary = gear["fused"]
 		lines.append("[color=#ffd66b]Maxed.[/color] %s" % fusion.twist_text(String(f["a"]), String(f["b"]), String(f["tier"])))
 	_polish_button.disabled = not RuneFusion.has_runes(gear)
-	_polish_button.text = "Polish (needs %s, have %d)" % [RuneFusion.POLISH_ITEM, Game.bag.count_of(RuneFusion.POLISH_ITEM)]
+	_polish_button.text = "Break the vow (needs %s, have %d)" % [ShownNames.of(RuneFusion.POLISH_ITEM), Game.bag.count_of(RuneFusion.POLISH_ITEM)]
 	if selected_rune == "":
-		lines.append("\n[color=#9aa]Pick a rune stone to see what carving it would do.[/color]")
+		lines.append("\n[color=#9aa]Pick a vow stone to see what swearing it would do.[/color]")
 		_carve_button.disabled = true
 	else:
 		var p := fusion.preview(gear, selected_rune, Game.recipe_book, Game.player_class)
 		_carve_button.disabled = p["kind"] == "maxed"
-		_carve_button.text = "Fuse" if p["kind"] == "fusion" else "Carve"
+		_carve_button.text = "Strike the bargain" if p["kind"] == "fusion" else "Swear"
 		var tint := "#ffffff"
 		if p["class_id"] != &"":
 			tint = "#" + (Game.class_look(p["class_id"])["ui"] as Color).to_html(false)
@@ -184,7 +184,7 @@ func _carve() -> void:
 	if gear.is_empty() or selected_rune == "":
 		return
 	if not RuneFusion.stones_in(Game.bag).has(selected_rune):
-		_status.text = "You have no %s rune stone." % selected_rune
+		_status.text = "You have no %s vow stone." % selected_rune
 		return
 	var result := fusion.carve(gear, selected_rune, Game.recipe_book, rng)
 	if not result["ok"]:
@@ -195,7 +195,7 @@ func _carve() -> void:
 	_status.text = result["message"]
 	if result["new_tier"]:
 		var f: Dictionary = gear["fused"]
-		Game.announce("New fusion discovered: %s (%s)! It's in your recipe book (J)." % [f["family"], f["tier_name"]], Color(1.0, 0.85, 0.3))
+		Game.announce("New bargain discovered: %s (%s)! It's in your recipe book (J)." % [f["family"], f["tier_name"]], Color(1.0, 0.85, 0.3))
 		_flash()
 	Game.save_progress()
 	_refresh()
@@ -206,11 +206,11 @@ func _polish() -> void:
 	if gear.is_empty() or not RuneFusion.has_runes(gear):
 		return
 	if not RuneFusion.use_material(Game.bag, RuneFusion.POLISH_ITEM):
-		_status.text = "You need %s to polish. Bosses drop it." % RuneFusion.POLISH_ITEM
+		_status.text = "You need %s to break a vow. Bosses drop it." % ShownNames.of(RuneFusion.POLISH_ITEM)
 		return
 	RuneFusion.polish(gear)
 	_reselect(gear)
-	_status.text = "Polished: the runes are gone and the piece can be carved again."
+	_status.text = "The vows are broken, and the piece can hold new ones."
 	Game.save_progress()
 	_refresh()
 

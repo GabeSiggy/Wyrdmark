@@ -6,7 +6,7 @@
 script = ExtResource("1_ability")
 id = &"lightning_bolt"
 display_name = "Lightning Bolt"
-tooltip = "2s cast. Lightning on the target. Can arc to up to 2 Soaked enemies within 6m of the target (50% each). Carves Spark."
+tooltip = "2s cast. Lightning on the target. Can arc to up to 2 Soaked enemies within 6m of the target (50% each). Swears Spark."
 key_label = "2"
 color = Color(1.0, 0.95, 0.5, 1)
 resource_cost = 12.0

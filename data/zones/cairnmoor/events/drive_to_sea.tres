@@ -6,7 +6,7 @@
 script = ExtResource("1_event")
 id = &"drive_to_sea"
 title = "Drive Them to the Sea"
-objective = "The raid captain is waiting at his longboat on Wreck Point. Finish him."
+objective = "The reeve is waiting at his boat on Wreck Point. Finish him."
 kind = &"kill"
 site = &"wreck_point"
 radius = 30.0

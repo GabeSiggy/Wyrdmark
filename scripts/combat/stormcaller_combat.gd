@@ -264,7 +264,7 @@ func _execute_ability(a: AbilityData, target: EnemyBase) -> void:
 		&"thunderbird_form":
 			player.auras.apply(&"thunderbird_form", a.buff_duration)
 			Fx.burst(player.get_parent(), player.center() + Vector3(0, 1.5, 0), Fx.LIGHTNING_COLOR, 3.5, 0.7)
-			Game.announce("Thunderbird Form! Cast on the move; lightning carves free Sparks.", Fx.LIGHTNING_COLOR)
+			Game.announce("Thunderbird Form! Cast on the move; lightning swears free Sparks.", Fx.LIGHTNING_COLOR)
 		&"downpour":
 			_downpour(a)
 		&"thunder_fist":

@@ -103,7 +103,7 @@ const REBINDABLE: Array = [
 	[&"rest", "Rest"],
 	[&"toggle_bag", "Bag"],
 	[&"toggle_loadout", "Abilities"],
-	[&"toggle_recipe_book", "Rune recipe book"],
+	[&"toggle_recipe_book", "Bargain recipe book"],
 	[&"toggle_wardrobe", "Wardrobe"],
 	[&"toggle_party", "Party panel"],
 	[&"tab_target", "Next target"],

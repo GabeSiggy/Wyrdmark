@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"huscarl_shieldbearer"
-display_name = "Huscarl Shield-Bearer"
+display_name = "Drowned Gate-Warden"
 family = "Barrow dead"
 role = &"elite"
 max_health = 35000.0
@@ -20,7 +20,7 @@ body_color = Color(0.24, 0.34, 0.5, 1)
 body_height = 2.5
 body_radius = 0.65
 special = &"cleave"
-special_name = "Huscarl Chop"
+special_name = "Bell Toll"
 special_interval = 10.0
 special_cast_time = 1.4
 special_damage = 1600.0

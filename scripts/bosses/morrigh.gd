@@ -85,7 +85,7 @@ func _boss_tick(delta: float, p: Player) -> void:
 	if every(&"hex", f("hex_interval")) and not is_casting():
 		pose_tell(&"hex_flick")
 		Fx.lightning(get_parent(), _model().marker_position(&"mouth"), prey.center(), Color(0.7, 0.3, 0.8), 0.06)
-		prey.take_damage(dmg(f("hex_damage")), &"shadow", "Rune-Hex")
+		prey.take_damage(dmg(f("hex_damage")), &"shadow", "Vow-Hex")
 	if not _gorge_started and health / max_health <= f("gorge_threshold"):
 		_gorge_started = true
 		timers[&"gorge"] = 0.0
@@ -116,7 +116,7 @@ func _blood_scrawl() -> void:
 	for m in party():
 		var strength := minf(m.auras.value(&"blood_scrawl") + f("blood_scrawl_strength"), f("blood_scrawl_max"))
 		m.auras.apply(&"blood_scrawl", f("blood_scrawl_seconds"), strength)
-	Game.log_text("Morrigh scrawls blood runes (bleed).")
+	Game.log_text("Morrigh scrawls blood vows (bleed).")
 
 
 # ---------------------------------------------------------------- Feast (D11, groups only)

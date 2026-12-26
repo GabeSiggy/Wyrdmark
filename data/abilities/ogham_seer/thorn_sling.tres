@@ -6,7 +6,7 @@
 script = ExtResource("1_ability")
 id = &"thorn_sling"
 display_name = "Thorn Sling"
-tooltip = "Aimed. 1 Pebble, 8s cooldown. A barbed stone at the first enemy where you face: it bleeds for 10s. Carves Hawthorn."
+tooltip = "Aimed. 1 Pebble, 8s cooldown. A barbed stone at the first enemy where you face: it bleeds for 10s. Swears Hawthorn."
 color = Color(0.45, 0.7, 0.3, 1)
 ammo = &"pebble"
 ammo_cost = 1

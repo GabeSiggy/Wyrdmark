@@ -137,10 +137,10 @@ func _on_abilities_pressed() -> void:
 ## What the player gives up by leaving, or "" when there is nothing to warn about.
 func _hub_warning() -> String:
 	if Net.is_client():
-		return "This leaves the party and takes you to Runewick on your own. Click again to go."
+		return "This leaves the party and takes you to Hawmoor on your own. Click again to go."
 	var parts: Array[String] = []
 	if Net.is_host():
-		parts.append("Your whole party goes to Runewick with you.")
+		parts.append("Your whole party goes to Hawmoor with you.")
 	if not Net.in_town():
 		parts.append(RUN_LOST)
 	if parts.is_empty():

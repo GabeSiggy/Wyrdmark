@@ -233,7 +233,7 @@ func _give_rewards(logic: ZoneEventLogic) -> void:
 	var parts: Array[String] = []
 	for it in items:
 		if Game.bag.add(it):
-			parts.append("%d %s" % [int(it["count"]), it["name"]])
+			parts.append("%d %s" % [int(it["count"]), ShownNames.of_item(it)])
 	if tier > ZoneRules.TIER_NONE:
 		var got := ", ".join(parts) if parts.size() > 0 else "nothing"
 		Game.announce("%s contribution: %s" % [ZoneRules.TIER_NAMES[tier], got], Color(1.0, 0.85, 0.3))

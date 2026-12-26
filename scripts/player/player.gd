@@ -798,7 +798,7 @@ func gain_rune(pick: int) -> void:
 		return
 	var rune: StringName = combat.rune_types[pick % combat.rune_types.size()]
 	combat.slate.carve(rune)
-	Game.log_text("You take a Hungry Glyph: a free %s rune." % combat.rune_display_name(rune))
+	Game.log_text("You take a Hungry Glyph: a free %s vow." % combat.rune_display_name(rune))
 
 
 ## A line on this player's screen only.

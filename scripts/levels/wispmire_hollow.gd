@@ -99,7 +99,7 @@ func _clear(at: Vector3, radius: float = 0.0, ring: bool = true) -> void:
 func _portal(at: Vector3) -> void:
 	var p := Portal.new()
 	p.destination = &"runewick"
-	p.title = "Return to Runewick"
+	p.title = "Return to Hawmoor"
 	p.color = Color(1.0, 0.8, 0.45)
 	add_child(p)
 	p.position = at

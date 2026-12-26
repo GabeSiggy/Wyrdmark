@@ -70,7 +70,7 @@ func _on_clicked(meta: Variant) -> void:
 		if item.is_empty():
 			Game.announce("Your bag is full. Make room, then open the cache.", Color(1.0, 0.5, 0.4))
 		else:
-			Game.announce("Wyrd Cache: %s is in your bag (B to wear it)" % item["name"], Color(0.75, 0.6, 1.0))
+			Game.announce("Wyrd Cache: %s is in your bag (B to wear it)" % ShownNames.of_item(item), Color(0.75, 0.6, 1.0))
 			Game.save_progress()
 			Game.weekly_changed.emit()
 	refresh()

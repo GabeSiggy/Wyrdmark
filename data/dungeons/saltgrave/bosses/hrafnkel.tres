@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_boss")
 id = &"hrafnkel"
-display_name = "Hrafnkel the Unwritten, Barrow King"
+display_name = "Corran the Unsworn, Barrow King"
 max_health = 360000.0
 body_color = Color(0.3, 0.38, 0.45, 1)
 body_height = 4.2

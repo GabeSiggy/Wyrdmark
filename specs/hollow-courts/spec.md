@@ -57,17 +57,24 @@ Triad, Weave, Wyrd, Marks 1 to 10, all stats and all bargain names (such as Phoe
 | Hrafnkel's Runestone | Corran's Oathstone |
 | Drowned Huscarl, Huscarl Chop | Drowned Bell-Warden, Bell Toll |
 | Huscarl Shield-Bearer | Drowned Gate-Warden |
+| Phase 3: carve his name, Unwriting, NAMED | Mend his vow, the Unswearing, OATHBOUND |
+| Feat: Written in Time | Sworn in Time |
+| Rune-Hex, Unwritten Blade | Vow-Hex, Unsworn Blade |
+| Unwritten Causeway, Tomb of the Unwritten King | Unsworn Causeway, Tomb of the Unsworn King |
+| Morrigh's Carving Room | Morrigh's Vow Larder |
+| The Drowned Longship, Raiders' War Camp | The Drowned Ship, Wreckers' Camp |
+| Carver's Workshop | Enchanter's Workshop |
 | Ebbwalker Raider | Ebbwalker Wrecker |
 | Ebbwalker Raid Captain | Ebbwalker Reeve (a town official) |
 | Runeward Sentinel, Rune Sunder | Oathward Sentinel, Oath Sunder |
 | Runeburst (weekly affix) | Vowburst |
 | Drowned Jarl's Helm | Drowned Lord's Helm |
-| Unwritten Staff | Unsworn Staff |
+| Unwritten Staff, Crown of the Unwritten | Unsworn Staff, Crown of the Unsworn |
 | Rune-Gnawed Mantle, Rune-Eater's Hunger | Vow-Gnawed Mantle, Vow-Eater's Hunger |
 | Townsfolk Ragna and Brokk (not in the game yet) | Muirne and Goban |
 | Drowned Rower (Wispmire) | Drowned Ferryman |
 
-Any other shown name with "rune", "jarl", "huscarl" or "raider" in it follows the same pattern. HC-T2 lists them all.
+Other names follow the same pattern: Vowburst, Vow Circlet, Vow-Eater Violet. The Waystones of Cairnmoor are still "carved", because that is about cutting stone.
 
 ## The letters: vow marks
 
@@ -111,30 +118,30 @@ They are original. Don't add real Norse runes. Some of those are also used today
 
 ## Design
 
-- **One list of names.** `data/names.tres` [Guess] maps each saved name to its shown name. One small script, `ShownNames`, looks a name up and returns it unchanged if it isn't listed. Screens ask it before they show an item, material or enchant (HC3, HC4).
+- **One list of names.** `data/names.tres` maps each saved name to its shown name. One small script, `scripts/core/shown_names.gd` (`ShownNames`), looks a name up and returns it unchanged if it isn't listed. Screens ask it before they show an item, material or enchant (HC3, HC4).
 - Enemy, boss and zone names are already display text in data files, so those change in place.
 - Fixed sentences in scripts change in place.
-- Friends playing together must run the same version. Names of loot sent between players stay the saved ones, so nothing else changes in co-op.
-- Letters: the game's stroke list in `scripts/scenery/runes.gd` (in the scenery pull request, PR 26) and the one in the Blender scripts are both replaced by `vow-marks.json`, moved to `data/`.
+- Friends playing together must run the same version (the co-op version went up by one). Names of loot sent between players stay the saved ones, so nothing else changes in co-op.
+- Letters: the game's stroke list in `scripts/scenery/runes.gd` and the one in the Blender scripts are both replaced by `vow-marks.json`, moved to `data/`.
 
 ## Tasks
 
 One at a time, in this order.
 
 1. **HC-T1** This spec, the vision, the naming rule and the decision log. Done with this pull request.
-2. **HC-T2** Words: `ShownNames`, every shown "rune" and the new names. Needs an old save as a test. (HC1 to HC5)
-3. **HC-T3** Letters: vow marks in the game. After PR 26 is merged. (HC6, HC7)
-4. **HC-T4** Hawmoor rebuilt around the Oathtree, and the training yard. After PR 26. (HC8 to HC10)
+2. **HC-T2** Words: `ShownNames`, every shown "rune" and the new names. Tested with an old bag. (HC1 to HC5) Done.
+3. **HC-T3** Letters: vow marks in the game. (HC6, HC7)
+4. **HC-T4** Hawmoor rebuilt around the Oathtree, and the training yard. (HC8 to HC10)
 5. **HC-T5** Saltgrave's cove and the fallen bell, then the rest of the route. Then Wispmire's drowned longship becomes a ferry landing. (HC8 to HC10)
 6. **HC-T6** New enemy, townsfolk and class models, each from its own spec (`specs/models-telegraphs`, `specs/hub-town`). (HC8)
-7. **HC-T7** Older specs and the README use the new words, each together with the task that changes the game.
+7. **HC-T7** Older specs use the new words. The README already does.
 
 Until HC-T7, older specs still say "rune" and "Runewick". Where they disagree with this spec about a name or a look, this spec wins. For rules, they win.
 
 ## How it will be tested
 
 - A unit test reads the shown text in data files and scripts and fails on an old word (HC1).
-- A unit test loads a stored old save and checks that every item is there (HC3), and that old build codes load (HC4).
+- A unit test loads a bag as it was saved before the change and checks every item, vow and recipe (HC3). Another checks that every saved name is still in the data (HC4). Build codes use ability ids, which didn't change; their own tests (B7 to B11) still pass.
 - The combat numbers in the existing tests must pass unchanged (HC5).
 - Places and models are checked by eye in pictures from the player's camera (HC6, HC8 to HC10).
 

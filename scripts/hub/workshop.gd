@@ -14,7 +14,7 @@ static func salvage(data: HubData, bag: Bag, index: int, rng: RandomNumberGenera
 	if item.get("kind") != "gear":
 		return {"ok": false, "message": "Only gear can be salvaged."}
 	if Shop.needs_confirm(item) and not confirmed:
-		return {"ok": false, "confirm": true, "message": "%s has runes or an enchant. They will be lost. Salvage anyway?" % item.get("name")}
+		return {"ok": false, "confirm": true, "message": "%s has vows or an enchant. They will be lost. Salvage anyway?" % ShownNames.of_item(item)}
 	var rarity := String(item.get("rarity", "White"))
 	var yields: Dictionary = data.salvage_yields.get(rarity, {})
 	var got := {}
@@ -31,9 +31,9 @@ static func salvage(data: HubData, bag: Bag, index: int, rng: RandomNumberGenera
 	var parts: Array[String] = []
 	for mat: String in got:
 		bag.add({"kind": "material", "name": mat, "count": got[mat]})
-		parts.append("%s x%d" % [mat, got[mat]])
+		parts.append("%s x%d" % [ShownNames.of(mat), got[mat]])
 	var text := ", ".join(parts) if not parts.is_empty() else "nothing"
-	return {"ok": true, "materials": got, "message": "Salvaged %s into %s." % [item.get("name"), text]}
+	return {"ok": true, "materials": got, "message": "Salvaged %s into %s." % [ShownNames.of_item(item), text]}
 
 
 ## "Recipe: Enchant Waist: Undertow Coil" -> "Enchant Waist: Undertow Coil".
@@ -47,10 +47,10 @@ static func learn(bag: Bag, known: Array, index: int) -> Dictionary:
 		return {"ok": false, "message": "That isn't a recipe."}
 	var r := recipe_name(bag.items[index])
 	if r in known:
-		return {"ok": false, "message": "You already know %s. Sell the spare instead." % r}
+		return {"ok": false, "message": "You already know %s. Sell the spare instead." % ShownNames.of(r)}
 	known.append(r)
 	bag.remove_at(index)
-	return {"ok": true, "message": "Learned %s." % r}
+	return {"ok": true, "message": "Learned %s." % ShownNames.of(r)}
 
 
 ## The slot a recipe enchants: from the data file, else read from "Enchant <Slot>: <Name>".
@@ -83,7 +83,7 @@ static func can_afford(bag: Bag, cost: Dictionary) -> bool:
 static func cost_text(cost: Dictionary) -> String:
 	var parts: Array[String] = []
 	for mat: String in cost:
-		parts.append("%d %s" % [int(cost[mat]), mat])
+		parts.append("%d %s" % [int(cost[mat]), ShownNames.of(mat)])
 	return ", ".join(parts)
 
 
@@ -110,13 +110,13 @@ static func spend(bag: Bag, mat: String, count: int) -> bool:
 ## an enchant needs confirmed = true and otherwise returns "confirm".
 static func enchant(data: HubData, bag: Bag, known: Array, index: int, recipe: String, confirmed: bool = false) -> Dictionary:
 	if not (recipe in known):
-		return {"ok": false, "message": "You don't know %s yet." % recipe}
+		return {"ok": false, "message": "You don't know %s yet." % ShownNames.of(recipe)}
 	if index < 0 or index >= bag.items.size() or bag.items[index].get("kind") != "gear":
 		return {"ok": false, "message": "Pick a gear piece to enchant."}
 	var item := bag.items[index]
 	var slot := recipe_slot(data, recipe)
 	if String(item.get("slot", "")) != slot:
-		return {"ok": false, "message": "%s only goes on %s gear." % [recipe, slot]}
+		return {"ok": false, "message": "%s only goes on %s gear." % [ShownNames.of(recipe), slot]}
 	var cost := recipe_cost(data, recipe)
 	if not can_afford(bag, cost):
 		return {"ok": false, "message": "You need %s." % cost_text(cost)}
@@ -124,9 +124,9 @@ static func enchant(data: HubData, bag: Bag, known: Array, index: int, recipe: S
 	if old == recipe:
 		return {"ok": false, "message": "It already has that enchant."}
 	if old != "" and not confirmed:
-		return {"ok": false, "confirm": true, "message": "%s already has %s. Replace it?" % [item.get("name"), old]}
+		return {"ok": false, "confirm": true, "message": "%s already has %s. Replace it?" % [ShownNames.of_item(item), ShownNames.of(old)]}
 	for mat: String in cost:
 		spend(bag, mat, int(cost[mat]))
 	# Spending can remove emptied material stacks, so find the piece again.
 	item["enchant"] = recipe
-	return {"ok": true, "message": "Enchanted %s with %s." % [item.get("name"), recipe]}
+	return {"ok": true, "message": "Enchanted %s with %s." % [ShownNames.of_item(item), ShownNames.of(recipe)]}

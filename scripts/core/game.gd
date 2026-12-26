@@ -200,7 +200,7 @@ func equip_from_bag(index: int) -> bool:
 	var item: Dictionary = bag.items[index] if index >= 0 and index < bag.items.size() else {}
 	if not equipment.equip_from_bag(bag, index):
 		return false
-	announce("Equipped %s. Gear score %.1f" % [item.get("name", "?"), equipment.gear_score()], Color(0.6, 1.0, 0.6))
+	announce("Equipped %s. Gear score %.1f" % [ShownNames.of_item(item), equipment.gear_score()], Color(0.6, 1.0, 0.6))
 	save_progress()
 	gear_changed.emit()
 	weekly_changed.emit()
@@ -605,11 +605,11 @@ func give_test_rune_kit() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	var table := load("res://data/runes/rune_table.tres") as RuneTable
-	var piece := {"kind": "gear", "name": "Test Carving Bracers", "rarity": "Green", "slot": "Wrists", "item_level": 100, "stats": ""}
+	var piece := {"kind": "gear", "name": "Test Vow Bracers", "rarity": "Green", "slot": "Wrists", "item_level": 100, "stats": ""}
 	var ok := bag.add(piece)
 	for i in 4:
 		var r: String = table.runes[rng.randi_range(0, table.runes.size() - 1)]["name"]
 		bag.add({"kind": "material", "name": RuneFusion.STONE_PREFIX + r, "count": 2})
 	bag.add({"kind": "material", "name": RuneFusion.POLISH_ITEM, "count": 2})
-	announce("Test kit: a gear piece, rune stones and Polishing Grit added to your bag" if ok else "Your bag is full", Color.ORANGE)
+	announce("Test kit: a gear piece, vow stones and Oathbreaker's Salt added to your bag" if ok else "Your bag is full", Color.ORANGE)
 	save_progress()

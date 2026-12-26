@@ -30,20 +30,20 @@ starts = Array[Dictionary]([{
 }, {
 "id": &"headland",
 "name": "Watcher's Headland",
-"line": "The raiders keep watch from the clifftop. Take it from them.",
+"line": "The wreckers keep watch from the clifftop. Take it from them.",
 "min_party": 3,
 "max_party": 4,
 "extra_seconds": 180.0
 }, {
 "id": &"ship",
-"name": "The Drowned Longship",
+"name": "The Drowned Ship",
 "line": "Clear one side of the deck, then ring the bell to drop the gangplank.",
 "min_party": 5,
 "max_party": 5,
 "extra_seconds": 330.0
 }, {
 "id": &"camp",
-"name": "Raiders' War Camp",
+"name": "Wreckers' Camp",
 "line": "Free three captives, in any order. They will open the gate.",
 "min_party": 5,
 "max_party": 5,

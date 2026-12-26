@@ -66,9 +66,9 @@ static func page_text(f: RuneFusion, book: RecipeBook, class_id: StringName) -> 
 		var p := key.split("+")
 		total_tiers += f.tiers_for(p[0], p[1]).size()
 	var keys := book.visible_keys(class_id)
-	var lines: Array[String] = ["[color=#9ab]%d of %d fusions found, %d of %d outcomes.[/color]" % [keys.size(), total_pairs, book.tier_count(), total_tiers]]
+	var lines: Array[String] = ["[color=#9ab]%d of %d bargains found, %d of %d outcomes.[/color]" % [keys.size(), total_pairs, book.tier_count(), total_tiers]]
 	if keys.is_empty():
-		lines.append("\nNothing yet. Carve two runes into one gear piece at the carving bench to discover your first fusion.")
+		lines.append("\nNothing yet. Swear two vows onto one gear piece at the oath bench to discover your first bargain.")
 	for k in keys:
 		var pair := k.get_slice("/", 1) if k.contains("/") else k
 		var ab := pair.split("+")

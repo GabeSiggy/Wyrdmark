@@ -6,7 +6,7 @@
 script = ExtResource("1_ability")
 id = &"blackthorn_staff"
 display_name = "Blackthorn Staff"
-tooltip = "Melee, no ammo, no cooldown. Strike your target (5m). Heals the 2 most hurt allies within 15m for the damage dealt (you, when solo). Carves Hawthorn."
+tooltip = "Melee, no ammo, no cooldown. Strike your target (5m). Heals the 2 most hurt allies within 15m for the damage dealt (you, when solo). Swears Hawthorn."
 color = Color(0.45, 0.6, 0.3, 1)
 targeting = 0
 max_range = 5.0

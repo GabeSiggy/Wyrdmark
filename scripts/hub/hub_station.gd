@@ -45,14 +45,14 @@ static func item_text(it: Dictionary) -> String:
 	match String(it.get("kind", "")):
 		"gear":
 			var colour: String = LootRoller.RARITY_COLORS.get(it.get("rarity", ""), "#fff")
-			var s := "[color=%s]%s[/color] [color=#9aa](%s %s, ilvl %d)[/color]" % [colour, it.get("name"), it.get("rarity"), it.get("slot"), int(it.get("item_level", 0))]
+			var s := "[color=%s]%s[/color] [color=#9aa](%s %s, ilvl %d)[/color]" % [colour, ShownNames.of_item(it), it.get("rarity"), it.get("slot"), int(it.get("item_level", 0))]
 			if String(it.get("enchant", "")) != "":
-				s += " [color=#7fe0ff]%s[/color]" % it["enchant"]
+				s += " [color=#7fe0ff]%s[/color]" % ShownNames.of(it["enchant"])
 			if RuneFusion.has_runes(it):
 				s += " [color=#7fd3ff](%s)[/color]" % RuneFusion.new().describe(it)
 			return s
 		"material":
-			return "%s x%d" % [it.get("name"), int(it.get("count", 1))]
+			return "%s x%d" % [ShownNames.of_item(it), int(it.get("count", 1))]
 		"recipe":
-			return "[color=#ff9a2e]%s[/color]" % it.get("name")
-	return str(it.get("name", "?"))
+			return "[color=#ff9a2e]%s[/color]" % ShownNames.of_item(it)
+	return ShownNames.of_item(it)

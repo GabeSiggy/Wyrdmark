@@ -100,7 +100,7 @@ pure_tiers = Array[Dictionary]([{
 "id": "pure",
 "name": "Pure",
 "chance": 0.6,
-"note": "The rune's stat, boosted, no twist."
+"note": "The vow's stat, boosted, no twist."
 }, {
 "id": "pure_drained",
 "name": "Pure, drained",
@@ -181,7 +181,7 @@ twists = {
 }
 }
 default_twists = {
-"plain": "A steady blend of both runes.",
+"plain": "A steady blend of both vows.",
 "twisted": "Stronger, with a drawback tied to the pair (not designed yet).",
 "overcharged": "Max stats, with the same drawback.",
 "blessed": "Max stats and a buff, no drawback (not designed yet).",

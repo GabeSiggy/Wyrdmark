@@ -37,7 +37,7 @@ steps = Array[Dictionary]([{
 }, {
 "id": "spender",
 "goal": "spender",
-"text": "Abilities carve runes into your Rune Slate (the 3 circles above your bar). Carve some, then press {spenderkey} to spend them with {spender}. Different rune mixes do different things."
+"text": "Abilities swear vows onto your Tally (the 3 circles above your bar). Swear some, then press {spenderkey} to spend them with {spender}. Different vow mixes do different things."
 }, {
 "id": "dodge",
 "goal": "dodge",
@@ -63,7 +63,7 @@ steps = Array[Dictionary]([{
 "id": "stones",
 "goal": "read",
 "seconds": 8.0,
-"text": "The sparring dummies on the left hit back, for tank and healer practice. To try another class, use the class stones in Runewick ({key:interact})."
+"text": "The sparring dummies on the left hit back, for tank and healer practice. To try another class, use the class stones in Hawmoor ({key:interact})."
 }, {
 "id": "portal",
 "goal": "reach",

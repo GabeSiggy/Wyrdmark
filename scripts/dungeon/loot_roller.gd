@@ -53,13 +53,13 @@ static func drop_count(table: LootTable, party_size: int, rng: RandomNumberGener
 static func describe(it: Dictionary) -> String:
 	match it.get("kind"):
 		"gear":
-			return "[color=%s]%s[/color] (%s %s, item level %d)  %s" % [RARITY_COLORS.get(it["rarity"], "#fff"), it["name"], it["rarity"], it["slot"], int(it["item_level"]), it["stats"]]
+			return "[color=%s]%s[/color] (%s %s, item level %d)  %s" % [RARITY_COLORS.get(it["rarity"], "#fff"), ShownNames.of_item(it), it["rarity"], it["slot"], int(it["item_level"]), it["stats"]]
 		"material":
-			var color := "#7fd3ff" if String(it["name"]).begins_with("Rune stone") else "#ddd"
-			return "[color=%s]%s[/color] x%d" % [color, it["name"], int(it["count"])]
+			var color := "#7fd3ff" if String(it["name"]).begins_with(RuneFusion.STONE_PREFIX) else "#ddd"
+			return "[color=%s]%s[/color] x%d" % [color, ShownNames.of_item(it), int(it["count"])]
 		"recipe":
-			return "[color=#ff9a2e]%s[/color]" % it["name"]
-	return str(it.get("name", "?"))
+			return "[color=#ff9a2e]%s[/color]" % ShownNames.of_item(it)
+	return ShownNames.of_item(it)
 
 
 static func _gear(table: LootTable, b: Dictionary, mark: int, rng: RandomNumberGenerator) -> Dictionary:
@@ -133,7 +133,7 @@ static func _mats(table: LootTable, b: Dictionary, rng: RandomNumberGenerator) -
 	_add_mat(out, table.dungeon_material, rng.randi_range(table.dungeon_count.x, table.dungeon_count.y))
 	if rng.randf() < table.rune_stone_chance:
 		for n in rng.randi_range(1, 2):
-			out.append({"kind": "material", "name": "Rune stone: " + pick_rune(table, b["favored_runes"], rng), "count": 1})
+			out.append({"kind": "material", "name": RuneFusion.STONE_PREFIX + pick_rune(table, b["favored_runes"], rng), "count": 1})
 	if rng.randf() < table.polish_chance:
 		_add_mat(out, table.polish_item, 1)
 	return out

@@ -88,11 +88,11 @@ func format_value(rune_name: String, value: float) -> String:
 ## Returns {"kind": "single" | "fusion" | "maxed", "title", "lines": [String], "found", "total", "class_id"}.
 func preview(gear: Dictionary, rune_name: String, book: RecipeBook, class_id: StringName) -> Dictionary:
 	if is_maxed(gear):
-		return {"kind": "maxed", "title": "This piece is maxed. Polish it first.", "lines": [], "found": 0, "total": 0, "class_id": &""}
+		return {"kind": "maxed", "title": "This piece is maxed. Break its vows first.", "lines": [], "found": 0, "total": 0, "class_id": &""}
 	var on := runes_on(gear)
 	if on.is_empty():
 		var r := rune_info(rune_name)
-		return {"kind": "single", "title": "Carve %s" % rune_name,
+		return {"kind": "single", "title": "Swear %s" % rune_name,
 			"lines": ["Rolls %s to %s." % [format_value(rune_name, r.get("min", 0.0)), format_value(rune_name, r.get("max", 0.0))]],
 			"found": 0, "total": 0, "class_id": &""}
 	var first := String((on[0] as Dictionary)["rune"])
@@ -116,15 +116,15 @@ func preview(gear: Dictionary, rune_name: String, book: RecipeBook, class_id: St
 ## Returns {"ok": bool, "message": String, "new_tier": bool, "tier": String}.
 func carve(gear: Dictionary, rune_name: String, book: RecipeBook, rng: RandomNumberGenerator) -> Dictionary:
 	if is_maxed(gear):
-		return {"ok": false, "message": "This piece is maxed. Polish it before carving again.", "new_tier": false, "tier": ""}
+		return {"ok": false, "message": "This piece is maxed. Break its vows before swearing again.", "new_tier": false, "tier": ""}
 	var r := rune_info(rune_name)
 	if r.is_empty():
-		return {"ok": false, "message": "Unknown rune " + rune_name, "new_tier": false, "tier": ""}
+		return {"ok": false, "message": "Unknown vow " + rune_name, "new_tier": false, "tier": ""}
 	var on := runes_on(gear).duplicate(true)
 	if on.is_empty():
 		var v := rng.randf_range(float(r["min"]), float(r["max"]))
 		gear["runes"] = [{"rune": rune_name, "value": v}]
-		return {"ok": true, "message": "Carved " + format_value(rune_name, v), "new_tier": false, "tier": ""}
+		return {"ok": true, "message": "Sworn: " + format_value(rune_name, v), "new_tier": false, "tier": ""}
 	var first := String((on[0] as Dictionary)["rune"])
 	var tiers := tiers_for(first, rune_name)
 	var tier := roll_tier(tiers, rng)
@@ -142,7 +142,7 @@ func carve(gear: Dictionary, rune_name: String, book: RecipeBook, rng: RandomNum
 	gear["fused"] = {"pair": key, "family": family(first, rune_name), "tier": tier["id"], "tier_name": tier["name"],
 		"a": first, "b": rune_name, "values": values}
 	var is_new := book.record(key, String(tier["id"]), owner)
-	var msg := "%s + %s fused: %s (%s)" % [first, rune_name, family(first, rune_name), tier["name"]]
+	var msg := "%s + %s became the bargain %s (%s)" % [first, rune_name, family(first, rune_name), tier["name"]]
 	return {"ok": true, "message": msg, "new_tier": is_new, "tier": String(tier["id"])}
 
 

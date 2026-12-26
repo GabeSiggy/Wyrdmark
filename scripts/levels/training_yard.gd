@@ -112,7 +112,7 @@ func _build_portals() -> void:
 	bog.position = Vector3(22, 0, 18)
 	var home := Portal.new()
 	home.destination = &"runewick"
-	home.title = "Return to Runewick"
+	home.title = "Return to Hawmoor"
 	home.color = Color(1.0, 0.8, 0.45)
 	add_child(home)
 	home.position = Vector3(0, 0, 30)
