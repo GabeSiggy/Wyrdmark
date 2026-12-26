@@ -136,8 +136,8 @@ One at a time, in this order.
 4. **HC-T4** Hawmoor rebuilt around the Oathtree, and the training yard. (HC8 to HC10) Done with plain stand-ins. ChatGPT makes the concept pictures and the finished models (art request `hawmoor`).
 5. **HC-T5** (HC8 to HC10), in three steps:
    - Saltgrave's cove, the fallen bell and the route down to the tomb. Done with plain stand-ins (art request `saltgrave-cove`), except the bell and the island, which are ChatGPT's (`specs/saltgrave-sleeper`).
-   - The other ways in: the Drowned Ship and the Wreckers' Camp still have the old shapes.
-   - Wispmire's drowned longship becomes a ferry landing.
+   - The other ways in: the Drowned Ship and the Wreckers' Camp still have the old shapes. They wait until the owner has picked a new layout for Saltgrave.
+   - Wispmire's drowned longship becomes a ferry landing. Done with plain stand-ins (art request `wispmire-ferry`).
 6. **HC-T6** New enemy, townsfolk and class models, each from its own spec (`specs/models-telegraphs`, `specs/hub-town`). (HC8)
 7. **HC-T7** Older specs use the new words. The README already does.
 
@@ -146,7 +146,7 @@ Until HC-T7, older specs still say "rune" and "Runewick". Where they disagree wi
 ## How it will be tested
 
 - A unit test reads the shown text in data files and scripts and fails on an old word (HC1).
-- A unit test fails if the town, the yard or Saltgrave's route draws a longship, longhouse, dragon head, round shield or banner pole (HC8).
+- A unit test fails if the town, the yard, Saltgrave's route or Wispmire draws a longship, longhouse, dragon head, round shield or banner pole (HC8).
 - A unit test loads a bag as it was saved before the change and checks every item, vow and recipe (HC3). Another checks that every saved name is still in the data (HC4). Build codes use ability ids, which didn't change; their own tests (B7 to B11) still pass.
 - The combat numbers in the existing tests must pass unchanged (HC5).
 - Places and models are checked by eye in pictures from the player's camera (HC6, HC8 to HC10).

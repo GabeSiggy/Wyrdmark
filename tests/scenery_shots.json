@@ -38,7 +38,7 @@
  ],
  "wispmire_hollow": [
   {"name": "hollow_mirefoot", "from": [0, 3.6, 3], "to": [-2, 1, -20]},
-  {"name": "hollow_ship", "from": [6, 4.2, -33], "to": [16, 0.8, -44]},
+  {"name": "hollow_ferry", "from": [4.5, 3.6, -36.5], "to": [13.5, 1.2, -43]},
   {"name": "hollow_lanthorn", "from": [0, 4.5, -65], "to": [0, 1.5, -88]},
   {"name": "hollow_trench", "from": [0, 3.4, -109], "to": [-1.5, 1.6, -126]},
   {"name": "hollow_fairy", "from": [4, 4, -162], "to": [0, 2.4, -180]},

@@ -1937,7 +1937,7 @@ func test_hc3_old_saves_keep_their_items() -> void:
 func test_hc8_no_viking_shapes() -> void:
 	var files: Array[String] = ["res://scripts/scenery/runewick_scenery.gd", "res://scripts/scenery/yard_scenery.gd", "res://scripts/scenery/court_props.gd",
 		"res://scripts/levels/runewick.gd", "res://scripts/levels/training_yard.gd", "res://scripts/levels/mirror.gd", "res://scripts/levels/class_stone.gd", "res://scripts/levels/group_drill.gd",
-		"res://scripts/scenery/saltgrave_scenery.gd", "res://scripts/dungeon/wreckage.gd"]
+		"res://scripts/scenery/saltgrave_scenery.gd", "res://scripts/dungeon/wreckage.gd", "res://scripts/scenery/wispmire_scenery.gd"]
 	for file in DirAccess.get_files_at("res://scripts/hub"):
 		if file.ends_with(".gd"):
 			files.append("res://scripts/hub/" + file)

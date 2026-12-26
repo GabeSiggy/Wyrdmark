@@ -294,6 +294,99 @@ static func round_boat(s: Sculpt, at: Vector3, turn: float, length: float, sail:
 	s.end()
 
 
+## A flat ferry, ten metres long, with a wicker shelter over its middle. It takes whoever leaves a name.
+static func ferry(s: Sculpt, at: Vector3, turn: float, tilt: Vector2, glow: Color) -> void:
+	s.begin(at, turn, 1.0, tilt)
+	var wood := Props.DARK_WOOD.lightened(0.04)
+	for i in 21:
+		var z := -5.0 + i * 0.5
+		var lift := pow(maxf(absf(z) - 3.0, 0.0), 1.6) * 0.32
+		s.box(Vector3(2.5, 0.12, 0.47), Vector3(0, 0.3 + lift, z), s.vary(wood, 0.14), Vector3(0, s.rng.randf_range(-1.5, 1.5), 0))
+	for side: float in [-1.0, 1.0]:
+		var rail: Array = []
+		var keel: Array = []
+		for i in 11:
+			var z := -5.1 + i * 1.02
+			var lift := pow(maxf(absf(z) - 3.0, 0.0), 1.6) * 0.32
+			rail.append(Vector3(side * 1.27, 0.75 + lift, z))
+			keel.append(Vector3(side * 1.2, 0.2 + lift, z))
+			s.box(Vector3(0.1, 0.6, 1.0), Vector3(side * 1.24, 0.42 + lift, z), s.vary(wood, 0.12))
+		s.tube(rail, 0.09, 0.09, Props.PALE_WOOD.darkened(0.25), 6)
+		s.tube(keel, 0.12, 0.12, wood, 6)
+	# The shelter: willow hoops, with moss for a roof.
+	var last: Array[Vector3] = []
+	for i in 6:
+		var hoop: Array = []
+		var line: Array[Vector3] = []
+		for k in 9:
+			var a := PI * k / 8.0
+			var p := Vector3(-cos(a) * 1.2, 0.75 + sin(a) * 1.65, -1.6 + i * 0.64)
+			hoop.append(p)
+			line.append(p)
+		s.tube(hoop, 0.05, 0.05, WICKER, 5)
+		if i > 0 and i != 3:
+			for k in 8:
+				var tint := s.vary(MOSS_GREEN, 0.12)
+				s.quad(last[k], last[k + 1], line[k + 1], line[k], tint)
+				s.quad(line[k], line[k + 1], last[k + 1], last[k], tint.darkened(0.45))
+		last = line
+	# The ferryman's lantern on a bent pole at the stern, and his long oar.
+	s.tube([Vector3(0.9, 0.5, 4.2), Vector3(0.95, 2.6, 4.3), Vector3(0.8, 3.3, 4.6), Vector3(0.4, 3.4, 5.0)], 0.06, 0.04, WICKER, 5)
+	Props._lantern_body(s, Vector3(0.4, 2.9, 5.0), glow, 1.2)
+	s.tube([Vector3(-0.9, 1.0, 2.6), Vector3(-1.7, 0.2, 6.4)], 0.05, 0.05, Props.PALE_WOOD.darkened(0.2), 5)
+	s.box(Vector3(0.34, 0.06, 1.1), Vector3(-1.8, 0.1, 6.9), Props.PALE_WOOD.darkened(0.2), Vector3(12, 12, 0))
+	s.end()
+
+
+## A plank jetty along +z from `at`, on crooked posts. A rope hung with name tags runs beside it: the
+## fare for the ferry is a name.
+static func ferry_landing(s: Sculpt, at: Vector3, turn: float, length: float, glow: Color) -> void:
+	s.begin(at, turn)
+	var n := roundi(length / 0.42)
+	for i in n:
+		if i > n / 2 and s.rng.randf() < 0.12:
+			continue
+		s.box(Vector3(s.rng.randf_range(1.9, 2.3), 0.09, 0.36), Vector3(s.rng.randf_range(-0.1, 0.1), 0.2, 0.2 + i * 0.42), s.vary(Props.DARK_WOOD.lightened(0.08), 0.16), Vector3(0, s.rng.randf_range(-4, 4), 0))
+	var tops: Array[Vector3] = []
+	var steps := maxi(roundi(length / 2.4), 2)
+	for i in steps + 1:
+		var z := length * i / steps
+		for side: float in [-1.0, 1.0]:
+			var h := s.rng.randf_range(1.5, 1.9) if side > 0.0 else s.rng.randf_range(0.45, 0.8)
+			var top := Vector3(side * 1.2 + s.rng.randf_range(-0.12, 0.12), h, z)
+			s.tube([Vector3(side * 1.15, -0.6, z), top], 0.12, 0.09, BARK, 6)
+			if side > 0.0:
+				tops.append(top - Vector3(0, 0.12, 0))
+	for i in steps:
+		var rope: Array = []
+		for k in 7:
+			var u := k / 6.0
+			rope.append(tops[i].lerp(tops[i + 1], u) - Vector3(0, sin(u * PI) * 0.22, 0))
+		s.tube(rope, 0.022, 0.022, Props.ROPE, 4)
+		for k in range(1, 6):
+			var p: Vector3 = rope[k]
+			s.tube([p, p - Vector3(0, 0.14, 0)], 0.008, 0.008, Props.ROPE, 3)
+			s.box(Vector3(0.03, 0.26, 0.13), p - Vector3(0, 0.26, 0), s.vary(Props.PALE_WOOD, 0.2), Vector3(s.rng.randf_range(-14, 14), 0, 0))
+	# A tall post with a small bronze bell, to call the ferryman, and a lantern.
+	s.tube([Vector3(-1.3, -0.5, 0.2), Vector3(-1.45, 2.4, 0.2), Vector3(-1.2, 3.4, 0.2), Vector3(-0.5, 3.7, 0.2)], 0.15, 0.08, BARK, 7)
+	s.lathe([Vector2(0.0, 0.42), Vector2(0.12, 0.4), Vector2(0.16, 0.15), Vector2(0.25, 0.0), Vector2(0.2, 0.02)], Vector3(-0.5, 3.1, 0.2), Props.BRONZE.darkened(0.2), 14)
+	s.tube([Vector3(-0.5, 3.7, 0.2), Vector3(-0.5, 3.48, 0.2)], 0.02, 0.02, Props.ROPE, 4)
+	Props._lantern_body(s, Vector3(-1.05, 2.5, 0.2), glow, 1.1)
+	s.end()
+
+
+## A torc, the twisted neck ring of a king, open at one side with a knob on each end.
+static func torc(s: Sculpt, at: Vector3, r: float, turn: Vector3, color: Color) -> void:
+	var basis := Basis.from_euler(turn * PI / 180.0)
+	var ring: Array = []
+	for i in 19:
+		var a := deg_to_rad(110.0 + 320.0 * i / 18.0)
+		ring.append(at + basis * (Vector3(cos(a), sin(a), 0) * r))
+	s.tube(ring, r * 0.11, r * 0.11, color, 7)
+	for tip: Vector3 in [ring[0], ring[18]]:
+		s.ball(Vector3.ONE * r * 0.2, tip, color.lightened(0.1), 0.0, 1)
+
+
 ## A hollow hill: a grassy mound with a lit stone doorway and a crown of stones. Each is a court.
 static func hollow_hill(s: Sculpt, at: Vector3, turn: float, r: float, glow: Color) -> void:
 	s.begin(at, turn)
