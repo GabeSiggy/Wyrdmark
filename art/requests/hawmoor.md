@@ -1,6 +1,6 @@
 # Hawmoor, the hub town
 
-**Kind:** make. **Status:** open. Make step 1 first.
+**Kind:** make, with a review of what stands there now. **Status:** open. Make step 1 first.
 
 Read `AGENTS.md`, the theme notes (`art/design-notes/README.md`) and `specs/hollow-courts/spec.md` first. This request is about the town only. **[Gabriel]** marks the owner's decisions. The rest is Claude's guess, and you may improve it.
 
@@ -13,7 +13,7 @@ Read `AGENTS.md`, the theme notes (`art/design-notes/README.md`) and `specs/holl
 - **Shapes:** round, woven, leaning, grown. Roots hold the houses up. Nothing is quite straight, but everything looks cared for.
 - **Not:** longships, longhouses with crossed gables, dragon heads, round shields, striped sails, rune stones, horned anything on a person. Not a cosy hobbit village either. Not a graveyard.
 
-The pictures in `art/requests/hawmoor-reference/` are Claude's rough ideas, built quickly in the game. They show direction, not quality. Beat them.
+The pictures in `art/requests/hawmoor-reference/` whose names start with `town-now` show the town as Claude has built it, with plain stand-ins (`scripts/scenery/court_props.gd`, pull request 40). Paint over those. The other two are older rough ideas. All of them show direction, not quality. Beat them, and say what you would change in the layout or the look: that review is part of the job.
 
 ## Step 1: three concept pictures (do this first)
 
@@ -31,7 +31,7 @@ One `.glb` each in `assets/models/hawmoor/`, with its build script in `tools/ble
 
 | File | What | Size | Triangles, at most |
 | --- | --- | --- | --- |
-| `oathtree.glb` | The great hawthorn, twisted trunk of several stems grown together, ribbons and small tokens on the low branches | Trunk no wider than 2.4 m up to 3 m high. About 14 m tall. Lowest leaves 6 m up, so the camera stays clear | 200,000 |
+| `oathtree.glb` | The great hawthorn, twisted trunk of several stems grown together, ribbons and small tokens on the low branches | Trunk about 4 m wide up to 3 m high, with a hollow facing +Z. About 17 m tall. Lowest leaves 8 m up, so the camera stays clear | 200,000 |
 | `house_a.glb`, `house_b.glb`, `house_c.glb` | Round lime-washed houses, held by living roots, with tall crooked thatch | Fits in 9 x 5 m, walls about 3 m, door on the long side | 40,000 each |
 | `stall.glb` | Market stall with a woven awning. Leave the counter empty | 4 m wide, 2.5 m deep | 20,000 |
 | `workshop.glb` | Open-fronted shed with a forge corner | 8 x 4 m, open to the front | 50,000 |
