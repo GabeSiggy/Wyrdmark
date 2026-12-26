@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://ca24akklwdwnt"
-path="res://.godot/imported/heroes.glb-94261d05c25f37567894e86095d42cea.scn"
+uid="uid://d3aodyp3k6wfm"
+path="res://.godot/imported/ogham_seer.glb-34a9077df720688caf894da40cbbec1f.scn"
 
 [deps]
 
-source_file="res://assets/models/heroes.glb"
-dest_files=["res://.godot/imported/heroes.glb-94261d05c25f37567894e86095d42cea.scn"]
+source_file="res://assets/models/heroes/ogham_seer.glb"
+dest_files=["res://.godot/imported/ogham_seer.glb-34a9077df720688caf894da40cbbec1f.scn"]
 
 [params]
 

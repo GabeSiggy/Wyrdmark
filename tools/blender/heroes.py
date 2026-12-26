@@ -1,6 +1,11 @@
 """Builds the player's classes: Barrow Knight, Ogham Seer and Stormcaller, with every wardrobe look.
 
-    python tools/blender/heroes.py [output.glb]
+    python tools/blender/heroes.py                 every class
+    python tools/blender/heroes.py ogham_seer      one class
+
+Each class has its own body, class gear and file, assets/models/heroes/<class>.glb. The Barrow Knight
+is human (knight_body.py). The Ogham Seer is a stag-folk druid (seer_body.py) and the Stormcaller a floating wizard who is
+turning into lightning (storm_body.py). The wardrobe below is shared, and each run fits it to one body.
 
 One skeleton wears many parts. Each part is its own mesh, and the game shows the ones that fit the
 player's look (scripts/models/class_model.gd). Part names: body_*, outfit_*, head_*, hair_*, hang_*,
@@ -11,30 +16,50 @@ White surfaces are coloured by the game through their material: "Skin", "Hair", 
 """
 import math
 import os
+import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+CLASSES = ["barrow_knight", "ogham_seer", "stormcaller"]
+WHO = next((a for a in sys.argv[1:] if a in CLASSES), None)
+if WHO is None:
+    sys.exit(max(run.wait() for run in [subprocess.Popen([sys.executable, __file__, c]) for c in CLASSES]))
+
 import figure  # noqa: E402
+# A body module can fit the figure to itself, so it has to come before the figure's measures.
+if WHO == "ogham_seer":
+    import seer_body as BODY  # noqa: E402
+elif WHO == "stormcaller":
+    import storm_body as BODY  # noqa: E402
+else:
+    import knight_body as BODY  # noqa: E402
 from figure import *  # noqa: E402,F403
 from mathutils import Matrix  # noqa: E402
 
 from kit import Mover, export, keys, material, mix, paint, shade, skeleton  # noqa: E402
 
+trousers, boots, hands = BODY.trousers, BODY.boots, BODY.hands
+
 figure.empty_scene()
-arm = skeleton("Hero", figure.body_bones())
+arm = skeleton("Hero", BODY.bones(figure.body_bones()))
 
 MATS = {
     "Skin": material("Skin", rough=0.7), "Hair": material("Hair", rough=0.8),
     "Main": material("Main"), "Trim": material("Trim", rough=0.7), "Plate": material("Plate", rough=0.42, metal=0.35),
     "Woad": material("Woad"), "Detail": material("Detail"), "Metal": material("Metal", rough=0.38, metal=0.4),
     "Weapon": material("Weapon", rough=0.3, metal=0.3),
-    "GlowGrave": material("GlowGrave", (.25, .9, .55), glow=(.2, .9, .5), paint=False),
+    "GlowGrave": material("GlowGrave", (.35, 1, .85), glow=(.2, .95, .75), paint=False),
+    "FocusGrave": material("FocusGrave", (.35, 1, .85), glow=(.25, .95, .75), paint=False),
     "GlowStorm": material("GlowStorm", (.25, .75, 1), glow=(.2, .7, 1), paint=False),
     "GlowRune": material("GlowRune", (.65, .3, 1), glow=(.6, .25, 1), paint=False),
     "FocusLeaf": material("FocusLeaf", (.55, 1, .4), glow=(.45, .95, .3), paint=False),
     "FocusStorm": material("FocusStorm", (.45, .85, 1), glow=(.3, .75, 1), paint=False),
     "FocusRune": material("FocusRune", (.7, .4, 1), glow=(.65, .3, 1), paint=False),
+    # Lightning that flickers: the game shows one of these three at a time.
+    **{n: material(n, (.45, .85, 1), glow=(.3, .75, 1), paint=False) for n in ("Arc1", "Arc2", "Arc3")},
 }
+MATS.update(BODY.materials())
 # ------------------------------------------------------------------ head and face
 s = part("body_head")
 HEAD = [(1.665, .050, .056, .052), (1.695, .072, .086, .048), (1.735, .084, .104, .040), (1.78, .091, .112, .034), (1.83, .096, .118, .028), (1.875, .092, .112, .022), (1.91, .070, .085, .02), (1.928, .032, .04, .02)]
@@ -125,7 +150,7 @@ def braid(s, pts, r, bones_, ring=True):
         a, b = V(pts[k]), V(pts[k + 1])
         for m in range(2):
             c = a.lerp(b, m / 2)
-            s.ball(c, r * (1 - .25 * (k + m / 2) / len(pts)), bones_, shade(WHITE, .88 + .14 * (m % 2)), mat="Hair", seg=6, rows=4, squash=(1, .85, 1.25))
+            s.ball(c, r * (1 - .25 * (k + m / 2) / len(pts)), bones_, shade(WHITE, .88 + .14 * (m % 2)), mat="Hair", seg=5, rows=3, squash=(1, .85, 1.25))
     e, d = V(pts[-1]), (V(pts[-1]) - V(pts[-2])).normalized()
     if ring:
         s.loft([{"at": e + d * t, "rx": q, "ry": q, "side": X, "front": Y, "bones": bones_} for t, q in ((-.004, r * .8), (0, r * 1.05), (.022, r * 1.05), (.026, r * .8))], seg=8, color=GOLD, mat="Metal")
@@ -176,7 +201,7 @@ jaw(s, 15, .13)
 jaw(s, 9, .19, r=.030, low=.016)
 moustache(s)
 s = part("beard_3")
-jaw(s, 15, .10)
+jaw(s, 11, .10)
 moustache(s)
 braid(s, [(0, .148, 1.68), (0, .160, 1.62), (0, .166, 1.555), (0, .168, 1.49)], .026, "beard")
 for sx in (-1, 1):
@@ -185,75 +210,12 @@ for sx in (-1, 1):
 # ------------------------------------------------------------------ helms and hoods
 
 
-def hood(s, mat, color, edge, edge_mat, tip=.05, wide=1.0):
-    """Cloth over the head, open at the face, with a cowl on the shoulders."""
-    prof = [(.150, .142, 1.792, .030), (.120, .150, 1.796, .036), (.04, .152, 1.800, .036), (-.05, .150, 1.794, .026), (-.115, .122, 1.785, .012), (-.158, .075, 1.775, 0), (-.175 - tip * .5, .018, 1.775 - tip, 0)]
-
-    def at(u, v):
-        t = v * (len(prof) - 1)
-        i = min(len(prof) - 2, int(t))
-        y, r, zc, up = (a + (b - a) * (t - i) for a, b in zip(prof[i], prof[i + 1]))
-        b = math.radians(-138 + 276 * u)
-        pinch = 1 - .20 * max(0, -math.cos(b)) ** 1.5
-        return V((math.sin(b) * r * .92 * wide * pinch, y - .030 * max(0, -math.cos(b)), zc + math.cos(b) * (r + up * max(0, math.cos(b)) ** 3)))
-    s.sheet(at, 16, 10, .012, "head", color=color, mat=mat)
-    s.tube([at(k / 16, 0) for k in range(17)], .0105, "head", color=edge, mat=edge_mat, seg=6)
-    cow = lambda p: blend(p.z, [(1.56, "chest"), (1.66, "neck"), (9, "neck")])  # noqa: E731
-    s.loft([{"at": (0, y, z), "rx": a, "ry": b, "side": X, "front": Y, "bones": cow} for z, a, b, y in
-        [(1.470, .262, .185, .0), (1.500, .250, .178, .0), (1.555, .185, .150, -.002), (1.605, .125, .122, .0), (1.655, .108, .112, .008), (1.675, .098, .104, .012)]], seg=18, color=color, mat=mat, caps=(False, False), wobble=.012)
-    s.loft([{"at": (0, 0, z), "rx": a, "ry": b, "side": X, "front": Y, "bones": "chest"} for z, a, b in [(1.462, .258, .181), (1.460, .270, .193), (1.482, .264, .190), (1.488, .250, .178)]], seg=18, color=edge, mat=edge_mat, caps=(False, False))
-
-
 def helm_bowl(s, z0, top, mat, color, r=.0, point=.0):
     rows = [(z0, .120 + r, .142 + r), (z0 + .012, .123 + r, .145 + r), (1.86, .121 + r, .143 + r), (1.91, .105 + r, .125 + r), (1.95, .075 + r, .09 + r), (top - .012, .035, .042), (top, .010, .012)]
     if point:
         rows = rows[:-2] + [(top, .038, .046), (top + point * .6, .018, .02), (top + point, .006, .006)]
     s.loft([{"at": (0, .026, z), "rx": a, "ry": b, "side": X, "front": Y, "bones": "head"} for z, a, b in rows], seg=16, color=color, mat=mat, caps=(False, True))
 
-
-s = part("head_barrow_knight")
-helm_bowl(s, 1.70, 1.985, "Plate", WHITE, r=.004)
-# Face plate: a stern mask with a glowing slit.
-s.sheet(lambda u, v: V((math.sin((u - .5) * 2.7) * (.130 - .018 * (1 - v)), .030 + math.cos((u - .5) * 2.7) * (.158 + .030 * (1 - abs(u - .5) * 2) ** 2 * (1 - abs(v - .45))), 1.668 + .118 * v - .045 * (1 - abs(u - .5) * 2) * (1 - v))), 14, 4, .012, "head", mat="Plate", color=lambda u, v: shade(WHITE, .92))
-s.sheet(lambda u, v: V((math.sin((u - .5) * 2.5) * .134, .028 + math.cos((u - .5) * 2.5) * (.160 + .014 * (1 - abs(u - .5) * 2)), 1.822 + .038 * v + .010 * abs(u - .5) * 2)), 14, 1, .020, "head", mat="Plate", color=shade(WHITE, 1.1))
-s.sheet(lambda u, v: V((math.sin((u - .5) * 1.75) * .126, .026 + math.cos((u - .5) * 1.75) * .150, 1.788 + .028 * v)), 8, 1, .004, "head", mat="GlowGrave")
-s.tube([(0, .030 + .156 * math.cos(math.radians(a)), 1.842 + .152 * math.sin(math.radians(a))) for a in range(12, 172, 16)], .015, "head", mat="Plate", color=shade(WHITE, 1.15))
-for i in range(9):  # crest of iron thorns
-    a = math.radians(38 + 118 * i / 8)
-    d = V((0, math.cos(a), math.sin(a)))
-    p = V((0, .030, 1.842)) + d * .155
-    s.spike(p, p + d * (.070 + .035 * math.sin(math.pi * i / 8)) + V((0, -.03, 0)), .020, "head", shade(WHITE, .85), mat="Plate", seg=4, flat=.35)
-for sx in (-1, 1):
-    for k in range(3):
-        s.box((sx * (.055 + .018 * k), .176 - .014 * k, 1.722), (.006, .012, .034), color=(.05, .05, .05), bones="head", bevel=0)
-    s.ball((sx * .128, .03, 1.80), .020, "head", BRASS, mat="Metal", seg=8, rows=4)
-wrap(s, [(1.56, .040), (1.60, .046), (1.66, .040), (1.675, .034)], lambda p: blend(p.z, [(1.57, "chest"), (1.66, "neck")]), mat="Plate", color=shade(WHITE, .8), caps=(False, False))
-
-s = part("head_ogham_seer")
-hood(s, "Main", shade(WHITE, .85), LEAF_LIGHT, "Detail")
-for i in range(26):  # a wreath of leaves
-    a = math.radians(-128 + 256 * i / 25)
-    y = .100 - .055 * (i % 3)
-    r = .160
-    p = V((math.sin(a) * r * .95, y, 1.800 + math.cos(a) * r + .034 * max(0, math.cos(a)) ** 3))
-    if p.z < 1.80:
-        continue
-    d = V((math.sin(a), 0, math.cos(a)))
-    s.leaf(p, p + d * .030 + V((s.rng.uniform(-.02, .02), -.085 + .02 * (i % 3), 0)), .026, d, "head", mix(LEAF, LEAF_LIGHT, s.rng.random()), curl=.012)
-for sx in (-1, 1):  # young antlers
-    base = V((sx * .085, .055, 1.945))
-    main = [base, base + V((sx * .035, -.010, .070)), base + V((sx * .085, -.045, .135)), base + V((sx * .105, -.035, .215)), base + V((sx * .095, .0, .285))]
-    s.tube(main, [.017, .0145, .012, .009, .003], "head", color=mix(WOOD, BONE, .55), seg=6)
-    for k, e in ((1, (.012, .065, .045)), (2, (.065, -.045, .055)), (3, (.045, -.055, .055))):
-        s.tube([main[k], main[k] + V((sx * e[0] * .6, e[1] * .6, e[2] * .4)), main[k] + V((sx * e[0], e[1], e[2]))], [.0105, .008, .0025], "head", color=mix(WOOD, BONE, .7), seg=5)
-    s.ball(base, .024, "head", LEAF, seg=7, rows=4)
-
-s = part("head_stormcaller")
-hood(s, "Trim", shade(WHITE, 1.15), (.72, .80, .90), "Metal", tip=.085, wide=1.03)
-rune(s, (0, .158, 1.968), X, V((0, -.55, .83)), .024, "head", "GlowStorm", RUNES[3], r=.0055)
-for sx in (-1, 1):
-    s.ball((sx * .066, .158, 1.655), .020, "chest", (.75, .82, .92), mat="Metal", seg=8, rows=4)
-s.tube([(-.066, .164, 1.650), (-.03, .180, 1.628), (.03, .180, 1.628), (.066, .164, 1.650)], .006, "chest", color=(.75, .82, .92), mat="Metal", seg=5)
 
 s = part("head_circlet")
 s.loft([{"at": (0, .026, z), "rx": a, "ry": a * 1.21, "side": X, "front": V((0, .985, -.17 * -1)), "bones": "head"} for z, a in [(1.842, .104), (1.844, .112), (1.858, .112), (1.860, .104)]], seg=18, color=(.80, .80, .78), mat="Metal", caps=(False, False))
@@ -291,151 +253,6 @@ for i in range(9):
 s.ball((0, .172, 1.880), .017, "head", WHITE, mat="GlowStorm", seg=7, rows=5, squash=(.9, .7, 1.3))
 
 # ------------------------------------------------------------------ outfits
-# Barrow Knight: grave-iron plate over dark cloth.
-s = part("outfit_barrow_knight")
-wrap(s, [(.94, .010), (1.12, .012), (1.34, .012), (1.52, .014), (1.60, .012)], mat="Main", color=GREY)
-sleeve(s, [(-.12, .070), (.1, .078), (.5, .072), (.9, .060), (1.1, .060), (1.5, .060), (1.9, .044)], color=GREY)
-trousers(s, mat="Main", color=shade(GREY, .8))
-
-
-def breast(sign):
-    def at(u, v):
-        a = (u - .5) * 176 + (0 if sign > 0 else 180)
-        z = 1.115 + (.405 - .06 * abs(math.cos(math.pi * u)) ** 3 * 0) * v
-        neck = .075 * max(0, 1 - abs(u - .5) * 4.2) * v ** 6 if sign > 0 else .03 * max(0, 1 - abs(u - .5) * 4) * v ** 6
-        arm_hole = .10 * max(0, abs(u - .5) * 2 - .62) / .38 * v ** 3
-        ridge = .020 * max(0, 1 - abs(u - .5) * 9) * math.sin(math.pi * min(1, v * 1.15)) * (1 if sign > 0 else .4)
-        swell = .024 * math.sin(math.pi * min(1, v * 1.05)) * (1 if sign > 0 else .4)
-        return on_body(a, z - neck - arm_hole, .026 + ridge + swell)
-    return at
-
-
-for sg in (1, -1):
-    s.sheet(breast(sg), 18, 8, .012, torso_w, mat="Plate", color=lambda u, v: shade(WHITE, 1.05 - .12 * (abs(u - .5) > .36)))
-    s.tube([breast(sg)(k / 18, 1) for k in range(19)], .010, torso_w, mat="Metal", color=BRASS, seg=5)
-for k, st in enumerate((RUNES[1], RUNES[0], RUNES[2])):
-    x = (k - 1) * .078
-    p = breast(1)(.5 + x * 1.35, .60)
-    rune(s, p + V((0, .009, 0)), V((1, -x * 2.2, 0)).normalized(), Z, .034, "chest", "GlowGrave", st, r=.0062)
-for i in range(4):  # belly lames
-    z = 1.105 - i * .034
-    wrap(s, [(z - .030, .036 + i * .008), (z - .026, .043 + i * .008), (z + .012, .034 + i * .008), (z + .016, .026 + i * .008)], {"hips": .3 + .2 * i, "spine": .7 - .2 * i}, seg=18, mat="Plate", color=shade(WHITE, .95 + .05 * (i % 2)), caps=(False, False))
-belt(s, .965, DARK_LEATHER, None, h=.022, off=.066)
-s.ball((0, .218, .972), .036, "hips", BONE, seg=9, rows=6, squash=(1, .7, 1.1))
-for sx in (-1, 1):
-    s.ball((sx * .013, .241, .978), .010, "hips", (.06, .06, .06), seg=6, rows=4)
-s.box((0, .236, .946), (.028, .016, .016), color=shade(BONE, .9), bones="hips", bevel=0)
-# Tabard front and back, hip plates.
-for sg, bone, z1 in ((1, "robe_f", .36), (-1, "robe_b", .34)):
-    s.sheet(lambda u, v, sg=sg, z1=z1: V(((u - .5) * (.20 + .05 * v), sg * (.196 + .055 * v + .010 * math.sin(u * 9)), .955 + (z1 - .955) * v - .05 * (1 - abs(u - .5) * 2) * v ** 4 + .03 * math.sin(u * 17) * v ** 8)), 6, 7, .010, lambda p, b=bone: blend(-p.z, [(-.98, "hips"), (-.86, b), (9, b)]), mat="Main", color=shade(WHITE, .55))
-    s.sheet(lambda u, v, sg=sg, z1=z1: V(((u - .5) * (.20 + .05 * v) * .30, sg * (.206 + .055 * v), .945 + (z1 + .06 - .945) * v)), 2, 6, .006, lambda p, b=bone: blend(-p.z, [(-.98, "hips"), (-.86, b), (9, b)]), mat="Trim")
-for n, f, sx in SIDES:
-    th, sn = "thigh_" + n, "shin_" + n
-    for i in range(3):
-        z = .945 - i * .075
-        s.sheet(lambda u, v, z=z, i=i: f(V((.152 * math.sin(math.radians(18 + 130 * u)) + .068 + .014 * i, .165 * math.cos(math.radians(18 + 130 * u)), z - .105 * v)) + V((.020 * v, 0, 0))), 9, 2, .010, {"hips": .55 - .2 * i, th: .45 + .2 * i}, mat="Plate", color=shade(WHITE, 1.05 - .06 * i))
-    # Thigh, knee and shin plates.
-    s.sheet(lambda u, v: f(V((.120 + .012 * v, .028, 0)) + V((math.sin(math.radians(-100 + 200 * u)) * (.104 - .012 * v), math.cos(math.radians(-100 + 200 * u)) * (.118 - .012 * v), .80 - .20 * v))), 9, 3, .010, th, mat="Plate")
-    k0 = f(V((.135, .052, .535)))
-    s.ball(k0 + V((0, .040, 0)), .072, {th: .5, sn: .5}, WHITE, mat="Plate", seg=11, rows=7, squash=(1.05, .85, 1.0))
-    s.spike(k0 + V((0, .085, .0)), k0 + V((0, .150, .030)), .028, {th: .5, sn: .5}, shade(WHITE, 1.1), mat="Plate", seg=4, flat=.8)
-    s.sheet(lambda u, v: f(V((.140 + .015 * v, .012 - .030 * v, 0)) + V((math.sin(math.radians(-165 + 330 * u)) * (.092 - .024 * v), math.cos(math.radians(-165 + 330 * u)) * (.104 - .026 * v) + .014 * max(0, 1 - abs(u - .5) * 8), .475 - .335 * v))), 14, 4, .010, sn, mat="Plate")
-    s.loft([{"at": f(V((.155, y, z))), "rx": a, "ry": b, "side": X, "front": Z, "bones": "foot_" + n} for y, z, a, b in
-        [(-.108, .066, .046, .048), (-.085, .072, .064, .070), (-.02, .082, .069, .080), (.05, .072, .072, .068), (.12, .054, .072, .051), (.18, .044, .052, .038), (.225, .036, .020, .018)]], seg=10, color=shade(WHITE, .9), mat="Plate", power=2.6)
-    for y, z in ((.03, .150), (.075, .130), (.12, .107)):
-        s.loft([{"at": f(V((.155, y + d, z - .055 + e))), "rx": .077, "ry": .058 + e, "side": X, "front": V((0, .35, .94)), "bones": "foot_" + n} for d, e in ((-.016, .004), (.016, 0))], seg=10, color=shade(WHITE, 1.05), mat="Plate")
-    # Shoulder plates: a big bell and two lames.
-    for i, (r, h, k) in enumerate(((.150, .050, 1.0), (.140, -.020, .9), (.126, -.085, .85))):
-        ax = V((.60 + .14 * i, 0, .80 - .16 * i)).normalized()
-        c = SH + V((.030 + .022 * i, 0, h))
-        side = Y.cross(ax).normalized()
-        s.loft([{"at": f(c + ax * d), "rx": q * r, "ry": q * r * 1.06, "side": f(side), "front": Y, "bones": "pauldron_" + n, "color": cc, } for d, q, cc in
-            ((-.050, 1.03, shade(WHITE, 1.15)), (-.038, 1.05, shade(WHITE, 1.15)), (-.024, .99, shade(WHITE, k)), (.018, .88, shade(WHITE, k)), (.052, .62, shade(WHITE, k)), (.070, .28, shade(WHITE, k)))], seg=14, mat="Plate", caps=(False, True))
-        for a in (-60, -20, 20, 60):
-            t = math.radians(a)
-            s.ball(f(c + ax * -.030 + side * (math.cos(t) * r * 1.03) + Y * (math.sin(t) * r * 1.09)), .0105, "pauldron_" + n, BRASS, mat="Metal", seg=5, rows=2)
-    for i in range(3):
-        b0 = SH + V((.055 + .030 * i, .055 - .055 * i, .118 - .018 * i))
-        s.spike(f(b0), f(b0 + V((.035 + .02 * i, 0, .095 - .02 * i))), .020, "pauldron_" + n, shade(WHITE, .9), mat="Plate", seg=5, flat=.9)
-    # Arm plates.
-    s.loft([{"at": f(along(t)), "rx": r, "ry": r * 1.06, "up": Y, "bones": "upper_" + n} for t, r in ((.40, .078), (.42, .087), (.80, .076), (.82, .068))], seg=12, mat="Plate")
-    s.ball(f(EL + V((.012, -.022, 0))), .066, {"upper_" + n: .5, "fore_" + n: .5}, WHITE, mat="Plate", seg=10, rows=6)
-    s.spike(f(EL + V((.03, -.06, .0))), f(EL + V((.07, -.135, .035))), .026, {"upper_" + n: .5, "fore_" + n: .5}, shade(WHITE, 1.1), mat="Plate", seg=4)
-    s.loft([{"at": f(along(t)), "rx": r, "ry": r * 1.05, "up": Y, "bones": "fore_" + n, "color": c} for t, r, c in ((1.20, .078, WHITE), (1.23, .088, shade(WHITE, 1.1)), (1.30, .080, WHITE), (1.72, .062, WHITE), (1.90, .074, shade(WHITE, 1.1)), (1.98, .080, WHITE), (1.985, .055, WHITE))], seg=12, mat="Plate")
-hands(s, "Plate", shade(WHITE, .88))
-cape(s, .42, .33, mat="Main", tears=.09, color=shade(WHITE, .55))
-
-# Ogham Seer: layered green robe, a mantle of leaves, sling stones at the belt.
-s = part("outfit_ogham_seer")
-wrap(s, [(.94, .016), (1.12, .020), (1.34, .020), (1.50, .022), (1.585, .016)], mat="Main")
-trousers(s, slim=.80)
-boots(s, .33, color=(.34, .24, .15), cuff=LEAF, buckles=None)
-skirt(s, 1.05, .17, .150, hem=LEAF_LIGHT, hem_mat="Detail", off=.026, tears=.05, split=.030)
-skirt(s, 1.06, .62, .105, mat="Trim", off=.040, tears=.16, color=shade(WHITE, 1.25), split=.10, pleats=7, drop=-.06)
-sleeve(s, [(1.05, .054), (1.5, .054), (1.98, .038)], mat="Skin")
-for i in range(5):
-    t = 1.38 + i * .115
-    sleeve(s, [(t - .04, .060 - .004 * i), (t - .035, .065 - .004 * i), (t + .06, .062 - .004 * i), (t + .065, .056 - .004 * i)], mat="Detail", color=shade(LINEN, 1 - .1 * (i % 2)), seg=10)
-sleeve(s, [(-.10, .080), (.15, .092), (.6, .094), (1.0, .104), (1.35, .126), (1.42, .130), (1.41, .116), (1.05, .092)], mat="Main")
-sleeve(s, [(1.33, .128), (1.34, .136), (1.42, .140), (1.43, .130)], mat="Detail", color=LEAF_LIGHT)
-hands(s)
-for row, (z, off, ln, cnt) in enumerate(((1.44, .034, .145, 24), (1.505, .036, .125, 21), (1.555, .034, .105, 17))):
-    for i in range(cnt):
-        a = 360 * (i + .5 * (row % 2)) / cnt
-        p = on_body(a, z, off)
-        o = V((p.x, p.y, 0)).normalized()
-        q = p + o * .055 + V((0, 0, -ln * s.rng.uniform(.85, 1.15)))
-        s.leaf(p + V((0, 0, .02)), q, .040, o, "chest", mix(LEAF, LEAF_LIGHT, s.rng.random() * .8 + .06 * row), curl=.016)
-wrap(s, [(1.020, .036), (1.026, .048), (1.046, .048), (1.052, .036)], "hips", color=ROPE)
-wrap(s, [(1.050, .034), (1.056, .046), (1.074, .046), (1.080, .034)], "hips", color=shade(ROPE, .85))
-for x, ln in ((.035, .26), (.060, .20)):
-    s.tube([(x, .188, 1.03), (x * 1.2, .205, .95), (x * 1.4, .225, 1.03 - ln)], .010, "robe_f", color=ROPE, seg=5)
-    s.ball((x * 1.4, .225, 1.02 - ln), .017, "robe_f", STONE, seg=7, rows=4)
-bag = V((-.215, .070, .945))
-s.ball(bag, .080, {"hips": .7, "thigh_l": .3}, LEATHER, seg=10, rows=7, squash=(.75, 1, 1.0))
-s.loft([{"at": bag + V((0, 0, z)), "rx": a * .8, "ry": a, "side": X, "front": Y, "bones": {"hips": .7, "thigh_l": .3}} for z, a in ((.060, .040), (.070, .034), (.095, .050))], seg=9, color=shade(LEATHER, .8), caps=(True, False))
-for i, (x, y) in enumerate(((0, .012), (-.018, -.014), (.016, -.012))):
-    s.ball(bag + V((x, y, .092)), .022, {"hips": .7, "thigh_l": .3}, shade(STONE, .9 + .1 * i), seg=7, rows=5)
-for i in range(4):  # ogham tally sticks
-    p = V((.185 + .012 * i, .085 - .036 * i, .985))
-    s.box(p + V((.018, 0, -.07)), (.013, .024, .165), color=mix(WOOD, BONE, .35 + .1 * i), bones={"hips": .6, "thigh_r": .4}, bevel=.3)
-    for k in range(4):
-        s.box(p + V((.026, 0, -.02 - .028 * k)), (.004, .020 if k % 2 else .012, .005), color=(.16, .10, .06), bones={"hips": .6, "thigh_r": .4}, bevel=0)
-
-# Stormcaller: a split long coat, a wave of cloth over one shoulder, silver and storm-glass.
-s = part("outfit_stormcaller")
-SILVER = (.76, .83, .92)
-wrap(s, [(.94, .014), (1.12, .016), (1.34, .018), (1.50, .020), (1.585, .014)], mat="Main")
-trousers(s, color=(.17, .20, .28), slim=.82)
-boots(s, .43, color=(.16, .17, .22), cuff=SILVER, buckles=SILVER)
-skirt(s, 1.05, .23, .175, hem=SILVER, hem_mat="Metal", off=.022, split=.085, pleats=6, drop=.10)
-sleeve(s, [(-.10, .078), (.15, .086), (.6, .080), (1.0, .070), (1.3, .074), (1.40, .078)], mat="Main")
-sleeve(s, [(1.24, .076), (1.26, .086), (1.86, .072), (1.95, .080), (1.96, .060)], mat="Trim", color=shade(WHITE, 1.3))
-for t, r in ((1.27, .090), (1.92, .083)):
-    sleeve(s, [(t - .03, r - .008), (t - .025, r), (t + .025, r), (t + .03, r - .008)], mat="Metal", color=SILVER)
-hands(s, "Detail", (.20, .22, .30))
-s.sheet(lambda u, v: on_body(-20 + 40 * u, 1.10 + .30 * v, .026), 4, 6, .006, torso_w, mat="Trim", color=shade(WHITE, 1.3))
-bolt = [(-3, 1.345), (8, 1.310), (-6, 1.285), (8, 1.215), (-5, 1.185), (3, 1.115)]
-s.tube([on_body(a, z, .036) for a, z in bolt], [.004, .0095, .0095, .0095, .0095, .003], torso_w, mat="GlowStorm", seg=5)
-for sg in (-1, 1):
-    s.tube([on_body(sg * a, z, .032) for a, z in ((20, 1.10), (20, 1.25), (22, 1.40))], .0085, torso_w, color=SILVER, mat="Metal", seg=5)
-belt(s, 1.045, (.15, .16, .22), SILVER, h=.040, off=.030)
-s.ball((0, .176, 1.045), .017, "hips", WHITE, mat="GlowStorm", seg=7, rows=5, squash=(1, .7, 1.2))
-s.sheet(lambda u, v: V(((u - .5) * 1.0, 0, 0)) * (.10 + .03 * v) + V((.075, .186 + .055 * v, 1.02 - .48 * v - .05 * (u - .5))), 4, 6, .009, lambda p: blend(-p.z, [(-1.04, "hips"), (-.9, "robe_f"), (9, "robe_f")]), mat="Trim", color=shade(WHITE, 1.5))
-# Wave-crest mantle: lapped sheets that curl up over the right shoulder.
-for i in range(4):
-    def crest(u, v, i=i):
-        a = -65 + 235 * u
-        p = on_body(a, 1.545 - .010 * i, .048 + .006 * i)
-        o = V((math.sin(math.radians(a)), math.cos(math.radians(a)) * .8, 0))
-        k = max(0, math.sin(math.radians(a)))
-        return p + o * (.055 + .125 * k) * v + V((0, 0, (-.13 - .05 * i + .035 * k) * v + .085 * k * (v ** 4) * (1 - .25 * i)))
-    s.sheet(crest, 14, 4, .010, lambda p: {"chest": .75, "pauldron_r": .25} if p.x > .1 else {"chest": 1.0}, mat="Main" if i % 2 else "Trim", color=shade(WHITE, 1.25 if i % 2 == 0 else 1.0))
-    s.tube([crest(k / 14, 1) for k in range(15)], .0065, lambda p: {"chest": .75, "pauldron_r": .25} if p.x > .1 else {"chest": 1.0}, color=SILVER, mat="Metal", seg=4)
-for i, (x, y, z, h) in enumerate(((.285, .0, 1.575, .16), (.255, .070, 1.570, .12), (.262, -.070, 1.568, .13))):
-    s.loft([{"at": V((x, y, z)) + V((.35, y * 1.5, 1)).normalized() * d, "rx": r, "ry": r, "up": Y, "bones": "pauldron_r"} for d, r in ((-.03, .010), (.02, .022), (h * .6, .017), (h, .002))], seg=5, mat="GlowStorm")
-cape(s, .50, .27, mat="Trim", color=shade(WHITE, 1.2), hem=SILVER, hem_mat="Metal")
-
 # Traveller's Garb.
 s = part("outfit_traveller")
 wrap(s, [(.94, .012), (1.12, .014), (1.34, .016), (1.50, .018), (1.585, .012)], mat="Main")
@@ -578,18 +395,6 @@ def sword(s, rows, mat, color, edge):
                 s.face([q[0][i], q[1][i], q[1][i + 1], q[0][i + 1]][::sx], edge if i in (0, 3) else color, mat)
 
 
-s = part("weapon_barrow_knight")
-sword(s, [(.17, .045, .045, .015), (.22, .060, .060, .016), (.45, .054, .054, .015), (.95, .050, .050, .013), (1.22, .048, .048, .011), (1.40, .003, .003, .002)], "Weapon", (.52, .60, .58), (.88, .96, .92))
-for k in range(5):
-    for sx in (-1, 1):
-        rune(s, G + V((sx * .0125, .36 + k * .13, 0)), Z, Y, .026, "weapon", "GlowGrave", RUNES[k % 4], r=.0042)
-s.loft([{"at": G + V((0, y, z)), "rx": a, "ry": b, "side": X, "front": Y, "bones": "weapon"} for z, y, a, b in [(-.175, .185, .010, .010), (-.150, .165, .020, .022), (-.05, .145, .022, .024), (0, .142, .030, .032), (.05, .145, .022, .024), (.150, .165, .020, .022), (.175, .185, .010, .010)]], seg=8, color=(.36, .40, .40), mat="Metal")
-s.loft([{"at": G + V((0, y, 0)), "rx": .0155, "ry": .0185, "side": X, "front": Z, "bones": "weapon"} for y in (-.25, -.1, .05, .14)], seg=8, color=DARK_LEATHER)
-for y in (-.21, -.13, -.05, .05, .11):
-    ring(s, y, .021, .006, LEATHER, "Detail")
-s.ball(G + V((0, -.275, 0)), .036, "weapon", (.36, .40, .40), mat="Metal", seg=9, rows=6)
-s.ball(G + V((0, -.275, 0)), .024, "weapon", WHITE, mat="GlowGrave", seg=7, rows=5, squash=(1.65, .8, .8))
-
 s = part("weapon_wreck_cleaver")
 sword(s, [(.12, .030, .040, .015), (.18, .070, .100, .017), (.55, .075, .150, .017), (.95, .080, .185, .015), (1.10, .078, .165, .014), (1.20, .020, .085, .010)], "Weapon", (.46, .50, .52), (.80, .84, .86))
 for y, z in ((.32, .02), (.52, .03), (.98, .02)):
@@ -628,18 +433,6 @@ for y in (-.10, .10, .86):
 s.tube([G + V((.02, .84, -.01)), G + V((.035, .80, -.06)), G + V((.035, .80, -.13))], .005, "weapon", color=ROPE, seg=4)
 s.ball(G + V((.035, .80, -.145)), .019, "weapon", STONE, seg=7, rows=5)
 
-s = part("weapon_stormcaller")
-pole(s, -.92, .90, .0165, (.34, .40, .52), "Metal", bend=.003)
-top = G + V((0, .90, 0))
-for sg in (-1, 1):
-    s.tube([top + V((0, -.06, 0)), top + V((0, .02, sg * .070)), top + V((0, .12, sg * .098)), top + V((0, .215, sg * .070)), top + V((0, .29, sg * .085))], [.013, .014, .012, .009, .002], "weapon", color=(.76, .83, .92), mat="Metal", seg=6)
-for i, (d, h, r) in enumerate((((0, 0, 0), .20, .032), ((.034, 0, .020), .12, .017), ((-.034, 0, .016), .13, .017), ((0, 0, -.040), .11, .016))):
-    c = top + V(d) + V((0, .015, 0))
-    s.loft([{"at": c + V((d[0] * k * .6, h * k, d[2] * k * .6)), "rx": r * q, "ry": r * q, "side": X, "front": Z, "bones": "weapon"} for k, q in ((0, .35), (.35, 1), (.75, .75), (1.1, .04))], seg=5, mat="FocusStorm")
-for y in (-.88, -.09, .09, .60, .84):
-    ring(s, y, .023, .010, (.76, .83, .92))
-s.tube([G + V((.017 * math.cos(k * .9), .20 + k * .035, .017 * math.sin(k * .9))) for k in range(12)], .0045, "weapon", mat="GlowStorm", seg=4)
-
 s = part("weapon_witchbone_staff")
 pole(s, -.92, .97, .017, shade(BONE, .9), bend=.012)
 for y in (-.55, -.25, .30, .55, .78):
@@ -670,10 +463,29 @@ for k in range(5):
 for y in (-.88, -.10, .10, .82):
     ring(s, y, .026, .011, GOLD)
 
+BODY.build(globals())
+STAFFS = {"weapon_witchbone_staff", "weapon_unwritten_staff"}
+SWORDS = {"weapon_wreck_cleaver", "weapon_tide_greatsword"}
+for name in list(parts):
+    # Leave out what this class can never wear.
+    if any(name.endswith("_" + c) for c in CLASSES if c != WHO) or name in (STAFFS if WHO == "barrow_knight" else SWORDS):
+        del parts[name]
 figure.build_parts(arm, MATS, grime=.3)
 
 # ------------------------------------------------------------------ movement
-m = Mover(arm)
+STANCE_OF = "sword" if WHO == "barrow_knight" else "staff"
+
+
+class Moves(Mover):
+    """Keeps the clips this class uses, and lets its body change how it stands and moves."""
+
+    def clip(self, name, seconds, pose_at, **kw):
+        if name != "death" and not name.startswith(STANCE_OF):
+            return
+        super().clip(name, seconds, lambda t: BODY.pose(name, pose_at(t), t), **kw)
+
+
+m = Moves(arm)
 
 
 # Hands are placed in metres on the resting body, and move with the chest.
@@ -789,6 +601,10 @@ for tag, extra in (("sword", {"reach_r": (.12, .40, 1.28), "point": (0, .10, -1)
     pose = {**kneel, **extra}
     m.clip(tag + "_rest", 3.0, lambda t, pose=pose: plus(pose, {"chest": (2 * math.sin(TAU * t), 0, 0), "move": (0, 0, .005 * math.sin(TAU * t - .8))}), step=6)
 
-out = sys.argv[-1] if sys.argv[-1].endswith(".glb") else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "models", "heroes.glb")
+if hasattr(BODY, "clips"):
+    BODY.clips(m)
+
+out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "models", "heroes", WHO + ".glb")
+os.makedirs(os.path.dirname(out), exist_ok=True)
 export(os.path.abspath(out))
 print("wrote", os.path.abspath(out), os.path.getsize(out) // 1024, "KB")

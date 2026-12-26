@@ -22,6 +22,8 @@ var _begin: Button
 var _class_buttons: Dictionary = {}
 var _value_labels: Dictionary = {}
 var _swatches: Dictionary = {}
+## True once the player picked a look, so that changing class stops choosing one for them.
+var _touched: bool = false
 var _rng := RandomNumberGenerator.new()
 
 
@@ -32,9 +34,11 @@ func _ready() -> void:
 	if Cosmetics.edit_mode:
 		look = CharacterLook.from_save(Cosmetics.look.to_save())
 		player_class = Game.player_class
+		_touched = true
 	else:
 		look = CharacterLook.new()
 		look.randomize_body(options, _rng)
+		look.start_as(player_class)
 	look.clamp_to(options)
 	stage = CharacterStage.new()
 	add_child(stage)
@@ -160,7 +164,7 @@ func _refresh_ui() -> void:
 		var idx := int(look.get(row[0]))
 		var list = options.get(row[2])
 		if _swatches.has(row[0]):
-			_swatches[row[0]].color = list[idx]
+			_swatches[row[0]].color = look.skin_tones(player_class, options)[idx] if row[0] == "skin" else list[idx]
 		else:
 			_value_labels[row[0]].text = list[idx]
 	var problem := CharacterLook.name_problem(look.char_name, options.name_min_length, options.name_max_length)
@@ -173,12 +177,14 @@ func _refresh_ui() -> void:
 ## Moves one look choice forward or back through its list (K3).
 func step(field: String, by: int) -> void:
 	var n: int = options.counts()[field]
+	_touched = true
 	look.set(field, posmod(int(look.get(field)) + by, n))
 	_rebuild()
 	_refresh_ui()
 
 
 func set_choice(field: String, index: int) -> void:
+	_touched = true
 	look.set(field, index)
 	look.clamp_to(options)
 	_rebuild()
@@ -189,6 +195,8 @@ func set_class(c: StringName) -> void:
 	if Cosmetics.edit_mode:
 		return
 	player_class = c
+	if not _touched:
+		look.start_as(c)
 	_rebuild()
 	_refresh_ui()
 
@@ -201,6 +209,7 @@ func set_char_name(n: String) -> void:
 
 ## K4: rolls every look choice; name and class stay.
 func randomize_look() -> void:
+	_touched = true
 	look.randomize_body(options, _rng)
 	_rebuild()
 	_refresh_ui()

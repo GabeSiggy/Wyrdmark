@@ -2035,3 +2035,22 @@ func test_camera_settings_saved() -> void:
 	var back := SettingsData.from_defaults(t)
 	back.read_from(cfg, t)
 	check(not back.recenter_camera and not back.cinematic_action_camera and back.recenter_speed == t.recenter_speed_max, "S31 camera choices are saved, and the speed stays in range")
+
+
+## V29, K20: every class has its own body, skin colours for every choice, and a start look that exists.
+func test_each_class_has_its_own_body() -> void:
+	var options := load("res://data/cosmetics/creation.tres") as CreationOptions
+	var counts := options.counts()
+	var models := {}
+	for id in ClassData.IDS:
+		var cd := ClassData.of(id)
+		check(ResourceLoader.exists(cd.model), "V29 %s's model file exists" % id)
+		models[cd.model] = true
+		var look := CharacterLook.new()
+		check(look.skin_tones(id, options).size() == options.skin_tones.size(), "V29 %s has a colour for every skin choice" % id)
+		for f in cd.start_look:
+			check(f in CharacterLook.BODY_FIELDS and cd.start_look[f] < int(counts[f]), "K20 %s's starting %s exists" % [id, f])
+		look.start_as(id)
+		for f in cd.start_look:
+			check(int(look.get(f)) == cd.start_look[f], "K20 a new %s starts with its %s" % [id, f])
+	check(models.size() == ClassData.IDS.size(), "V29 no two classes share a model")

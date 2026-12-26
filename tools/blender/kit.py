@@ -68,6 +68,7 @@ class Sculptor:
 
     def point(self, p, bones):
         self.verts.append(V(p))
+        bones = bones(V(p)) if callable(bones) else bones
         self.weights.append(bones if isinstance(bones, dict) else {bones: 1.0})
         return len(self.verts) - 1
 

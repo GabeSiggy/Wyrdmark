@@ -43,14 +43,14 @@ TORSO = [(.92, .162, .128, 0), (1.02, .166, .130, 0), (1.12, .158, .124, .004), 
 WAIST = [(1.0, "hips"), (1.14, "spine"), (1.22, "spine"), (1.36, "chest"), (9, "chest")]
 
 
-def fit(shoulder=None, elbow=None, wrist=None, torso=None, waist=None, grip=None, spread=0.0):
+def fit(shoulder=None, elbow=None, wrist=None, torso=None, waist=None, grip=None, spread=0.0, hip=None, knee=None, ankle=None):
     """Change the body everything below is fitted to."""
     global SH, EL, WR, D1, D2, PALM, TORSO, WAIST, GRIP, HIP, KNEE, ANKLE, SPREAD
     SH, EL, WR = V(shoulder or SH), V(elbow or EL), V(wrist or WR)
     TORSO, WAIST, GRIP = torso or TORSO, waist or WAIST, grip or GRIP
     D1, D2 = (EL - SH).normalized(), (WR - EL).normalized()
     PALM = WR + D2 * GRIP
-    HIP, KNEE, ANKLE = (p + X * (spread - SPREAD) for p in (HIP, KNEE, ANKLE))
+    HIP, KNEE, ANKLE = (V(new) if new else p + X * (spread - SPREAD) for new, p in ((hip, HIP), (knee, KNEE), (ankle, ANKLE)))
     SPREAD = spread
 
 
@@ -286,6 +286,8 @@ def cape(s, z1, width, mat="Trim", color=WHITE, tears=0.0, hem=None, hem_mat=Non
     def w(p):
         return blend(-p.z, [(-1.50, "chest"), (-1.40, "cape_1"), (-1.20, "cape_1"), (-1.06, "cape_2"), (-.92, "cape_2"), (-.76, "cape_3"), (-.62, "cape_3"), (-.45, "cape_4"), (9, "cape_4")])
 
+    broad, deep = SH.x / .232, girth(1.45)[1] - .154
+
     def at(u, v):
         x = (u - .5) * 2
         z = 1.545 + (z1 - 1.545) * v
@@ -293,7 +295,7 @@ def cape(s, z1, width, mat="Trim", color=WHITE, tears=0.0, hem=None, hem_mat=Non
         fold = .022 * math.sin(u * math.pi * 7) * min(1, v * 2)
         torn = tears * (.5 + .5 * math.sin(u * 23 + 2)) * max(0, v - .8) * 5
         y = -.150 - .035 * min(1, v * 4) - .15 * v + (.10 - .03 * v) * abs(x) ** 2.2 + fold
-        return V((x * half, y, z + torn + .012 * (1 - abs(x)) * (1 - v)))
+        return V((x * half * broad, y - deep * (1 - .5 * v), z + torn + .012 * (1 - abs(x)) * (1 - v)))
     body = .93 if hem else 1.0
     s.sheet(lambda u, v: at(u, v * body), seg, 9, .012, w, color=color, mat=mat)
     if hem:

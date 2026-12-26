@@ -2,8 +2,10 @@ class_name ClassModel
 extends CharacterModel
 ## The player's model for each class, made in Blender (models spec V13, V18 to V22).
 ##
-## One scene, assets/models/heroes.glb (made by tools/blender/heroes.py), holds one skeleton and
-## every wearable part. build() keeps the parts that fit the look and throws the rest away:
+## Each class has its own body in its own scene (ClassData.model, made by tools/blender/heroes.py): the
+## knight is human, the Seer a stag-folk druid and the Stormcaller a floating wizard whose
+## hands and feet have turned into lightning. A scene
+## holds one skeleton and every wearable part. build() keeps the parts that fit the look and throws the rest away:
 ## outfit, head and weapon from the wardrobe, plus hair, beard and face paint (cosmetics spec
 ## K3, K8, K10). A part is named after its key, so a new hat only needs a part called
 ## "head_<its model_key>" in the Blender script.
@@ -11,13 +13,21 @@ extends CharacterModel
 ## Movement is a mix of animations: run in any direction, jump, rest and cast, with a one-off
 ## action (swing, throw, guard) on top. Capes, long hair, braids and beards sway by themselves.
 
-const HEROES := "res://assets/models/heroes.glb"
 ## The speed at which the running feet don't slide, in metres per second.
 const RUN_SPEED := 4.3
 ## Choices that add no part: bald, clean-shaven, and hair that doesn't hang below a hood.
-const NOTHING_TO_SHOW: Array[String] = ["hair_0", "beard_0", "mark_0", "hang_0", "hang_1", "hang_4", "hang_5"]
+const NOTHING_TO_SHOW: Array[String] = ["hair_0", "beard_0", "mark_0", "hang_0", "hang_1", "hang_4", "hang_5", "body_legs"]
 const GLOW := 1.6
 const GLOW_CASTING := 5.0
+## Seconds between two flashes of the lightning a Stormcaller holds.
+const FLICKER := 0.07
+## The colour of hands and feet that are made of lightning, and how much they glow without and with
+## a full charge.
+const VOLT := Color(0.3, 0.66, 1.0)
+const VOLT_GLOW := Vector2(0.55, 1.5)
+## Limbs that dissolve into the ball during an Overload (V32), and the middle of the ball.
+const LIMBS: Array[String] = ["fore_r", "fore_l", "shin_r", "shin_l"]
+const BALL_AT := Vector3(0, 1.72, 0)
 ## Bones that follow the action while the legs keep running.
 const UPPER_BODY: Array[String] = ["spine", "chest", "neck", "head", "pauldron_r", "pauldron_l",
 	"upper_r", "upper_l", "fore_r", "fore_l", "hand_r", "hand_l", "weapon"]
@@ -40,11 +50,17 @@ var tree: AnimationTree
 var _stance: String = "staff"
 var _mix: AnimationNodeBlendTree
 var _focus_mats: Array[StandardMaterial3D] = []
+var _arc_mats: Array[StandardMaterial3D] = []
+var _next_flash: float = FLICKER
+var _volt: StandardMaterial3D
+## How charged a Stormcaller is: 0 to 1, where 1 is a ready Overload.
+var _charge: float = 0.0
+var _ball: OverloadBall
 var _sway: SpringBoneSimulator3D
 var _casting: bool = false
 var _glow_tween: Tween
 var _heading: Vector2 = Vector2.ZERO
-var _amount: Dictionary[StringName, float] = {&"air": 0.0, &"rest": 0.0, &"cast": 0.0}
+var _amount: Dictionary[StringName, float] = {&"air": 0.0, &"rest": 0.0, &"cast": 0.0, &"overload": 0.0}
 var _last_position: Vector3
 var _fallen: bool = false
 var _second_swing: bool = false
@@ -54,7 +70,7 @@ func build(p_class: StringName, look: Dictionary) -> ClassModel:
 	player_class = p_class
 	var knight := p_class == &"barrow_knight"
 	_stance = "sword" if knight else "staff"
-	var body := (load(HEROES) as PackedScene).instantiate() as Node3D
+	var body := (load(ClassData.of(p_class).model) as PackedScene).instantiate() as Node3D
 	add_child(body)
 	skeleton = body.find_children("*", "Skeleton3D")[0] as Skeleton3D
 	player = body.find_child("AnimationPlayer") as AnimationPlayer
@@ -63,6 +79,10 @@ func build(p_class: StringName, look: Dictionary) -> ClassModel:
 	_sway = Sway.add(skeleton, SWAY, SOLID)
 	var bulk: float = (1.08 if knight else 0.98) * float(look.get("bulk", 1.0))
 	scale = Vector3(bulk, 1.0, bulk) * 0.92 * float(look.get("height", 1.0))
+	if can_overload():
+		_ball = OverloadBall.new()
+		_ball.position = BALL_AT
+		add_child(_ball)
 	return self
 
 
@@ -71,7 +91,8 @@ func build(p_class: StringName, look: Dictionary) -> ClassModel:
 ## The names of the parts this look wears.
 static func parts_for(p_class: StringName, look: Dictionary) -> Array[String]:
 	var head: StringName = look.get("head", &"class")
-	var out: Array[String] = []
+	# The Seer's shaggy legs. The others' legs are part of the outfit.
+	var out: Array[String] = ["body_legs"]
 	for slot: String in ["outfit", "weapon", "head"]:
 		var key: StringName = look.get(slot, &"class")
 		if key != &"bare":
@@ -80,7 +101,7 @@ static func parts_for(p_class: StringName, look: Dictionary) -> Array[String]:
 	var beard := int(look.get("beard", 0))
 	var closed_helm := head == &"class" and p_class == &"barrow_knight"
 	# Under a helm or hood only hair that hangs below it shows (K8). A crown or circlet hides nothing.
-	if head in [&"bare", &"circlet", &"unwritten_crown"]:
+	if head in [&"bare", &"circlet", &"unwritten_crown"] or (head == &"class" and ClassData.of(p_class).hair_shows):
 		out.append("hair_%d" % hair)
 	out.append("hang_%d" % hair)
 	if closed_helm:
@@ -100,8 +121,8 @@ func _dress(look: Dictionary) -> void:
 	var trim: Color = look["trim"]
 	var default_skin := Color(0.7, 0.62, 0.55) if player_class == &"barrow_knight" else Color(0.76, 0.64, 0.55)
 	var colors := {
-		"Skin": look.get("skin", default_skin), "Hair": look.get("hair_color", Color(0.25, 0.16, 0.1)),
-		"Main": look["body"], "Trim": trim, "Plate": trim, "Woad": look.get("marking_color", Color(0.2, 0.35, 0.85)),
+		"Skin": look.get("skin", default_skin), "Fur": look.get("skin", default_skin), "Hair": look.get("hair_color", Color(0.25, 0.16, 0.1)),
+		"Main": look["body"], "Trim": trim, "Plate": trim, "Volt": VOLT, "Woad": look.get("marking_color", Color(0.2, 0.35, 0.85)),
 	}
 	for node in skeleton.find_children("*", "MeshInstance3D", true, false):
 		var piece := node as MeshInstance3D
@@ -123,7 +144,8 @@ func _dress(look: Dictionary) -> void:
 ## Dyed and glowing materials are this model's own. The rest is shared by every hero.
 func _own_material(source: StandardMaterial3D, colors: Dictionary) -> StandardMaterial3D:
 	var id := source.resource_name
-	var glows := id.begins_with("Glow") or id.begins_with("Focus")
+	var arc := id.begins_with("Arc")
+	var glows := arc or id.begins_with("Glow") or id.begins_with("Focus")
 	if not glows and not colors.has(id):
 		if source.albedo_texture == null:
 			Surfaces.dress(source)
@@ -133,10 +155,24 @@ func _own_material(source: StandardMaterial3D, colors: Dictionary) -> StandardMa
 	if glows:
 		m.albedo_color = Color.BLACK
 		m.emission_energy_multiplier = GLOW
-		if id.begins_with("Focus"):
+		if id.begins_with("Focus") or arc:
 			_focus_mats.append(m)
+		if arc:
+			m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+			m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			m.albedo_color.a = 1.0 if _arc_mats.is_empty() else 0.0
+			_arc_mats.append(m)
 	else:
 		m.albedo_color = colors[id]
+		if id == "Volt":
+			m.emission_enabled = true
+			m.emission = VOLT
+			m.emission_energy_multiplier = VOLT_GLOW.x
+			m.rim_enabled = true
+			m.rim = 0.8
+			m.rim_tint = 0.3
+			_volt = m
 	return m
 
 
@@ -175,6 +211,12 @@ func _make_movement() -> void:
 		_mix.connect_node(id, 0, last)
 		_mix.connect_node(id, 1, id + "_clip")
 		last = id
+	if can_overload():
+		_mix.add_node(&"overload", AnimationNodeBlend2.new())
+		_mix.add_node(&"overload_clip", _node_for("overload", true))
+		_mix.connect_node(&"overload", 0, last)
+		_mix.connect_node(&"overload", 1, &"overload_clip")
+		last = &"overload"
 	var act := AnimationNodeOneShot.new()
 	act.fadein_time = 0.05
 	act.fadeout_time = 0.22
@@ -201,7 +243,21 @@ func _upper_body_only(node: AnimationNode) -> void:
 		node.set_filter_path(NodePath("%s:%s" % [path, bone]), true)
 
 
+## Lightning never holds still: show one of its shapes at a time, sometimes none.
+func _flicker(delta: float) -> void:
+	if _arc_mats.is_empty():
+		return
+	_next_flash -= delta
+	if _next_flash > 0.0:
+		return
+	_next_flash = FLICKER * randf_range(0.6, 1.8)
+	var shown := randi() % (_arc_mats.size() if _casting else _arc_mats.size() + 1)
+	for i in _arc_mats.size():
+		_arc_mats[i].albedo_color.a = 1.0 if i == shown else 0.0
+
+
 func _process(delta: float) -> void:
+	_flicker(delta)
 	var p := host as Player
 	if p != null:
 		_watch(p)
@@ -225,7 +281,11 @@ func _process(delta: float) -> void:
 	_ease(&"cast", _casting, delta * 6.0)
 	# Standing still, the whole body puts its weight into an action. Running, only the upper half.
 	(_mix.get_node(&"act") as AnimationNodeOneShot).filter_enabled = speed > 0.4 or _amount[&"air"] > 0.5
+	if can_overload():
+		_ease(&"overload", _charge >= 1.0, delta * (4.0 if _charge < 1.0 else 2.2))
 	tree.advance(delta)
+	if can_overload():
+		_dissolve()
 	# A respawn or a skip moves the model across the map: don't whip the cape after it.
 	if is_inside_tree():
 		if global_position.distance_to(_last_position) > 3.0:
@@ -251,6 +311,8 @@ func _watch(p: Player) -> void:
 			fall_down()
 		else:
 			stand_up()
+	if p.combat is StormcallerCombat:
+		set_charge((p.combat as StormcallerCombat).charge())
 	var casting := false
 	if p is RemotePlayer:
 		casting = (p as RemotePlayer).cast_name != ""
@@ -260,6 +322,36 @@ func _watch(p: Player) -> void:
 		begin_cast()
 	elif not casting and _casting:
 		end_cast()
+
+
+# ------------------------------------------------------------ overload (V32)
+
+## Only a body with the motion for it can turn into the ball.
+func can_overload() -> bool:
+	return player.has_animation(_clip("overload"))
+
+
+## How close an Overload is, 0 to 1. Hands and feet burn brighter with it, and at 1 the ball forms.
+func set_charge(value: float) -> void:
+	if is_equal_approx(value, _charge) or not can_overload():
+		return
+	if _charge >= 1.0 and value < 1.0 and _ball.is_inside_tree():
+		_ball.let_go()
+	_charge = value
+	if _volt != null:
+		_volt.emission_energy_multiplier = lerpf(VOLT_GLOW.x, VOLT_GLOW.y, _charge)
+	Net.mirror_fx(&"charge", [_charge])
+
+
+## Forearms and shins shrink away into the ball. Bolts start where they were.
+func _dissolve() -> void:
+	var gone := smoothstep(0.0, 0.7, _amount[&"overload"])
+	_ball.amount = _amount[&"overload"]
+	_ball.roots.clear()
+	for limb in LIMBS:
+		var bone := skeleton.find_bone(limb)
+		skeleton.set_bone_pose_scale(bone, Vector3.ONE * lerpf(1.0, 0.02, gone))
+		_ball.roots.append(_ball.to_local(skeleton.global_transform * skeleton.get_bone_global_pose(bone).origin))
 
 
 # ------------------------------------------------------------ actions
@@ -327,6 +419,10 @@ func play_action(id: StringName) -> void:
 func fall_down() -> float:
 	_fallen = true
 	_casting = false
+	if can_overload():
+		set_charge(0.0)
+		_amount[&"overload"] = 0.0
+		_dissolve()
 	tree.active = false
 	player.play(_clip("death"))
 	return player.get_animation(_clip("death")).length

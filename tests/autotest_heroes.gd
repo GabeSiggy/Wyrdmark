@@ -1,5 +1,5 @@
 extends Node
-## Checks how the player's Blender-made model moves (models spec V18 to V22, V27). Run with:
+## Checks how the player's Blender-made model moves (models spec V18 to V22, V27, V29 to V32). Run with:
 ##   godot --headless --path . res://scenes/training_yard.tscn -- --autotest=heroes --class=ogham_seer --fixed-fps 60
 ## With a window it also saves pictures to user://screenshots/heroes/.
 
@@ -58,7 +58,7 @@ func amount(p: Player, id: String) -> float:
 func wardrobe() -> void:
 	var all: Array[String] = []
 	var triangles := {}
-	var scene := (load(ClassModel.HEROES) as PackedScene).instantiate()
+	var scene := (load(ClassData.of(Game.player_class).model) as PackedScene).instantiate()
 	for n in scene.find_children("*", "MeshInstance3D", true, false):
 		all.append(String(n.name))
 		var mesh := (n as MeshInstance3D).mesh as ArrayMesh
@@ -133,7 +133,10 @@ func run() -> void:
 	for i in 30:
 		await get_tree().process_frame
 		top = maxf(top, bone_height(p, "foot_r"))
-	check(top > 0.2, "V19 a running foot leaves the ground (%.2f m)" % top)
+	if m.can_overload():
+		check(bone_height(p, "foot_l") > 0.15, "V30 the Stormcaller floats, even on the run (%.2f m)" % bone_height(p, "foot_l"))
+	else:
+		check(top > 0.2, "V19 a running foot leaves the ground (%.2f m)" % top)
 	# Striking on the run: the legs carry on.
 	m.play_action(m.action_for(load("res://data/abilities/stormcaller/lightning_bolt.tres") as AbilityData))
 	await wait(0.15)
@@ -170,12 +173,29 @@ func run() -> void:
 	m.host = p
 	await wait(0.4)
 
+	# V32: a full charge turns the Stormcaller into the ball, and letting go brings the hands back.
+	var hand := m.skeleton.find_bone("fore_l")
+	if m.can_overload():
+		m.host = null
+		m.set_charge(0.5)
+		await wait(0.3)
+		check(m._ball.amount < 0.01, "V32 half a charge makes no ball yet")
+		m.set_charge(1.0)
+		await wait(1.0)
+		check(m._ball.amount > 0.99 and m._ball.visible, "V32 a ready Overload makes the ball")
+		check(m.skeleton.get_bone_pose_scale(hand).x < 0.1, "V32 the arms dissolve into it")
+		await shot("7_overload")
+		m.set_charge(0.0)
+		await shot("7_overload_released")
+		await wait(1.2)
+		check(not m._ball.visible and m.skeleton.get_bone_pose_scale(hand).x > 0.99, "V32 letting go brings the hands back")
+		m.host = p
 	# V19: resting kneels.
 	var standing := bone_height(p, "hips")
 	p.health = p.max_health * 0.2
 	p.start_rest()
 	await wait(0.8)
-	check(bone_height(p, "hips") < standing - 0.25, "V19 resting goes down on one knee")
+	check(bone_height(p, "hips") < standing - 0.25, "V19 resting goes down low")
 	await shot("8_rest")
 	p.stop_rest()
 	await wait(0.6)

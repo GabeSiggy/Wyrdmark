@@ -175,6 +175,13 @@ def hair():
     return lock * 1.6 + strand * .55 + fine * .8, np.clip(.30 + .36 * lock + .22 * fine + .20 * strand, .1, 1), .62 + .22 * strand
 
 
+def fur():
+    """Short coat: many fine hairs, no long grain."""
+    tuft = noise(20, 9)
+    hair_ = noise(120, 20)
+    return tuft * .9 + hair_ * .7, .60 + .20 * tuft + .20 * hair_, .80 + .10 * tuft
+
+
 def stone():
     a, b = cells(24)
     crack = np.clip(1 - (b - a + .10 * (noise(24) - .5)) * 14, 0, 1)
@@ -183,10 +190,10 @@ def stone():
     return lump * 1.2 + grit * .7 - crack * 1.6, np.clip(.55 + .25 * lump + .25 * grit - .45 * crack, .1, 1), .88 + 0 * lump
 
 
-SURFACES = {f.__name__: f for f in (cloth, leather, wood, hide, bone, rope, metal, steel, skin, mail, hair, stone)}
+SURFACES = {f.__name__: f for f in (cloth, leather, wood, hide, bone, rope, metal, steel, skin, mail, hair, stone, fur)}
 BRIGHT = {"mail": .60, "metal": .84, "skin": .94, "hair": .84}
 # How deep each one looks.
-DEPTH = {"cloth": 1.9, "leather": 3.2, "wood": 3.4, "hide": 2.4, "bone": 2.6, "rope": 5.0, "metal": 2.6, "steel": 2.2, "skin": 1.2, "mail": 5.5, "hair": 4.2, "stone": 4.0}
+DEPTH = {"cloth": 1.9, "leather": 3.2, "wood": 3.4, "hide": 2.4, "bone": 2.6, "rope": 5.0, "metal": 2.6, "steel": 2.2, "skin": 1.2, "mail": 5.5, "hair": 4.2, "fur": 2.6, "stone": 4.0}
 
 
 def main():
