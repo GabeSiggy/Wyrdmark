@@ -23,7 +23,7 @@ const SEND_INTERVAL := 0.05
 const FULL_SNAPSHOT_INTERVAL := 1.0
 const RUN_STATE_INTERVAL := 1.0
 ## Enemies per snapshot message, so each stays under one network packet (about 1,400 bytes).
-const ENEMIES_PER_MESSAGE := 6
+const ENEMIES_PER_MESSAGE := 4
 ## Scenes where friends may join (N5). The hub thread adds its town here.
 const TOWN_SCENES: Array[String] = ["res://scenes/training_yard.tscn", "res://scenes/runewick.tscn"]
 
