@@ -52,7 +52,7 @@ def peat_thrall():
     c.cord(way, .0075)
     c.tuft(way[-1], -Z, 14, .05, CORD, wide=.002, spread=.006)
     # Two hazel stakes held him down in the bog. He pulled himself loose with them still in him.
-    for a, b, r in (((.085, .20, 1.36), (.13, -.30, 1.50), .012), ((-.10, .17, 1.18), (-.16, -.24, 1.10), .010)):
+    for a, b, r in (((.055, .18, 1.30), (.37, -.46, 2.01), .022), ((-.10, .17, 1.18), (-.16, -.24, 1.10), .010)):
         k = c.crown / 1.86
         s.loft([{"at": V(a).lerp(V(b), t) * k, "rx": r * w, "ry": r * w, "side": X, "front": Z, "bones": "chest", "color": col} for t, w, col in ((0, .15, paint(.55, .42, .26, "wood")), (.10, .9, paint(.42, .30, .19, "wood")), (.5, 1.05, BOG_OAK), (.97, 1, BOG_OAK), (1, .8, paint(.5, .38, .24, "wood")))], seg=7)
     # Roots have grown over one shoulder and arm, and down a leg.
