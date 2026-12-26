@@ -425,7 +425,7 @@ def thornknight():
         s.tube([m + V((sx * x, y, z)) for x, y, z in ((.020, .1315, -.002), (.045, .121, .004), (.072, .100, .014))], [.003, .0065, .003], "head", (1, 1, 1), "Eyes", seg=6)
         for k in range(6):
             q = m + V((sx * (.09 - .008 * k), .05 - .035 * k, .06 + .010 * k))
-            c.root([q, q + V((sx * .06, -.02, .07 + .02 * k)), q + V((sx * (.05 - .01 * k), -.05, .16 + .035 * k))], .013, BOG_OAK, "head", end=.05, gnarl=.15)
+            c.root([q, q + V((sx * .025, -.085, .06 + .008 * k)), q + V((-sx * .036, -.19 - .017 * k, .11 + .014 * k))], .013, BOG_OAK, "head", end=.05, gnarl=.15)
     # A spear of blackthorn, and a shield woven from branches.
     lo, hi = c.pole(.10, 2.35, .018)
     s.sheet(lambda u, v: hi + V((0, (u - .5) * .13 * math.sin(math.pi * min(1, v * 1.0 + .08)) ** .8 * (1.15 - v), .40 * v)), 6, 10, .014, "weapon", shade(silver, 1.4), "Weapon")
@@ -434,13 +434,23 @@ def thornknight():
         q = hi + V((0, 0, -.03 * k))
         c.root([q, q + V((math.sin(a) * .06, math.cos(a) * .06, .03)), q + V((math.sin(a) * .08, math.cos(a) * .08, .12))], .008, BOG_OAK, "weapon", end=.05, gnarl=.1)
     g = j["hand_l"][0].lerp(j["fore_l"][0], .4) + V((-.10, .03, 0))
-    for k in range(9):
-        r = .045 + .043 * k
-        s.tube([g + V((.05 * (r / .4) ** 2 + .014 * math.sin(t * 12 + k * math.pi), math.cos(t) * r * .8, math.sin(t) * r * 1.15)) for t in [TAU * i / 40 for i in range(41)]], .017, "fore_l", shade(bark, rng.uniform(.55, 1.2)), seg=5)
-    for i in range(24):
-        a = TAU * i / 24
-        q = lambda r, x=0: g + V((.05 * (r / .4) ** 2 + x, math.cos(a) * r * .8, math.sin(a) * r * 1.15))  # noqa: E731
-        c.root([q(.02), q(.2), q(.40), q(.40 + rng.uniform(.05, .13), -.03)], .015, BOG_OAK, "fore_l", end=.12, gnarl=.15)
+    # Staggered hedge stakes. The shield bends around the forearm.
+    def hedge(u, v, lift=0):
+        return g + V((.060 * u * u + lift + .20 * u - .065, .23 * u + .055 * v,
+                      .42 * v + .13 * u - .07 * u * u))
+    for i in range(15):
+        u = (i - 7) / 7
+        top = 1.05 + .14 * math.cos(2.5 * i) + .30 * u
+        c.root([hedge(u, -.94 + .30 * u * u), hedge(u, 0), hedge(u, .65),
+                hedge(u + .09, top, -.055)], .021, BOG_OAK, "fore_l", end=.06, gnarl=.12)
+    for k in range(16):
+        v = -.72 + .091 * k
+        weave = [hedge(i / 14, v + .015 * math.cos(i),
+                       .024 * math.cos(i * math.pi / 2 + k * math.pi)) for i in range(-14, 15)]
+        s.tube(weave, .016, "fore_l", shade(bark, rng.uniform(.65, 1.25)), seg=6)
+        if k % 2:
+            tip = weave[0 if k % 4 == 1 else -1]
+            c.root([tip, tip - X * .05, tip - X * .10 + Z * .065], .016, BOG_OAK, "fore_l", end=.04)
     c.finish((.75, 1.0, .35), dirt=.40)
     dead_clips(c, hunch=.12, staff=True, bow=.35)
     c.save()
@@ -497,16 +507,24 @@ def changeling():
         d = p - (0, e[1] - .085, e[2] - .01)
         r = np.linalg.norm(d / (.074, .098, .125), axis=1)
         k = (c.w["head"] > .75) * np.clip((p[:, 2] - e[2] + .13) / .04, 0, 1) * .88
-        return p + d * ((1 / np.maximum(r, .2) - 1) * k)[:, None]
+        face = p + d * ((1 / np.maximum(r, .2) - 1) * k)[:, None]
+        # One deep thumb press and a dragged brow in the unfinished clay.
+        x, y, z = (face - e).T
+        front = k * np.clip((y + .04) / .04, 0, 1)
+        socket = np.exp(-((x + .03) / .023)**2 - ((z + .01) / .018)**2)
+        ridge = np.exp(-((z - .017 - .27 * x) / .012)**2 - (x / .064)**4)
+        face[:, 1] += front * (.012 * ridge - .017 * socket)
+        return face
     c = Creature("changeling", "ogham_seer", 1.82, hands=(CLAW, CLAW), arms=1.16, thin=lambda c: dried(type("B", (), {**c.__dict__, "points": unfinished(c)})(), .004, .02, .16, 0, .0))
     s, j, rng = c.s, c.j, c.s.rng
     clay, bark = paint(.42, .39, .33, "hide"), paint(.10, .075, .05, "hide")
     c.skin(lambda p, w: mix(clay, bark, min(1, max(0, noise.noise(V(p) * 5) * 2.4 + .25)) if p[2] < c.eye.z - .1 else .05))
     waist, chest, e = j["hips"][0].z, j["chest"][1].z, c.eye
     for sx in (-1, 1):  # two holes with a light far inside, and a split for a mouth
-        s.ball(V((sx * .031, e.y + .008, e.z - .004)), .0125, "head", (.02, .015, .01), seg=10, rows=6, squash=(1, .5, 1.5))
-        s.ball(V((sx * .031, e.y + .0145, e.z - .004)), .0045, "head", (1, 1, 1), "Eyes", seg=8, rows=5)
-    s.tube([V((x, e.y + .013 - 5 * x * x, e.z - .066 + 3 * x * x)) for x in (-.034, -.017, 0, .017, .034)], [.001, .004, .0045, .004, .001], "head", (.02, .012, .01), seg=5)
+        pit = V((sx * .031, e.y + (-.006 if sx < 0 else .005), e.z + .008 * sx))
+        s.ball(pit, .015 if sx < 0 else .010, "head", (.02, .015, .01), seg=10, rows=6, squash=(1, .5, 1.5))
+        s.ball(pit + Y * .007, .0028, "head", (1, 1, 1), "Eyes", seg=8, rows=5)
+    s.tube([V((x, e.y + .013 - 5 * x * x, e.z - .059 + .22 * x)) for x in (-.034, -.017, 0, .017, .034)], [.001, .004, .0045, .004, .001], "head", (.02, .012, .01), seg=5)
     # Roots still hold it together.
     for i in range(14):
         a = TAU * i / 14
@@ -519,7 +537,7 @@ def changeling():
     for k in range(9):
         a = math.radians(-150 + 300 * k / 8 + 180)
         q = V((math.sin(a) * .06, e.y - .09 + math.cos(a) * .08, e.z + .07))
-        c.root([q, q + V((math.sin(a) * .07, math.cos(a) * .07, .06)), q + V((math.sin(a) * .10, math.cos(a) * .10, .17 * rng.uniform(.6, 1.3)))], .011, ROOT, "head", end=.07, gnarl=.4)
+        c.root([q, q + V((math.sin(a) * .07, math.cos(a) * .07, .06)), q + V((math.sin(a) * .10, math.cos(a) * .10, .17 * rng.uniform(.6, 1.3)))], .023 if k in (2, 3) else .011, ROOT, "head", end=.07, gnarl=.4)
     c.drape(waist + .06, waist - .30, .012, .06, paint(.10, .115, .06, "cloth"), tears=.5, pleats=7, seed=21)
     for z in (0, .05, .10, .15):
         for i in range(34):
