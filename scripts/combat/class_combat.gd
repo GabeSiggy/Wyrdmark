@@ -51,6 +51,12 @@ var _last_attack_time: float = -100.0
 ## Bar slot waiting to fire when the current cast or GCD ends (-1 = none).
 var queued_index: int = -1
 var _rune_fade_timer: float = 0.0
+## Holding a key shows where the ability will land (combat look spec CL4).
+var aim := AbilityAim.new()
+## Set when the ability going off drew its own zone, so _execute() doesn't stamp a second one.
+var _zone_drawn: bool = false
+## When each enemy last showed a hit (CL24): instance id -> time.
+var _hit_shown: Dictionary = {}
 
 # Damage and healing meter
 var meter_total: float = 0.0
@@ -72,6 +78,9 @@ func _ready() -> void:
 		assert(a != null, "Missing ability file " + file)
 		pool[file] = a
 	apply_loadout(Game.loadout_book(class_id).current())
+	aim.name = "Aim"
+	aim.combat = self
+	add_child(aim)
 	_class_ready()
 
 
@@ -398,9 +407,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	for i in mini(SLOT_ACTIONS.size(), abilities.size()):
 		if abilities[i] != null and event.is_action_pressed(SLOT_ACTIONS[i]):
-			try_use(i)
+			if not aim.press(i):
+				try_use(i)
 			get_viewport().set_input_as_handled()
 			return
+		if event.is_action_released(SLOT_ACTIONS[i]):
+			aim.release(i)
+	if aim.slot >= 0 and event.is_action_pressed(&"clear_target"):
+		aim.cancel()
+		get_viewport().set_input_as_handled()
 
 
 func _process(delta: float) -> void:
@@ -467,6 +482,7 @@ func interrupt_own_cast(reason: String) -> void:
 
 
 func on_player_died() -> void:
+	aim.cancel()
 	casting = null
 	for id: StringName in _follow_zones.keys():
 		end_follow_zone(id)
@@ -559,9 +575,68 @@ func _execute(a: AbilityData, target: EnemyBase) -> void:
 	_pay(a)
 	cooldowns.start(a.id, a.cooldown)
 	_last_attack_time = now()
+	var zone := zone_of(a)
+	var at := player.global_position
+	if zone != null and zone.anchor == AbilityZone.Anchor.POINT:
+		at = cast_point
+	elif zone != null and zone.anchor == AbilityZone.Anchor.TARGET and target != null:
+		at = target.global_position
+	if zone != null and zone.shape == AbilityZone.Shape.LINE:
+		zone.reach = clear_length(at, player.facing(), zone.reach)
+	var forward := player.facing()
+	_zone_drawn = false
 	_execute_ability(a, target)
+	if zone != null and not _zone_drawn:
+		ZoneMark.stamp(player.get_parent(), zone, magic_of(a), zone_color(a), a.id, at, forward, ZoneMark.tuning().cast_mark_seconds)
 	slate.carve(rune_carved_by(a))
 	ability_used.emit(a)
+
+
+# ---------------------------------------------------------------- zones on the ground (combat look spec)
+
+## The ground this ability would cover right now, or null (CL2). Classes override it where a class
+## number or the Slate decides the size.
+func zone_of(a: AbilityData) -> AbilityZone:
+	return AbilityZone.from_data(a)
+
+
+## The kind of magic an ability shows: its signs on the ground and the mark its hits leave.
+func magic_of(a: AbilityData) -> StringName:
+	return a.magic if a.magic != &"" else HitLook.kind_of(a.school)
+
+
+func zone_color(a: AbilityData) -> Color:
+	return a.color.lightened(0.15)
+
+
+## Puts a lasting zone on the ground, with the ability's mark around it (CL1).
+func place_zone(zone: GroundZone, a: AbilityData, at: Vector3) -> void:
+	zone.magic = magic_of(a)
+	zone.ability_id = a.id
+	_zone_drawn = true
+	player.get_parent().add_child(zone)
+	zone.global_position = at
+
+
+## Shows a hit in the look the player chose (CL20). One per enemy at a time, so poison and
+## fast spells never cover anyone.
+func _show_hit(target: EnemyBase, hit: HitInfo, a: AbilityData) -> void:
+	var id := target.get_instance_id()
+	if now() - float(_hit_shown.get(id, -10.0)) < ZoneMark.tuning().hit_seconds_apart:
+		return
+	if _hit_shown.size() > 60:
+		_hit_shown.clear()
+	_hit_shown[id] = now()
+	var kind := HitLook.kind_of(hit.school)
+	if a != null and a.magic != &"" and hit.school == a.school:
+		kind = a.magic
+	HitLook.show_hit(player.get_parent(), kind, target.center(), target.global_position.y, player.hand_position(), not hit.is_small, hit.is_crit)
+
+
+## The old ball of light on someone hit. The new looks draw the hit themselves.
+func impact(at: Vector3, color: Color, radius: float, seconds: float = 0.4) -> void:
+	if HitLook.style() == HitLook.Style.TODAY:
+		Fx.burst(player.get_parent(), at, color, radius, seconds)
 
 
 # ---------------------------------------------------------------- damage and healing
@@ -609,6 +684,7 @@ func deal_damage(target: EnemyBase, base: float, school: StringName, a: AbilityD
 	target.take_hit(hit)
 	_record_meter(hit.amount, 0.0)
 	_last_attack_time = now()
+	_show_hit(target, hit, a)
 	dealt_damage.emit(hit, target)
 	_on_dealt_damage(hit, target)
 	return hit
@@ -630,6 +706,8 @@ func heal_unit(unit: Node3D, base: float, show_text: bool = true, scale_with_gea
 	# Healing makes a little threat on every enemy in the fight (group roles spec G2).
 	Net.report_heal(player, done)
 	if done > 0.0:
+		if show_text:
+			HitLook.show_hit(player.get_parent(), &"healing", unit_center(unit), unit.global_position.y, unit_center(unit), false, false)
 		break_seal(unit)
 	return done
 
@@ -742,7 +820,7 @@ var _follow_zones: Dictionary = {}
 
 ## A zone that moves with `who` and calls `pulse` every `a.tick_seconds`. A new one replaces the old.
 ## Your own zones also show as a buff with the ability's id, so the HUD counts them down.
-func start_follow_zone(a: AbilityData, who: Node3D, radius_m: float, seconds: float, pulse: Callable, look: StringName, on_lost: Callable = Callable()) -> GroundZone:
+func start_follow_zone(a: AbilityData, who: Node3D, radius_m: float, seconds: float, pulse: Callable, look: StringName, on_lost: Callable = Callable(), outlined: bool = true) -> GroundZone:
 	end_follow_zone(a.id)
 	var zone := GroundZone.new()
 	zone.follow = who
@@ -755,12 +833,13 @@ func start_follow_zone(a: AbilityData, who: Node3D, radius_m: float, seconds: fl
 	zone.pulse_seconds = a.tick_seconds
 	zone.color = a.color
 	zone.on_pulse = pulse
-	player.get_parent().add_child(zone)
-	zone.global_position = who.global_position
+	# Some only cover ground with the right vows (Hanging Storm): then there is nothing to outline.
+	zone.outlined = radius_m > 0.0 and outlined
+	place_zone(zone, a, who.global_position)
 	_follow_zones[a.id] = zone
-	Net.mirror_zone_look(a.id, look, who, radius_m, a.color, seconds)
+	Net.mirror_zone_look(a.id, look, who, radius_m if outlined else 0.0, a.color, seconds)
 	zone.moved.connect(func(z: GroundZone) -> void:
-		Net.mirror_zone_look(a.id, look, z.follow, radius_m, a.color, z.time_left))
+		Net.mirror_zone_look(a.id, look, z.follow, radius_m if outlined else 0.0, a.color, z.time_left))
 	if who == player:
 		player.auras.apply(a.id, seconds)
 	return zone

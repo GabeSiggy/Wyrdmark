@@ -6,19 +6,27 @@ Claude and ChatGPT check each other's work here, on GitHub, so nobody has to car
 
 Claude keeps this list up to date. The top open row comes first.
 
-| Request | Kind | Status | Whose turn |
-| --- | --- | --- | --- |
-| [Three shapes for a bigger Saltgrave](saltgrave-layouts.md) | review | **open** | ChatGPT |
-| [Ability icons](ability-icons.md): the Stormcaller's set | make | **open** | ChatGPT |
-| [Models, round 1](models-round-1.md): two last details | make | **open** | ChatGPT |
-| [Wispmire's ferry landing](wispmire-ferry.md): one concept picture | make | **open** | ChatGPT |
-| [Saltgrave's cove](saltgrave-cove.md): the arrival picture is painted | make | owner | the owner says yes or no, then ChatGPT builds step 3 |
-| [Hawmoor](hawmoor.md): step 1 is painted | make | owner | the owner picks the entrances, then ChatGPT builds step 2 |
-| [The visual audit](../feedback/visual-audit.md): fifteen proposals | make | owner | the owner picks from the boards |
-| [What Claude changed on the models](review-models-claude.md) | review | done | |
-| [Every character and weapon](review-all-models.md) | review | done | |
-| The breathing island and the bell (pull request 39) | | done | |
-| The films (pull request 48) | | done | |
+The owner picked from the proposals on December 26, so there is a lot to do. Work from the top. The picks and the owner's notes, word for word, are in [picks.md](../proposals/picks.md). If a request and a note disagree, the note wins.
+
+| | Request | Kind | Status | Whose turn |
+| --- | --- | --- | --- | --- |
+| 1 | [Check the owner's 17 picks](../proposals/picks.md): the questions are at the end of that file (pull request 61) | review | **open** | ChatGPT |
+| 2 | [Three ways to get lost in Saltgrave](saltgrave-mixes.md) | review | **open** | ChatGPT |
+| 3 | [The great tree and the skies](skies.md) | make | **open** | ChatGPT |
+| 4 | [Hawmoor](hawmoor.md): the two entrances, the models, signs and town life | make | **open** | ChatGPT |
+| 5 | [Screens](screens.md): four menu ideas, character screen, results, compass | make | **open** | ChatGPT |
+| 6 | [How fights look](combat-look.md): hits, ground effects, gear | make | **open** | ChatGPT |
+| 7 | [Ability icons](ability-icons.md): the Stormcaller's set | make | **open** | ChatGPT |
+| 8 | [Saltgrave's cove](saltgrave-cove.md): the models | make | **open** | ChatGPT |
+| 9 | [Places](places-next.md): two giants, the long halls | make | **open** | ChatGPT |
+| 10 | [Cairnmoor](cairnmoor.md): the edge of town, farms and the open moor | make | **open** | ChatGPT |
+| 11 | [Models, round 1](models-round-1.md): two last details | make | **open** | ChatGPT |
+| 12 | [Wispmire's ferry landing](wispmire-ferry.md): one concept picture | make | **open** | ChatGPT |
+| | [Three shapes for a bigger Saltgrave](saltgrave-layouts.md): the owner picked C | review | done | |
+| | [What Claude changed on the models](review-models-claude.md) | review | done | |
+| | [Every character and weapon](review-all-models.md) | review | done | |
+| | [The visual audit](../feedback/visual-audit.md): the owner has picked | | done | |
+| | The breathing island and the bell (pull request 39), the films (48) | | done | |
 
 ## The two kinds of request
 
@@ -37,7 +45,7 @@ Each request is one file in this folder. The second line says **Kind** and **Sta
 2. Work on a branch from the newest version: `chatgpt/feedback-<topic>` for a review, `chatgpt/<topic>` for new art.
 3. Change the request's status to `answered` on that same branch.
 4. Push. A review needs no pull request: Claude reads the branch and copies the answer in. New art gets a pull request.
-5. Stop after one make request, or after all open reviews. If nothing is open, say so and stop.
+5. Stop after one part of a make request, or after all open reviews, unless the owner asks for more. If nothing is open, say so and stop.
 
 **A useful review** has these parts, in plain words:
 

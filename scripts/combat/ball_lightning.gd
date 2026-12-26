@@ -14,6 +14,9 @@ var tick_seconds: float = 1.0
 var duration: float = 8.0
 var _tick: float = 0.0
 var _mat: StandardMaterial3D
+## The ground under it, for the ring that shows its reach (combat look spec CL1).
+var floor_y: float = 0.0
+var _mark: ZoneMark
 
 
 func _ready() -> void:
@@ -28,6 +31,10 @@ func _ready() -> void:
 	_mat.albedo_color = Fx.LIGHTNING_COLOR
 	mi.material_override = _mat
 	add_child(mi)
+	_mark = ZoneMark.make(AbilityZone.circle(radius, AbilityZone.Anchor.SELF), &"lightning", Fx.LIGHTNING_COLOR, ZoneMark.Mode.LIVE)
+	# The orb pulses in size, its reach doesn't.
+	_mark.top_level = true
+	add_child(_mark)
 
 
 func _process(delta: float) -> void:
@@ -36,6 +43,7 @@ func _process(delta: float) -> void:
 		var to := target.center() - global_position
 		if to.length() > 1.0:
 			global_position += to.normalized() * minf(speed * delta, to.length() - 1.0)
+	_mark.global_position = Vector3(global_position.x, floor_y, global_position.z)
 	var pulse := 0.85 + 0.15 * sin(Game.time * 12.0)
 	scale = Vector3.ONE * pulse
 	_tick -= delta

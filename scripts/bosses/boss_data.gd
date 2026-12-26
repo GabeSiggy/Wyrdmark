@@ -12,6 +12,13 @@ extends Resource
 @export var body_radius: float = 1.2
 @export var values: Dictionary = {}
 @export var variants: Dictionary = {}
+## Attacks that show no shape on the ground, because the boss's own movement and cast bar tell you
+## (combat look spec CL10, CL12). Each needs a `<name>_cast` time in `values`.
+@export var hidden_warnings: Array[StringName] = []
+
+
+func shows_warning(attack: StringName) -> bool:
+	return not hidden_warnings.has(attack)
 
 
 func v(key: String, party_size: int) -> Variant:

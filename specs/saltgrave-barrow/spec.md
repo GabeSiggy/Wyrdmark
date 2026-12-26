@@ -185,7 +185,7 @@ A giant stitched together from shipwrecks, barnacles and rope, guarding the cove
 
 | Ability | Timing | What it does | Counter |
 | --- | --- | --- | --- |
-| Hullsmash | Every 15s \[Guess\] | Heavy frontal hit on his target | Tank defensives (Bone runes, Death's Toll); solo, sidestep the telegraphed swing |
+| Hullsmash | Every 15s \[Guess\] | Heavy frontal hit on his target | Tank defensives (Bone runes, Death's Toll); solo, watch the anchor go up and sidestep the swing (no red shape, `specs/combat-look/spec.md` CL10) |
 | Wreck Toss | Every 25s | Hurls a hull plank at a spot; the impact hurts, then leaves a Wreckage pile | Move out of the circle |
 | Harpoon Volley | Every 30s, 3s cast | A spray of harpoons across the whole cove | Stand behind a Wreckage pile; each pile blocks one volley, then breaks |
 | Undertow | Every 40s | Drags every player 10m toward him through the water and Soaks them | Movement abilities to get back out; avoid standing between him and the water |

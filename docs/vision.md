@@ -91,7 +91,7 @@ Fellowship's combat is the base: real-time, hotbar abilities with free movement,
 Proposed rules **\[GUESS\]**:
 
 - 6 to 8 active abilities per character, not WoW's 30. Inspired by GW2's skill bar and Fellowship's focused kits.
-- Boss mechanics you must move or interrupt for, telegraphed on the ground. Inspired by GW2 and Fellowship.
+- Boss mechanics you must move or interrupt for. A red shape on the ground shows only the ones you couldn't read from the boss's movement and cast bar (2026-12-26, `specs/combat-look/spec.md`). Your own abilities always show their zone, as in SMITE.
 - Class-based, not hero-based: each class has an optimal rotation, and playing it well is the skill. Inspired by WoW Retail and WoW Classic/Forever.
 - Some classes are hybrids that can fill two roles through their specs; others are pure and are better at their one job. Classes don't have to be equals (class identity rule, 2026-12-21, `specs/class-identity/spec.md`). Inspired by WoW Retail hybrids and pure classes.
 - A build layer (talents or a deck of passives) for theorycrafting. W101's deck building is the model for how this can feel collectible.

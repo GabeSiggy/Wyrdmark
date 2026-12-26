@@ -1,6 +1,6 @@
 # Hawmoor, the hub town
 
-**Kind:** make, with a review of what stands there now. **Status:** owner. Step 1 is in [art/hawmoor](../hawmoor/README.md), and Claude's answer in [art/feedback](../feedback/hawmoor.md). Step 2 starts when the owner has picked.
+**Kind:** make, with a review of what stands there now. **Status:** open for step 2 and step 3. Step 1 is in [art/hawmoor](../hawmoor/README.md), and Claude's answer in [art/feedback](../feedback/hawmoor.md).
 
 Read `AGENTS.md`, the theme notes (`art/design-notes/README.md`) and `specs/hollow-courts/spec.md` first. This request is about the town only. **[Gabriel]** marks the owner's decisions. The rest is Claude's guess, and you may improve it.
 
@@ -41,6 +41,23 @@ One `.glb` each in `assets/models/hawmoor/`, with its build script in `tools/ble
 | `portal_stone.glb` | Tall leaning stone with a moss cap and a carved vow mark, for the Portal Circle | 1.2 m wide, 4 m tall | 8,000 |
 
 Cloth and leaves: make them separate parts named `sway_...`, so the game can move them in the wind.
+
+## Step 3: what the owner picked on December 26
+
+**The two entrances.** The owner chose them from [your crossings sheet](../hawmoor/crossings.png). **[Gabriel]** The entrance must show when the group has chosen a harder run. We call those Marks, 1 to 10. Claude suggests four looks **[Guess]**: normal, Mark 1 to 3, Mark 4 to 6, Mark 7 to 10. Change shape and movement too, not only colour, so colour-blind players see it. The harder parts add up, so each step is one file on top of the one before.
+
+| File | What | Size | Triangles, at most |
+| --- | --- | --- | --- |
+| `gate_saltgrave.glb` | **[Gabriel]** The drowned bell. Wet steps lead down under a cracked bronze bell | 8 x 10 m, 6 m high, the way through 3 m wide | 60,000 |
+| `gate_saltgrave_mark1.glb` to `gate_saltgrave_mark3.glb` | **[Gabriel]** The entrance changes colour or shape a little. Idea: the crack glows, then more chains, then drowned hands on the rim | Same origin as the gate | 10,000 each |
+| `gate_wispmire.glb` | **[Gabriel]** The last ferry. A boardwalk over black water to an empty boat with a leaning lantern. There is no portal | 5 x 12 m, lantern 3 m high | 50,000 |
+| `gate_wispmire_mark1.glb` to `gate_wispmire_mark3.glb` | **[Gabriel]** Bones and menacing things on the raft, so you know you are in for a challenge | Same origin | 10,000 each |
+
+**Signs in town: ideas first.** **[Gabriel]** wants real signs and direction signs besides the compass, and asks what a town like this would use: paint on animal hides, or drawings on walls and rocks. Paint three or four ways to sign the workshop, the market and the way to Saltgrave. Use the same small pictures as [the compass](screens.md). Claude's favourite **[Guess]**: painted hides stretched in bent hazel frames, and simple wall drawings at the crossings. Send them as a proposal.
+
+**A town that is lived in.** **[Gabriel]** wants plants, grass and leaves around the houses, and signs of use, like the home towns in New World. Paint one corner of Market Row with both. Then make a small kit in `assets/models/hawmoor/`: three clumps of plants for wall feet, a wood pile, a wash line, baskets, a handcart, a trough. At most 4,000 triangles each.
+
+**The tree.** `oathtree.glb` from the table above is the one in town. The huge one far away belongs to [the skies](skies.md).
 
 ## Leave to Claude
 

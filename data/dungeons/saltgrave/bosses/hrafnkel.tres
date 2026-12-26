@@ -105,3 +105,4 @@ variants = {
 "shieldbearers": 1
 }
 }
+hidden_warnings = Array[StringName]([&"blade"])

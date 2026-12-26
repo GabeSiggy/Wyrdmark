@@ -18,6 +18,12 @@ func _ready() -> void:
 	bench.position = Vector3(12, 0, 14)
 	bench.rotation.y = -PI / 2.0
 	_build_weekly_board()
+	# Compare the hit looks (combat look spec CL23).
+	var trial := HitTrial.new()
+	trial.name = "HitTrial"
+	add_child(trial)
+	trial.position = Vector3(23.5, 0, 2)
+	trial.rotation.y = -PI * 0.5
 	player = Player.new()
 	player.name = "Player"
 	add_child(player)
