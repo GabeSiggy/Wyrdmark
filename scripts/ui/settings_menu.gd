@@ -5,6 +5,7 @@ extends CanvasLayer
 ## Accessibility, Tutorial. Every change applies at once and is saved.
 
 const FONT_SIZE := 17
+const RUN_LOST := "Progress in this run is lost. Loot in your bag is safe."
 
 var _root: Control
 var _tabs: TabContainer
@@ -21,6 +22,8 @@ var _first_focus: Control = null
 var _hub_button: Button
 ## The first click on "Exit to hub" only asks; the second one goes (S25).
 var _hub_confirming: bool = false
+var _character_button: Button
+var _character_confirming: bool = false
 
 
 func _ready() -> void:
@@ -32,6 +35,7 @@ func _ready() -> void:
 
 func open() -> void:
 	_hub_confirming = false
+	_character_confirming = false
 	_refresh_hub_button()
 	_refresh()
 	visible = true
@@ -97,6 +101,8 @@ func _build() -> void:
 	buttons.add_child(resume)
 	_hub_button = _button("Exit to hub", _on_hub_pressed)
 	buttons.add_child(_hub_button)
+	_character_button = _button("Change character", _on_character_pressed)
+	buttons.add_child(_character_button)
 	var quit := _button("Quit game", func() -> void: get_tree().quit())
 	buttons.add_child(quit)
 
@@ -107,6 +113,8 @@ func _build() -> void:
 func _refresh_hub_button() -> void:
 	var has_player := get_tree().get_first_node_in_group(&"player") != null
 	_hub_button.visible = has_player and Net.current_scene_path() != Game.RUNEWICK
+	_character_button.visible = has_player
+	_character_button.text = "Click again to leave" if _character_confirming else "Change character"
 	if _hub_confirming:
 		_hub_button.text = "Click again to leave"
 	else:
@@ -121,7 +129,7 @@ func _hub_warning() -> String:
 	if Net.is_host():
 		parts.append("Your whole party goes to Runewick with you.")
 	if not Net.in_town():
-		parts.append("Progress in this run is lost. Loot in your bag is safe.")
+		parts.append(RUN_LOST)
 	if parts.is_empty():
 		return ""
 	return " ".join(parts) + " Click again to go."
@@ -131,12 +139,28 @@ func _on_hub_pressed() -> void:
 	var warning := _hub_warning()
 	if warning != "" and not _hub_confirming:
 		_hub_confirming = true
+		_character_confirming = false
 		_message.text = warning
 		_refresh_hub_button()
 		return
 	# Close first: this unpauses the game, so the hub doesn't load frozen.
 	Settings.close_menu()
 	Game.exit_to_hub()
+
+
+## Back to the character select screen (specs/character-select CH6).
+func _on_character_pressed() -> void:
+	if Net.is_online():
+		_message.text = "Leave the party first (%s), then change character." % Settings.key_for(&"toggle_party")
+		return
+	if not Net.in_town() and not _character_confirming:
+		_character_confirming = true
+		_hub_confirming = false
+		_message.text = RUN_LOST + " Click again to go."
+		_refresh_hub_button()
+		return
+	Settings.close_menu()
+	Game.go_to_character_select()
 
 
 func _page(name: String) -> VBoxContainer:

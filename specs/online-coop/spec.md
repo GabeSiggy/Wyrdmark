@@ -123,7 +123,7 @@ This is why levels must build the same enemies on every machine (party size is s
 
 ### Scene changes
 
-`Game.change_level(path)` is the only way to change scene. Offline it just changes scene. On the host it also tells every client to load the same path with the same difficulty and party size. On a client it only works for reloading the scene you are already in (the Training Yard class stones do this). Each level calls `Net.setup_level(level, player, spawn_points)` after making its local player, which moves the player to their spawn point and creates a RemotePlayer for each friend.
+`Game.change_level(path)` is the only way to change scene. Offline it just changes scene. On the host it also tells every client to load the same path with the same difficulty and party size. On a client it only works for reloading the scene you are already in (the class stones in Runewick do this). Each level calls `Net.setup_level(level, player, spawn_points)` after making its local player, which moves the player to their spawn point and creates a RemotePlayer for each friend.
 
 ### Deaths, wipes and loot
 

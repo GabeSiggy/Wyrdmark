@@ -50,6 +50,8 @@ var _replaying: bool = false
 ## then are the host's to share, not ours.
 var _applying_remote: int = 0
 var _panel: Node = null
+## The game was started with --host or --join, so skip the character select screen.
+var _party_start: bool = false
 
 
 func _ready() -> void:
@@ -81,10 +83,18 @@ func _ready() -> void:
 			player_name = arg.trim_prefix("--name=")
 		elif arg.begins_with("--port="):
 			port = int(arg.trim_prefix("--port="))
+	_party_start = want_host or join_address != ""
 	if want_host:
 		host.call_deferred()
 	elif join_address != "":
 		join.call_deferred(join_address)
+
+
+## True once if this launch asked for a party on the command line.
+func take_party_start() -> bool:
+	var was := _party_start
+	_party_start = false
+	return was
 
 
 # ---------------------------------------------------------------- simple questions

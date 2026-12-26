@@ -4,6 +4,8 @@ extends Resource
 
 const PATH := "res://data/cosmetics/creation.tres"
 
+## The most characters one player can have (character-select CH8).
+@export var max_characters: int = 10
 @export var name_min_length: int = 3
 @export var name_max_length: int = 16
 ## Display names; the index is what gets saved.

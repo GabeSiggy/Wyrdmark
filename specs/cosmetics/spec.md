@@ -17,7 +17,7 @@ Draft, 2026-12-20. Gabriel's lead-designer list asked for character creation, tr
 - No shop. Every cosmetic lists how to earn it in the game, and a cosmetic never changes a number in combat.
 - Stay cheap on the weak laptop: the same simple shapes as the class models (models spec V13), no textures.
 
-**Out of scope for now:** mounts, pets, a collections screen for everything, multiple character slots, hairstyles beyond simple shapes, a body-type slider (open question), showing other players' looks (comes with multiplayer).
+**Out of scope for now:** mounts, pets, a collections screen for everything, hairstyles beyond simple shapes, a body-type slider (open question), showing other players' looks (comes with multiplayer).
 
 ## Character creation
 
@@ -26,7 +26,7 @@ The creation screen opens on first launch, before the Training Yard. A turntable
 | Choice | Options | Notes |
 | --- | --- | --- |
 | Name | 3 to 16 characters: letters, plus at most one space, apostrophe or hyphen inside the name | Shown above your head |
-| Class | Barrow Knight, Ogham Seer, Stormcaller | Class stones in the Training Yard still switch class while testing |
+| Class | Barrow Knight, Ogham Seer, Stormcaller | Class stones in Runewick still switch class while testing |
 | Build | Slim, Standard, Broad | Shoulder and limb width only |
 | Height | Short, Average, Tall | Looks only; your hit box never changes |
 | Skin tone | 8 tones | List in `data/cosmetics/creation.tres` |
@@ -69,11 +69,11 @@ Following the naming rule, only Saltgrave's own sources give Saltgrave-themed co
 
 **Character creation**
 
-- **K1 First launch.** GIVEN no character is saved, WHEN the game starts, THEN the creation screen opens instead of the Training Yard. Autotests skip it and use a default character.
+- **K1 First launch.** GIVEN no character is saved, WHEN the game starts, THEN the creation screen opens. With saved characters the select screen opens instead (`specs/character-select`). Autotests skip it and use a default character.
 - **K2 Name rules.** GIVEN a name, WHEN it is shorter than 3 or longer than 16 characters, has digits or symbols, starts or ends with a space, apostrophe or hyphen, or has more than one of them, THEN Begin stays greyed out and the screen says which rule failed.
 - **K3 Look choices.** GIVEN the creation screen, WHEN the player changes class, build, height, skin tone, markings, hair style, hair colour or beard, THEN the preview model rebuilds at once with that choice.
 - **K4 Random.** WHEN the player presses Random, THEN every look choice is rolled from its list and the name and class stay.
-- **K5 Saved.** WHEN the player presses Begin, THEN the name, class and look are saved and the Training Yard loads; after restarting the game the same character loads without the creation screen.
+- **K5 Saved.** WHEN the player presses Begin, THEN the name, class and look are saved as a new character and Runewick loads; after restarting the game that character is on the select screen.
 - **K6 Mirror.** GIVEN the Training Yard, WHEN the player uses the Mirror (E), THEN the creation screen opens in edit mode, the class is shown but locked, Cancel keeps the old look, and Save keeps the new one. Changes are free.
 
 **Wardrobe and dyes**
@@ -110,10 +110,10 @@ Following the naming rule, only Saltgrave's own sources give Saltgrave-themed co
 | `ClassModel` | `scripts/models/class_model.gd` (models spec V13) | Reads build, height, skin, hair, beard, markings, head, outfit, weapon and dyes from the look dictionary. |
 | Creation screen | `scenes/character_creation.tscn`, `scripts/ui/character_creation.gd` | K1 to K6. |
 | Wardrobe | `scripts/ui/wardrobe_panel.gd` | K7 to K13, K17. Opened with U. |
-| Mirror | `scripts/levels/mirror.gd` | K6. In the Training Yard next to the class stones. |
+| Mirror | `scripts/levels/mirror.gd` | K6. In Runewick's square and in the Training Yard. |
 | Game | `scripts/core/game.gd` | Holds the look and collection, saves them, `record_feat()`, `record_boss_kill()`, `record_loot()`; `class_look()` now applies the wardrobe. |
 
-Unlocking is driven by events the dungeon already has (feat complete, boss defeated, loot rolled, clear recorded), so fights need no cosmetic code. Saves go in the same `user://wyrdmark_save.cfg`, section `character`. Autotests never overwrite your saved look or unlocks.
+Unlocking is driven by events the dungeon already has (feat complete, boss defeated, loot rolled, clear recorded), so fights need no cosmetic code. The look is saved with the character and the unlocks are shared by all characters (`specs/character-select`). Autotests never overwrite your saved look or unlocks.
 
 ## Tasks
 
@@ -127,7 +127,7 @@ Unlocking is driven by events the dungeon already has (feat complete, boss defea
 ## Open questions
 
 - [ ] Should there be a body-type choice (for example a narrower or curvier frame) besides Build and Height?
-- [ ] One character per class (the 2026-12-15 decision) means the class stones should become a character select screen with several saved characters. When?
+- [x] One character per class (the 2026-12-15 decision) means a character select screen with several saved characters. Built 2026-12-25: `specs/character-select`.
 - [ ] Are dyes unlimited once earned (GW2 style, the guess here), or a consumable you collect?
 - [ ] Should a few looks come only from Hard mode or from all 8 feats in one run, as a show-off reward?
 
@@ -137,4 +137,4 @@ Unlocking is driven by events the dungeon already has (feat complete, boss defea
 - Play-through check with screenshots (K2 to K5, K7, K9, K11, K13 to K15, K17, K19):
   `godot --path . res://scenes/character_creation.tscn -- --autotest=cosmetics`
   Screenshots land in `user://screenshots/cosmetics_*.png`. Copies are in `docs/screenshots/cosmetics/`.
-- By hand: delete `wyrdmark_character.cfg` from Godot's user folder (Project > Open User Data Folder) and run the game to see the first-launch screen. In the Training Yard, walk to the Mirror west of the class stones and press E, or press U for the Wardrobe.
+- By hand: press Esc, **Change character**, then **New character** to see the creation screen. In the Training Yard, walk to the Mirror on the west side and press E, or press U for the Wardrobe.

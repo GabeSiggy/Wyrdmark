@@ -26,6 +26,7 @@ Run the tests for what you changed while you work, and everything once before th
 | Bosses, enemies, the dungeon | `dungeon dungeon-knight dungeon-seer unwriting fixes marks models` |
 | Threat, party buffs, bots | `group-knight group-seer` |
 | Hub, shops, weekly goals | `hub weekly` |
+| Character select, or what gets saved | `unit characters cosmetics` |
 | Loadouts, runes, recipes | `builds` |
 | Cairnmoor or Wispmire | `moor`, `bog` |
 | Settings, controls, tutorial, character looks | `settings controls tutorial cosmetics` |

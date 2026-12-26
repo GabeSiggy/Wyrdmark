@@ -32,12 +32,13 @@ func _ready() -> void:
 	_build_market()
 	_build_workshop()
 	_build_dummy_yard()
+	_build_class_stones()
 	window = HubWindow.new()
 	window.name = "HubWindow"
 	window.add_to_group(&"hub_window")
 	add_child(window)
 	_spawn_local_player()
-	Game.announce("Runewick. Portals north, market east, Carver's Workshop west, dummies north-west, Weekly Board by the rune-stone.", Color(1.0, 0.85, 0.5))
+	Game.announce("Runewick. Portals north, market east, Carver's Workshop west, dummies north-west, class stones north-east, Weekly Board by the rune-stone.", Color(1.0, 0.85, 0.5))
 	if Settings.tutorial_active() and not Net.is_online():
 		Game.announce("New here? Take the Training Yard portal for a short tutorial.", Color(0.5, 0.95, 1.0))
 
@@ -130,7 +131,7 @@ func _build_square() -> void:
 	Greybox.label(self, "RUNE SQUARE", Vector3(0, 7.0, 0), 64)
 	# A signpost naming every place, facing the quay.
 	Greybox.pillar(self, 0.12, 3.2, Vector3(4, 0, 7), WOOD)
-	Greybox.label(self, "North: Portal Circle\nEast: Market Row\nWest: Carver's Workshop\nNorth-west: Dummy Yard", Vector3(4, 3.4, 7.2), 30)
+	Greybox.label(self, "North: Portal Circle\nEast: Market Row\nWest: Carver's Workshop\nNorth-west: Dummy Yard\nNorth-east: Class Stones", Vector3(4, 3.4, 7.2), 30)
 	# Benches to rest on (C works anywhere; these just look the part).
 	for p: Vector3 in [Vector3(-6, 0, 6), Vector3(6, 0, -6), Vector3(-6, 0, -6)]:
 		Greybox.box(self, Vector3(2.4, 0.5, 0.7), p + Vector3(0, 0.25, 0), WOOD)
@@ -240,6 +241,21 @@ func _build_workshop() -> void:
 	var carving := CarvingBench.new()
 	add_child(carving)
 	carving.position = c + Vector3(-6.5, 0, 0.5)
+
+
+## The class stones, just past the square's north-east corner (character-select CH9).
+func _build_class_stones() -> void:
+	var c := Vector3(13, 0, -13)
+	Greybox.box(self, Vector3(18, 0.06, 6), c + Vector3(0, 0.03, 0), COBBLE)
+	var x := -6.0
+	for id: StringName in ClassData.IDS:
+		var stone := ClassStone.new()
+		stone.class_id = id
+		stone.color = ClassData.of(id).stone_color
+		add_child(stone)
+		stone.position = c + Vector3(x, 0, 0)
+		x += 6.0
+	Greybox.label(self, "CLASS STONES (%s to switch)" % Settings.key_for(&"interact"), c + Vector3(0, 5.6, 0), 48)
 
 
 func _build_dummy_yard() -> void:

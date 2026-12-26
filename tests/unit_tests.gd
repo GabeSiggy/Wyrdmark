@@ -1715,6 +1715,84 @@ func test_sf4_a_wrong_kind_of_value_is_ignored() -> void:
 	check(SaveFile.value(cfg, "progress", "picked_mark", 1) == 4, "SF4 a whole number saved as 4.0 still loads")
 
 
+# ---------------------------------------------------------------- characters (specs/character-select)
+
+const STORE_TEST_FOLDER := "user://unit_test_characters/"
+
+
+func _clear_test_store() -> void:
+	DirAccess.make_dir_recursive_absolute(STORE_TEST_FOLDER + CharacterStore.FOLDER)
+	for dir: String in [STORE_TEST_FOLDER + CharacterStore.FOLDER, STORE_TEST_FOLDER]:
+		for file in DirAccess.get_files_at(dir):
+			DirAccess.remove_absolute(dir + file)
+
+
+func _character_file(gold: int) -> ConfigFile:
+	var cfg := ConfigFile.new()
+	cfg.set_value("progress", "gold", gold)
+	return cfg
+
+
+func _gold_of(store: CharacterStore, id: int) -> int:
+	return SaveFile.value(store.read(id), "progress", "gold", 0)
+
+
+func test_ch2_characters_are_kept_apart() -> void:
+	_clear_test_store()
+	var store := CharacterStore.new(STORE_TEST_FOLDER)
+	check(store.ids().is_empty() and store.last_played() == 0, "CH4 a new player has no characters")
+	store.write(1, _character_file(10))
+	store.write(2, _character_file(20))
+	store.write(10, _character_file(100))
+	check(store.ids() == [1, 2, 10] and store.next_id() == 11, "CH1 lists characters oldest first")
+	check(_gold_of(store, 1) == 10 and _gold_of(store, 2) == 20, "CH2 each keeps its own values")
+	store.account.set_value("account", "last_played", 2)
+	store.save_account()
+	check(CharacterStore.new(STORE_TEST_FOLDER).last_played() == 2, "CH1 remembers who was played last")
+	# Crash halfway through a save: only the backup is left.
+	DirAccess.rename_absolute(store.path(2), store.path(2) + SaveFile.BACKUP)
+	check(store.ids() == [1, 2, 10] and _gold_of(store, 2) == 20, "SF1 a character with only a backup is still listed")
+	_clear_test_store()
+
+
+func test_ch7_deleting_only_puts_the_file_aside() -> void:
+	_clear_test_store()
+	var store := CharacterStore.new(STORE_TEST_FOLDER)
+	for gold in [10, 20]:
+		store.write(1, _character_file(gold))
+		store.write(2, _character_file(gold))
+	check(store.remove(2) and store.ids() == [1], "CH7 a deleted character leaves the list, backup included")
+	check(FileAccess.file_exists(store.path(2) + CharacterStore.DELETED), "CH7 its file is still there")
+	check(store.next_id() == 3, "CH7 its number isn't used again")
+	_clear_test_store()
+
+
+func test_ch5_an_old_save_becomes_the_first_character_once() -> void:
+	_clear_test_store()
+	var old := _character_file(500)
+	old.set_value("progress", "player_class", "ogham_seer")
+	old.set_value("account", "fusions", {"Fire+Haste": ["plain"]})
+	old.save(STORE_TEST_FOLDER + CharacterStore.OLD_PROGRESS)
+	var looks := ConfigFile.new()
+	looks.set_value("character", "look", {"name": "Gabe"})
+	looks.set_value("character", "collection", {"feats": ["shipshape"]})
+	looks.save(STORE_TEST_FOLDER + CharacterStore.OLD_LOOK)
+	var store := CharacterStore.new(STORE_TEST_FOLDER)
+	check(store.ids() == [1] and _gold_of(store, 1) == 500, "CH5 the old progress is character 1")
+	check(store.read(1).get_value("character", "look")["name"] == "Gabe", "CH5 with its name")
+	check(store.account.get_value("account", "fusions").has("Fire+Haste"), "CH5 rune discoveries become shared")
+	check(store.account.get_value("account", "collection")["feats"] == ["shipshape"], "CH5 unlocked looks become shared")
+	check(FileAccess.file_exists(STORE_TEST_FOLDER + CharacterStore.OLD_PROGRESS), "CH5 the old file stays")
+	store.remove(1)
+	check(CharacterStore.new(STORE_TEST_FOLDER).ids().is_empty(), "CH5 it is only brought over once")
+	# A save from before character creation has no name.
+	_clear_test_store()
+	old.save(STORE_TEST_FOLDER + CharacterStore.OLD_PROGRESS)
+	store = CharacterStore.new(STORE_TEST_FOLDER)
+	check(store.read(1).get_value("character", "look")["name"] == "Ogham Seer", "CH5 a nameless save is named after its class")
+	_clear_test_store()
+
+
 ## CLAUDE.md rule 3: a boss's numbers live in its data file. Every value a script asks for
 ## must exist, and every value in the file must be used, so neither side can go stale.
 func test_boss_numbers_match_their_data() -> void:

@@ -1,7 +1,7 @@
 class_name ClassStone
 extends Interactable
-## A standing stone in the Training Yard: press E to play this class.
-## A stand-in for a character screen (one class per character is the plan).
+## A standing stone in Runewick: press E and your character becomes this class (character-select CH9).
+## For testing: one class per character is the plan.
 
 var class_id: StringName = &"stormcaller"
 var color: Color = Color(0.6, 0.8, 1.0)

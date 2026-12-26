@@ -28,15 +28,16 @@ Players arrive on the **quay** facing north, into the square.
 | Market Row | East | Two vendor stalls: the material merchant and the recipe seller. |
 | Carver's Workshop | West | The enchanting bench (salvage, learn and enchant). |
 | Dummy Yard | North-west | Training dummies and the meter board. |
+| Class Stones | North-east of the square | Switch your character's class, for testing (character-select CH9). |
 | Weekly Board | Square, beside the rune-stone | This week's goals and the weekly cache. |
 
-The Training Yard stays as a separate practice scene (class stones, tide pool, sparring partner). A portal in the Portal Circle leads to it, and it gets a portal back to Runewick.
+The Training Yard stays as a separate practice scene (tide pool, sparring partner). A portal in the Portal Circle leads to it, and it gets a portal back to Runewick.
 
 ## Requirements
 
 ### Arrival and moving around
 
-- **H1 Start in town.** GIVEN the game starts, WHEN the first scene loads, THEN the player stands on the quay in Runewick with the HUD and a short welcome line naming the places.
+- **H1 Start in town.** GIVEN a character was picked or made (character-select CH2), WHEN Runewick loads, THEN the player stands on the quay in Runewick with the HUD and a short welcome line naming the places.
 - **H2 Return home.** GIVEN a player uses a dungeon's exit portal or the Training Yard's town portal, WHEN it loads, THEN they arrive on the quay in Runewick.
 - **H3 Safe town.** GIVEN a player is in Runewick, WHEN anything runs, THEN no enemy can hurt them; only the dummies can be attacked, and Rest (C) works as anywhere else.
 - **H4 Spawn points.** GIVEN 1 to 3 players arrive together, WHEN they spawn, THEN each gets their own spawn point on the quay, so nobody spawns inside another player. The co-op work places remote players with the same list.
@@ -77,7 +78,7 @@ The workshop is the station the gearing spec's salvage and enchant rules (R5, R6
 
 ## Design (Godot)
 
-- **Scene:** `scenes/runewick.tscn` with `scripts/levels/runewick.gd`, built in code like the other levels with `Greybox`. It becomes the project's main scene. `spawn_points` is an `Array[Vector3]` and `_spawn_local_player()` is the one place the local player is created, so the co-op work can hook in.
+- **Scene:** `scenes/runewick.tscn` with `scripts/levels/runewick.gd`, built in code like the other levels with `Greybox`. The character select screen is the project's main scene and leads here. `spawn_points` is an `Array[Vector3]` and `_spawn_local_player()` is the one place the local player is created, so the co-op work can hook in.
 - **Data:** `data/hub/runewick.tres` (`HubData`): vendor stock and prices, sell prices by rarity, salvage yields by rarity, enchant recipes (slot, effect, cost), trial length, recent fights kept.
 - **Pure logic, unit tested (no scene nodes):** `Shop` (buy and sell against the bag and gold), `Workshop` (salvage, learn, enchant), `MeterBoard` (fight and trial tracking from damage events and the clock).
 - **Scene pieces:** `HubStation` (an `Interactable` that opens a window), `HubWindow` (a CanvasLayer with buttons; Esc or walking away closes it), `MeterBoardSign` (the 3D board).
@@ -98,4 +99,4 @@ The workshop is the station the gearing spec's salvage and enchant rules (R5, R6
 - [ ] Is Runewick a good name, or do you want another?
 - [ ] Gold comes only from selling to vendors for now. Should bosses drop gold too?
 - [ ] Enchants are stored on the gear but don't change combat numbers yet, because combat still uses the F7 test gear level. Wire them in when gear stats drive combat?
-- [ ] Should the Training Yard's class stones move into Runewick (until a character screen exists)?
+- [x] Should the Training Yard's class stones move into Runewick? Yes (Gabriel, 2026-12-25).

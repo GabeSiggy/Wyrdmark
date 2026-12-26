@@ -4,9 +4,9 @@ Dec 25, 2026. Written with the code during the repo clean-up Gabriel asked for. 
 
 ## Overview
 
-The game keeps three small files on the player's PC: progress (`wyrdmark_save.cfg`), settings, and character looks. Before this spec, a crash while saving or one damaged file could wipe your progress, and running the tests on your own PC could overwrite your real save.
+The game keeps small files on the player's PC: one per character, one for what all characters share, and settings (`specs/character-select` lists them). Before this spec, a crash while saving or one damaged file could wipe your progress, and running the tests on your own PC could overwrite your real save.
 
-**Out of scope:** several save slots, cloud saves, and saves you can move between PCs.
+**Out of scope:** cloud saves, and saves you can move between PCs.
 
 ## Words used here
 
@@ -23,7 +23,7 @@ The game keeps three small files on the player's PC: progress (`wyrdmark_save.cf
 
 ## Design
 
-- All of it lives in `scripts/core/save_file.gd` (`SaveFile`). `Game`, `Settings` and `Cosmetics` save and load only through it.
+- All of it lives in `scripts/core/save_file.gd` (`SaveFile`). `CharacterStore` and `Settings` save and load only through it.
 - `SaveFile.is_test_run()` is the one place that decides whether this is a test (SF5). As a second safety net, `tests/check.sh` gives every test its own empty save folder.
 
 **For new features:** to save something new, read it with `SaveFile.value(...)` and a default. Don't open a `ConfigFile` yourself.

@@ -51,6 +51,7 @@ heroes-seer|$YARD|--autotest=heroes --class=ogham_seer
 hub|res://scenes/runewick.tscn|--autotest=hub
 moor|res://scenes/cairnmoor.tscn|--autotest=moor
 cosmetics|res://scenes/character_creation.tscn|--autotest=cosmetics
+characters|res://scenes/character_select.tscn|--autotest=characters
 "
 
 # Runs one command with its own save folder and reports ok or FAIL.

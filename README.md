@@ -10,7 +10,7 @@ Right now it contains a playable prototype:
   - **Barrow Knight** (tank): getting hit builds Grit; spend it to heal. Big two-handed swings and lifesteal.
   - **Ogham Seer** (healer): aim sling stones that heal allies and hurt enemies, and raise standing stones that pulse.
 - **A Bog Yard** test room for dungeon 2 (Wispmire Hollow): fog that limits targeting, peat that stops lightning from arcing, and Mire Grip. Enter it from the green portal on the east side of the Training Yard.
-- **A Training Yard** with training dummies, sparring dummies that hit back, a sparring partner who needs healing, a tide pool, class stones for switching class, a **Group Drill** stone that adds stand-in party members so you can practise tanking or healing, and a damage and healing meter.
+- **A Training Yard** with training dummies, sparring dummies that hit back, a sparring partner who needs healing, a tide pool, a **Group Drill** stone that adds stand-in party members so you can practise tanking or healing, and a damage and healing meter.
 - **Runewick**, the hub town where you start: shops, the workshop, damage dummies and portals to everything.
 - **Cairnmoor**, a small open zone where events start on their own and rain squalls Soak anyone in the open.
 - **Saltgrave Barrow**, the whole v1 dungeon as a greybox (plain shapes, no art yet): trash packs, the rising tide, the Stonecircle event, all three bosses (Brannoc, Morrigh, Hrafnkel), feats, Wyrd luck and loot rolls. Solo or online co-op, Normal or a Mark (difficulty tiers 1 to 10 with a par timer and weekly affixes; pick one at the Mark Stone next to the red portal).
@@ -26,9 +26,10 @@ You only need to do steps 1 to 3 once.
 1. **Install Godot 4.8.** Go to <https://godotengine.org/download/windows/> and download **Godot Engine 4.8** (the normal version, not the ".NET" one). It is a zip with a single program inside. Unzip it anywhere, for example `C:\Godot`. There is no installer; you just run the `.exe`.
 2. **Get this repo onto your PC.** The easiest way is GitHub Desktop (<https://desktop.github.com/>): sign in, choose *File > Clone repository*, pick `GabeSiggy/Wyrdmark`, and choose a folder. Then switch to the branch of the pull request you want to try (top bar, *Current branch*). Without GitHub Desktop: on the GitHub page click the green **Code** button, then **Download ZIP**, and unzip it.
 3. **Open the project in Godot.** Start Godot. In the Project Manager click **Import**, browse to the repo folder, select the file `project.godot`, and click **Import** (or *Import & Edit*). The first open takes a minute while Godot prepares files.
-4. **Play.** Press **F5** (or the ▶ play button at the top right). The game starts on the quay of **Runewick**, the harbour hub town. Walk north (W) through Rune Square to the **Portal Circle** and press **E** at a portal to enter Saltgrave Barrow. When you clear it, its exit portal brings you back to Runewick. The sandy portal on the right leads to **Cairnmoor**, a small open zone with events that start on their own (spec: `specs/cairnmoor/spec.md`).
+4. **Play.** Press **F5** (or the ▶ play button at the top right). The first time, you make a character. After that the game starts on a list of your characters: pick one and press **Play**. You arrive on the quay of **Runewick**, the harbour hub town. Walk north (W) through Rune Square to the **Portal Circle** and press **E** at a portal to enter Saltgrave Barrow. When you clear it, its exit portal brings you back to Runewick. The sandy portal on the right leads to **Cairnmoor**, a small open zone with events that start on their own (spec: `specs/cairnmoor/spec.md`).
 5. **Look around town.** East is **Market Row** (buy materials and recipes, sell spare gear for gold). West is the **Carver's Workshop** (salvage gear, learn recipes, enchant gear). North-west is the **Dummy Yard**: hit the dummies and watch the big meter board; press **E** at the board for a 60 second damage trial. The **Weekly Board** stands by the rune-stone. Windows close with **Esc** or by walking away.
-6. **Pick a class.** Take the **Training Yard** portal (left of the Portal Circle). Three glowing **class stones** stand there. Walk up to one and press **E** to become that class. The game remembers your pick. (This stands in for a character screen until characters exist.) The yard's **Return to Runewick** portal takes you back.
+6. **Make another character.** Press **Esc**, click **Change character**, then **New character**. Each character has their own name, look, class, gear and gold. To only try a class for a moment, use the three glowing **class stones** north-east of Rune Square: walk up to one and press **E**. That changes the class of the character you are playing.
+7. **Practise.** The **Training Yard** portal (left of the Portal Circle) leads to dummies, a sparring partner and the tutorial. Its **Return to Runewick** portal takes you back.
 
 To stop the game, close its window or press **F8** in the editor.
 
@@ -47,7 +48,7 @@ To stop the game, close its window or press **F8** in the editor.
 | Tab | Next enemy in front of you |
 | Left click | Lock onto what you click (or what's under the crosshair in action camera) |
 | Y | Switch targeting: "locked target first" (default) or "crosshair first" |
-| Esc | Clear target / leave action camera. With nothing to clear, opens the **menu**: **Exit to hub** (back to Runewick), settings, sound volume, key rebinding, UI scale, controller, colour-blind telegraphs and the tutorial |
+| Esc | Clear target / leave action camera. With nothing to clear, opens the **menu**: **Exit to hub** (back to Runewick), **Change character**, settings, sound volume, key rebinding, UI scale, controller, colour-blind telegraphs and the tutorial |
 | C | Rest: sit down to eat and drink. Out of combat only; moving or getting hit stands you up |
 | B | Open your bag (boss loot is saved here) |
 | P | Open your **loadout**: pick which abilities sit on your bar, switch between 3 saved loadouts, copy or load a build code |
@@ -174,7 +175,7 @@ What works in a party today, and what doesn't yet, is in `specs/online-coop/spec
 | --- | --- |
 | `docs/` | The game vision, the SDD guide, the decision log, the ideas backlog and **`ASSUMPTIONS.md`** (every call made without you, to review) |
 | `specs/` | Feature specs: classes and combat, gearing, Saltgrave Barrow, the hub town, and `prototype-v0` (what this build covers) |
-| `scenes/` | The Godot scenes: `runewick.tscn` (hub town, the first scene), `training_yard.tscn` and `saltgrave_barrow.tscn` |
+| `scenes/` | The Godot scenes: `character_select.tscn` (the first scene), `runewick.tscn` (hub town), `training_yard.tscn` and `saltgrave_barrow.tscn` |
 | `scripts/` | All the code, in typed GDScript, grouped by `combat`, `player`, `enemies`, `bosses`, `dungeon`, `ui`, `levels`, `core` |
 | `data/` | **Tuning numbers.** Abilities, enemies, bosses, loot and scaling as `.tres` files. Change numbers here, not in code |
 | `tests/` | Unit tests and self-playing test scripts |

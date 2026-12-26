@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_opt")
+max_characters = 10
 name_min_length = 3
 name_max_length = 16
 builds = PackedStringArray("Slim", "Standard", "Broad")
