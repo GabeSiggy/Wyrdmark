@@ -1,6 +1,6 @@
 # Review: every character and weapon
 
-**Kind:** review. **Status:** open
+**Kind:** review. **Status:** answered
 
 **What:** the 23 new characters and seven weapons. Each has a picture (front, back and close) and a note on its idea in `art/design-notes/`: `classes.md`, `weapons.md`, `saltgrave.md`, `wispmire.md` and `townsfolk.md`. The three old bosses are not part of this, because they will be rebuilt.
 
