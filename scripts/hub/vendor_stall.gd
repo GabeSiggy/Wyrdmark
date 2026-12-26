@@ -48,7 +48,7 @@ func _ready() -> void:
 		s.box(Vector3(0.42, 0.55, 0.08), Vector3(0.1, 1.28, 0.18), Props.STONE, Vector3(-14, 0, 0), Vector2(0.8, 1.0))
 		s.layer = Sculpt.Layer.GLOW
 		s.begin(Vector3(0.1, 1.1, 0.29), 0.0, 1.0, Vector2(-14, 0))
-		RuneShapes.rune(s, 4, Vector3.ZERO, 0.34, Color(1.0, 0.65, 0.3), 0.14)
+		VowMarks.mark(s, 4, Vector3.ZERO, 0.34, Color(1.0, 0.65, 0.3), 0.1)
 		s.end()
 		s.layer = Sculpt.Layer.SOLID
 	else:

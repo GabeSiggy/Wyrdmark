@@ -1927,6 +1927,23 @@ func test_hc3_old_saves_keep_their_items() -> void:
 	check(ShownNames.of("Wreckwalker Boots") == "Wreckwalker Boots", "HC2 a name that isn't listed stays the same")
 
 
+func test_hc7_vow_marks_come_from_the_data_file() -> void:
+	var table := load("res://data/runes/rune_table.tres") as RuneTable
+	var marks: Array = ((load(VowMarks.PATH) as JSON).data as Dictionary)["marks"]
+	var named := marks.map(func(m: Dictionary) -> String: return m["vow"])
+	for r in table.runes:
+		check(r["name"] in named, "HC7 the %s vow has its own mark" % r["name"])
+	check(VowMarks.all.size() == marks.size(), "HC7 every mark can be drawn (%d)" % VowMarks.all.size())
+	var seen := {}
+	var inside := true
+	for strokes: Array in VowMarks.all:
+		seen[str(strokes)] = true
+		for st: Array in strokes:
+			inside = inside and (absf(st[0]) <= 0.5 and absf(st[2]) <= 0.5 and st[1] >= -0.2 and st[1] <= 1.1 and st[3] >= -0.2 and st[3] <= 1.1)
+	check(inside, "HC7 every stroke stays in its box")
+	check(seen.size() == marks.size(), "HC7 no two marks are the same")
+
+
 func test_hc4_renamed_items_still_exist() -> void:
 	var text := ""
 	for path: String in ["res://data/dungeons/saltgrave/loot.tres", "res://data/hub/runewick.tres"]:

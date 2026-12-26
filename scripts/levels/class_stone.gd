@@ -14,7 +14,7 @@ func _ready() -> void:
 	Scenery.block_round(self, 0.7, 3.0, Vector3.ZERO)
 	var s := Sculpt.new(hash(class_id) % 1000)
 	s.cyl(1.35, 1.2, 0.1, Vector3.ZERO, Props.STONE.darkened(0.15), 9)
-	Props.standing_stone(s, Vector3.ZERO, 3.2, 1.35, Props.STONE.lightened(0.03), "runes", color)
+	Props.standing_stone(s, Vector3.ZERO, 3.2, 1.35, Props.STONE.lightened(0.03), "vows", color)
 	# Each class leaves its own mark at the foot of its stone.
 	match class_id:
 		&"barrow_knight":

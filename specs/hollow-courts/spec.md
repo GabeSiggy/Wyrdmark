@@ -80,7 +80,7 @@ Other names follow the same pattern: Vowburst, Vow Circlet, Vow-Eater Violet. Th
 
 ![Twelve vow marks](vow-marks.png)
 
-Every mark is a stem with a **crown** (moon, open ring, spiral or antler), one to three **tally notches**, and a foot. There is one for each of the ten vows and two spare. The shapes are in `vow-marks.json`, so the game and the Blender scripts can draw the same ones. The shapes are [Guess].
+Every mark is a stem with a **crown** (moon, open ring, spiral or antler), one to three **tally notches**, and a foot. There is one for each of the ten vows and two spare. The shapes are in `data/vow_marks.json`, so the game and the Blender scripts can draw the same ones. The shapes are [Guess].
 
 They are original. Don't add real Norse runes. Some of those are also used today as hate symbols, so a new mark must not look like one.
 
@@ -122,7 +122,7 @@ They are original. Don't add real Norse runes. Some of those are also used today
 - Enemy, boss and zone names are already display text in data files, so those change in place.
 - Fixed sentences in scripts change in place.
 - Friends playing together must run the same version (the co-op version went up by one). Names of loot sent between players stay the saved ones, so nothing else changes in co-op.
-- Letters: the game's stroke list in `scripts/scenery/runes.gd` and the one in the Blender scripts are both replaced by `vow-marks.json`, moved to `data/`.
+- Letters: `scripts/scenery/vow_marks.gd` (`VowMarks`) reads `data/vow_marks.json` and draws the marks. Blender scripts should read the same file. The three old boss models still have older shapes until they are rebuilt (HC-T6).
 
 ## Tasks
 
@@ -130,7 +130,7 @@ One at a time, in this order.
 
 1. **HC-T1** This spec, the vision, the naming rule and the decision log. Done with this pull request.
 2. **HC-T2** Words: `ShownNames`, every shown "rune" and the new names. Tested with an old bag. (HC1 to HC5) Done.
-3. **HC-T3** Letters: vow marks in the game. (HC6, HC7)
+3. **HC-T3** Letters: vow marks on every stone, wall, portal, bench and banner in the game. (HC6, HC7) Done, except on models made in Blender (HC-T6).
 4. **HC-T4** Hawmoor rebuilt around the Oathtree, and the training yard. (HC8 to HC10)
 5. **HC-T5** Saltgrave's cove and the fallen bell, then the rest of the route. Then Wispmire's drowned longship becomes a ferry landing. (HC8 to HC10)
 6. **HC-T6** New enemy, townsfolk and class models, each from its own spec (`specs/models-telegraphs`, `specs/hub-town`). (HC8)

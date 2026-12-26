@@ -140,7 +140,7 @@ func _drill_ground() -> void:
 		s.cyl(0.24, 0.23, 0.32 + s.rng.randf() * 0.12, p, s.vary(Props.WOOD, 0.12), 7)
 	# Rune-stones at the corners (they line up with the collision in training_yard.gd).
 	for p: Vector3 in [Vector3(-14, 0, -14), Vector3(14, 0, -14), Vector3(-18, 0, 6), Vector3(18, 0, 6)]:
-		Props.standing_stone(s, p, 4.0, 1.6, Props.STONE.lightened(0.05), "runes", Props.RUNE_BLUE, rad_to_deg(atan2(-p.x, 10.0 - p.z)))
+		Props.standing_stone(s, p, 4.0, 1.6, Props.STONE.lightened(0.05), "vows", Props.RUNE_BLUE, rad_to_deg(atan2(-p.x, 10.0 - p.z)))
 		Props.rocks(s, p + Vector3(1.1, 0, -0.5), 0.35, 3)
 	for p: Array in [[Vector3(-11, 0, 0.4), 55], [Vector3(11.4, 0, -10.5), -80], [Vector3(-11.5, 0, -9.0), 80]]:
 		Props.weapon_rack(s, p[0], p[1])

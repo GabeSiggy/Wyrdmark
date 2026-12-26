@@ -37,7 +37,7 @@ func _ready() -> void:
 	s.box(Vector3(1.6, 0.2, 0.18), Vector3(0, 0.08, 1.25), stone)
 	Props.standing_stone(s, Vector3(0, 0, -1.25), 1.5, 1.15, stone.lightened(0.05), "", Color.WHITE, 0.0, Vector2(randf_range(-6, 3), randf_range(-5, 5)))
 	s.layer = Sculpt.Layer.GLOW
-	RuneShapes.rune(s, randi() % 12, Vector3(0, 0.55, -0.85), 0.5, Color(0.8, 0.78, 0.62) if is_hand_grave else Color(0.35, 0.75, 0.55))
+	VowMarks.mark(s, randi() % 12, Vector3(0, 0.55, -0.85), 0.5, Color(0.8, 0.78, 0.62) if is_hand_grave else Color(0.35, 0.75, 0.55))
 	s.commit(self, 0.0, 0.9)
 	if is_hand_grave:
 		for i in 3:

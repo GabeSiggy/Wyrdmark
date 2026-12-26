@@ -54,7 +54,7 @@ static func rocks(s: Sculpt, at: Vector3, r: float, count: int, color: Color = S
 		rock(s, at + Vector3(cos(a) * d, 0, sin(a) * d), r * k, s.vary(color, 0.1))
 
 
-## A rough standing stone. `face` cuts runes ("runes"), Ogham ("ogham") or nothing into +z.
+## A rough standing stone. `face` cuts vow marks ("vows"), Ogham ("ogham") or nothing into +z.
 static func standing_stone(s: Sculpt, at: Vector3, height: float, width: float, color: Color = STONE, face: String = "", glow: Color = RUNE_BLUE, turn: float = 0.0, lean: Vector2 = Vector2.ZERO) -> void:
 	s.begin(at, turn, 1.0, lean)
 	var depth := width * 0.62
@@ -68,13 +68,13 @@ static func standing_stone(s: Sculpt, at: Vector3, height: float, width: float, 
 		s.layer = Sculpt.Layer.GLOW
 		var z := depth * 0.5 + 0.03
 		if face == "ogham":
-			RuneShapes.ogham(s, Vector3(0, height * 0.2, z), height * 0.6, glow, width * 0.17)
+			VowMarks.ogham(s, Vector3(0, height * 0.2, z), height * 0.6, glow, width * 0.17)
 		else:
 			var n := clampi(int(height / 1.1), 2, 5)
 			var h := height * 0.62 / n
 			var first := s.rng.randi_range(0, 11)
 			for i in n:
-				RuneShapes.rune(s, first + i * 5, Vector3(0, height * 0.2 + i * h, z), h * 0.76, glow)
+				VowMarks.mark(s, first + i * 5, Vector3(0, height * 0.2 + i * h, z), h * 0.76, glow)
 		s.layer = Sculpt.Layer.SOLID
 	s.end()
 
@@ -145,7 +145,7 @@ static func rubble(s: Sculpt, at: Vector3, spread: float, count: int, color: Col
 		s.box(Vector3(k * 1.3, k * 0.7, k), at + Vector3(cos(a) * d, k * 0.25, sin(a) * d), s.vary(color, 0.1), Vector3(s.rng.randf_range(-14, 14), s.rng.randf() * 360.0, s.rng.randf_range(-14, 14)))
 
 
-## A pillar of stacked stone drums with a base, a capital and a band of carved runes.
+## A pillar of stacked stone drums with a base, a capital and a band of vow marks.
 static func pillar(s: Sculpt, at: Vector3, height: float, r: float, color: Color = STONE, glow: Color = Color(0, 0, 0, 0), broken: bool = false) -> void:
 	s.begin(at)
 	s.box(Vector3(r * 2.9, 0.35, r * 2.9), Vector3(0, 0.17, 0), color.darkened(0.1), Vector3.ZERO, Vector2(0.94, 0.94))
@@ -163,7 +163,7 @@ static func pillar(s: Sculpt, at: Vector3, height: float, r: float, color: Color
 		s.layer = Sculpt.Layer.GLOW
 		for i in 4:
 			s.begin(Vector3.ZERO, i * 90.0 + 22.5)
-			RuneShapes.rune(s, i * 3 + int(absf(at.z)), Vector3(0, minf(1.7, height * 0.35), r * 0.94), 0.7, glow)
+			VowMarks.mark(s, i * 3 + int(absf(at.z)), Vector3(0, minf(1.7, height * 0.35), r * 0.94), 0.7, glow)
 			s.end()
 		s.layer = Sculpt.Layer.SOLID
 	s.end()
@@ -451,7 +451,7 @@ static func sack(s: Sculpt, at: Vector3, size: float = 1.0, color: Color = CLOTH
 	s.end()
 
 
-## A wicker basket heaped with something (fish, apples, runestones).
+## A wicker basket heaped with something (fish, apples, stones).
 static func basket(s: Sculpt, at: Vector3, fill: Color, size: float = 1.0) -> void:
 	s.begin(at, 0.0, size)
 	s.place(&"basket", 0, Transform3D(Basis.from_scale(Vector3(1.9, 2.2, 1.9)), Vector3.ZERO))
@@ -620,7 +620,7 @@ static func banner(s: Sculpt, at: Vector3, turn: float, width: float, height: fl
 		for x: float in [-h, h - 0.1]:
 			s.quad(Vector3(x, y1, 0.01), Vector3(x + 0.1, y1, 0.01), Vector3(x + 0.1, y0, 0.01), Vector3(x, y0, 0.01), trim)
 	if mark >= 0:
-		RuneShapes.rune(s, mark, Vector3(0, -height * 0.62, 0.02), height * 0.42, trim, 0.14)
+		VowMarks.mark(s, mark, Vector3(0, -height * 0.62, 0.02), height * 0.42, trim, 0.1)
 	s.sway(0.0)
 	s.layer = Sculpt.Layer.SOLID
 	s.end()
@@ -829,7 +829,7 @@ static func longhouse(s: Sculpt, at: Vector3, turn: float, size: Vector3, shield
 	s.box(Vector3(0.75, 2.1, 0.1), Vector3(-0.62, 1.08, hz + 0.42), wall.lightened(0.05), Vector3(0, -62, 0))
 	s.layer = Sculpt.Layer.GLOW
 	s.quad(Vector3(-0.75, 0.05, hz - 0.02), Vector3(0.75, 0.05, hz - 0.02), Vector3(0.75, 2.2, hz - 0.02), Vector3(-0.75, 2.2, hz - 0.02), Color(0.3, 0.13, 0.04))
-	RuneShapes.row(s, s.rng.randi_range(0, 11), 5, Vector3(0, 2.27, hz + 0.33), 0.18, 0.32, LANTERN)
+	VowMarks.row(s, s.rng.randi_range(0, 11), 5, Vector3(0, 2.27, hz + 0.33), 0.18, 0.32, LANTERN)
 	# Two small windows.
 	for x: float in [-hx * 0.62, hx * 0.62]:
 		s.quad(Vector3(x - 0.3, 1.25, hz + 0.06), Vector3(x + 0.3, 1.25, hz + 0.06), Vector3(x + 0.3, 1.8, hz + 0.06), Vector3(x - 0.3, 1.8, hz + 0.06), Color(0.8, 0.44, 0.16))
@@ -858,14 +858,14 @@ static func gateway(s: Sculpt, at: Vector3, gap: float, height: float, color: Co
 		s.layer = Sculpt.Layer.GLOW
 		for f: float in [0.0, 180.0]:
 			s.begin(Vector3(side * (gap * 0.5 + 0.55), 0, 0), f)
-			RuneShapes.ogham(s, Vector3(0, height * 0.2, thick * 0.54), height * 0.6, glow, 0.2)
+			VowMarks.ogham(s, Vector3(0, height * 0.2, thick * 0.54), height * 0.6, glow, 0.2)
 			s.end()
 		s.layer = Sculpt.Layer.SOLID
 	s.box(Vector3(gap + 3.2, 1.0, thick * 1.15), Vector3(0, height + 0.5, 0), color.lightened(0.04), Vector3(0, 0, 0.6), Vector2(0.96, 0.9))
 	s.layer = Sculpt.Layer.GLOW
 	for f: float in [0.0, 180.0]:
 		s.begin(Vector3.ZERO, f)
-		RuneShapes.row(s, 3, maxi(3, int(gap / 1.3)), Vector3(0, height + 0.22, thick * 0.585), 0.55, 1.1, glow)
+		VowMarks.row(s, 3, maxi(3, int(gap / 1.3)), Vector3(0, height + 0.22, thick * 0.585), 0.55, 1.1, glow)
 		s.end()
 	s.layer = Sculpt.Layer.SOLID
 	s.end()
@@ -1093,7 +1093,7 @@ static func sarcophagus(s: Sculpt, at: Vector3, turn: float, color: Color, glow:
 		s.layer = Sculpt.Layer.GLOW
 		for side: float in [-90.0, 90.0]:
 			s.begin(Vector3.ZERO, side)
-			RuneShapes.row(s, 2, 5, Vector3(0, 0.36, 0.7), 0.38, 0.45, glow)
+			VowMarks.row(s, 2, 5, Vector3(0, 0.36, 0.7), 0.38, 0.45, glow)
 			s.end()
 		s.layer = Sculpt.Layer.SOLID
 	s.end()

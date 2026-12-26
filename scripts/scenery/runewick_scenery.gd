@@ -153,7 +153,7 @@ func _square() -> void:
 		var a := TAU * (i + 0.5) / 12.0
 		var pen := s.pen
 		s.pen = Transform3D(Basis(Vector3.UP, -a - PI * 0.5) * Basis(Vector3.RIGHT, -PI * 0.5), Vector3(cos(a) * 3.35, 0.1, sin(a) * 3.35))
-		RuneShapes.rune(s, i, Vector3.ZERO, 0.6, Props.RUNE_BLUE)
+		VowMarks.mark(s, i, Vector3.ZERO, 0.6, Props.RUNE_BLUE)
 		s.pen = pen
 	s.layer = Sculpt.Layer.SOLID
 	# The stone itself, carved on all four sides.
@@ -162,7 +162,7 @@ func _square() -> void:
 	for f in 2:
 		s.begin(Vector3.ZERO, f * 180.0)
 		for i in 5:
-			RuneShapes.rune(s, i * 2 + f, Vector3(0, 1.35 + i * 0.84, 0.76 - i * 0.045), 0.62, Props.RUNE_BLUE, 0.13)
+			VowMarks.mark(s, i * 2 + f, Vector3(0, 1.35 + i * 0.84, 0.76 - i * 0.045), 0.62, Props.RUNE_BLUE, 0.1)
 		# A serpent band winding round the runes, as on Viking rune-stones.
 		for side: float in [-1.0, 1.0]:
 			var last := Vector3.ZERO
@@ -226,7 +226,7 @@ func _portal_circle() -> void:
 		var a := PI + PI * i / 8.0
 		var at := c + Vector3(cos(a) * 12, 0, sin(a) * 6 - 1)
 		var turn := rad_to_deg(atan2(-at.x, -26.0 - at.z + 8.0))
-		Props.standing_stone(s, at, 3.6 + (i % 2) * 1.0, 1.25, Props.STONE, "ogham" if i % 2 == 0 else "runes", Color(0.45, 0.95, 0.75), turn, Vector2(s.rng.randf_range(-3, 3), s.rng.randf_range(-3, 3)))
+		Props.standing_stone(s, at, 3.6 + (i % 2) * 1.0, 1.25, Props.STONE, "ogham" if i % 2 == 0 else "vows", Color(0.45, 0.95, 0.75), turn, Vector2(s.rng.randf_range(-3, 3), s.rng.randf_range(-3, 3)))
 	# Two trilithons (stone doorways) crown the back of the ring.
 	for x: float in [-4.6, 4.6]:
 		s.begin(c + Vector3(x, 0, -8.6), -x * 2.0)
@@ -302,7 +302,7 @@ func _workshop() -> void:
 	Props.urn(s, Vector3(2.7, 0, -1.35), 0.7, Color(0.36, 0.38, 0.42))
 	s.end()
 	# Stones waiting to be carved, outside.
-	Props.standing_stone(s, c + Vector3(-9.4, 0, 1.2), 2.2, 0.95, Props.STONE.lightened(0.08), "runes", Props.RUNE_BLUE, 25)
+	Props.standing_stone(s, c + Vector3(-9.4, 0, 1.2), 2.2, 0.95, Props.STONE.lightened(0.08), "vows", Props.RUNE_BLUE, 25)
 	Props.standing_stone(s, c + Vector3(-10.6, 0, 0.0), 1.7, 0.9, Props.STONE.lightened(0.12), "", Props.RUNE_BLUE, -10, Vector2(-14, 0))
 	Props.rubble(s, c + Vector3(-9.6, 0, 2.5), 1.0, 7)
 	Props.woodpile(s, c + Vector3(5.2, 0, -0.6), 90, 5, 4)

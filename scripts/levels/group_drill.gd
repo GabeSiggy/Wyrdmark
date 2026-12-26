@@ -32,7 +32,7 @@ func _ready() -> void:
 	Scenery.block_round(self, 0.8, 3.2, Vector3.ZERO)
 	var s := Sculpt.new(33)
 	var gold := Color(1.0, 0.78, 0.36)
-	Props.standing_stone(s, Vector3.ZERO, 3.6, 1.5, Props.STONE, "runes", gold)
+	Props.standing_stone(s, Vector3.ZERO, 3.6, 1.5, Props.STONE, "vows", gold)
 	# Three shields for the three roles.
 	for i in 3:
 		var c: Color = [Color(0.25, 0.4, 0.6), Color(0.35, 0.55, 0.3), Color(0.65, 0.25, 0.2)][i]
