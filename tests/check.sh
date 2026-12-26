@@ -16,12 +16,19 @@ rm -rf "$LOGS" && mkdir -p "$LOGS"
 
 BARROW=res://scenes/saltgrave_barrow.tscn
 YARD=res://scenes/training_yard.tscn
+HOLLOW=res://scenes/wispmire_hollow.tscn
 # name | scene | test and its settings
 TESTS="
 dungeon|$BARROW|--autotest=dungeon
 dungeon-knight|$BARROW|--autotest=dungeon --class=barrow_knight
 dungeon-seer|$BARROW|--autotest=dungeon --class=ogham_seer
 dungeon-five|$BARROW|--autotest=dungeon --party=5
+hollow|$HOLLOW|--autotest=wispmire
+hollow-knight|$HOLLOW|--autotest=wispmire --class=barrow_knight
+hollow-seer|$HOLLOW|--autotest=wispmire --class=ogham_seer
+hollow-five|$HOLLOW|--autotest=wispmire --party=5
+bog-moves|$HOLLOW|--autotest=bog_moves
+bog-moves-three|$HOLLOW|--autotest=bog_moves --party=3
 group-moves|$BARROW|--autotest=group_moves --party=3
 fixes|$BARROW|--autotest=fixes
 marks|$BARROW|--autotest=marks --mark=7 --affixes=hardened,rallying,runeburst,wyrdfall,downpour
@@ -67,7 +74,7 @@ start-shingle|$BARROW|--autotest=starts --start=shingle
 scenery-ship|$BARROW|--autotest=scenery --start=ship
 scenery-camp|$BARROW|--autotest=scenery --start=camp
 scenery-bog|res://scenes/bog_yard.tscn|--autotest=scenery
-scenery-hollow|res://scenes/wispmire_hollow.tscn|--autotest=scenery
+scenery-hollow|$HOLLOW|--autotest=scenery
 moor|res://scenes/cairnmoor.tscn|--autotest=moor
 cosmetics|res://scenes/character_creation.tscn|--autotest=cosmetics
 characters|res://scenes/character_select.tscn|--autotest=characters
@@ -100,7 +107,7 @@ while IFS='|' read -r name scene args; do
 done <<< "$TESTS" | xargs -0 -r -P "$JOBS" -I{} bash -c '{}'
 
 # These start several copies of the game that talk to each other in real time, so they run alone.
-for mode in duo full boss moor exit; do
+for mode in duo full boss bog moor exit; do
   want "coop-$mode" && run_one "coop-$mode" bash tests/coop_test.sh $mode
 done
 

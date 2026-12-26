@@ -79,7 +79,7 @@ The old flat-coloured low-poly look is gone.
 - **E18 Six ways in** (2026-12-25). GIVEN any of the barrow's six starting spots, THEN it has its own landmark and light, and only that spot's areas are built, so the other five cost nothing.
 - **E19 Mountains** (Gabriel, 2026-12-25: "more detail"). GIVEN a far mountain, THEN it is a range and not a cone: jagged crests, shoulders, gullies and ridges, dark rock on steep faces, snow by height and slope, and woods at its foot where the land is green.
 - **E14 Readable bog ground.** GIVEN a bog, THEN peat is dark brown, pools are dark water with reeds, and stone is pale flagstones.
-- **E15 Wispmire walk-through.** GIVEN the Wispmire portal in Runewick, WHEN a player walks in, THEN they can walk the whole route, from the Mirefoot to the Court Under the Hill, with bog ground and fog working and no enemies. A portal at each end leads home. \[Guess: sizes are a first try and may change when the fights are built.\]
+- **E15 Wispmire walk-through.** GIVEN the Wispmire portal in Runewick, WHEN a player walks in, THEN they can walk the whole route, from the Mirefoot to the Court Under the Hill, with bog ground and fog working. Its enemies and bosses are in since 2026-12-26 (Wispmire spec, WT3 to WT8). A portal at each end leads home. \[Guess: sizes are a first try and may change when the fights are built.\]
 
 ## Quality bar
 
@@ -129,6 +129,6 @@ Dec 25, 2026. Checked against the design review and level design checklists of [
 - [ ] Runewick is always dusk with northern lights. Keep it, or should it be daytime?
 - [ ] The barrow is open to the sky, so the camera never bumps into a roof. Would you rather have a closed, darker barrow with a camera that zooms in?
 - [x] Is the low-poly look right? **Gabriel, 2026-12-25: no, semi-realistic.** Built with free scans.
-- [ ] Wispmire Hollow is open to walk through. Keep it open, or close it until its fights exist?
+- [x] Wispmire Hollow is open to walk through. Keep it open, or close it until its fights exist? **Its fights exist since 2026-12-26, so it stays open.**
 - [ ] Is Cairnmoor next, or sounds, or more detail in one place you like?
 - [ ] How does it run on your gaming PC? It was only tested without a real graphics card.

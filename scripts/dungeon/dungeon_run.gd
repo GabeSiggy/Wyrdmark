@@ -1,9 +1,19 @@
 class_name DungeonRun
 extends Node
-## Run state for Saltgrave Barrow: sections, checkpoints, wipes, the clear timer,
-## feats and Wyrd luck, loot, the tide in each area and the Causeway waves.
+## Run state for one dungeon: sections, checkpoints, wipes, the clear timer, feats and Wyrd luck, and
+## loot. Each dungeon has a small script on top that fills in what is its own: SaltgraveRun, WispmireRun.
 
-const FEATS := SaltgraveFeats.FEATS
+## Set by each dungeon in _init().
+var dungeon_id: StringName = &""
+var title: String = ""
+var level_path: String = ""
+var loot_path: String = ""
+## Killing this boss ends the run.
+var final_boss: StringName = &""
+## What testing keys turn off, for the tracker.
+var assisted_note: String = "the Mark timer is off"
+## Feat id -> [name, how to get it].
+var feat_book: Dictionary = {}
 
 var sections: Array[Dictionary] = []
 var checkpoint: Vector3
@@ -14,16 +24,13 @@ var bosses: Array[BossBase] = []
 var feats: Dictionary = {}
 var start_time: float = 0.0
 var end_time: float = -1.0
-## Driftwood and debris tops: a player standing on one is safe from Causeway waves.
-var wave_shelters: Array[AABB] = []
 ## Every item won this run, as BBCode lines, for the end-of-run screen.
 var run_loot: Array[String] = []
 var deaths: int = 0
 var assisted: bool = false
-var seers_blessing: bool = false
+## A buff won in this run that comes back when you stand up after dying (Seer's Blessing, Lanternlight).
+var blessing: StringName = &""
 var current_section: int = -1
-var stair_water: WaterZone
-var _wave_timer: float = 12.0
 ## Mark ladder (specs/mark-ladder/spec.md): par time, the Mark gain when the run ends, the live affixes.
 var par_seconds: float = 0.0
 var upgrade: int = 0
@@ -41,18 +48,17 @@ var _down_timer: float = -1.0
 func _ready() -> void:
 	add_to_group(&"dungeon_run")
 	_rng.randomize()
-	loot_table = load("res://data/dungeons/saltgrave/loot.tres")
+	loot_table = load(loot_path)
 	start_time = now()
 	Cosmetics.start_run()
-	for id in FEATS:
+	for id in feat_book:
 		feats[id] = &"open"
-	if Game.party_size == 1:
-		feats[&"restless_no_more"] = &"n/a"
+	_start_feats()
 	var dd := Game.dungeon_data()
 	start = StartPicker.by_id(dd.starts, Game.forced_start)
 	if start.is_empty():
 		start = StartPicker.pick(dd.starts, Game.party_size, Game.level_seed)
-	par_seconds = Game.ladder.par_for(&"saltgrave") + float(start["extra_seconds"])
+	par_seconds = Game.ladder.par_for(dungeon_id) + float(start["extra_seconds"])
 	assisted = Game.start_was_forced_by_key()
 	affix_director = AffixDirector.new()
 	affix_director.name = "AffixDirector"
@@ -113,11 +119,6 @@ func add_gate(g: RouteGate, section: Dictionary) -> void:
 	section["gates"].append(g)
 
 
-## The Low Tide feat's limit for this start (D47).
-func low_tide_limit() -> float:
-	return Game.dungeon_data().low_tide_seconds + float(start["extra_seconds"])
-
-
 func feats_done() -> int:
 	var n := 0
 	for id in feats:
@@ -130,13 +131,13 @@ func complete_feat(id: StringName) -> void:
 	if feats.get(id) == &"open":
 		feats[id] = &"done"
 		Cosmetics.record_feat(id)
-		Game.announce("Feat complete: %s! (+1.25%% recipe luck this run)" % FEATS[id][0], Color(1.0, 0.85, 0.3))
+		Game.announce("Feat complete: %s! (+1.25%% recipe luck this run)" % feat_book[id][0], Color(1.0, 0.85, 0.3))
 
 
 func fail_feat(id: StringName) -> void:
 	if feats.get(id) == &"open":
 		feats[id] = &"failed"
-		Game.log_text("Feat failed: %s" % FEATS[id][0])
+		Game.log_text("Feat failed: %s" % feat_book[id][0])
 
 
 func active_boss() -> EnemyBase:
@@ -153,19 +154,20 @@ func tracker_text() -> String:
 	var lines: Array[String] = []
 	if Game.mark >= 1:
 		var mt := mark_elapsed()
-		lines.append("SALTGRAVE BARROW (%s)  %s / %s%s" % [Game.mark_title(), _clock(mt), _clock(par_seconds),
+		lines.append("%s (%s)  %s / %s%s" % [title.to_upper(), Game.mark_title(), _clock(mt), _clock(par_seconds),
 			"  OVER PAR" if mt > par_seconds else ""])
 		if not Game.active_affixes.is_empty():
 			lines.append("Affixes: " + affix_names())
 	else:
-		lines.append("SALTGRAVE BARROW (Normal)  %s" % _clock(t))
+		lines.append("%s (Normal)  %s" % [title.to_upper(), _clock(t)])
 	if current_section >= 0:
 		lines.append(sections[current_section]["name"])
 	if end_time > 0.0:
 		lines.append("CLEARED! Use the portal to return.")
 	lines.append("")
-	lines.append("FEATS  (%d done, +%.2f%% recipe luck)" % [feats_done(), feats_done() * 1.25])
-	for id in FEATS:
+	if not feat_book.is_empty():
+		lines.append("FEATS  (%d done, +%.2f%% recipe luck)" % [feats_done(), feats_done() * 1.25])
+	for id in feat_book:
 		var st: StringName = feats[id]
 		var mark := "[ ]"
 		match st:
@@ -176,11 +178,12 @@ func tracker_text() -> String:
 			&"n/a":
 				mark = "[ ]"
 		var suffix := "  (failed)" if st == &"failed" else ("  (groups only)" if st == &"n/a" else "")
-		lines.append("%s %s%s" % [mark, FEATS[id][0], suffix])
-	lines.append("")
+		lines.append("%s %s%s" % [mark, feat_book[id][0], suffix])
+	if not feat_book.is_empty():
+		lines.append("")
 	lines.append("Wyrd: %d clears (+%.2f%%)  Deaths: %d" % [Game.total_clears(), Game.total_clears() * 0.05, deaths])
 	if assisted:
-		lines.append("(testing keys used: Low Tide and the Mark timer are off)")
+		lines.append("(testing keys used: %s)" % assisted_note)
 	return "\n".join(lines)
 
 
@@ -194,17 +197,29 @@ func _process(delta: float) -> void:
 		_update_section()
 		return
 	_tick_party_deaths(delta)
-	# Testing switches count as help, so the Low Tide feat is off for this run.
+	# Testing switches count as help, so timed goals are off for this run.
 	if not assisted and (Game.debug_god_mode or Game.debug_damage_multiplier != 1.0 or Game.debug_one_shot):
-		assisted = true
-		fail_feat(&"low_tide")
+		_use_help()
 	_update_section()
-	# Causeway waves: a wave crosses the path every 12s and knocks you sideways into the water.
-	if current_section >= 0 and sections[current_section]["name"] == "The Unsworn Causeway" and not player.is_dead:
-		_wave_timer -= delta
-		if _wave_timer <= 0.0:
-			_wave_timer = _wave_interval()
-			_wave()
+	_run_tick(delta)
+
+
+## Each dungeon's own feats and rules, on the machine that runs the world.
+func _start_feats() -> void:
+	pass
+
+
+func _run_tick(_delta: float) -> void:
+	pass
+
+
+func _member_died() -> void:
+	pass
+
+
+## A testing key helped: goals against the clock no longer count.
+func _use_help() -> void:
+	assisted = true
 
 
 func _update_section() -> void:
@@ -221,29 +236,6 @@ func _update_section() -> void:
 			return
 
 
-func _wave() -> void:
-	var at := Vector3(-14.0, 0.0, player.global_position.z)
-	Game.log_text("A wave rolls over the causeway!")
-	Telegraph.line(get_parent(), at, Vector3.RIGHT, 28.0, 4.0, 2.0, _wave_hit, Color(0.3, 0.6, 1.0))
-
-
-func _wave_hit(tg: Telegraph) -> void:
-	Fx.disc(get_parent(), tg.global_position + Vector3(14, 0, 0), 4.0, Fx.WATER_COLOR, 0.6)
-	for p in Party.in_telegraph(get_tree(), tg):
-		if on_wave_shelter(p.global_position):
-			if p == player:
-				Game.log_text("The wave washes under your driftwood.")
-			continue
-		p.take_damage(_wave_damage() * Game.enemy_damage_scale(), &"water", "Causeway wave")
-		p.knockback(p.global_position + Vector3(-1, 0, 0), 9.0)
-		p.apply_soaked(15.0)
-
-
-## True when feet at `pos` stand on top of a driftwood log or other wave shelter.
-func on_wave_shelter(pos: Vector3) -> bool:
-	return ShelterCheck.stands_on(wave_shelters, pos)
-
-
 # ---------------------------------------------------------------- wipes
 
 ## Group death rules (online co-op spec N19, N20; solo is a party of one):
@@ -256,7 +248,7 @@ func _tick_party_deaths(delta: float) -> void:
 		var key := m.get_instance_id()
 		if m.is_dead and not _was_dead.get(key, false):
 			deaths += 1
-			fail_feat(&"low_tide")
+			_member_died()
 		_was_dead[key] = m.is_dead
 		if m.is_dead:
 			dead.append(m)
@@ -289,9 +281,9 @@ func _fight_going() -> bool:
 
 func _stand_up(m: Player) -> void:
 	if m is RemotePlayer:
-		Net.send_respawn(m.peer_id, checkpoint, seers_blessing)
+		Net.send_respawn(m.peer_id, checkpoint, blessing)
 	elif m == player:
-		Net.respawn_local(checkpoint, seers_blessing)
+		Net.respawn_local(checkpoint, blessing)
 
 
 ## Everyone died: reset whatever was fighting, engaged bosses and packs in combat (dungeon spec D3).
@@ -316,36 +308,16 @@ func set_checkpoint(at: Vector3) -> void:
 
 # ---------------------------------------------------------------- bosses and feats
 
-func _on_boss_event(event_name: StringName, info: Dictionary) -> void:
-	match event_name:
-		&"wreckage_lost":
-			fail_feat(&"shipshape")
-		&"ability_devoured":
-			if not info.get("small", true):
-				fail_feat(&"starved")
-		&"feast_fed":
-			fail_feat(&"starved")
-		&"skeleton_rose":
-			fail_feat(&"restless_no_more")
-		&"stormbrand_chained":
-			fail_feat(&"grounded")
-		&"hunt_rune_dropped":
-			fail_feat(&"unbroken_hunt")
-		&"stormbrand_hit_soaked":
-			fail_feat(&"grounded")
-		&"name_complete":
-			if float(info.get("time", 999.0)) <= 30.0:
-				complete_feat(&"written_in_time")
-			else:
-				fail_feat(&"written_in_time")
+## Things a boss reports, such as a feat being lost.
+func _on_boss_event(_event_name: StringName, _info: Dictionary) -> void:
+	pass
 
 
-func on_stone_circle(perfect: bool) -> void:
-	seers_blessing = true
+## Everyone gets this buff now, and again each time they stand up after dying.
+func grant_blessing(id: StringName) -> void:
+	blessing = id
 	for m in Party.members(get_tree()):
-		m.auras.apply(&"seers_blessing", INF)
-	if perfect:
-		complete_feat(&"seers_path")
+		m.auras.apply(id, INF)
 
 
 func _on_boss_defeated(boss: BossBase) -> void:
@@ -353,53 +325,34 @@ func _on_boss_defeated(boss: BossBase) -> void:
 	# The host decides feats and checkpoints and tells friends (spec N23); every machine then
 	# rolls its own personal loot (spec N22).
 	if Net.is_authority():
-		_decide_boss_feats(boss)
+		_boss_reward(boss)
 		Net.send_boss_defeated(boss, net_state())
-	elif boss.data.id == &"hrafnkel" and end_time < 0.0:
+	elif boss.data.id == final_boss and end_time < 0.0:
 		end_time = now()
-	if boss.data.id == &"hrafnkel":
+	if boss.data.id == final_boss:
 		Game.record_clear()
 		_finish_mark()
 		Cosmetics.refresh()
 	# Weekly goals and the Wyrd Cache are personal, so every machine records its own.
 	Game.record_weekly_boss()
-	if boss.data.id == &"hrafnkel":
+	if boss.data.id == final_boss:
 		# Tier: 0 Normal, 1 and up = the Mark.
 		Game.record_weekly_run({"tier": Game.mark, "feats": feats_done(), "deaths": deaths})
 	_roll_loot(boss)
-	if boss.data.id == &"hrafnkel":
+	if boss.data.id == final_boss:
 		_finish_run(boss)
 
 
-func _decide_boss_feats(boss: BossBase) -> void:
-	match boss.data.id:
-		&"brannoc":
-			complete_feat(&"shipshape")
-			set_checkpoint(Vector3(0, 0.2, -97))
-		&"morrigh":
-			complete_feat(&"starved")
-			set_checkpoint(Vector3(0, 0.2, -243))
-		&"hrafnkel":
-			var h := boss as Hrafnkel
-			if h._rune_ever_picked:
-				complete_feat(&"unbroken_hunt")
-			else:
-				fail_feat(&"unbroken_hunt")
-			complete_feat(&"grounded")
-			complete_feat(&"restless_no_more")
-			fail_feat(&"written_in_time")
-			end_time = now()
-			if elapsed() <= low_tide_limit() and deaths == 0 and not assisted:
-				complete_feat(&"low_tide")
-			else:
-				fail_feat(&"low_tide")
+## The host decides feats and the next checkpoint when a boss dies. The last boss sets `end_time`.
+func _boss_reward(_boss: BossBase) -> void:
+	pass
 
 
 ## Works out the Mark gain (L6, L7) and reports the result (L16).
 func _finish_mark() -> void:
 	timed = Game.mark >= 1 and not assisted and mark_elapsed() < par_seconds
 	upgrade = Game.ladder.upgrade_for(mark_elapsed(), par_seconds) if timed else 0
-	Game.finish_run(&"saltgrave", timed, upgrade)
+	Game.finish_run(dungeon_id, timed, upgrade)
 	if Game.mark >= 1:
 		if timed:
 			Game.announce("In time! Mark %d +%d: Mark %d is open." % [Game.mark, upgrade, mini(Game.mark + upgrade, Game.ladder.max_mark)], Color(0.6, 1.0, 0.6))
@@ -439,7 +392,7 @@ func _strip_bbcode(s: String) -> String:
 
 func _finish_run(boss: BossBase) -> void:
 	var t := elapsed()
-	Game.announce("Saltgrave Barrow cleared in %d:%02d! A portal home has opened." % [int(t) / 60, int(t) % 60], Color(0.6, 1.0, 0.6))
+	Game.announce("%s cleared in %d:%02d! A portal home has opened." % [title, int(t) / 60, int(t) % 60], Color(0.6, 1.0, 0.6))
 	var portal := Portal.new()
 	portal.destination = &"runewick"
 	portal.title = "Return to Hawmoor"
@@ -452,22 +405,23 @@ func _finish_run(boss: BossBase) -> void:
 func summary_text() -> String:
 	var t := elapsed()
 	var lines: Array[String] = []
-	lines.append("[b][font_size=22]Saltgrave Barrow cleared[/font_size][/b]")
+	lines.append("[b][font_size=22]%s cleared[/font_size][/b]" % title)
 	lines.append("Time %d:%02d    Deaths %d    %s, %d player%s%s" % [int(t) / 60, int(t) % 60, deaths,
 		Game.mark_title(), Game.party_size, "" if Game.party_size == 1 else "s",
 		"    [color=#ff9a2e](testing keys used)[/color]" if assisted else ""])
 	lines.append_array(mark_summary_lines())
-	lines.append("")
-	lines.append("[b]Feats this run[/b]  (%d done, +%.2f%% recipe luck)" % [feats_done(), feats_done() * 1.25])
-	for id in FEATS:
+	if not feat_book.is_empty():
+		lines.append("")
+		lines.append("[b]Feats this run[/b]  (%d done, +%.2f%% recipe luck)" % [feats_done(), feats_done() * 1.25])
+	for id in feat_book:
 		var st: StringName = feats[id]
 		match st:
 			&"done":
-				lines.append("[color=#7fe07f]DONE    %s[/color]" % FEATS[id][0])
+				lines.append("[color=#7fe07f]DONE    %s[/color]" % feat_book[id][0])
 			&"n/a":
-				lines.append("[color=#778]n/a     %s (groups only)[/color]" % FEATS[id][0])
+				lines.append("[color=#778]n/a     %s (groups only)[/color]" % feat_book[id][0])
 			_:
-				lines.append("[color=#ff7070]FAILED  %s[/color]  [color=#9aa]%s[/color]" % [FEATS[id][0], FEATS[id][1]])
+				lines.append("[color=#ff7070]FAILED  %s[/color]  [color=#9aa]%s[/color]" % [feat_book[id][0], feat_book[id][1]])
 	lines.append("")
 	lines.append("[b]Loot this run[/b]")
 	if run_loot.is_empty():
@@ -507,7 +461,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"debug_skip"):
 		skip_section()
 	elif event.is_action_pressed(&"debug_next_start") and Net.is_authority():
-		Game.change_level(Game.SALTGRAVE, -1, StartPicker.next_id(Game.dungeon_data().starts, StringName(start["id"])))
+		Game.change_level(level_path, -1, StartPicker.next_id(Game.dungeon_data().starts, StringName(start["id"])))
 
 
 ## Clears the current section's trash and moves you to the next section.
@@ -518,8 +472,7 @@ func skip_section() -> void:
 		Game.announce("Only the party leader can skip.", Color.ORANGE)
 		return
 	var i := maxi(current_section, 0)
-	assisted = true
-	fail_feat(&"low_tide")
+	_use_help()
 	for pk: Pack in sections[i]["packs"]:
 		pk.skip()
 	for g: RouteGate in sections[i]["gates"]:
@@ -533,16 +486,6 @@ func skip_section() -> void:
 		Game.announce("Skipped to " + sections[i + 1]["name"], Color.ORANGE)
 
 
-func _wave_damage() -> float:
-	var d := load("res://data/dungeons/saltgrave/dungeon.tres") as DungeonData
-	return d.causeway_wave_damage
-
-
-func _wave_interval() -> float:
-	var d := load("res://data/dungeons/saltgrave/dungeon.tres") as DungeonData
-	return d.causeway_wave_interval
-
-
 # ---------------------------------------------------------------- online co-op (spec N23)
 
 ## The run as the host sees it, sent to friends every second and with each boss kill.
@@ -554,7 +497,7 @@ func net_state() -> Dictionary:
 	for id: String in gates:
 		locks[id] = (gates[id] as RouteGate).net_state()
 	return {"locks": locks, "feats": f, "deaths": deaths, "assisted": assisted, "elapsed": elapsed(),
-		"cleared": end_time > 0.0, "checkpoint": checkpoint, "blessing": seers_blessing}
+		"cleared": end_time > 0.0, "checkpoint": checkpoint, "blessing": blessing}
 
 
 func apply_net_state(s: Dictionary) -> void:
@@ -562,9 +505,9 @@ func apply_net_state(s: Dictionary) -> void:
 	for key: String in f:
 		var id := StringName(key)
 		var st := StringName(f[key])
-		if feats.get(id) != st and st == &"done" and FEATS.has(id):
+		if feats.get(id) != st and st == &"done" and feat_book.has(id):
 			Cosmetics.record_feat(id)
-			Game.announce("Feat complete: %s! (+1.25%% recipe luck this run)" % FEATS[id][0], Color(1.0, 0.85, 0.3))
+			Game.announce("Feat complete: %s! (+1.25%% recipe luck this run)" % feat_book[id][0], Color(1.0, 0.85, 0.3))
 		feats[id] = st
 	var locks: Dictionary = s.get("locks", {})
 	for id: String in locks:
@@ -572,7 +515,7 @@ func apply_net_state(s: Dictionary) -> void:
 			(gates[id] as RouteGate).apply_net_state(locks[id])
 	deaths = int(s.get("deaths", deaths))
 	assisted = bool(s.get("assisted", assisted))
-	seers_blessing = bool(s.get("blessing", seers_blessing))
+	blessing = StringName(s.get("blessing", blessing))
 	if end_time < 0.0:
 		start_time = now() - float(s.get("elapsed", 0.0))
 		if s.get("cleared", false):

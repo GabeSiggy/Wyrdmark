@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="1_enemy"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"bog_cord"
+display_name = "Strangling Cord"
+family = "Bog dead"
+role = &"control"
+max_health = 1.0
+move_speed = 0.0
+attack_range = 0.0
+attack_damage = 0.0
+attack_interval = 99.0
+aggro_radius = 0.0
+body_color = Color(0.45, 0.33, 0.2, 1)
+body_height = 0.9
+body_radius = 0.35
+special = &"none"
+inert = true

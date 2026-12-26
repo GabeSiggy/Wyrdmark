@@ -142,7 +142,7 @@ func wardrobe(p: Player) -> void:
 	# Unlock everything through the real events: loot, feats, boss kills.
 	for b in ["brannoc", "morrigh", "hrafnkel"]:
 		Cosmetics.record_boss_kill(StringName(b))
-	for f in DungeonRun.FEATS:
+	for f in SaltgraveFeats.FEATS:
 		Cosmetics.record_feat(f)
 	for it in Cosmetics.catalog.items:
 		if it.source == CosmeticItem.Source.LOOT:

@@ -490,6 +490,9 @@ func try_use(index: int) -> bool:
 	if not player.can_act():
 		error.emit("You can't do that right now")
 		return false
+	if HollowSpells.is_locked(player.auras, index):
+		error.emit("Síofra holds that ability")
+		return false
 	if player.auras.has(&"silenced") and not a.usable_while_silenced:
 		error.emit("Silenced")
 		return false
@@ -588,6 +591,8 @@ func deal_damage(target: EnemyBase, base: float, school: StringName, a: AbilityD
 		return null
 	var amount := base * Game.debug_damage_multiplier * player.gear_power() * (1.0 + lone_path_damage_bonus())
 	amount *= _class_damage_multiplier(target, school)
+	# Síofra's Fair Bargain (Wispmire spec W12).
+	amount *= 1.0 + player.auras.value(&"fair_bargain")
 	# Grave Warcry (G15): only physical hits get stronger.
 	if school == &"physical":
 		amount *= player.party_buff("physical_damage")
@@ -672,7 +677,8 @@ func lowest_health_friend() -> Node3D:
 	var best: Node3D = player
 	var best_frac := 2.0
 	for u in friendly_units():
-		if unit_is_dead(u):
+		# Without a name, a friend can't be found by a targeted heal (Wispmire spec, Name Thief).
+		if unit_is_dead(u) or (u != player and (u.get(&"auras") as AuraSet).has(&"name_stolen")):
 			continue
 		var f := unit_health_fraction(u)
 		if f < best_frac:

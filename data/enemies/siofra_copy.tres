@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="1_enemy"]
+
+[ext_resource type="PackedScene" path="res://assets/models/wispmire/siofra.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"siofra_copy"
+display_name = "Síofra, Queen of the Hollow"
+family = "Hollow Court"
+role = &"control"
+max_health = 1000.0
+move_speed = 0.0
+attack_range = 0.0
+attack_damage = 0.0
+attack_interval = 99.0
+aggro_radius = 0.0
+body_color = Color(0.66, 0.6, 0.74, 1)
+body_height = 2.9
+body_radius = 0.6
+rigged_model = ExtResource("2_model")
+weapon_tip = 0.6
+model_height = 2.52
+brain = &"bog"
+special = &"none"
+inert = true
+lifetime = 12.0
