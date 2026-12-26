@@ -17,7 +17,7 @@ values = {
 "bargain_seconds": 15.0,
 "broken_bargain_after": 90.0,
 "broken_interval": 20.0,
-"burst_cast": 3.0,
+"name_burst_cast": 3.0,
 "burst_damage": 2600.0,
 "burst_gap": 1.0,
 "burst_interval": 10.0,

@@ -463,11 +463,11 @@ These replace the slot parts of A160 and A169.
 
 | # | Assumption | Where | Status |
 | --- | --- | --- | --- |
-| A332 | Every health, damage and timing number in Wispmire is a guess. Only self-playing bots have tested them, never a person. | `data/enemies/`, `data/dungeons/wispmire/` | New |
-| A333 | A boss attack from the boss's own body has no shape on the ground. One that lands somewhere else keeps it. | `hidden_warnings` in each boss `.tres` | New |
-| A334 | Four and five players get the trio's boss rules with a little more of everything, and Fiachra marks a second player. | boss `.tres` `variants`, `threefold.gd` | New |
-| A335 | With one or two players you can dash out of Fiachra's Cord yourself. With three or more a friend cuts it. | `threefold.gd` | New |
-| A336 | Changelings turn your abilities into enemy moves. They don't cast your real spells. | `mirror_move.gd` | New |
-| A337 | The interact key accepts Síofra's bargain and the rest key refuses it. Ignoring it refuses it. | `hollow_spells.gd` | New |
-| A338 | Wispmire has one recipe per boss for now, and no Orange or Cyan item. | `data/dungeons/wispmire/loot.tres` | New |
-| A339 | A Wispmire run at a Mark has 25 minutes on the clock. | `data/difficulty/marks.tres` | New |
+| A350 | Every health, damage and timing number in Wispmire is a guess. Only self-playing bots have tested them, never a person. | `data/enemies/`, `data/dungeons/wispmire/` | New |
+| A351 | A boss attack from the boss's own body has no shape on the ground. One that lands somewhere else keeps it. | `hidden_warnings` in each boss `.tres` | New |
+| A352 | Four and five players get the trio's boss rules with a little more of everything, and Fiachra marks a second player. | boss `.tres` `variants`, `threefold.gd` | New |
+| A353 | With one or two players you can dash out of Fiachra's Cord yourself. With three or more a friend cuts it. | `threefold.gd` | New |
+| A354 | Changelings turn your abilities into enemy moves. They don't cast your real spells. | `mirror_move.gd` | New |
+| A355 | The interact key accepts Síofra's bargain and the rest key refuses it. Ignoring it refuses it. | `hollow_spells.gd` | New |
+| A356 | Wispmire has one recipe per boss for now, and no Orange or Cyan item. | `data/dungeons/wispmire/loot.tres` | New |
+| A357 | A Wispmire run at a Mark has 25 minutes on the clock. | `data/difficulty/marks.tres` | New |

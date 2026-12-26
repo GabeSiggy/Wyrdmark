@@ -41,7 +41,7 @@ values = {
 "snuff_sight": 5.0,
 "snuff_speed": 3.6,
 "sweep_angle": 120.0,
-"sweep_cast": 1.6,
+"crook_sweep_cast": 1.6,
 "sweep_damage": 1100.0,
 "sweep_interval": 12.0,
 "sweep_push": 7.0,

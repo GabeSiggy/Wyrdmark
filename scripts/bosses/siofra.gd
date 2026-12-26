@@ -222,7 +222,7 @@ func _tick_bursts(delta: float) -> void:
 
 ## Solo it is a circle you can walk out of. In a group only an interrupt stops it.
 func _cast_burst() -> void:
-	var seconds := f("burst_cast")
+	var seconds := f("name_burst_cast")
 	if f("burst_radius") > 0.0:
 		track(Telegraph.circle(get_parent(), global_position, f("burst_radius"), seconds, _burst_lands, DANGER, data.shows_warning(&"name_burst")))
 		start_cast(NAME_BURST, seconds, true, Callable())

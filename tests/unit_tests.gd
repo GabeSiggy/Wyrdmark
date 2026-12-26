@@ -2299,3 +2299,14 @@ func test_each_class_has_its_own_body() -> void:
 		for f in cd.start_look:
 			check(int(look.get(f)) == cd.start_look[f], "K20 a new %s starts with its %s" % [id, f])
 	check(models.size() == ClassData.IDS.size(), "V29 no two classes share a model")
+
+
+## Attacks without a shape on the ground must leave you time to see them coming (Wispmire spec, "Boss warnings").
+func test_wispmire_hidden_attacks_have_a_cast() -> void:
+	var hidden: Array[StringName] = []
+	for id: String in ["lanthorn", "fiachra", "siofra"]:
+		var b := load("res://data/dungeons/wispmire/bosses/%s.tres" % id) as BossData
+		for attack in b.hidden_warnings:
+			hidden.append(attack)
+			check(float(b.values.get("%s_cast" % attack, 0.0)) >= 1.0, "%s: %s has a cast you can react to" % [b.display_name, attack])
+	check(hidden == [&"crook_sweep", &"name_burst"], "Crook Sweep and Name Burst have no red shape (%s)" % [hidden])

@@ -82,7 +82,7 @@ func _boss_tick(delta: float, p: Player) -> void:
 	elif every(&"herd", f("herd_interval")):
 		_herd()
 	elif _flat(global_position, aim_target(p).global_position) <= f("sweep_radius") and every(&"sweep", f("sweep_interval")):
-		_warn(Telegraph.cone(get_parent(), global_position, aim_target(p).global_position - global_position, f("sweep_radius"), f("sweep_angle"), f("sweep_cast"), _sweep_done, data.shows_warning(&"crook_sweep")), "Crook Sweep", f("sweep_cast"))
+		_warn(Telegraph.cone(get_parent(), global_position, aim_target(p).global_position - global_position, f("sweep_radius"), f("sweep_angle"), f("crook_sweep_cast"), _sweep_done, data.shows_warning(&"crook_sweep")), "Crook Sweep", f("crook_sweep_cast"))
 
 
 # ---------------------------------------------------------------- Crook Sweep and Herd
