@@ -365,8 +365,11 @@ def turf_cutter():
     # The slean: a turf spade with a second blade standing at its side.
     lo, hi = c.pole(.42, 1.95, .021)
     iron = paint(.36, .35, .33, "iron")
-    s.sheet(lambda u, v: lo + V((0, (u - .5) * (.20 + .02 * v), .10 - .46 * v - .03 * math.sin(u * math.pi))), 8, 10, .014, "weapon", lambda u, v: shade(iron, 1.5 if v > .92 else .9), "Weapon")
-    s.sheet(lambda u, v: lo + V((.16 * u + .004, .10 + .02 * v, .04 - .36 * v - .05 * u)), 6, 8, .012, "weapon", lambda u, v: shade(iron, 1.5 if u > .9 or v > .92 else .9), "Weapon")
+    def blade(point):
+        x, y, z = point
+        return lo + V((.8 * x + .6 * y, -.6 * x + .8 * y, z))
+    s.sheet(lambda u, v: blade((0, (u - .5) * (.20 + .02 * v), .10 - .46 * v - .03 * math.sin(u * math.pi))), 8, 10, .014, "weapon", lambda u, v: shade(iron, 1.5 if v > .92 else .9), "Weapon")
+    s.sheet(lambda u, v: blade((.16 * u + .004, .10 + .02 * v, .04 - .36 * v - .05 * u)), 6, 8, .012, "weapon", lambda u, v: shade(iron, 1.5 if u > .9 or v > .92 else .9), "Weapon")
     s.box(hi, (.05, .20, .04), bones="weapon", color=BOG_OAK)
     c.finish((1.0, .70, .25), dirt=.75)
     dead_clips(c, hunch=.6, staff=True, bow=.6)
@@ -670,7 +673,7 @@ def drowned_rower():
     # The long narrow oar such boats use: hardly any blade. It broke, and he tied it together.
     wood = paint(.30, .225, .15, "wood")
     lo, hi = c.pole(.04, 1.50, .021, wood, .05)
-    s.sheet(lambda u, v: lo + V(((u - .5) * (.044 + .062 * min(1, v * 1.6)), .009 * math.cos((u - .5) * 3), .62 - .60 * v + (.035 * noise.noise(V((u * 6, 1, 1))) if v > .94 else 0))), 6, 16, .020, "weapon", lambda u, v: shade(wood, .7 + .3 * abs(math.sin(u * 9))), "Detail")
+    s.sheet(lambda u, v: lo + V(((u - .5) * (.044 + .062 * min(1, v * 1.6)), .009 * math.cos((u - .5) * 3), .62 - .60 * v + (.035 * noise.noise(V((u * 6, 1, 1))) if v > .94 else 0))), 6, 16, .020, "weapon", lambda u, v: shade(wood, 1.9 if u < .16 or v > .93 else .7 + .3 * abs(math.sin(u * 9))), "Detail")
     w = j["weapon"][0]
     c.root([V((w.x + .045, w.y + .01, 1.30)), V((w.x + .03, w.y + .02, 1.60)), V((w.x + .035, w.y, 2.05))], .020, wood, "weapon", end=.85, gnarl=.08)
     for z in (1.33, 1.44):
@@ -691,7 +694,9 @@ def light(name, many):
     bones, at = {"root": (None, (0, 0, 0), (0, .2, 0)), "hips": ("root", (0, 0, 1.3), (0, 0, 1.4))}, []
     for i in range(many):
         k = 1.0 if many == 1 else rng.uniform(.26, .46)
-        q = V((0, 0, 1.35)) if many == 1 else V((math.sin(i * 2.4) * (.12 + .055 * i), math.cos(i * 2.4) * (.12 + .055 * i), 1.35 + rng.uniform(-.45, .45)))
+        # A loose halo with two outriders. Keep the existing drift bones.
+        radius = .245 + .025 * i if i < many - 2 else .64
+        q = V((0, 0, 1.35)) if many == 1 else V((math.sin(i * 2.4) * radius, math.cos(i * 2.4) * radius, 1.35 + rng.uniform(-.14, .14) + radius * math.cos(i * 2.4)))
         bones[f"wisp_{i}"] = ("hips", q, q + Z * .1)
         bones[f"tail_{i}"] = (f"wisp_{i}", q - Z * .10 * k, q - Z * .4 * k)
         at.append((q, k))
@@ -718,10 +723,11 @@ def light(name, many):
         for sx in (-1, 1):  # four thin wings, like a dragonfly's
             for up in (0, 1):
                 def wing(u, v, sx=sx, up=up, q=q, k=k):
-                    w = .055 * math.sin(math.pi * min(1, .06 + .92 * v)) ** .6
+                    w = (.093 if up and many == 1 else .055) * math.sin(math.pi * min(1, .06 + .92 * v)) ** .6
                     return q + V((sx * (.09 + .50 * v), -.05 - .13 * v + .008 * math.sin(u * 9), .05 + (.26 if up else -.02) * v + (u - .5) * 2 * w)) * k
-                s.sheet(wing, 5, 12, .0015 * k, b, lambda u, v: shade(paint(.40, .52, .46, "leaf"), .45 if abs((v * 9 + u * 2) % 1 - .5) > .42 or u < .1 else 1.0), "Detail")
+                s.sheet(wing, 5, 12, .0015 * k, b, lambda u, v: shade(paint(.40, .52, .46, "leaf"), 1.7 if up and v > .81 else .45 if abs((v * 9 + u * 2) % 1 - .5) > .42 or u < .1 else 1.0), "Detail")
     c = Creature.__new__(Creature)
+    c.soft = {}  # Wisps skip the humanoid constructor and have no painted sheets.
     c.name, c.s, c.arm, c.eye = name, s, arm, V((0, 0, 9))
     c.finish((.45, 1.0, .75), dirt=.01, wrinkle=0, budget=14000 if many == 1 else 45000)
     m = Mover(arm)
@@ -824,6 +830,8 @@ def siofra():
                     return rust
                 vein = abs((u * 9) % 1 - .5) > .44
                 c_ = mix(pale_wing, rust, max(0, min(1, (v - .80) * 6)) * .9 + (.35 if u < .07 else 0))
+                if u < .055 and not low:
+                    return mix(c_, (.86, .83, .65), .88)
                 return shade(c_, (.55 if vein else 1.0) * (.75 + .3 * v))
             c.painted(wing, 72, 52, "cape_1", scale, "Leaf", (0, 1, 0))
             for i in range(420):  # fur along the front edge and the shoulders
@@ -870,6 +878,9 @@ def queen_clips(c):
     base = {"move": (0, 0, -.015), "hips": (0, 2, 12), "spine": (2, -2, -3), "chest": (5, -2, -5), "neck": (-2, 0, -2), "head": (-6, 4, -3), "foot_l": (.06, 0, 0, 0), "foot_r": (-.06, 0, 0, .01),
         "upper_r": (10, -14, 0), "fore_r": (62, 0, 0), "hand_r": (10, 0, 0), "upper_l": (2, 12, 0), "fore_l": (24, 0, 0), "cape_1": (0, 0, 0)}
 
+    if c.name == "hollow_courtier":
+        base["upper_l"] = (8, 36, 0)
+
     def idle(t):
         a, b = math.sin(TAU * t), math.sin(TAU * t - 1)
         return plus(base, {"move": (0, 0, .006 * b), "chest": (1.5 * b, 0, a), "head": (-b, 0, 3 * a), "fore_r": (5 * b, 0, 0), "hand_r": (6 * a, 0, 0), "upper_l": (0, 2 * b, 0), "cape_1": (3 * b, 0, 0), "robe_b": (2 * a, 0, 0), "robe_f": (-2 * a, 0, 0)})
@@ -907,6 +918,9 @@ def dead_clips(c, hunch=1.0, heavy=False, staff=False, bow=1.0):
         base |= {"upper_r": (4, -16, 0), "fore_r": (16, 0, 0), "upper_l": (20, 16, 0), "fore_l": (44, 0, 0), "hand_l": (-10, 0, 0)}
     else:
         base |= {"upper_r": (52, -8, 0), "fore_r": (44, 0, 0), "hand_r": (-34, 0, 0), "upper_l": (34, 14, 0), "fore_l": (28, 0, 0), "hand_l": (-14, 0, 0)}
+
+    if c.name == "bog_keener":
+        base.update(upper_r=(60, -39, 0), upper_l=(54, 42, 0), fore_r=(66, 0, 0), fore_l=(63, 0, 0))
 
     def idle(t):
         a, b = math.sin(TAU * t), math.sin(TAU * t - 1)
