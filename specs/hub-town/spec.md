@@ -1,5 +1,7 @@
 # Hub town spec: Runewick
 
+> The town's new name is **Hawmoor** and its Norse look is going (`specs/hollow-courts/spec.md`). The rules and layout here still hold. This text changes when the town does.
+
 Built, 2026-12-20 (tasks HT1 to HT7 done). \[Guess\] marks a call made without Gabriel. Numbers live in `data/hub/runewick.tres`, not in this file.
 
 ## Overview
