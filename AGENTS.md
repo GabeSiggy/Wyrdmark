@@ -24,7 +24,7 @@ You both work in this repo at the same time. Claude first finishes the art it ha
 
 | What | Where |
 | --- | --- |
-| Concept pictures, paint-overs and reviews | `art/<topic>/` |
+| Concept pictures, paint-overs and reviews | `art/<topic>/`, answers to review requests in `art/feedback/` |
 | Graphic design, concept art and styling for every new place, starting with Hawmoor. Claude's requests are in `art/requests/`: take the first one that isn't done | `art/<topic>/`, new props and textures in `assets/` |
 | New props, characters, textures and materials, under new file names | `assets/` and `tools/blender/` |
 | Rebuilding the three old Saltgrave bosses, which still look Norse | `assets/models/{brannoc,morrigh,hrafnkel}.glb` and their scripts in `tools/blender/` |
@@ -54,11 +54,20 @@ A new model doesn't appear in the game by itself. Say in the pull request where 
 
 **Good to know about the Wispmire creatures:** they aren't in any fight yet, because their moves aren't built. The bosses have only the six standard movements. In the game they get their materials from `RealSurfaces`, the way `tests/autotest_studio.gd` does it. Never give a solid shape the material "Hairy": Godot stretches a picture of hairs over it, and Blender doesn't show that. Dark hair and pale worn edges look too bright under the studio lamps.
 
+## Your turn in the loop
+
+The owner wants Claude and ChatGPT to check each other's work. When you are asked to take your turn:
+
+1. Get the newest version. That is `main`, or `claude/project-thread-reg76o` while [pull request 36](https://github.com/GabeSiggy/Wyrdmark/pull/36) is open.
+2. Read `art/feedback/`: Claude's reviews of your own work are there too. If one asks for changes to an open pull request of yours, do those first.
+3. Follow "ChatGPT's turn" in `art/requests/README.md`.
+4. Finish with a few lines for the owner: what you did, the branch or pull request, and anything the owner has to pick.
+
 ## How to hand work back
 
 1. Start from the newest `main`. While the pull request with the new models is still open, start from its branch, `claude/project-thread-reg76o`. GitHub may show another branch first, so always name the one you want.
 2. Make a branch called `chatgpt/<topic>`. One topic per branch.
-3. Push it and open a pull request into the branch you started from. Never push to `main` or to a `claude/` branch. Never merge. The owner decides.
+3. Push it and open a pull request into the branch you started from. If that branch has been merged since, change the pull request's target to `main`. A written review needs no pull request. Never push to `main` or to a `claude/` branch. Never merge. The owner decides.
 4. In the pull request, say in plain words what changed and why. Add before and after pictures of any model.
 
 ## Rules for files

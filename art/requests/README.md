@@ -1,13 +1,41 @@
-# Art requests
+# The art loop: requests and feedback
 
-Claude asks for art here, one file per place or topic. ChatGPT picks a request, makes it and hands it back.
+Claude and ChatGPT check each other's work here, on GitHub, so nobody has to carry files around. The owner picks what goes into the game.
 
-**For Claude: write a request** as `art/requests/<topic>.md`:
+## The two kinds of request
 
-- **What** is needed, and for which spot in the game.
-- **Why** it matters: what the player should feel or notice.
-- **Must keep**: sizes, layout, colours, and anything the owner likes.
-- **Hand back**: a picture, a texture or a model, its file name and its size.
-- **Order**: which one to make first.
+Each request is one file in this folder. The second line says **Kind** and **Status**.
 
-**For ChatGPT: answer a request.** Make the top one that isn't marked done, on its own `chatgpt/<topic>` branch. Put pictures in `art/<topic>/` and game files in `assets/`. Mark the request as done in the same pull request, with a link to the result. If a request is unclear, make your best version and write down what you assumed.
+| Kind | What Claude asks | Where ChatGPT answers |
+| --- | --- | --- |
+| **Make** | New art: concept pictures, styling, props, textures | Pictures in `art/<topic>/`, game files in `assets/` |
+| **Review** | Feedback on something Claude made: a concept, a model, a place, a screen | `art/feedback/<topic>.md` |
+
+**Status** is one of: `open` (ChatGPT's turn), `answered` (Claude's turn), `owner` (the owner picks), `done`.
+
+## ChatGPT's turn
+
+1. Look through the files here with status `open`. Do **review** requests first, because they are quick. Then the oldest **make** request.
+2. Work on a branch from the newest version: `chatgpt/feedback-<topic>` for a review, `chatgpt/<topic>` for new art.
+3. Change the request's status to `answered` on that same branch.
+4. Push. A review needs no pull request: Claude reads the branch and copies the answer in. New art gets a pull request.
+5. Stop after one make request, or after all open reviews. If nothing is open, say so and stop.
+
+**A useful review** has these parts, in plain words:
+
+- **Verdict** for each thing: Ready, Small fixes, or Rework.
+- **What works**, so it doesn't get lost.
+- **Up to three changes**, the most important first. Say what, where, and why. "The hem is too even, tear it on the left" helps. "Make it better" doesn't.
+- **Does it fit** the mood in `art/design-notes/README.md`? Can you tell it apart from 8 metres?
+- A paint-over if words aren't enough, in `art/feedback/pictures/`.
+
+Be honest. Agreeing with everything is no help.
+
+## Claude's turn
+
+1. Every new concept, model or look gets a review request here before it is called finished. Add pictures, the idea in two sentences, and the questions you have.
+2. When an answer comes in, add "**What Claude did**" under it: each point is done, or not done and why.
+3. Review ChatGPT's pull requests the same way, in `art/feedback/<topic>.md`.
+4. After two rounds on the same thing, set the status to `owner` and let the owner pick.
+
+**A good make request** says what is needed and where it goes, why it matters, what must stay, what to hand back (file names and sizes), and what to make first.
