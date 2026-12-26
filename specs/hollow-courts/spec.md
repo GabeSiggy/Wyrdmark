@@ -89,7 +89,7 @@ They are original. Don't add real Norse runes. Some of those are also used today
 | Place | Goes | Comes instead | One big landmark |
 | --- | --- | --- | --- |
 | Hawmoor | Longships, longhouses, round shields, dragon heads, striped sails, rune stones | Crooked round houses held by roots, doors of light in the hills, woven awnings, posts hung with ribbons and tokens, small round-hulled boats | The Oathtree |
-| Training yard | Shield racks, Norse posts | Straw and wicker figures | A tall wicker giant to train on [Guess] |
+| Training yard | Shields, banner poles | Straw figures, oath posts | None yet. The wicker giant [Guess] stands beside the dummy yard in Hawmoor |
 | Saltgrave, the Salt Court | Longship wrecks, Norse carvings | A drowned city: round towers, court arches, coral, barnacles, weed | A fallen bronze bell |
 | Wispmire | The drowned longship | A ferry landing | The queen's mound, as today |
 
@@ -122,6 +122,7 @@ They are original. Don't add real Norse runes. Some of those are also used today
 - Enemy, boss and zone names are already display text in data files, so those change in place.
 - Fixed sentences in scripts change in place.
 - Friends playing together must run the same version (the co-op version went up by one). Names of loot sent between players stay the saved ones, so nothing else changes in co-op.
+- Shapes: `scripts/scenery/court_props.gd` (`CourtProps`) holds the new props: Oathtree, round houses, oath posts, boats, hill doors, wicker giant. They are stand-ins, so a finished model can replace each one alone. Players bump into the Oathtree's trunk and the two round rooms of each house; the sizes are in the same file. Everything else in the town stands where it stood (HC10).
 - Letters: `scripts/scenery/vow_marks.gd` (`VowMarks`) reads `data/vow_marks.json` and draws the marks. Blender scripts should read the same file. The three old boss models still have older shapes until they are rebuilt (HC-T6).
 
 ## Tasks
@@ -131,7 +132,7 @@ One at a time, in this order.
 1. **HC-T1** This spec, the vision, the naming rule and the decision log. Done with this pull request.
 2. **HC-T2** Words: `ShownNames`, every shown "rune" and the new names. Tested with an old bag. (HC1 to HC5) Done.
 3. **HC-T3** Letters: vow marks on every stone, wall, portal, bench and banner in the game. (HC6, HC7) Done, except on models made in Blender (HC-T6).
-4. **HC-T4** Hawmoor rebuilt around the Oathtree, and the training yard. (HC8 to HC10)
+4. **HC-T4** Hawmoor rebuilt around the Oathtree, and the training yard. (HC8 to HC10) Done with plain stand-ins. ChatGPT makes the concept pictures and the finished models (art request `hawmoor`).
 5. **HC-T5** Saltgrave's cove and the fallen bell, then the rest of the route. Then Wispmire's drowned longship becomes a ferry landing. (HC8 to HC10)
 6. **HC-T6** New enemy, townsfolk and class models, each from its own spec (`specs/models-telegraphs`, `specs/hub-town`). (HC8)
 7. **HC-T7** Older specs use the new words. The README already does.
@@ -141,6 +142,7 @@ Until HC-T7, older specs still say "rune" and "Runewick". Where they disagree wi
 ## How it will be tested
 
 - A unit test reads the shown text in data files and scripts and fails on an old word (HC1).
+- A unit test fails if the town or the yard draws a longship, longhouse, dragon head, round shield or banner pole (HC8).
 - A unit test loads a bag as it was saved before the change and checks every item, vow and recipe (HC3). Another checks that every saved name is still in the data (HC4). Build codes use ability ids, which didn't change; their own tests (B7 to B11) still pass.
 - The combat numbers in the existing tests must pass unchanged (HC5).
 - Places and models are checked by eye in pictures from the player's camera (HC6, HC8 to HC10).

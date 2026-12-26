@@ -19,7 +19,7 @@ func _ready() -> void:
 	match class_id:
 		&"barrow_knight":
 			Props.sword(s, Vector3(0.55, 0.0, 0.75), 1.7, Vector3(-14, 0, -8))
-			Props.shield(s, Vector3(-0.55, 0.45, 0.72), 0.42, Color(0.25, 0.4, 0.36), Color(0.62, 0.64, 0.58), Vector3(-22, 0, 0))
+			Props.candles(s, Vector3(-0.6, 0.05, 0.8), 4)
 			Props.skull(s, Vector3(0.05, 0.08, 0.95), 10)
 		&"ogham_seer":
 			for i in 3:

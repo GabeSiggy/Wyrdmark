@@ -748,21 +748,6 @@ static func gable_roof(s: Sculpt, at: Vector3, size: Vector3, color: Color, turf
 	s.end()
 
 
-## A crossed pair of gable boards ending in dragon heads, at the end of a roof.
-static func gable_boards(s: Sculpt, at: Vector3, half_width: float, rise: float, color: Color) -> void:
-	var slope := Vector2(half_width, rise).normalized()
-	var length := Vector2(half_width, rise).length()
-	for side: float in [-1.0, 1.0]:
-		s.begin(at)
-		var foot := Vector2(-side * half_width, 0)
-		var dir := Vector2(side * slope.x, slope.y)
-		var n := Vector2(-dir.y, dir.x) * 0.14 * side
-		var tip := foot + dir * (length + 0.35)
-		s.cutout(PackedVector2Array([foot - n, tip - n, tip + n, foot + n]), 0.12, color)
-		dragon_head(s, Vector3(tip.x, tip.y, 0), side, 0.75, color)
-		s.end()
-
-
 ## A carved dragon's head in profile, looking toward `side` along x.
 static func dragon_head(s: Sculpt, at: Vector3, side: float, size: float, color: Color) -> void:
 	var o: Array[Vector2] = [Vector2(-0.18, -0.25), Vector2(0.14, -0.2), Vector2(0.24, 0.18), Vector2(0.4, 0.3), Vector2(0.8, 0.26), Vector2(0.62, 0.36), Vector2(0.86, 0.5),
@@ -776,73 +761,6 @@ static func dragon_head(s: Sculpt, at: Vector3, side: float, size: float, color:
 	for z: float in [-0.09, 0.09]:
 		s.ball(Vector3.ONE * 0.045 * size, Vector3(0.36 * side, 0.54, z) * size, LANTERN, 0.0, 0)
 	s.layer = Sculpt.Layer.SOLID
-	s.end()
-
-
-## A turf-roofed longhouse with its door on +z. `size` is the wall box (the collision box).
-static func longhouse(s: Sculpt, at: Vector3, turn: float, size: Vector3, shield_color: Color, wall: Color = WOOD) -> void:
-	s.begin(at, turn)
-	var hx := size.x * 0.5
-	var hz := size.z * 0.5
-	var wall_h := size.y * 0.82
-	# Stone footing.
-	for side: float in [-1.0, 1.0]:
-		var x := -hx
-		while x < hx:
-			rock(s, Vector3(x, 0.08, side * (hz + 0.02)), 0.36, STONE)
-			x += 0.62
-		var z := -hz
-		while z < hz:
-			rock(s, Vector3(side * (hx + 0.02), 0.08, z), 0.36, STONE)
-			z += 0.62
-	# Upright wall planks.
-	var n := roundi(size.x / 0.45)
-	for i in n:
-		var x := -hx + (i + 0.5) * size.x / n
-		for side: float in [-1.0, 1.0]:
-			if side > 0.0 and absf(x) < 0.85:
-				continue
-			s.box(Vector3(size.x / n - 0.03, wall_h, 0.16), Vector3(x, wall_h * 0.5, side * (hz - 0.04)), s.vary(wall, 0.16))
-	var m := roundi(size.z / 0.45)
-	var rise := size.y * 0.78
-	for i in m:
-		var z := -hz + (i + 0.5) * size.z / m
-		var h := wall_h + rise * (1.0 - absf(z) / hz) * 0.86
-		for side: float in [-1.0, 1.0]:
-			s.box(Vector3(0.16, h, size.z / m - 0.03), Vector3(side * (hx - 0.04), h * 0.5, z), s.vary(wall, 0.16))
-	# Corner posts, the beam under the eaves, and a painted band.
-	for x: float in [-hx, hx]:
-		for z: float in [-hz, hz]:
-			s.cyl(0.2, 0.17, wall_h + 0.2, Vector3(x, 0, z), DARK_WOOD, 7)
-	for side: float in [-1.0, 1.0]:
-		s.box(Vector3(size.x + 0.5, 0.22, 0.24), Vector3(0, wall_h, side * hz), DARK_WOOD)
-	gable_roof(s, Vector3(0, wall_h - 0.18, 0), Vector3(size.x + 1.3, rise + 0.45, size.z + 1.9), Color(0.33, 0.41, 0.2), true)
-	for side: float in [-1.0, 1.0]:
-		s.begin(Vector3(side * (hx + 0.72), wall_h - 0.12, 0), 90.0 * side)
-		gable_boards(s, Vector3.ZERO, hz + 0.9, rise + 0.62, DARK_WOOD.lightened(0.05))
-		s.end()
-	# The doorway: carved frame, a door standing ajar, warm light inside.
-	for x: float in [-0.85, 0.85]:
-		s.box(Vector3(0.24, 2.3, 0.4), Vector3(x, 1.15, hz + 0.08), DARK_WOOD)
-	s.box(Vector3(2.2, 0.28, 0.46), Vector3(0, 2.36, hz + 0.08), DARK_WOOD)
-	s.box(Vector3(1.6, 0.12, 0.8), Vector3(0, 0.06, hz + 0.35), STONE)
-	s.box(Vector3(0.75, 2.1, 0.1), Vector3(-0.62, 1.08, hz + 0.42), wall.lightened(0.05), Vector3(0, -62, 0))
-	s.layer = Sculpt.Layer.GLOW
-	s.quad(Vector3(-0.75, 0.05, hz - 0.02), Vector3(0.75, 0.05, hz - 0.02), Vector3(0.75, 2.2, hz - 0.02), Vector3(-0.75, 2.2, hz - 0.02), Color(0.3, 0.13, 0.04))
-	VowMarks.row(s, s.rng.randi_range(0, 11), 5, Vector3(0, 2.27, hz + 0.33), 0.18, 0.32, LANTERN)
-	# Two small windows.
-	for x: float in [-hx * 0.62, hx * 0.62]:
-		s.quad(Vector3(x - 0.3, 1.25, hz + 0.06), Vector3(x + 0.3, 1.25, hz + 0.06), Vector3(x + 0.3, 1.8, hz + 0.06), Vector3(x - 0.3, 1.8, hz + 0.06), Color(0.8, 0.44, 0.16))
-	s.layer = Sculpt.Layer.SOLID
-	for x: float in [-hx * 0.62, hx * 0.62]:
-		s.box(Vector3(0.8, 0.1, 0.14), Vector3(x, 1.2, hz + 0.1), DARK_WOOD)
-		s.box(Vector3(0.8, 0.1, 0.14), Vector3(x, 1.86, hz + 0.1), DARK_WOOD)
-		s.box(Vector3(0.05, 0.6, 0.1), Vector3(x, 1.52, hz + 0.1), DARK_WOOD)
-		s.box(Vector3(0.05, 0.64, 0.34), Vector3(x - 0.42, 1.52, hz + 0.2), wall, Vector3(0, 20, 0))
-		s.box(Vector3(0.05, 0.64, 0.34), Vector3(x + 0.42, 1.52, hz + 0.2), wall, Vector3(0, -20, 0))
-	shield(s, Vector3(1.45, 1.75, hz + 0.1), 0.38, shield_color, Color(0.82, 0.76, 0.62))
-	shield(s, Vector3(-1.75, 1.75, hz + 0.1), 0.38, Color(0.82, 0.76, 0.62), shield_color)
-	_lantern_body(s, Vector3(0, 1.88, hz + 0.6), LANTERN, 0.9)
 	s.end()
 
 

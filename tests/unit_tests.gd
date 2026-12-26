@@ -1927,6 +1927,18 @@ func test_hc3_old_saves_keep_their_items() -> void:
 	check(ShownNames.of("Wreckwalker Boots") == "Wreckwalker Boots", "HC2 a name that isn't listed stays the same")
 
 
+func test_hc8_no_viking_shapes_in_town() -> void:
+	var files: Array[String] = ["res://scripts/scenery/runewick_scenery.gd", "res://scripts/scenery/yard_scenery.gd", "res://scripts/scenery/court_props.gd",
+		"res://scripts/levels/runewick.gd", "res://scripts/levels/training_yard.gd", "res://scripts/levels/mirror.gd", "res://scripts/levels/class_stone.gd", "res://scripts/levels/group_drill.gd"]
+	for file in DirAccess.get_files_at("res://scripts/hub"):
+		if file.ends_with(".gd"):
+			files.append("res://scripts/hub/" + file)
+	for path in files:
+		var code := FileAccess.get_file_as_string(path)
+		var found := ["longship(", "longhouse(", "dragon_head(", "Props.shield(", "banner_pole("].filter(func(w: String) -> bool: return w in code)
+		check(code != "" and found.is_empty(), "HC8 no Viking shapes in %s %s" % [path.get_file(), found])
+
+
 func test_hc7_vow_marks_come_from_the_data_file() -> void:
 	var table := load("res://data/runes/rune_table.tres") as RuneTable
 	var marks: Array = ((load(VowMarks.PATH) as JSON).data as Dictionary)["marks"]

@@ -363,7 +363,7 @@ Fourteen features were built side by side, and some overlapped. These are the ch
 | A204 | Raise Thrall's thrall is a 5,000-health tank bot that lasts 20s and is only in its owner's game in co-op. Raise Thrall is instant (no cast time). | `data/party/barrow_thrall.tres`, `scripts/combat/barrow_knight_combat.gd` | New |
 | A205 | Stone storm: each Gravel Storm pebble fired from inside your stone hits what it meets three times (no spread). Sacred Grove also makes Grind free. | `scripts/combat/ogham_seer_combat.gd` | New |
 | A206 | Number guesses for the new abilities: Ball Lightning 220 a zap, Brine Lance 700, Thorn Sling 300 plus 180 a second, Hawthorn Hedge 150 a second, Shroud gives 0.02 Grit per point soaked, Walk the line heals 600. | `data/abilities/*/`, `data/tuning/loadout_tuning.tres` | New |
-| A320 | The Hollow Courts: the story details, every new word and name except Hawmoor, the shapes of the vow marks and each place's landmark. The words and names are in the game; the letters and landmarks aren't yet. | `specs/hollow-courts/spec.md`, `data/names.tres` | New |
+| A320 | The Hollow Courts: the story details, every new word and name except Hawmoor, the shapes of the vow marks and each place's landmark. The words, the letters and Hawmoor are in the game. Saltgrave's and Wispmire's landmarks aren't yet. Also a guess: the Oathtree is 17 metres tall and carries flowers and berries at once, three fairy hills with lit doors stand behind the town, and crooked trees replace the pines around it. | `specs/hollow-courts/spec.md`, `data/names.tres`, `scripts/scenery/court_props.gd` | New |
 
 ## Character select (2026-12-25)
 

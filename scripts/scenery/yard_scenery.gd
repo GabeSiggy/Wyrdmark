@@ -5,10 +5,6 @@ extends RefCounted
 
 const GRASS := Color(0.42, 0.52, 0.25)
 const EARTH := Color(0.57, 0.47, 0.32)
-const RED := Color(0.65, 0.23, 0.18)
-const BLUE := Color(0.22, 0.4, 0.58)
-const CREAM := Color(0.88, 0.82, 0.68)
-const GOLD := Color(0.92, 0.72, 0.32)
 const RING := 35.5
 
 var root: Node3D
@@ -97,7 +93,7 @@ func _ring_fort() -> void:
 		var inward := Vector3(-cos(m), 0, -sin(m))
 		s.quad(p0 + inward * 1.6, p1 + inward * 1.6, p1 + Vector3(0, 0.7, 0), p0 + Vector3(0, 0.7, 0), GRASS.darkened(0.12))
 		if i % 5 == 2:
-			Props.banner(s, Vector3(cos(m), 0, sin(m)) * (RING - 0.4) + Vector3(0, 3.1, 0), rad_to_deg(atan2(-cos(m), -sin(m))), 1.2, 2.0, [RED, BLUE][(i / 5) % 2], GOLD, i % 12)
+			Props.banner(s, Vector3(cos(m), 0, sin(m)) * (RING - 0.4) + Vector3(0, 3.1, 0), rad_to_deg(atan2(-cos(m), -sin(m))), 1.2, 2.0, [CourtProps.MADDER, CourtProps.MOSS_GREEN][(i / 5) % 2], CourtProps.WOOL, i % 12)
 	# Gate towers with a walkway over the gate.
 	for x: float in [-6.2, 6.2]:
 		_tower(Vector3(x, 0, -RING - 0.4))
@@ -111,7 +107,8 @@ func _ring_fort() -> void:
 			s.box(Vector3(0.48, 3.7, 0.14), Vector3(side * (3.0 - k * 0.5), 1.9, -RING), s.vary(Props.WOOD, 0.14))
 		s.box(Vector3(2.9, 0.22, 0.2), Vector3(side * 1.6, 2.9, -RING + 0.1), Props.IRON)
 		s.box(Vector3(2.9, 0.22, 0.2), Vector3(side * 1.6, 0.9, -RING + 0.1), Props.IRON)
-	Props.shield(s, Vector3(0, 5.0, -RING + 0.6), 0.9, RED, CREAM)
+	for side: float in [-1.0, 1.0]:
+		CourtProps.antler(s, Vector3(side * 0.15, 4.6, -RING + 0.5), side, 1.3)
 	s.commit(root)
 
 
@@ -138,7 +135,7 @@ func _drill_ground() -> void:
 			continue
 		var p := Vector3(cos(a) * 9.4, 0, -8.5 + sin(a) * 8.6)
 		s.cyl(0.24, 0.23, 0.32 + s.rng.randf() * 0.12, p, s.vary(Props.WOOD, 0.12), 7)
-	# Rune-stones at the corners (they line up with the collision in training_yard.gd).
+	# Vow stones at the corners (they line up with the collision in training_yard.gd).
 	for p: Vector3 in [Vector3(-14, 0, -14), Vector3(14, 0, -14), Vector3(-18, 0, 6), Vector3(18, 0, 6)]:
 		Props.standing_stone(s, p, 4.0, 1.6, Props.STONE.lightened(0.05), "vows", Props.RUNE_BLUE, rad_to_deg(atan2(-p.x, 10.0 - p.z)))
 		Props.rocks(s, p + Vector3(1.1, 0, -0.5), 0.35, 3)
@@ -148,8 +145,8 @@ func _drill_ground() -> void:
 		Props.archery_target(s, p[0], p[1])
 	for p: Array in [[Vector3(-10.5, 0, -18.6), 20], [Vector3(-11.6, 0, -18.0), 30], [Vector3(-11.0, 0.75, -18.3), 60], [Vector3(10.8, 0, -18.4), -20], [Vector3(12, 0, -17.6), -35]]:
 		Props.hay_bale(s, p[0], p[1])
-	Props.banner_pole(s, Vector3(-5.2, 0, 1.2), 0, RED, GOLD, 1, 5.6)
-	Props.banner_pole(s, Vector3(5.2, 0, 1.2), 0, BLUE, GOLD, 7, 5.6)
+	CourtProps.oath_post(s, Vector3(-5.2, 0, 1.2), 0, 4.2, 1)
+	CourtProps.oath_post(s, Vector3(5.2, 0, 1.2), 0, 4.2, 7, CourtProps.MOSS_GREEN)
 	# Flat stones along the path.
 	for i in 34:
 		var z := 0.5 + i * 0.86
@@ -197,7 +194,7 @@ func _sparring_corner() -> void:
 			Props.fence(s, c + Vector3(cos(a) * 6.6, 0, sin(a) * 6.6), c + Vector3(cos(b) * 6.6, 0, sin(b) * 6.6), 1.0)
 	Props.weapon_rack(s, c + Vector3(-0.8, 0, -7.4), 0)
 	for i in 3:
-		Props.shield(s, c + Vector3(-4.3 + i * 0.95, 0.5, 5.3 + i * 0.36), 0.44, [RED, BLUE, GOLD][i], CREAM, Vector3(-18, 200, 0))
+		Props.basket(s, c + Vector3(-4.3 + i * 0.95, 0, 5.3 + i * 0.36), CourtProps.RIBBONS[i])
 	# The lone dummy's stand is a ring of stones.
 	for i in 12:
 		var a := TAU * i / 12.0
@@ -210,8 +207,8 @@ func _sparring_corner() -> void:
 ## A trainers' camp in the north-west: tents, a fire, a table.
 func _camp() -> void:
 	s = Sculpt.new(38)
-	Props.tent(s, Vector3(-24.5, 0, -22.5), 70, RED, CREAM)
-	Props.tent(s, Vector3(-19.5, 0, -27.0), 15, BLUE, CREAM)
+	Props.tent(s, Vector3(-24.5, 0, -22.5), 70, CourtProps.MADDER, CourtProps.WOOL)
+	Props.tent(s, Vector3(-19.5, 0, -27.0), 15, CourtProps.MOSS_GREEN, CourtProps.WOOL)
 	Props.campfire(s, Vector3(-19.6, 0, -21.6))
 	Props.bench(s, Vector3(-17.4, 0, -21.0), 80, 1.8)
 	Props.woodpile(s, Vector3(-15.8, 0, -24.4), -20, 5, 3)
@@ -267,7 +264,7 @@ func _far_away() -> void:
 	Scenery.mountains(s, Vector3.ZERO, 260.0, 90.0, 24, Color(0.4, 0.47, 0.56), Color(0.92, 0.94, 0.97), 0.0, 360.0, Color(0.27, 0.38, 0.3))
 	s.commit(root, 0.0, 1.8, false)
 	var forest := Sculpt.new(42)
-	Props.pine(forest, Vector3.ZERO, 9.0, Color(0.25, 0.4, 0.24))
+	CourtProps.far_tree(forest, 9.0, Color(0.27, 0.4, 0.22))
 	var places: Array[Transform3D] = []
 	var tints: Array[Color] = []
 	var rng := RandomNumberGenerator.new()

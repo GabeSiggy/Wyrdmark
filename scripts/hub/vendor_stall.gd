@@ -1,6 +1,6 @@
 class_name VendorStall
 extends HubStation
-## A market stall in Runewick (hub spec H9 to H12): buy from the vendor's stock, sell gear and
+## A market stall in Hawmoor (hub spec H9 to H12): buy from the vendor's stock, sell gear and
 ## recipes from your bag for gold.
 
 ## Key into HubData.vendors ("materials" or "recipes").
@@ -12,7 +12,7 @@ func _ready() -> void:
 	super._ready()
 	var v: Dictionary = data.vendors.get(vendor_id, {})
 	title = String(v.get("title", "Vendor"))
-	# Stall: counter, posts, a striped awning that moves in the wind, and wares.
+	# Stall: counter, posts, a woven awning with a fringe that moves in the wind, and wares.
 	Scenery.block(self, Vector3(3.2, 1.0, 1.0), Vector3(0, 0.5, 0))
 	Scenery.block(self, Vector3(0.7, 1.8, 0.7), Vector3(0, 0.9, -0.9))
 	var s := Sculpt.new(hash(vendor_id) % 1000)
@@ -25,24 +25,15 @@ func _ready() -> void:
 	s.box(Vector3(3.4, 0.1, 1.15), Vector3(0, 0.97, 0.02), Props.PALE_WOOD)
 	s.box(Vector3(3.3, 0.08, 0.08), Vector3(0, 2.92, 0.75), Props.DARK_WOOD)
 	s.layer = Sculpt.Layer.SWAY
-	var cream := Color(0.86, 0.8, 0.66)
-	for i in 8:
-		var c := awning_color if i % 2 == 0 else cream
-		var x0 := -1.85 + i * 0.4625
-		var x1 := x0 + 0.4625
-		var back := 3.45
-		var mid := 3.06
-		s.sway(0.0)
-		s.quad(Vector3(x0, mid, 0.0), Vector3(x1, mid, 0.0), Vector3(x1, back, -1.35), Vector3(x0, back, -1.35), c)
-		s.quad(Vector3(x0, 2.96, 0.95), Vector3(x1, 2.96, 0.95), Vector3(x1, mid, 0.0), Vector3(x0, mid, 0.0), c)
-		s.sway(0.35, 2.96, -0.4)
-		s.tri(Vector3(x0, 2.96, 0.95), Vector3((x0 + x1) * 0.5, 2.62, 0.97), Vector3(x1, 2.96, 0.95), c)
+	CourtProps.woven_cloth(s, [Vector3(-1.9, 2.94, 0.98), Vector3(1.9, 2.94, 0.98), Vector3(1.9, 3.46, -1.35), Vector3(-1.9, 3.46, -1.35)], CourtProps.WOOL, awning_color)
+	for i in 13:
+		Props.hanging(s, Vector3(-1.86 + i * 0.31, 2.95, 0.98), 0.4, 2, 0.1, awning_color if i % 3 == 0 else CourtProps.WOOL)
 	s.sway(0.0)
 	s.layer = Sculpt.Layer.SOLID
 	if vendor_id == "recipes":
-		# Scrolls, books and rune tablets.
+		# Scrolls, books and vow tablets.
 		for i in 5:
-			s.cyl(0.06, 0.06, 0.42, Vector3(-1.2 + i * 0.16, 1.08 + (i % 2) * 0.08, -0.15), cream, 6, Vector3(90, 8 * i, 0))
+			s.cyl(0.06, 0.06, 0.42, Vector3(-1.2 + i * 0.16, 1.08 + (i % 2) * 0.08, -0.15), CourtProps.WOOL, 6, Vector3(90, 8 * i, 0))
 		for i in 3:
 			s.box(Vector3(0.42, 0.1, 0.3), Vector3(0.95, 1.07 + i * 0.1, 0.05), [Color(0.5, 0.2, 0.18), Color(0.22, 0.35, 0.45), Color(0.4, 0.36, 0.2)][i], Vector3(0, i * 13.0, 0))
 		s.box(Vector3(0.42, 0.55, 0.08), Vector3(0.1, 1.28, 0.18), Props.STONE, Vector3(-14, 0, 0), Vector2(0.8, 1.0))
