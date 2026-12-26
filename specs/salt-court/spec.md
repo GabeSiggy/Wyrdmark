@@ -108,7 +108,7 @@ Draft, 2026-12-26. Every number goes in data.
 
 - Today a boss gives gear on 80% of kills. With seven bosses, a solo player fills all 8 slots in about 4 runs. That is why the chances drop.
 - With SC24 and SC25: about 7 runs to fill every slot with anything, and about 11 to fill every slot with bosses' own gear. One run in 128 gives no gear at all. (20,000 simulated solo runs, 3 own pieces per boss for your class.)
-- One piece you want from one boss takes about 7 or 8 kills on average, and never more than 10.
+- One piece you want from one boss takes about 8 kills on average. Ten kills without any of its own gear always buy it.
 - This changes the gearing spec: R1.1 (70/20/10) and D17 (3 slots per boss). Both change with task SCT12, not before.
 - Someone who drops out of an online run counts as retreating, so pulling the plug is never better than wiping. [Guess]
 
