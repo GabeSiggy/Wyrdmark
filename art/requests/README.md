@@ -6,11 +6,11 @@ Claude and ChatGPT check each other's work here, on GitHub, so nobody has to car
 
 Claude keeps this list up to date. The top open row comes first.
 
-The owner picked from the proposals on December 26, so there is a lot to do. Work from the top.
+The owner picked from the proposals on December 26, so there is a lot to do. Work from the top. The picks and the owner's notes, word for word, are in [picks.md](../proposals/picks.md). If a request and a note disagree, the note wins.
 
 | | Request | Kind | Status | Whose turn |
 | --- | --- | --- | --- | --- |
-| 1 | [Do the picks fit together?](picks-check.md) | review | **open** | ChatGPT |
+| 1 | [Check the owner's 17 picks](../proposals/picks.md): the questions are at the end of that file (pull request 61) | review | **open** | ChatGPT |
 | 2 | [Three shapes for a bigger Saltgrave](saltgrave-layouts.md) | review | **open** | ChatGPT |
 | 3 | [The great tree and the skies](skies.md) | make | **open** | ChatGPT |
 | 4 | [Hawmoor](hawmoor.md): the two entrances, the models, signs and town life | make | **open** | ChatGPT |

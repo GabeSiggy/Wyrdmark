@@ -8,8 +8,8 @@
 
 **[Gabriel]** is not a fan of the three on [the board](../visual-audit/concepts/interface.jpg). The paper ledger was the least bad one. The owner wants four or more new options.
 
-- Paint **the same screen** each time: the workshop, with a list on the left, the chosen item, its cost and one button. Use the game's own words, and no letters from other alphabets.
-- Make the four really different in material and shape. Some starting points: things tied to the Hollow Courts (woven cloth and ribbons, carved bone and bronze, pressed leaves and wax, water and light), or a page that belongs to the person you talk to.
+- Paint **the same two screens** each time: the workshop (a list on the left, the chosen item, its cost and one button) and the results after a dungeon. Use the game's own words, and no letters from other alphabets.
+- Make the four really different in material and shape. The three before were all "a panel with a border". The ledger came closest because it is a real object. So start from things that exist in this world: stretched hide, bark, woven cloth, a carved oath board, wax and thread.
 - Each one must work for three cases: a shop, the settings, and a window you open in the middle of a dungeon.
 - Text at 1600 x 900 must be easy to read. Decoration stays out of the text.
 - Send them as **one proposal** with four options.
@@ -25,11 +25,11 @@
 
 The character stands at the origin and turns. Nothing may cover the hands, the weapon or the hat, and the Stormcaller floats. Light parts and dark parts behind the figure, so both black hair and pale robes stand out.
 
-## 3. After the dungeon: two tabs
+## 3. After the dungeon: tabs
 
 **[Gabriel]** picked two tabs, results and loot, and wants fun numbers for the group to laugh about: feats, highest hit, least damage taken, most jumps.
 
-Paint both tabs for a group of three and for five. Give each funny award a small picture and a name in the voice of the world. Wait with the frame's material until the owner has picked a menu style.
+Claude suggests three tabs **[Guess]**: Results with the feats, Party with the funny awards, and Loot. Everyone gets at least one award. Paint them for a group of three and for five. Give each funny award a small picture and a name in the voice of the world. Wait with the frame's material until the owner has picked a menu style.
 
 ## 4. The compass
 

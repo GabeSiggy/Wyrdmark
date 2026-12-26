@@ -12,9 +12,19 @@
 - **[Gabriel]** likes your arrival beach, and wants more from the sky and the horizon there.
 - **Claude's idea [Guess]:** it is one tree. The town's Oathtree grew from its root. In Hawmoor you see the trunk rise behind the mountains until the clouds take it. Everywhere else you only see branches, always from the direction of home.
 
+## The risk: it must not look like Valheim
+
+Valheim's sky shows the glowing branches of a giant tree too. Testers have already said our game feels like Valheim, and that is why the Norse theme went. So ours must be clearly something else:
+
+- A bare, crooked **hawthorn** with long thorns, dark against the light. Never a smooth, glowing branch.
+- Red oath ribbons as long as rivers, torn and drifting.
+- You see it only when the clouds tear open, and then it closes again.
+
+If your picture still reads as Valheim, say so. Then the far tree stays in Hawmoor and leaves the other skies.
+
 ## Make these
 
-1. **Hawmoor from the quay:** the town's tree near, the great one far. Paint three sizes of the great one: a landmark, a mountain, and one that has no end.
+1. **Hawmoor from the quay:** the town's tree near, the great one far, and the unfinished effigy small on the other side, to see if all of it fits on one horizon with the mountains and northern lights. Paint three sizes of the great one: a landmark, a mountain, and one that has no end.
 2. **The same view with the clouds closed and open,** so we see what the uncovering feels like.
 3. **Saltgrave's arrival beach:** three different skies and horizons over [your painting](../saltgrave-cove/arrival.png). One of them with the branches.
 4. **Wispmire's bog:** how the branches show through fog, if at all.
@@ -26,7 +36,7 @@ Then write the first and the third as proposals for the owner, the way `art/prop
 - The owner loves today's skies: sunset, colours, mountains and northern lights stay.
 - The branches are a discovery. Most of the time a player should not see them clearly.
 - Red ground warnings must stay readable, so the sky may not flash or turn red.
-- Hawmoor's far effigy (see [the places](places-next.md)) needs its own side of the sky. Leave room.
+- The effigy ([the places](places-next.md)) is something you notice second. The tree wins.
 
 ## What Claude does with it
 

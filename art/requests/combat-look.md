@@ -8,7 +8,7 @@
 
 **[Gabriel]** wants to see both B (one sharp flash, then a fading trace) and C (each magic has its own mark) in the game before picking, and more than only lightning. [The board](../visual-audit/concepts/magic.jpg) shows the lightning.
 
-Paint one sheet per version, with the same hit for each kind of magic: lightning, water, grave magic, nature (with a stone version) and a plain weapon hit. Show three moments: the hit, a fifth of a second later, and the trace that stays.
+Paint one sheet per version, with the same hit for each kind of magic: lightning, water, grave magic, healing, nature (with a stone version) and a plain weapon hit. Show three moments: the hit, a fifth of a second later, and the trace that stays.
 
 Then make the textures, in `assets/fx/hits/` as PNG with a see-through background: a flash and a trace for each kind, 512 x 512. Claude builds both versions with a switch, so the owner can try them in the training yard. Damage and timing don't change.
 
@@ -20,7 +20,7 @@ Then make the textures, in `assets/fx/hits/` as PNG with a see-through backgroun
 - Start from the ring of leaves the owner picked: thin edge, clear middle, small signs that point inward.
 - **Friend and enemy must differ in shape, not only in colour,** because some players can't tell red from green. Enemy edges stay solid and unbroken.
 - The painted edge is exactly where the effect ends. Textures are square, seen from above, 1024 x 1024.
-- First a sheet with four per class. Then stop, so Claude can test them on the ground.
+- First a sheet with four per class. Leave the enemies' shapes to Claude: a list of which boss attacks keep their warning goes to the owner first. Then stop, so Claude can test them on the ground.
 
 ## 3. Gear with choices
 
