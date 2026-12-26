@@ -57,9 +57,10 @@ class Stance(Body):
 
     def hand(self, n, pose, move, turns):
         """`on` is what carries the hand: a bone, or "world" for one that rests on a table. `go` is a list of
-        (how much, wrist, where the fingers point, where the palm looks), as places on the resting body."""
+        (how much, wrist, where the fingers point, where the palm looks), as places on the resting body.
+        `rest` turns the hand away from how it was modelled, in degrees."""
         upper, fore = self.b["upper_" + n], self.b["fore_" + n]
-        at, q = V(self.wrist[n]), Quaternion()
+        at, q = V(self.wrist[n]), turn(pose.get("rest", (0, 0, 0)))
         for k, place, aim, palm in pose.get("go", ()):
             turned = min(1, max(0, k))  # a spring goes a touch past its goal
             at = at.lerp(V(place), k)
@@ -223,7 +224,8 @@ class Goban(Person):
         p = self.stand(t, still=max(lift, wipe, offer), up=-13 * lift + 7 * wipe, side=-10 * lift, lean=3 * offer)
         h = self.hang(t)
         turn_ = math.radians(50 * roll)
-        p["hand_r"] = {"on": "chest", "add": (.004 * h, .010 * h, .003 * self.breath(t)), "go": [(lift, (.15, .36, z - .23), (-.60, .80, .10), (-math.cos(turn_), -.5 - .5 * math.sin(turn_), .5 * math.sin(turn_)))], "elbow": (.2 * lift, 0, -.3 * lift)}
+        # The hammer points a little outward, so its head shows beside the apron.
+        p["hand_r"] = {"on": "chest", "rest": (0, 0, -42), "add": (.030 + .004 * h, .010 * h, .003 * self.breath(t)), "go": [(lift, (.15, .36, z - .23), (-.60, .80, .10), (-math.cos(turn_), -.5 - .5 * math.sin(turn_), .5 * math.sin(turn_)))], "elbow": (.2 * lift, 0, -.3 * lift)}
         p["hand_l"] = {"on": "chest", "add": (0, .006 * self.b(t), .004 * self.breath(t)), "go": [(wipe, (-.075 + .10 * along, .235, e + .055), (.93, .30, .10), (.1, .35, -1)), (offer, (-.27, .34, z - .33), (-.30, .9, .05), (.2, .1, 1))],
             "elbow": (-.9 * wipe, .2 * wipe, .5 * wipe)}
         return p

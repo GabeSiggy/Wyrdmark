@@ -30,6 +30,8 @@ Written by the Claude thread that made them. The models are in `assets/models/wi
 
 ### Peat Thrall (`peat_thrall`)
 
+[Round one](../wispmire-stake/README.md) - One broken hazel stake now rises past the shoulder. The paler cut end sits clear of the hair in the game view.
+
 ![Peat Thrall: front, back and close](pictures/peat_thrall.jpg)
 
 - **Idea:** a man killed and pinned down in the bog long ago, who pulled himself loose. Real bog bodies have been found with cords round their necks, and some were held down with stakes or hazel rods.
@@ -40,6 +42,8 @@ Written by the Claude thread that made them. The models are in `assets/models/wi
 - **Unfinished:** a real grab for Drag Under. Two or three versions for packs.
 
 ### Bog Keener (`bog_keener`)
+
+[Round one](../wispmire-silhouettes/README.md) - The raised elbows break away from the hanging shroud. Keep the claw hands reaching forward.
 
 ![Bog Keener: front, back and close](pictures/bog_keener.jpg)
 
@@ -52,6 +56,8 @@ Written by the Claude thread that made them. The models are in `assets/models/wi
 
 ### Turf-Cutter (`turf_cutter`)
 
+[Round one](../wispmire-silhouettes/README.md) - The two cutting faces of the turf spade turn together to expose the side blade while the shaft stays in the hand.
+
 ![Turf-Cutter: front, back and close](pictures/turf_cutter.jpg)
 
 - **Idea:** a man who cut peat for fuel until he cut into the wrong grave. Now he cuts for the bog. His tool is a slean, the Irish turf spade with a second blade at its side.
@@ -62,6 +68,8 @@ Written by the Claude thread that made them. The models are in `assets/models/wi
 - **Unfinished:** his own two-handed digging strike. The pale edges on apron and guards are too bright.
 
 ### Drowned Ferryman (`drowned_rower`)
+
+[Round one](../wispmire-silhouettes/README.md) - The oar catches light on a narrow worn edge and the broken tip, leaving the body of the blade dark.
 
 ![Drowned Ferryman: front, back and close](pictures/drowned_rower.jpg)
 
@@ -76,6 +84,8 @@ Written by the Claude thread that made them. The models are in `assets/models/wi
 
 ### Hollow Courtier (`hollow_courtier`)
 
+[Round one](../wispmire-silhouettes/README.md) - One sleeve hangs away from the waist so the mask and the broad cuff form two distinct shapes.
+
 ![Hollow Courtier: front, back and close](pictures/hollow_courtier.jpg)
 
 - **Idea:** a fairy noble at a party that ended long ago. Glamour is the old word for fairy magic that makes you see what isn't there.
@@ -87,22 +97,26 @@ Written by the Claude thread that made them. The models are in `assets/models/wi
 
 ### Thornknight (`thornknight`)
 
+[Round one](../wispmire-reworks/README.md) - The silver brow now sweeps back into bark. A bent screen of woven blackthorn follows the forearm, with staggered points and thorns projecting from its sides.
+
 ![Thornknight: front, back and close](pictures/thornknight.jpg)
 
 - **Idea:** the queen's guard, whose armour was grown and not made. In Irish tales, blackthorn belongs to the fairies, and cutting it brings bad luck.
 - **Feel:** a hedge that has decided to stand in your way. Proud, silent, dangerous to touch.
-- **Look:** tall and straight, with thorns rising from helm and shoulders. Plates of bark, a round shield woven from branches, a long spear, a dull silver helm with two green-yellow slits.
+- **Look:** tall and straight, with thorns rising from helm and shoulders. Plates of bark, an uneven hedge woven from branches, a long spear, a dull silver helm with two green-yellow slits.
 - **How it moves:** the most upright fighter here. He strikes from behind the shield with little bend in the back.
 - **Keep:** thorns and the woven shield, because he reflects damage *[Spec]*. Bark in place of steel *[Guess]*.
 - **Unfinished:** a braced stance for Briar Ward, with thorns that grow or glow. The brown plates blur together and need contrast.
 
 ### Changeling (`changeling`)
 
+[Round one](../wispmire-reworks/README.md) - One thumb press sinks deeper under a dragged clay brow. The split mouth slants and a thicker pair of roots breaks the symmetry.
+
 ![Changeling: front, back and close](pictures/changeling.jpg)
 
 - **Idea:** in the old tales, fairies take a person and leave a copy, sometimes only a piece of wood made to look alive. This is that copy before it has decided who to be.
 - **Feel:** the uncanny one. Almost a person, and it is looking at you to learn how.
-- **Look:** a bare, smooth egg of a head with only the start of a face: two holes with a far light, and a slit. Clay-grey skin held together by roots, a ring of root horns, a leaf skirt.
+- **Look:** a thumb-pressed clay head with only the start of a face: two holes with a far light, and a slit. Clay-grey skin held together by roots, a broken ring of root shoots, a leaf skirt.
 - **How it moves:** hunched and curious, with arms that are too long.
 - **Keep:** the unfinished face, because it takes the player's shape *[Spec]*. No hair, no clothes that tell a story *[Guess]*.
 - **Unfinished:** the change itself. I imagined the clay face pressing into the player's features. The eyes look comic from some angles and could sit deeper.
@@ -110,6 +124,8 @@ Written by the Claude thread that made them. The models are in `assets/models/wi
 ## The wisps
 
 ### Will-o'-Wisp (`will_o_wisp`)
+
+[Round one](../wispmire-silhouettes/README.md) - The upper wings spread wider and pale tips pick out the single seed against dark scenery.
 
 ![Will-o'-Wisp: front, back and close](pictures/will_o_wisp.jpg)
 
@@ -121,6 +137,8 @@ Written by the Claude thread that made them. The models are in `assets/models/wi
 - **Unfinished:** a flame that flickers. Fluttering wings with a finer pattern. Real light on the ground.
 
 ### Wisp Swarm (`wisp_swarm`)
+
+[Round one](../wispmire-silhouettes/README.md) - A loose ring gathers around the centre with two outlying lights. Keep each individual seed visible.
 
 ![Wisp Swarm: front, back and close](pictures/wisp_swarm.jpg)
 
@@ -156,6 +174,8 @@ Written by the Claude thread that made them. The models are in `assets/models/wi
 - **Unfinished:** a torc that can leave his neck. Signs of the blow and the drowning; only the cord is there. A climb out of his burial pool. A heavier crown, since it reads as twigs from afar.
 
 ### Síofra, Queen of the Hollow (`siofra`), boss 3
+
+[Round one](../wispmire-silhouettes/README.md) - A pale leading edge separates the upper pair of moth wings from the dark ground. Preserve the eyespots and the trailing names.
 
 ![Síofra: front, back and close](pictures/siofra.jpg)
 

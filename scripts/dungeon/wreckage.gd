@@ -27,7 +27,7 @@ func _ready() -> void:
 		s.tube([Vector3(x, -0.1, 0.5), Vector3(x + 0.05, 0.9, 0.3), Vector3(x + 0.1, 1.9 + s.rng.randf() * 0.4, -0.15)], 0.11, 0.06, Props.DARK_WOOD, 5)
 	Props.barrel(s, Vector3(-1.05, 0, -0.45), 0.85)
 	Props.crate(s, Vector3(0.95, 0, -0.4), 0.8, 24)
-	Props.shield(s, Vector3(0.35, 0.95, 0.5), 0.42, Color(0.45, 0.2, 0.17), Props.BONE, Vector3(-12, 8, 0))
+	CourtProps.barnacles(s, Vector3(0.35, 0.95, 0.5), 0.6, 18, Vector3(0, 0, 1))
 	s.commit(self)
 
 

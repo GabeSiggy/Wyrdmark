@@ -226,6 +226,13 @@ func hrafnkel(run: DungeonRun, h: Hrafnkel) -> void:
 	ann.go_to(h.arena_center + Vector3(-5, 0, 5))
 	await wait(1.2)
 	check(h._rune_pickup != null and is_instance_valid(h._rune_pickup) and h._rune_pickup.global_position.distance_to(h.arena_center + Vector3(-8, 0, 12)) < 1.5, "D54 the fallen carrier's rune lies where they fell")
+	# The boss clears a rune away in the same frame as somebody steps on it.
+	var gone := RunePickup.new()
+	h.get_parent().add_child(gone)
+	gone.global_position = ann.global_position
+	gone.queue_free()
+	gone._process(0.0)
+	check(ann.carrying == &"", "D54 nobody picks up a rune that was just cleared away")
 	h.health = h.max_health * 0.9
 	bo.take_damage(1e6, &"physical", "Test")
 	await wait(15.4)

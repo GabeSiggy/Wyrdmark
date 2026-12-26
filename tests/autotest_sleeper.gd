@@ -41,6 +41,8 @@ func _start() -> void:
 		set_process(false)
 		return
 	SaltgraveScenery.new().build(self)
+	# The game's cove has its own bell and island now. The study frames a second pair, so drop those.
+	find_child("Landmarks", true, false).free()
 	camera = Camera3D.new()
 	add_child(camera)
 	camera.far = 650

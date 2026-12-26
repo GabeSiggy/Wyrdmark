@@ -390,7 +390,7 @@ def helm(s):
     girth = skull.at(90, .55, 0).x + .012
     high = CROWN + .115 - brow
     # How wide and how high the bell is, from its lip to its crown.
-    shape = [(1.46, 0), (1.40, .03), (1.22, .12), (1.10, .26), (1.03, .46), (.97, .68), (.86, .86), (.60, .97), (.02, 1.0)]
+    shape = [(1.98, 0), (1.88, .03), (1.46, .12), (1.17, .26), (1.03, .46), (.97, .68), (.86, .86), (.60, .97), (.02, 1.0)]
 
     def at(a, k, off=0.0):
         k = max(0, min(.9999, k)) * (len(shape) - 1)
@@ -595,11 +595,12 @@ def tidecaller(s):
         a = -104 + 26 * i
         p = skull.at(a, .70, .046) + Z * .030
         o = (p - m(p.z)).normalized()
-        high = .20 - .012 * abs(i - 4) ** 1.4 + .03 * math.sin(i * 3)
+        # One tall branch, two broken ones, and stumps: grown, not cut to size.
+        high = {3: .30, 6: .135, 1: .115}.get(i, .055 + .02 * math.sin(i * 3))
         line = [p - Z * .03, p + Z * high * .4 + o * .020, p + Z * high * .75 + o * .030 + X * .012 * math.sin(i * 5), p + Z * high + o * .055]
         s.tube(line, [.014, .011, .008, .004], "head", color=CORAL, mat="Bone", seg=7)
-        for k, sg in ((1, 1), (2, -1), (1, -1)):
-            b = o.cross(Z) * sg
+        for k, sg in {3: ((1, 1), (2, -1), (1, -1)), 6: ((1, 1),), 1: ((1, -1),)}.get(i, ()):
+            b = o.cross(Z) * sg * (1.6 if i == 3 else 1)
             s.tube([line[k], line[k] + b * .028 + Z * .030, line[k] + b * .036 + Z * .075 + o * .01], [.008, .006, .003], "head", color=shade(CORAL, 1.1), mat="Bone", seg=6)
     beard(s, (.36, .42, .32), 26, .20)
     for a, z, k in ((-18, TOP - .20, 9), (12, BELT + .12, 10)):  # shells bedded in the bare chest
@@ -953,7 +954,7 @@ def raider(s):
     e = G + Y * 1.30
     s.plate([(e + V((w, y, 0)), e + V((-w, y, 0)), t, Z) for y, w, t in ((0, .014, .012), (.06, .034, .013), (.12, .058, .011), (.22, .034, .008), (.34, .001, .001))], "weapon", STEEL, "Weapon")
     for sx in (-1, 1):
-        s.plate([(e + V((sx * x0, y0, 0)), e + V((sx * x1, y1, 0)), t, Z) for x0, y0, x1, y1, t in ((.030, .150, .030, .075, .010), (.066, .100, .060, .035, .008), (.092, .035, .084, -.010, .005), (.104, -.055, .103, -.056, .001))], "weapon", STEEL, "Weapon")
+        s.plate([(e + V((sx * x0, y0, 0)), e + V((sx * x1, y1, 0)), t, Z) for x0, y0, x1, y1, t in ((.030, .150, .030, .070, .011), (.082, .100, .074, .025, .009), (.128, .020, .114, -.035, .006), (.150, -.115, .148, -.116, .001))], "weapon", STEEL, "Weapon")
     s.tube([G + V((.022 * math.cos(k * .8), .84 + .0024 * k, .022 * math.sin(k * .8))) for k in range(60)], .0062, "weapon", color=ROPE_, seg=5)
     for k, (h, r, hue) in enumerate(((.86, .052, (.30, .58, .50)), (.74, .044, (.62, .50, .32)), (.65, .050, (.30, .58, .50)))):
         d = V((math.cos(2.2 * k), 0, math.sin(2.2 * k)))
