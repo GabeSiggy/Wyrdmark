@@ -41,9 +41,7 @@ Class identity rule I12, on purpose: Senan and Brannoc are wet and suit lightnin
 **Other ideas, if Gabriel doesn't like one of the four [Guess]:**
 
 - **The Sluice-Keeper**, chained to the gate wheel. A different take on Senan.
-- **The Saltwife**, who pickled the dead for burial and never stopped. Brine that poisons slowly.
 - **The Bell-Ringer**, who rang for a feast when it should have been the flood. Rings of sound, and townsfolk who dance to them.
-- **A seller at the Tide Market**, who sells places on boats that never left.
 - **Corran's daughter**, who holds the key. The gates open when she falls, so your own win breaks the dam. She could take Dahan's place.
 
 ## The living city
@@ -74,6 +72,28 @@ Gabriel, 2026-12-26: the starting zones need "some sort of story or lore on why 
 - Changed: six starts share two ways into the drains (the beach drain and the cave tunnel), not six. They already differ on top.
 - Left out for now: a recorded voice. The narrator is text on screen until the words are settled. The vision lists voice acting and cinematics as out of scope, so that line changes with this spec.
 
+## The people who will deal with you
+
+Gabriel, 2026-12-26: a fence you slowly become friends with until he does it for free, and maybe merchants who are "hard to find but make sense in the lore", with "cool and unique loot or toys or appearances or titles". Names and details are [Guess].
+
+**Fintan, the fence.** He is the smuggler's partner from the Smugglers' Cave start, the one who never came out. In Irish myth Fintan is the man who lived through the flood.
+
+| Friendship | How you get there | What changes |
+| --- | --- | --- |
+| Stranger | You first wipe in the streets, or meet him there | Full fee. He doesn't trust you |
+| Customer | A few parts cleared | A smaller fee, and hints about the bosses |
+| Partner | 5 full clears of a part | He offers to sneak you past that part (SC3) |
+| Friend | Many clears, and one errand | Free. He asks you to find out what happened to him. He drowned years ago and doesn't know it |
+
+**Hidden merchants.** One or two are there in each run.
+
+| Who | How you find them | What they sell |
+| --- | --- | --- |
+| The Lamplighter | Undercity: a violet lamp that goes out as you come near | Lanterns, glowing looks |
+| The Saltwife | A cellar in the streets. Shut if you hurt a townsperson this run | A jar that makes you look drowned for a minute |
+| The Ticket Seller | A dock in the streets, with places on a boat that never leaves | A toy boat, the title *Passenger* |
+| The Raftman | On a floating door, only during the flood | Looks fished out of the water, the title *High and Dry* |
+
 ## Requirements
 
 - **SC1 Three parts.** GIVEN a run of the Salt Court, WHEN every boss of a part is dead, THEN the way to the next part opens.
@@ -102,6 +122,9 @@ Gabriel, 2026-12-26: the starting zones need "some sort of story or lore on why 
 - **SC24 Two loot tables.** GIVEN a boss dies, THEN each player always gets gold and materials, and has a 20% chance of that boss's own gear (Blue or Purple) and a 30% chance of gear from the pool all seven share (mostly Green), never both. (Two tables and no promised gear: Gabriel. The chances: agreed by Gabriel as a start)
 - **SC25 Tokens.** GIVEN your first ever kill of a boss, THEN you get one token of that boss. After that each kill has a low chance of one (Gabriel; 15% [Guess]). Ten tokens buy one piece of your choice from that boss. A token can also be bought with Drowned Salt at a high price (Gabriel; about three full runs of salt [Guess]).
 - **SC26 Ways out after a wipe.** GIVEN the whole party was down in a part, THEN that part's way to retreat appears at its spawn, and never before (Gabriel, 2026-12-26). Part 1: a rope ladder down a shaft. Part 2: a fence with a tunnel, who takes a fee out of what you carry, so nobody is stuck. Part 3: a flying ship that lowers its anchor on a rope (Gabriel asked for a boat or a flying machine; the ship seen in the sky is from old Irish annals [Guess]).
+- **SC27 The fence remembers.** GIVEN Fintan, THEN his friendship is kept on your account, never goes down, and changes his fee and what he says. (Gabriel; the steps are [Guess])
+- **SC28 Hidden merchants.** GIVEN a run, THEN one or two hidden merchants are in it and no map or marker shows them. (Gabriel asked whether we should; which and how many: [Guess])
+- **SC29 Never power.** Hidden merchants sell looks, toys and titles for Drowned Salt, and nothing that makes you stronger, so nobody needs a guide to keep up. [Guess]
 
 ## Leaving, and loot: the sums
 
@@ -139,7 +162,7 @@ Each task is one pull request, tested, and leaves today's Saltgrave playable unt
 7. **SCT7** The Nine. **SCT8** Oran the Tollman.
 8. **SCT9** The flood. (SC9, SC10, SC11)
 9. **SCT10** Dahan. **SCT11** Corran at the bell court. (SC12)
-10. **SCT12** Marks, loot and feats for seven bosses. (SC4, SC13, SC24, SC25) **SCT13** Leaving, retreating and the pay for staying. (SC18 to SC23, SC26)
+10. **SCT12** Marks, loot and feats for seven bosses. (SC4, SC13, SC24, SC25) **SCT13** Leaving, retreating and the pay for staying. (SC18 to SC23, SC26) **SCT14** Fintan and the hidden merchants. (SC27 to SC29)
 
 Part 1 can be played by friends before parts 2 and 3 exist.
 
