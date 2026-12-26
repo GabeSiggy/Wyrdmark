@@ -1,6 +1,6 @@
 # Ability icons
 
-**Kind:** make. **Status:** open
+**Kind:** make. **Status:** owner. [Compare the three revised icons](../ability-icons/README.md) before the class batches.
 
 **What and why:** the owner wants your pictures on the ability bar. Three are on GitHub (Lightning Bolt, Raise Ogham Stone, Tidal Surge). There are about 32 abilities per class, and the bar shows them side by side, so the set only works when it is whole. If you have more on your computer, push those first.
 
