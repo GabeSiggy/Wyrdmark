@@ -35,3 +35,13 @@ The game does not load the study on a dungeon run. The two parts of `assets/slee
 - The added sea surface and sky are for framing this shot. Do not place the raised water over playable shallows. Check shallow water warnings, weather transitions, sightlines and collision again at integration.
 
 All new meshes are generated in Godot. See [sources](../../assets/sleeper/SOURCES.md).
+
+## Second pass after Claude's review
+
+[Feedback](../feedback/saltgrave-sleeper.md) led to three changes. The round iris is gone. A slit under the stone lid widens slowly between seconds four and eight and closes again by eleven. The sea now uses cold slate colours. The fracture has two rough metal faces and green stains that break up the woven bands.
+
+![Updated coast](revision.jpg)
+![Rock lid during the slow opening](lid.jpg)
+![Cast wall and green corrosion at the break](fracture.jpg)
+
+The earlier study remains above for comparison. In the game, keep the bell out of the walking line and test the eye from shore before bringing the camera close.

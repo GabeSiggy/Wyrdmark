@@ -103,6 +103,7 @@ func _eye() -> void:
 	eye.rotation.z = 0.12
 	var glass := ShaderMaterial.new()
 	glass.shader = preload("res://assets/sleeper/eye.gdshader")
+	glass.set_shader_parameter("rock", preload("res://assets/scans/rock/color.jpg"))
 	eye.material_override = glass
 	add_child(eye)
 

@@ -33,9 +33,9 @@ void fragment() {
 	float lace = texture(grain,p*0.79+0.33*wind).r;
 	foam = max(foam,smoothstep(0.26,0.6,h)*smoothstep(0.53,0.79,lace+0.08*froth));
 	float fresnel = pow(1.0-max(dot(NORMAL,VIEW),0.0),3.0);
-	vec3 deep = mix(vec3(0.004,0.022,0.039),vec3(0.012,0.091,0.094),smoothstep(-0.15,0.46,h));
-	ALBEDO = mix(deep, vec3(0.7,0.81,0.82),foam);
-	EMISSION = vec3(0.072,0.095,0.126)*fresnel + deep*0.3;
+	vec3 deep = mix(vec3(0.007,0.013,0.026),vec3(0.027,0.042,0.065),smoothstep(-0.15,0.46,h));
+	ALBEDO = mix(deep, vec3(0.53,0.59,0.66),foam);
+	EMISSION = vec3(0.043,0.058,0.084)*fresnel + deep*0.3;
 	ROUGHNESS = 0.26+0.48*foam;
 	SPECULAR = 0.38;
 }

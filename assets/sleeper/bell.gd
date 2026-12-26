@@ -22,14 +22,28 @@ func _ready() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var row := 0
+	var profile := PackedVector2Array()
 	for segment: int in PROFILE.size() - 1:
 		var a: Vector2 = PROFILE[segment]
 		var b: Vector2 = PROFILE[segment + 1]
 		var count := ceili(a.distance_to(b) * 14)
 		for step: int in count:
-			_ring(st, row, a.lerp(b, float(step) / count))
+			profile.append(a.lerp(b, float(step) / count))
+			_ring(st, row, profile[-1])
 			row += 1
 	_ring(st, row, PROFILE.back())
+	profile.append(PROFILE.back())
+	# Duplicate the seam vertices so the torn faces keep hard normals.
+	var cut := Geometry2D.triangulate_polygon(profile)
+	for side: int in [-1, 1]:
+		var start := (row + 1) * (STEPS + 1) + (profile.size() if side == 1 else 0)
+		for point: Vector2 in profile:
+			var a := _fracture(point.y, side)
+			st.set_uv(Vector2(a / TAU, point.y))
+			st.set_color(Color(point.x / 3.0, 1, 0))
+			st.add_vertex(Vector3(cos(a) * point.x, point.y, sin(a) * point.x))
+		for k: int in cut.size():
+			st.add_index(start + cut[k if side == 1 else cut.size() - k - 1])
 	st.generate_normals(true)
 	var casting := MeshInstance3D.new()
 	casting.mesh = st.commit()
@@ -56,15 +70,21 @@ func _ready() -> void:
 		link.scale.x = 1.26
 
 
-func _ring(st: SurfaceTool, row: int, profile: Vector2) -> void:
-	var y := profile.y
+func _fracture(y: float, side: int) -> float:
 	var crack := 1.07 + 0.13 * sin(y * 3.3) + 0.044 * sin(y * 9) + 0.019 * cos(y * 26)
 	var gap := 0.003 + 0.055 * pow(1.0 - y / 3.82, 2) + 0.08 * exp(-y * 8)
+	return crack + gap * side
+
+
+func _ring(st: SurfaceTool, row: int, profile: Vector2) -> void:
+	var y := profile.y
+	var left := _fracture(y, 1)
+	var right := _fracture(y, -1) + TAU
 	for i: int in STEPS + 1:
-		var a := crack + lerpf(gap, TAU - gap, float(i) / STEPS)
+		var a := lerpf(left, right, float(i) / STEPS)
 		var k := row * (STEPS + 1) + i
 		st.set_uv(Vector2(a / TAU, y))
-		st.set_color(Color(profile.x / 3.0, 0, 0))
+		st.set_color(Color(profile.x / 3.0, 0, minf(i, STEPS - i) / 12.0))
 		st.add_vertex(Vector3(cos(a) * profile.x, y, sin(a) * profile.x))
 		if row and i:
 			for index: int in [k - STEPS - 2, k - 1, k, k, k - STEPS - 1, k - STEPS - 2]:

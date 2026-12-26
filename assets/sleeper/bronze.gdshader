@@ -13,8 +13,14 @@ void fragment() {
 	float braid = 1.0-smoothstep(0.014,0.027,abs(rows-abs(wave)));
 	float rings = 1.0-smoothstep(0.025,0.055,abs(rows-0.205));
 	float edge = max(max(rings,braid),1.0-smoothstep(0.04,0.11,abs(h-0.11)));
+	float streak = texture(grain,vec2(h*2.1,UV.x*2.4)).r;
+	float stain = (1.0-smoothstep(0.0,0.23+streak*0.7,COLOR.b))*smoothstep(0.24,0.69,streak);
+	edge *= (1.0-COLOR.g)*(1.0-stain);
 	float metal = smoothstep(0.51,0.73,wear+edge*0.28);
 	ALBEDO = mix(vec3(0.028,0.177,0.152),vec3(0.31,0.182,0.065),metal)*(0.4+ore*1.7)*(0.68+pits);
+	ALBEDO = mix(ALBEDO,vec3(0.038,0.195,0.142)*(0.4+pits),stain);
+	ALBEDO = mix(ALBEDO,vec3(0.12,0.066,0.028)*(0.35+pits),COLOR.g);
+	metal *= (1.0-stain)*(1.0-COLOR.g);
 	EMISSION = edge * vec3(0.071,0.043,0.017) * (0.38+pits);
 	METALLIC = mix(0.23,0.82,metal);
 	ROUGHNESS = mix(0.82,0.32,metal);
