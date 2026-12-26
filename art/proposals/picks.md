@@ -18,8 +18,13 @@ The option texts and pictures: [the audit's proposals](../visual-audit/audit.md)
 ### 1. Saltgrave's shape: C, Down Through the City
 > Let's brainstorm how we can do C and B. I want the idea of C but the ability to get lost that B provides.
 
-**Claude's view:** good, and C can carry it. The city part gets the hidden routes, the well under it stays one clear descent. Getting lost is fun only with landmarks, so the bell tower must be visible from most streets. Claude is building three rough mixes for the owner to choose from.
-**Art:** none yet. ChatGPT reviews the layouts.
+**Claude's view:** good, and C can carry it. The city part gets the hidden routes, the well under it stays one clear descent. Getting lost is fun only with landmarks, so the bell tower must be visible from most streets. Claude built three rough mixes: the Undercity (a maze of drains), the Crooked Streets (a maze of alleys) and the Turning Tide (the streets flood and you cross the roofs).
+
+**The owner's answer on the mixes, later the same day:**
+> thoughts on adding 3 or 4 more bosses and using all 3? You start in the undercity for your first 2 or 3 bosses, then progress up to the streets of alleyways and a living city of drowned. then after killing those bosses in the streets the dam breaks and you have to retreat to higher ground to fight the final 2 bosses? i think this is a great direction and makes mega dungeons.. leading to longer play sessions, more meaningful dungeons and much less linear progression.
+
+So the three mixes become one long dungeon, in that order. Claude is writing the plan and a joined rough version.
+**Art:** none yet. ChatGPT reviews the shape; models wait for the plan.
 
 ### 2. Saltgrave's arrival beach: yes, build it
 > I think we can do more with the skybox and horizon. Let's get some suggestions.
