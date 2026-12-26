@@ -10,6 +10,7 @@ const META := &"shadow_twin"
 const FEWEST_POINTS := 1200
 const MOST_ERROR := 0.04
 static var _plain: StandardMaterial3D = null
+static var _jobs: Array[Job] = []
 
 
 ## Gives every part under `body` its copy. Parts whose model has none keep their own shadow.
@@ -28,40 +29,35 @@ static func give(body: Node) -> void:
 		twin.skeleton = twin.get_path_to(piece.get_node(piece.skeleton))
 
 
-## Gives a piece of scenery made in code its copy: one plain shape instead of one per material.
-## Materials whose shader is in `bright` cast no shadow.
-static func simplify(of: MeshInstance3D, bright: Array[String] = []) -> void:
-	var points := PackedVector3Array()
-	for i in of.mesh.get_surface_count():
-		var look := of.mesh.surface_get_material(i) as ShaderMaterial
-		if look != null and look.shader.resource_path in bright:
-			continue
-		var from := of.mesh.surface_get_arrays(i)
-		var order: Variant = from[Mesh.ARRAY_INDEX]
-		if order == null:
-			points.append_array(from[Mesh.ARRAY_VERTEX])
-		else:
-			for v in order as PackedInt32Array:
-				points.append(from[Mesh.ARRAY_VERTEX][v])
+## Gives a piece of scenery its copy: one plain shape made of `points`, every three a triangle, instead of
+## one per material. Other processor cores work it out so the level opens sooner, and the piece casts its own
+## shadow until then.
+static func simplify(of: MeshInstance3D, points: PackedVector3Array) -> void:
 	if points.size() < FEWEST_POINTS:
 		return
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = points
-	# Joins the points that lie on the same spot, so there is something to simplify.
-	var joined := SurfaceTool.new()
-	joined.create_from_arrays(arrays)
-	joined.index()
-	arrays = joined.commit_to_arrays()
-	var simpler := ImporterMesh.new()
-	simpler.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	simpler.generate_lods(60.0, 0.0, [])
-	for i in simpler.get_surface_lod_count(0):
-		if simpler.get_surface_lod_size(0, i) > MOST_ERROR:
-			break
-		arrays[Mesh.ARRAY_INDEX] = simpler.get_surface_lod_indices(0, i)
+	var job := Job.new()
+	job.piece = weakref(of)
+	job.points = points
+	_jobs.append(job)
+	job.task = WorkerThreadPool.add_task(job.work, false, "Simple shadow")
+
+
+## Waits for every copy that is still being made.
+static func finish() -> void:
+	for job: Job in _jobs.duplicate():
+		_hang(job)
+
+
+static func _hang(job: Job) -> void:
+	if job not in _jobs:
+		return
+	_jobs.erase(job)
+	WorkerThreadPool.wait_for_task_completion(job.task)
+	var of := job.piece.get_ref() as MeshInstance3D
+	if of == null:
+		return  # the level closed in the meantime
 	var shape := ArrayMesh.new()
-	shape.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	shape.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, job.arrays)
 	var twin := MeshInstance3D.new()
 	twin.name = "ShadowTwin"
 	twin.mesh = shape
@@ -69,6 +65,32 @@ static func simplify(of: MeshInstance3D, bright: Array[String] = []) -> void:
 	twin.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	of.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	of.add_child(twin)
+
+
+## One copy being made. `work` runs outside the main thread, so it touches nothing but its own numbers.
+class Job:
+	extends RefCounted
+	var piece: WeakRef
+	var points: PackedVector3Array
+	var arrays := []
+	var task := -1
+
+	func work() -> void:
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = points
+		# Joins the points that lie on the same spot, so there is something to simplify.
+		var joined := SurfaceTool.new()
+		joined.create_from_arrays(arrays)
+		joined.index()
+		arrays = joined.commit_to_arrays()
+		var simpler := ImporterMesh.new()
+		simpler.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		simpler.generate_lods(60.0, 0.0, [])
+		for i in simpler.get_surface_lod_count(0):
+			if simpler.get_surface_lod_size(0, i) > MOST_ERROR:
+				break
+			arrays[Mesh.ARRAY_INDEX] = simpler.get_surface_lod_indices(0, i)
+		ShadowTwin._hang.call_deferred(self)
 
 
 ## What every shadow copy is made of. Only its shape counts.

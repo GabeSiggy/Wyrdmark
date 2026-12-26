@@ -2098,6 +2098,20 @@ func test_e26_still_shaders_stay_still() -> void:
 		check(not (casts and "discard" in code and "TIME" in code), "E26 %s doesn't use TIME beside a discard" % file)
 
 
+func test_e29_plain_twins_stand_in_the_same_places() -> void:
+	var parent := Node3D.new()
+	var places: Array[Transform3D] = [Transform3D(Basis(), Vector3(3, 0, 4)), Transform3D(Basis().scaled(Vector3.ONE * 2.0), Vector3(9, 1, 7))]
+	Scenery.scatter(parent, BoxMesh.new(), places, [Color.RED, Color.BLUE], 24.0, 60.0, false, false, BoxMesh.new())
+	var both := parent.find_children("*", "MultiMeshInstance3D", true, false)
+	check(both.size() == 2, "E29 a patch has a full and a plain version")
+	for one: MultiMeshInstance3D in both:
+		check(one.multimesh.instance_count == 2, "E29 both hold every pebble")
+		# Without a window Godot forgets the places, so only a run with one can compare them.
+		if DisplayServer.get_name() != "headless":
+			check(one.multimesh.get_instance_transform(0).origin.is_equal_approx(Vector3(-9, 0, -8)), "E29 a pebble lies where it was put")
+	parent.free()
+
+
 func test_e27_big_scenery_is_cut_into_blocks() -> void:
 	var parent := Node3D.new()
 	var s := Sculpt.new(1)
@@ -2160,7 +2174,11 @@ func test_e2_sculpt_makes_one_mesh() -> void:
 	var s := Sculpt.new(1)
 	for i in 50:
 		s.box(Vector3.ONE, Vector3(i * 2.0, 0.5, 0), Color.WHITE)
+	var closed := Node3D.new()
+	s.commit(closed)
+	closed.free()  # a level that closes before its copies are ready must not stop the others
 	s.commit(parent)
+	ShadowTwin.finish()
 	var meshes := parent.find_children("*", "MeshInstance3D", true, false)
 	var seen := meshes.filter(func(m: MeshInstance3D) -> bool: return m.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
 	check(seen.size() == 1, "E2 fifty boxes become one mesh, not fifty")

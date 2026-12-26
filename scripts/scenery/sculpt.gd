@@ -92,6 +92,8 @@ var _panels: Array[Array] = []
 ## [Transform3D, Color, slim].
 var _fires: Array[Array] = []
 var _coins: Array[Transform3D] = []
+## What casts the shadow of each still mesh: its points without those of the glow layer.
+var _shades: Dictionary[ArrayMesh, PackedVector3Array] = {}
 ## Walls that hide what is behind them, as triangles.
 var _blind_points := PackedVector3Array()
 var _blind_order := PackedInt32Array()
@@ -723,7 +725,9 @@ func mesh(wet: float = 0.0, energy: float = 1.8) -> ArrayMesh:
 
 func _still_mesh(wet: float, energy: float) -> ArrayMesh:
 	var m := ArrayMesh.new()
+	_shades[m] = PackedVector3Array()
 	for kind: int in _solids:
+		_shades[m].append_array(_solids[kind].points)
 		_surface(m, _solids[kind], solid_material(kind as Stuff, wet))
 	_surface(m, _buffers[Layer.GLOW], material(Layer.GLOW, energy))
 	return m
@@ -747,6 +751,9 @@ func _blocks(wet: float, energy: float) -> Array[ArrayMesh]:
 		for key in parts:
 			if not found.has(key):
 				found[key] = ArrayMesh.new()
+				_shades[found[key]] = PackedVector3Array()
+			if kind >= 0:
+				_shades[found[key]].append_array(parts[key].points)
 			_surface(found[key], parts[key], material(Layer.GLOW, energy) if kind < 0 else solid_material(kind as Stuff, wet))
 	return found.values()
 
@@ -784,14 +791,14 @@ func commit(parent: Node, wet: float = 0.0, energy: float = 1.8, shadows: bool =
 	mi.cast_shadow = casts
 	parent.add_child(mi)
 	if shadows:
-		ShadowTwin.simplify(mi, [SHADERS[Layer.GLOW]])
+		ShadowTwin.simplify(mi, _shades[blocks[0]])
 	for i in range(1, blocks.size()):
 		var block := MeshInstance3D.new()
 		block.mesh = blocks[i]
 		block.cast_shadow = casts
 		mi.add_child(block)
 		if shadows:
-			ShadowTwin.simplify(block, [SHADERS[Layer.GLOW]])
+			ShadowTwin.simplify(block, _shades[blocks[i]])
 	# What moves in the wind is a mesh of its own, so that lamps can leave it out of their shadows.
 	var moving := ArrayMesh.new()
 	_add_moving(moving)

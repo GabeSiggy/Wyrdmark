@@ -264,23 +264,21 @@ static func scatter(parent: Node, mesh: Mesh, places: Array[Transform3D], tints:
 	for key: Vector2i in patches:
 		var ids: Array = patches[key]
 		var center := Vector3((key.x + 0.5) * patch, 0, (key.y + 0.5) * patch)
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_colors = not tints.is_empty()
-		mm.mesh = mesh
-		mm.instance_count = ids.size()
-		for k in ids.size():
-			var t := places[ids[k]]
-			t.origin -= center
-			mm.set_instance_transform(k, t)
-			if mm.use_colors:
-				mm.set_instance_color(k, tints[ids[k]])
 		for far: bool in ([false, true] if plain != null else [false]):
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.use_colors = not tints.is_empty()
+			mm.mesh = plain if far else mesh
+			mm.instance_count = ids.size()
+			for k in ids.size():
+				var t := places[ids[k]]
+				t.origin -= center
+				mm.set_instance_transform(k, t)
+				if mm.use_colors:
+					mm.set_instance_color(k, tints[ids[k]])
 			var mi := MultiMeshInstance3D.new()
 			mi.multimesh = mm
 			if far:
-				mi.multimesh = mm.duplicate() as MultiMesh
-				mi.multimesh.mesh = plain
 				mi.visibility_range_begin = Sculpt.PLAIN_FROM
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			if plain != null and not far:

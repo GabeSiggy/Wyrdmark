@@ -79,7 +79,7 @@ Added 2026-12-26, after measuring what a frame draws. A **triangle** is the smal
 - **E27 Blocks.** GIVEN a Sculpt with more than 6,000 triangles that casts shadows, THEN it is cut into blocks of 22 metres, so the camera and each shadow only draw the blocks they reach.
 - **E28 Walls hide.** GIVEN a scanned wall higher than 3.5 metres, THEN what stands behind it isn't drawn. The broken top of a wall doesn't count, because you can see past it.
 - **E29 Plain far away.** GIVEN a scanned wall or pebbles further than 26 metres from the camera, THEN a version with fewer triangles is shown.
-- **E30 Simple shadows.** GIVEN scenery made in code with more than 400 triangles, THEN one plain copy without materials casts its shadow, at most 4 cm off. Loose coins cast none.
+- **E30 Simple shadows.** GIVEN scenery made in code with more than 400 triangles, THEN one plain copy without materials casts its shadow, at most 4 cm off. The copies are made on other processor cores after the level opens, so they add almost nothing to loading; until one is ready, the scenery casts its own shadow. Loose coins cast none.
 
 ### Places
 

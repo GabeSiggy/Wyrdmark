@@ -201,7 +201,7 @@ func _landmarks() -> void:
 	(both.get_node("Whale") as Node3D).position = ISLAND
 	root.add_child(both)
 	for piece: MeshInstance3D in bell.find_children("*", "MeshInstance3D", true, false):
-		ShadowTwin.simplify(piece)
+		ShadowTwin.simplify(piece, piece.mesh.get_faces())
 	# The island is further out than the sun's shadows reach.
 	for piece: MeshInstance3D in both.get_node("Whale").find_children("*", "MeshInstance3D", true, false):
 		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
