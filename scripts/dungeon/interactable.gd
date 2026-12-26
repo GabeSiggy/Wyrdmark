@@ -20,6 +20,9 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	# queue_free() only takes effect when the frame ends. Until then nobody may touch it any more (D54).
+	if is_queued_for_deletion():
+		return
 	if host_only:
 		if Net.is_authority():
 			_watch_party()
