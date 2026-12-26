@@ -21,6 +21,8 @@ TESTS="
 dungeon|$BARROW|--autotest=dungeon
 dungeon-knight|$BARROW|--autotest=dungeon --class=barrow_knight
 dungeon-seer|$BARROW|--autotest=dungeon --class=ogham_seer
+dungeon-five|$BARROW|--autotest=dungeon --party=5
+group-moves|$BARROW|--autotest=group_moves --party=3
 fixes|$BARROW|--autotest=fixes
 marks|$BARROW|--autotest=marks --mark=7 --affixes=hardened,rallying,runeburst,wyrdfall,downpour
 models|$BARROW|--autotest=models
@@ -36,6 +38,9 @@ builds|$YARD|--autotest=builds
 combos-stormcaller|$YARD|--autotest=bt10 --class=stormcaller
 combos-knight|$YARD|--autotest=bt10 --class=barrow_knight
 combos-seer|$YARD|--autotest=bt10 --class=ogham_seer
+spenders-stormcaller|$YARD|--autotest=spenders --class=stormcaller
+spenders-knight|$YARD|--autotest=spenders --class=barrow_knight
+spenders-seer|$YARD|--autotest=spenders --class=ogham_seer
 controls|$YARD|--autotest=controls
 group-knight|$YARD|--autotest=group --class=barrow_knight
 group-seer|$YARD|--autotest=group --class=ogham_seer
@@ -49,8 +54,22 @@ heroes-stormcaller|$YARD|--autotest=heroes --class=stormcaller
 heroes-knight|$YARD|--autotest=heroes --class=barrow_knight
 heroes-seer|$YARD|--autotest=heroes --class=ogham_seer
 hub|res://scenes/runewick.tscn|--autotest=hub
+scenery-runewick|res://scenes/runewick.tscn|--autotest=scenery
+scenery-yard|$YARD|--autotest=scenery
+scenery-barrow|$BARROW|--autotest=scenery
+start-cave|$BARROW|--autotest=starts --start=cave --party=2
+start-reef|$BARROW|--autotest=starts --start=reef --party=3
+start-headland|$BARROW|--autotest=starts --start=headland --party=4
+start-ship|$BARROW|--autotest=starts --start=ship --party=5
+start-camp|$BARROW|--autotest=starts --start=camp --party=5
+start-shingle|$BARROW|--autotest=starts --start=shingle
+scenery-ship|$BARROW|--autotest=scenery --start=ship
+scenery-camp|$BARROW|--autotest=scenery --start=camp
+scenery-bog|res://scenes/bog_yard.tscn|--autotest=scenery
+scenery-hollow|res://scenes/wispmire_hollow.tscn|--autotest=scenery
 moor|res://scenes/cairnmoor.tscn|--autotest=moor
 cosmetics|res://scenes/character_creation.tscn|--autotest=cosmetics
+characters|res://scenes/character_select.tscn|--autotest=characters
 "
 
 # Runs one command with its own save folder and reports ok or FAIL.
@@ -80,7 +99,7 @@ while IFS='|' read -r name scene args; do
 done <<< "$TESTS" | xargs -0 -r -P "$JOBS" -I{} bash -c '{}'
 
 # These start several copies of the game that talk to each other in real time, so they run alone.
-for mode in duo trio moor exit; do
+for mode in duo full boss moor exit; do
   want "coop-$mode" && run_one "coop-$mode" bash tests/coop_test.sh $mode
 done
 

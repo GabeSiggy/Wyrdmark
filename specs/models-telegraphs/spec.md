@@ -71,8 +71,8 @@ Every tell starts when the ability's cast or red telegraph starts, and its relea
 - **V16 Laptop budget for Blender models.** GIVEN a rigged trash model, THEN it is one mesh with at most 4 materials, 15,000 triangles and no picture files. \[Guess\] This replaces V3 for these models.
 - **V17 Real movement.** GIVEN a rigged trash model, THEN it has the animations idle, run, windup, release, swing and death. Knees and elbows bend, feet stay on the ground, and the wind-up fits the cast time (V5). WHEN it dies, THEN it falls over and lies still for a moment instead of being squashed flat. Death stays look-only: the enemy stops fighting, blocking and being a target at the same instant as before.
 
-- **V18 Heroes made in Blender.** GIVEN any class and any look (build, height, skin, hair, beard, face paint, outfit, head, weapon, dyes), THEN the player's model is put together from Blender parts named `<slot>_<key>`, all on one skeleton. Every item in the cosmetics catalog has its part. This replaces the shapes-in-code class models (V13) and keeps the cosmetics rules K3, K7, K8 and K10.
-- **V19 Movement you can read.** WHEN the player moves, THEN the legs run the way they move (forward, back, left, right and in between) at a pace that fits the speed. A jump has its own pose, and resting goes down on one knee. Friends see the same.
+- **V18 Heroes made in Blender.** GIVEN any class and any look (build, height, skin, hair, beard, face paint, outfit, head, weapon, dyes), THEN the player's model is put together from Blender parts named `<slot>_<key>`, all on that class's skeleton. Every item in the cosmetics catalog has its part. This replaces the shapes-in-code class models (V13) and keeps the cosmetics rules K3, K7, K8 and K10.
+- **V19 Movement you can read.** WHEN the player moves, THEN the legs run the way they move (forward, back, left, right and in between) at a pace that fits the speed. A jump has its own pose, and resting goes down low: on one knee, or sunk close to the ground for the floating Stormcaller (V30). Friends see the same.
 - **V20 Every ability moves the body.** WHEN an ability fires, THEN the model swings, throws, thrusts, slams or guards, from how the ability is aimed. The motion starts at once and never delays the hit. Standing still, the whole body joins in; running, the legs keep running. WHILE a cast bar runs, the model holds a casting pose and its staff glows brighter.
 - **V21 Falling.** WHEN the player dies, THEN the model falls on its back and lies there until they stand up again. Rules around death don't change.
 - **V22 Laptop budget for heroes.** GIVEN any look, THEN the model has at most 20,000 triangles and only the shared surface pictures (V27). \[Guess\] Capes, long hair, braids and beards sway with Godot's own spring bones.
@@ -81,7 +81,12 @@ Every tell starts when the ability's cast or red telegraph starts, and its relea
 - **V25 Bosses fall.** WHEN a boss dies, THEN Brannoc drops to his knees and falls on his face, Morrigh crumples and her runes drop to the floor, and Hrafnkel kneels on his sword. The body stays for 1.6s after that. \[Guess\] Loot, walls and the clear time don't wait for it.
 - **V26 Laptop budget for bosses.** GIVEN a boss, THEN the model has at most 26,000 triangles, 9 separate pieces and only the shared surface pictures (V27). \[Guess\] Only one boss is fought at a time. Sails, robes, cloaks, hair and beards sway with spring bones.
 - **V27 Each material looks like itself.** GIVEN a class or a Saltgrave boss, THEN its metal, wood, cloth, leather, skin, bone, rope, hair and stone each have their own grain, bumps and shine, so nothing reads as modelling clay. Edges are worn lighter and creases darker. Bosses are more stained than players. \[Guess\] Dyes, body colours and the Soaked tint still show through.
-- **V28 Laptop budget for surfaces.** GIVEN any class or boss, THEN all of them share one set of at most 12 surfaces, each two pictures of 512 by 512. \[Guess\] A script draws the pictures, so nothing is downloaded or licensed.
+- **V28 Laptop budget for surfaces.** GIVEN any class or boss, THEN all of them share one set of at most 13 surfaces, each two pictures of 512 by 512. \[Guess\] A script draws the pictures, so nothing is downloaded or licensed.
+- **V29 No two classes share a body.** GIVEN two different classes, THEN each has its own model, silhouette and way of standing, so you can tell them apart by shape alone. A class doesn't have to be human. Skin tone choices are colours that suit the body: fur for the Seer, pale and ghostly skin for the Stormcaller. This touches class identity rules I1 and I2 (own fantasy, no need to match). It changes looks only: hit areas, speed and cast times stay the same for all.
+- **V30 The three bodies.** The **Ogham Seer** is a stag-folk druid: antlers, long muzzle, hooves, a leaf mantle and a small standing stone on the back. The **Stormcaller** is the floating spirit of a wizard whose own lightning is eating him, from the hands and feet inward: crooked hat, long beard, torn robes, and hands and feet that are already lightning, whatever he wears. He never touches the ground, and his legs drift behind a move. The **Barrow Knight** is a grave-cursed lancer: a dragon-shaped helm with cold burning eyes, winged shoulders with skulls, a cape cut like folded wings, and a runed glaive.
+- **V31 Leap.** WHEN the Barrow Knight uses a ground-aimed ability standing still, THEN the model hops up and comes down with the blow. \[Guess\] Only the model leaves the ground: the player, the hit and its timing don't move.
+
+- **V32 Overload.** GIVEN a Stormcaller with the Static passive, THEN the hands and feet burn brighter with every stack. WHEN Static is full (Overload ready), THEN the arms and legs dissolve and he becomes a ball of lightning, with his head and torso in the middle. Bolts crawl over it and snap away at enemies near him, the ground and the air. WHEN he spends the Overload or dies, THEN the ball bursts outward and his body comes back. Friends see the same. It is a look only: the bolts of the ball hit nothing, and size, speed and hit area don't change. \[Guess\] The ball stays for as long as the Overload is ready. The glow is steady and only the thin bolts jump about, so the screen never blinks.
 
 ## Design (Godot)
 
@@ -91,6 +96,7 @@ Every tell starts when the ability's cast or red telegraph starts, and its relea
 | `scripts/models/brannoc_model.gd`, `morrigh_model.gd`, `hrafnkel_model.gd` | Load each boss and hold its tells as named functions (`windup_harpoon`, `devour_inhale` and so on). |
 | `scripts/models/rigged_boss_model.gd` (`RiggedBossModel`) | Base for the three bosses (V23 to V26): loads the Blender file, gives each boss its own glowing materials, plays, stretches and holds animations. |
 | `scripts/models/sway.gd` (`Sway`) | Spring bones for cloth, hair and beards. Used by the bosses and the classes. |
+| `scripts/models/overload_ball.gd` (`OverloadBall`) | The ball of lightning: a glowing shell and bolts that are redrawn every frame (V32). |
 | `scripts/models/surfaces.gd` (`Surfaces`) | Which surface each material name wears, how big its pattern is, how metallic and how bumpy (V27). |
 | `tools/make_surfaces.py` | Draws the surface pictures in `assets/textures/surfaces/` (V28). |
 | `scripts/models/devour_vortex.gd` (`DevourVortex`) | The Devour room-suck effect: thin glowing boxes and rune tiles spiralling into her mouth, and three shrinking floor rings. Frees itself when done. |
@@ -102,7 +108,9 @@ Every tell starts when the ability's cast or red telegraph starts, and its relea
 | `tools/blender/figure.py` | The shared body: measures, skeleton, sleeves, hands, boots, skirts and the walk. Classes and bosses are fitted to it. |
 | `tools/blender/brannoc.py`, `morrigh.py`, `hrafnkel.py` | One script per boss. Each writes `assets/models/<boss>.glb`. |
 | `tools/blender/ebbwalker_raider.py` | The Ebbwalker Raider: every shape, colour and pose as numbers. Writes `assets/models/ebbwalker_raider.glb`. |
-| `tools/blender/heroes.py` | The three classes: every outfit, head, hair, beard, face paint, weapon and movement. Writes `assets/models/heroes.glb`. |
+| `tools/blender/heroes.py` | The three classes: the wardrobe everyone shares, and every movement. Writes `assets/models/heroes/<class>.glb`. `python heroes.py stormcaller` makes just one. |
+| `tools/blender/knight_body.py`, `seer_body.py`, `storm_body.py` | What is only one class's: body, head, own outfit and weapon, and how it moves differently (V29 to V32). |
+| `ClassData.model`, `skin_tones`, `start_look` | Which model a class uses, its skin colours, and the look a new character starts with. |
 | `tests/autotest_heroes.gd` | Runs, jumps, strikes, casts, rests, dies and stands up again as each class (V18 to V22). |
 | `tests/autotest_bosses.gd` | Budget, walking, wind-ups that hold, and falling, for each boss (V23 to V26). |
 | `EnemyBase._make_model()` | Returns a model or `null`. `null` keeps the old capsule (training dummies). |
@@ -121,7 +129,8 @@ Tell sizes and angles are look-only values, so they live in the model scripts, n
 6. **VT6** The three classes in Blender, with every wardrobe look. (V18 to V22) *Built.*
 7. **VT7** Brannoc, Morrigh and Hrafnkel in Blender, with every tell. (V23 to V26) *Built.*
 8. **VT9** Surfaces, worn edges and stains for the bosses and the classes. (V27, V28) *Built.*
-9. **VT8** The other trash enemies in Blender.
+9. **VT10** A body of its own for each class. (V29 to V32, cosmetics K20) *Built.*
+10. **VT8** The other trash enemies in Blender.
 
 ## How to change a Blender model
 

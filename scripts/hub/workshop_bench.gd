@@ -12,12 +12,23 @@ func _ready() -> void:
 	super._ready()
 	title = "Carver's Workshop"
 	_rng.randomize()
-	# Workbench, an anvil-stone and a glowing carving rune.
-	Greybox.box(self, Vector3(3.0, 0.9, 1.2), Vector3(0, 0.45, 0), Color(0.38, 0.27, 0.16))
-	Greybox.box(self, Vector3(0.9, 0.8, 0.9), Vector3(2.4, 0.4, 0.2), Color(0.35, 0.36, 0.4))
-	var rune := BoxMesh.new()
-	rune.size = Vector3(0.12, 0.6, 0.05)
-	Greybox.prop(self, rune, Vector3(0, 1.4, 0), Color(0.4, 0.9, 1.0), 3.0)
+	# Workbench, an anvil and an enchanting bowl with a rune burning over it.
+	Scenery.block(self, Vector3(3.0, 0.9, 1.2), Vector3(0, 0.45, 0))
+	Scenery.block(self, Vector3(0.9, 0.8, 0.9), Vector3(2.4, 0.4, 0.2))
+	var s := Sculpt.new(99)
+	Props.table(s, Vector3.ZERO, 0, Vector3(3.0, 0.95, 1.2))
+	s.cyl(0.36, 0.3, 0.45, Vector3(2.4, 0, 0.2), Props.DARK_WOOD, 8)
+	s.box(Vector3(0.42, 0.28, 0.36), Vector3(2.4, 0.58, 0.2), Props.IRON, Vector3.ZERO, Vector2(1.5, 1.0))
+	s.box(Vector3(0.95, 0.16, 0.42), Vector3(2.45, 0.79, 0.2), Props.IRON.lightened(0.12))
+	s.lathe([Vector2(0.14, 0), Vector2(0.34, 0.14), Vector2(0.4, 0.26), Vector2(0.32, 0.26), Vector2(0.2, 0.14)], Vector3(0, 0.95, 0), Props.BRONZE, 10)
+	s.layer = Sculpt.Layer.GLOW
+	s.cyl(0.3, 0.3, 0.01, Vector3(0, 1.16, 0), Props.RUNE_BLUE.darkened(0.2), 10)
+	RuneShapes.rune(s, 5, Vector3(0, 1.3, 0), 0.55, Props.RUNE_BLUE, 0.16)
+	s.layer = Sculpt.Layer.SOLID
+	Props.urn(s, Vector3(-1.15, 0.95, -0.2), 0.42, Color(0.4, 0.45, 0.5))
+	Props.urn(s, Vector3(-0.85, 0.95, 0.15), 0.32)
+	Props.sword(s, Vector3(1.2, 0.98, 0.35), 1.1, Vector3(90, 60, 0))
+	s.commit(self)
 	Greybox.label(self, "CARVER'S WORKSHOP\nSalvage · Learn · Enchant", Vector3(0, 3.0, 0), 36)
 
 

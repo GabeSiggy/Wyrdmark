@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"menhir_shot"
+display_name = "Menhir Shot"
+range_style = "ranged"
+targeting = 4
+spends_slate = true
+resource_cost = 20.0
+max_range = 30.0
+school = &"nature"
+damage = 380.0
+heal = 2200.0
+radius = 5.0
+tooltip = "Aimed spender (30m). 20 Sap. Sling one huge stone at the first ally or enemy.
+On an ally, Birch: big heal. Rowan: shield of 6% max health. Hawthorn: hurts enemies near them.
+On an enemy, Hawthorn: heavy hit. Birch: heals you. Rowan: it deals 4% less damage for 8s.
+3 Hawthorn = Shatterstone: hits enemies around it.
+3 Birch = Lifestone: leaves a Seed Pebble.
+3 Rowan = Stoneskin: Rowan is 50% stronger.
+One of each = Skipping Stone: bounces to one more."
+on_gcd = true
+color = Color(0.75, 0.8, 0.7, 1)
+slot_kind = "spender"
+is_builder_or_filler = false
+pattern_names = {
+&"hawthorn": "Shatterstone",
+&"birch": "Lifestone",
+&"rowan": "Stoneskin",
+&"weave": "Skipping Stone"
+}
+pairs_with = Array[StringName]([&"seed_pebble"])

@@ -10,12 +10,14 @@ Right now it contains a playable prototype:
   - **Barrow Knight** (tank): getting hit builds Grit; spend it to heal. Big two-handed swings and lifesteal.
   - **Ogham Seer** (healer): aim sling stones that heal allies and hurt enemies, and raise standing stones that pulse.
 - **A Bog Yard** test room for dungeon 2 (Wispmire Hollow): fog that limits targeting, peat that stops lightning from arcing, and Mire Grip. Enter it from the green portal on the east side of the Training Yard.
-- **A Training Yard** with training dummies, sparring dummies that hit back, a sparring partner who needs healing, a tide pool, class stones for switching class, a **Group Drill** stone that adds stand-in party members so you can practise tanking or healing, and a damage and healing meter.
+- **A Training Yard** with training dummies, sparring dummies that hit back, a sparring partner who needs healing, a tide pool, a **Group Drill** stone that adds stand-in party members so you can practise tanking or healing, and a damage and healing meter.
 - **Runewick**, the hub town where you start: shops, the workshop, damage dummies and portals to everything.
 - **Cairnmoor**, a small open zone where events start on their own and rain squalls Soak anyone in the open.
-- **Saltgrave Barrow**, the whole v1 dungeon as a greybox (plain shapes, no art yet): trash packs, the rising tide, the Stonecircle event, all three bosses (Brannoc, Morrigh, Hrafnkel), feats, Wyrd luck and loot rolls. Solo or online co-op, Normal or a Mark (difficulty tiers 1 to 10 with a par timer and weekly affixes; pick one at the Mark Stone next to the red portal).
+- **Saltgrave Barrow**, the whole v1 dungeon, with a first pass of scenery: trash packs, the rising tide, the Stonecircle event, all three bosses (Brannoc, Morrigh, Hrafnkel), feats, Wyrd luck and loot rolls. Solo or online co-op, Normal or a Mark (difficulty tiers 1 to 10 with a par timer and weekly affixes; pick one at the Mark Stone next to the red portal).
 
-Everything is built from simple coloured shapes on purpose. Art comes later; the goal now is to see if the combat and the dungeon feel fun.
+- **Wispmire Hollow**, the second dungeon, to walk through only: the scenery is there, the enemies aren't yet. Use its portal in Runewick.
+
+Places have a first pass of semi-realistic scenery, made with free photo scans (`specs/environment-art/spec.md`). Characters and enemies are still simple shapes; the goal now is to see if the combat and the dungeon feel fun.
 
 ---
 
@@ -26,13 +28,14 @@ You only need to do steps 1 to 3 once.
 1. **Install Godot 4.8.** Go to <https://godotengine.org/download/windows/> and download **Godot Engine 4.8** (the normal version, not the ".NET" one). It is a zip with a single program inside. Unzip it anywhere, for example `C:\Godot`. There is no installer; you just run the `.exe`.
 2. **Get this repo onto your PC.** The easiest way is GitHub Desktop (<https://desktop.github.com/>): sign in, choose *File > Clone repository*, pick `GabeSiggy/Wyrdmark`, and choose a folder. Then switch to the branch of the pull request you want to try (top bar, *Current branch*). Without GitHub Desktop: on the GitHub page click the green **Code** button, then **Download ZIP**, and unzip it.
 3. **Open the project in Godot.** Start Godot. In the Project Manager click **Import**, browse to the repo folder, select the file `project.godot`, and click **Import** (or *Import & Edit*). The first open takes a minute while Godot prepares files.
-4. **Play.** Press **F5** (or the ▶ play button at the top right). The game starts on the quay of **Runewick**, the harbour hub town. Walk north (W) through Rune Square to the **Portal Circle** and press **E** at a portal to enter Saltgrave Barrow. When you clear it, its exit portal brings you back to Runewick. The sandy portal on the right leads to **Cairnmoor**, a small open zone with events that start on their own (spec: `specs/cairnmoor/spec.md`).
+4. **Play.** Press **F5** (or the ▶ play button at the top right). The first time, you make a character. After that the game starts on a list of your characters: pick one and press **Play**. You arrive on the quay of **Runewick**, the harbour hub town. Walk north (W) through Rune Square to the **Portal Circle** and press **E** at a portal to enter Saltgrave Barrow. When you clear it, its exit portal brings you back to Runewick. The sandy portal on the right leads to **Cairnmoor**, a small open zone with events that start on their own (spec: `specs/cairnmoor/spec.md`).
 5. **Look around town.** East is **Market Row** (buy materials and recipes, sell spare gear for gold). West is the **Carver's Workshop** (salvage gear, learn recipes, enchant gear). North-west is the **Dummy Yard**: hit the dummies and watch the big meter board; press **E** at the board for a 60 second damage trial. The **Weekly Board** stands by the rune-stone. Windows close with **Esc** or by walking away.
-6. **Pick a class.** Take the **Training Yard** portal (left of the Portal Circle). Three glowing **class stones** stand there. Walk up to one and press **E** to become that class. The game remembers your pick. (This stands in for a character screen until characters exist.) The yard's **Return to Runewick** portal takes you back.
+6. **Make another character.** Press **Esc**, click **Change character**, then **New character**. Each character has their own name, look, class, gear and gold. To only try a class for a moment, use the three glowing **class stones** north-east of Rune Square: walk up to one and press **E**. That changes the class of the character you are playing.
+7. **Practise.** The **Training Yard** portal (left of the Portal Circle) leads to dummies, a sparring partner and the tutorial. Its **Return to Runewick** portal takes you back.
 
 To stop the game, close its window or press **F8** in the editor.
 
-**If it runs slowly on the laptop:** in Godot go to *Project > Project Settings > Rendering > Renderer*, set *Rendering Method* to **gl_compatibility**, save, and restart Godot.
+**If it runs slowly on the laptop:** first press **Esc** in the game and untick **Extra scenery**. If that isn't enough, in Godot go to *Project > Project Settings > Rendering > Renderer*, set *Rendering Method* to **gl_compatibility**, save, and restart Godot.
 
 ## Controls
 
@@ -41,29 +44,32 @@ To stop the game, close its window or press **F8** in the editor.
 | W A S D | Move (A and D step sideways) |
 | Space | Jump |
 | Hold right mouse | Look around; your character turns with the camera |
+| Hold left mouse | Free look: turn the camera around you without turning your character. It slowly drifts back behind you while you walk (change this in Esc > Camera) |
 | Hold left + right mouse | Run forward; move the mouse to steer. A and D still step sideways, S cancels it |
-| V | Action camera: the mouse always steers, aim with the centre reticle |
+| V | Action camera: the mouse always steers, aim with the centre reticle. The view is low, close and over the shoulder (turn that off in Esc > Camera) |
 | Mouse wheel | Zoom |
 | Tab | Next enemy in front of you |
 | Left click | Lock onto what you click (or what's under the crosshair in action camera) |
 | Y | Switch targeting: "locked target first" (default) or "crosshair first" |
-| Esc | Clear target / leave action camera. With nothing to clear, opens the **menu**: **Exit to hub** (back to Runewick), settings, sound volume, key rebinding, UI scale, controller, colour-blind telegraphs and the tutorial |
+| Esc | Clear target / leave action camera. With nothing to clear, opens the **menu**: **Exit to hub** (back to Runewick), **Change character**, settings, sound volume, key rebinding, UI scale, controller, colour-blind telegraphs and the tutorial |
 | C | Rest: sit down to eat and drink. Out of combat only; moving or getting hit stands you up |
 | B | Open your bag (boss loot is saved here) |
-| P | Open your **loadout**: pick which abilities sit on your bar, switch between 3 saved loadouts, copy or load a build code |
+| P | Open your **abilities**: click a key, then click what goes on it. Also 3 saved builds and build codes |
+| Right-click a bar button | Open the same screen with that key already picked |
 | J | Open your **rune recipe book**: every fusion you have discovered |
 | | **Stormcaller keys, default loadout** (other classes below; press P to change them) |
 | 1 | **Drench**: water, makes the target Soaked, carves a Tide rune |
 | 2 | **Lightning Bolt**: 2s cast; each Soaked enemy near the target has a 50% chance to take an arc (up to 2); carves Spark |
 | 3 | **Static Arc**: instant, works while moving; carves Spark |
 | 4 | **Tidal Surge**: cone in front of you; Soaks everything hit; carves Tide; breaks Ward Glyphs |
-| 5 | **Downpour**: rain where the crosshair points; keeps enemies inside Soaked for 10s; carves Tide |
-| 6 | **Call the Thunderhead**: spends your Rune Slate (see below) |
+| 5 | **Hammerfall**: spends your Rune Slate on one huge blow; you have to stand next to the enemy |
+| 6 | **Call the Thunderhead**: spends your Rune Slate from range (see below) |
 | Q | **Maelstrom**: for 12s all lightning arcs to every Soaked enemy near the target |
 | R | **Thunderclap**: interrupt (works mid-cast) |
 | Shift | **Riptide**: dash; the water trail Soaks enemies |
 | T | **Tide Barrier**: shield |
 | F | **Rain Ward**: take 30% less damage, heal while standing still |
+| G | **Downpour**: rain where the crosshair points; keeps enemies inside Soaked for 10s; carves Tide |
 | (passives) | **Static**: arcs build Static; at 10 your next Lightning Bolt is instant and hits twice. **Gale Runner**: cast Lightning Bolt while moving (50% slower) |
 | E | Use (portals, runestone, carving bench) |
 | H | Show or hide the controls panel |
@@ -71,7 +77,7 @@ To stop the game, close its window or press **F8** in the editor.
 
 **Change any key:** press Esc (twice if you have a target), open the **Controls** tab, click the key next to an action and press the new one. If another action used that key, the two swap. **Reset controls** puts the defaults back.
 
-**Controller:** plug in an Xbox-style pad and play. Left stick moves, right stick looks, A jumps, X Y RB LB RT LT are bar slots 1 to 6, clicking the left stick is your ultimate (Q), D-pad up interrupts, D-pad right and left are your guards (T and F), B dashes, D-pad down interacts, R3 targets, Back rests, Start opens the menu. The role ability (G) and the bag have no button to start with; pick one in the menu's Controls tab.
+**Controller:** plug in an Xbox-style pad and play. Left stick moves, right stick looks, A jumps, X Y RB LB RT LT are bar slots 1 to 6, clicking the left stick is your ultimate (Q), D-pad up interrupts, D-pad right and left are your guards (T and F), B dashes, D-pad down interacts, R3 targets, Back rests, Start opens the menu. The role ability (G) and the bag have no button to start with; pick one in the menu's Controls tab. To change abilities, open the menu and choose **Abilities**: D-pad moves, A picks, X empties a key, B goes back.
 
 **Tutorial:** the first time you enter the Training Yard a short tutorial (about 5 minutes) walks you through moving, targeting, your rotation, dodging, interrupting and resting. Skip or restart it from Esc > Tutorial.
 
@@ -83,7 +89,7 @@ To stop the game, close its window or press **F8** in the editor.
 | 2 | **Leeching Strike**: hit and heal for half the damage; carves Blood |
 | 3 | **Marrow Rend**: the target bleeds for 12s and takes 5% more damage from everyone meanwhile; carves Bone |
 | 4 | **Rot Field**: cursed ground where the crosshair points; each enemy inside gives Grit |
-| 5 | **Cairn Slam**: hits enemies within 8m; they take 10% more damage from you for 10s; carves Grave |
+| 5 | **Grave Volley**: spends your Rune Slate from up to 30m away |
 | 6 | **Barrow Verdict**: spends your Rune Slate (see below) |
 | Q | **Crown of the Barrow King**: for 15s, +20% health and every Verdict counts as a full Triad |
 | R | **Hollow Bash**: interrupt |
@@ -104,7 +110,7 @@ To stop the game, close its window or press **F8** in the editor.
 | 2 | **Dust Scatter** (aimed cone): heals allies and hurts enemies in front; carves Rowan. Uses 1 Dust |
 | 3 | **Seed Pebble** (aimed): a seed in the first ally it hits (or you) that blooms after 4s for a big heal; carves Birch |
 | 4 | **Grind**: turn 2 Pebbles into 1 Dust |
-| 5 | **Gravel Storm** (aimed): a stream of Pebbles for up to 3s, healing or hurting whatever you sweep across |
+| 5 | **Thornquake**: spends your Rune Slate on a stomp; hurts enemies close to you, and Birch and Rowan runes help friends close to you |
 | 6 | **Raise Ogham Stone**: spends your Slate; plants a stone where the crosshair points (up to 2) |
 | Q | **Grove Circle**: a ring that heals everyone inside for 8s |
 | R | **Stone's Silence**: aimed interrupt |
@@ -126,11 +132,11 @@ To stop the game, close its window or press **F8** in the editor.
 
 **The Rune Slate.** Your builders carve runes into 3 slots (shown above the action bar). Call the Thunderhead (6) reads them in order: each Spark calls a sky strike that can arc to Soaked enemies near the target; each Tide spreads Soaked around the target. A full Slate also gives a bonus: **3 Sparks = Thunderstorm** (hits every Soaked enemy), **3 Tides = Whirlpool** (pulls enemies together), **a mix = Electrified Water** (a shocking puddle).
 
-**Loadouts and builds.** Press **P**. Click a slot on the left, then an ability on the right to put it there; right-click a slot to empty it. Core, Movement and Guard slots can't be left empty, and the Spender, Interrupt and Role slots always hold your class's own ability. Each class has more abilities than slots, so you can build for melee, ranged or a mix (try the Show: Melee filter). Changes save at once. The bar shows as two rows: keys 1 to 6 on the bottom, Q R T F G above, and your movement ability (Shift) as a small icon on the left. You can't change your loadout in combat or inside a locked boss arena. **Copy build code** puts a short code like `WM1-SC-12B4356789A0-CD-C` on your clipboard for a friend; they paste it in the box and click **Load code**.
+**Abilities and builds.** Press **P**, or right-click a button on your action bar. On the left is your bar: click the key you want to change. On the right is every ability your class has: click one and it goes on that key and is saved. **Any ability can go on any key.** If it was already on another key, the two swap. You can also drag, or point at an ability and press the key you want it on. Right-click a key to empty it. A build needs at least one **builder** (carves runes) and one **spender** (uses them), and can hold only one Ultimate. Leaving out your interrupt, movement or guard only gives a warning. Point at anything to read what it does, or search for words like "pull" or "stun". Icons: the outline is what it does (circle builder, hexagon spender, shield guard) and the colour is its school (yellow lightning, blue water). You can't change your loadout in combat or inside a locked boss arena. **Copy build code** puts a short code like `WM1-SC-12B4356789A0-CD-C` on your clipboard for a friend; they paste it in the box and click **Load code**.
 
 **Carving runes.** Bosses drop rune stones. In Runewick or the Training Yard, press **E** at the **carving bench**. Pick a gear piece from your bag and a rune stone. One rune just adds its stat. A second rune **fuses** with the first into something new, but you won't know what until you try: undiscovered results show as **???**. Each pair can roll 5 outcomes (Plain 60%, Twisted 30%, Overcharged 6%, Blessed 3%, Mythic 1%). Every outcome you roll goes into your recipe book (**J**) for all your characters. A fused piece is maxed until you **polish** it with Polishing Grit, which wipes its runes. Runes don't change your combat numbers yet; that comes with the stat system.
 
-**Testing keys:** F4 adds a test gear piece, rune stones and Polishing Grit to your bag, F7 cycles a test gear level (Worn gear, then White to best in slot), F8 pretends a week has passed (to test the Weekly Board), F9 god mode, F10 damage ×5 (press again for one-shot: every hit kills, press a third time for normal), F11 skip to the next dungeon section. Using any of them turns off the Low Tide feat for that run.
+**Testing keys:** F5 (in Saltgrave Barrow) restarts at the next of the six starting spots, F4 adds a test gear piece, rune stones and Polishing Grit to your bag, F7 cycles a test gear level (Worn gear, then White to best in slot), F8 pretends a week has passed (to test the Weekly Board), F9 god mode, F10 damage ×5 (press again for one-shot: every hit kills, press a third time for normal), F11 skip to the next dungeon section. Using any of them turns off the Low Tide feat for that run.
 
 ## Gear and the week
 
@@ -148,9 +154,9 @@ To stop the game, close its window or press **F8** in the editor.
 6. **The Unwritten Causeway**: a narrow path with waves every 12s that knock you into the water. Jump onto a driftwood log and the wave washes under you.
 7. **Hrafnkel the Unwritten**: pick up the green Hunt Rune (he takes +20% damage, but ghosts chase you; set it down in an empty grave to clear them; graves with hands steal it). When he stamps a *Bindrune Seal* on you, step onto any grave within 6s. In phase 2 stand on the raised stones before *Tidal Crown*. In phase 3 carry the gold Name Runes to his runestone, press E and hold still to carve them; when all 3 are carved he takes 50% more damage. Take longer than 75s and his name is lost for good: he enrages and ever-bigger waves of ghosts come every 5s, so burn him fast. When he dies, an end screen shows your time, which feats you got or missed this run, and your loot. Esc closes it.
 
-## Play with friends (online co-op, up to 3)
+## Play with friends (online co-op, up to 5)
 
-One of you **hosts**; up to two friends **join**. Everyone needs the same version of the game (the same branch).
+One of you **hosts**; up to four friends **join**. Everyone needs the same version of the game (the same branch).
 
 1. **Host:** in Runewick or the Training Yard press **O** to open the Party panel, type your name, and click **Host**. The panel shows your address (for example `192.168.1.20`).
 2. **Friends:** press **O**, type your name and the host's address in *Host address*, and click **Join**. Within a few seconds you appear next to each other and a small health list of the party shows on the left.
@@ -166,7 +172,7 @@ godot --path . -- --host --name=Gabe
 godot --path . -- --join=127.0.0.1 --name=Friend
 ```
 
-What works in a party today, and what doesn't yet, is in `specs/online-coop/spec.md` ("Known gaps"). In short: fights, damage, heals, warnings, deaths, wipes and personal loot all work for everyone; boss objects (Hungry Glyphs, Hunt and Name Runes, graves, the Stonecircle) work for the host only for now.
+What works in a party today, and what doesn't yet, is in `specs/online-coop/spec.md` ("Known gaps"). In short: fights, damage, heals, warnings, deaths, wipes, personal loot and boss objects (Hungry Glyphs, Hunt and Name Runes, graves, the Stonecircle) all work for everyone.
 
 ## Where things are
 
@@ -174,7 +180,7 @@ What works in a party today, and what doesn't yet, is in `specs/online-coop/spec
 | --- | --- |
 | `docs/` | The game vision, the SDD guide, the decision log, the ideas backlog and **`ASSUMPTIONS.md`** (every call made without you, to review) |
 | `specs/` | Feature specs: classes and combat, gearing, Saltgrave Barrow, the hub town, and `prototype-v0` (what this build covers) |
-| `scenes/` | The Godot scenes: `runewick.tscn` (hub town, the first scene), `training_yard.tscn` and `saltgrave_barrow.tscn` |
+| `scenes/` | The Godot scenes: `character_select.tscn` (the first scene), `runewick.tscn` (hub town), `training_yard.tscn` and `saltgrave_barrow.tscn` |
 | `scripts/` | All the code, in typed GDScript, grouped by `combat`, `player`, `enemies`, `bosses`, `dungeon`, `ui`, `levels`, `core` |
 | `data/` | **Tuning numbers.** Abilities, enemies, bosses, loot and scaling as `.tres` files. Change numbers here, not in code |
 | `tests/` | Unit tests and self-playing test scripts |

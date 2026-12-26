@@ -46,7 +46,7 @@ func _ready() -> void:
 	player.global_position = ARRIVAL
 	player.respawn_point = ARRIVAL
 	player.camera_yaw = 0.0
-	Net.setup_level(self, player, [ARRIVAL, ARRIVAL + Vector3(-2, 0, 0), ARRIVAL + Vector3(2, 0, 0)])
+	Net.setup_level(self, player, [ARRIVAL, ARRIVAL + Vector3(-2, 0, 0), ARRIVAL + Vector3(2, 0, 0), ARRIVAL + Vector3(-1, 0, 2), ARRIVAL + Vector3(1, 0, 2)])
 	hud = Hud.new()
 	add_child(hud)
 	hud.bind(player)
@@ -218,12 +218,7 @@ func _build_open_heath() -> void:
 
 func _build_wolves() -> void:
 	for at in [Vector3(-20, 0, -26), Vector3(24, 0, 34)]:
-		var p := Pack.new()
-		p.pack_name = "Moor wolves"
-		p.core = [&"moor_wolf", &"moor_wolf"]
-		p.extras = [&"moor_wolf"]
-		add_child(p)
-		p.global_position = at
+		var p := Pack.place(self, "Moor wolves", at, [&"moor_wolf", &"moor_wolf"], [&"moor_wolf", &"moor_wolf", &"moor_wolf"])
 		packs.append(p)
 
 

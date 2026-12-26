@@ -19,6 +19,7 @@ var tuning: SettingsTuning
 var data: SettingsData
 var using_pad: bool = false
 var menu: SettingsMenu = null
+var _frame_rate: FrameRateLabel = null
 var _paused_by_menu: bool = false
 
 
@@ -66,6 +67,13 @@ func apply(save_too: bool = false) -> void:
 		var vs := DisplayServer.VSYNC_ENABLED if data.vsync else DisplayServer.VSYNC_DISABLED
 		if DisplayServer.window_get_vsync_mode() != vs:
 			DisplayServer.window_set_vsync_mode(vs)
+	get_tree().set_group(&"scenery_extra", &"visible", data.extra_scenery)
+	if data.show_fps and _frame_rate == null:
+		_frame_rate = FrameRateLabel.new()
+		add_child(_frame_rate)
+	elif not data.show_fps and _frame_rate != null:
+		_frame_rate.queue_free()
+		_frame_rate = null
 	if save_too:
 		save()
 	changed.emit()
@@ -102,6 +110,12 @@ func telegraph_symbol(kind: int) -> String:
 ## The key (or controller button, if that's what you used last) for an action.
 func key_for(action: StringName) -> String:
 	return InputSetup.label(action, using_pad)
+
+
+## The same, short enough for the corner of an icon: "D-pad left" becomes "Left".
+func key_badge(action: StringName) -> String:
+	var text := key_for(action)
+	return text.trim_prefix("D-pad ").capitalize() if text.begins_with("D-pad ") else text
 
 
 # ---------------------------------------------------------------- rebinding (S4 to S7)

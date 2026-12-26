@@ -1,12 +1,11 @@
 extends Node
 ## Autoload "Cosmetics": your character's name and look, the wardrobe and what you have unlocked
-## (cosmetics spec). Kept apart from Game so the two save files and scripts stay small.
-## Saved in user://wyrdmark_character.cfg. Test runs never read or change it.
+## (cosmetics spec). The look belongs to the loaded character; unlocks are shared by all of them.
+## Game.save_progress() writes both.
 
 signal look_changed
 signal unlocked(item: CosmeticItem)
 
-const SAVE_PATH := "user://wyrdmark_character.cfg"
 const CREATION_SCENE := "res://scenes/character_creation.tscn"
 
 var catalog: CosmeticCatalog
@@ -29,16 +28,20 @@ func _ready() -> void:
 	if SaveFile.is_test_run():
 		look.char_name = "Tester"
 		has_character = true
-	refresh()
 	if not has_character:
 		_open_creation_first.call_deferred()
 
 
-## K1: the first launch shows the creation screen, whatever scene the game started in.
+## K1, CH4: with no characters the creation screen opens, whatever scene the game started in.
 func _open_creation_first() -> void:
 	var scene := get_tree().current_scene
 	if scene != null and scene.scene_file_path == CREATION_SCENE:
 		return
+	open_creation()
+
+
+## The creation screen for a new character (CH3).
+func open_creation() -> void:
 	edit_mode = false
 	get_tree().change_scene_to_file(CREATION_SCENE)
 
@@ -63,7 +66,7 @@ func equip(slot: String, id: StringName) -> void:
 		look.title = id
 	else:
 		look.set_slot(Game.player_class, slot, id)
-	save_character()
+	Game.save_progress()
 	look_changed.emit()
 
 
@@ -97,26 +100,23 @@ func refresh() -> void:
 	if earned.size() > 2:
 		Game.announce("%d new cosmetics unlocked!  (U to open your Wardrobe)" % earned.size(), Color(1.0, 0.85, 0.3))
 	if not fresh.is_empty():
-		save_character()
+		Game.save_progress()
 
 
 # ------------------------------------------------------------ creation and the Mirror
 
 ## Saves a character made or edited on the creation screen (K5, K6).
 func finish_creation(new_look: CharacterLook, player_class: StringName) -> void:
-	look = new_look
-	has_character = true
-	save_character()
-	look_changed.emit()
-	if edit_mode:
-		edit_mode = false
-		get_tree().change_scene_to_file(return_scene if return_scene != "" else Game.TRAINING_YARD)
+	if not edit_mode:
+		Game.create_character(new_look, player_class)
 		return
-	Game.player_class = player_class
+	look = new_look
 	Game.save_progress()
-	Game.go_to_hub()
+	look_changed.emit()
+	cancel_edit()
 
 
+## Leaves the Mirror for the scene it was opened in.
 func cancel_edit() -> void:
 	edit_mode = false
 	get_tree().change_scene_to_file(return_scene if return_scene != "" else Game.TRAINING_YARD)
@@ -137,25 +137,28 @@ func start_run() -> void:
 	run_unlocks.clear()
 
 
-# ------------------------------------------------------------ save
+# ------------------------------------------------------------ the loaded character
 
-func save_character() -> void:
-	if SaveFile.is_test_run():
-		return
-	var cfg := ConfigFile.new()
-	cfg.set_value("character", "look", look.to_save())
-	cfg.set_value("character", "collection", collection.to_save())
-	SaveFile.write(cfg, SAVE_PATH)
-
-
+## Reads the look of the character Game has loaded, and the shared unlocks.
 func load_character() -> void:
-	if SaveFile.is_test_run():
+	if Game.store == null:
+		refresh()
 		return
-	var cfg := SaveFile.read(SAVE_PATH)
-	var d: Dictionary = SaveFile.value(cfg, "character", "look", {})
-	if d.is_empty():
-		return
-	look = CharacterLook.from_save(d)
-	look.clamp_to(options)
-	collection = CosmeticCollection.from_save(SaveFile.value(cfg, "character", "collection", {}))
-	has_character = look.char_name != ""
+	collection = CosmeticCollection.from_save(SaveFile.value(Game.store.account, "account", "collection", {}))
+	if Game.character_id > 0:
+		set_character(read_look(Game.store.read(Game.character_id)))
+
+
+func set_character(new_look: CharacterLook) -> void:
+	look = new_look
+	has_character = true
+	run_unlocks.clear()
+	refresh()
+	look_changed.emit()
+
+
+## The look saved in a character file. A file without one gives a plain look.
+func read_look(cfg: ConfigFile) -> CharacterLook:
+	var saved := CharacterLook.from_save(SaveFile.value(cfg, "character", "look", {}))
+	saved.clamp_to(options)
+	return saved

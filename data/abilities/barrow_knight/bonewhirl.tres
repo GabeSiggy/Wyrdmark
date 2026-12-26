@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"bonewhirl"
+display_name = "Bonewhirl"
+range_style = "melee"
+targeting = 2
+spends_slate = true
+school = &"physical"
+tick_damage = 160.0
+tick_seconds = 1.0
+buff_duration = 4.0
+radius = 6.0
+tooltip = "Spender. Bones whirl around you (6m) for 4s while you keep moving and fighting.
+Grave: hurts everything in reach each second.
+Bone: 5% less damage taken.
+Blood: heals 0.5% max health per enemy hit, up to 5 enemies.
+3 Grave = Wide Swing: 9m reach.
+3 Bone = Shrapnel: bursts at the end.
+3 Blood = Blood Mist: enemies hit deal 10% less damage.
+One of each = Battle Rhythm: 5 Grit each second."
+on_gcd = true
+color = Color(0.9, 0.87, 0.75, 1)
+slot_kind = "spender"
+is_builder_or_filler = false
+pattern_names = {
+&"grave": "Wide Swing",
+&"bone": "Shrapnel",
+&"blood": "Blood Mist",
+&"weave": "Battle Rhythm"
+}
+pairs_with = Array[StringName]([&"rot_field", &"crown_of_the_barrow_king"])

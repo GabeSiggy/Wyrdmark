@@ -162,7 +162,7 @@ func knight(p: Player, c: BarrowKnightCombat) -> void:
 	# Unquiet Rest is an Ultimate pick (classes spec loadouts): with the Crown slotted it never fires.
 	check(not c.is_slotted(&"unquiet_rest"), "the default Knight loadout has the Crown, not Unquiet Rest")
 	var safety := c.loadout.copy()
-	safety.place(6, "unquiet_rest", &"ultimate")
+	safety.place(6, "unquiet_rest", c.pool_kinds())
 	c.apply_loadout(safety)
 	check(c.is_slotted(&"unquiet_rest"), "B2 Unquiet Rest is on the bar after a swap")
 	# C11: Unquiet Rest stops a death, then you live if healed above 30%.

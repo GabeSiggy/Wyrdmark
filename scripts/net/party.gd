@@ -23,6 +23,12 @@ static func alive(tree: SceneTree) -> Array[Player]:
 	return out
 
 
+## The entry of a by-party-size list for this size: index 0 is one player. Bigger parties than the
+## list knows use its last entry.
+static func by_size(list: Array, size: int) -> Variant:
+	return list[clampi(size, 1, list.size()) - 1]
+
+
 ## True when there is at least one member and every member is dead (a wipe, spec N20).
 static func all_dead(list: Array[Player]) -> bool:
 	if list.is_empty():

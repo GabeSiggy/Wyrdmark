@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SceneryStuff" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/scenery/scenery_stuff.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+scan = "tiles"
+metres = 2.6
+average = Vector3(0.0790, 0.0600, 0.0449)
+gray = 0.7
+dyed = 0.75
+bump = 1.2
+rough_add = 0
+moss = 0.1
+damp = 0
+rounding = 0.03

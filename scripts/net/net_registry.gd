@@ -34,10 +34,11 @@ func add_with_id(obj: Object, id: int) -> void:
 
 
 func get_obj(id: int) -> Object:
-	var o: Object = _by_id.get(id)
-	if o == null or not is_instance_valid(o):
+	# Checked before it gets a type: giving a freed object to a typed variable is an error.
+	var o: Variant = _by_id.get(id)
+	if not is_instance_valid(o):
 		return null
-	return o
+	return o as Object
 
 
 func remove(id: int) -> void:

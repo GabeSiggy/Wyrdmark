@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SceneryMood" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/scenery/scenery_mood.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+sky_top = Color(0.16, 0.2, 0.34, 1)
+sky_middle = Color(0.42, 0.38, 0.46, 1)
+sky_horizon = Color(0.98, 0.68, 0.42, 1)
+sky_below = Color(0.1, 0.13, 0.16, 1)
+cloud_light = Color(0.92, 0.66, 0.5, 1)
+cloud_dark = Color(0.24, 0.24, 0.36, 1)
+cloud_cover = 0.55
+stars = 0.0
+sun_color = Color(0.955, 0.835, 0.67, 1)
+sun_energy = 2.4
+sun_angle = Vector2(-42, -35)
+sun_glow = 1.1
+ambient_color = Color(0.528, 0.584, 0.668, 1)
+ambient_energy = 0.665
+fog_color = Color(0.465, 0.5, 0.535, 1)
+fog_density = 0.0036
+fog_on_sky = 0.15
+exposure = 1.288
+saturation = 1.084
+cloud_shadows = 0.0
+haze = 0.006

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"thornquake"
+display_name = "Thornquake"
+range_style = "melee"
+targeting = 2
+spends_slate = true
+resource_cost = 20.0
+school = &"nature"
+damage = 300.0
+heal = 1500.0
+radius = 6.0
+tooltip = "Melee spender. 20 Sap. Slam your staff into the ground.
+Hawthorn: thorns hurt enemies within 6m.
+Birch: heals you and allies within 12m.
+Rowan: shields you and allies within 12m for 4% max health.
+3 Hawthorn = Brambles: enemies hit bleed for 6s.
+3 Birch = Overgrowth: heals again over 6s.
+3 Rowan = Canopy: shields are 50% bigger.
+One of each = Deep Roots: gives back 3 Pebbles and 1 Dust."
+on_gcd = true
+color = Color(0.5, 0.75, 0.35, 1)
+slot_kind = "spender"
+is_builder_or_filler = false
+pattern_names = {
+&"hawthorn": "Brambles",
+&"birch": "Overgrowth",
+&"rowan": "Canopy",
+&"weave": "Deep Roots"
+}
+pairs_with = Array[StringName]([&"blackthorn_staff", &"root_sweep"])

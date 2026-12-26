@@ -47,14 +47,15 @@ func run() -> void:
 	for f: String in c.class_data.pool:
 		var a := c.pool[f] as AbilityData
 		var l := Loadout.from_list(c.class_data.default_loadout)
-		var slot := -1
-		for i in Loadout.SLOT_COUNT + Loadout.PASSIVE_COUNT:
-			if Loadout.kind_fits(StringName(a.slot_kind), i) and not Loadout.is_fixed(i):
+		# Any key would do (U1); take one that holds the same kind so the rest of the build stays normal.
+		var slot := Loadout.SLOT_COUNT if a.slot_kind == "passive" else 4
+		for i in Loadout.SLOT_COUNT:
+			if kinds.get(l.slots[i], &"") == kinds[f]:
 				slot = i
 				break
-		if slot >= 0 and not l.slots.has(f):
-			l.place(slot, f, StringName(a.slot_kind))
-		check(l.is_valid(kinds) or slot < 0, "%s can be slotted in a valid loadout" % a.display_name)
+		if not l.slots.has(f):
+			l.place(slot, f, kinds)
+		check(l.is_valid(kinds), "%s can be slotted in a valid loadout" % a.display_name)
 		c.apply_loadout(l)
 		check(c.is_slotted(a.id), "%s is on the bar or active" % a.display_name)
 		if a.slot_kind == "passive" or a.id == &"unquiet_rest":
@@ -124,6 +125,9 @@ func _rotation(p: Player, c: ClassCombat) -> void:
 			continue
 		c.casting = null
 		c.cooldowns.gcd_remaining = 0.0
+		# The bar holds two spenders, so the second one needs a rune of its own.
+		if c.abilities[i].is_spender() and c.slate.runes.is_empty():
+			c.slate.carve(c.rune_types[0])
 		c.try_use(i)
 		await wait(0.05)
 	await wait(0.3)

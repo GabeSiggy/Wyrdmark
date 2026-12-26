@@ -6,17 +6,22 @@ signal log_line(text: String)
 ## A dungeon run ended (mark ladder spec L16). mark 0 = Normal. timed = beat par with no testing keys.
 signal run_finished(dungeon_id: StringName, mark: int, timed: bool, upgrade: int)
 
-const SAVE_PATH := "user://wyrdmark_save.cfg"
+const CHARACTER_SELECT := "res://scenes/character_select.tscn"
 const TRAINING_YARD := "res://scenes/training_yard.tscn"
 const SALTGRAVE := "res://scenes/saltgrave_barrow.tscn"
 ## Test room for Wispmire Hollow's bog rules (WT1).
 const BOG_YARD := "res://scenes/bog_yard.tscn"
+## Wispmire Hollow's route to walk through, no enemies yet (environment-art spec E15).
+const WISPMIRE := "res://scenes/wispmire_hollow.tscn"
 ## The hub town (specs/hub-town): every session starts here and every run ends here.
 const RUNEWICK := "res://scenes/runewick.tscn"
 const CAIRNMOOR := "res://scenes/cairnmoor.tscn"
 
-## The class being played. One class per character is the plan (classes spec); until characters
-## exist, the Training Yard's class stones switch this, and it is saved.
+## The saved characters (specs/character-select). Null in test runs, so tests save nothing (SF5).
+var store: CharacterStore = null
+## The loaded character's number in the store. 0 = none, and then nothing is saved.
+var character_id: int = 0
+## The class being played, saved with the character. Runewick's class stones switch it for testing.
 var player_class: StringName = &"stormcaller"
 
 ## 1 to 3. Solo it stays 1; online, Net sets it to the number of players (spec N3).
@@ -70,6 +75,10 @@ var _scaling: Resource = null
 ## Every machine in a party gets the same seed for a level, so its random packs match (D34, N11).
 var level_seed: int = randi()
 var _forced_affixes: Array[StringName] = []
+## Dungeon starting spot picked by hand instead of rolled ("" = roll): the F5 testing key, or
+## `-- --start=reef` on the command line. The host's choice is sent to friends (dungeon spec D48).
+var forced_start: StringName = &""
+var _command_line_start: StringName = &""
 ## Game clock in seconds. Use this instead of the wall clock so recordings and
 ## slow frames keep every timer in step with the game.
 var time: float = 0.0
@@ -81,7 +90,10 @@ func _ready() -> void:
 	weekly.bag = bag
 	weekly.loot_table = load("res://data/dungeons/saltgrave/loot.tres")
 	equipment.fill_starter()
-	load_progress()
+	if not SaveFile.is_test_run():
+		store = CharacterStore.new()
+		character_id = store.last_played()
+		load_progress()
 	weekly.refresh()
 	if SaveFile.is_test_run():
 		gear_tier = 4
@@ -108,13 +120,24 @@ func _ready() -> void:
 			for a in arg.trim_prefix("--affixes=").split(",", false):
 				_forced_affixes.append(StringName(a))
 			active_affixes = _forced_affixes.duplicate()
+	# Developer hook: `-- --start=ship` always starts Saltgrave there. Autotests start on the beach
+	# unless they say otherwise, so they are the same every time.
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--autotest=") and _command_line_start == &"":
+			_command_line_start = &"shingle"
+		elif arg.begins_with("--start="):
+			_command_line_start = StringName(arg.trim_prefix("--start="))
+		elif arg.begins_with("--party="):
+			party_size = clampi(int(arg.trim_prefix("--party=")), 1, Net.MAX_PLAYERS)
+	if _command_line_start == &"roll":
+		_command_line_start = &""
+	forced_start = _command_line_start
 	# Developer hook: `godot -- --autotest=NAME` runs res://tests/autotest_NAME.gd,
 	# a script that plays the game by itself and takes screenshots.
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--autotest="):
-			# Older autotests were written for the Training Yard, which used to be the first
-			# scene. Runewick is first now, so those start in the yard unless they name a scene.
-			if arg.trim_prefix("--autotest=") != "hub":
+			# Most autotests play in the Training Yard, so they start there unless they name a scene.
+			if not arg.trim_prefix("--autotest=") in ["hub", "characters", "scenery"]:
 				_autotest_in_yard.call_deferred()
 			var script := load("res://tests/autotest_%s.gd" % arg.trim_prefix("--autotest=")) as GDScript
 			if script == null or not script.can_instantiate():
@@ -128,7 +151,7 @@ func _ready() -> void:
 
 func _autotest_in_yard() -> void:
 	var scene := get_tree().current_scene
-	if scene != null and scene.scene_file_path == RUNEWICK:
+	if scene != null and scene.scene_file_path in [CHARACTER_SELECT, RUNEWICK]:
 		get_tree().change_scene_to_file(TRAINING_YARD)
 
 
@@ -249,13 +272,13 @@ func base_class_look(c: StringName) -> Dictionary:
 	return {"body": d.body_color, "trim": d.trim_color, "ui": d.ui_color}
 
 
-## Switches class and reloads the Training Yard.
+## Switches class and reloads the level you are in (CH9).
 func switch_class(c: StringName) -> void:
 	if c == player_class or not (c in ClassData.IDS):
 		return
 	player_class = c
 	save_progress()
-	go_to_training_yard()
+	change_level(Net.current_scene_path(), 0)
 
 
 ## F10 cycles: normal damage, then x5, then one-shot (every hit kills), then back to normal.
@@ -306,14 +329,13 @@ func enemy_damage_scale() -> float:
 func _scale_value(kind: StringName) -> float:
 	if _scaling == null:
 		return 1.0
-	var idx := clampi(party_size, 1, 3) - 1
 	var v: float = 1.0
 	if kind == &"health":
-		v = _scaling.health_by_party_size[idx]
+		v = Party.by_size(_scaling.health_by_party_size, party_size)
 		if ladder != null:
 			v *= ladder.health_scale(mark)
 	else:
-		v = _scaling.damage_by_party_size[idx]
+		v = Party.by_size(_scaling.damage_by_party_size, party_size)
 		if ladder != null:
 			v *= ladder.damage_scale(mark)
 	return v
@@ -394,6 +416,10 @@ func go_to_bog_yard() -> void:
 	change_level(BOG_YARD, 0)
 
 
+func go_to_wispmire() -> void:
+	change_level(WISPMIRE, 0)
+
+
 ## p_mark 0 = Normal, 1+ = that Mark. Picks this week's affixes for the Mark.
 func go_to_dungeon(p_mark: int) -> void:
 	change_level(SALTGRAVE, clampi(p_mark, 0, ladder.max_mark))
@@ -403,7 +429,12 @@ func go_to_dungeon(p_mark: int) -> void:
 ## party leader (host) every friend loads it too, at the same Mark and affixes. A friend can only
 ## reload the scene they are already in (class stones do that); anything else is the leader's call.
 ## p_mark -1 keeps the current Mark.
-func change_level(path: String, p_mark: int = -1) -> bool:
+## True after the F5 testing key: the run doesn't count for Low Tide or the Mark timer.
+func start_was_forced_by_key() -> bool:
+	return forced_start != _command_line_start
+
+
+func change_level(path: String, p_mark: int = -1, start: StringName = &"") -> bool:
 	if Net.is_client() and path != Net.current_scene_path():
 		announce("Only the party leader can move the party.", Color(1.0, 0.6, 0.4))
 		return false
@@ -411,6 +442,7 @@ func change_level(path: String, p_mark: int = -1) -> bool:
 		mark = p_mark
 		active_affixes = _forced_affixes.duplicate() if not _forced_affixes.is_empty() else ladder.affixes_for(mark, current_week())
 	level_seed = randi()
+	forced_start = start if start != &"" else _command_line_start
 	Net.broadcast_level(path)
 	get_tree().call_deferred(&"change_scene_to_file", path)
 	return true
@@ -431,9 +463,62 @@ func reset_scaling() -> void:
 	_scaling = load("res://data/dungeons/saltgrave/dungeon.tres")
 
 
-## Saves everything. Test runs start from a new player and never save (SaveFile.is_test_run).
+# ---------------------------------------------------------------- characters (specs/character-select)
+
+## One line per saved character for the select screen: {id, look, class, gear_score} (CH1).
+func character_list() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if store == null:
+		return out
+	for id in store.ids():
+		var cfg := store.read(id)
+		if cfg.get_sections().is_empty():
+			continue
+		var worn := Equipment.new(progression)
+		worn.load_from(_saved(cfg, "equipment", {}))
+		out.append({"id": id, "look": Cosmetics.read_look(cfg), "class": _saved_class(cfg), "gear_score": worn.gear_score()})
+	return out
+
+
+## Loads a saved character and enters the world (CH2).
+func play_character(id: int) -> void:
+	character_id = id
+	load_progress()
+	weekly.refresh()
+	Cosmetics.load_character()
+	save_progress()
+	go_to_hub()
+
+
+## Starts a new character with nothing but starter gear and enters the world (CH3).
+func create_character(look: CharacterLook, c: StringName) -> void:
+	character_id = store.next_id() if store != null else 0
+	_read_progress(ConfigFile.new())
+	weekly.refresh()
+	player_class = c
+	Cosmetics.set_character(look)
+	save_progress()
+	go_to_hub()
+
+
+func delete_character(id: int) -> void:
+	if store.remove(id) and id == character_id:
+		# Nothing is loaded now, so a later save can't bring the character back.
+		character_id = 0
+		Cosmetics.has_character = false
+
+
+## Saves and opens the character select screen (CH6). Not for a party: that would leave its world.
+func go_to_character_select() -> void:
+	save_progress()
+	mark = 0
+	active_affixes = []
+	get_tree().change_scene_to_file.call_deferred(CHARACTER_SELECT)
+
+
+## Saves everything: the loaded character, and what all characters share.
 func save_progress() -> void:
-	if SaveFile.is_test_run():
+	if store == null or character_id <= 0:
 		return
 	var cfg := ConfigFile.new()
 	cfg.set_value("progress", "normal_clears", normal_clears)
@@ -448,14 +533,22 @@ func save_progress() -> void:
 	cfg.set_value("progress", "gold", gold)
 	cfg.set_value("progress", "best_trials", best_trials)
 	cfg.set_value("progress", "player_class", String(player_class))
-	_save_builds(cfg)
-	SaveFile.write(cfg, SAVE_PATH)
+	_save_loadouts(cfg)
+	cfg.set_value("character", "look", Cosmetics.look.to_save())
+	store.write(character_id, cfg)
+	store.account.set_value("account", "fusions", recipe_book.to_save())
+	store.account.set_value("account", "collection", Cosmetics.collection.to_save())
+	store.account.set_value("account", "last_played", character_id)
+	store.save_account()
 
 
 func load_progress() -> void:
-	if SaveFile.is_test_run():
-		return
-	var cfg := SaveFile.read(SAVE_PATH)
+	recipe_book.load_from(SaveFile.value(store.account, "account", "fusions", {}))
+	_read_progress(store.read(character_id) if character_id > 0 else ConfigFile.new())
+
+
+## Replaces all progress with what is in `cfg`. An empty one gives a brand new character.
+func _read_progress(cfg: ConfigFile) -> void:
 	normal_clears = _saved(cfg, "normal_clears", 0)
 	marked_clears = _saved(cfg, "marked_clears", _saved(cfg, "hard_clears", 0))
 	unlocked_marks = _saved(cfg, "unlocked_marks", {})
@@ -467,10 +560,14 @@ func load_progress() -> void:
 	weekly.load_from(_saved(cfg, "weekly", {}))
 	gold = _saved(cfg, "gold", 0)
 	best_trials = _saved(cfg, "best_trials", {})
+	player_class = _saved_class(cfg)
+	_loadout_books.clear()
+	_loadout_saves = SaveFile.value(cfg, "loadouts", "books", {})
+
+
+func _saved_class(cfg: ConfigFile) -> StringName:
 	var c := StringName(_saved(cfg, "player_class", ""))
-	if c in ClassData.IDS:
-		player_class = c
-	_load_builds(cfg)
+	return c if c in ClassData.IDS else &"stormcaller"
 
 
 func _saved(cfg: ConfigFile, key: String, default: Variant) -> Variant:
@@ -495,17 +592,11 @@ func loadout_book(class_id: StringName) -> LoadoutBook:
 	return book
 
 
-func _save_builds(cfg: ConfigFile) -> void:
+func _save_loadouts(cfg: ConfigFile) -> void:
 	var saves := _loadout_saves.duplicate(true)
 	for c: StringName in _loadout_books:
 		saves[String(c)] = (_loadout_books[c] as LoadoutBook).to_dict()
 	cfg.set_value("loadouts", "books", saves)
-	cfg.set_value("account", "fusions", recipe_book.to_save())
-
-
-func _load_builds(cfg: ConfigFile) -> void:
-	_loadout_saves = SaveFile.value(cfg, "loadouts", "books", {})
-	recipe_book.load_from(SaveFile.value(cfg, "account", "fusions", {}))
 
 
 ## Testing key F4: a plain test gear piece, a few rune stones and Polishing Grit, so the

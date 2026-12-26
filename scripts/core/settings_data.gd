@@ -7,10 +7,20 @@ var ui_scale: float = 1.0
 var mouse_sensitivity: float = 1.0
 var invert_mouse_y: bool = false
 var fov: float = 70.0
+## After a free look, drift back behind the character while walking (S31).
+var recenter_camera: bool = true
+## Degrees per second.
+var recenter_speed: float = 60.0
+## The action camera (V) uses the low, close over-the-shoulder view (action camera spec AC2).
+var cinematic_action_camera: bool = true
 ## Loudness of every sound: 0 is silent, 1 is full (S27).
 var sound_volume: float = 1.0
 var fullscreen: bool = false
 var vsync: bool = true
+## Grass, smoke, mist and birds (environment-art spec E6). Off helps a slow laptop.
+var extra_scenery: bool = true
+## S29: frames per second in the corner.
+var show_fps: bool = false
 var show_help_on_start: bool = true
 var pad_look_speed: float = 1.0
 var invert_pad_y: bool = false
@@ -39,9 +49,14 @@ func reset_general(t: SettingsTuning) -> void:
 	mouse_sensitivity = t.mouse_sensitivity_default
 	invert_mouse_y = false
 	fov = t.fov_default
+	recenter_camera = true
+	cinematic_action_camera = true
+	recenter_speed = t.recenter_speed_default
 	sound_volume = 1.0
 	fullscreen = false
 	vsync = true
+	extra_scenery = true
+	show_fps = false
 	show_help_on_start = true
 	pad_look_speed = t.pad_look_speed_default
 	invert_pad_y = false
@@ -56,6 +71,7 @@ func clamp_all(t: SettingsTuning) -> void:
 	ui_scale = clampf(ui_scale, t.ui_scale_min, t.ui_scale_max)
 	mouse_sensitivity = clampf(mouse_sensitivity, t.mouse_sensitivity_min, t.mouse_sensitivity_max)
 	fov = clampf(fov, t.fov_min, t.fov_max)
+	recenter_speed = clampf(recenter_speed, t.recenter_speed_min, t.recenter_speed_max)
 	sound_volume = clampf(sound_volume, 0.0, 1.0)
 	pad_look_speed = clampf(pad_look_speed, t.pad_look_speed_min, t.pad_look_speed_max)
 	deadzone = clampf(deadzone, t.deadzone_min, t.deadzone_max)
@@ -68,7 +84,12 @@ func write_to(cfg: ConfigFile) -> void:
 	cfg.set_value("display", "fov", fov)
 	cfg.set_value("display", "fullscreen", fullscreen)
 	cfg.set_value("display", "vsync", vsync)
+	cfg.set_value("display", "extra_scenery", extra_scenery)
+	cfg.set_value("display", "show_fps", show_fps)
 	cfg.set_value("display", "show_help_on_start", show_help_on_start)
+	cfg.set_value("camera", "recenter", recenter_camera)
+	cfg.set_value("camera", "cinematic_action", cinematic_action_camera)
+	cfg.set_value("camera", "recenter_speed", recenter_speed)
 	cfg.set_value("sound", "volume", sound_volume)
 	cfg.set_value("mouse", "sensitivity", mouse_sensitivity)
 	cfg.set_value("mouse", "invert_y", invert_mouse_y)
@@ -87,7 +108,12 @@ func read_from(cfg: ConfigFile, t: SettingsTuning) -> void:
 	fov = float(cfg.get_value("display", "fov", fov))
 	fullscreen = bool(cfg.get_value("display", "fullscreen", fullscreen))
 	vsync = bool(cfg.get_value("display", "vsync", vsync))
+	extra_scenery = bool(cfg.get_value("display", "extra_scenery", extra_scenery))
+	show_fps = bool(cfg.get_value("display", "show_fps", show_fps))
 	show_help_on_start = bool(cfg.get_value("display", "show_help_on_start", show_help_on_start))
+	cinematic_action_camera = bool(cfg.get_value("camera", "cinematic_action", cinematic_action_camera))
+	recenter_camera = bool(cfg.get_value("camera", "recenter", recenter_camera))
+	recenter_speed = float(cfg.get_value("camera", "recenter_speed", recenter_speed))
 	sound_volume = float(cfg.get_value("sound", "volume", sound_volume))
 	mouse_sensitivity = float(cfg.get_value("mouse", "sensitivity", mouse_sensitivity))
 	invert_mouse_y = bool(cfg.get_value("mouse", "invert_y", invert_mouse_y))

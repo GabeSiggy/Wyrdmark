@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SceneryStuff" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/scenery/scenery_stuff.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+scan = "rough_wood"
+metres = 0.9
+average = Vector3(0.1483, 0.1241, 0.0976)
+gray = 0.35
+dyed = 0.8
+bump = 1.2
+rough_add = 0
+moss = 0.05
+damp = 0.1
+rounding = 0.018

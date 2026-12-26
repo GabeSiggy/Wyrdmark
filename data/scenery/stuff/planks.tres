@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SceneryStuff" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/scenery/scenery_stuff.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+scan = "planks"
+metres = 2.0
+average = Vector3(0.0806, 0.0572, 0.0434)
+gray = 0.3
+dyed = 0.7
+bump = 1.2
+rough_add = 0
+moss = 0.05
+damp = 0.1
+rounding = 0.02

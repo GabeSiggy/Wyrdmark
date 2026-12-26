@@ -153,11 +153,11 @@ func threat_multiplier() -> float:
 
 
 func lone_path_damage_bonus() -> float:
-	return kt.lone_path_damage_bonus[clampi(Game.party_size, 1, 3) - 1]
+	return Party.by_size(kt.lone_path_damage_bonus, Game.party_size)
 
 
 func lone_path_damage_reduction() -> float:
-	return kt.lone_path_damage_reduction[clampi(Game.party_size, 1, 3) - 1]
+	return Party.by_size(kt.lone_path_damage_reduction, Game.party_size)
 
 
 func max_health_multiplier() -> float:
@@ -219,6 +219,9 @@ func damage_taken_multiplier() -> float:
 	if player.auras.has(&"bone_ward"):
 		m *= 1.0 - kt.triad_bone_damage_reduction
 	m *= 1.0 - lt.bone_armor_per_stack * bone_armor_stacks()
+	var whirl := follow_zone(&"bonewhirl")
+	if whirl != null:
+		m *= 1.0 - sp.whirl_reduction_per_bone * whirl.runes.count(&"bone")
 	return m
 
 
@@ -259,21 +262,6 @@ func rune_letter(r: StringName) -> String:
 
 func rune_color(r: StringName) -> Color:
 	return RUNE_COLORS.get(r, Color.GRAY)
-
-
-func pattern_hint() -> String:
-	match pattern():
-		&"triad":
-			match slate.runes[0]:
-				&"grave":
-					return "Triad of Grave: Verdict hits all in front"
-				&"bone":
-					return "Triad of Bone: +20% damage reduction"
-				&"blood":
-					return "Triad of Blood: extra heal over time"
-		&"weave":
-			return "Weave: refunds %d Grit" % int(kt.weave_grit_refund)
-	return "Rune Slate" if slate.is_empty() else ""
 
 
 func meter_lines() -> Array[String]:
@@ -323,6 +311,12 @@ func _execute_ability(a: AbilityData, target: EnemyBase) -> void:
 			_rot_field(a)
 		&"barrow_verdict":
 			_barrow_verdict(a, target)
+		&"grave_volley":
+			_grave_volley(a, target)
+		&"bonewhirl":
+			_bonewhirl(a)
+		&"headsmans_due":
+			_headsmans_due(a, target)
 		&"deaths_toll":
 			var amount := maxf(damage_taken_recently() * kt.deaths_toll_fraction, player.max_health * kt.deaths_toll_min_fraction)
 			# Feast in the rot: inside your Rot Field, heal more for each enemy in it.
@@ -393,7 +387,7 @@ func _execute_ability(a: AbilityData, target: EnemyBase) -> void:
 		&"crown_of_the_barrow_king":
 			player.auras.apply(&"barrow_crown", a.buff_duration)
 			Fx.burst(parent, player.center() + Vector3(0, 1.2, 0), Color(0.9, 0.85, 0.4), 2.2, 0.8)
-			Game.announce("Crown of the Barrow King! Every Verdict is a Triad.", Color(0.9, 0.85, 0.4))
+			Game.announce("Crown of the Barrow King! Every spender is a Triad.", Color(0.9, 0.85, 0.4))
 
 
 func _rot_field(a: AbilityData) -> void:
@@ -424,11 +418,13 @@ func rot_field_at(p: Vector3) -> GroundZone:
 	return null
 
 
-func _barrow_verdict(a: AbilityData, target: EnemyBase) -> void:
+## Spends the Slate for any Knight spender (SP7). Returns {"runes", "pattern", "triads"}: `triads`
+## lists every Triad bonus to give (one normally, all three for King's verdict).
+func spend_slate() -> Dictionary:
 	var pat := pattern()
 	var most := slate.most_common()
 	var runes := slate.spend()
-	# Crown of the Barrow King: the Verdict counts as a full Triad of its most common rune.
+	# Crown of the Barrow King: the spender counts as a full Triad of your most common rune.
 	# King's verdict: a Weave during Crown keeps its runes and gets all three Triad bonuses.
 	var triads: Array[StringName] = []
 	if player.auras.has(&"barrow_crown") and not runes.is_empty():
@@ -436,8 +432,8 @@ func _barrow_verdict(a: AbilityData, target: EnemyBase) -> void:
 			triads = [&"grave", &"bone", &"blood"]
 			Game.log_text("King's verdict!")
 		else:
-			var crowned: Array[StringName] = [most, most, most]
-			runes = crowned
+			runes.resize(RuneSlate.SIZE)
+			runes.fill(most)
 			pat = &"triad"
 	if pat == &"triad":
 		triads = [runes[0]]
@@ -445,6 +441,14 @@ func _barrow_verdict(a: AbilityData, target: EnemyBase) -> void:
 	var bones := runes.count(&"bone")
 	if has_passive(&"bone_armor") and bones > 0:
 		player.auras.apply(&"bone_armor", lt.bone_armor_seconds, mini(lt.bone_armor_max_stacks, bone_armor_stacks() + bones))
+	return {"runes": runes, "pattern": pat, "triads": triads}
+
+
+func _barrow_verdict(a: AbilityData, target: EnemyBase) -> void:
+	var spent := spend_slate()
+	var runes: Array[StringName] = spent["runes"]
+	var pat: StringName = spent["pattern"]
+	var triads: Array[StringName] = spent["triads"]
 	var parent := player.get_parent()
 	var targets: Array[EnemyBase] = [target]
 	if &"grave" in triads:
@@ -452,6 +456,10 @@ func _barrow_verdict(a: AbilityData, target: EnemyBase) -> void:
 		if not (target in targets):
 			targets.append(target)
 		Fx.cone(parent, player.global_position, player.facing(), kt.triad_grave_angle, kt.triad_grave_range, Fx.GRAVE_COLOR, 0.5)
+	Fx.hurl(parent, &"axe", target.global_position + Vector3(0, 5, 0), target.global_position + Vector3(0, 0.6, 0), Fx.GRAVE_COLOR, 0.14, 1.1)
+	Fx.ring(parent, target.global_position, Fx.GRAVE_COLOR, 3.0, 0.35)
+	Fx.flash(parent, target.center(), Fx.GRAVE_COLOR, 5.0)
+	Fx.sound(parent, "axe", target.global_position, -3.0)
 	for r in runes:
 		match r:
 			&"grave":
@@ -463,14 +471,14 @@ func _barrow_verdict(a: AbilityData, target: EnemyBase) -> void:
 					var rend: AbilityData = target.dots[&"marrow_rend"]["ability"]
 					target.remove_dot(&"marrow_rend")
 					deal_damage(target, rest, rend.school if rend != null else a.school, rend, "Open the wound")
-				Fx.burst(parent, target.center(), Fx.GRAVE_COLOR, 1.2)
+				Fx.spray(parent, target.center(), Fx.GRAVE_COLOR, 12, 7.0)
 			&"bone":
 				var shield := player.auras.value(&"bone_shield") if player.auras.has(&"bone_shield") else 0.0
 				player.auras.apply(&"bone_shield", kt.bone_absorb_seconds, shield + player.max_health * kt.bone_absorb_fraction)
-				Fx.burst(parent, player.center(), Fx.STONE_COLOR, 1.0)
+				Fx.spray(parent, player.center(), Fx.STONE_COLOR, 12, 5.0, true)
 			&"blood":
 				heal_unit(player, player.max_health * kt.blood_heal_fraction * _blood_multiplier(), true, false)
-				Fx.burst(parent, player.center(), Fx.BLOOD_COLOR, 1.0)
+				Fx.spray(parent, player.center(), Fx.BLOOD_COLOR, 14, 5.0)
 	if pat == &"triad":
 		Game.log_text("Triad of %s!" % rune_display_name(runes[0]))
 	if &"bone" in triads:
@@ -595,3 +603,151 @@ func _raise_thrall() -> void:
 	bot.died_bot.connect(func(b: PartyBot) -> void:
 		if is_instance_valid(b):
 			b.queue_free())
+
+
+# ---------------------------------------------------------------- spenders (specs/spenders/spec.md)
+
+func _heal_share(share: float) -> void:
+	heal_unit(player, player.max_health * share * _blood_multiplier(), true, false)
+
+
+## Grave Volley (SP20): the Slate thrown from range, so the Knight can hold what it can't reach.
+func _grave_volley(a: AbilityData, target: EnemyBase) -> void:
+	var parent := player.get_parent()
+	var spent := spend_slate()
+	var runes: Array[StringName] = spent["runes"]
+	var triads: Array[StringName] = spent["triads"]
+	var group := enemies_within(target.global_position, a.radius)
+	for i in runes.size():
+		var r := runes[i]
+		var from := player.center() + Vector3(0, 1.6, 0) + player.global_basis.x * (i - (runes.size() - 1) * 0.5)
+		Fx.hurl(parent, &"spear", from, target.center(), RUNE_COLORS.get(r, a.color), 0.18 + i * 0.05)
+		Fx.spray(parent, target.center(), RUNE_COLORS.get(r, a.color), 12, 6.0)
+		match r:
+			&"grave":
+				for e: EnemyBase in (group if &"grave" in triads else [target]):
+					if e.is_dead:
+						continue
+					if e != target:
+						Fx.hurl(parent, &"spear", e.global_position + Vector3(0, 9, 0), e.global_position, Fx.GRAVE_COLOR, 0.2 + i * 0.06)
+					deal_damage(e, a.damage, a.school, a)
+			&"bone":
+				if not target.is_dead:
+					deal_damage(target, sp.volley_light_damage, &"physical", a)
+			&"blood":
+				if not target.is_dead:
+					deal_damage(target, sp.volley_light_damage, a.school, a)
+				_heal_share(sp.volley_heal_per_blood)
+	var bones := runes.count(&"bone")
+	if bones > 0 and not target.is_dead:
+		target.auras.apply(&"slowed", sp.volley_slow_seconds, sp.volley_slow_per_bone * bones)
+	if &"grave" in triads:
+		Fx.ring(parent, target.global_position, Fx.GRAVE_COLOR, a.radius, 0.5)
+	Fx.sound(parent, "bones" if bones > 0 else "axe", target.global_position, -4.0)
+	if &"bone" in triads and not target.is_boss and not target.is_dead:
+		Fx.spikes(parent, target.global_position, Color(0.93, 0.9, 0.78), 1.4, 9, 1.6, 1.4)
+		target.auras.apply(&"rooted", sp.pinned_seconds)
+	if &"blood" in triads:
+		Game.log_text("Red Tether!")
+		for e in group:
+			if e.is_boss or e.is_dead:
+				continue
+			Fx.lightning(parent, player.center(), e.center(), Fx.BLOOD_COLOR, 0.08)
+			Fx.streak(parent, player.center(), e.center(), Fx.BLOOD_COLOR, 0.09, 0.8)
+			var to := e.global_position - player.global_position
+			to.y = 0.0
+			e.pull_toward(player.global_position + to.normalized() * 2.0, maxf(sp.red_tether_seconds, to.length() / 8.0))
+	if spent["pattern"] == &"weave":
+		Game.log_text("Challenge!")
+		for e in group:
+			if e.is_dead:
+				continue
+			e.auras.apply(&"taunted", kt.taunt_seconds)
+			e.taunt_by(player, kt.taunt_seconds)
+			Fx.floating_text(parent, e.center() + Vector3(0, 1.4, 0), "Taunted", Fx.GRAVE_COLOR)
+	for e in group:
+		if not e.is_dead and (e == target or not triads.is_empty() or spent["pattern"] == &"weave") and e.has_method(&"engage"):
+			e.call(&"engage")
+
+
+## Bonewhirl (SP21): the Slate spins around you while you keep fighting.
+func _bonewhirl(a: AbilityData) -> void:
+	var spent := spend_slate()
+	var runes: Array[StringName] = spent["runes"]
+	var triads: Array[StringName] = spent["triads"]
+	var graves := runes.count(&"grave")
+	var bloods := runes.count(&"blood")
+	var radius_m := sp.wide_swing_radius if &"grave" in triads else a.radius
+	var weave: bool = spent["pattern"] == &"weave"
+	var pulse := func(z: GroundZone) -> void:
+		var hit := enemies_within(z.global_position, z.radius)
+		Fx.ring(player.get_parent(), z.global_position, a.color, z.radius, 0.35)
+		Fx.sound(player.get_parent(), "bones", z.global_position, -3.0)
+		for e in hit:
+			Fx.spray(player.get_parent(), e.center(), Fx.GRAVE_COLOR if graves > 0 else Fx.BLOOD_COLOR, 8, 5.0)
+			if graves > 0:
+				deal_damage(e, a.tick_damage * graves, a.school, a)
+			if &"blood" in triads:
+				weaken(e, sp.blood_mist_weaken, sp.blood_mist_seconds)
+		if bloods > 0 and not hit.is_empty():
+			_heal_share(sp.whirl_heal_per_blood * bloods * mini(hit.size(), sp.whirl_heal_max_enemies))
+		if weave:
+			gain_grit(sp.battle_rhythm_grit)
+	var zone := start_follow_zone(a, player, radius_m, a.buff_duration, pulse, &"whirl")
+	zone.runes = runes
+	if &"bone" in triads:
+		zone.ended.connect(func(z: GroundZone) -> void:
+			Game.log_text("Shrapnel!")
+			Fx.ring(player.get_parent(), player.global_position, Fx.STONE_COLOR, z.radius, 0.4)
+			Fx.spray(player.get_parent(), player.center(), Color(0.93, 0.9, 0.78), 40, 12.0, true)
+			Fx.sound(player.get_parent(), "boulder", player.global_position)
+			for e in enemies_within(z.global_position, z.radius):
+				deal_damage(e, sp.shrapnel_damage, a.school, a, "Shrapnel"))
+
+
+## Headsman's Due (SP22): a finisher. All of it is stronger on a target that is nearly dead.
+func _headsmans_due(a: AbilityData, target: EnemyBase) -> void:
+	var parent := player.get_parent()
+	var spent := spend_slate()
+	var runes: Array[StringName] = spent["runes"]
+	var triads: Array[StringName] = spent["triads"]
+	var power := 1.0
+	if target.health < target.max_health * sp.headsman_threshold:
+		power += sp.headsman_bonus
+	var executing := power > 1.0
+	var tint: Color = Fx.BLOOD_COLOR if executing else Fx.GRAVE_COLOR
+	Fx.hurl(parent, &"axe", target.global_position + Vector3(0, 6.5, 0), target.global_position + Vector3(0, 0.6, 0), tint, 0.16, 1.7 if executing else 1.2)
+	Fx.ring(parent, target.global_position, tint, 4.5 if executing else 3.0, 0.4)
+	Fx.spray(parent, target.center(), tint, 34 if executing else 20, 9.0)
+	Fx.flash(parent, target.center(), tint, 7.0 if executing else 4.0)
+	Fx.sound(parent, "axe", target.global_position)
+	# Dread Sentence and Broken Guard come first, so the chops that follow benefit from the mark.
+	if &"bone" in triads:
+		target.auras.apply(&"grave_mark", sp.broken_guard_seconds)
+	if spent["pattern"] == &"weave":
+		target.interrupt()
+		gain_grit(sp.dread_sentence_grit)
+	for r in runes:
+		if r == &"grave" and not target.is_dead:
+			deal_damage(target, a.damage * power, a.school, a)
+	if runes.count(&"bone") > 0:
+		weaken(target, sp.weakened_per_rune * power * runes.count(&"bone"), sp.weakened_seconds)
+	if runes.count(&"blood") > 0:
+		_heal_share(sp.headsman_heal_per_blood * power * runes.count(&"blood"))
+	if &"blood" in triads:
+		_heal_share(sp.last_breath_heal * power)
+	if &"grave" in triads:
+		if target.is_dead:
+			_clean_cut(target)
+		elif Net.is_client():
+			# The host decides when enemies die, so a friend hears about the kill a moment later.
+			target.died.connect(_clean_cut, CONNECT_ONE_SHOT)
+			get_tree().create_timer(sp.clean_cut_window).timeout.connect(func() -> void:
+				if is_instance_valid(target) and target.died.is_connected(_clean_cut):
+					target.died.disconnect(_clean_cut))
+
+
+func _clean_cut(_killed: EnemyBase) -> void:
+	Game.log_text("Clean Cut: the grave gives back.")
+	for i in sp.clean_cut_runes:
+		slate.carve(&"grave")

@@ -4,10 +4,10 @@ Read this before changing anything. It applies to people and AI assistants alike
 
 ## What the game is
 
-- Wyrdmark is a small-group online action RPG in the spirit of Fellowship: short 1-to-3-player dungeons (v1), a hub, and gear-driven difficulty. Full vision: `docs/vision.md`.
-- Carving runes is the world's core magic. Zones borrow Norse and Celtic flavour.
+- Wyrdmark is a small-group online action RPG in the spirit of Fellowship: short 1-to-5-player dungeons, a hub, and gear-driven difficulty. Full vision: `docs/vision.md`.
+- The world is a dark Celtic fairy tale, "The Hollow Courts": courts under the hills grant power for a vow, and each dungeon is a court whose ruler broke one. Swearing vows (called runes in older specs and code) is the core magic. No Viking shapes, Norse letters or new uses of the word "rune" in anything a player sees. Names, letters and looks: `specs/hollow-courts/spec.md`.
 - Class-based combat with an optimal rotation to master. Hybrid targeting: tab target or reticle, plus aimed abilities.
-- v1 is one dungeon (Saltgrave Barrow), three classes (Barrow Knight, Ogham Seer, Stormcaller), solo first, then 1 to 2 friends.
+- v1 is one dungeon (Saltgrave Barrow), three classes (Barrow Knight, Ogham Seer, Stormcaller), solo first, then with friends (up to 5 players).
 - Naming: there will be many classes and dungeons. Only a dungeon's own loot, materials and enchants carry its theme. Shared systems, classes, abilities and materials get world-wide names.
 - Environments favour and hinder builds: each dungeon's terrain and hazards should help some classes, elements and set bonuses and hurt others (Saltgrave's water Soaks targets for lightning and douses fire stacks). Think about this whenever you design a new class, set bonus or dungeon.
 - Class and spec identity: every class and every spec has its own reason to exist and its own identity. Classes don't have to be equals, share the same tools or synergize. Group buffs are owned by a class, optional, and may only help some classes (WoW's Battle Shout is useless to a Mage). New classes and specs need an identity card first. Rules: `specs/class-identity/spec.md`.

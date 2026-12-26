@@ -28,6 +28,8 @@ var weave_needs_one_of_each: bool = false
 var tuning: CombatTuning
 ## Numbers for loadout pool abilities and passives (data/tuning/loadout_tuning.tres).
 var lt: LoadoutTuning
+## Numbers for the Slate spenders (data/tuning/spender_tuning.tres).
+var sp: SpenderTuning
 ## The bar: always 12 entries in Loadout slot order, null where a slot is empty (B1).
 var abilities: Array[AbilityData] = []
 ## Slotted passives (ability ids). Class code asks has_passive() (B2).
@@ -61,6 +63,7 @@ func _ready() -> void:
 	player = get_parent() as Player
 	tuning = load("res://data/tuning/combat_tuning.tres")
 	lt = load("res://data/tuning/loadout_tuning.tres")
+	sp = load("res://data/tuning/spender_tuning.tres")
 	class_data = ClassData.of(class_id)
 	class_title = class_data.title
 	rune_types = class_data.rune_types
@@ -236,9 +239,19 @@ func rune_display_name(r: StringName) -> String:
 	return String(r).capitalize()
 
 
-## Text over the Slate saying what spending now would do.
+## Text over the Slate: what the full Slate would do with each spender on your bar (SP3).
 func pattern_hint() -> String:
-	return ""
+	if slate.is_empty():
+		return "Rune Slate"
+	var pat := pattern()
+	if pat == &"none":
+		return ""
+	var key: StringName = slate.runes[0] if pat == &"triad" else &"weave"
+	var out: Array[String] = []
+	for i in abilities.size():
+		if abilities[i] != null and abilities[i].pattern_names.has(key):
+			out.append("%s: %s" % [Settings.key_for(SLOT_ACTIONS[i]), abilities[i].pattern_names[key]])
+	return "    ".join(out)
 
 
 func pattern() -> StringName:
@@ -358,9 +371,31 @@ func slot_of(id: StringName) -> int:
 	return -1
 
 
+## The first bar slot holding an ability of this kind (-1 if none). Any ability can sit on any key
+## (U1), so nothing may assume which slot that is.
+func slot_of_kind(kind: StringName) -> int:
+	for i in abilities.size():
+		if abilities[i] != null and abilities[i].slot_kind == kind:
+			return i
+	return -1
+
+
+## The bar slot of the class's everyday spender, or -1 with no spender. That is the slotted one that
+## comes first in the pool, not on the bar: a starting bar has the melee or ranged one before it (SP42).
+func main_spender_slot() -> int:
+	for file: String in class_data.pool:
+		var a := pool[file] as AbilityData
+		if a.is_spender() and slot_of(a.id) >= 0:
+			return slot_of(a.id)
+	return -1
+
+
 # ---------------------------------------------------------------- input and loop
 
 func _unhandled_input(event: InputEvent) -> void:
+	# A controller steers the open window, so its buttons mustn't also cast (ability-screen U18).
+	if GameWindow.open_count > 0 and (event is InputEventJoypadButton or event is InputEventJoypadMotion):
+		return
 	for i in mini(SLOT_ACTIONS.size(), abilities.size()):
 		if abilities[i] != null and event.is_action_pressed(SLOT_ACTIONS[i]):
 			try_use(i)
@@ -433,10 +468,14 @@ func interrupt_own_cast(reason: String) -> void:
 
 func on_player_died() -> void:
 	casting = null
+	for id: StringName in _follow_zones.keys():
+		end_follow_zone(id)
 	slate.clear()
 
 
 func reset_for_respawn() -> void:
+	for id: StringName in _follow_zones.keys():
+		end_follow_zone(id)
 	cooldowns.reset_all()
 	slate.clear()
 
@@ -589,8 +628,20 @@ func heal_unit(unit: Node3D, base: float, show_text: bool = true, scale_with_gea
 		done = unit.call(&"receive_heal", amount, show_text)
 	_record_meter(0.0, done)
 	# Healing makes a little threat on every enemy in the fight (group roles spec G2).
-	EnemyBase.add_heal_threat(get_tree(), player, done)
+	Net.report_heal(player, done)
+	if done > 0.0:
+		break_seal(unit)
 	return done
+
+
+## A heal or a ward from an ally breaks Hrafnkel's Bindrune Seal (dungeon spec D22).
+func break_seal(unit: Node3D) -> void:
+	var on := unit.get(&"auras") as AuraSet
+	if unit == player or on == null or not on.has(&"bindrune_seal"):
+		return
+	on.remove(&"bindrune_seal")
+	Fx.burst(player.get_parent(), unit_center(unit), Color(1.0, 0.9, 0.4), 1.5)
+	Game.announce("You broke the Bindrune Seal!", Color(1.0, 0.9, 0.5))
 
 
 ## The player plus any friendly units nearby (training allies now, party members later).
@@ -650,6 +701,30 @@ func enemies_in_cone(range_m: float, angle_degrees: float, limit: int = 0) -> Ar
 	return found
 
 
+## How far a flat line reaches before it hits a wall.
+func clear_length(from: Vector3, dir: Vector3, length: float) -> float:
+	var eye := from + Vector3(0, 1.3, 0)
+	var ray := PhysicsRayQueryParameters3D.create(eye, eye + dir * length, EnemyBase.LAYER_WORLD)
+	var wall := player.get_world_3d().direct_space_state.intersect_ray(ray)
+	return length if wall.is_empty() else eye.distance_to(wall["position"])
+
+
+## Every enemy on a flat line, `width` metres either side of it, up to the first wall. Nearest first.
+func enemies_on_line(from: Vector3, dir: Vector3, length: float, width: float) -> Array[EnemyBase]:
+	var flat := Vector3(dir.x, 0.0, dir.z).normalized()
+	length = clear_length(from, flat, length)
+	var found: Array[EnemyBase] = []
+	for e in player.targeting.alive_enemies():
+		var to := e.global_position - from
+		to.y = 0.0
+		var along := to.dot(flat)
+		if along >= 0.0 and along <= length + e.body_radius and (to - flat * along).length() <= width + e.body_radius:
+			found.append(e)
+	found.sort_custom(func(x: EnemyBase, y: EnemyBase) -> bool:
+		return from.distance_to(x.global_position) < from.distance_to(y.global_position))
+	return found
+
+
 func enemies_within(at: Vector3, radius_m: float) -> Array[EnemyBase]:
 	var found: Array[EnemyBase] = []
 	for e in player.targeting.alive_enemies():
@@ -657,6 +732,77 @@ func enemies_within(at: Vector3, radius_m: float) -> Array[EnemyBase]:
 		if d <= radius_m + e.body_radius * 0.5:
 			found.append(e)
 	return found
+
+
+# ---------------------------------------------------------------- tools for spenders (SP4 to SP6)
+
+## Zones made by spenders that follow something, by ability id. Only one of each at a time.
+var _follow_zones: Dictionary = {}
+
+
+## A zone that moves with `who` and calls `pulse` every `a.tick_seconds`. A new one replaces the old.
+## Your own zones also show as a buff with the ability's id, so the HUD counts them down.
+func start_follow_zone(a: AbilityData, who: Node3D, radius_m: float, seconds: float, pulse: Callable, look: StringName, on_lost: Callable = Callable()) -> GroundZone:
+	end_follow_zone(a.id)
+	var zone := GroundZone.new()
+	zone.follow = who
+	zone.follows = true
+	zone.on_lost = on_lost
+	zone.look = look
+	zone.radius = radius_m
+	# A hair longer than a whole number of pulses, so rounding never drops the last one.
+	zone.duration = seconds + 0.05
+	zone.pulse_seconds = a.tick_seconds
+	zone.color = a.color
+	zone.on_pulse = pulse
+	player.get_parent().add_child(zone)
+	zone.global_position = who.global_position
+	_follow_zones[a.id] = zone
+	Net.mirror_zone_look(a.id, look, who, radius_m, a.color, seconds)
+	zone.moved.connect(func(z: GroundZone) -> void:
+		Net.mirror_zone_look(a.id, look, z.follow, radius_m, a.color, z.time_left))
+	if who == player:
+		player.auras.apply(a.id, seconds)
+	return zone
+
+
+func follow_zone(id: StringName) -> GroundZone:
+	var z: Variant = _follow_zones.get(id)
+	return z as GroundZone if is_instance_valid(z) and not (z as GroundZone).is_queued_for_deletion() else null
+
+
+## Ends a zone early without its ending effect (a new cast replaced it, or you died).
+func end_follow_zone(id: StringName) -> void:
+	var z := follow_zone(id)
+	if z != null:
+		z.queue_free()
+		Net.mirror_zone_look(id, &"", player, 0.0, Color.WHITE, 0.0)
+	_follow_zones.erase(id)
+
+
+## Adds a shield worth `fraction` of the unit's max health on top of what is left of the last one.
+func add_shield(unit: Node3D, fraction: float) -> void:
+	var auras: AuraSet = unit.get(&"auras")
+	if auras == null or fraction <= 0.0:
+		return
+	var full: float = unit.get(&"max_health")
+	var amount := full * fraction
+	if unit == player:
+		amount *= 1.0 + lone_path_heal_bonus()
+	auras.apply(&"rune_shield", sp.shield_seconds, minf(full * sp.shield_cap, auras.value(&"rune_shield") + amount))
+
+
+## The target deals less damage for a while. A weaker hit never replaces or renews a stronger one.
+func weaken(e: EnemyBase, share: float, seconds: float) -> void:
+	if not e.is_dead and share >= e.auras.value(&"weakened"):
+		e.auras.apply(&"weakened", seconds, share)
+
+
+## Which Triads and Weave a spent Slate makes. Returns {"runes", "pattern", "triad"}.
+func read_slate() -> Dictionary:
+	var pat := pattern()
+	var runes := slate.spend()
+	return {"runes": runes, "pattern": pat, "triad": runes[0] if pat == &"triad" else &""}
 
 
 # ---------------------------------------------------------------- meter
@@ -711,9 +857,9 @@ func set_loadout(l: Loadout) -> String:
 	var why := swap_blocked_reason()
 	if why != "":
 		return why
-	var bad := l.invalid_slots(pool_kinds())
-	if not bad.is_empty():
-		return "Fill the empty %s slot first" % Loadout.slot_label(bad[0])
+	why = l.why_invalid(pool_kinds())
+	if why != "":
+		return why
 	var book := Game.loadout_book(class_id)
 	var keep_name := book.current().name
 	book.loadouts[book.active] = l.copy()

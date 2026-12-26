@@ -72,7 +72,7 @@ func budget(id: StringName, m: RiggedBossModel) -> void:
 			var look := m.mats[name]
 			check(look.albedo_texture != null and look.normal_texture != null, "V27 %s's %s has a surface" % [id, name])
 	var pictures := DirAccess.get_files_at(Surfaces.FOLDER)
-	check(Array(pictures).filter(func(f: String) -> bool: return f.ends_with(".import")).size() <= 24, "V28 at most 12 surfaces are shared")
+	check(Array(pictures).filter(func(f: String) -> bool: return f.ends_with(".import")).size() <= 26, "V28 at most 13 surfaces are shared")
 
 
 func aim_camera(b: BossBase, side: float) -> void:

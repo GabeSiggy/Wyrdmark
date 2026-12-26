@@ -1,10 +1,10 @@
-# Feature spec: online co-op (1 to 3 players)
+# Feature spec: online co-op (1 to 5 players)
 
 Dec 20, 2026 · Gabriel Sigman
 
 ## Overview
 
-Play Wyrdmark with up to 2 friends over the internet. One friend **hosts** (their game runs the world), and up to 2 friends **join** by typing the host's address. This uses Godot's built-in networking (ENet, a fast game protocol over UDP). Steam lobbies (join through your Steam friends list, no addresses) come later and only replace the "how you find each other" part.
+Play Wyrdmark with up to 4 friends over the internet. One friend **hosts** (their game runs the world), and up to 4 friends **join** by typing the host's address. This uses Godot's built-in networking (ENet, a fast game protocol over UDP). Steam lobbies (join through your Steam friends list, no addresses) come later and only replace the "how you find each other" part.
 
 \[Guess\] marks a call made without Gabriel. Assumptions are logged as A100 to A109 in `docs/ASSUMPTIONS.md`.
 
@@ -15,7 +15,7 @@ Play Wyrdmark with up to 2 friends over the internet. One friend **hosts** (thei
 - Every system built later (hub, open zone, group roles, new dungeons) can plug in by following a short list of conventions (see "Conventions for other features").
 - Solo play is unchanged and needs no network.
 
-**Out of scope for now:** Steam lobbies and the Steam friends list, a dedicated server, joining a dungeon already in progress, voice or text chat, anti-cheat, more than 3 players.
+**Out of scope for now:** Steam lobbies and the Steam friends list, a dedicated server, joining a dungeon already in progress, voice or text chat, anti-cheat, more than 5 players.
 
 ## Words used here
 
@@ -31,8 +31,8 @@ Play Wyrdmark with up to 2 friends over the internet. One friend **hosts** (thei
 
 - **N1 Host.** GIVEN a player in the Training Yard (or the hub) WHEN they open the Party panel (O) and press Host THEN their game listens on port 24680 \[Guess\], shows "Hosting" and their address, and they become party leader.
 - **N2 Join.** GIVEN a host is listening WHEN a friend types the host's address in the Party panel and presses Join THEN within 5s both see each other in the party list with name and class, and the friend's game loads the scene the host is in.
-- **N3 Party size.** GIVEN 1, 2 or 3 players are connected THEN `Game.party_size` on every machine equals that number, so enemy health, damage, pack sizes and boss variants scale exactly as the dungeon spec says.
-- **N4 Three max.** GIVEN 3 players are connected WHEN a 4th tries to join THEN they are refused with "The party is full (3 players)".
+- **N3 Party size.** GIVEN 1 to 5 players are connected THEN `Game.party_size` on every machine equals that number, so enemy health, damage, pack sizes and boss variants scale exactly as the dungeon spec says.
+- **N4 Five max** (3 until 2026-12-25)**.** GIVEN 5 players are connected WHEN a 6th tries to join THEN they are refused with "The party is full (5 players)".
 - **N5 No joining mid-dungeon.** GIVEN the host is inside a dungeon WHEN someone tries to join THEN they are refused with "Your friend is in a dungeon. Join when they are back in town." \[Guess\]
 - **N6 Version check.** GIVEN a friend runs a different game version WHEN they join THEN they are refused with a message naming both versions.
 - **N7 Leaving.** GIVEN a party WHEN a client leaves or drops THEN everyone else sees "<name> left the party", their character disappears and `party_size` drops (enemies already spawned keep their health) \[Guess\]. WHEN the host leaves THEN clients see "The host closed the party" and go back to the Training Yard solo.
@@ -53,6 +53,8 @@ Play Wyrdmark with up to 2 friends over the internet. One friend **hosts** (thei
 - **N16 Healing friends.** GIVEN a healer heals a friend THEN the heal lands on the friend's machine and the friend sees the green number.
 - **N17 See each other's spells.** GIVEN anyone casts a spell with a visual effect (lightning, bursts, cones, streaks, discs) or an enemy shows a red ground warning THEN every machine draws it. A friend's character also makes the motion of the ability (a swing, a throw, a guard). Damage numbers stay private: you only see your own.
 - **N18 Boss arena locks for all.** GIVEN a boss engages THEN its arena wall rises on every screen and holds every player inside.
+- **N27 Shared dungeon objects.** GIVEN the host makes or changes a dungeon object (runes on the floor, Hungry Glyphs, wreckage, graves, the runestone, Ogham stones, the water level) THEN every screen shows it within a moment, and any living member can pick it up or use it.
+- **N28 Boss calls.** GIVEN a boss calls out a move, strikes a pose or changes its status line THEN every screen shows it, and "press the key" hints use each player's own key.
 
 ### Deaths and wipes
 
@@ -118,12 +120,15 @@ This is why levels must build the same enemies on every machine (party size is s
 | Effect on a player (damage, heal, knockback, pull, stun, root, Soak, aura) | host or healer → owner | reliable |
 | Fx and Telegraph shapes | anyone → everyone else | reliable |
 | Roster, scene change, run state, boss defeated, respawn | host → clients | reliable |
+| Shared dungeon objects (`NetThings`): only the ones that changed | host → clients | reliable, checked 10/s |
+| Using an object with the interact key | client → host | reliable |
+| Boss call-outs and poses, rune given or taken, revive in place | host → clients or owner | reliable |
 
 "Unreliable" messages can be lost; the next one 50 ms later replaces them. "Reliable" ones always arrive, in order.
 
 ### Scene changes
 
-`Game.change_level(path)` is the only way to change scene. Offline it just changes scene. On the host it also tells every client to load the same path with the same difficulty and party size. On a client it only works for reloading the scene you are already in (the Training Yard class stones do this). Each level calls `Net.setup_level(level, player, spawn_points)` after making its local player, which moves the player to their spawn point and creates a RemotePlayer for each friend.
+`Game.change_level(path)` is the only way to change scene. Offline it just changes scene. On the host it also tells every client to load the same path with the same difficulty and party size. On a client it only works for reloading the scene you are already in (the class stones in Runewick do this). Each level calls `Net.setup_level(level, player, spawn_points)` after making its local player, which moves the player to their spawn point and creates a RemotePlayer for each friend.
 
 ### Deaths, wipes and loot
 
@@ -139,12 +144,11 @@ This is why levels must build the same enemies on every machine (party size is s
 6. Net sets `Game.party_size` while online.
 7. Levels build the same enemies on every machine. Later host spawns should use `Enemy.from_data`.
 8. `Fx.*` and `Telegraph.*` are mirrored; other world visuals need their own sync.
-9. Interactables act for the local player by default; ones that change shared world state set `host_only = true`.
+9. Interactables act for the local player by default; ones that change shared world state set `host_only = true`. The host then watches every party member and `use(player)` acts for whoever pressed the key.
+10. A dungeon object the host owns calls `Net.things.register(self, kind)` in `_ready` and has `net_info()` (what to send) and `apply_net_info(info)` (show it). See `scripts/net/net_things.gd` and `grave.gd`. Copy this for every new boss.
 
 ### Known gaps (next tasks)
 
-- Boss mechanics still aim at one player: Morrigh's Hungry Glyphs and Devour, Hrafnkel's runes, graves and ghosts, Brannoc's wreckage. In a group they work for the host only, and they don't show on clients. Task N-T8.
-- Dungeon interactables that change the world (graves, runestone, rune pickups, Ogham stones, Hungry Glyphs) are inert on clients for now (`host_only`). Task N-T8.
 - Ground zones a player places (Electrified Puddle, Seer stones) are not drawn on friends' screens yet. Task N-T9.
 - Group recipe rolls (N24). Task N-T10.
 - Steam lobbies. Task N-T11.
@@ -160,7 +164,7 @@ This is why levels must build the same enemies on every machine (party size is s
 | N-T5 Hits, control effects and heals forwarded; enemies hit everyone in the warning | N12 to N16 | This PR |
 | N-T6 Fx and Telegraph mirroring | N17 | This PR |
 | N-T7 Group deaths, wipes, shared run state, personal loot per machine | N19 to N23 | This PR |
-| N-T8 Boss mechanics and dungeon interactables for every party member | N14, N15 for bosses | Next |
+| N-T8 Boss mechanics and dungeon interactables for every party member | N14, N15 for bosses, N27, N28 | Done |
 | N-T9 Mirror player-made ground zones and stones | N17 | Next |
 | N-T10 Group recipe rolls | N24 | Later |
 | N-T11 Steam lobbies (GodotSteam, Steam friends invite) | (new reqs) | Later |

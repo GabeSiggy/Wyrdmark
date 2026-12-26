@@ -45,6 +45,7 @@ const KEYS := {
 	&"open_menu": [],
 	&"debug_gear": [KEY_F7],
 	&"debug_runes": [KEY_F4],
+	&"debug_next_start": [KEY_F5],
 	&"debug_next_week": [KEY_F8],
 	&"debug_god_mode": [KEY_F9],
 	&"debug_damage": [KEY_F10],
@@ -92,16 +93,16 @@ const REBINDABLE: Array = [
 	[&"ability_4", "Bar slot 4"],
 	[&"ability_5", "Bar slot 5"],
 	[&"ability_6", "Bar slot 6"],
-	[&"ultimate", "Bar slot 7 (ultimate)"],
-	[&"interrupt", "Bar slot 8 (interrupt)"],
-	[&"dash", "Bar slot 9 (dash)"],
-	[&"shield", "Bar slot 10 (guard)"],
-	[&"defensive", "Bar slot 11 (guard)"],
-	[&"role", "Bar slot 12 (role)"],
+	[&"ultimate", "Bar slot 7"],
+	[&"interrupt", "Bar slot 8"],
+	[&"dash", "Bar slot 9"],
+	[&"shield", "Bar slot 10"],
+	[&"defensive", "Bar slot 11"],
+	[&"role", "Bar slot 12"],
 	[&"interact", "Interact"],
 	[&"rest", "Rest"],
 	[&"toggle_bag", "Bag"],
-	[&"toggle_loadout", "Loadout"],
+	[&"toggle_loadout", "Abilities"],
 	[&"toggle_recipe_book", "Rune recipe book"],
 	[&"toggle_wardrobe", "Wardrobe"],
 	[&"toggle_party", "Party panel"],
@@ -117,7 +118,7 @@ const REBINDABLE: Array = [
 ]
 
 ## Keys nobody can rebind onto (S6): Esc always clears target and opens the menu; F-keys are testing keys.
-const RESERVED_KEYS: Array[int] = [KEY_ESCAPE, KEY_F4, KEY_F7, KEY_F8, KEY_F9, KEY_F10, KEY_F11, KEY_F12]
+const RESERVED_KEYS: Array[int] = [KEY_ESCAPE, KEY_F4, KEY_F5, KEY_F7, KEY_F8, KEY_F9, KEY_F10, KEY_F11, KEY_F12]
 ## Actions on sticks: their deadzone follows the deadzone setting.
 const STICK_ACTIONS: Array[StringName] = [
 	&"move_forward", &"move_back", &"move_left", &"move_right", &"look_left", &"look_right", &"look_up", &"look_down",
@@ -127,6 +128,12 @@ const STICK_ACTIONS: Array[StringName] = [
 ## Puts the default bindings into Godot's InputMap. The Settings autoload then applies saved changes.
 static func register() -> void:
 	apply(defaults())
+	# Godot's own "press the highlighted button" action has no controller button, so A did
+	# nothing in any menu (ability-screen spec U21).
+	var a := InputEventJoypadButton.new()
+	a.button_index = JOY_BUTTON_A
+	if not InputMap.action_has_event(&"ui_accept", a):
+		InputMap.action_add_event(&"ui_accept", a)
 
 
 ## A fresh copy of the default bindings.

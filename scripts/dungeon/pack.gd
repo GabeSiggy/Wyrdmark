@@ -11,9 +11,19 @@ signal cleared(pack: Pack)
 ## Added one at a time for each extra player.
 @export var extras: Array[StringName] = []
 
+## The way the pack stands in a line. Along the route on a narrow deck, across it everywhere else.
+@export var line_axis: Vector3 = Vector3.RIGHT
+## Bigger packs than this stand in two lines.
+const LINE_LENGTH := 5
+
 ## Patrol (dungeon spec D37): a loop of points the pack walks while idle. Empty = it stands still.
 @export var patrol_points: Array[Vector3] = []
 @export var patrol_speed: float = 2.0
+
+## The closed room this pack lives in (x and z), and a clear spot outside each doorway. Enemies walk
+## straight at you, so without these they would push against the wall (dungeon spec D49).
+var room: Rect2 = Rect2()
+var doorways: Array[Vector3] = []
 
 var _members: Array[EnemyBase] = []
 var _patrol_index: int = 0
@@ -21,6 +31,27 @@ var is_cleared: bool = false
 var _look_timer: float = 0.0
 var _radius: float = 12.0
 var _cone_cos: float = 0.7071
+
+
+## Puts a pack in the level.
+static func place(parent: Node, p_name: String, at: Vector3, p_core: Array[StringName], p_extras: Array[StringName] = [], axis: Vector3 = Vector3.RIGHT) -> Pack:
+	var p := Pack.new()
+	p.pack_name = p_name
+	p.core = p_core
+	p.extras = p_extras
+	p.line_axis = axis
+	p.position = at
+	parent.add_child(p)
+	return p
+
+
+## D37: a patrolling pack that walks a loop and starts at a random point on it. Patrols aren't
+## part of an area's clear (gates don't wait for them).
+static func place_patrol(parent: Node, p_name: String, points: Array[Vector3], members_: Array[StringName]) -> Pack:
+	var p := place(parent, p_name, points[0], members_)
+	p.patrol_points = points
+	p.start_patrol_at_random_point()
+	return p
 
 
 func _ready() -> void:
@@ -52,7 +83,9 @@ func _ready() -> void:
 		assert(d != null, "Missing enemy " + str(ids[i]))
 		var e := Enemy.from_data(d, true)
 		e.pack = self
-		var offset := Vector3((i - (n - 1) * 0.5) * 3.0, 0, (i % 2) * 2.0)
+		var in_line := mini(n, LINE_LENGTH) if i < LINE_LENGTH else n - LINE_LENGTH
+		var back := line_axis.cross(Vector3.UP).abs()
+		var offset := line_axis * ((i % LINE_LENGTH - (in_line - 1) * 0.5) * 3.0) + back * ((i % 2) * 2.0 - (i / LINE_LENGTH) * 3.0)
 		# D35: a small random nudge and turn.
 		offset += Vector3(rng.randf_range(-jitter, jitter), 0, rng.randf_range(-jitter, jitter))
 		add_child(e)
@@ -75,6 +108,37 @@ func _process(delta: float) -> void:
 		Game.log_text("%s sees the fight and joins in!" % pack_name)
 		print("social aggro: %s joins at t=%.1f" % [pack_name, Game.time])
 		_on_member_aggro()
+
+
+func live_in(p_room: Rect2, p_doorways: Array[Vector3]) -> void:
+	room = p_room
+	doorways = p_doorways
+
+
+## Where a member at `from` should walk to reach `goal`: the best doorway if the room's wall is
+## between them, or else straight there.
+func way_to(from: Vector3, goal: Vector3) -> Vector3:
+	if doorways.is_empty():
+		return goal
+	var goal_inside := room.has_point(Vector2(goal.x, goal.z))
+	var from_inside := room.has_point(Vector2(from.x, from.z))
+	var best := doorways[0]
+	for door in doorways:
+		if from.distance_to(door) + door.distance_to(goal) < from.distance_to(best) + best.distance_to(goal):
+			best = door
+	if from_inside and not goal_inside:
+		return best
+	# Between the wall and the doorway point: finish going through before turning.
+	var out := Vector2(best.x, best.z)
+	var here := Vector2(from.x, from.z)
+	var sill := out.clamp(room.position, room.end)
+	var along := Geometry2D.get_closest_point_to_segment(here, sill, out)
+	var passing := here.distance_to(along) < 1.5
+	if goal_inside and not from_inside:
+		return goal if passing else best
+	if not goal_inside and not from_inside and passing and along.distance_to(out) > 0.8:
+		return best
+	return goal
 
 
 ## D37: walk the loop while idle. Members ride along (they are children of the pack), and their

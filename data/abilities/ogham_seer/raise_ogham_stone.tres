@@ -6,7 +6,14 @@
 script = ExtResource("1_ability")
 id = &"raise_ogham_stone"
 display_name = "Raise Ogham Stone"
-tooltip = "Spender. 20 Sap. Plant a stone at the reticle for 12s that pulses every 2s (8m). Per Birch: heals. Per Rowan: 5% less damage taken inside. Per Hawthorn: hurts enemies. 3 Birch cleanses, 3 Rowan stops knockbacks, 3 Hawthorn roots, one of each lasts 18s. Up to 2 stones."
+tooltip = "Spender. 20 Sap. Plant a stone at the reticle for 12s that pulses every 2s (8m). Up to 2 stones.
+Birch: heals.
+Rowan: 5% less damage taken inside.
+Hawthorn: hurts enemies.
+3 Birch = Cleansing Stone: removes harmful effects.
+3 Rowan = Steadfast Stone: stops knockbacks.
+3 Hawthorn = Rooting Stone: roots enemies.
+One of each = Lasting Stone: stands for 18s."
 key_label = "5"
 color = Color(0.65, 0.95, 0.55, 1)
 resource_cost = 20.0
@@ -42,3 +49,9 @@ dash_distance = 0.0
 is_builder_or_filler = false
 slot_kind = "spender"
 range_style = "any"
+pattern_names = {
+&"birch": "Cleansing Stone",
+&"rowan": "Steadfast Stone",
+&"hawthorn": "Rooting Stone",
+&"weave": "Lasting Stone"
+}

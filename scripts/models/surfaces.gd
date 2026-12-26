@@ -18,6 +18,8 @@ const WEARS: Dictionary[String, Array] = {
 	"Stone": ["stone", 0.55, 0.0, 1.4],
 	"Mail": ["mail", 0.20, 0.4, 1.4],
 	"Skin": ["skin", 0.40, 0.0, 0.5],
+	"Fur": ["fur", 0.30, 0.0, 0.9],
+	"Volt": ["skin", 0.40, 0.0, 0.3],
 	"Hair": ["hair", 0.24, 0.0, 1.0],
 	"Metal": ["metal", 0.55, 0.45, 1.0],
 	"Plate": ["steel", 0.45, 0.65, 1.3],

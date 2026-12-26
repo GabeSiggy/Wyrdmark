@@ -26,16 +26,25 @@ Run the tests for what you changed while you work, and everything once before th
 | Bosses, enemies, the dungeon | `dungeon dungeon-knight dungeon-seer unwriting fixes marks models` |
 | Threat, party buffs, bots | `group-knight group-seer` |
 | Hub, shops, weekly goals | `hub weekly` |
+| Character select, or what gets saved | `unit characters cosmetics` |
 | Loadouts, runes, recipes | `builds` |
 | Cairnmoor or Wispmire | `moor`, `bog` |
+| How a place looks (`scripts/scenery/`, `data/scenery/`) | `scenery-runewick scenery-yard scenery-barrow scenery-bog scenery-hollow`, then take pictures |
 | Settings, controls, tutorial, character looks | `settings controls tutorial cosmetics` |
 | Boss models, `tools/blender/{brannoc,morrigh,hrafnkel}.py` | `bosses models dungeon coop-duo` |
-| Player models, `tools/blender/heroes.py`, `figure.py` | `heroes-knight heroes-seer heroes-stormcaller cosmetics models` |
-| Anything in `scripts/net/`, or anything friends should see | `coop-duo coop-trio coop-moor coop-exit` |
+| Player models, `tools/blender/heroes.py`, `*_body.py`, `figure.py` | `heroes-knight heroes-seer heroes-stormcaller cosmetics models` |
+| Anything in `scripts/net/`, or anything friends should see | `coop-duo coop-full coop-boss coop-moor coop-exit` |
+| A boss move that only exists in groups | `group-moves coop-boss` |
 
 ## Look at it
 
-Tests can't judge looks. On a machine without a screen:
+Tests can't judge looks. To take pictures of a place (the camera spots are in `tests/scenery_shots.json`; add `--tells` to draw test warnings on the floor):
+
+```
+xvfb-run -a godot --path . --rendering-driver opengl3 res://scenes/runewick.tscn -- --autotest=scenery --out=/tmp/pics
+```
+
+For bosses and enemies, on a machine without a screen:
 
 ```
 xvfb-run -a godot --path . --rendering-driver opengl3 res://scenes/saltgrave_barrow.tscn -- --autotest=models

@@ -519,46 +519,91 @@ func _kinds(c: StringName) -> Dictionary:
 	return Loadout.kinds_of(cd.load_pool())
 
 
-func test_c16_c17_slot_rules() -> void:
-	var l := Loadout.new()
-	check(l.place(0, "drench", &"core") == "", "C16 a Core ability fits a Core slot")
-	check(l.place(2, "drench", &"core") == "", "C16 a Core ability fits a Flex slot")
-	check(l.slots[0] == "" and l.slots[2] == "drench", "C17 placing it again moves it and empties the first slot")
-	check(l.place(0, "tidal_surge", &"flex") != "", "C16 a Flex ability does not fit a Core slot")
-	check(l.place(6, "riptide", &"movement") != "", "C16 Movement does not fit the Ultimate slot")
-	check(l.place(5, "drench", &"core") != "", "C16 the Spender slot can't be changed")
-	check(l.place(12, "static", &"passive") == "", "C16 passives go in passive slots")
-	check(l.place(9, "static", &"passive") != "", "C16 a passive does not fit a Guard slot")
-
-
-func test_c18_required_slots() -> void:
-	var cd := load("res://data/classes/stormcaller.tres") as ClassData
-	var l := Loadout.from_list(cd.default_loadout)
+func test_u1_u3_u5_placing() -> void:
 	var kinds := _kinds(&"stormcaller")
-	check(l.is_valid(kinds), "C18 the default Stormcaller loadout is valid")
-	l.clear_slot(0)
-	check(l.invalid_slots(kinds) == [0], "C18 an empty Core slot is refused and pointed out")
-	l = Loadout.from_list(cd.default_loadout)
-	l.clear_slot(8)
-	check(not l.is_valid(kinds), "C18 an empty Movement slot is refused")
-	l = Loadout.from_list(cd.default_loadout)
-	l.clear_slot(10)
-	check(not l.is_valid(kinds), "C18 an empty Guard slot is refused")
-	l = Loadout.from_list(cd.default_loadout)
-	l.clear_slot(3)
-	check(l.is_valid(kinds), "C18 an empty Flex slot is allowed")
+	var fits_all := true
+	for f: String in kinds:
+		for i in Loadout.SLOT_COUNT + Loadout.PASSIVE_COUNT:
+			if (Loadout.new().place(i, f, kinds) == "") != ((kinds[f] == &"passive") == (i >= Loadout.SLOT_COUNT)):
+				fits_all = false
+	check(fits_all, "U1 every ability fits every key, and passives fit only passive slots")
+	check(Loadout.new().place(0, "barrow_cleave", kinds) != "", "U1 another class's ability is refused")
+	var l := _default(&"stormcaller")
+	l.place(5, "drench", kinds)
+	check(l.slots[5] == "drench" and l.slots[0] == "call_the_thunderhead", "U5 placing a slotted ability swaps the two keys")
+	l.place(0, "thunderbird_form", kinds)
+	check(l.slots[0] == "thunderbird_form" and l.slots[6] == "call_the_thunderhead" and not l.slots.has("maelstrom"), "U3 a second Ultimate replaces the first, and the key's old ability moves over")
+	check(l.is_valid(kinds), "U3 the build still works after that")
+	l.slots[1] = "maelstrom"
+	check(l.invalid_slots(kinds) == [1], "U3 a save or code with two Ultimates is caught")
+
+
+func test_u2_u4_u6_what_a_build_needs() -> void:
+	var kinds := _kinds(&"stormcaller")
+	var l := _default(&"stormcaller")
+	check(l.is_valid(kinds) and l.warnings(kinds).is_empty(), "U2 the default Stormcaller build is fine, with no warnings")
+	l.clear_slot(4)
+	check(l.is_valid(kinds), "U2 one of the two starting spenders is enough")
+	l.clear_slot(5)
+	check(l.why_invalid(kinds).contains("spender"), "U2 a build with no spender is refused and says so")
+	l = _default(&"stormcaller")
+	l.slots = _without(l.slots, &"builder", kinds)
+	check(l.why_invalid(kinds).contains("builder"), "U2 a build with no builder is refused and says so")
+	l = _default(&"stormcaller")
+	for i in [7, 8, 9, 10]:
+		l.clear_slot(i)
+	check(l.is_valid(kinds) and l.warnings(kinds).size() == 3, "U6 no interrupt, movement or guard is only a warning")
+	# A pretend second spender: any number may be slotted.
+	var two := kinds.duplicate()
+	two["tidal_surge"] = &"spender"
+	check(_default(&"stormcaller").is_valid(two), "U4 a build can hold two spenders")
+
+
+func test_u19_ability_art() -> void:
+	var art := AbilityArt.shared()
+	for c: StringName in ClassData.IDS:
+		var pool := ClassData.of(c).load_pool()
+		var looks := {}
+		var missing: Array[String] = []
+		var same: Array[String] = []
+		for f: String in pool:
+			var a := pool[f] as AbilityData
+			var line: Dictionary = art.abilities.get(String(a.id), {})
+			if not art.glyphs.has(line.get("glyph", "")) or not art.schools.has(line.get("tint", "")):
+				missing.append(f)
+				continue
+			var look := "%s %s %s" % [line["glyph"], line["tint"], Loadout.job_of(a)]
+			if looks.has(look):
+				same.append(f)
+			looks[look] = true
+		check(missing.is_empty(), "U19 every %s ability has a picture %s" % [c, missing])
+		check(same.is_empty(), "U19 no two %s icons look the same %s" % [c, same])
+	check(Loadout.KINDS.all(func(k: StringName) -> bool: return art.frames.has(String(k)) and art.glyph_scale.has(String(k))), "U19 every kind of ability has its own outline")
+
+
+func _default(c: StringName) -> Loadout:
+	return Loadout.from_list(ClassData.of(c).default_loadout)
+
+
+func _without(slots: Array[String], kind: StringName, kinds: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	for f in slots:
+		out.append("" if kinds.get(f, &"") == kind else f)
+	return out
 
 
 func test_c23_default_loadouts_are_valid() -> void:
 	for c: StringName in [&"stormcaller", &"barrow_knight", &"ogham_seer"]:
 		var cd := load("res://data/classes/%s.tres" % c) as ClassData
 		var l := Loadout.from_list(cd.default_loadout)
-		check(l.is_valid(_kinds(c)), "C23 %s default loadout passes C16 and C18" % c)
+		check(l.is_valid(_kinds(c)), "C23 %s default loadout follows the slot rules" % c)
 		var full := true
 		for i in Loadout.SLOT_COUNT + Loadout.PASSIVE_COUNT:
-			if l.slots[i] == "" and Loadout.kind_of_slot(i) != &"role" and Loadout.kind_of_slot(i) != &"flex":
+			if l.slots[i] == "":
 				full = false
-		check(full, "B20 %s default loadout fills every slot the spec lists" % c)
+		check(full, "B20 %s default loadout fills every slot" % c)
+		var spenders := l.slots.filter(func(f: String) -> bool: return _kinds(c).get(f, &"") == &"spender")
+		check(spenders.size() == 2 and l.slots[4] in spenders, "SP42 %s starts with two spenders, the new one on key 5" % c)
 
 
 func test_b11_pool_is_append_only() -> void:
@@ -595,13 +640,14 @@ func test_b9_b10_bad_codes() -> void:
 	check(Loadout.from_code("hello", &"stormcaller", cd.pool, kinds).has("error"), "B9 random text is refused")
 	var r := Loadout.from_code(code, &"barrow_knight", cd.pool, kinds, {&"stormcaller": "Stormcaller"})
 	check(r.get("error", "") == "This build is for the Stormcaller.", "B10 a code for another class says which class it is for")
-	# A build with an empty Core slot, made by hand with a valid check letter.
+	# A build with no spender, made by hand with a valid check letter.
 	var l := Loadout.from_list(cd.default_loadout)
-	l.slots[0] = ""
-	check(Loadout.from_code(l.to_code(&"stormcaller", cd.pool), &"stormcaller", cd.pool, kinds).has("error"), "B9 a code with an empty Core slot is refused")
+	l.slots[4] = ""
+	l.slots[5] = ""
+	check(Loadout.from_code(l.to_code(&"stormcaller", cd.pool), &"stormcaller", cd.pool, kinds).has("error"), "B9 a code with no spender is refused")
 	l = Loadout.from_list(cd.default_loadout)
-	l.slots[0] = "riptide"  # Movement in a Core slot
-	check(Loadout.from_code(l.to_code(&"stormcaller", cd.pool), &"stormcaller", cd.pool, kinds).has("error"), "B9 a code that breaks C16 is refused")
+	l.slots[0] = "static"  # a passive on a key
+	check(Loadout.from_code(l.to_code(&"stormcaller", cd.pool), &"stormcaller", cd.pool, kinds).has("error"), "B9 a code with a passive on a key is refused")
 
 
 func test_c22_loadout_book_save() -> void:
@@ -609,7 +655,7 @@ func test_c22_loadout_book_save() -> void:
 	var kinds := _kinds(&"stormcaller")
 	var book := LoadoutBook.with_default(Loadout.from_list(cd.default_loadout))
 	check(book.loadouts.size() == 3, "C22 three saved loadouts")
-	book.loadouts[1].place(4, "tidal_surge", &"flex")
+	book.loadouts[1].place(4, "tidal_surge", kinds)
 	book.active = 1
 	var back := LoadoutBook.from_dict(book.to_dict(), Loadout.from_list(cd.default_loadout), kinds)
 	check(back.active == 1 and back.current().slots == book.loadouts[1].slots, "C22 saved loadouts and the active one survive a save and load")
@@ -876,10 +922,10 @@ func test_net_codec_round_trip() -> void:
 
 
 func test_n4_n5_n6_join_refusals() -> void:
-	check(NetCodec.refuse_reason("v1", "v1", 1, 3, false) == "", "N2 a friend may join a party of 1 in town")
-	check(NetCodec.refuse_reason("v1", "v1", 3, 3, false).contains("full"), "N4 a 4th player is refused")
-	check(NetCodec.refuse_reason("v1", "v1", 2, 3, true).contains("dungeon"), "N5 no joining while the host is in a dungeon")
-	check(NetCodec.refuse_reason("v1", "v2", 1, 3, false).contains("v2"), "N6 a different version is refused and named")
+	check(NetCodec.refuse_reason("v1", "v1", 1, 5, false) == "", "N2 a friend may join a party of 1 in town")
+	check(NetCodec.refuse_reason("v1", "v1", 5, 5, false).contains("full (5"), "N4 a 6th player is refused")
+	check(NetCodec.refuse_reason("v1", "v1", 2, 5, true).contains("dungeon"), "N5 no joining while the host is in a dungeon")
+	check(NetCodec.refuse_reason("v1", "v2", 1, 5, false).contains("v2"), "N6 a different version is refused and named")
 
 
 func test_net_aura_snapshot_keeps_pending() -> void:
@@ -1327,7 +1373,7 @@ func test_s4_s5_s6_rebinding() -> void:
 	var r := InputSetup.bind_key(b, &"jump", KEY_SHIFT)
 	check(r["ok"] and b[&"jump"]["keys"] == [KEY_SHIFT], "S4 jump can be rebound to Shift")
 	check(r["swapped_with"] == &"dash" and b[&"dash"]["keys"] == [KEY_SPACE], "S5 dash took jump's old key (swap, nothing left unbound)")
-	check(String(r["message"]).contains("(dash)"), "S5 the message names the swapped action")
+	check(String(r["message"]).contains("Bar slot 9"), "S5 the message names the swapped action")
 	check(not InputSetup.bind_key(b, &"jump", KEY_ESCAPE)["ok"], "S6 Esc can't be bound")
 	check(not InputSetup.bind_key(b, &"jump", KEY_F10)["ok"], "S6 testing keys can't be bound")
 	check(not InputSetup.bind_key(b, &"debug_gear", KEY_N)["ok"], "S6 testing actions aren't rebindable")
@@ -1373,6 +1419,8 @@ func test_s2_s3_settings_saved_and_clamped() -> void:
 	s.mouse_sensitivity = 1.7
 	s.invert_pad_y = true
 	s.telegraph_palette = 1
+	s.extra_scenery = false
+	s.show_fps = true
 	s.tutorial_state = &"skipped"
 	InputSetup.bind_key(s.bindings, &"rest", KEY_Z)
 	var cfg := ConfigFile.new()
@@ -1385,6 +1433,10 @@ func test_s2_s3_settings_saved_and_clamped() -> void:
 	s2.read_from(cfg2, t)
 	check(is_equal_approx(s2.ui_scale, 1.25) and is_equal_approx(s2.mouse_sensitivity, 1.7) and s2.invert_pad_y, "S2 settings survive save and load")
 	check(s2.telegraph_palette == 1 and s2.tutorial_state == &"skipped" and s2.bindings[&"rest"]["keys"] == [KEY_Z], "S2 palette, tutorial and keys survive save and load")
+	check(s.extra_scenery != SettingsData.from_defaults(t).extra_scenery and s2.extra_scenery == false, "E6 the Extra scenery switch survives save and load")
+	check(s2.show_fps, "S29 the frame rate switch survives save and load")
+	var frames: Array[Vector2] = [Vector2(0.01, 0), Vector2(0.01, 0), Vector2(0.02, 0)]
+	check(FrameRateLabel.summary(frames) == "75 FPS, slowest 50", "S29 the frame rate is the average, with the slowest frame beside it")
 	cfg2.set_value("display", "ui_scale", 9.0)
 	cfg2.set_value("controller", "deadzone", -1.0)
 	cfg2.set_value("accessibility", "telegraph_palette", 42)
@@ -1478,7 +1530,7 @@ func test_s17_tutorial_data() -> void:
 	var reach_ok := true
 	for st: Dictionary in d.steps:
 		var g := String(st.get("goal", ""))
-		if not (g in known or g.begins_with("slot:")):
+		if not (g in known or g.begins_with("slot:") or g.begins_with("kind:")):
 			ok = false
 		if g == "reach" and not (st.get("marker") is Vector3):
 			reach_ok = false
@@ -1635,7 +1687,7 @@ func test_z16_tiers_and_rewards() -> void:
 
 func test_zone_files() -> void:
 	var z := load("res://data/zones/cairnmoor/zone.tres") as ZoneData
-	check(z != null and z.health_by_party_size.size() == 3 and z.tier_rune_dust.size() == 3, "Z4 zone.tres loads with a 3-size scaling table")
+	check(z != null and z.health_by_party_size.size() == 5 and z.tier_rune_dust.size() == 3, "Z4 zone.tres loads with a 5-size scaling table")
 	var ids: Array[StringName] = []
 	for f in DirAccess.get_files_at("res://data/zones/cairnmoor/events"):
 		if f.ends_with(".tres"):
@@ -1715,6 +1767,84 @@ func test_sf4_a_wrong_kind_of_value_is_ignored() -> void:
 	check(SaveFile.value(cfg, "progress", "picked_mark", 1) == 4, "SF4 a whole number saved as 4.0 still loads")
 
 
+# ---------------------------------------------------------------- characters (specs/character-select)
+
+const STORE_TEST_FOLDER := "user://unit_test_characters/"
+
+
+func _clear_test_store() -> void:
+	DirAccess.make_dir_recursive_absolute(STORE_TEST_FOLDER + CharacterStore.FOLDER)
+	for dir: String in [STORE_TEST_FOLDER + CharacterStore.FOLDER, STORE_TEST_FOLDER]:
+		for file in DirAccess.get_files_at(dir):
+			DirAccess.remove_absolute(dir + file)
+
+
+func _character_file(gold: int) -> ConfigFile:
+	var cfg := ConfigFile.new()
+	cfg.set_value("progress", "gold", gold)
+	return cfg
+
+
+func _gold_of(store: CharacterStore, id: int) -> int:
+	return SaveFile.value(store.read(id), "progress", "gold", 0)
+
+
+func test_ch2_characters_are_kept_apart() -> void:
+	_clear_test_store()
+	var store := CharacterStore.new(STORE_TEST_FOLDER)
+	check(store.ids().is_empty() and store.last_played() == 0, "CH4 a new player has no characters")
+	store.write(1, _character_file(10))
+	store.write(2, _character_file(20))
+	store.write(10, _character_file(100))
+	check(store.ids() == [1, 2, 10] and store.next_id() == 11, "CH1 lists characters oldest first")
+	check(_gold_of(store, 1) == 10 and _gold_of(store, 2) == 20, "CH2 each keeps its own values")
+	store.account.set_value("account", "last_played", 2)
+	store.save_account()
+	check(CharacterStore.new(STORE_TEST_FOLDER).last_played() == 2, "CH1 remembers who was played last")
+	# Crash halfway through a save: only the backup is left.
+	DirAccess.rename_absolute(store.path(2), store.path(2) + SaveFile.BACKUP)
+	check(store.ids() == [1, 2, 10] and _gold_of(store, 2) == 20, "SF1 a character with only a backup is still listed")
+	_clear_test_store()
+
+
+func test_ch7_deleting_only_puts_the_file_aside() -> void:
+	_clear_test_store()
+	var store := CharacterStore.new(STORE_TEST_FOLDER)
+	for gold in [10, 20]:
+		store.write(1, _character_file(gold))
+		store.write(2, _character_file(gold))
+	check(store.remove(2) and store.ids() == [1], "CH7 a deleted character leaves the list, backup included")
+	check(FileAccess.file_exists(store.path(2) + CharacterStore.DELETED), "CH7 its file is still there")
+	check(store.next_id() == 3, "CH7 its number isn't used again")
+	_clear_test_store()
+
+
+func test_ch5_an_old_save_becomes_the_first_character_once() -> void:
+	_clear_test_store()
+	var old := _character_file(500)
+	old.set_value("progress", "player_class", "ogham_seer")
+	old.set_value("account", "fusions", {"Fire+Haste": ["plain"]})
+	old.save(STORE_TEST_FOLDER + CharacterStore.OLD_PROGRESS)
+	var looks := ConfigFile.new()
+	looks.set_value("character", "look", {"name": "Gabe"})
+	looks.set_value("character", "collection", {"feats": ["shipshape"]})
+	looks.save(STORE_TEST_FOLDER + CharacterStore.OLD_LOOK)
+	var store := CharacterStore.new(STORE_TEST_FOLDER)
+	check(store.ids() == [1] and _gold_of(store, 1) == 500, "CH5 the old progress is character 1")
+	check(store.read(1).get_value("character", "look")["name"] == "Gabe", "CH5 with its name")
+	check(store.account.get_value("account", "fusions").has("Fire+Haste"), "CH5 rune discoveries become shared")
+	check(store.account.get_value("account", "collection")["feats"] == ["shipshape"], "CH5 unlocked looks become shared")
+	check(FileAccess.file_exists(STORE_TEST_FOLDER + CharacterStore.OLD_PROGRESS), "CH5 the old file stays")
+	store.remove(1)
+	check(CharacterStore.new(STORE_TEST_FOLDER).ids().is_empty(), "CH5 it is only brought over once")
+	# A save from before character creation has no name.
+	_clear_test_store()
+	old.save(STORE_TEST_FOLDER + CharacterStore.OLD_PROGRESS)
+	store = CharacterStore.new(STORE_TEST_FOLDER)
+	check(store.read(1).get_value("character", "look")["name"] == "Ogham Seer", "CH5 a nameless save is named after its class")
+	_clear_test_store()
+
+
 ## CLAUDE.md rule 3: a boss's numbers live in its data file. Every value a script asks for
 ## must exist, and every value in the file must be used, so neither side can go stale.
 func test_boss_numbers_match_their_data() -> void:
@@ -1779,3 +1909,148 @@ func test_yard_hints_name_real_abilities() -> void:
 		var ids: Array = cd.load_pool().values().map(func(a: AbilityData) -> StringName: return a.id)
 		for m in token.search_all(cd.yard_hint):
 			check(StringName(m.get_string(1)) in ids, "%s's yard tip names a real ability (%s)" % [id, m.get_string(1)])
+
+
+# ---------------------------------------------------------------- environment art spec
+
+func test_e2_sculpt_makes_one_mesh() -> void:
+	var parent := Node3D.new()
+	var s := Sculpt.new(1)
+	for i in 50:
+		s.box(Vector3.ONE, Vector3(i * 2.0, 0.5, 0), Color.WHITE)
+	s.commit(parent)
+	var meshes := parent.find_children("*", "MeshInstance3D", true, false)
+	check(meshes.size() == 1, "E2 fifty boxes become one mesh, not fifty")
+	parent.free()
+
+
+func test_e3_every_mood_loads() -> void:
+	for id: String in ["runewick", "training_yard", "saltgrave_cove", "saltgrave_stair", "saltgrave_hall", "saltgrave_morrigh", "saltgrave_causeway", "saltgrave_tomb", "wispmire", "wispmire_ring", "wispmire_pool", "wispmire_court"]:
+		check(Scenery.mood(id) is SceneryMood, "E3 mood %s loads" % id)
+
+
+func test_e5_moods_blend() -> void:
+	var a := Scenery.mood("saltgrave_cove")
+	var b := Scenery.mood("saltgrave_morrigh")
+	var half := SceneryMood.blend(a, b, 0.5)
+	check(half.sky_horizon.is_equal_approx(a.sky_horizon.lerp(b.sky_horizon, 0.5)), "E5 the sky blends between two moods")
+	check(is_equal_approx(half.sun_energy, (a.sun_energy + b.sun_energy) * 0.5), "E5 the light blends between two moods")
+
+
+func test_d40_starting_spots() -> void:
+	var starts := (load("res://data/dungeons/saltgrave/dungeon.tres") as DungeonData).starts
+	check(starts.size() == 6, "D40 there are six ways in")
+	for n in range(1, 6):
+		check(StartPicker.options(starts, n).size() == 2, "D40 a party of %d has two" % n)
+		var seen := {}
+		for i in 40:
+			seen[StartPicker.pick(starts, n, i * 7919)["id"]] = true
+		check(seen.size() == 2, "D40 both come up for a party of %d" % n)
+		check(StartPicker.pick(starts, n, 1234)["id"] == StartPicker.pick(starts, n, 1234)["id"], "D40 the same seed gives the same start")
+	var id: StringName = starts[0]["id"]
+	var visited := {}
+	for i in 6:
+		visited[id] = true
+		id = StartPicker.next_id(starts, id)
+	check(visited.size() == 6 and id == StringName(starts[0]["id"]), "D48 F5 visits all six and comes back round")
+	check(StartPicker.by_id(starts, &"").is_empty(), "D40 no forced start means a roll")
+
+
+func test_d46_lists_by_party_size() -> void:
+	check(Party.by_size([1, 2, 3], 1) == 1 and Party.by_size([1, 2, 3], 3) == 3, "D46 a list is read by party size")
+	check(Party.by_size([1, 2, 3], 5) == 3 and Party.by_size([1, 2, 3], 0) == 1, "D46 sizes past the end use the nearest entry")
+	var dd := load("res://data/dungeons/saltgrave/dungeon.tres") as DungeonData
+	check(dd.health_by_party_size.size() == Net.MAX_PLAYERS and dd.damage_by_party_size.size() == Net.MAX_PLAYERS and dd.seals_by_party_size.size() == Net.MAX_PLAYERS, "D46 the dungeon has numbers for every party size")
+	for boss: String in ["brannoc", "morrigh", "hrafnkel"]:
+		var b := load("res://data/dungeons/saltgrave/bosses/%s.tres" % boss) as BossData
+		for n in [4, 5]:
+			check(b.variants.has(n), "D46 %s has a version for %d players" % [boss, n])
+
+
+func test_n27_registry_forgets_freed_objects() -> void:
+	var reg := NetRegistry.new()
+	var thing := Node.new()
+	var id := reg.add(thing)
+	check(reg.get_obj(id) == thing, "N27 an object is found by its id")
+	thing.free()
+	check(reg.get_obj(id) == null, "N27 a freed object is simply gone")
+
+
+func test_d49_notices_a_pinned_enemy() -> void:
+	var u := Unstick.new(0.5)
+	var want := Vector3(0, 0, -4)
+	var at := Vector3.ZERO
+	var pinned := 0
+	for i in 120:
+		at += want / 60.0
+		pinned += int(u.is_pinned(at, want, 1.0 / 60.0))
+	check(pinned == 0, "D49 a free walker is left alone")
+	for i in 100:
+		pinned += int(u.is_pinned(at, Vector3.ZERO, 1.0 / 60.0))
+	check(pinned == 0, "D49 so is one that stands still on purpose")
+	for i in 70:
+		pinned += int(u.is_pinned(at, want, 1.0 / 60.0))
+	check(pinned == 2, "D49 a pinned one is noticed every half second (%d)" % pinned)
+
+
+func test_d56_shield_covers_the_front() -> void:
+	check(ShieldMath.is_in_front(Vector3.FORWARD, Vector3(1, 0, -3)), "D56 the front is covered")
+	check(not ShieldMath.is_in_front(Vector3.FORWARD, Vector3(0, 0, 3)), "D56 the back is open")
+	check(ShieldMath.is_in_front(Vector3.FORWARD, Vector3(0, 9, -1)), "D56 height doesn't matter")
+	check(not ShieldMath.is_in_front(Vector3.FORWARD, Vector3.RIGHT), "D56 straight from the side is open")
+
+
+func test_camera_framing() -> void:
+	var t := load("res://data/tuning/camera_tuning.tres") as CameraTuning
+	var f := CameraFraming.new(t)
+	check(f.fov(70.0) == 70.0 and f.shoulder() == t.shoulder_offset and f.tilt() == 0.0, "AC1 the normal view is untouched until V")
+	for i in 300:
+		f.update(1.0 / 60.0, true)
+	check(f.blend == 1.0 and f.fov(70.0) == t.cine_fov and f.shoulder() == t.cine_shoulder_offset, "AC1 the blend ends exactly on the cinematic framing")
+	f.zoom_by(-50.0)
+	check(f.cine_zoom == t.cine_distance_min, "AC3 the cinematic zoom stops at its limit")
+	var near := f.follow(Vector3.ZERO, Vector3(1, 0, 0), 1.0 / 60.0)
+	check(near.x > 0.0 and near.x < 1.0, "AC4 the camera trails behind")
+	check(f.follow(Vector3.ZERO, Vector3(50, 0, 0), 1.0 / 60.0).x == 50.0, "AC4 a teleport jumps")
+
+
+func test_camera_recenter() -> void:
+	var one := CameraFraming.recenter(PI, 60.0, 3.0, 0.1)
+	check(is_equal_approx(PI - one, deg_to_rad(6.0)), "S30 the drift never beats its speed setting")
+	var angle := -2.0
+	for i in 600:
+		angle = CameraFraming.recenter(angle, 60.0, 3.0, 1.0 / 60.0)
+	check(absf(angle) < 0.001, "S30 the drift ends behind the character")
+
+
+func test_camera_settings_saved() -> void:
+	var t := load("res://data/ui/settings_tuning.tres") as SettingsTuning
+	var s := SettingsData.from_defaults(t)
+	check(s.recenter_camera and s.cinematic_action_camera, "S31 drift and the cinematic view start on")
+	s.recenter_camera = false
+	s.cinematic_action_camera = false
+	s.recenter_speed = 9999.0
+	var cfg := ConfigFile.new()
+	s.write_to(cfg)
+	var back := SettingsData.from_defaults(t)
+	back.read_from(cfg, t)
+	check(not back.recenter_camera and not back.cinematic_action_camera and back.recenter_speed == t.recenter_speed_max, "S31 camera choices are saved, and the speed stays in range")
+
+
+## V29, K20: every class has its own body, skin colours for every choice, and a start look that exists.
+func test_each_class_has_its_own_body() -> void:
+	var options := load("res://data/cosmetics/creation.tres") as CreationOptions
+	var counts := options.counts()
+	var models := {}
+	for id in ClassData.IDS:
+		var cd := ClassData.of(id)
+		check(ResourceLoader.exists(cd.model), "V29 %s's model file exists" % id)
+		models[cd.model] = true
+		var look := CharacterLook.new()
+		check(look.skin_tones(id, options).size() == options.skin_tones.size(), "V29 %s has a colour for every skin choice" % id)
+		for f in cd.start_look:
+			check(f in CharacterLook.BODY_FIELDS and cd.start_look[f] < int(counts[f]), "K20 %s's starting %s exists" % [id, f])
+		look.start_as(id)
+		for f in cd.start_look:
+			check(int(look.get(f)) == cd.start_look[f], "K20 a new %s starts with its %s" % [id, f])
+	check(models.size() == ClassData.IDS.size(), "V29 no two classes share a model")

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="SceneryStuff" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/scenery/scenery_stuff.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+scan = "models/cliff_ledge"
+average = Vector3(0.1351, 0.0976, 0.0659)
+gray = 0.8
+moss = 0.12

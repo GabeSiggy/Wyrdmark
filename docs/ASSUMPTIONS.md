@@ -86,13 +86,13 @@ Legend: **Spec** = the spec already said this as a [Guess], I just used it. **Ne
 | A46 | **Hrafnkel**: Unwritten Blade 300 (1.6s cone, every 12s), Stormbrand 220 lightning in a 3m circle at your feet (1.5s warning; twice in phase 2), Bindrune Seal every 20s (step on any grave within 6s or be rooted and silenced 4s), Call the Hunt every 40s, ghosts every 3s while you carry a rune (150 health, 10s life), 1 Drowned Huscarl at 85%. | Spec, damage New |
 | A47 | Hrafnkel phase 2 (70%): the tomb floods except 3 raised stones, he is Soaked the whole phase, Tidal Crown every 25s (2.5s warning) knocks you back for 120 unless you are on a stone, Judgment of the Dead every 30s is a 2s circle at your feet (400). Inner graves are flooded and can't take the Hunt Rune; the 3 graves on the stones can. | Spec, numbers New |
 | A48 | Hrafnkel phase 3 (35%): water drains, 3 Name Runes appear (one is the shattered Hunt Rune if you carried it), carving is "stand at the runestone, press F, stay still 2s". Each carved rune lowers his damage 10%; all 3 = Named, +50% damage taken. Unwriting at 75s: carved runes reset, he deals +50%, and new Name Runes appear so the fight stays winnable. | Spec, the respawn is New |
-| A49 | Not built (groups only): Chained Harpoon, Feast, Soul Urn, hand graves with health and Rise, Restless No More feat. | Scope |
+| A49 | Built 2026-12-25 for groups only: Chained Harpoon, Feast, Soul Urn, hand graves with health and Rise, Restless No More feat (details A270 to A281). | Scope |
 
 ## Feats, luck and loot (numbers in `data/dungeons/saltgrave/loot.tres` and `dungeon.tres`)
 
 | ID | Assumption | Kind |
 | --- | --- | --- |
-| A50 | 7 of 8 feats work solo; Restless No More shows as "groups only". Unbroken Hunt needs you to pick the Hunt Rune up at least once. Grounded solo = no Stormbrand ever hits you while Soaked. | Spec, details New |
+| A50 | 7 of 8 feats work solo; Restless No More needs a group. Unbroken Hunt needs you to pick the Hunt Rune up at least once. Grounded solo = no Stormbrand ever hits you while Soaked. | Spec, details New |
 | A51 | The loot window shows one personal roll per boss: gear (70%), materials (20%) or both (10%); gear has 2 random secondary stats of about +40; item level 100 (105 on Hard). Loot is shown, not kept: there is no inventory yet. | Spec split, the rest New |
 | A52 | The rare recipe roll is your Stormcaller recipe from that boss at 5% + 1.25 points per feat done + 0.05 points per lifetime clear, only while you don't own it. Won recipes are saved. | Spec |
 | A53 | Item names for the Stormcaller's weapon: "Witchbone Staff" and "Unwritten Staff". | New |
@@ -105,7 +105,7 @@ Ability numbers are in `data/abilities/barrow_knight/` and `data/abilities/ogham
 
 | ID | Assumption | Kind |
 | --- | --- | --- |
-| A56 | **Switching class:** three class stones in the Training Yard (press E). They stand in for a character screen. Your pick is saved. | Confirmed for playtesting |
+| A56 | **Switching class:** three class stones in Runewick (press E; they stood in the Training Yard until 2026-12-25). Your pick is saved. | Confirmed for playtesting |
 | A57 | **Keys** stay the same for every class: 1-6 rotation, R interrupt, Shift movement, T shield or taunt, F defensive. Knight: T is Grave Call (taunt). Seer: T is Rowan Ward. | New |
 | A58 | **Knight health:** 20% more max health than other classes (12,000 at best in slot). | Confirmed by Gabriel |
 | A59 | **Knight damage:** Barrow Cleave 520 to up to 3 enemies in a 120° cone, 5m. Marrow Rend 270 + 70 per second bleed for 12s (6s cooldown); while it bleeds the target takes **5% more damage from everyone** (Rended, the tank's group contribution). Leeching Strike 660 (8s cooldown), heals half. Rot Field 150 per second for 10s, 6m. Melee range 5 to 6m. | New, Rended asked for by Gabriel |
@@ -138,7 +138,7 @@ Ability numbers are in `data/abilities/barrow_knight/` and `data/abilities/ogham
 | A170 | **Cosmetics rule: everything is earned, nothing is sold or gives power.** Every cosmetic lists a source in the game (starter, boss loot, feat, clears, Hard clears or a boss kill) and no cosmetic has a stat. Tested by K14 and K15 in `tests/run_tests.gd`. | Gabriel's lead-designer list, wording New |
 | A171 | **Creation choices:** name 3 to 16 letters with at most one space, ' or -; Build (Slim, Standard, Broad), Height (Short, Average, Tall, looks only, hit box unchanged), 8 skin tones, 5 woad face markings, 6 hair styles, 8 hair colours, 4 beards. All lists and widths in `data/cosmetics/creation.tres`. No body-type choice yet (open question). | New |
 | A172 | **The creation screen opens on first launch** from whatever scene the game started in, and after Begin you go to the hub when it exists, otherwise the Training Yard. `Cosmetics._open_creation_first()`, `Cosmetics.go_home()`. Autotests skip it and play a character called Tester. | New |
-| A173 | **The Mirror** (Training Yard, west of the class stones, E) reopens the creation screen for free. It changes looks and the name, not the class. `scripts/levels/mirror.gd`. | New |
+| A173 | **The Mirror** (Runewick's square and the Training Yard, E) reopens the creation screen for free. It changes looks and the name, not the class. `scripts/levels/mirror.gd`. | New |
 | A174 | **Wardrobe slots:** head, outfit and weapon, plus a main and a trim dye, saved per class. Title is shared by all classes. Opened with **U**. `scripts/ui/wardrobe_panel.gd`. | New |
 | A175 | **Dyes are unlocks, not consumables:** once earned, use them as often as you like (GW2 style). 7 starter dyes, 5 earned. | New |
 | A176 | **Transmog looks unlock when the item first drops for you**, even if your bag is full, and are shared by every class that can wear them. Staffs are Seer and Stormcaller only; the two greatswords are Knight only. | New |
@@ -224,7 +224,7 @@ Numbers are in `data/dungeons/wispmire/bog.tres`. Code is in `scripts/dungeon/bo
 | ID | Assumption | Where | Kind |
 | --- | --- | --- | --- |
 | A110 | The hub is called **Runewick** (*rune* for the world's magic, *wick* from Norse *vík*, a bay). A harbour at dusk: quay south, Rune Square centre, Portal Circle north, Market Row east, Carver's Workshop west, Dummy Yard north-west. | `scripts/levels/runewick.gd` | New |
-| A111 | Runewick is now the **first scene**. Dungeon exit portals and a new Training Yard portal bring you back there. The Training Yard stays for class stones, the tide pool and sparring. | `project.godot`, `scripts/dungeon/dungeon_run.gd`, `scripts/levels/training_yard.gd` | New |
+| A111 | Runewick is where every character arrives (the first scene is now character select). Dungeon exit portals and a new Training Yard portal bring you back there. The Training Yard stays for the tide pool and sparring. | `project.godot`, `scripts/dungeon/dungeon_run.gd`, `scripts/levels/training_yard.gd` | New |
 | A112 | **Gold** comes only from selling gear (White 2 up to Cyan 200) and spare recipes (10) to vendors. Vendors don't buy materials. A new save starts with 0 gold. | `data/hub/runewick.tres` | New |
 | A113 | **Vendor stock:** Ingrid sells Rune Dust (5 for 25 gold), Sigil Shards (40) and Polishing Grit (120). Old Cathal sells four Tidebound recipes (Chest, Legs, Hands, Feet) at 50 gold each, the gearing spec's vendor price. | `data/hub/runewick.tres` | New |
 | A114 | **Enchant recipes:** each Tidebound piece gives +40 of one secondary stat and counts toward the set; it costs 5 Rune Dust (gearing spec). Boss recipes cost the gearing spec's boss cost plus 2 Drowned Salt (Saltgrave's own material); their effects aren't designed yet. Unknown recipes cost 10 Rune Dust and 2 Sigil Shards. | `data/hub/runewick.tres` | Spec + New |
@@ -348,9 +348,14 @@ Fourteen features were built side by side, and some overlapped. These are the ch
 | A198 | "Move with left and right click" means the WoW way: hold **both** mouse buttons to run forward and steer. It is not click-the-ground-to-walk. | `scripts/player/player.gd` `move_input` | New |
 | A199 | **Exit to hub** asks for a second click when it ends a run or affects a party. The leader takes the whole party; a friend leaves the party. It works in combat too, since Quit game does. | `scripts/ui/settings_menu.gd`, `scripts/core/game.gd` `exit_to_hub` | New |
 | A200 | Gabriel: cast sounds were far too loud. Casts are 10 dB quieter (about half as loud to the ear). Hits are 6 dB quieter, because an instant spell plays its cast and hit sounds together. Boss warnings and getting hurt are unchanged. | `data/tuning/feel_tuning.tres` | New |
+| A287 | The slow drift back behind you is **on** by default, at 60° a second (WoW uses 180). Holding left while walking lets you look around without changing direction, and a right press turns you to face where you were looking. | `scripts/player/player.gd`, `data/ui/settings_tuning.tres` | New |
+| A288 | The cinematic framing is for the action camera on V only. The short switch during aimed abilities, and the normal camera, look the same as before. Numbers and sources: `docs/camera-research.md`. | `data/tuning/camera_tuning.tres` | New |
 | A201 | Bosses can't be lifted (Waterspout) or rooted (Wight's Grasp, Rootbind). A lifted boss still takes sure crits from lightning. | `scripts/combat/stormcaller_combat.gd`, `barrow_knight_combat.gd`, `ogham_seer_combat.gd` | New |
 | A202 | Brine Lance can strip Frenzy, Warded and Shelled, in that order, one per cast. | `data/tuning/loadout_tuning.tres` (`brine_strip_auras`) | New |
-| A263 | Classes and bosses wear 12 shared surface pictures (metal, wood, cloth and so on), drawn by a script. Players look cleaner than bosses. Look only. | `scripts/models/surfaces.gd`, `tools/make_surfaces.py`, `tools/blender/kit.py` | New |
+| A266 | The Overload ball stays up for as long as Static is full, and only shows if the Static passive is slotted (it is by default). The staff disappears into the ball with the hands. The ball hits nothing by itself. | `scripts/models/overload_ball.gd`, `scripts/models/class_model.gd` | New |
+| A265 | A new Seer starts with a mane and short beard, a new Stormcaller with long white hair and beard. Characters made before keep their choices, so an old Stormcaller may have no beard until you visit the Mirror. | `data/classes/*.tres` (`start_look`) | New |
+| A264 | Each class has its own body: the Seer is a stag-folk druid, the Stormcaller a floating wizard whose hands and feet are lightning, the Knight a dragon-helmed lancer with a glaive. The skin tones of the first two are fur colours and ghostly ones. The Knight's model hops on ground-aimed abilities. The knight's glaive counts as the same two-handed sword in the rules. Look only. | `tools/blender/*_body.py`, `data/classes/*.tres` | New |
+| A263 | Classes and bosses wear 13 shared surface pictures (metal, wood, cloth and so on), drawn by a script. Players look cleaner than bosses. Look only. | `scripts/models/surfaces.gd`, `tools/make_surfaces.py`, `tools/blender/kit.py` | New |
 | A262 | The three Saltgrave bosses are made in Blender. At most 26,000 triangles each. Morrigh wears a crown of thin bones and raven feathers, and Hrafnkel has a crossed-out name on his shield and empty rune beds on his sword. Dead bosses fall and lie there 1.6s. Hullsmash lifts the anchor with one arm, because the other holds the harpoon. Look only. | `tools/blender/brannoc.py`, `morrigh.py`, `hrafnkel.py`, `scripts/models/rigged_boss_model.gd` | New |
 | A261 | The three classes are made in Blender too. One file holds one skeleton and every wardrobe part; the game keeps the parts that fit the look. A dressed hero has at most 20,000 triangles. The Seer has young antlers and a leaf mantle, the Stormcaller a wave of cloth over one shoulder, the Knight glowing runes and a skull belt. A dead player now falls over instead of tipping like a plank, so the camera no longer tilts. Look only. | `tools/blender/heroes.py`, `scripts/models/class_model.gd` | New |
 | A260 | Trial: the Ebbwalker Raider is made in Blender by a script, in a bright, chunky style that matches the new scenery. Its budget is one mesh, 4 materials and 15,000 triangles. Dead raiders fall over and lie there 0.9s before they vanish. Look only. | `tools/blender/`, `scripts/models/rigged_trash_model.gd`, `data/enemies/ebbwalker_raider.tres` | New |
@@ -358,3 +363,88 @@ Fourteen features were built side by side, and some overlapped. These are the ch
 | A204 | Raise Thrall's thrall is a 5,000-health tank bot that lasts 20s and is only in its owner's game in co-op. Raise Thrall is instant (no cast time). | `data/party/barrow_thrall.tres`, `scripts/combat/barrow_knight_combat.gd` | New |
 | A205 | Stone storm: each Gravel Storm pebble fired from inside your stone hits what it meets three times (no spread). Sacred Grove also makes Grind free. | `scripts/combat/ogham_seer_combat.gd` | New |
 | A206 | Number guesses for the new abilities: Ball Lightning 220 a zap, Brine Lance 700, Thorn Sling 300 plus 180 a second, Hawthorn Hedge 150 a second, Shroud gives 0.02 Grit per point soaked, Walk the line heals 600. | `data/abilities/*/`, `data/tuning/loadout_tuning.tres` | New |
+| A320 | The Hollow Courts: the story details, every new word and name except Hawmoor, the shapes of the vow marks and each place's landmark. Design only, nothing in the game has changed yet. | `specs/hollow-courts/spec.md` | New |
+
+## Character select (2026-12-25)
+
+| ID | Assumption | Where | Kind |
+| --- | --- | --- | --- |
+| A209 | Gold, learned enchant recipes, clears, Marks, weekly goals, the Wyrd Cache and Wyrd luck belong to each character. Unlocked cosmetics, rune discoveries and settings are shared. | `scripts/core/game.gd` `save_progress` | New |
+| A210 | You can have up to 10 characters. | `data/cosmetics/creation.tres` (`max_characters`) | New |
+| A211 | A deleted character's file is renamed to `.deleted`, not erased, so it can be rescued by hand. | `scripts/core/character_store.gd` `remove` | New |
+| A212 | Change character isn't possible in a party: you leave the party first. | `scripts/ui/settings_menu.gd` | New |
+| A213 | The class stones stand north-east of Rune Square, behind Market Row. | `scripts/levels/runewick.gd` | New |
+
+## Ability screen (2026-12-25)
+
+These replace the slot parts of A160 and A169.
+
+| ID | Assumption | Where | Kind |
+| --- | --- | --- | --- |
+| A214 | A build can hold only one Ultimate. Placing a second one takes the first off the bar. | `scripts/combat/loadout.gd` (`SINGLE_KINDS`) | New |
+| A215 | A build must have a builder and a spender. Without an interrupt, movement or guard ability it only warns. | `scripts/combat/loadout.gd` (`REQUIRED_KINDS`, `ADVISED_KINDS`) | New |
+| A216 | The action bar shows icons without ability names. Names are in the tooltips and on the ability screen. | `scripts/ui/hud.gd` | New |
+| A217 | Icon colours follow the school of magic, not each ability's own colour, so yellow always means lightning and blue always means water. | `data/ui/ability_art.tres` | New |
+| A218 | The screen groups abilities as Builders, Spenders, Skills, Ultimates and so on. "Core" and "Flex" are gone from what players see. | `scripts/combat/loadout.gd` (`job_of`) | New |
+| A219 | Placing an ability plays a quiet stone tap with a rune ringing. It uses the sound volume slider like every other sound. | `data/tuning/feel_tuning.tres` (`ui_volume_db`), `tools/make_sounds.py` | New |
+
+## Environment art (2026-12-25)
+
+| ID | Assumption | Where | Kind |
+| --- | --- | --- | --- |
+| A240 | ~~Scenery is built from simple shapes, not downloads.~~ Replaced 2026-12-25 by photo scans, see A282. | `scripts/scenery/` | Changed |
+| A241 | Runewick is always at dusk with northern lights. | `data/scenery/runewick.tres` | New |
+| A242 | The Training Yard is a wooden ring fort in the morning. Its palisade now stops you walking off the edge. | `scripts/levels/training_yard.gd` | New |
+| A243 | Saltgrave Barrow is open to the sky, though it is a burial mound, so the camera never hits a roof and warnings stay easy to see. | `scripts/scenery/saltgrave_scenery.gd` | New |
+| A244 | Each area of the barrow has its own light: sand, drowned blue, green (Stonecircle), violet (Morrigh), cold blue (Hrafnkel). | `data/scenery/saltgrave_*.tres` | New |
+| A245 | Wispmire Hollow is open to walk through without enemies or loot. Sizes are a first try. | `scripts/levels/wispmire_hollow.gd` | New |
+| A246 | Training dummies are straw. Dummies and shopkeepers got a simple look, because a bare capsule in a dressed town looks broken. Real character art is still to come. | `scripts/models/dummy_model.gd`, `scripts/hub/trader_figure.gd` | New |
+| A247 | Runes on scenery are real Elder Futhark letters. Three that modern hate groups use as symbols (sowilo, tiwaz, othala) are left out. | `scripts/scenery/runes.gd` | New |
+| A248 | An **Extra scenery** setting (on by default) hides grass, smoke, mist, birds, lamp glow, light beams and soft corner shading for slow laptops. | `scripts/core/settings_data.gd` | New |
+| A249 | Cairnmoor waits for its own pass. It only got the new water and portals. | `scripts/levels/cairnmoor.gd` | New |
+| A251 | Every area of a dungeon has its own sky, even under the open barrow: gold, night blue, green, violet. Mood beats realism. | `data/scenery/` | New |
+| A252 | Copies of the game from before this change can't join a party with it (co-op version 6), because the Wispmire portal leads to a place they don't have. | `scripts/net/net.gd` `VERSION` | New |
+| A253 | The bigger the party, the farther out it starts: 1 or 2 at the cove, 3 or 4 one area before it, 5 two areas before it. Which of the two spots you get is rolled each run. | `data/dungeons/saltgrave/dungeon.tres` `starts` | New |
+| A254 | All starts lead to the cove and the same three bosses. No start has its own boss yet. | `scripts/levels/saltgrave_starts.gd` | New |
+| A255 | Party numbers for 4 and 5: enemy health 325% and 400%, damage 130% and 140%, one more enemy per pack per player, 2 and 3 gear drops, more name runes, glyphs and huscarls. Never tried by real people. | `dungeon.tres`, `bosses/*.tres`, `scripts/dungeon/loot_table.gd` | New |
+| A256 | Extra par time: beach and cave 1 minute, reef and headland 3, longship 5.5, war camp 7. | `dungeon.tres` `extra_seconds` | New |
+| A257 | Morrigh's door is sealed. Parties of 1 to 3 break one seal (their choice of side room), 4 or 5 break both. | `dungeon.tres` `seals_by_party_size` | New |
+| A258 | Locks open by standing next to them for 2 seconds after the guards die, with no key press. | `scripts/dungeon/route_switch.gd` | New |
+| A259 | Copies of the game from before this change can't join a party with it (co-op version 7), because the dungeon is laid out differently. | `scripts/net/net.gd` `VERSION` | New |
+| A270 | Chained Harpoon comes every 40s and picks one random player and whoever is closest to them. It yanks them together first, so running apart always takes effort. | `data/dungeons/saltgrave/bosses/brannoc.tres` | New |
+| A271 | With 3 or more players the others can also cut the chain by breaking its middle link (7,000 health before party scaling). | `brannoc.tres` `chain_can_be_cut`, `data/enemies/harpoon_chain.tres` | New |
+| A272 | The first Feast starts 28s into Morrigh's fight, and she never starts Devour within 6s of one. Damage and heals still work while she eats them; she returns a copy. | `data/dungeons/saltgrave/bosses/morrigh.tres` | New |
+| A273 | What Feast returns has no cap, so a big burst into it can kill the group. The first second is free, and builders and fillers don't fail Starved. | `morrigh.tres` `feast_grace_seconds` | New |
+| A274 | In groups each Blood Scrawl stack is half as strong as the solo one, lasts 14s and caps at 150%. | `morrigh.tres` `blood_scrawl_*` | New |
+| A275 | Hands stick out of the hand graves from the start of the fight. They start pulling up a skeleton at 16s, then every 30s. After the skeleton climbs out, that grave is open. No hands in phase 3. | `hrafnkel.tres` `first_rise`, `rise_*`, `data/enemies/grave_hands.tres` | New |
+| A276 | The Soul Urn has 9,000 health before party scaling. If he swallows it he heals 5%. | `hrafnkel.tres` `urn_*`, `data/enemies/soul_urn.tres` | New |
+| A277 | In groups Judgment can't be dodged, only softened with a defensive or a shield, as the spec's "takes turns" suggests. | `scripts/bosses/hrafnkel.gd` | New |
+| A278 | In groups a grave still breaks a Bindrune Seal, as it does solo, on top of an ally's heal, ward or aimed ability. | `scripts/bosses/hrafnkel.gd` | New |
+| A279 | Ghosts chase only the rune carrier. | `scripts/bosses/hrafnkel.gd` | New |
+| A280 | Only one shield-bearer comes, also with 4 or 5 players. | `hrafnkel.tres` `shieldbearers` | New |
+| A281 | Anyone still dead when Hrafnkel falls stands back up. | `scripts/bosses/hrafnkel.gd` | New |
+| A250 | The scenery limits (lamps, triangles, meshes) are guesses for a gaming PC. Frame rate has never been measured on a real graphics card. | `tests/scenery_shots.json` (`rules`) | New |
+| A282 | Scenery uses free CC0 scans from Poly Haven and ambientCG only. They add about 110 MB to the repo. | `tools/scans.json`, `assets/scans/` | New |
+| A283 | Houses, ships and rune stones are still our own shapes wearing scanned wood and stone. Rocks, cliffs, barrels, chests, fallen wood and ferns are scanned models. | `scripts/scenery/props.gd` | New |
+| A284 | At most 8 lamps cast shadows at once near the player. | `tests/autotest_scenery.gd` `SHADOW_LAMPS` | New |
+| A285 | The reef's corals and weed are muted instead of neon, so runes and warnings stay the brightest things on the ground. | `scripts/scenery/saltgrave_starts_scenery.gd` | New |
+| A286 | The Bone Crypt is lit by warm torches and the queen's court by warm lanterns, as a contrast to the cold sky. | `saltgrave_scenery.gd`, `wispmire_scenery.gd` | New |
+
+## Spenders (added 2026-12-25, `specs/spenders/spec.md`)
+
+| # | Assumption | Where | Status |
+| --- | --- | --- | --- |
+| A226 | The Stormcaller gets 5 spenders, the Knight and Seer 4 each. | `data/classes/*.tres` | New |
+| A227 | The new names (Hammerfall, Skyspear, Storm Mantle, Hanging Storm, Grave Volley, Bonewhirl, Headsman's Due, Thornquake, Menhir Shot, Walking Grove) and every pattern name are placeholders you can change. | `data/abilities/` | Kept for now (Gabriel, 2026-12-25) |
+| A228 | The starting builds hold two spenders: the everyday one on key 6 and the melee or ranged one on key 5 (Gabriel, 2026-12-25). To make room, Cairn Slam and Gravel Storm leave the starting bar and Downpour moves to G. All three stay on the ability screen. Bars you already saved don't change. **[Guess]**: which abilities make room. | `data/classes/*.tres` `default_loadout` | Partly answered |
+| A229 | Hammerfall is the hardest single hit a Stormcaller has, because standing in melee is a risk. | `hammerfall.tres` | New |
+| A230 | Skyspear and Menhir Shot keep your runes when there is nothing to hit. | `stormcaller_combat.gd`, `ogham_seer_combat.gd` | New |
+| A231 | You can have one of each following effect (mantle, cloud, spin, grove). Using the same spender again replaces its old one. | `class_combat.gd` `start_follow_zone` | New |
+| A232 | Shields from the new spenders stop at 20% of max health in total. | `spender_tuning.tres` | New |
+| A233 | Crown of the Barrow King and Bone Armor work with every Knight spender, not only Barrow Verdict. | `barrow_knight_combat.gd` `spend_slate` | New |
+| A234 | Headsman's Due does 60% more damage below 35% health, and a kill with Clean Cut gives 2 Grave runes back. | `spender_tuning.tres` | New |
+| A235 | Dread Sentence (one of each rune) makes Headsman's Due a second interrupt. | `barrow_knight_combat.gd` | Confirmed by Gabriel, 2026-12-25 |
+| A236 | Grave Volley's drag and root work on trash only, never on bosses. | `barrow_knight_combat.gd` | New |
+| A237 | Menhir Shot heals if it hits an ally and hurts if it hits an enemy. | `ogham_seer_combat.gd` | New |
+| A238 | A Slate with a pattern always gives its bonus. A Knight or Seer mix with no pattern still does each rune's effect. | `rune_slate.gd` `pattern` | New |
+| A239 | All new spenders are open from the start. None has to be earned. | `data/classes/*.tres` `pool` | New |

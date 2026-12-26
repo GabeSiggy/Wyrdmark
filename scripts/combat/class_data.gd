@@ -30,6 +30,14 @@ const ROLES: Array[StringName] = [&"tank", &"healer", &"dps"]
 @export_group("Look and sound")
 @export var body_color: Color = Color.WHITE
 @export var trim_color: Color = Color.WHITE
+## The Blender model with this class's body and everything it can wear (tools/blender/heroes.py).
+@export_file("*.glb") var model: String = ""
+## Skin colours to pick from, one for each choice on the creation screen. Empty = the usual ones.
+@export var skin_tones: PackedColorArray = []
+## Look choices a new character of this class starts with (CharacterLook.BODY_FIELDS). The rest are random.
+@export var start_look: Dictionary[String, int] = {}
+## Whether hair or a mane shows under the class's own headgear.
+@export var hair_shows: bool = false
 ## Name colour in the HUD.
 @export var ui_color: Color = Color.WHITE
 @export var stone_color: Color = Color.WHITE

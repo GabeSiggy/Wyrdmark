@@ -37,6 +37,9 @@ func is_spender() -> bool:
 @export_enum("melee", "ranged", "any") var range_style: String = "any"
 ## Ability ids it combos with (C21). Shown as "Pairs with" in the tooltip.
 @export var pairs_with: Array[StringName] = []
+## Spenders only: what each full pattern is called. Key = the rune for its Triad, or &"weave".
+## The tooltip explains each one; the Slate shows the name when that pattern is ready (SP3).
+@export var pattern_names: Dictionary[StringName, String] = {}
 
 @export_group("Cost and timing")
 ## Cost in the class's main resource: Mana (Stormcaller), Grit (Barrow Knight) or Sap (Ogham Seer).

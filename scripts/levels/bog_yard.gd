@@ -10,14 +10,13 @@ var bog: BogController
 
 
 func _ready() -> void:
-	Greybox.environment(self, Color(0.2, 0.24, 0.22), Color(0.45, 0.5, 0.45), 0.0, 0.7)
+	# What it looks like is in scripts/scenery/wispmire_scenery.gd (specs/environment-art).
+	var we := WispmireScenery.new().build_yard(self)
 	bog = BogController.new()
 	bog.name = "Bog"
 	bog.default_ground = BogRules.Ground.PEAT
 	bog.default_fog = BogRules.Fog.LIGHT
-	for c in get_children():
-		if c is WorldEnvironment:
-			bog.world_environment = c
+	bog.world_environment = we
 	add_child(bog)
 	_build_ground()
 	_spawn_dummies()
@@ -31,7 +30,7 @@ func _ready() -> void:
 	add_child(player)
 	player.global_position = Vector3(0, 0.3, 18)
 	player.respawn_point = player.global_position
-	Net.setup_level(self, player, [Vector3(0, 0.3, 18), Vector3(-2.5, 0.3, 18), Vector3(2.5, 0.3, 18)])
+	Net.setup_level(self, player, [Vector3(0, 0.3, 18), Vector3(-2.5, 0.3, 18), Vector3(2.5, 0.3, 18), Vector3(-1.3, 0.3, 16), Vector3(1.3, 0.3, 16)])
 	hud = Hud.new()
 	add_child(hud)
 	hud.bind(player)
@@ -41,7 +40,10 @@ func _ready() -> void:
 
 func _build_ground() -> void:
 	# The floor everywhere is peat (the bog's default ground).
-	Greybox.box(self, Vector3(90, 1, 110), Vector3(0, -0.5, -15), Color(0.22, 0.16, 0.1))
+	Scenery.block(self, Vector3(90, 1, 110), Vector3(0, -0.5, -15))
+	for side: float in [-1.0, 1.0]:
+		Scenery.block(self, Vector3(1, 6, 110), Vector3(side * 34.5, 3, -15))
+		Scenery.block(self, Vector3(90, 6, 1), Vector3(0, 3, -15 + side * 54.5))
 	# Stone pad where you arrive, so you don't start sinking.
 	_tag(BogRules.Ground.STONE, Vector3(10, 0, 12), Vector3(0, 0, 20))
 	# A stone causeway running north, and a stone platform on the right for lightning.
@@ -53,6 +55,10 @@ func _build_ground() -> void:
 	var pool := WaterZone.new()
 	pool.size = Vector3(10, 0, 8)
 	pool.level = 0.3
+	pool.deep_color = WispmireScenery.POOL_DEEP
+	pool.shallow_color = WispmireScenery.POOL_SHALLOW
+	pool.foam = 0.12
+	pool.ripple = 0.35
 	add_child(pool)
 	pool.position = Vector3(-12, 0, -6)
 	Greybox.label(self, "BOG POOL ON PEAT: Soaked, but Grounded\n(lightning hits, never arcs)", Vector3(-12, 3.6, -6), 40)
@@ -64,7 +70,7 @@ func _build_ground() -> void:
 	add_child(fog)
 	fog.position = Vector3(0, 0, -50)
 	Greybox.label(self, "HEAVY FOG AHEAD (15m sight)", Vector3(0, 4, -22), 56)
-	Greybox.pillar(self, 0.8, 3.5, Vector3(14, 0, -42), Color(0.45, 0.47, 0.5))
+	Scenery.block_round(self, 0.8, 3.5, Vector3(14, 0, -42))
 	var patch := ClearPatch.new()
 	add_child(patch)
 	patch.position = Vector3(14, 0, -42)
@@ -76,6 +82,7 @@ func _tag(kind: BogRules.Ground, size: Vector3, at: Vector3) -> GroundTag:
 	var g := GroundTag.new()
 	g.kind = kind
 	g.size = size
+	g.draw = false
 	add_child(g)
 	g.position = at
 	return g

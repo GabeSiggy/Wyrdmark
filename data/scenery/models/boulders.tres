@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="SceneryStuff" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/scenery/scenery_stuff.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+scan = "models/boulders"
+average = Vector3(0.1029, 0.0890, 0.0544)
+gray = 0.7
+moss = 0.12

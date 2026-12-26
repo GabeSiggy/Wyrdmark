@@ -1,10 +1,11 @@
 class_name SettingsMenu
 extends CanvasLayer
 ## The settings menu (settings spec S1, S4 to S15), built in code like the HUD.
-## Esc (with nothing to clear) or Start opens it. Tabs: General, Controls, Controller,
+## Esc (with nothing to clear) or Start opens it. Tabs: General, Camera, Controls, Controller,
 ## Accessibility, Tutorial. Every change applies at once and is saved.
 
 const FONT_SIZE := 17
+const RUN_LOST := "Progress in this run is lost. Loot in your bag is safe."
 
 var _root: Control
 var _tabs: TabContainer
@@ -21,6 +22,9 @@ var _first_focus: Control = null
 var _hub_button: Button
 ## The first click on "Exit to hub" only asks; the second one goes (S25).
 var _hub_confirming: bool = false
+var _character_button: Button
+var _abilities_button: Button
+var _character_confirming: bool = false
 
 
 func _ready() -> void:
@@ -32,6 +36,7 @@ func _ready() -> void:
 
 func open() -> void:
 	_hub_confirming = false
+	_character_confirming = false
 	_refresh_hub_button()
 	_refresh()
 	visible = true
@@ -82,6 +87,7 @@ func _build() -> void:
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(_tabs)
 	_build_general()
+	_build_camera()
 	_build_controls()
 	_build_controller()
 	_build_accessibility()
@@ -97,6 +103,10 @@ func _build() -> void:
 	buttons.add_child(resume)
 	_hub_button = _button("Exit to hub", _on_hub_pressed)
 	buttons.add_child(_hub_button)
+	_abilities_button = _button("Abilities", _on_abilities_pressed)
+	buttons.add_child(_abilities_button)
+	_character_button = _button("Change character", _on_character_pressed)
+	buttons.add_child(_character_button)
 	var quit := _button("Quit game", func() -> void: get_tree().quit())
 	buttons.add_child(quit)
 
@@ -107,10 +117,21 @@ func _build() -> void:
 func _refresh_hub_button() -> void:
 	var has_player := get_tree().get_first_node_in_group(&"player") != null
 	_hub_button.visible = has_player and Net.current_scene_path() != Game.RUNEWICK
+	_character_button.visible = has_player
+	_abilities_button.visible = has_player
+	_character_button.text = "Click again to leave" if _character_confirming else "Change character"
 	if _hub_confirming:
 		_hub_button.text = "Click again to leave"
 	else:
 		_hub_button.text = "Leave party, exit to hub" if Net.is_client() else "Exit to hub"
+
+
+## The way in for a controller, which has no button of its own for the ability screen.
+func _on_abilities_pressed() -> void:
+	Settings.close_menu()
+	var hud := get_tree().get_first_node_in_group(&"hud") as Hud
+	if hud != null and hud.loadout_screen != null:
+		hud.loadout_screen.open()
 
 
 ## What the player gives up by leaving, or "" when there is nothing to warn about.
@@ -121,7 +142,7 @@ func _hub_warning() -> String:
 	if Net.is_host():
 		parts.append("Your whole party goes to Runewick with you.")
 	if not Net.in_town():
-		parts.append("Progress in this run is lost. Loot in your bag is safe.")
+		parts.append(RUN_LOST)
 	if parts.is_empty():
 		return ""
 	return " ".join(parts) + " Click again to go."
@@ -131,12 +152,28 @@ func _on_hub_pressed() -> void:
 	var warning := _hub_warning()
 	if warning != "" and not _hub_confirming:
 		_hub_confirming = true
+		_character_confirming = false
 		_message.text = warning
 		_refresh_hub_button()
 		return
 	# Close first: this unpauses the game, so the hub doesn't load frozen.
 	Settings.close_menu()
 	Game.exit_to_hub()
+
+
+## Back to the character select screen (specs/character-select CH6).
+func _on_character_pressed() -> void:
+	if Net.is_online():
+		_message.text = "Leave the party first (%s), then change character." % Settings.key_for(&"toggle_party")
+		return
+	if not Net.in_town() and not _character_confirming:
+		_character_confirming = true
+		_hub_confirming = false
+		_message.text = RUN_LOST + " Click again to go."
+		_refresh_hub_button()
+		return
+	Settings.close_menu()
+	Game.go_to_character_select()
 
 
 func _page(name: String) -> VBoxContainer:
@@ -235,10 +272,25 @@ func _build_general() -> void:
 	_slider(page, "Mouse sensitivity", t.mouse_sensitivity_min, t.mouse_sensitivity_max, 0.05, func() -> float: return d.mouse_sensitivity, func(x: float) -> void: d.mouse_sensitivity = x, _pct)
 	_slider(page, "Sound volume", 0.0, 1.0, 0.05, func() -> float: return d.sound_volume, func(x: float) -> void: d.sound_volume = x, _pct)
 	_check(page, "Invert mouse up and down", func() -> bool: return d.invert_mouse_y, func(on: bool) -> void: d.invert_mouse_y = on)
-	_slider(page, "Field of view", t.fov_min, t.fov_max, 1.0, func() -> float: return d.fov, func(x: float) -> void: d.fov = x, func(x: float) -> String: return "%d°" % int(x))
 	_check(page, "Fullscreen", func() -> bool: return d.fullscreen, func(on: bool) -> void: d.fullscreen = on)
 	_check(page, "V-Sync (smoother, caps frame rate to the screen)", func() -> bool: return d.vsync, func(on: bool) -> void: d.vsync = on)
+	_check(page, "Extra scenery: grass, mist, light beams and soft shading (turn off on a slow laptop)", func() -> bool: return d.extra_scenery, func(on: bool) -> void: d.extra_scenery = on)
+	_check(page, "Show frame rate (FPS) in the corner", func() -> bool: return d.show_fps, func(on: bool) -> void: d.show_fps = on)
 	_check(page, "Show the controls panel (%s) when a level starts" % Settings.key_for(&"toggle_help"), func() -> bool: return d.show_help_on_start, func(on: bool) -> void: d.show_help_on_start = on)
+
+
+func _build_camera() -> void:
+	var t := Settings.tuning
+	var d := Settings.data
+	var page := _page("Camera")
+	_slider(page, "Field of view", t.fov_min, t.fov_max, 1.0, func() -> float: return d.fov, func(x: float) -> void: d.fov = x, func(x: float) -> String: return "%d°" % int(x))
+	_check(page, "After looking around, drift back behind me while I walk", func() -> bool: return d.recenter_camera, func(on: bool) -> void: d.recenter_camera = on)
+	_slider(page, "Drift speed", t.recenter_speed_min, t.recenter_speed_max, 5.0, func() -> float: return d.recenter_speed, func(x: float) -> void: d.recenter_speed = x, func(x: float) -> String: return "%d° a second" % int(x))
+	_check(page, "Cinematic action camera (%s)" % Settings.key_for(&"toggle_action_camera"), func() -> bool: return d.cinematic_action_camera, func(on: bool) -> void: d.cinematic_action_camera = on)
+	var help := Label.new()
+	help.text = "Hold the left mouse button to look around. With drift off, the camera stays where you leave it until you press the right button. The cinematic view is low, close and over the shoulder, and has its own zoom and field of view."
+	help.autowrap_mode = TextServer.AUTOWRAP_WORD
+	page.add_child(help)
 
 
 func _build_controls() -> void:

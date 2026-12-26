@@ -285,6 +285,8 @@ Gabriel asked to start on 2026-12-19, before Saltgrave's hand playtest. Order:
 9. **WT9** Feats and loot data. (W17, W18)
 10. **WT10** Playtests solo with each class, then duo and trio; tune `bog.tres` and the \[Guess\] values.
 
+**Scenery (Dec 25, 2026):** the whole route can already be walked, without enemies: `scenes/wispmire_hollow.tscn` (environment-art spec, E15). WT3, WT5, WT6, WT7 and WT8 put their fights into it and may change its sizes.
+
 ## Open questions
 
 - [ ] Does fog limiting target lock feel fun, or just annoying? A playtest of WT1 should answer this before anything else is built.

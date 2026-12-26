@@ -1,5 +1,7 @@
 # Hub town spec: Runewick
 
+> The town's new name is **Hawmoor** and its Norse look is going (`specs/hollow-courts/spec.md`). The rules and layout here still hold. This text changes when the town does.
+
 Built, 2026-12-20 (tasks HT1 to HT7 done). \[Guess\] marks a call made without Gabriel. Numbers live in `data/hub/runewick.tres`, not in this file.
 
 ## Overview
@@ -8,7 +10,7 @@ Built, 2026-12-20 (tasks HT1 to HT7 done). \[Guess\] marks a call made without G
 
 The name is world-wide on purpose (naming rule in `CLAUDE.md`): *rune* for the world's core magic, *wick* from the Norse *vík*, a bay. It is not themed on any one dungeon. \[Guess: the name\]
 
-**Look.** A small Norse and Celtic harbour at dusk: a stone quay and wooden jetties, two moored longships, turf-roofed longhouses, a carved rune-stone in the square, a stone circle where the dungeon portals stand. Simple shapes and at most two lights, so the weak laptop runs it (code rules in `CLAUDE.md`).
+**Look.** A small Norse and Celtic harbour at dusk: a stone quay and wooden jetties, two moored longships, turf-roofed longhouses, a carved rune-stone in the square, a stone circle where the dungeon portals stand. Simple shapes and a few lamps that cast no shadows, so the weak laptop runs it (budget and full look: `specs/environment-art/spec.md`, E2 and E10).
 
 **Inspired by:** Fellowship's Stronghold (a hub you form up in before a dungeon), AQW's Battleon and Wizard101's Ravenwood commons (a town where everyone hangs out and shows off), WoW's target dummies with a damage meter, and WoW Retail's weekly vault board.
 
@@ -28,15 +30,16 @@ Players arrive on the **quay** facing north, into the square.
 | Market Row | East | Two vendor stalls: the material merchant and the recipe seller. |
 | Carver's Workshop | West | The enchanting bench (salvage, learn and enchant). |
 | Dummy Yard | North-west | Training dummies and the meter board. |
+| Class Stones | North-east of the square | Switch your character's class, for testing (character-select CH9). |
 | Weekly Board | Square, beside the rune-stone | This week's goals and the weekly cache. |
 
-The Training Yard stays as a separate practice scene (class stones, tide pool, sparring partner). A portal in the Portal Circle leads to it, and it gets a portal back to Runewick.
+The Training Yard stays as a separate practice scene (tide pool, sparring partner). A portal in the Portal Circle leads to it, and it gets a portal back to Runewick.
 
 ## Requirements
 
 ### Arrival and moving around
 
-- **H1 Start in town.** GIVEN the game starts, WHEN the first scene loads, THEN the player stands on the quay in Runewick with the HUD and a short welcome line naming the places.
+- **H1 Start in town.** GIVEN a character was picked or made (character-select CH2), WHEN Runewick loads, THEN the player stands on the quay in Runewick with the HUD and a short welcome line naming the places.
 - **H2 Return home.** GIVEN a player uses a dungeon's exit portal or the Training Yard's town portal, WHEN it loads, THEN they arrive on the quay in Runewick.
 - **H3 Safe town.** GIVEN a player is in Runewick, WHEN anything runs, THEN no enemy can hurt them; only the dummies can be attacked, and Rest (C) works as anywhere else.
 - **H4 Spawn points.** GIVEN 1 to 3 players arrive together, WHEN they spawn, THEN each gets their own spawn point on the quay, so nobody spawns inside another player. The co-op work places remote players with the same list.
@@ -44,7 +47,7 @@ The Training Yard stays as a separate practice scene (class stones, tide pool, s
 ### Dungeon portals
 
 - **H5 Portals.** GIVEN a player stands at a portal in the Portal Circle, WHEN they press E, THEN it loads that place: Saltgrave Barrow Normal, Saltgrave Barrow Hard, or the Training Yard.
-- **H6 Closed portal.** GIVEN a dungeon that is not built yet (Wispmire Hollow), WHEN a player presses E at its portal, THEN nothing loads and the prompt says it is not open yet.
+- **H6 Closed portal.** GIVEN a dungeon whose scene doesn't exist yet, WHEN a player presses E at its portal, THEN nothing loads and the prompt says it is not open yet. Wispmire Hollow can be entered to look around since Dec 25, 2026, and its portal says there are no enemies yet (environment-art E15).
 - **H7 Leader picks.** GIVEN a party of 2 or 3, WHEN anyone presses E at a dungeon portal, THEN only the leader's choice takes the party in (D1 in the Saltgrave spec). Until co-op lands, the solo player is the leader. \[Guess\]
 
 ### Vendors and gold
@@ -77,7 +80,7 @@ The workshop is the station the gearing spec's salvage and enchant rules (R5, R6
 
 ## Design (Godot)
 
-- **Scene:** `scenes/runewick.tscn` with `scripts/levels/runewick.gd`, built in code like the other levels with `Greybox`. It becomes the project's main scene. `spawn_points` is an `Array[Vector3]` and `_spawn_local_player()` is the one place the local player is created, so the co-op work can hook in.
+- **Scene:** `scenes/runewick.tscn` with `scripts/levels/runewick.gd`, built in code like the other levels with `Greybox`. The character select screen is the project's main scene and leads here. `spawn_points` is an `Array[Vector3]` and `_spawn_local_player()` is the one place the local player is created, so the co-op work can hook in.
 - **Data:** `data/hub/runewick.tres` (`HubData`): vendor stock and prices, sell prices by rarity, salvage yields by rarity, enchant recipes (slot, effect, cost), trial length, recent fights kept.
 - **Pure logic, unit tested (no scene nodes):** `Shop` (buy and sell against the bag and gold), `Workshop` (salvage, learn, enchant), `MeterBoard` (fight and trial tracking from damage events and the clock).
 - **Scene pieces:** `HubStation` (an `Interactable` that opens a window), `HubWindow` (a CanvasLayer with buttons; Esc or walking away closes it), `MeterBoardSign` (the 3D board).
@@ -98,4 +101,4 @@ The workshop is the station the gearing spec's salvage and enchant rules (R5, R6
 - [ ] Is Runewick a good name, or do you want another?
 - [ ] Gold comes only from selling to vendors for now. Should bosses drop gold too?
 - [ ] Enchants are stored on the gear but don't change combat numbers yet, because combat still uses the F7 test gear level. Wire them in when gear stats drive combat?
-- [ ] Should the Training Yard's class stones move into Runewick (until a character screen exists)?
+- [x] Should the Training Yard's class stones move into Runewick? Yes (Gabriel, 2026-12-25).

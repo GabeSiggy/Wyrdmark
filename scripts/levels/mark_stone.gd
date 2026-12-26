@@ -14,14 +14,21 @@ func _ready() -> void:
 	super._ready()
 	use_radius = 3.0
 	touch_radius = 0.0
-	Greybox.pillar(self, 0.8, 2.6, Vector3.ZERO, Color(0.3, 0.28, 0.3))
-	var glow := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(0.12, 1.2, 0.05)
-	glow.mesh = box
-	glow.position = Vector3(0, 1.5, 0.82)
-	glow.material_override = Greybox.material(Color(0.95, 0.35, 0.3), 3.0)
-	add_child(glow)
+	Scenery.block_round(self, 0.8, 2.6, Vector3.ZERO)
+	# A black stone with ten notches, one for each Mark.
+	var s := Sculpt.new(66)
+	var red := Color(0.98, 0.32, 0.24)
+	Props.standing_stone(s, Vector3.ZERO, 2.9, 1.5, Color(0.26, 0.24, 0.27))
+	s.layer = Sculpt.Layer.GLOW
+	s.quad(Vector3(-0.03, 0.55, 0.5), Vector3(0.03, 0.55, 0.5), Vector3(0.03, 2.3, 0.4), Vector3(-0.03, 2.3, 0.4), red)
+	for i in 10:
+		var y := 0.65 + i * 0.165
+		var z := 0.515 - i * 0.0095
+		s.quad(Vector3(-0.24, y, z), Vector3(0.24, y + 0.06, z), Vector3(0.24, y + 0.11, z), Vector3(-0.24, y + 0.05, z), red)
+	s.layer = Sculpt.Layer.SOLID
+	Props.candles(s, Vector3(0.6, 0, 0.8), 4, Color(1.0, 0.4, 0.25))
+	Props.skull(s, Vector3(-0.6, 0, 0.8), 15)
+	s.commit(self)
 	_label = Greybox.label(self, "", Vector3(0, 3.6, 0), 30)
 	_refresh()
 

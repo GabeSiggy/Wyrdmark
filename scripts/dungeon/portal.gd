@@ -3,7 +3,7 @@ extends Interactable
 ## A glowing ring that loads another scene when used.
 
 ## &"saltgrave_normal", &"saltgrave_mark" (the Mark picked at a MarkStone; &"saltgrave_hard" is the old name),
-## &"bog_yard", &"cairnmoor", &"runewick" or &"training_yard"
+## &"bog_yard", &"wispmire", &"cairnmoor", &"runewick" or &"training_yard"
 @export var destination: StringName = &"training_yard"
 @export var title: String = "Portal"
 @export var color: Color = Color(0.4, 0.8, 1.0)
@@ -15,29 +15,45 @@ func _ready() -> void:
 	super._ready()
 	use_radius = 4.0
 	touch_radius = 0.0
-	var ring := MeshInstance3D.new()
-	var torus := TorusMesh.new()
-	torus.inner_radius = 1.4
-	torus.outer_radius = 1.8
-	ring.mesh = torus
-	ring.rotation_degrees.x = 90
-	ring.position.y = 2.0
-	ring.material_override = Greybox.material(color, 2.0)
-	add_child(ring)
-	var fill := MeshInstance3D.new()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 1.4
-	cyl.bottom_radius = 1.4
-	cyl.height = 0.05
-	fill.mesh = cyl
-	fill.rotation_degrees.x = 90
-	fill.position.y = 2.0
-	var mat := Greybox.material(color, 1.0)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(color, 0.35)
-	fill.material_override = mat
-	add_child(fill)
+	_build_arch()
 	_label = Greybox.label(self, title, Vector3(0, 4.3, 0), 48)
+
+
+## A ring of carved stones on a step, with a swirl of light inside in the portal's colour.
+func _build_arch() -> void:
+	var s := Sculpt.new(hash(title) % 1000)
+	var open_glow := color.lightened(0.15)
+	s.box(Vector3(4.6, 0.12, 2.0), Vector3(0, 0.06, 0), Props.STONE.darkened(0.12), Vector3.ZERO, Vector2(0.94, 0.86))
+	s.box(Vector3(3.4, 0.14, 1.4), Vector3(0, 0.17, 0), Props.STONE, Vector3.ZERO, Vector2(0.94, 0.86))
+	for i in 14:
+		var a := TAU * (i + 0.5) / 14.0
+		var at := Vector3(cos(a) * 1.78, 2.05 + sin(a) * 1.78, 0)
+		s.box(Vector3(0.78, 0.5, 0.62), at, s.vary(Props.STONE, 0.1), Vector3(0, 0, rad_to_deg(a) + 90.0), Vector2(0.86, 1.0))
+	for side: float in [-1.0, 1.0]:
+		s.box(Vector3(0.7, 1.5, 0.8), Vector3(side * 1.75, 0.9, 0), Props.STONE.darkened(0.05), Vector3(0, 0, side * -4.0), Vector2(0.75, 0.8))
+	s.layer = Sculpt.Layer.GLOW
+	for face in 2:
+		s.begin(Vector3(0, 2.05, 0), face * 180.0)
+		for i in 14:
+			var a := TAU * (i + 0.5) / 14.0
+			s.begin(Vector3(cos(a) * 1.62, sin(a) * 1.62, 0.325), 0.0, 1.0, Vector2(0, rad_to_deg(a) - 90.0))
+			RuneShapes.rune(s, i + face * 5, Vector3.ZERO, 0.32, open_glow, 0.14)
+			s.end()
+		s.end()
+	s.commit(self, 0.0, 1.6)
+	var swirl := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(3.2, 3.2)
+	swirl.mesh = quad
+	var mat := ShaderMaterial.new()
+	mat.shader = Scenery.PORTAL
+	mat.set_shader_parameter("grain", load(Scenery.GRAIN))
+	mat.set_shader_parameter("color", color)
+	swirl.material_override = mat
+	swirl.position.y = 2.05
+	swirl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(swirl)
+	Scenery.motes(self, Vector3(0, 1.6, 0), Vector3(2.2, 1.8, 0.4), 12, {"color": color, "bright": 1.8, "travel": Vector3(0, 1.6, 0), "wander": 0.3, "life": 3.5, "size": Vector2(0.04, 0.09), "hard": 0.4, "far": 40.0})
 
 
 func set_title(t: String) -> void:
@@ -58,6 +74,8 @@ func interact(_player: Player) -> void:
 			Game.go_to_dungeon(Game.picked_mark)
 		&"bog_yard":
 			Game.go_to_bog_yard()
+		&"wispmire":
+			Game.go_to_wispmire()
 		&"cairnmoor":
 			Game.go_to_zone()
 		&"runewick":

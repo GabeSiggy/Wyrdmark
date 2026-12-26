@@ -152,6 +152,11 @@ func _lookup(token: String) -> String:
 	if token.begins_with("slot:"):
 		var i := int(token.trim_prefix("slot:"))
 		return combat.abilities[i].display_name if i < combat.abilities.size() and combat.abilities[i] != null else "?"
+	if token.begins_with("kindkey:") or token.begins_with("kind:"):
+		var i := combat.slot_of_kind(StringName(token.get_slice(":", 1)))
+		if i < 0:
+			return "?"
+		return combat.abilities[i].display_name if token.begins_with("kind:") else Settings.key_for(ClassCombat.SLOT_ACTIONS[i])
 	if token == "spender" or token == "spenderkey":
 		var s := spender_slot()
 		if s < 0:
@@ -160,12 +165,9 @@ func _lookup(token: String) -> String:
 	return ""
 
 
-## The first bar slot whose ability spends the Rune Slate.
+## The spender the tutorial teaches: the everyday one, which works from the range the class likes.
 func spender_slot() -> int:
-	for i in player.combat.abilities.size():
-		if player.combat.abilities[i] != null and player.combat.abilities[i].is_spender():
-			return i
-	return -1
+	return player.combat.main_spender_slot()
 
 
 func _refresh_text() -> void:
@@ -215,6 +217,8 @@ func _on_ability_used(a: AbilityData) -> void:
 		return
 	var slot := player.combat.slot_of(a.id)
 	if a.is_spender() and tracker.notify("spender"):
+		return
+	if tracker.notify("kind:" + a.slot_kind):
 		return
 	tracker.notify("slot:%d" % slot)
 
@@ -266,11 +270,13 @@ func _process(delta: float) -> void:
 func _needs_empty_slot(goal: String) -> bool:
 	if goal == "spender":
 		return spender_slot() < 0
+	if goal == "interrupt":
+		return player.combat.slot_of_kind(&"interrupt") < 0
+	if goal.begins_with("kind:"):
+		return player.combat.slot_of_kind(StringName(goal.trim_prefix("kind:"))) < 0
 	var slot := -1
 	if goal.begins_with("slot:"):
 		slot = int(goal.trim_prefix("slot:"))
-	elif goal == "interrupt":
-		slot = ClassCombat.SLOT_ACTIONS.find(&"interrupt")
 	return slot >= 0 and (slot >= player.combat.abilities.size() or player.combat.abilities[slot] == null)
 
 

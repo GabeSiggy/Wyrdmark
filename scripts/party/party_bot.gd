@@ -342,7 +342,7 @@ func _healer_step(delta: float) -> void:
 	healing_done += done
 	if done > 0.0:
 		Fx.streak(get_parent(), center(), who.call(&"center"), Color(0.5, 1.0, 0.5), 0.05, 0.25)
-		EnemyBase.add_heal_threat(get_tree(), self, done)
+		EnemyBase.on_party_heal(get_tree(), self, done)
 
 
 ## The living party member missing the most health (as a share), if anyone is hurt.

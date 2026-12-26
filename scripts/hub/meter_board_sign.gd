@@ -23,10 +23,17 @@ func _ready() -> void:
 	board.out_of_combat_seconds = tuning.out_of_combat_seconds
 	board.best_trials = Game.best_trials
 	board.trial_finished.connect(_on_trial_finished)
-	# A tall wooden board on two posts.
-	for x in [-2.6, 2.6]:
-		Greybox.pillar(self, 0.15, 5.0, Vector3(x, 0, 0), Color(0.35, 0.25, 0.15))
-	Greybox.box(self, Vector3(5.6, 3.4, 0.2), Vector3(0, 3.0, 0), Color(0.18, 0.14, 0.1))
+	# A tall wooden board on two carved posts.
+	Scenery.block(self, Vector3(5.6, 4.7, 0.3), Vector3(0, 2.35, 0))
+	var s := Sculpt.new(44)
+	for x: float in [-2.9, 2.9]:
+		s.box(Vector3(0.3, 5.1, 0.3), Vector3(x, 2.55, 0), Props.DARK_WOOD, Vector3.ZERO, Vector2(0.8, 0.8))
+		Props.dragon_head(s, Vector3(x, 5.05, 0), signf(x), 0.8, Props.DARK_WOOD.lightened(0.08))
+	for i in 7:
+		s.box(Vector3(5.7, 0.48, 0.14), Vector3(0, 1.55 + i * 0.49, -0.02), s.vary(Color(0.2, 0.15, 0.11), 0.1))
+	for y: float in [1.22, 4.78]:
+		s.box(Vector3(6.1, 0.18, 0.28), Vector3(0, y, 0), Props.WOOD)
+	s.commit(self)
 	_text = Label3D.new()
 	_text.font_size = 40
 	_text.outline_size = 8

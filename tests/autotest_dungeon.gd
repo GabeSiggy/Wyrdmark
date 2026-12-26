@@ -14,7 +14,8 @@ var failures: int = 0
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(shots_dir)
 	Game.debug_god_mode = true
-	Game.debug_damage_multiplier = 4.0
+	# One bot fights for the whole party (`--party=5`).
+	Game.debug_damage_multiplier = 4.0 * Game.dungeon_data().health_by_party_size[Game.party_size - 1]
 	if OS.get_cmdline_user_args().has("--one-shot"):
 		Game.debug_damage_multiplier = 1.0
 		Game.debug_one_shot = true
