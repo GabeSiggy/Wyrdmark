@@ -15,7 +15,7 @@ signal roster_changed
 signal status_changed(text: String)
 
 ## Bump this whenever the messages below or the abilities change, so mismatched builds refuse to join (N6).
-const VERSION := "wyrdmark-coop-8"
+const VERSION := "wyrdmark-coop-10"
 const DEFAULT_PORT := 24680
 const MAX_PLAYERS := 5
 const SEND_INTERVAL := 0.05
@@ -42,6 +42,8 @@ var _level: Node3D = null
 var _local_player: Player = null
 var _spawn_points: Array[Vector3] = []
 var _remote_players: Dictionary = {}
+## peer id -> path of the level that friend has finished loading (N29).
+var _peer_levels: Dictionary = {}
 var _send_timer: float = 0.0
 var _full_timer: float = 0.0
 var _run_timer: float = 0.0
@@ -192,6 +194,7 @@ func leave(go_home: bool = true) -> void:
 	_peer = null
 	multiplayer.multiplayer_peer = null
 	roster.clear()
+	_peer_levels.clear()
 	_clear_remote_players()
 	Game.party_size = 1
 	_set_status("Offline")
@@ -259,6 +262,7 @@ func _on_peer_connected(_id: int) -> void:
 
 
 func _on_peer_disconnected(id: int) -> void:
+	_peer_levels.erase(id)
 	if not is_host():
 		return
 	if roster.has(id):
@@ -314,7 +318,11 @@ func _roster_updated() -> void:
 
 ## Host side of Game.change_level: every client loads the same scene.
 func broadcast_level(path: String) -> void:
+	if is_client():
+		# A friend reloads the level they are in (class stones): they aren't here until that is done (N29).
+		_rpc_arrived.rpc("", false)
 	if is_host():
+		_peer_levels.clear()
 		_rpc_load_scene.rpc(path, Game.mark, Game.active_affixes, Game.party_size, Game.level_seed, Game.forced_start)
 
 
@@ -327,6 +335,7 @@ func _rpc_load_scene(path: String, mark: int, affixes: Array, party_size: int, l
 	for a: Variant in affixes:
 		Game.active_affixes.append(StringName(a))
 	Game.party_size = party_size
+	_peer_levels.clear()
 	_clear_remote_players()
 	get_tree().call_deferred(&"change_scene_to_file", path)
 
@@ -350,7 +359,29 @@ func setup_level(level: Node3D, player: Player, spawn_points: Array[Vector3] = [
 		_rpc_roster.rpc(roster)
 	else:
 		_rpc_level_ready.rpc_id(1, current_scene_path(), _my_info())
+	_rpc_arrived.rpc(current_scene_path(), true)
 	_sync_remote_players()
+
+
+## "I have loaded this level." Everyone else starts sending me their updates (N29). They answer with
+## the level they are in, so I also know who is already here.
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_arrived(path: String, wants_answer: bool) -> void:
+	var sender := multiplayer.get_remote_sender_id()
+	_peer_levels[sender] = path
+	if wants_answer:
+		_rpc_arrived.rpc_id(sender, current_scene_path(), false)
+
+
+## Who gets the updates that go out many times a second: only friends who have loaded this level (N29).
+## A game that is loading reads nothing. Updates sent to it pile up until messages are lost, and
+## everything after a lost message arrives seconds late.
+func _peers_here(path: String) -> Array[int]:
+	var here: Array[int] = []
+	for peer in multiplayer.get_peers():
+		if _peer_levels.get(peer, "") == path:
+			here.append(peer)
+	return here
 
 
 ## Client -> host: "my level is loaded" (also tells the host if my class or look changed).
@@ -430,21 +461,30 @@ func _physics_process(delta: float) -> void:
 		return
 	_send_timer = SEND_INTERVAL
 	var path := current_scene_path()
+	var here := _peers_here(path)
+	if here.is_empty():
+		return
 	var p := local_player()
 	if p != null:
-		_rpc_player_state.rpc(path, NetCodec.encode_player(_player_state(p)))
+		var state := NetCodec.encode_player(_player_state(p))
+		for peer in here:
+			_rpc_player_state.rpc_id(peer, path, state)
 	if is_host():
-		_send_enemy_snapshot(path, _full_timer <= 0.0)
+		_send_enemy_snapshot(here, path, _full_timer <= 0.0)
 		if _full_timer <= 0.0:
 			_full_timer = FULL_SNAPSHOT_INTERVAL
 		if _run_timer <= 0.0:
 			_run_timer = RUN_STATE_INTERVAL
 			var run := get_tree().get_first_node_in_group(&"dungeon_run") as DungeonRun
 			if run != null:
-				_rpc_run_state.rpc(path, run.net_state())
+				var run_state := run.net_state()
+				for peer in here:
+					_rpc_run_state.rpc_id(peer, path, run_state)
 			var zone := get_tree().get_first_node_in_group(&"zone_director") as ZoneDirector
 			if zone != null:
-				_rpc_zone_state.rpc(path, zone.net_state())
+				var zone_state := zone.net_state()
+				for peer in here:
+					_rpc_zone_state.rpc_id(peer, path, zone_state)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -607,7 +647,7 @@ func _enemy_state(e: EnemyBase) -> Dictionary:
 	return s
 
 
-func _send_enemy_snapshot(path: String, full: bool) -> void:
+func _send_enemy_snapshot(to: Array[int], path: String, full: bool) -> void:
 	var list: Array = []
 	for id: int in registry.ids():
 		var e := registry.get_obj(id) as EnemyBase
@@ -620,10 +660,15 @@ func _send_enemy_snapshot(path: String, full: bool) -> void:
 		_last_sent[id] = key
 		list.append(packed)
 		if list.size() >= ENEMIES_PER_MESSAGE:
-			_rpc_enemies.rpc(path, list)
+			_send_enemies(to, path, list)
 			list = []
 	if not list.is_empty():
-		_rpc_enemies.rpc(path, list)
+		_send_enemies(to, path, list)
+
+
+func _send_enemies(to: Array[int], path: String, list: Array) -> void:
+	for peer in to:
+		_rpc_enemies.rpc_id(peer, path, list)
 
 
 @rpc("authority", "call_remote", "unreliable_ordered")
