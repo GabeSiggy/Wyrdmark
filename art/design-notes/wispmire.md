@@ -87,22 +87,26 @@ Written by the Claude thread that made them. The models are in `assets/models/wi
 
 ### Thornknight (`thornknight`)
 
+[Round one](../wispmire-reworks/README.md) - The silver brow now sweeps back into bark. A bent screen of woven blackthorn follows the forearm, with staggered points and thorns projecting from its sides.
+
 ![Thornknight: front, back and close](pictures/thornknight.jpg)
 
 - **Idea:** the queen's guard, whose armour was grown and not made. In Irish tales, blackthorn belongs to the fairies, and cutting it brings bad luck.
 - **Feel:** a hedge that has decided to stand in your way. Proud, silent, dangerous to touch.
-- **Look:** tall and straight, with thorns rising from helm and shoulders. Plates of bark, a round shield woven from branches, a long spear, a dull silver helm with two green-yellow slits.
+- **Look:** tall and straight, with thorns rising from helm and shoulders. Plates of bark, an uneven hedge woven from branches, a long spear, a dull silver helm with two green-yellow slits.
 - **How it moves:** the most upright fighter here. He strikes from behind the shield with little bend in the back.
 - **Keep:** thorns and the woven shield, because he reflects damage *[Spec]*. Bark in place of steel *[Guess]*.
 - **Unfinished:** a braced stance for Briar Ward, with thorns that grow or glow. The brown plates blur together and need contrast.
 
 ### Changeling (`changeling`)
 
+[Round one](../wispmire-reworks/README.md) - One thumb press sinks deeper under a dragged clay brow. The split mouth slants and a thicker pair of roots breaks the symmetry.
+
 ![Changeling: front, back and close](pictures/changeling.jpg)
 
 - **Idea:** in the old tales, fairies take a person and leave a copy, sometimes only a piece of wood made to look alive. This is that copy before it has decided who to be.
 - **Feel:** the uncanny one. Almost a person, and it is looking at you to learn how.
-- **Look:** a bare, smooth egg of a head with only the start of a face: two holes with a far light, and a slit. Clay-grey skin held together by roots, a ring of root horns, a leaf skirt.
+- **Look:** a thumb-pressed clay head with only the start of a face: two holes with a far light, and a slit. Clay-grey skin held together by roots, a broken ring of root shoots, a leaf skirt.
 - **How it moves:** hunched and curious, with arms that are too long.
 - **Keep:** the unfinished face, because it takes the player's shape *[Spec]*. No hair, no clothes that tell a story *[Guess]*.
 - **Unfinished:** the change itself. I imagined the clay face pressing into the player's features. The eyes look comic from some angles and could sit deeper.
