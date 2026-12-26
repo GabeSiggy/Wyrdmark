@@ -75,7 +75,7 @@ Every tell starts when the ability's cast or red telegraph starts, and its relea
 - **V19 Movement you can read.** WHEN the player moves, THEN the legs run the way they move (forward, back, left, right and in between) at a pace that fits the speed. A jump has its own pose, and resting goes down low: on one knee, or sunk close to the ground for the floating Stormcaller (V30). Friends see the same.
 - **V20 Every ability moves the body.** WHEN an ability fires, THEN the model swings, throws, thrusts, slams or guards, from how the ability is aimed. The motion starts at once and never delays the hit. Standing still, the whole body joins in; running, the legs keep running. WHILE a cast bar runs, the model holds a casting pose and its staff glows brighter.
 - **V21 Falling.** WHEN the player dies, THEN the model falls on its back and lies there until they stand up again. Rules around death don't change.
-- **V22 Laptop budget for heroes.** GIVEN any look, THEN the model has at most 20,000 triangles and only the shared surface pictures (V27). \[Guess\] Capes, long hair, braids and beards sway with Godot's own spring bones.
+- **V22 Laptop budget for heroes.** GIVEN any look, THEN the model has at most 23,000 triangles and only the shared surface pictures (V27). \[Guess\] It was 20,000 before the weapons got moving parts (weapons spec W5). Capes, long hair, braids and beards sway with Godot's own spring bones.
 - **V23 Bosses made in Blender.** GIVEN Brannoc, Morrigh or Hrafnkel spawns, THEN they use a Blender model with the look, body colour and Soaked tint above. Their fights, sizes, hit areas and timings don't change. The name label sits above the mast, bone crown or helm.
 - **V24 Boss tells on a skeleton.** GIVEN a boss tell (V5 to V11), THEN it is an animation stretched to the cast time: the wind-up is up after at most 80% of the cast and waits there until the hit lands. An auto attack swing never cuts a tell short. Every tell still plays by name for friends online.
 - **V25 Bosses fall.** WHEN a boss dies, THEN Brannoc drops to his knees and falls on his face, Morrigh crumples and her runes drop to the floor, and Hrafnkel kneels on his sword. The body stays for 1.6s after that. \[Guess\] Loot, walls and the clear time don't wait for it.
@@ -87,6 +87,26 @@ Every tell starts when the ability's cast or red telegraph starts, and its relea
 - **V31 Leap.** WHEN the Barrow Knight uses a ground-aimed ability standing still, THEN the model hops up and comes down with the blow. \[Guess\] Only the model leaves the ground: the player, the hit and its timing don't move.
 
 - **V32 Overload.** GIVEN a Stormcaller with the Static passive, THEN the hands and feet burn brighter with every stack. WHEN Static is full (Overload ready), THEN the arms and legs dissolve and he becomes a ball of lightning, with his head and torso in the middle. Bolts crawl over it and snap away at enemies near him, the ground and the air. WHEN he spends the Overload or dies, THEN the ball bursts outward and his body comes back. Friends see the same. It is a look only: the bolts of the ball hit nothing, and size, speed and hit area don't change. \[Guess\] The ball stays for as long as the Overload is ready. The glow is steady and only the thin bolts jump about, so the screen never blinks.
+- **V35 Enemies on real bodies.** GIVEN a person-shaped Saltgrave enemy, THEN it is dressed on a human body from `tools/blender/anatomy.py` with the same materials as the classes, and you can tell it from every other enemy by its outline alone: \[Guess\]
+  - **Bell-Warden** (id `drowned_huscarl`): bell helmet, a mantle of mail over a bare swollen belly, one bare arm, sea-torn cloak, scallop-shell shield, a bell clapper for a mace, red coral on the right shoulder.
+  - **Gate-Warden** (id `huscarl_shieldbearer`): the same watch behind one arched leaf of the city gate, plainly taller than a round shield, with a three-pronged eel fork. Mail torn open down one side. No cloak, no beard.
+  - **Ebbwalker Harpooner:** bare chest and face, rope, shark hide on one shoulder, a harpoon with a broad barbed head and rope floats.
+  - **Barrow Wight:** a starved dead king: tall spiked crown, raven-feather shoulders, open mail over bare ribs, torn black robe, a sword with three broken vows on it (V38).
+  - **Ebbwalker Tidecaller:** hood, sea-green robe open over a bare swollen chest, fishing net on the back, one red coral crown, a thick driftwood staff around a sea stone.
+- **V36 The dead glow only at the eyes**, at a caster's stone and at the vow marks on the Barrow Wight's sword, so a glow always means "enemy" or "magic". \[Guess\]
+- **V37 The drowned look drowned** (owner, 2026-12-26). GIVEN an enemy that died in the sea, THEN its body is swollen with water, more on one side than the other (belly, cheek, eye bag; numbers in `SWELL` and `BODIES` in `anatomy.py`), enough bare skin shows to see it, its skin is blotched blue and purple with dark veins, and seaweed, barnacles and coral grow on it.
+- **V38 The Barrow Wight is dry and starved** (more menacing: owner, 2026-12-26). GIVEN the Barrow Wight, THEN it has a rotting face with bare teeth, open ribs, a hunched and hunting stance, a tall spiked crown and raven-feather shoulders, and no sea growth, because it died in a dry tomb. \[Guess on the details\]
+- **V39 Soft hair** (owner, 2026-12-26). GIVEN a beard, long hair, a mane or a fur collar, THEN it is made of hair cards (flat ribbons that each show many fine hairs, drawn by `tools/make_hair.py`) laid in layers, its shine follows the hair, its tips thin out, and no solid core or bare scalp shows. WHEN the character runs or leans, THEN the beard hangs in front of the chest and never sinks into it. Short fur stays single hairs.
+- **V40 The drowned are a city's own people** (theme: owner, 2026-12-26). GIVEN a drowned enemy of Saltgrave, THEN its gear comes from the drowned city: green bronze, bells, shells, gates, fishing tools. No horned or eye-guard helmets, round plank shields, bearded axes, ship planks or Norse letters. \[Guess on each design\]
+- **V41 You can tell what a thing is made of** (from the outside art review the owner asked for, 2026-12-26). GIVEN a character in plain daylight at game distance, THEN steel is brightest and shiniest, green bronze shines a little with bare bronze on its edges, mail shows its rings, leather is warm with a dull shine, cloth is matt and lighter than the armour on it, and drowned skin is pale and wet. The numbers are `WEARS` in `scripts/models/real_surfaces.gd`. The Stormcaller's robe stays as the owner approved it.
+- **V42 The signature prop reads from every side.** GIVEN a character seen from the front, the side or the back, THEN its signature prop can be told apart by outline: the Seer's leaning stone with a hole through its head, a Warden's shield and weapon, the Harpooner's harpoon, the Tidecaller's staff. \[Guess\]
+- **V43 Vow marks, not Norse letters** (owner, 2026-12-26). GIVEN a carved or glowing mark on class gear or an enemy, THEN it is drawn from `tools/blender/vow_marks.json`. The three old bosses still show the old letters until they are built again.
+- **V44 The new enemies fight.** GIVEN an enemy with a `rigged_model` and a `weapon_tip`, WHEN it runs, winds up, strikes, swings or dies, THEN it plays its own move from `tools/blender/folk_moves.py` with the timing of V5 and V17. Each has its own way: the Bell-Warden's overhead stroke, the Gate-Warden's thrust past his shield and a bash with the gate, the Harpooner's throw and haul, the Tidecaller's lift with both arms, the Barrow Wight's cut from above. WHILE a special winds up, THEN a hot light grows at the business end of the weapon. WHILE the enemy is Soaked or warded, THEN its whole body takes on that colour. \[Guess on the moves\]
+- **V45 Light enough for a gaming PC** (the laptop limits are off: owner, 2026-12-25). GIVEN a semi-realistic model, THEN Blender removes the triangles nobody can see before the file is saved: at most 400,000 for an enemy and 350,000 for the heaviest look of a class. Far away, Godot draws simpler versions that it makes by itself. This replaces V16 and V22 for these models. \[Guess on the numbers: no gaming PC has been measured yet\]
+- **V46 A stance of their own.** GIVEN a class stands still, THEN it has its own long idle (14 seconds or more before it repeats) with the weight on one leg and hips, chest and head facing a little differently. The Knight stands side on with the blade low, the Stormcaller hangs at ease with the staff low behind him, and the Seer leans on a planted staff. Hips lead, then chest, head and hands follow. Feet on the ground and a planted staff do not slide (at most 1.2 cm \[Guess\]). It works with every weapon and outfit. (Gabriel, 2026-12-26: "more organic standing/idle animations")
+- **V47 Eyes on something.** GIVEN a hero has a target, THEN head, neck and a little of the chest turn towards it, up to 60 degrees. GIVEN no target, THEN they glance around by themselves.
+- **V48 Small gestures.** GIVEN a hero is left alone with no target, THEN every 9 to 18 seconds \[Guess\] they make one of their class's small gestures, never the same one twice in a row. WHEN they move, cast, attack or pick a target, THEN the gesture fades out at once.
+- **V49 Soft arrivals.** WHEN a hero stops running or ends an attack, THEN they settle into the stance over about a third of a second. Two heroes of the same class never breathe in step. A light breeze moves cape, hair and beard.
 
 ## Design (Godot)
 
@@ -103,13 +123,16 @@ Every tell starts when the ability's cast or red telegraph starts, and its relea
 | `scripts/models/humanoid_model.gd` (`HumanoidModel`) | Shared people-shaped body plus helms, hoods, beards and weapons. |
 | `scripts/models/trash_model.gd` (`TrashModel`) | One look per trash type, `windup_special()` when a special's cast starts and `release_special()` when it lands (V12). |
 | `scripts/models/class_model.gd` (`ClassModel`) | The player's class model (V18 to V22): picks the parts, dyes them, mixes the animations and lets capes and hair sway. |
+| `scripts/models/real_trash_model.gd` (`RealTrashModel`) | The same for semi-realistic enemies: real materials, the warning light, the Soaked colour (V44). |
+| `tools/blender/folk_moves.py` | How the enemies of `folk.py` run, wind up, strike, swing and fall (V44). |
 | `scripts/models/rigged_trash_model.gd` (`RiggedTrashModel`) | Plays a Blender model's animations for the same tells (V15 to V17). |
 | `tools/blender/kit.py` | Shared Blender pieces: tubes, plates, tufts, painted-in shadows, skeleton, poses, export. |
 | `tools/blender/figure.py` | The shared body: measures, skeleton, sleeves, hands, boots, skirts and the walk. Classes and bosses are fitted to it. |
 | `tools/blender/brannoc.py`, `morrigh.py`, `hrafnkel.py` | One script per boss. Each writes `assets/models/<boss>.glb`. |
 | `tools/blender/ebbwalker_raider.py` | The Ebbwalker Raider: every shape, colour and pose as numbers. Writes `assets/models/ebbwalker_raider.glb`. |
 | `tools/blender/heroes.py` | The three classes: the wardrobe everyone shares, and every movement. Writes `assets/models/heroes/<class>.glb`. `python heroes.py stormcaller` makes just one. |
-| `tools/blender/knight_body.py`, `seer_body.py`, `storm_body.py` | What is only one class's: body, head, own outfit and weapon, and how it moves differently (V29 to V32). |
+| `tools/blender/knight_body.py`, `seer_body.py`, `storm_body.py` | What is only one class's: body, head, own outfit, and how it moves differently (V29 to V32). The weapons are in `weapons.py` ([weapons spec](../weapons/spec.md)). |
+| `tools/blender/folk.py` | The enemies of V35, one function each, and the shared clothes they are made from: garments, mail, straps, kelp, barnacles, hair. |
 | `ClassData.model`, `skin_tones`, `start_look` | Which model a class uses, its skin colours, and the look a new character starts with. |
 | `tests/autotest_heroes.gd` | Runs, jumps, strikes, casts, rests, dies and stands up again as each class (V18 to V22). |
 | `tests/autotest_bosses.gd` | Budget, walking, wind-ups that hold, and falling, for each boss (V23 to V26). |
@@ -130,7 +153,14 @@ Tell sizes and angles are look-only values, so they live in the model scripts, n
 7. **VT7** Brannoc, Morrigh and Hrafnkel in Blender, with every tell. (V23 to V26) *Built.*
 8. **VT9** Surfaces, worn edges and stains for the bosses and the classes. (V27, V28) *Built.*
 9. **VT10** A body of its own for each class. (V29 to V32, cosmetics K20) *Built.*
-10. **VT8** The other trash enemies in Blender.
+10. **VT11** Idle stances, gestures and glances for the three classes. (V46 to V49) *Built.*
+11. **VT8** The other trash enemies in Blender.
+
+## How to change how a class stands
+
+1. Open `tools/blender/idles.py` and find the class (`Knight`, `Storm` or `Seer`). In `pose()`, "move" is where the hips are in metres, and "hips", "chest" and "head" are degrees: forward, sideways, twist.
+2. Run `python tools/blender/idles.py ogham_seer`. It takes about 3 seconds.
+3. Look at it: `godot --path . --fixed-fps 30 res://tests/empty_room.tscn -- --autotest=idles --class=ogham_seer --out=/tmp/idle --at=0,4,8 --views=0,90,180`.
 
 ## How to change a Blender model
 

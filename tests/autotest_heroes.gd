@@ -1,5 +1,5 @@
 extends Node
-## Checks how the player's Blender-made model moves (models spec V18 to V22, V27, V29 to V32). Run with:
+## Checks how the player's Blender-made model moves (models spec V18 to V22, V27, V29 to V32; weapons spec W1 to W7). Run with:
 ##   godot --headless --path . res://scenes/training_yard.tscn -- --autotest=heroes --class=ogham_seer --fixed-fps 60
 ## With a window it also saves pictures to user://screenshots/heroes/.
 
@@ -89,11 +89,48 @@ func wardrobe() -> void:
 								missing.append(part)
 						most = maxi(most, sum)
 	check(missing.is_empty(), "V18 every look has its Blender parts %s" % [missing])
-	check(most <= 20000, "V22 the heaviest look has %d triangles, at most 20000" % most)
+	check(most <= 350000, "V45 the heaviest look has %d triangles, at most 350000" % most)
 	var hair_bones := ["lock_1", "lock_2"].filter(func(b: String) -> bool: return player().model.skeleton.find_bone(b) >= 0)
 	check(hair_bones.size() == 2, "V22 long hair has bones to sway on")
 	var main := player().model.body_material
 	check(main.albedo_texture != null and main.normal_texture != null, "V27 the outfit has a surface")
+
+
+## The weapon's runes, trail, moving parts and hits (weapons spec).
+func weapon(p: Player) -> void:
+	var w := p.model.weapon
+	p.model.host = null
+	var three: Array[Color] = [Color.RED, Color.GREEN, Color.BLUE]
+	w.set_runes(three)
+	await wait(0.7)
+	check(w._slates.all(func(s: StandardMaterial3D) -> bool: return s != null and s.emission_energy_multiplier > 1.0), "W2 three carved runes light up on the weapon")
+	await shot("7_runes")
+	var none: Array[Color] = []
+	w.set_runes(none)
+	await wait(0.7)
+	check(w._slates.all(func(s: StandardMaterial3D) -> bool: return is_zero_approx(s.emission_energy_multiplier)), "W2 spending them puts them out")
+	check(w._slices.is_empty(), "W3 no trail while standing still")
+	var bolt := AbilityData.new()
+	bolt.targeting = AbilityData.Targeting.TARGETED
+	var seen := {}
+	for i in 6:
+		seen[p.model.action_for(bolt)] = true
+	check(seen.size() >= 2, "W7 attacks take turns: %s" % [seen.keys()])
+	var shown := w.hits_shown
+	w.hit(p.global_position + Vector3.UP, true)
+	await wait(0.2)
+	check(w.hits_shown == shown, "W4 damage without a swing shows no weapon hit")
+	p.model.use_ability(bolt)
+	w.hit(p.global_position + Vector3.UP, true)
+	check(w.hits_shown == shown, "W4 the hit waits for the blade")
+	var longest := 0
+	for i in 30:
+		await get_tree().process_frame
+		longest = maxi(longest, w._slices.size())
+	check(w.hits_shown == shown + 1, "W4 and then shows once")
+	check(longest >= 3, "W3 the swing leaves a trail (%d steps)" % longest)
+	await wait(0.8)
+	p.model.host = p
 
 
 func run() -> void:
@@ -173,6 +210,7 @@ func run() -> void:
 	m.host = p
 	await wait(0.4)
 
+	await weapon(p)
 	# V32: a full charge turns the Stormcaller into the ball, and letting go brings the hands back.
 	var hand := m.skeleton.find_bone("fore_l")
 	if m.can_overload():

@@ -41,8 +41,6 @@ const ROLES: Array[StringName] = [&"tank", &"healer", &"dps"]
 ## Name colour in the HUD.
 @export var ui_color: Color = Color.WHITE
 @export var stone_color: Color = Color.WHITE
-## Sound file in res://assets/sounds/ that plays when an ability fires.
-@export var release_sound: String = ""
 ## What the Training Yard suggests you try first.
 @export var yard_hint: String = ""
 

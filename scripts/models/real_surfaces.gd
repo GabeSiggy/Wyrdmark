@@ -1,0 +1,89 @@
+class_name RealSurfaces
+extends RefCounted
+## Scanned materials for the semi-realistic look. Each line says what a Blender material is made of.
+
+const FOLDER := "res://assets/pbr/"
+const SHADER := preload("res://assets/real/worn.gdshader")
+const AVERAGE: Dictionary[String, Color] = {"steel": Color(.376, .382, .383), "brushed": Color(.744, .745, .745), "mail": Color(.329, .333, .341),
+	"leather": Color(.1, .095, .098), "hide": Color(.317, .178, .063), "linen": Color(.57, .671, .805), "wool": Color(.474, .46, .442), "planks": Color(.313, .264, .23),
+	"rock": Color(.513, .412, .315), "bronze": Color(.557, .484, .419), "ashlar": Color(.244, .18, .116)}
+## scan, tiles per metre, metal, least and most rough, bump, wear, dirt, fuzz, brightness
+const WEARS: Dictionary[String, Array] = {
+	"Plate": ["steel", 2.2, 1.0, 0.2, 0.62, 1.7, 1.1, 0.9, 0.0, 1.0],
+	"Metal": ["steel", 2.6, 1.0, 0.24, 0.7, 1.5, 1.0, 1.0, 0.0, 0.7],
+	"Iron": ["steel", 2.6, 1.0, 0.3, 0.7, 1.2, 0.8, 1.0, 0.0, 0.6],
+	"Weapon": ["brushed", 2.0, 1.0, 0.16, 0.6, 1.2, 1.0, 0.9, 0.0, 0.8],
+	"Verdigris": ["bronze", 1.6, 0.35, 0.34, 0.85, 1.4, 0.8, 0.9, 0.0, 0.8],
+	"Mail": ["mail", 5.5, 0.75, 0.38, 0.8, 2.4, 0.3, 1.0, 0.0, 1.0],
+	"Main": ["wool", 5.0, 0.0, 0.75, 0.98, 1.3, 0.0, 0.7, 0.25, 0.55],
+	"Trim": ["linen", 4.0, 0.0, 0.7, 0.95, 1.2, 0.0, 0.7, 0.2, 0.6],
+	"Cloth": ["linen", 4.0, 0.0, 0.7, 0.95, 1.2, 0.0, 0.7, 0.2, 0.8],
+	"Leather": ["hide", 3.0, 0.0, 0.42, 0.8, 1.3, 0.35, 0.8, 0.0, 0.7],
+	"Wood": ["planks", 1.6, 0.0, 0.6, 0.95, 1.2, 0.3, 0.9, 0.0, 0.8],
+	"Bone": ["rock", 2.4, 0.0, 0.45, 0.8, 0.9, 0.25, 1.0, 0.0, 0.75],
+	"Rope": ["wool", 6.0, 0.0, 0.75, 1.0, 1.5, 0.0, 1.0, 0.1, 0.75],
+	"Stone": ["rock", 1.8, 0.0, 0.7, 0.95, 1.3, 0.3, 1.0, 0.0, 0.7],
+	"Crown": ["brushed", 2.0, 1.0, 0.2, 0.55, 0.8, 0.6, 0.8, 0.0, 0.8],
+	"Blade": ["brushed", 2.0, 1.0, 0.16, 0.5, 0.8, 0.6, 0.6, 0.0, 0.8],
+	"Hide": ["hide", 2.6, 0.0, 0.5, 0.85, 1.0, 0.2, 0.8, 0.1, 0.7],
+	"Skin": ["leather", 3.5, 0.0, 0.42, 0.68, 0.5, 0.0, 0.35, 0.15, 0.8],
+	"Weed": ["leather", 5.0, 0.0, 0.12, 0.42, 0.9, 0.0, 0.25, 0.0, 1.0],
+	"Drowned": ["leather", 3.0, 0.0, 0.2, 0.5, 0.6, 0.0, 0.3, 0.05, 1.0],
+	"Fur": ["wool", 4.0, 0.0, 0.75, 1.0, 0.6, 0.0, 0.7, 0.4, 0.7],
+	"Hair": ["wool", 4.0, 0.0, 0.5, 0.85, 0.5, 0.0, 0.5, 0.35, 0.75],
+	"Mane": ["wool", 3.0, 0.0, 0.7, 1.0, 0.4, 0.0, 0.8, 0.5, 0.7],
+	"Leaf": ["leather", 5.0, 0.0, 0.42, 0.75, 0.8, 0.0, 0.5, 0.1, 0.95],
+	"Hairy": ["wool", 3.0, 0.0, 0.7, 1.0, 0.4, 0.0, 0.8, 0.5, 0.6],
+}
+const FUR := preload("res://assets/real/fur.gdshader")
+const THIN: Array[String] = ["Fur", "Leaf"]
+const HAIR := preload("res://assets/real/hair.gdshader")
+const CARDS := preload("res://assets/real/hair_cards.png")
+const WISP := preload("res://assets/real/wisp.gdshader")
+static var _made: Dictionary = {}
+
+
+static func dress(name: String, tint: Color, masked: bool) -> ShaderMaterial:
+	if not WEARS.has(name):
+		return null
+	var key := "%s%s%s" % [name, tint, masked]
+	if _made.has(key):
+		return _made[key]
+	var w: Array = WEARS[name]
+	var m := ShaderMaterial.new()
+	if name in ["Hair", "Hairy", "Mane"]:
+		if name == "Mane":  # deer brown, never pink in firelight
+			tint = Color(tint.r * 0.92, tint.g, tint.b * 0.64)
+		m.set_shader_parameter("dye", 0.75 if name == "Hair" else 0.55)
+		m.shader = HAIR
+		m.set_shader_parameter("hairs", CARDS)
+		m.set_shader_parameter("tint", Color(tint.r * float(w[9]), tint.g * float(w[9]), tint.b * float(w[9])))
+		_made[key] = m
+		return m
+	m.shader = FUR if name in THIN else SHADER
+	var path := FOLDER + String(w[0])
+	m.set_shader_parameter("picture", load(path + "_c.jpg"))
+	m.set_shader_parameter("bumps", load(path + "_n.jpg"))
+	m.set_shader_parameter("orm", load(path + "_orm.jpg"))
+	m.set_shader_parameter("grime", load(FOLDER + "rust_orm.jpg"))
+	if name == "Fur":  # deer brown, never pink in firelight
+		tint = Color(tint.r * 0.92, tint.g, tint.b * 0.64)
+	var a: Color = AVERAGE[w[0]].srgb_to_linear()
+	m.set_shader_parameter("average", Vector3(a.r, a.g, a.b))
+	m.set_shader_parameter("dents", load(FOLDER + "rock_n.jpg"))
+	m.set_shader_parameter("dented", 0.22 if w[0] == "steel" else 0.0)
+	m.set_shader_parameter("tint", Color(tint.r * float(w[9]), tint.g * float(w[9]), tint.b * float(w[9])))
+	m.set_shader_parameter("tile", w[1])
+	m.set_shader_parameter("metal", w[2])
+	m.set_shader_parameter("rough", Vector2(w[3], w[4]))
+	m.set_shader_parameter("bump", w[5])
+	m.set_shader_parameter("worn_amount", w[6])
+	m.set_shader_parameter("dirt_amount", w[7])
+	m.set_shader_parameter("fuzz", w[8])
+	m.set_shader_parameter("masked", masked)
+	if name == "Verdigris":  # rubbed edges show the bronze under the green
+		m.set_shader_parameter("worn_color", Color(0.72, 0.5, 0.26))
+	elif float(w[2]) < 0.5:
+		m.set_shader_parameter("worn_color", Color(tint.lightened(0.25), 1.0))
+	_made[key] = m
+	return m

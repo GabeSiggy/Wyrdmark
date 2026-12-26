@@ -43,7 +43,7 @@ func _make_model() -> CharacterModel:
 	if data.inert:
 		return BarrowPropModel.new().build(data)
 	if data.rigged_model != null:
-		return RiggedTrashModel.new().build(data)
+		return (RealTrashModel.new() if data.weapon_tip > 0.0 else RiggedTrashModel.new()).build(data)
 	return TrashModel.new().build(data)
 
 

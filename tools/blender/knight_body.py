@@ -2,9 +2,12 @@
 dragon helm, with winged shoulders, scale mail, claws and a runed glaive.
 
 heroes.py uses this. The body is the shared human one; only the class's own gear is here.
+
+What each design is meant to feel like, and what to keep: art/design-notes/classes.md
 """
 import math
 
+import flesh
 from figure import *  # noqa: F403
 from kit import mix, paint, shade
 
@@ -14,6 +17,10 @@ OLD_BONE = paint(.80, .77, .68, "bone")
 MANE = paint(.17, .18, .22, "hairy")
 MANE_LIGHT = paint(.40, .43, .50, "hairy")
 GRIM = (.42, .46, .50)
+CAPE = (.66, .86, .82)  # old green-grey cloth, so that it parts from the black steel
+
+
+TALL = 2.02
 
 
 def materials():
@@ -25,15 +32,46 @@ def bones(b):
 
 
 def skull(s, c, out, up, r, bones_):
-    """A small horned skull with cold light in its eyes."""
+    """A small horned skull with cold light deep in its eyes."""
     c, out, up = V(c), V(out).normalized(), V(up).normalized()
+    up = (up - out * up.dot(out)).normalized()
     side = up.cross(out).normalized()
-    s.ball(c, r, bones_, OLD_BONE, seg=8, rows=5, squash=(1, 1, 1), axis=up)
-    s.loft([{"at": c + out * r * a - up * r * b, "rx": r * w, "ry": r * h, "side": side, "front": up, "bones": bones_} for a, b, w, h in ((.2, .45, .62, .45), (.75, .60, .50, .38), (1.05, .72, .36, .26), (1.12, .78, .20, .12))], seg=8, color=shade(OLD_BONE, .9))
+
+    def bump(d, x, y, z, w):
+        q = V((x, y, z)).normalized()
+        return math.exp(-((d - q).length / w) ** 2)
+    nu, nv = 26, 20
+    rows = []
+    for j in range(nv + 1):
+        b = -math.pi / 2 + math.pi * j / nv
+        row = []
+        for i in range(nu):
+            a = 2 * math.pi * i / nu
+            d = V((math.cos(b) * math.sin(a), math.cos(b) * math.cos(a), math.sin(b)))  # side, out, up
+            m = V((abs(d.x), d.y, d.z))
+            k = 1.0 + .16 * max(0, -d.y) + .10 * max(0, d.z)
+            k -= .20 * max(0, -d.z) * (1 - max(0, d.y))                    # narrow under the brain
+            k += .62 * bump(m, 0, .72, -.70, .42)                          # the long jaw
+            k -= .10 * bump(m, .62, .35, -.50, .30)                        # hollow cheeks
+            k += .15 * bump(m, .62, .72, -.18, .20)                        # cheekbones
+            k += .13 * bump(m, .34, .90, .36, .24)                         # brows
+            k -= .46 * bump(m, .36, .92, .05, .185)                        # eyes
+            k -= .24 * bump(m, .05, .92, -.32, .10)                        # nose
+            tooth = max(0, 1 - abs(d.z + .72) / .10) * max(0, d.y - .25)
+            k -= .16 * tooth * (abs(math.sin(a * 13)) < .38)
+            p = c + (side * (d.x * .80) + out * (d.y * .92) + up * d.z) * (r * k)
+            row.append(s.point(p, bones_))
+        rows.append(row)
+    for j in range(nv):
+        for i in range(nu):
+            q = (i + 1) % nu
+            b, a = -math.pi / 2 + math.pi * (j + .5) / nv, 2 * math.pi * (i + .5) / nu
+            m = V((abs(math.cos(b) * math.sin(a)), math.cos(b) * math.cos(a), math.sin(b)))
+            dark = max(bump(m, .36, .92, .05, .17), bump(m, .05, .92, -.32, .09))
+            s.face([rows[j][i], rows[j][q], rows[j + 1][q], rows[j + 1][i]], shade(OLD_BONE, 1.0 - .92 * min(1, dark * 1.3)), "Detail")
     for sg in (-1, 1):
-        s.ball(c + out * r * .80 + side * sg * r * .42 + up * r * .06, r * .27, bones_, (.03, .03, .04), seg=6, rows=4)
-        s.ball(c + out * r * .92 + side * sg * r * .42 + up * r * .06, r * .14, bones_, WHITE, mat="GlowGrave", seg=5, rows=3)
-        s.tube([c + side * sg * r * .75 + up * r * .5, c + side * sg * r * 1.5 + up * r * .9, c + side * sg * r * 1.75 + up * r * 1.7], [r * .26, r * .20, r * .02], bones_, color=shade(OLD_BONE, .75), seg=5)
+        s.ball(c + out * r * .56 + side * sg * r * .26 + up * r * .06, r * .085, bones_, WHITE, mat="GlowGrave", seg=5, rows=3)
+        s.tube([c + side * sg * r * .66 + up * r * .5, c + side * sg * r * 1.25 + up * r * .72, c + side * sg * r * 1.62 + up * r * 1.15, c + side * sg * r * 1.60 + up * r * 1.85], [r * .25, r * .20, r * .13, r * .01], bones_, color=shade(OLD_BONE, .62), seg=6)
 
 
 def blade_fin(s, a, b, c, w, bones_, color=MID, thick=.016):
@@ -62,13 +100,13 @@ def helm(s):
     s.tube([V((0, y, z)) for y, z in ((.292, 1.792), (.262, 1.838), (.215, 1.890), (.150, 1.935), (.060, 1.975), (-.060, 1.975), (-.170, 1.920))], [.004, .013, .016, .017, .017, .015, .005], "head", mat="Plate", color=EDGE, seg=5)
     for sx in (-1, 1):
         # Eyes, and the cold fire that trails from them.
-        s.tube([(sx * .022, .152, 1.779), (sx * .044, .148, 1.788), (sx * .068, .132, 1.800), (sx * .088, .104, 1.812)], [.003, .0125, .0115, .002], "head", mat="GlowGrave", seg=6)
+        s.tube([(sx * .020, .166, 1.774), (sx * .044, .162, 1.784), (sx * .070, .144, 1.798), (sx * .094, .110, 1.814)], [.003, .0150, .0140, .002], "head", mat="GlowGrave", seg=6)
         s.tube([(sx * .100, .098, 1.806), (sx * .140, .040, 1.826), (sx * .158, -.030, 1.822), (sx * .172, -.105, 1.856)], [.001, .0085, .0060, .001], "head", mat="GlowGrave", seg=4)
         # Cheek plates that close like jaws, with teeth.
-        s.sheet(lambda u, v, sx=sx: V((sx * (.126 - .012 * v - .094 * u ** 2.2), .020 + .165 * u ** .85 + .030 * u * v, 1.795 - .150 * v + .035 * (1 - v) * (u - .6) - .030 * u * v)), 8, 4, .013, "head", mat="Plate", color=lambda u, v: DARK if v < .3 else MID)
+        s.sheet(lambda u, v, sx=sx: V((sx * (.126 - .012 * v - .112 * u ** 2.2), .020 + .165 * u ** .85 + .030 * u * v, 1.795 - .150 * v + .035 * (1 - v) * (u - .6) - .030 * u * v)), 8, 4, .013, "head", mat="Plate", color=lambda u, v: DARK if v < .3 else MID)
         for k in range(4):
             u = .45 + .16 * k
-            p = V((sx * (.126 - .094 * u ** 2.2), .024 + .165 * u ** .85, 1.782 + .035 * (u - .6)))
+            p = V((sx * (.126 - .112 * u ** 2.2), .024 + .165 * u ** .85, 1.782 + .035 * (u - .6)))
             s.spike(p - Z * .008, p + Z * .020 + Y * .004, .0085, "head", OLD_BONE, seg=4, flat=.8)
         # Long horns that sweep back, ringed near the root, and a lower pair.
         h = [V((sx * .098, .020, 1.905)), V((sx * .150, -.035, 1.965)), V((sx * .180, -.130, 2.005)), V((sx * .172, -.240, 2.035)), V((sx * .140, -.335, 2.100)), V((sx * .120, -.385, 2.185))]
@@ -89,13 +127,18 @@ def helm(s):
 def gorget(s):
     W = lambda p: blend(p.z, [(1.57, "chest"), (1.66, "neck")])  # noqa: E731
     wrap(s, [(1.545, .046), (1.60, .056), (1.655, .064), (1.660, .054)], W, mat="Plate", color=MID, caps=(False, False))
-    for i in range(16):  # a mantle of dark fur
-        a = 360 * i / 16 + 7
-        if abs((a + 180) % 360 - 180) < 34:
-            continue
-        p = on_body(a, 1.555, .046)
+    # A mantle of dark wolf fur: a hide underneath and a great many locks on it.
+    wrap(s, [(1.50, .050), (1.56, .066), (1.615, .058)], "chest", color=shade(MANE, .6), caps=(False, False))
+    for i in range(1300):
+        a = s.rng.uniform(26, 334)
+        low = s.rng.random()
+        clump = math.sin(a * .37) * .5 + math.sin(a * .91 + low * 5) * .5
+        p = on_body(a, 1.625 - .115 * low, .054 + .020 * math.sin(math.pi * low))
         o = V((p.x, p.y, 0)).normalized()
-        s.spike(p - o * .03 + Z * .02, p + o * .060 - Z * .125 * s.rng.uniform(.75, 1.2), .038, "chest", mix(MANE, MANE_LIGHT, s.rng.random() * .7), seg=4, flat=.6, bend=o * .025 + Z * .02)
+        t = V((-o.y, o.x, 0)) * (clump * .022 + s.rng.gauss(0, .010))
+        long = s.rng.uniform(.060, .115) * (1 + .25 * clump)
+        tip = p + o * (.040 + .016 * s.rng.random()) - Z * long + t
+        s.spike(p, tip, s.rng.uniform(.0032, .0062), "chest", mix(shade(MANE, .7), MANE_LIGHT, s.rng.random() ** 1.6 * (.4 + .6 * (1 - low))), seg=3, flat=.6, bend=o * .022 + Z * .014)
 
 
 def chest(s):
@@ -129,7 +172,7 @@ def chest(s):
             v0 = .16 + .155 * i
             s.tube([b(.5 + sx * u, v0 + k) + b(.5 + sx * u, v0 + k).normalized() * 0 + V((0, .010, 0)) for u, k in ((.045, -.05), (.12, .02), (.20, .055), (.29, .06))], [.007, .0125, .0110, .003], torso_w, mat="Plate", color=EDGE, seg=5, flat=.8)
     p = b(.5, .66) + V((0, .010, 0))
-    rune(s, p, X, V((0, -.12, 1)).normalized(), .046, "chest", "GlowGrave", RUNES[2], r=.0078)
+    rune(s, p, X, V((0, -.12, 1)).normalized(), .070, "chest", "GlowGrave", RUNES[2], r=.0066)
     for sx in (-1, 1):
         s.tube([b(.5 + sx * u, v) + V((0, .012, 0)) for u, v in ((.05, .60), (.10, .70), (.16, .72), (.22, .82))], [.002, .0055, .0055, .001], "chest", mat="GlowGrave", seg=4)
 
@@ -141,7 +184,7 @@ def hips(s):
     s.sheet(lambda u, v: V(((u - .5) * (.20 + .06 * v) * (1 - .5 * v ** 5), .196 + .070 * v + .010 * math.sin(u * 9), .975 - .60 * v - .09 * (1 - abs(u - .5) * 2) * v ** 4 + .035 * math.sin(u * 19) * v ** 8)), 7, 7, .010, fw, mat="Main")
     for sx in (-1, 1):
         s.tube([V((sx * (.100 + .028 * v) * (1 - .5 * v ** 5), .200 + .070 * v, .975 - .60 * v)) for v in (k / 6 for k in range(7))], .0055, fw, mat="Metal", color=GRIM, seg=4)
-    rune(s, (0, .243, .76), X, V((0, -.12, 1)).normalized(), .046, "robe_f", "GlowGrave", RUNES[1], r=.0070)
+    rune(s, (0, .243, .76), X, V((0, -.12, 1)).normalized(), .066, "robe_f", "GlowGrave", RUNES[1], r=.0058)
     for n, f, sx in SIDES:
         th = "thigh_" + n
         for i in range(3):  # hip plates like folded wing blades
@@ -152,16 +195,21 @@ def hips(s):
             blade_fin(s, f(p), f(p + d * .085 - Z * .15), f(p + d * .055 - Z * (.36 - .03 * i)), f(t * .150), {"hips": .5, th: .5}, LIGHT if i % 2 else MID)
 
 
+def greave(v):
+    """How wide a shin plate is on the way down: snug below the knee, full at the calf, slim at the ankle."""
+    return .082 + .016 * math.sin(math.pi * min(1, v * 1.7)) - .026 * v ** 1.5
+
+
 def limbs(s):
     sleeve(s, [(-.12, .070), (.1, .078), (.5, .072), (.9, .060), (1.1, .060), (1.5, .060), (1.9, .044)], color=GREY)
-    trousers(s, mat="Main", color=shade(GREY, .8))
+    trousers(s, mat="Main", color=shade(GREY, .8), slim=.84)
     for n, f, sx in SIDES:
         th, sn, ft = "thigh_" + n, "shin_" + n, "foot_" + n
         s.sheet(lambda u, v: f(V((.120 + .012 * v, .028, 0)) + V((math.sin(math.radians(-100 + 200 * u)) * (.106 - .014 * v), math.cos(math.radians(-100 + 200 * u)) * (.120 - .014 * v), .80 - .20 * v - .03 * (1 - abs(2 * u - 1)) * v))), 9, 3, .010, th, mat="Plate", color=lambda u, v: MID if v < .8 else EDGE)
         k0 = f(V((.135, .052, .535)))
         s.ball(k0 + V((0, .036, 0)), .070, {th: .5, sn: .5}, LIGHT, mat="Plate", seg=10, rows=6, squash=(1.0, .85, 1.0))
         blade_fin(s, k0 + V((0, .085, -.03)), k0 + V((0, .150, .06)), k0 + V((0, .145, .185)), (.095, 0, 0), {th: .4, sn: .6}, LIGHT)
-        s.sheet(lambda u, v: f(V((.140 + .015 * v, .012 - .030 * v, 0)) + V((math.sin(math.radians(-165 + 330 * u)) * (.094 - .028 * v), math.cos(math.radians(-165 + 330 * u)) * (.106 - .030 * v) + .030 * max(0, 1 - abs(u - .5) * 6), .475 - .335 * v))), 10, 3, .010, sn, mat="Plate", color=lambda u, v: EDGE if abs(u - .5) < .05 else MID)
+        s.sheet(lambda u, v: f(V((.140 + .015 * v, .012 - .030 * v, 0)) + V((math.sin(math.radians(-165 + 330 * u)) * greave(v), math.cos(math.radians(-165 + 330 * u)) * (greave(v) * 1.12) + .030 * max(0, 1 - abs(u - .5) * 6), .475 - .335 * v))), 10, 3, .010, sn, mat="Plate", color=lambda u, v: EDGE if abs(u - .5) < .05 else MID)
         for i in range(2):  # spurs on the calf
             p = f(V((.150, -.085, .40 - .11 * i)))
             blade_fin(s, p, p + V((sx * .02, -.075, .03)), p + V((sx * .03, -.120, .125 - .02 * i)), (0, .01, .075), sn, DARK)
@@ -179,7 +227,8 @@ def limbs(s):
         for i in range(3):  # fins along the forearm
             p = f(along(1.30 + .20 * i)) + o * .062
             blade_fin(s, p, p + o * .070 + Z * .050, p + o * (.085 - .015 * i) + Z * .165, f(D2) * .090, "fore_" + n, DARK if i % 2 else MID)
-    hands(s, "Plate", MID)
+    hands(s, "Leather", (.16, .13, .12), puff=.002)
+    flesh.finger_plates(s, (MID, EDGE))
 
 
 def shoulders(s):
@@ -211,33 +260,10 @@ def wings(s):
             x = .012 + u * (.195 + .19 * min(1, v * 1.2) ** .8)
             y = -.155 - .035 * min(1, v * 4) - .15 * v + .085 * u ** 2.2 + .020 * math.cos(u * math.pi * 6) * min(1, v * 2)
             return V((sx * x, y, z))
-        s.sheet(at, 12, 6, .010, w, mat="Main", color=lambda u, v: shade(WHITE, 1.0 - .45 * v), under=shade(WHITE, .45))
+        s.sheet(at, 12, 6, .010, w, mat="Trim", color=lambda u, v: shade(CAPE, 1.0 - .40 * v), under=shade(CAPE, .5))
         for k in range(4):
             pts = [at(k / 3 if k else .015, v / 7) + V((0, -.010, 0)) for v in range(8)]
             s.tube(pts + [pts[-1] + (pts[-1] - pts[-2]) * .35], [.013, .013, .012, .011, .010, .009, .008, .006, .001], w, mat="Metal", color=shade(GRIM, .75), seg=5)
-
-
-def glaive(h):
-    s = part("weapon_barrow_knight")
-    G = PALM
-    h["pole"](s, -.66, .40, .0185, (.16, .15, .17), bend=.0)
-    for k in range(9):
-        h["ring"](s, -.30 + .066 * k, .0225, .008, DARK_LEATHER if k % 2 else LEATHER, "Detail")
-    for y in (-.62, .33, .39):
-        h["ring"](s, y, .028, .012, GRIM)
-    s.loft([{"at": G + V((0, y, 0)), "rx": r, "ry": r, "side": X, "front": Z, "bones": "weapon"} for y, r in ((-.65, .024), (-.68, .026), (-.74, .016), (-.82, .001))], seg=6, color=GRIM, mat="Metal")
-    # The blade: one long curved edge, a hook at the back, runes along the middle.
-    h["sword"](s, [(.40, .030, .034, .015), (.46, .052, .070, .017), (.58, .046, .100, .016), (.80, .050, .098, .015), (1.02, .052, .104, .014), (1.22, .046, .094, .012), (1.38, .022, .070, .009), (1.52, -.030, .036, .002)], "Weapon", (.40, .47, .50), (.86, .97, .96))
-    for y0, dy, z1 in ((.60, -.050, .175), (.92, .045, .130)):
-        s.tube([G + V((0, y0, .034)), G + V((0, y0 + dy * .2, .090)), G + V((0, y0 + dy + .05, z1))], [.028, .018, .002], "weapon", mat="Weapon", color=(.60, .70, .72), seg=4, flat=.5)
-    for k in range(5):
-        for sx in (-1, 1):
-            rune(s, G + V((sx * .0155, .60 + k * .145, -.022)), Z, Y, .033, "weapon", "FocusGrave", RUNES[k % 4], r=.0050)
-    # A dragon's jaw holds it.
-    for sg in (-1, 1):
-        s.tube([G + V((0, .37, sg * .012)), G + V((0, .385, sg * .075)), G + V((0, .44, sg * .125)), G + V((0, .53, sg * .135))], [.022, .021, .014, .002], "weapon", mat="Metal", color=GRIM, seg=6)
-    for sx in (-1, 1):
-        skull(s, G + V((sx * .024, .405, 0)), (sx, .15, 0), Y, .036, "weapon")
 
 
 def build(h):
@@ -249,7 +275,6 @@ def build(h):
     limbs(s)
     shoulders(s)
     wings(s)
-    glaive(h)
 
 
 def pose(name, p, t):

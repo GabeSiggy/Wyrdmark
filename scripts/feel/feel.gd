@@ -40,11 +40,12 @@ func _on_dealt_damage(hit: HitInfo, target: EnemyBase) -> void:
 	if target.model != null:
 		target.model.hit_react(tuning.big_hit_freeze_seconds if big else tuning.hit_freeze_seconds, tuning.hit_pop * (1.5 if big else 1.0))
 	if big:
-		add_shake(tuning.big_hit_shake)
+		add_shake(tuning.big_hit_shake + player.model.weapon.look.shake)
+	player.model.weapon.hit(target.center(), big)
 
 
 func _on_ability_used(_a: AbilityData) -> void:
-	Sfx.play(player.get_parent(), ClassData.of(Game.player_class).release_sound, player.hand_position(), tuning.cast_volume_db)
+	Sfx.play(player.get_parent(), player.model.weapon.look.swing_sound, player.hand_position(), tuning.swing_volume_db)
 
 
 func _on_damaged(amount: float) -> void:

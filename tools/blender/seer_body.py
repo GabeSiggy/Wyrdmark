@@ -2,17 +2,20 @@
 
 heroes.py uses this. It changes the shared figure to this body, then adds the head, the legs, the
 hair, beards and face paint that fit it, and the class outfit. "Skin" is its fur.
+
+What each design is meant to feel like, and what to keep: art/design-notes/classes.md
 """
 import math
 
 import figure
+import flesh
 
 figure.fit(shoulder=(.285, .015, 1.50), elbow=(.425, -.03, 1.215), wrist=(.505, .06, .965), grip=.095,
     torso=[(.92, .182, .148, -.005), (1.02, .196, .160, 0), (1.12, .204, .172, .010), (1.22, .226, .186, .014), (1.34, .262, .202, .010),
         (1.45, .272, .196, -.004), (1.53, .236, .176, -.012), (1.585, .165, .150, .006), (1.62, .125, .130, .030)],
     hip=(.130, 0, .95), knee=(.172, .105, .635), ankle=(.180, -.105, .335))
 from figure import *  # noqa: E402,F403
-from mathutils import Matrix  # noqa: E402
+from mathutils import Matrix, noise  # noqa: E402
 
 from kit import material, mix, of, paint, shade  # noqa: E402
 
@@ -21,7 +24,7 @@ MOSS = paint(.30, .42, .16, "hairy")
 MOSS_LIGHT = paint(.50, .60, .24, "hairy")
 ANTLER = paint(.66, .54, .38, "bone")
 HOOF = paint(.17, .14, .12, "bone")
-SLAB = paint(.52, .54, .50, "stone")
+SLAB = paint(.56, .62, .62, "stone")
 BERRY = (.72, .10, .08)
 
 # The head as a path from the back of the skull to the nose: forward, height, half width, half height.
@@ -29,8 +32,16 @@ SKULL = [(-.035, 1.775, .040, .045), (.010, 1.790, .080, .082), (.075, 1.795, .0
     (.275, 1.695, .056, .058), (.345, 1.652, .051, .052), (.390, 1.625, .049, .046), (.415, 1.610, .034, .030)]
 
 
+# Broad and heavy on purpose, so only the head, the waist and the legs change.
+figure.hugs = ("upper_", "fore_")  # a stag's legs are its own
+PROPORTIONS_OF_ITS_OWN = {"eye": None, "own_legs": True, "sit": (-.062, 0, -.055), "chest": (1.02, .94, 1.0), "spine": (.86, .84, 1.0), "head": (.88, .88), "beard": (.88, .88), "thigh_": (1.24, .84), "shin_": (1.20, .92), "foot_": (1.0, .92)}
+
+
+TALL = 2.08
+
+
 def materials():
-    return {"Skin": material("Fur"), "GlowLeaf": material("GlowLeaf", (.55, 1, .4), glow=(.45, .95, .3), paint=False)}
+    return {"Skin": material("Fur"), "Mane": material("Mane"), "GlowLeaf": material("GlowLeaf", (.55, 1, .4), glow=(.45, .95, .3), paint=False)}
 
 
 def bones(b):
@@ -117,7 +128,7 @@ def head(s):
             a = 2 * math.pi * (i + .5 * (row % 2)) / 15
             d = V((math.sin(a), math.cos(a), 0))
             p = V((0, y, z)) + V((d.x * r, d.y * r * 1.05, 0))
-            s.spike(p - d * .02 + Z * .02, p + d * .045 - Z * ln * s.rng.uniform(.7, 1.3), .025, NW, shade(WHITE, s.rng.uniform(.62, .92) + (.12 if d.y > .5 else 0)), mat="Skin", seg=4, flat=.55, bend=d * .015)
+            s.spike(p - d * .02 + Z * .02, p + d * .045 - Z * ln * s.rng.uniform(.7, 1.3), .025, NW, shade(WHITE, s.rng.uniform(.62, .92) + (.12 if d.y > .5 else 0)), mat="Mane", seg=4, flat=.55, bend=d * .015)
 
 
 def legs(s):
@@ -125,15 +136,15 @@ def legs(s):
         th, sn, ft = "thigh_" + n, "shin_" + n, "foot_" + n
         w = lambda p, th=th, sn=sn, ft=ft: blend(-p.z, [(-1.02, "hips"), (-.86, th), (-.70, th), (-.58, sn), (-.40, sn), (-.29, ft), (9, ft)])  # noqa: E731
         s.loft([{"at": f((x, y, z)), "rx": a, "ry": b, "side": X, "front": Y, "bones": w, "color": shade(WHITE, c)} for z, x, y, a, b, c in (
-            (1.00, .085, -.01, .098, .125, 1), (.90, .128, .010, .118, .142, 1), (.78, .150, .055, .112, .128, 1), (.66, .168, .090, .088, .096, .95), (.56, .175, .045, .070, .082, .9), (.45, .180, -.040, .054, .066, .8),
+            (1.00, .085, -.01, .092, .100, 1), (.90, .124, -.004, .100, .102, 1), (.78, .148, .024, .094, .094, 1), (.66, .168, .082, .086, .090, .95), (.56, .175, .045, .070, .082, .9), (.45, .180, -.040, .054, .066, .8),
             (.36, .180, -.100, .046, .062, .7), (.29, .180, -.088, .040, .044, .6), (.20, .179, -.052, .036, .040, .5), (.12, .178, -.018, .043, .050, .45), (.085, .178, .0, .046, .056, .4))], seg=11, mat="Skin")
         # Shaggy hair on the thigh, the hock and above the hoof.
-        for z, x, y, r, ln, cnt in ((.93, .135, .015, .125, .15, 9), (.82, .148, .045, .118, .15, 9), (.71, .163, .080, .098, .14, 10), (.60, .173, .065, .080, .12, 9), (.17, .178, -.030, .040, .115, 9)):
+        for z, x, y, r, ln, cnt in ((.60, .173, .065, .080, .12, 9), (.17, .178, -.030, .040, .115, 9)):
             for i in range(cnt):
                 a = 2 * math.pi * i / cnt + z * 9
                 d = V((math.sin(a), math.cos(a), 0))
                 p = f((x, y, z)) + d * r * .86
-                s.spike(p, p + d * .032 + V((0, -.02, -ln * s.rng.uniform(.8, 1.2))), .034 if z > .3 else .020, w, shade(WHITE, s.rng.uniform(.72, 1.05) * (1 if z > .3 else .8)), mat="Skin", seg=4, flat=.55, bend=d * .012)
+                s.spike(p, p + d * .032 + V((0, -.02, -ln * s.rng.uniform(.8, 1.2))), .034 if z > .3 else .020, w, shade(WHITE, s.rng.uniform(.72, 1.05) * (1 if z > .3 else .8)), mat="Mane", seg=4, flat=.55, bend=d * .012)
         for k in (-1, 1):  # a split hoof
             s.loft([{"at": f((.178 + k * .022, y, z)), "rx": a, "ry": b, "side": X, "front": Y, "bones": ft} for z, y, a, b in ((.105, .004, .018, .040), (.080, .012, .022, .052), (.030, .028, .025, .068), (.0, .036, .026, .074))], seg=8, color=HOOF, power=2.4)
         s.spike(f((.180, -.105, .37)), f((.180, -.165, .31)), .028, sn, shade(WHITE, .7), mat="Skin", seg=5)
@@ -237,26 +248,46 @@ def class_head():
 def class_outfit():
     """Moss and leaves over bark, a kilt that leaves the legs free, and a rune stone on the back."""
     s = part("outfit_ogham_seer")
-    wrap(s, [(.94, .012), (1.12, .014), (1.34, .014), (1.50, .016), (1.585, .010)], mat="Skin", color=shade(WHITE, .95))
-    sleeve(s, [(-.12, .104), (.10, .118), (.35, .108), (.7, .086), (1.0, .072), (1.35, .078), (1.7, .062), (1.98, .048)], mat="Skin")
-    for t, cnt in ((.45, 8), (.95, 7), (1.30, 7)):  # tufts on the arms
+    # Its own bare back, chest and arms.
+    arms = ("hips", "spine", "chest", "neck", "upper", "fore", "hand")
+    flesh.wear(s, lambda w, p: sum(v for k, v in w.items() if k.split("_")[0] in arms) > .6, "Skin", shade(WHITE, .95))
+    for t, cnt in ((.98, 6), (1.35, 6)):  # tufts at the elbows
         for n, f, sx in SIDES:
             c, d = along(t), (D1 if t < 1 else D2)
             for i in range(cnt):
-                a = 2 * math.pi * i / cnt
+                a = math.radians(100 + 160 * i / (cnt - 1))
                 o = (Y * math.cos(a) + d.cross(Y).normalized() * math.sin(a))
-                p = c + o * (.080 if t < .8 else .062)
-                s.spike(f(p), f(p + o * .030 + d * .085), .026, "upper_" + n if t < .9 else "fore_" + n, shade(WHITE, s.rng.uniform(.72, 1.05)), mat="Skin", seg=4)
+                p = c + o * .045
+                s.spike(f(p), f(p + o * .022 + d * .075), .020, "upper_" + n if t < .9 else "fore_" + n, shade(WHITE, s.rng.uniform(.72, 1.05)), mat="Mane", seg=4)
     # A robe in the dye colour, open on the right, over the left shoulder.
-    s.sheet(lambda u, v: on_body(-150 + 250 * u, 1.02 + .52 * v - .24 * max(0, u - .55) * v, .030), 18, 7, .012, torso_w, mat="Main")
-    skirt(s, 1.06, .60, .105, off=.034, tears=.10, split=.05, pleats=8, hem=LEAF_LIGHT, hem_mat="Detail")
-    skirt(s, 1.07, .80, .080, mat="Trim", off=.052, tears=.13, color=shade(WHITE, 1.25), split=.12, pleats=7)
+    def robe(u, v, more=0.0):
+        a, z = -150 + 250 * u, 1.02 + .52 * v - .24 * max(0, u - .55) * v
+        tuck = min(1, max(0, (z - 1.03) / .07))  # the end is pulled in under the belt
+        return on_body(a, z, .018 + (.022 + more + folds(a, z, .016)) * tuck)
+    s.sheet(robe, 60, 12, .010, torso_w, mat="Main")
+    s.tube([robe(k / 40, 1.0, .006) for k in range(41)], .0065, torso_w, mat="Detail", color=LEAF_LIGHT, seg=5)  # its sewn edge
+    s.tube([robe(1.0, k / 12, .006) for k in range(13)], .0065, torso_w, mat="Detail", color=LEAF_LIGHT, seg=5)
+    for k in range(13):  # leather lacing down the front
+        z = 1.09 + .026 * k
+        s.tube([on_body(-7, z, .060), on_body(0, z + .013, .066), on_body(7, z + .026, .060)], .0032, torso_w, mat="Leather", color=paint(.42, .28, .16, "leather"), seg=4)
+        s.tube([on_body(7, z, .060), on_body(0, z + .013, .064), on_body(-7, z + .026, .060)], .0032, torso_w, mat="Leather", color=paint(.42, .28, .16, "leather"), seg=4)
+    strap = lambda u, v, more=0.0: on_body(-52 + 118 * u, 1.10 + .34 * u + .046 * (v - .5), .060 + more)  # noqa: E731
+    s.sheet(strap, 14, 2, .008, torso_w, mat="Leather", color=paint(.36, .23, .13, "leather"))
+    for v in (.12, .88):  # stitches
+        for k in range(34):
+            s.tube([strap(k / 34, v, .0095), strap((k + .55) / 34, v, .0095)], .0016, torso_w, color=ROPE, seg=3)
+    for k in (.22, .42, .62):  # little bottles and bundles of herbs on the strap
+        p = strap(k, .5, .022)
+        s.ball(p - Z * .012, .017, "chest", paint(.30, .42, .30, "bone"), seg=9, rows=6, squash=(1, .8, 1.35))
+        s.tube([p + Z * .010, p + Z * .022], .0065, "chest", color=ROPE, seg=6)
+    skirt(s, 1.06, .60, .130, off=.040, tears=.10, split=.05, pleats=8, hem=LEAF_LIGHT, hem_mat="Detail")
+    skirt(s, 1.07, .80, .110, mat="Trim", off=.058, tears=.13, color=shade(WHITE, 1.25), split=.12, pleats=7)
     for i, (x, z1) in enumerate(((-.075, .52), (0, .42), (.075, .55))):  # long leaves in front
         s.leaf((x, .212, 1.03), (x * 1.5, .315, z1), .062, Y, lambda p: blend(-p.z, [(-1.04, "hips"), (-.9, "robe_f"), (9, "robe_f")]), mix(LEAF, LEAF_LIGHT, .3 * i), curl=.02)
-    belt(s, 1.045, paint(.30, .22, .14, "wood"), None, h=.042, off=.050)
-    wrap(s, [(1.030, .058), (1.036, .068), (1.052, .068), (1.058, .058)], "hips", color=ROPE)
-    s.ball((0, .236, 1.045), .046, "hips", SLAB, seg=9, rows=6, squash=(1.1, .5, 1.1))
-    rune(s, (0, .262, 1.045), X, Z, .026, "hips", "GlowLeaf", RUNES[2], r=.0055)
+    belt(s, 1.045, paint(.30, .22, .14, "wood"), None, h=.042, off=.062)
+    wrap(s, [(1.030, .068), (1.036, .080), (1.052, .080), (1.058, .068)], "hips", color=ROPE)
+    s.ball((0, .248, 1.045), .046, "hips", SLAB, seg=9, rows=6, squash=(1.1, .5, 1.1))
+    rune(s, (0, .274, 1.045), X, Z, .026, "hips", "GlowLeaf", RUNES[2], r=.0055)
     # Moss and leaves on the shoulders, thickest at the back.
     for row, (z, off, ln, cnt) in enumerate(((1.42, .040, .19, 20), (1.49, .048, .17, 20), (1.555, .048, .13, 17))):
         for i in range(cnt):
@@ -267,7 +298,12 @@ def class_outfit():
                 continue
             q = p + o * .070 - Z * ln * s.rng.uniform(.8, 1.2)
             if i % 2:
-                s.leaf(p + Z * .02, q, .052, o, "chest", mix(LEAF, LEAF_LIGHT, s.rng.random() * .8 + .06 * row), curl=.018)
+                for _ in range(9):  # a thick cloak of small leaves
+                    a2 = a + s.rng.uniform(-14, 14)
+                    p2 = on_body(a2, z + s.rng.uniform(-.085, .035), off + s.rng.uniform(.012, .045))
+                    o2 = V((p2.x, p2.y, 0)).normalized()
+                    way = (o2 * .55 - Z + V((-o2.y, o2.x, 0)) * s.rng.uniform(-.55, .55)).normalized()
+                    s.leaf(p2, p2 + way * s.rng.uniform(.060, .105), s.rng.uniform(.017, .027), (o2 + Z * .5).normalized(), "chest", mix(LEAF, LEAF_LIGHT, s.rng.random() * .8 + .06 * row), curl=.008)
             else:
                 s.spike(p - o * .02 + Z * .03, q, .050, "chest", mix(MOSS, MOSS_LIGHT, s.rng.random()), seg=5, bend=o * .03)
     for n, f, sx in SIDES:  # bark plates on the shoulders with toadstools
@@ -278,22 +314,43 @@ def class_outfit():
             p = f(SH + V((x, y, z)))
             s.tube([p - Z * .05, p], .008, "pauldron_" + n, color=BONE, seg=5)
             s.loft([{"at": p + Z * h * r, "rx": k * r, "ry": k * r, "side": X, "front": Y, "bones": "pauldron_" + n} for h, k in ((-.1, .4), (-.05, 1), (.35, .85), (.65, .35))], seg=8, color=(.66, .30, .14))
-    # The standing stone.
-    at, up = V((0, -.300, 1.43)), V((0, -.10, 1)).normalized()
-    ax = Matrix((X, up.cross(X).normalized(), up)).transposed()
-    s.box(at, (.250, .085, .56), axes=ax, bones="chest", color=SLAB, taper=.78, bevel=.35)
-    s.box(at + up * .315 + X * .012, (.170, .070, .10), axes=ax, bones="chest", color=shade(SLAB, .95), taper=.55, bevel=.4)
-    back = ax.col[1] * (-1 if ax.col[1].y > 0 else 1)
-    s.tube([at + up * h + back * .046 for h in (-.23, .29)], .0075, "chest", mat="GlowLeaf", seg=4)
-    for i, (h, w, sg) in enumerate(((-.17, .06, 1), (-.13, .06, 1), (-.05, .075, -1), (-.01, .075, -1), (.03, .075, -1), (.11, .09, 0), (.19, .055, 1), (.23, .055, 1))):
+    # The standing stone, with a hole you can see the sky through. It leans, so that its head clears the mane
+    # and shows from the front, the side and the back.
+    lean = Matrix.Rotation(math.radians(-24), 3, "Y")
+    up = (lean @ V((0, -.10, 1))).normalized()
+    side = (lean @ X).normalized()
+    back = side.cross(up) if side.cross(up).y < 0 else up.cross(side)
+    at = V((-.070, -.300, 1.45))
+    hole = at + up * .250
+    around, across = 72, 14
+
+    def stone(i, k, face):
+        t = TAU * i / around
+        x, y = math.sin(t), math.cos(t)
+        # From the hole to the outline of a tall stone: a round head, then a long foot.
+        r = 1 / ((abs(x) / .135) ** 4 + (abs(y) / (.135 if y > 0 else .565)) ** 4) ** .25
+        r *= 1 + .014 * math.sin(t * 5 + 1) + .010 * math.sin(t * 13)
+        v = k / across
+        belly = .046 * max(0, 1 - (2 * v - 1) ** 10) ** .5 + .0025 * math.sin(t * 9 + v * 7)
+        return hole + (side * x + up * y) * (.056 + (r - .056) * v) + back * face * belly
+    for face in (1, -1):
+        grid = [[s.point(stone(i, k, face), "chest") for i in range(around)] for k in range(across + 1)]
+        for k in range(across):
+            for i in range(around):
+                q = [grid[k][i], grid[k][(i + 1) % around], grid[k + 1][(i + 1) % around], grid[k + 1][i]]
+                spot = stone(i, k, face)
+                lichen = noise.noise(spot * 16) > .30
+                s.face(q[::-1] if face * side.cross(up).dot(back) < 0 else q, mix(SLAB, MOSS_LIGHT, .45) if lichen else shade(SLAB, 1.10 + .25 * noise.noise(spot * 9)), "Detail")
+    # Ogham down its face: cut dark, with only the strokes lit.
+    s.tube([at + up * h + back * .047 for h in (-.26, .15)], .0050, "chest", color=shade(SLAB, .25), seg=5)
+    for h, w, sg in ((-.22, .05, 1), (-.185, .05, 1), (-.11, .06, -1), (-.075, .06, -1), (-.04, .06, -1), (.03, .065, 0), (.10, .05, 1)):
         a, b = (-w, w) if sg == 0 else (0, sg * w)
-        s.tube([at + up * h + back * .046 + X * a, at + up * h + back * .046 + X * b], .0070, "chest", mat="GlowLeaf", seg=4)
+        s.tube([at + up * h + back * .047 + side * a, at + up * h + back * .047 + side * b], .0058, "chest", mat="GlowLeaf", seg=4)
     for z in (1.27, 1.52):  # ropes that hold it
-        s.tube([on_body(a, z, .062) if abs(a - 180) > 28 else V((math.sin(math.radians(a)) * .30, -.352, z)) for a in range(70, 291, 20)], .013, "chest", color=ROPE, seg=6)
+        s.tube([on_body(a, z, .062) if abs(a - 180) > 28 else at + up * (z - 1.42) + side * math.sin(math.radians(a)) * .30 + back * (.060 if abs(math.sin(math.radians(a))) < .4 else -.02) for a in range(70, 291, 20)], .013, "chest", color=ROPE, seg=6)
     for i in range(9):
-        p = at + up * (.32 - .02 * abs(i - 4)) + X * (.026 * (i - 4))
+        p = hole + up * (.125 - .010 * abs(i - 4)) + side * (.022 * (i - 4))
         s.spike(p + Z * .03, p + back * .05 - Z * s.rng.uniform(.07, .16), .030, "chest", mix(MOSS, MOSS_LIGHT, s.rng.random()), seg=4, bend=back * .02)
-    hands(s, size=1.12)
     for i in range(4):  # wraps on the forearms
         t = 1.50 + .10 * i
         sleeve(s, [(t - .035, .062 - .004 * i), (t - .030, .073 - .004 * i), (t + .030, .071 - .004 * i), (t + .035, .060 - .004 * i)], mat="Detail", color=shade(LINEN, 1 - .1 * (i % 2)), seg=10)
@@ -304,7 +361,12 @@ def refit():
     q = Matrix.Rotation(math.radians(-12), 3, "X")
     for name in ("head_circlet", "head_jarl_helm", "head_unwritten_crown"):
         s = parts[name]
-        s.verts = [V((0, .070, 1.790)) + q @ (V(((p.x * .98), (p.y - .026) * .90, p.z - 1.815))) for p in s.verts]
+        s.each(lambda p: V((0, .070, 1.790)) + q @ V((p.x * .98, (p.y - .026) * .90, p.z - 1.815)))
+
+
+# How long the coat is, hairs per square metre, and which way they lie (None: down the limb).
+COAT = {"head": (.013, 34000, (0, -.85, -.25)), "neck": (.034, 11000, (0, .1, -1)), "chest": (.030, 0, None), "upper_": (.024, 13000, None), "fore_": (.019, 15000, None),
+    "hand_": (.008, 14000, None), "thigh_": (.014, 12000, None), "shin_": (.017, 15000, None), "foot_": (.016, 13000, (0, 0, -1))}
 
 
 def build(h):
@@ -316,6 +378,8 @@ def build(h):
     refit()
     class_head()
     class_outfit()
+    for name in ("body_head", "body_legs", "outfit_ogham_seer"):
+        parts[name].coats.append({"mat": "Skin", "zones": COAT} | ({"bald": lambda p: p.z > .84} if name == "body_legs" else {}))
 
 
 def pose(name, p, t):
@@ -329,3 +393,10 @@ def pose(name, p, t):
             f = tuple(p[n]) + (0,) * (4 - len(p[n]))
             p[n] = (f[0], f[1], f[2] * .55, f[3])
     return p
+
+
+def clips(m, seq, twist):
+    """Motions only this class has."""
+    # A two-handed sweep of the staff that slings the stones off its crown.
+    m.clip("staff_sling", .66, seq("staff", [(0, {}), (.10, {**twist(-34, 8), "reach_r": (.42, -.04, 1.46), "point": (.55, -.45, .70), "reach_l": (.02, .20, 1.20)}), (.22, {**twist(22, -14, .06, .10), "reach_r": (.12, .50, 1.26), "point": (-.10, .95, .28), "reach_l": (-.24, .28, 1.06)}),
+        (.36, {**twist(36, -12, .05, .08), "reach_r": (-.08, .42, 1.16), "point": (-.80, .50, .30), "reach_l": (-.36, .10, 1.04)}), (.58, {**twist(33, -8, .04, .06), "reach_r": (-.08, .38, 1.16), "point": (-.82, .36, .40), "reach_l": (-.36, .10, 1.04)}), (1, {})]), step=1)

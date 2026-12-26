@@ -6,6 +6,7 @@ extends HubStation
 ## Key into HubData.vendors ("materials" or "recipes").
 @export var vendor_id: String = "materials"
 @export var awning_color: Color = Color(0.6, 0.25, 0.2)
+var trader: NpcModel
 
 
 func _ready() -> void:
@@ -62,11 +63,17 @@ func _ready() -> void:
 			s.lathe([Vector2(0.17, 0), Vector2(0.0, 0.12)], at + Vector3(0, 0.1, 0), [Color(0.4, 0.8, 1.0), Color(0.75, 0.45, 0.95), Color(0.95, 0.75, 0.35)][i], 7)
 			s.layer = Sculpt.Layer.SOLID
 	s.commit(self)
-	var trader := TraderFigure.new().build(awning_color.darkened(0.25), Color(0.75, 0.72, 0.68) if vendor_id == "recipes" else Color(0.5, 0.26, 0.12))
+	trader = NpcModel.new().build("cathal" if vendor_id == "recipes" else "muirne")
 	add_child(trader)
-	trader.position = Vector3(0, 0, -0.75)
+	trader.position = Vector3(0, 0, -0.85)
 	trader.rotation_degrees.y = 180
 	Greybox.label(self, title, Vector3(0, 3.9, 0), 36)
+
+
+func interact(player: Player) -> void:
+	super.interact(player)
+	if is_open():
+		trader.talk()
 
 
 func current_prompt(_player: Player) -> String:

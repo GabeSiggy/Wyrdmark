@@ -19,6 +19,11 @@ extends Resource
 @export var body_radius: float = 0.5
 ## A model made in Blender (assets/models/*.glb). Empty = the shapes-in-code model (models spec V15).
 @export var rigged_model: PackedScene = null
+## Metres from the palm to the business end of the weapon. Above 0 means `rigged_model` is a semi-realistic
+## model from tools/blender/folk.py (models spec V44).
+@export var weapon_tip: float = 0.0
+## How tall `rigged_model` was built, in metres. It is stretched to `body_height`.
+@export var model_height: float = 2.0
 
 @export_group("Special ability")
 ## cleave, harpoon, brine_bolt, grave_chill, keen, ward_glyph, shell_up, strangle, spray, none

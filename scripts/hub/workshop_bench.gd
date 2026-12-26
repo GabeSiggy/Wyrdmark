@@ -6,6 +6,7 @@ extends HubStation
 var _rng := RandomNumberGenerator.new()
 ## Bag index of the gear piece picked for enchanting, or -1.
 var _picked: int = -1
+var smith: NpcModel
 
 
 func _ready() -> void:
@@ -29,7 +30,17 @@ func _ready() -> void:
 	Props.urn(s, Vector3(-0.85, 0.95, 0.15), 0.32)
 	Props.sword(s, Vector3(1.2, 0.98, 0.35), 1.1, Vector3(90, 60, 0))
 	s.commit(self)
+	smith = NpcModel.new().build("goban")
+	add_child(smith)
+	smith.position = Vector3(0.75, 0, -0.95)
+	smith.rotation_degrees.y = 172
 	Greybox.label(self, "ENCHANTER'S WORKSHOP\nSalvage · Learn · Enchant", Vector3(0, 3.0, 0), 36)
+
+
+func interact(player: Player) -> void:
+	super.interact(player)
+	if is_open():
+		smith.talk()
 
 
 func current_prompt(_player: Player) -> String:
