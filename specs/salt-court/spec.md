@@ -20,7 +20,7 @@
 
 The way up from part 1 to part 2 is the king's well: you climb its stair from the drains to the middle of the city. So the first daylight you see is the king's island, with the whole city around it.
 
-**Story [Guess].** Corran swore that the gates would stay shut while he was king. He broke the vow, and the city has drowned every night since. By day the court goes on as if it hadn't, and the bell calls the next night. So when the dam breaks in your run, you live through that night. The sea wall still stands, but only because three of his court hold it: Brannoc the harbour, the Nine the song, the Tollman the toll. Kill all three and it gives way. This borrows the shape of the Breton legend of Ys, a city below the sea whose gates were opened.
+**Story [Guess].** Corran swore that the gates would stay shut while he was king. He broke the vow, and the city has drowned every night since. By day the court goes on as if it hadn't, and the bell calls the next night. So when the dam breaks in your run, you live through that night. The sea wall still stands, but only because three of his court hold it: Brannoc the harbour, the Nine the song, the Tollman the toll. Kill all three and it gives way, whether you stay or not. This borrows the shape of the Breton legend of Ys, a city below the sea whose gates were opened.
 
 ## Bosses
 
