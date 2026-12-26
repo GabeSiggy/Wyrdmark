@@ -52,6 +52,11 @@ static func _metres(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
+## One piece of the shadow: from x `from` to `to`, with a colour for each corner, clockwise from the top left.
+func _shade_piece(from: float, to: float, band: Array, colors: Array[Color]) -> void:
+	draw_polygon(PackedVector2Array([Vector2(from, band[0]), Vector2(to, band[0]), Vector2(to, band[1]), Vector2(from, band[1])]), PackedColorArray(colors))
+
+
 func _draw() -> void:
 	var cam := get_viewport().get_camera_3d()
 	if player == null or cam == null:
@@ -63,10 +68,14 @@ func _draw() -> void:
 	var line_y := 42.0
 	# A soft shadow, so it reads on pale blossom and bright sky. No frame.
 	for band: Array in [[0.0, 12.0, 0.0, 1.0], [12.0, size.y - 24.0, 1.0, 1.0], [size.y - 24.0, size.y + 12.0, 1.0, 0.0]]:
-		for side: float in [-1.0, 1.0]:
-			var end := mid + side * mid
-			draw_polygon(PackedVector2Array([Vector2(mid, band[0]), Vector2(end, band[0]), Vector2(end, band[1]), Vector2(mid, band[1])]),
-				PackedColorArray([Color(tuning.shade, tuning.shade.a * band[2]), Color(tuning.shade, 0.0), Color(tuning.shade, 0.0), Color(tuning.shade, tuning.shade.a * band[3])]))
+		var top_shade := Color(tuning.shade, tuning.shade.a * band[2])
+		var low_shade := Color(tuning.shade, tuning.shade.a * band[3])
+		var none := Color(tuning.shade, 0.0)
+		# Full strength behind the icons, fading only over the outer part where they fade too.
+		var inner := mid * (1.0 - tuning.edge_fade)
+		_shade_piece(mid - inner, mid + inner, band, [top_shade, top_shade, low_shade, low_shade])
+		_shade_piece(0.0, mid - inner, band, [none, top_shade, low_shade, none])
+		_shade_piece(mid + inner, size.x, band, [top_shade, none, none, low_shade])
 	# The line fades out at both ends.
 	var clear := Color(tuning.line_color, 0.0)
 	draw_polyline_colors(PackedVector2Array([Vector2(0, line_y), Vector2(mid * 0.5, line_y), Vector2(mid * 1.5, line_y), Vector2(size.x, line_y)]),
