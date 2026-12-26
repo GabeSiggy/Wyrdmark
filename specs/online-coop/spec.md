@@ -29,7 +29,7 @@ Play Wyrdmark with up to 4 friends over the internet. One friend **hosts** (thei
 
 ### Connecting
 
-- **N1 Host.** GIVEN a player in the Training Yard (or the hub) WHEN they open the Party panel (O) and press Host THEN their game listens on port 24680 \[Guess\], shows "Hosting" and their address, and they become party leader.
+- **N1 Host.** GIVEN a player in the Training Yard (or the hub) WHEN they open the Party panel (O) and press Host THEN their game listens on port 24680 \[Guess\], shows "Hosting" and their address, and they become party leader. While in a party, Host and Join are switched off, and Space never presses a button in this panel (it jumps).
 - **N2 Join.** GIVEN a host is listening WHEN a friend types the host's address in the Party panel and presses Join THEN within 5s both see each other in the party list with name and class, and the friend's game loads the scene the host is in.
 - **N3 Party size.** GIVEN 1 to 5 players are connected THEN `Game.party_size` on every machine equals that number, so enemy health, damage, pack sizes and boss variants scale exactly as the dungeon spec says.
 - **N4 Five max** (3 until 2026-12-25)**.** GIVEN 5 players are connected WHEN a 6th tries to join THEN they are refused with "The party is full (5 players)".

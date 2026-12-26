@@ -8,6 +8,9 @@ var _window: PanelContainer
 var _name_edit: LineEdit
 var _address_edit: LineEdit
 var _title: Label
+var _host: Button
+var _join: Button
+var _leave: Button
 var _status: Label
 var _members: Label
 
@@ -16,7 +19,9 @@ func _ready() -> void:
 	layer = 20
 	_build_window()
 	Net.status_changed.connect(func(t: String) -> void: _status.text = t)
+	Net.status_changed.connect(func(_t: String) -> void: _refresh_buttons())
 	Net.roster_changed.connect(_refresh_members)
+	Settings.device_changed.connect(func(_pad: bool) -> void: _refresh_buttons())
 	_window.visible = false
 
 
@@ -26,7 +31,15 @@ func toggle() -> void:
 		_title.text = "PARTY  (%s to close)" % Settings.key_for(&"toggle_party")
 		_name_edit.text = Net.player_name
 		_refresh_members()
+		_refresh_buttons()
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+## Esc closes this window before it opens the menu, like every other window.
+func _input(event: InputEvent) -> void:
+	if _window.visible and not Settings.is_menu_open() and event.is_action_pressed(&"clear_target"):
+		toggle()
+		get_viewport().set_input_as_handled()
 
 
 func _build_window() -> void:
@@ -49,13 +62,13 @@ func _build_window() -> void:
 	_address_edit = _row(box, "Host address", "127.0.0.1")
 	var buttons := HBoxContainer.new()
 	box.add_child(buttons)
-	_button(buttons, "Host", func() -> void:
+	_host = _button(buttons, "Host", func() -> void:
 		Net.player_name = _name_edit.text.strip_edges()
 		Net.host())
-	_button(buttons, "Join", func() -> void:
+	_join = _button(buttons, "Join", func() -> void:
 		Net.player_name = _name_edit.text.strip_edges()
 		Net.join(_address_edit.text))
-	_button(buttons, "Leave", func() -> void: Net.leave(true))
+	_leave = _button(buttons, "Leave", func() -> void: Net.leave(true))
 	_status = Label.new()
 	_status.text = Net.status_text
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -79,17 +92,31 @@ func _row(box: VBoxContainer, label: String, value: String) -> LineEdit:
 	return e
 
 
-func _button(row: HBoxContainer, text: String, on_press: Callable) -> void:
+func _button(row: HBoxContainer, text: String, on_press: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = Vector2(100, 32)
-	b.pressed.connect(on_press)
+	# Also lets go of the text field you typed in, so the keys move your character again.
+	b.pressed.connect(func() -> void:
+		get_viewport().gui_release_focus()
+		on_press.call())
 	row.add_child(b)
+	return b
+
+
+## A button only keeps the focus for controller players. With a keyboard, Space (jump) would press
+## it again. Host and Join also switch off in a party, because pressing them would end it (N1).
+func _refresh_buttons() -> void:
+	for b: Button in [_host, _join, _leave]:
+		b.focus_mode = Control.FOCUS_ALL if Settings.using_pad else Control.FOCUS_NONE
+	_host.disabled = Net.is_online()
+	_join.disabled = Net.is_online()
 
 
 func _refresh_members() -> void:
 	if _members == null:
 		return
+	_refresh_buttons()
 	if not Net.is_online():
 		_members.text = "Not in a party."
 		return
