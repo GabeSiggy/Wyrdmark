@@ -15,6 +15,8 @@ const BERRY := Color(0.55, 0.06, 0.08)
 const MADDER := Color(0.55, 0.16, 0.16)
 const WOOL := Color(0.8, 0.74, 0.62)
 const MOSS_GREEN := Color(0.3, 0.37, 0.22)
+const WEED := Color(0.2, 0.28, 0.14)
+const CORALS: Array[Color] = [Color(0.42, 0.1, 0.14), Color(0.48, 0.25, 0.18), Color(0.28, 0.16, 0.34), Color(0.48, 0.44, 0.42)]
 const RIBBONS: Array[Color] = [MADDER, WOOL, MOSS_GREEN, WOOL]
 
 ## The two round rooms of a house: middle, radius, wall height. runewick.gd collides with these.
@@ -224,12 +226,14 @@ static func oath_post(s: Sculpt, at: Vector3, turn: float, height: float, mark: 
 
 
 ## A round-bellied hide boat with one plain sail. Its keel sits a little under y = 0.
-static func round_boat(s: Sculpt, at: Vector3, turn: float, length: float, sail: Color) -> void:
-	s.begin(at, turn)
+## A wreck has lost its mast, and half the hide on its ribs.
+static func round_boat(s: Sculpt, at: Vector3, turn: float, length: float, sail: Color, wreck: bool = false, tilt: Vector2 = Vector2.ZERO) -> void:
+	s.begin(at, turn, 1.0, tilt)
 	var beam := length * 0.19
 	var hide := Color(0.24, 0.18, 0.14, 2.0 + Sculpt.Stuff.CLOTH)
 	var outside: Array[Array] = []
 	var inside: Array[Array] = []
+	var ribs: Array[Array] = []
 	var rails: Array[Array] = [[], []]
 	for i in 15:
 		var t := -1.0 + i / 7.0
@@ -243,22 +247,30 @@ static func round_boat(s: Sculpt, at: Vector3, turn: float, length: float, sail:
 			ring.append(p)
 			inner.append(p * Vector3(0.96, 1, 0.98) + Vector3(0, 0.05, 0))
 		outside.append(ring)
+		ribs.append(ring)
 		inner.reverse()
 		inside.append(inner)
 		rails[0].append(ring[0])
 		rails[1].append(ring[12])
+	if wreck:
+		outside = outside.slice(0, 8)
+		inside = inside.slice(0, 8)
 	Props.rounded(s, outside, hide, false)
 	Props.rounded(s, inside, hide.lightened(0.12), false)
 	for rail in rails:
 		s.tube(rail, 0.08, 0.08, WICKER, 6)
-	for i in range(2, 13, 2):
+	for i in range(2, 13, 1 if wreck else 2):
 		var rib: Array = []
-		for p: Vector3 in outside[i]:
+		for p: Vector3 in ribs[i]:
 			rib.append(p * Vector3(0.94, 1, 1) + Vector3(0, 0.07, 0))
 		s.tube(rib, 0.04, 0.04, WICKER, 4)
 	s.box(Vector3(beam * 1.75, 0.08, length * 0.66), Vector3(0, 0.12, 0), Props.WOOD.darkened(0.25))
 	for z: float in [-0.24, 0.02, 0.27]:
 		s.box(Vector3(beam * 1.7, 0.07, 0.34), Vector3(0, 0.55, z * length), Props.PALE_WOOD.darkened(0.2))
+	if wreck:
+		s.tube([Vector3(beam * 0.6, 0.9, -length * 0.1), Vector3(beam * 1.9, 0.5, length * 0.35)], 0.11, 0.06, Props.PALE_WOOD.darkened(0.3), 6)
+		s.end()
+		return
 	# A slanted yard and a patched brown sail.
 	var mast := length * 0.62
 	s.cyl(0.11, 0.07, mast, Vector3(0, -0.2, length * 0.1), Props.PALE_WOOD.darkened(0.2), 7)
@@ -300,19 +312,115 @@ static func hollow_hill(s: Sculpt, at: Vector3, turn: float, r: float, glow: Col
 
 
 ## An Irish round tower: tall, thin, slightly tapered, with a stone cap and slit windows.
-static func round_tower(s: Sculpt, at: Vector3, height: float, r: float, glow: Color) -> void:
-	s.begin(at)
+## A broken one has lost its top. A dead one shows no light.
+static func round_tower(s: Sculpt, at: Vector3, height: float, r: float, glow: Color, tilt: Vector2 = Vector2.ZERO, broken: bool = false) -> void:
+	s.begin(at, 0.0, 1.0, tilt)
 	var stone := Color(0.42, 0.45, 0.46, 2.0 + Sculpt.Stuff.ROCK)
 	s.lathe([Vector2(r * 1.12, -4.0), Vector2(r, height * 0.3), Vector2(r * 0.8, height)], Vector3.ZERO, stone, 20)
-	s.lathe([Vector2(r * 0.98, 0), Vector2(r * 0.95, 0.3), Vector2(r * 0.45, r * 1.5), Vector2(0.0, r * 2.7)], Vector3(0, height, 0), stone.darkened(0.2), 20)
-	s.layer = Sculpt.Layer.GLOW
+	if broken:
+		_jagged_rim(s, height, r * 0.72, stone)
+	else:
+		s.lathe([Vector2(r * 0.7, 0), Vector2(r * 0.98, 0), Vector2(r * 0.95, 0.3), Vector2(r * 0.45, r * 1.5), Vector2(0.0, r * 2.7)], Vector3(0, height, 0), stone.darkened(0.2), 20)
+	s.layer = Sculpt.Layer.GLOW if glow.a > 0.0 else Sculpt.Layer.SOLID
 	for q in 8:
 		var a := TAU * q / 8.0
 		var y := height * (0.85 if q % 2 == 0 else 0.5)
 		s.begin(Vector3(cos(a), 0, sin(a)) * r * (0.92 if q % 2 == 0 else 1.0) + Vector3(0, y, 0), 90.0 - rad_to_deg(a))
-		s.quad(Vector3(-0.25, 0, 0), Vector3(0.25, 0, 0), Vector3(0.25, 1.5, 0), Vector3(-0.25, 1.5, 0), glow)
+		s.quad(Vector3(-0.25, 0, 0), Vector3(0.25, 0, 0), Vector3(0.25, 1.5, 0), Vector3(-0.25, 1.5, 0), glow if glow.a > 0.0 else Color(0.05, 0.06, 0.08))
 		s.end()
 	s.layer = Sculpt.Layer.SOLID
+	s.end()
+
+
+static func _jagged_rim(s: Sculpt, y: float, r: float, stone: Color) -> void:
+	for i in 10:
+		var a := TAU * i / 10.0
+		s.box(Vector3(r * 0.6, s.rng.randf_range(0.2, 1.3) * r, r * 0.3), Vector3(cos(a) * r, y, sin(a) * r), s.vary(stone, 0.1), Vector3(0, 90.0 - rad_to_deg(a), s.rng.randf_range(-7, 7)))
+
+
+## A length of round tower lying on its side along z, half sunk: 9 by 3 metres, 1.6 high.
+static func fallen_tower(s: Sculpt, at: Vector3, turn: float) -> void:
+	s.begin(at, turn)
+	var stone := Color(0.42, 0.45, 0.46, 2.0 + Sculpt.Stuff.ROCK)
+	for i in 3:
+		var length := 2.7 - i * 0.2
+		s.begin(Vector3(s.rng.randf_range(-0.12, 0.12), 0.18 - i * 0.05, -4.4 + i * 3.0), s.rng.randf_range(-5, 5))
+		s.lathe([Vector2(1.05, 0.0), Vector2(1.42, 0.02), Vector2(1.4, length), Vector2(1.05, length)], Vector3.ZERO, s.vary(stone, 0.08), 22, Vector3(90, 0, 0))
+		s.lathe([Vector2(0.0, 0.25), Vector2(1.06, 0.25)], Vector3.ZERO, Color(0.07, 0.08, 0.1), 16, Vector3(90, 0, 0))
+		s.lathe([Vector2(1.06, 0.0), Vector2(0.0, 0.0)], Vector3(0, 0, length - 0.2), Color(0.07, 0.08, 0.1), 16, Vector3(90, 0, 0))
+		s.end()
+	Props.rubble(s, Vector3(0.6, 0, 4.6), 0.9, 7, stone)
+	for k in 6:
+		coral(s, Vector3(1.3 if k % 2 == 0 else -1.3, 0.0, s.rng.randf_range(-4, 4)), s.rng.randf_range(0.5, 0.9), CORALS[k % 4])
+	barnacles(s, Vector3(0, 1.5, 0), 2.6, 40)
+	s.end()
+
+
+## Two leaning piers of a drowned court's arcade, with what is left of the arch between them.
+static func court_arch(s: Sculpt, at: Vector3, turn: float, height: float, whole: bool) -> void:
+	var stone := Color(0.4, 0.44, 0.47, 2.0 + Sculpt.Stuff.ROCK)
+	var half := height * 0.36
+	s.begin(at, turn, 1.0, Vector2(s.rng.randf_range(-3, 3), s.rng.randf_range(-4, 4)))
+	for side: float in [-1.0, 1.0]:
+		s.box(Vector3(height * 0.17, height * 0.74, height * 0.17), Vector3(side * half, height * 0.3, 0), stone, Vector3.ZERO, Vector2(0.86, 0.86))
+		s.box(Vector3(height * 0.22, height * 0.06, height * 0.22), Vector3(side * half, height * 0.67, 0), stone.lightened(0.08))
+		barnacles(s, Vector3(side * half, 0.6, height * 0.08), 0.8, 24, Vector3(0, 0, 1))
+	var blocks := 9
+	for i in blocks:
+		if not whole and i > 3 and i < 7:
+			continue
+		var a := PI * (i + 0.5) / blocks
+		s.box(Vector3(height * 0.13, height * 0.125, height * 0.15), Vector3(-cos(a) * half, height * 0.7 + sin(a) * half, 0), s.vary(stone, 0.1), Vector3(0, 0, 90.0 - rad_to_deg(a)))
+	for i in range(1, 8):
+		if whole or i < 3 or i > 7:
+			var a := PI * (i + 0.5) / blocks
+			Props.hanging(s, Vector3(-cos(a) * half * 0.85, height * 0.7 + sin(a) * half * 0.85, 0.1), height * 0.22, 3, 0.2, WEED)
+	s.end()
+
+
+## A branching coral. `size` is about its height in metres.
+static func coral(s: Sculpt, at: Vector3, size: float, color: Color) -> void:
+	s.begin(at, s.rng.randf() * 360.0, size)
+	var c := Color(color, 2.0 + Sculpt.Stuff.BONE)
+	for i in 5:
+		var a := TAU * i / 5.0 + s.rng.randf()
+		var d := Vector3(cos(a), 0, sin(a))
+		var mid := d * 0.22 + Vector3(0, s.rng.randf_range(0.35, 0.6), 0)
+		s.tube([Vector3(0, -0.1, 0), d * 0.12 + Vector3(0, 0.2, 0), mid], 0.075, 0.05, c, 5)
+		for k in 3:
+			var e := d.rotated(Vector3.UP, s.rng.randf_range(-1.1, 1.1))
+			var tip := mid + e * s.rng.randf_range(0.12, 0.3) + Vector3(0, s.rng.randf_range(0.2, 0.55), 0)
+			s.tube([mid, mid.lerp(tip, 0.5) + e * 0.06, tip], 0.045, 0.02, s.vary(c, 0.12), 4)
+	s.end()
+
+
+static func barnacles(s: Sculpt, at: Vector3, spread: float, count: int, way: Vector3 = Vector3.UP) -> void:
+	for i in count:
+		var p := at + Vector3(s.rng.randfn(), s.rng.randfn() * 0.25, s.rng.randfn()) * spread * 0.45
+		var k := s.rng.randf_range(0.04, 0.1)
+		s.ball(Vector3(k, k * 0.8, k), p, s.vary(Color(0.46, 0.46, 0.44, 2.0 + Sculpt.Stuff.BONE), 0.15), 0.25, 0)
+		s.ball(Vector3.ONE * k * 0.4, p + way * k * 0.75, Color(0.1, 0.1, 0.14), 0.0, 0)
+
+
+## The fallen bell of the Salt Court: green bronze, 1.9 metres high at size 1, half in the sand.
+static func bell(s: Sculpt, at: Vector3, turn: float, size: float, tilt: Vector2) -> void:
+	s.begin(at, turn, size, tilt)
+	var bronze := Color(0.2, 0.33, 0.28, 2.0 + Sculpt.Stuff.ROCK)
+	s.lathe([Vector2(1.12, 0), Vector2(1.18, 0.06), Vector2(1.0, 0.3), Vector2(0.8, 0.8), Vector2(0.7, 1.3), Vector2(0.62, 1.65), Vector2(0.36, 1.85), Vector2(0.0, 1.9)], Vector3.ZERO, bronze, 40)
+	s.lathe([Vector2(0.0, 1.6), Vector2(0.6, 1.5), Vector2(0.9, 0.3), Vector2(1.12, 0.0)], Vector3.ZERO, bronze.darkened(0.6), 24)
+	for y: Array in [[0.34, 0.99], [0.42, 0.955], [1.3, 0.7], [1.38, 0.685]]:
+		s.lathe([Vector2(y[1] as float, 0), Vector2((y[1] as float) + 0.04, 0.02), Vector2(y[1] as float, 0.05)], Vector3(0, y[0], 0), Color(0.45, 0.36, 0.2, Props.BRONZE.a), 40)
+	s.tube([Vector3(-0.25, 1.8, 0), Vector3(-0.2, 2.15, 0), Vector3(0.2, 2.15, 0), Vector3(0.25, 1.8, 0)], 0.09, 0.09, bronze, 6)
+	s.layer = Sculpt.Layer.GLOW
+	for i in 14:
+		var a := TAU * i / 14.0
+		s.begin(Vector3(cos(a), 0, sin(a)) * 0.92 + Vector3(0, 0.56, 0), 90.0 - rad_to_deg(a), 1.0, Vector2(-20, 0))
+		VowMarks.mark(s, i * 5, Vector3.ZERO, 0.36, Color(0.08, 0.5, 0.4))
+		s.end()
+	s.layer = Sculpt.Layer.SOLID
+	for i in 6:
+		var a := TAU * i / 6.0
+		barnacles(s, Vector3(cos(a), 0.18, sin(a)) * Vector3(1.05, 1, 1.05), 0.3, 12, Vector3(cos(a), 0, sin(a)))
 	s.end()
 
 

@@ -15,8 +15,13 @@ const KELP := Color(0.24, 0.32, 0.16)
 const SAIL := Color(0.45, 0.2, 0.17)
 const TIDE := Color(0.4, 0.8, 1.0)
 const SEER := Color(0.45, 1.0, 0.62)
+const DARK := Color(0, 0, 0, 0)
 const HAG := Color(0.76, 0.42, 1.0)
 const COLD_CORE := Color(0.8, 0.95, 1.0)
+
+## The fallen bell: where it lies (saltgrave_barrow.gd collides with it) and how big it is.
+const BELL := Vector3(14.6, 0, -19.5)
+const BELL_SIZE := 2.7
 
 var root: Node3D
 var s: Sculpt
@@ -145,8 +150,12 @@ func _outer_land() -> void:
 	else:
 		Scenery.mountains(o, Vector3(0, 0, -160), 320.0, 85.0, 22, rock, snow, -75.0, 160.0)
 	# Sea-stacks standing off the beach.
-	for p: Array in [[Vector3(-42, -1, -18), 15.0, 7.0], [Vector3(-60, -1, -52), 22.0, 11.0], [Vector3(-52, -1, 8), 10.0, 6.0], [Vector3(-85, -1, -20), 26.0, 13.0], [Vector3(-40, -1, -80), 12.0, 7.0], [Vector3(-75, -1, -95), 20.0, 12.0]]:
+	for p: Array in [[Vector3(-52, -1, 8), 10.0, 6.0], [Vector3(-85, -1, -20), 26.0, 13.0], [Vector3(-75, -1, -95), 20.0, 12.0]]:
 		Props.standing_stone(o, p[0], p[1], p[2], CLIFF)
+	# The Salt Court, as far as the sea has left it standing. A few windows still burn.
+	for q: Array in [[Vector3(-33, -2, -27), 21.0, 2.7, Vector2(2, 5), false, TIDE], [Vector3(-46, -3, -40), 30.0, 3.4, Vector2(-3, -4), false, DARK], [Vector3(-34, -2, -47), 11.0, 2.6, Vector2(5, 9), true, DARK],
+			[Vector3(-66, -4, -30), 26.0, 3.4, Vector2(3, -6), true, DARK], [Vector3(-58, -4, -74), 34.0, 3.8, Vector2(-2, 4), false, TIDE], [Vector3(-38, -2, -92), 14.0, 2.8, Vector2(-6, -5), true, DARK]]:
+		CourtProps.round_tower(o, q[0], q[1], q[2], q[5], q[3], q[4])
 	o.commit(root, 0.3, 1.8, false)
 	Scenery.birds(root, Vector3(-34, 15, -28), 14.0, 7, Color(0.8, 0.82, 0.85), 22.0)
 
@@ -191,25 +200,38 @@ func _cove() -> void:
 	elif not SaltgraveStarts.uses_reef(start):
 		Props.cliff(s, Vector3(-21, 0, 4.2), Vector3(21, 0, 4.2), 10.0, Vector3(0, 0, -1), CLIFF, HEATH, 2.5)
 	_sea_rocks(3.0, -50.0, -20.5)
-	# Three wrecks lie where the collision boxes are.
-	Props.longship(s, Vector3(-14, 0.5, -10), 20, 11.5, SAIL, Props.BONE, true, Vector2(4, 16))
-	Props.longship(s, Vector3(-12, 0.5, -40), -15, 11.0, SAIL, Props.BONE, true, Vector2(-3, -14))
-	Props.longship(s, Vector3(14, 0.5, -28), 70, 11.0, SAIL, Props.BONE, true, Vector2(5, 20))
-	# The raiders' camp under the cliff.
-	Props.tent(s, Vector3(16.2, 0, -8.5), -70, SAIL, Color(0.5, 0.44, 0.34))
-	Props.tent(s, Vector3(16.6, 0, -14.6), -100, Color(0.24, 0.32, 0.34), Color(0.5, 0.44, 0.34))
-	Props.campfire(s, Vector3(12.6, 0, -11.6))
-	Props.banner_pole(s, Vector3(18.0, 0, -11.4), -90, Color(0.16, 0.24, 0.26), Props.BONE, 7, 5.4)
-	for p: Array in [[Vector3(17.6, 0, -4.2), 1.0], [Vector3(16.4, 0, -3.6), 0.9], [Vector3(17.3, 1.0, -4.0), 0.8], [Vector3(18.2, 0, -19.5), 1.0]]:
+	# A fallen tower, a wrecked boat and another tower lie where the collision boxes are.
+	CourtProps.fallen_tower(s, Vector3(-14, 0, -10), 20)
+	CourtProps.fallen_tower(s, Vector3(-12, 0, -40), -15)
+	CourtProps.round_boat(s, Vector3(14, 0.1, -28), 70, 9.5, SAIL, true, Vector2(4, 16))
+	# The landmark: the bell of the Salt Court, under the stump of the tower it fell from.
+	CourtProps.round_tower(s, Vector3(24.5, 10.0, -23), 11.0, 3.2, DARK, Vector2(3, 4), true)
+	CourtProps.bell(s, BELL + Vector3(0, -0.5, 0), -60, BELL_SIZE, Vector2(24, 10))
+	for i in 9:
+		var a := TAU * i / 9.0
+		Props.rocks(s, BELL + Vector3(cos(a), 0, sin(a)) * 3.3, s.rng.randf_range(0.4, 0.8), 2, CLIFF)
+		CourtProps.coral(s, BELL + Vector3(cos(a + 0.3), 0, sin(a + 0.3)) * 3.5, s.rng.randf_range(0.6, 1.2), CourtProps.CORALS[i % 4])
+	Props.rubble(s, Vector3(18.0, 0, -24.0), 1.2, 10, BLOCKS)
+	# What is left of the court's arcade, out in the surf.
+	for i in 5:
+		CourtProps.court_arch(s, Vector3(-25.5 - (i % 2) * 1.2, -0.8, -4 - i * 10.5), 84, 7.5 + (i % 3), i % 2 == 0)
+	# Coral has taken the shallows and the foot of the cliff.
+	for i in 22:
+		CourtProps.coral(s, Vector3(s.rng.randf_range(-19.4, -16.8), 0, s.rng.randf_range(-48, 2)), s.rng.randf_range(0.6, 1.5), CourtProps.CORALS[s.rng.randi_range(0, 3)])
+	for i in 12:
+		CourtProps.coral(s, Vector3(s.rng.randf_range(18.0, 19.4), 0, s.rng.randf_range(-48, -20)), s.rng.randf_range(0.5, 1.1), CourtProps.CORALS[s.rng.randi_range(0, 3)])
+	# The wreckers' camp by the south cliff.
+	Props.campfire(s, Vector3(13.4, 0, -4.4))
+	for p: Array in [[Vector3(17.6, 0, -4.2), 1.0], [Vector3(16.4, 0, -3.6), 0.9], [Vector3(17.3, 1.0, -4.0), 0.8], [Vector3(18.4, 0, -9.0), 1.0]]:
 		Props.crate(s, p[0], p[1], s.rng.randf() * 40.0)
-	for p: Vector3 in [Vector3(15.0, 0, -3.8), Vector3(17.6, 0, -18.0), Vector3(10.4, 0, -29.6)]:
+	for p: Vector3 in [Vector3(15.0, 0, -2.4), Vector3(17.8, 0, -10.4), Vector3(10.4, 0, -29.6)]:
 		Props.barrel(s, p)
 	Props.barrel(s, Vector3(9.4, 0, -25.8), 1.0, 40)
 	Props.whale_ribs(s, Vector3(-14.5, 0, -25), 12, 7, 1.25)
 	if start != &"cave":
 		Props.anchor(s, Vector3(17.6, 0, -36), 30, 1.5, Vector2(-24, 10))
 	Props.rowboat(s, Vector3(16.6, 0, -43), 35)
-	Props.fish_rack(s, Vector3(17.0, 0, -22.6), 90)
+	Props.fish_rack(s, Vector3(17.6, 0, -13.0), 90)
 	# Driftwood and kelp along the tideline.
 	for i in 16:
 		var p := Vector3(-5.4 + s.rng.randf_range(-0.8, 0.8), 0, 2 - i * 3.2)
@@ -226,10 +248,12 @@ func _cove() -> void:
 		for i in 6:
 			Props.rock(s, Vector3(side * (8.4 + i * 2.2), -0.4, -50 + s.rng.randf_range(-0.5, 0.5)), 2.3 - i * 0.05, CLIFF, 1.25 + s.rng.randf() * 0.4)
 		s.tube([Vector3(side * 6.4, -0.3, -49.6), Vector3(side * 6.9, 3.0, -49.8), Vector3(side * 5.0, 6.4, -50), Vector3(side * 0.5, 8.4, -50.2)], 0.55, 0.16, Props.BONE, 7)
+		for k in 7:
+			CourtProps.coral(s, Vector3(side * (6.6 + k * 0.12), k * 0.45, -49.0), 0.8, CourtProps.CORALS[k % 4])
 		Props.skull(s, Vector3(side * 6.2, 0, -48.4), side * -20.0, 1.6)
 	s.commit(root, 0.35)
-	Scenery.smoke(root, Vector3(12.6, 1.4, -11.6), Color(0.3, 0.31, 0.33, 0.35))
-	Scenery.fire_light(root, Vector3(12.6, 1.2, -11.6), 3.6)
+	Scenery.smoke(root, Vector3(13.4, 1.4, -4.4), Color(0.3, 0.31, 0.33, 0.35))
+	Scenery.fire_light(root, Vector3(13.4, 1.2, -4.4), 3.6)
 	Scenery.mist(root, Vector3(-26, 0.8, -30), Vector3(24, 1.0, 70), 14, Color(0.62, 0.68, 0.72, 0.16), Vector2(6, 11))
 
 
@@ -250,7 +274,7 @@ func _brannoc() -> void:
 		for k in 5:
 			s.box(Vector3(0.1, 0.36, 3.1 * s.rng.randf_range(0.65, 1.0)), Vector3(0.18 + absf(k - 2.0) * 0.09, 0.3 + k * 0.42, s.rng.randf_range(-0.2, 0.2)), s.vary(Props.WOOD.darkened(0.2), 0.16), Vector3(s.rng.randf_range(-3, 3), 0, 0))
 		if i % 3 == 0:
-			Props.shield(s, Vector3(-0.1, 1.2, 0.3), 0.45, SAIL, Props.BONE, Vector3(0, -90, 0))
+			CourtProps.barnacles(s, Vector3(0.05, 1.1, 0), 1.0, 26, Vector3(-1, 0, 0))
 		for k in 3:
 			s.ball(Vector3(0.3, 0.14, 0.3), Vector3(s.rng.randf_range(-0.3, 0.6), 0.08, s.rng.randf_range(-1.6, 1.6)), KELP, 0.3, 0)
 		s.end()
@@ -260,8 +284,8 @@ func _brannoc() -> void:
 		s.begin(Vector3(x, 1.5, -55))
 		Props.brazier(s, Vector3.ZERO, 0.9)
 		s.end()
-	# A great ship broken on the rocks, out in the surf: Brannoc's last catch.
-	Props.longship(s, Vector3(-36, 0.4, -66), 24, 26.0, SAIL, Props.BONE, true, Vector2(7, 24))
+	# A great round-bellied ship broken on the rocks, out in the surf: Brannoc's last catch.
+	CourtProps.round_boat(s, Vector3(-34, -0.4, -66), 24, 24.0, SAIL, true, Vector2(7, 24))
 	for p: Vector3 in [Vector3(20.6, 0, -62), Vector3(20.8, 0, -84)]:
 		Props.anchor(s, p, -80, 1.5, Vector2(-18, 0))
 	Props.whale_ribs(s, Vector3(19.4, 0, -90.5), 40, 5, 0.9)
@@ -710,7 +734,7 @@ func _tomb() -> void:
 			Props.pillar(s, Vector3(side * 24.0, 0, -305 - i * 11.0), 10.0, 0.9, BLOCKS.lightened(0.1), TIDE, i == 3 and side > 0)
 	# The king's burial ship, set across the back of the hall behind his rune-stone.
 	s.box(Vector3(19, 0.5, 4.4), Vector3(0, 0.25, -352.0), BLOCKS.lightened(0.05), Vector3.ZERO, Vector2(0.97, 0.92))
-	Props.longship(s, Vector3(0, 1.05, -352.2), 90, 17.0, Color(0.2, 0.32, 0.42, 0.0), Color(0.72, 0.6, 0.32))
+	CourtProps.round_boat(s, Vector3(0, 1.05, -352.2), 90, 15.0, Color(0.2, 0.3, 0.4))
 	Scenery.shaft(root, Vector3(-7, 19, -352.6), Vector3(0, 1.0, -352.6), Color(1.0, 0.86, 0.6), 0.32, 4.0)
 	for side: float in [-1.0, 1.0]:
 		Scenery.shaft(root, Vector3(side * 12, 18, -330), Vector3(side * 17, 0, -326), Color(0.62, 0.82, 1.0), 0.18, 3.4)
@@ -725,7 +749,7 @@ func _tomb() -> void:
 			Props.hoard(s, p, Vector3(1.6, 0.62, 1.15))
 			Props.sword(s, p + Vector3(0.4, 0.5, 0.2), 1.7, Vector3(12, 0, -20))
 			Props.spear(s, p + Vector3(-0.6, 0.3, 0), 2.6, Vector3(8, 0, 16))
-			Props.shield(s, p + Vector3(-0.2, 0.75, 0.95), 0.5, Color(0.2, 0.34, 0.44), Color(0.72, 0.6, 0.32), Vector3(-30, 0, 0))
+			Props.urn(s, p + Vector3(-0.2, 0, 0.95), 0.9)
 			Props.urn(s, p + Vector3(1.9, 0, 0.8), 1.3)
 			if k == 0:
 				Props.chest(s, p + Vector3(side * -2.1, 0, 0.2), side * 14.0, 1.35, true)
