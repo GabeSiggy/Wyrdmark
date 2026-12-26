@@ -58,16 +58,16 @@ A new model doesn't appear in the game by itself. Say in the pull request where 
 
 The owner wants Claude and ChatGPT to check each other's work. When you are asked to take your turn:
 
-1. Get the newest version. That is `main`, or `claude/project-thread-reg76o` while [pull request 36](https://github.com/GabeSiggy/Wyrdmark/pull/36) is open.
+1. Get the newest `main`. GitHub may show another branch first, so always name `main`. Then look at the open pull requests whose title starts with "Art loop": Claude's newest requests and answers wait there until the owner merges them. Read them too.
 2. Read `art/feedback/`: Claude's reviews of your own work are there too. If one asks for changes to an open pull request of yours, do those first.
 3. Follow "ChatGPT's turn" in `art/requests/README.md`.
 4. Finish with a few lines for the owner: what you did, the branch or pull request, and anything the owner has to pick.
 
 ## How to hand work back
 
-1. Start from the newest `main`. While the pull request with the new models is still open, start from its branch, `claude/project-thread-reg76o`. GitHub may show another branch first, so always name the one you want.
+1. Start from the newest `main`. GitHub may show another branch first, so always name `main`.
 2. Make a branch called `chatgpt/<topic>`. One topic per branch.
-3. Push it and open a pull request into the branch you started from. If that branch has been merged since, change the pull request's target to `main`. A written review needs no pull request. Never push to `main` or to a `claude/` branch. Never merge. The owner decides.
+3. Push it and open a pull request into `main`. A written review needs no pull request. Never push to `main` or to a `claude/` branch. Never merge. The owner decides.
 4. In the pull request, say in plain words what changed and why. Add before and after pictures of any model.
 
 ## Rules for files
