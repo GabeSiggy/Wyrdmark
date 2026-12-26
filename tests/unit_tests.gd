@@ -1435,7 +1435,7 @@ func test_h9_h10_shop() -> void:
 	r = Shop.buy(bag, 500, data.vendors["recipes"]["items"][0])
 	check(not r["ok"] and r["gold"] == 500, "H10 a full bag refuses the purchase and keeps the gold")
 	bag.slots = 30
-	bag.add({"kind": "gear", "name": "Hawser Belt", "rarity": "Blue", "slot": "Waist", "item_level": 100, "stats": ""})
+	bag.add({"kind": "gear", "name": "Hawser Belt", "rarity": "Blue", "slot": "Waist", "item_level": 100, "rolls": {}})
 	r = Shop.sell(data, bag, 0, 0)
 	check(not r["ok"], "H9 vendors don't buy materials")
 	r = Shop.sell(data, bag, 0, 1)
