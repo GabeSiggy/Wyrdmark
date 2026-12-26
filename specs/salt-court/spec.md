@@ -78,13 +78,13 @@ Gabriel, 2026-12-26: the starting zones need "some sort of story or lore on why 
 
 - **SC1 Three parts.** GIVEN a run of the Salt Court, WHEN every boss of a part is dead, THEN the way to the next part opens.
 - **SC2 Any order inside a part.** GIVEN part 1 or 2, THEN its bosses can be fought in any order, and each can be reached by at least two ways.
-- **SC3 Progress is kept.** GIVEN a finished part, WHEN the party wipes or leaves, THEN they can start again from the next part. [Guess, asked 2026-12-26]
-- **SC4 One part is a session.** GIVEN a party that has finished a part before, WHEN they enter, THEN they can play just that part, and it takes about 20 to 25 minutes on Normal. [Guess]
+- **SC3 Starting further in.** GIVEN you have fully cleared a part 5 times (all its bosses, on your account [Guess]), WHEN you start a run, THEN the fence waits at your starting spot and offers to sneak you past it (5 clears: Gabriel, 2026-12-26; the fence: [Guess]). You still see your start and its story. One player with the unlock can bring the whole party [Guess].
+- **SC4 One part is a session.** GIVEN any part, THEN it takes about 20 to 25 minutes on Normal, and you can leave safely at its end. [Guess]
 - **SC5 Not every pack.** GIVEN a part, THEN a tally fills as you clear. Its bosses' doors don't ask for every pack. [Guess]
 - **SC6 Lost, not stuck.** GIVEN a fork in the drains, THEN blue lamps lead on to the bosses and the well, and violet lamps lead to side rooms. GIVEN a dead end, THEN there is something in it.
 - **SC7 The townsfolk.** GIVEN a townsperson who hasn't turned, WHEN you walk past, THEN nothing happens. WHEN you hurt one, THEN those in sight turn on you.
 - **SC8 The bell.** GIVEN part 2, WHEN one of its bosses dies, THEN the bell tolls and one more quarter turns.
-- **SC9 The dam breaks.** GIVEN part 2, WHEN its third boss dies, THEN the sea wall cracks in plain sight, the water rises, and from every street there is a way up to a roof in less time than the water needs. The time is a number in data.
+- **SC9 The dam breaks.** GIVEN part 2, WHEN its third boss dies, THEN the sea wall cracks in plain sight and a boat waits. WHEN the party leaves or stays, THEN the wall breaks. From every street there is a way up to a roof in less time than the water needs. The time is a number in data.
 - **SC10 The water doesn't kill a run.** GIVEN the flood, WHEN a player is caught by the water, THEN they are carried to the last dry roof they stood on and lose some health. They don't die.
 - **SC11 The streets are gone.** GIVEN the dam has broken, THEN the streets are under water until the run ends, and the ways between places are roofs, planks and bridges.
 - **SC12 The last stand.** GIVEN Corran's fight, WHEN a phase starts, THEN the sea is one step higher and the dry floor smaller.
@@ -94,23 +94,30 @@ Gabriel, 2026-12-26: the starting zones need "some sort of story or lore on why 
 - **SC16 The opening.** GIVEN a start this character hasn't seen, WHEN the run begins, THEN an opening of about 15 seconds plays. Nothing can hurt the party until it ends. GIVEN a start they have seen, THEN only the narrator line shows.
 - **SC17 Skipping.** WHEN a player skips the opening, THEN it ends for them at once and the narrator line shows on their screen while they play. In a party, each player skips only their own [Guess].
 - **SC18 Leaving safely.** GIVEN every boss of a part is dead, THEN a way out opens there (the well mouth, a boat, the hub portal). WHEN you take it, THEN you keep all the gold and materials you carry. (Gabriel, 2026-12-26)
-- **SC19 Stay, and the dam breaks.** GIVEN part 2 is finished, THEN the wall cracks and the boat waits. The flood of SC9 starts only when the party chooses to stay. [Guess]
-- **SC20 Wiping.** GIVEN the whole party is down, THEN each player can try again or retreat. WHEN you retreat, THEN you keep a share of the gold and materials you carry equal to the share of the dungeon you have cleared (Gabriel, 2026-12-26), and never less than half of what finished parts paid [Guess].
-- **SC21 Trying again costs a little.** WHEN the party tries again, THEN everyone loses 10% of the gold and materials they carry. [Guess]
+- **SC19 The dam breaks either way.** WHEN the party leaves after part 2, THEN they ride the boat out ahead of the wave, in a short ending they can skip. WHEN they stay, THEN they run for the roofs. (Gabriel, 2026-12-26)
+- **SC20 Wiping.** GIVEN the whole party is down, THEN each player can try again or retreat. WHEN you retreat, THEN you keep a share of the gold and materials you carry equal to the share of the dungeon you have cleared, and never less than half of what finished parts paid. (Gabriel, 2026-12-26)
+- **SC21 Trying again costs a little.** WHEN the party tries again, THEN everyone loses 10% of the gold and materials they carry. (Agreed by Gabriel, 2026-12-26)
 - **SC22 Gear is always yours.** Gear and tokens are never lost by a wipe, a retreat or a lost connection. (Gear: Gabriel. Tokens: [Guess])
-- **SC23 A reason to stay.** GIVEN you go on without leaving, THEN gold and materials pay 25% more in part 2 and 50% more in part 3. Starting at a later part starts this over at zero. [Guess]
-- **SC24 Two loot tables.** GIVEN a boss dies, THEN each player always gets gold and materials, and has a 20% chance of that boss's own gear (Blue or Purple) and a 30% chance of gear from the pool all seven share (mostly Green), never both. (Two tables and no promised gear: Gabriel. The chances: [Guess])
-- **SC25 Tokens.** GIVEN a kill without that boss's own gear, THEN you get one token of that boss. Ten tokens buy one piece of your choice from that boss. [Guess]
+- **SC23 A reason to stay.** GIVEN you go on without leaving, THEN gold and materials pay 25% more in part 2 and 50% more in part 3. Starting at a later part starts this over at zero. (Agreed by Gabriel, 2026-12-26)
+- **SC24 Two loot tables.** GIVEN a boss dies, THEN each player always gets gold and materials, and has a 20% chance of that boss's own gear (Blue or Purple) and a 30% chance of gear from the pool all seven share (mostly Green), never both. (Two tables and no promised gear: Gabriel. The chances: agreed by Gabriel as a start)
+- **SC25 Tokens.** GIVEN your first ever kill of a boss, THEN you get one token of that boss. After that each kill has a low chance of one (Gabriel; 15% [Guess]). Ten tokens buy one piece of your choice from that boss. A token can also be bought with Drowned Salt at a high price (Gabriel; about three full runs of salt [Guess]).
+- **SC26 Ways out after a wipe.** GIVEN the whole party was down in a part, THEN that part's way to retreat appears at its spawn, and never before (Gabriel, 2026-12-26). Part 1: a rope ladder down a shaft. Part 2: a fence with a tunnel, who takes a fee out of what you carry, so nobody is stuck. Part 3: a flying ship that lowers its anchor on a rope (Gabriel asked for a boat or a flying machine; the ship seen in the sky is from old Irish annals [Guess]).
 
 ## Leaving, and loot: the sums
 
 Draft, 2026-12-26. Every number goes in data.
 
 - Today a boss gives gear on 80% of kills. With seven bosses, a solo player fills all 8 slots in about 4 runs. That is why the chances drop.
-- With SC24 and SC25: about 7 runs to fill every slot with anything, and about 11 to fill every slot with bosses' own gear. One run in 128 gives no gear at all. (20,000 simulated solo runs, 3 own pieces per boss for your class.)
-- One piece you want from one boss takes about 8 kills on average. Ten kills without any of its own gear always buy it.
+- With SC24: about 7 runs to fill every slot with anything. One run in 128 gives no gear at all. (20,000 simulated solo runs, 3 own pieces per boss for your class.)
+- One piece you want from one boss: about 11 runs on average with SC25, and 27 with the worst luck. Without buying tokens, the worst case was over 80 runs. (6,000 simulated players.)
 - This changes the gearing spec: R1.1 (70/20/10) and D17 (3 slots per boss). Both change with task SCT12, not before.
 - Someone who drops out of an online run counts as retreating, so pulling the plug is never better than wiping. [Guess]
+
+**What the enchant and vow systems need first** (checked in the code, 2026-12-26):
+
+- Enchants, vows and gear's extra stats don't change fights yet. Only item level does, and rarity doesn't change item level. Gearing task T13 comes before SCT12, or a boss's own gear is worth no more than the shared pool's.
+- Materials on every kill and seven bosses mean about 8 times more vow stones per run (0.7 to 5.3) and Drowned Salt (1.8 to 14). Drops go down and costs go up with SCT12. A boss enchant costs only 2 salt today.
+- The boss enchants have no effects yet, and four new bosses need theirs for each class. Enchants that add a builder slot (Gabriel's idea of 2026-12-25) could live here. [Guess]
 
 ## What else has to change
 
@@ -132,13 +139,12 @@ Each task is one pull request, tested, and leaves today's Saltgrave playable unt
 7. **SCT7** The Nine. **SCT8** Oran the Tollman.
 8. **SCT9** The flood. (SC9, SC10, SC11)
 9. **SCT10** Dahan. **SCT11** Corran at the bell court. (SC12)
-10. **SCT12** Marks, loot and feats for seven bosses. (SC4, SC13, SC24, SC25) **SCT13** Leaving, retreating and the pay for staying. (SC18 to SC23)
+10. **SCT12** Marks, loot and feats for seven bosses. (SC4, SC13, SC24, SC25) **SCT13** Leaving, retreating and the pay for staying. (SC18 to SC23, SC26)
 
 Part 1 can be played by friends before parts 2 and 3 exist.
 
 ## Open questions
 
-- [ ] After leaving at the end of a part, can you start at the next part another day? (Asked 2026-12-26; building with yes, and the extra pay starts over.)
-- [ ] Are the chances, the ten tokens and the 10% for a new try right?
+- [ ] Should one player's unlock let the whole party skip a part?
 - [ ] Do the four new bosses sound right?
 - [ ] Do the townsfolk ignore you, or fear you?
