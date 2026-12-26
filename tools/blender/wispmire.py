@@ -800,7 +800,7 @@ def siofra():
                 vein = abs((u * 9) % 1 - .5) > .44
                 c_ = mix(pale_wing, rust, max(0, min(1, (v - .80) * 6)) * .9 + (.35 if u < .07 else 0))
                 return shade(c_, (.55 if vein else 1.0) * (.75 + .3 * v))
-            s.sheet(wing, 34, 26, .003, "cape_1", scale, "Hairy")
+            s.sheet(wing, 34, 26, .003, "cape_1", scale, "Leaf")
             for i in range(420):  # fur along the front edge and the shoulders
                 v = rng.random()
                 p = wing(.01, v)
