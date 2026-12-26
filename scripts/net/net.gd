@@ -15,7 +15,7 @@ signal roster_changed
 signal status_changed(text: String)
 
 ## Bump this whenever the messages below or the abilities change, so mismatched builds refuse to join (N6).
-const VERSION := "wyrdmark-coop-12"
+const VERSION := "wyrdmark-coop-13"
 const DEFAULT_PORT := 24680
 const MAX_PLAYERS := 5
 const SEND_INTERVAL := 0.05
@@ -203,6 +203,40 @@ func leave(go_home: bool = true) -> void:
 	roster_changed.emit()
 	if was_client and go_home:
 		Game.go_to_hub()
+
+
+# ---------------------------------------------------------------- what is on each player's bar
+
+## Network id -> ability files on that player's bar. Wispmire's Changelings copy them (W13), and only the
+## host needs to know.
+var _bars: Dictionary = {}
+
+
+func send_bar(files: Array[String]) -> void:
+	_bars[local_peer_id()] = files
+	if is_client():
+		_rpc_bar.rpc_id(1, files)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_bar(files: Array) -> void:
+	if is_host():
+		_bars[multiplayer.get_remote_sender_id()] = files
+
+
+## The abilities on this player's bar. Until their machine has said, their class's starting bar.
+func bar_of(p: Player) -> Array[AbilityData]:
+	var cd := ClassData.of(p.party_class_id())
+	var pool := cd.load_pool()
+	var out: Array[AbilityData] = []
+	for file: Variant in _bars.get(p.peer_id, []):
+		if pool.has(file):
+			out.append(pool[file])
+	if out.is_empty():
+		for file in cd.default_loadout:
+			if pool.has(file) and (pool[file] as AbilityData).slot_kind != "passive":
+				out.append(pool[file])
+	return out
 
 
 func _my_info() -> Dictionary:
@@ -1043,17 +1077,17 @@ func _rpc_boss_defeated(path: String, id: int, state: Dictionary) -> void:
 
 
 ## Host: stand a party member back up at the checkpoint (N19, N20).
-func send_respawn(peer: int, point: Vector3, blessing: bool) -> void:
+func send_respawn(peer: int, point: Vector3, blessing: StringName) -> void:
 	if is_host() and peer != 1:
 		_rpc_respawn.rpc_id(peer, point, blessing)
 
 
 @rpc("authority", "call_remote", "reliable")
-func _rpc_respawn(point: Vector3, blessing: bool) -> void:
+func _rpc_respawn(point: Vector3, blessing: StringName) -> void:
 	respawn_local(point, blessing)
 
 
-func respawn_local(point: Vector3, blessing: bool) -> void:
+func respawn_local(point: Vector3, blessing: StringName) -> void:
 	var p := local_player()
 	if p == null:
 		return
@@ -1061,5 +1095,5 @@ func respawn_local(point: Vector3, blessing: bool) -> void:
 	p.respawn()
 	if p.combat != null:
 		p.combat.reset_for_respawn()
-	if blessing:
-		p.auras.apply(&"seers_blessing", INF)
+	if blessing != &"":
+		p.auras.apply(blessing, INF)

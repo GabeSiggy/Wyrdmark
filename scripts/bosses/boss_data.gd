@@ -12,6 +12,12 @@ extends Resource
 @export var body_radius: float = 1.2
 @export var values: Dictionary = {}
 @export var variants: Dictionary = {}
+## Attacks that draw no shape on the ground: players learn them from the wind-up and the cast bar.
+@export var hidden_warnings: Array[StringName] = []
+
+
+func shows_warning(attack: StringName) -> bool:
+	return not attack in hidden_warnings
 
 
 func v(key: String, party_size: int) -> Variant:

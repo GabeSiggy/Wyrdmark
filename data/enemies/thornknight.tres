@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="1_enemy"]
+
+[ext_resource type="PackedScene" path="res://assets/models/wispmire/thornknight.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"thornknight"
+display_name = "Thornknight"
+family = "Hollow Court"
+role = &"elite"
+max_health = 30000.0
+move_speed = 3.8
+attack_range = 2.9
+attack_damage = 420.0
+attack_interval = 2.2
+aggro_radius = 14.0
+body_color = Color(0.4, 0.44, 0.34, 1)
+body_height = 2.75
+body_radius = 0.65
+rigged_model = ExtResource("2_model")
+weapon_tip = 1.0
+model_height = 2.75
+brain = &"bog"
+special = &"briar_ward"
+special_name = "Briar Ward"
+special_interval = 14.0
+special_cast_time = 0.0
+special_damage = 0.0
+special_radius = 0.0
+special_angle = 0.0
+special_interruptible = false
+special_seconds = 6.0
+reflect_share = 0.5
+reflect_beyond = 8.0
+reflect_cap = 900.0

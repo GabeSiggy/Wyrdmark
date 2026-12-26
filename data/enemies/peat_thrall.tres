@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="1_enemy"]
+
+[ext_resource type="PackedScene" path="res://assets/models/wispmire/peat_thrall.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"peat_thrall"
+display_name = "Peat Thrall"
+family = "Bog dead"
+role = &"melee"
+max_health = 12000.0
+move_speed = 4.4
+attack_range = 2.5
+attack_damage = 250.0
+attack_interval = 2.0
+aggro_radius = 14.0
+body_color = Color(0.36, 0.26, 0.18, 1)
+body_height = 2.05
+body_radius = 0.5
+rigged_model = ExtResource("2_model")
+weapon_tip = 0.5
+model_height = 2.05
+brain = &"bog"
+special = &"drag_under"
+special_name = "Drag Under"
+special_interval = 11.0
+special_cast_time = 1.1
+special_damage = 300.0
+special_radius = 14.0
+special_angle = 0.0
+special_interruptible = false
+special_seconds = 3.0
+on_hit_threat = &"rot"
+threat_name = "Bog Rot"

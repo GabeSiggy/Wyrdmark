@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="1_enemy"]
+
+[ext_resource type="PackedScene" path="res://assets/models/wispmire/will_o_wisp.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"will_o_wisp"
+display_name = "Will-o'-Wisp"
+family = "Wisps"
+role = &"control"
+max_health = 4000.0
+move_speed = 3.4
+attack_range = 1.2
+attack_damage = 0.0
+attack_interval = 5.0
+aggro_radius = 16.0
+body_color = Color(0.62, 1, 0.72, 1)
+body_height = 1.68
+body_radius = 0.45
+rigged_model = ExtResource("2_model")
+weapon_tip = 0.3
+model_height = 1.68
+brain = &"bog"
+special = &"false_light"
+special_name = "False Light"
+special_interval = 99.0
+special_cast_time = 0.0
+special_damage = 250.0
+special_radius = 0.0
+special_angle = 0.0
+special_interruptible = false
+special_distance = 8.0

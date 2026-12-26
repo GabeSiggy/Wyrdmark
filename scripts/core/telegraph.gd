@@ -71,7 +71,15 @@ func set_kind(k: Kind) -> Telegraph:
 	return self
 
 
-static func circle(parent: Node, at: Vector3, p_radius: float, seconds: float, done: Callable, p_color: Color = Color(1.0, 0.2, 0.1)) -> Telegraph:
+## `shown` false = no warning on the ground, for attacks players learn from the boss himself (his pose
+## and cast bar stay). It still decides who gets hit.
+func _show_to_all(shown: bool) -> void:
+	visible = shown
+	if shown:
+		Net.mirror_telegraph(self)
+
+
+static func circle(parent: Node, at: Vector3, p_radius: float, seconds: float, done: Callable, p_color: Color = Color(1.0, 0.2, 0.1), shown: bool = true) -> Telegraph:
 	var t := Telegraph.new()
 	t.shape = Shape.CIRCLE
 	t.radius = p_radius
@@ -80,11 +88,11 @@ static func circle(parent: Node, at: Vector3, p_radius: float, seconds: float, d
 	t.color = p_color
 	parent.add_child(t)
 	t.global_position = Vector3(at.x, at.y, at.z)
-	Net.mirror_telegraph(t)
+	t._show_to_all(shown)
 	return t
 
 
-static func cone(parent: Node, at: Vector3, forward: Vector3, p_radius: float, p_angle: float, seconds: float, done: Callable) -> Telegraph:
+static func cone(parent: Node, at: Vector3, forward: Vector3, p_radius: float, p_angle: float, seconds: float, done: Callable, shown: bool = true) -> Telegraph:
 	var t := Telegraph.new()
 	t.shape = Shape.CONE
 	t.radius = p_radius
@@ -94,11 +102,11 @@ static func cone(parent: Node, at: Vector3, forward: Vector3, p_radius: float, p
 	parent.add_child(t)
 	t.global_position = at
 	t.face(forward)
-	Net.mirror_telegraph(t)
+	t._show_to_all(shown)
 	return t
 
 
-static func line(parent: Node, at: Vector3, forward: Vector3, length: float, p_width: float, seconds: float, done: Callable, p_color: Color = Color(1.0, 0.2, 0.1)) -> Telegraph:
+static func line(parent: Node, at: Vector3, forward: Vector3, length: float, p_width: float, seconds: float, done: Callable, p_color: Color = Color(1.0, 0.2, 0.1), shown: bool = true) -> Telegraph:
 	var t := Telegraph.new()
 	t.color = p_color
 	t.shape = Shape.LINE
@@ -109,7 +117,7 @@ static func line(parent: Node, at: Vector3, forward: Vector3, length: float, p_w
 	parent.add_child(t)
 	t.global_position = at
 	t.face(forward)
-	Net.mirror_telegraph(t)
+	t._show_to_all(shown)
 	return t
 
 

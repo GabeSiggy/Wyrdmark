@@ -215,7 +215,7 @@ func run() -> void:
 	for n in find("HubPortal"):
 		if (n as HubPortal).destination == &"wispmire":
 			wispmire = n
-	check(wispmire != null and wispmire.is_open() and wispmire.current_prompt(p).contains("no enemies yet"), "E15 Wispmire Hollow's portal says there are no enemies yet")
+	check(wispmire != null and wispmire.is_open() and wispmire.current_prompt(p).contains("Wispmire Hollow"), "E15 Wispmire Hollow's portal is open")
 	var closed := HubPortal.new()
 	closed.title = "Nowhere"
 	closed.needs_scene = "res://scenes/not_built_yet.tscn"

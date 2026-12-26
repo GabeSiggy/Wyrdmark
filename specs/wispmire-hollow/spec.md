@@ -2,9 +2,11 @@
 
 Draft, 2026-12-18. Merged 2026-12-19, and Gabriel asked to start building it (WT1 first) before Saltgrave's hand playtest. \[Guess\] marks a call made without Gabriel. Gabriel picked this concept over a fire forge and a frozen hall on 2026-12-18.
 
+**Status, 2026-12-26:** the enemies, the Lost Wake and all three boss fights are built (WT3 to WT8), for 1 to 5 players. What the build decided where this spec was silent is under "How it was built". Feats, the Orange and Cyan items and the enchants (WT9) are not built. Nobody has played it by hand yet (WT10).
+
 ## Overview
 
-Wispmire Hollow is a Celtic fairy mound (a *sídhe*, the hills where the fair folk live in Irish myth) that sank into a peat bog. It is foggy, dark and full of false lights. 3 bosses, about 25 minutes per clear \[Guess\], built for 1 to 3 players, Normal and Hard, like Saltgrave.
+Wispmire Hollow is a Celtic fairy mound (a *sídhe*, the hills where the fair folk live in Irish myth) that sank into a peat bog. It is foggy, dark and full of false lights. 3 bosses, about 25 minutes per clear \[Guess\], built for 1 to 5 players, Normal and Hard, like Saltgrave.
 
 **Pitch.** The Hollow Court once traded light for names: lost travellers got a wisp to guide them home, and the Court kept their names in Ogham on the mound's stones. When the Court's queen broke a bargain, the bog swallowed the hill. Now the wisps lead travellers into the mire on purpose, the drowned come back as peat-tanned bog bodies, and the queen sits under the hill weaving glamours (fairy illusions) out of stolen names. Players follow the one true light down through the fog to her court.
 
@@ -27,7 +29,7 @@ Wispmire Hollow is a Celtic fairy mound (a *sídhe*, the hills where the fair fo
 
 **In scope:** one route, Normal and Hard, 4 enemy families, 3 bosses, one optional event, 8 feats, a full themed loot table.
 
-**Out of scope:** alternate routes by party size, 4+ players, a fire class (this spec only prepares the hooks for one).
+**Out of scope:** alternate routes by party size, a fire class (this spec only prepares the hooks for one).
 
 ## Setting and route
 
@@ -78,13 +80,15 @@ Wispmire's signature is three rules that run in every area. They replace Saltgra
 | --- | --- | --- | --- | --- |
 | 1 | 100% | 100% | 2 to 3 | Solo boss variants |
 | 2 | 175% \[Guess\] | 110% \[Guess\] | 3 to 4 | Duo variants |
-| 3 | 250% \[Guess\] | 120% \[Guess\] | 4 to 5 | Trio variants, the intended full experience |
+| 3 | 250% \[Guess\] | 120% \[Guess\] | 4 to 5 | Trio variants |
+| 4 | As Saltgrave | As Saltgrave | 5 to 6 \[Guess\] | Trio variants, a little wider |
+| 5 | As Saltgrave | As Saltgrave | 6 to 7 \[Guess\] | The largest variants |
 
 **Hard mode** follows Saltgrave: +40% enemy health, +25% enemy damage, +5 item level, rarity one step up, Cyan only on Hard, Hard clears count toward the lowest-slot streak. Wispmire's Hard extra: fog is one step thicker everywhere (Light becomes Heavy, Heavy sight drops to 10m) \[Guess\].
 
 ## Trash packs
 
-Four families, 9 enemy types, 9 packs. Every trash kill keeps the gearing spec's very strong enchant recipe chance.
+Four families, 9 enemy types, 7 packs (2 + 3 + 2, as the route says). Every trash kill keeps the gearing spec's very strong enchant recipe chance.
 
 | Enemy | Family | Where | Role | Key ability | What players do |
 | --- | --- | --- | --- | --- | --- |
@@ -98,7 +102,7 @@ Four families, 9 enemy types, 9 packs. Every trash kill keeps the gearing spec's
 | Changeling | Hollow Court | Halls | Mimic | Takes the shape of the last player who hit it and copies their last-used ability | Hit it with weak abilities; save spenders |
 | Drowned Ferryman \[Guess\] (id `drowned_rower`) | Ferrymen of the Hollow Court, drowned | Mirefoot | Ranged | Oar Throw: knockback into peat | Stand with your back to stone, not pools |
 
-**The Lost Wake (optional event, the Fairy Ring).** A funeral wake for the bog's lost. A true wisp appears and drifts across the clearing; false wisps copy it. Follow the true wisp for 30s while bog dead climb out to stop you. Touching a false wisp spawns an extra Peat Thrall; a second mistake ends the event (same rule as Stonecircle). Success grants **Lanternlight** for boss 3: +5m sight range and Glamour shows the real Síofra \[Guess\]. Solo: 1 true wisp. Duo: 2 true wisps at once, one per player. Trio: 2 true wisps, and the third player escorts a lantern-bearer who must not take 3 hits. Lanternlight survives a wipe.
+**The Lost Wake (optional event, the Fairy Ring).** A funeral wake for the bog's lost. A true wisp appears and drifts across the clearing; false wisps copy it. Follow the true wisp for 30s while bog dead climb out to stop you. Touching a false wisp spawns an extra Peat Thrall; a second mistake ends the event (same rule as Stonecircle). Success grants **Lanternlight** for boss 3: +5m sight range and Glamour shows the real Síofra \[Guess\]. Solo: 1 true wisp. Duo: 2 true wisps at once, one per player. Trio: 2 true wisps, and the third player escorts a lantern-bearer who must not take 3 hits. Four players: like a trio. Five: 3 true wisps and the lantern-bearer \[Guess\]. Lanternlight survives a wipe.
 
 ## Bosses
 
@@ -121,6 +125,8 @@ A tall, stilt-legged fairy shepherd with a lantern for a head, who herds wisps t
 | 1 | 3 False Lights. 4 stones at the start. |
 | 2 | **Lantern Leash**: after Snuff, one player gets his lantern-light on them and is the only clear patch. The other must stay within 6m of them for 6s or be Dazzled. |
 | 3 | Lantern Leash, plus 4 False Lights, and the false ones must each be hit once by an aimed ability within 6s or they explode \[Guess\]. |
+| 4 | Like a trio, with 5 False Lights and 5 herded wisps. The leash is 7m \[Guess\]. |
+| 5 | Like a trio, with 5 False Lights and 6 herded wisps. The leash is 8m \[Guess\]. |
 
 ### Boss 2: Fiachra the Peat King
 
@@ -140,7 +146,9 @@ A king sacrificed to the bog centuries ago, his skin tanned dark by the peat, a 
 | --- | --- |
 | 1 | Threefold Death gives Cord and Drowning only; Blow is added on Hard. |
 | 2 | All three curses. **Shared Fate**: every other Threefold Death splits the curses between both players, who must each clear their part. |
-| 3 | All three curses on one player, and the other two must free the Cord. Bog Rise brings 3 Thralls, one of them a Turf-Cutter. |
+| 3 | All three curses on one player, and the other two must free the Cord. Bog Rise brings 3 bog dead, one of them a Turf-Cutter. |
+| 4 | Like a trio, and a second player gets a Cord at the same time \[Guess\]. |
+| 5 | Two players get all three curses, and Bog Rise brings 3 Thralls and a Turf-Cutter \[Guess\]. |
 
 ### Boss 3: Síofra, Queen of the Hollow
 
@@ -171,6 +179,7 @@ The fairy queen whose broken bargain sank the hill. She fights with glamour, sto
 | 1 | One Changeling (you). Name Thief is off (no allies to heal you). Name Burst is a telegraphed circle you can step out of instead of interrupting. |
 | 2 | Two Changelings, each copying the other player instead of their owner \[Guess\], so you fight your friend's kit. Name Thief on. |
 | 3 | Three Changelings, plus a fourth copying the tank, every second wave. Name Burst must be interrupted twice in a row by two different players. |
+| 4 and 5 | Like a trio, with one Changeling per player and more lanterns \[Guess\]. |
 
 On death the fog drains out of the mound, and the Ogham stones show the names she stole. Her defeat line \[Guess\]: "Take them, then. They were never mine."
 
@@ -241,7 +250,7 @@ IDs start with W (Wispmire) to stay apart from Saltgrave (D), gearing (R) and cl
 **Bosses**
 
 - **W8 False Lights.** GIVEN Old Lanthorn casts Snuff, WHEN it ends, THEN he hides among N lanterns (variant) and hitting a false one makes it burst and Dazzle.
-- **W9 Lantern Leash.** GIVEN a party of 2 or 3, WHEN Snuff ends, THEN one player carries the only clear patch and allies farther than 6m for 6s are Dazzled.
+- **W9 Lantern Leash.** GIVEN a party of 2 or more, WHEN Snuff ends, THEN one player carries the only clear patch and allies who stay farther away than the leash are Dazzled.
 - **W10 Threefold Death.** GIVEN a player marked with Threefold Death, WHEN 8s pass, THEN each curse not cleared by its own counter (dash or ally hit for Cord, defensive for Blow, leaving the pool for Drowning) deals its damage.
 - **W11 Stone stair.** GIVEN Fiachra stands on the stone stair, WHEN anything checks Grounded, THEN he is not Grounded and his Turf Slam uses the stair damage bonus.
 - **W12 Fair Bargain.** GIVEN Síofra offers a bargain, WHEN a player accepts, THEN they gain the damage buff and one random slotted ability is locked for the same time; WHEN they refuse, nothing changes.
@@ -255,6 +264,42 @@ IDs start with W (Wispmire) to stay apart from Saltgrave (D), gearing (R) and cl
 - **W17 Feats.** GIVEN any of the 8 feats, WHEN it is completed or broken, THEN it follows Saltgrave's D15 and D16 rules.
 - **W18 Loot.** GIVEN a Wispmire boss dies, WHEN loot rolls, THEN it uses this spec's slots, odds, Orange, Cyan, recipes, Wisp-Amber and rune stone weighting, through the same loot roller as Saltgrave (D17 to D19).
 
+## How it was built (2026-12-26)
+
+Everything here was decided while building, so all of it is \[Guess\].
+
+**Boss warnings.** Gabriel's rule (2026-12-26): a boss attack only gets a shape on the ground where that makes sense, so players have to learn the boss. Cast bars stay. We read that as: an attack that starts at the boss's own body, with a clear wind-up, has no shape. One that lands away from the boss keeps it.
+
+| Boss | No shape on the ground | Keeps its shape |
+| --- | --- | --- |
+| Old Lanthorn | Crook Sweep | none |
+| Fiachra | none | Turf Slam, Torc Throw and its way back |
+| Síofra | Name Burst (solo) | none |
+
+To change one, edit the `hidden_warnings` list in that boss's file in `data/dungeons/wispmire/bosses/`. Trash enemies keep their shapes.
+
+**Old Lanthorn**
+
+- You are Dazzled after 2s in total outside the leash, not the moment you step out.
+
+**Fiachra**
+
+- Any shield or defensive clears the Blow.
+- One or two players can dash out of their own Cord. With three or more, a friend has to cut it.
+- He takes 15% more damage on the stair in the whole fight, not only during Burial Pool. The stair never turns to peat.
+
+**Síofra**
+
+- You accept a bargain with the interact key and refuse it with the rest key. An offer you ignore for 8s counts as refused.
+- During Broken Bargain a forced bargain comes every 20s.
+- Changelings don't run the class bot. They turn the abilities on your bar into enemy moves, because an enemy can't cast player spells fairly.
+
+**Not in yet**
+
+- Feats, the Changeling's Mantle, the three Cyan items and the Mirelight enchants (WT9). Bosses drop their normal gear, Wisp-Amber and one recipe each.
+- The lantern-bearer in the Lost Wake has a plain stand-in body.
+- The hub portal opens the Normal dungeon. There is no portal for Wispmire at a Mark (the harder levels) yet.
+
 ## Design and data model (Godot)
 
 Wispmire should need very little new code. It reuses Saltgrave's DungeonRun, Pack, EncounterDirector, BossAbility, Interactable, FeatTracker and LootRoller. What is new:
@@ -264,7 +309,7 @@ Wispmire should need very little new code. It reuses Saltgrave's DungeonRun, Pac
 | BogController | Replaces TideController here: fog level per area, peat, pool and stone floor tags, Grounded checks, Mire Grip, wisps |
 | FogArea | Limits sight and target lock per area; clear patches subtract from it. Uses Godot's built-in volumetric fog off, simple distance fog on, to stay laptop friendly. (Named FogArea because Godot already has a node called FogVolume.) |
 | Ground tag | Each floor mesh is tagged peat, pool or stone, so Grounded is one lookup |
-| Changeling | An enemy that reads a player's loadout `.tres` and runs it with the class bot (`tests/class_bot.gd`), so no new AI is needed |
+| Changeling | An enemy that wears a player's look and turns the abilities on that player's bar into enemy moves (`MirrorMove`) |
 
 The Grounded check goes into the Stormcaller's existing arc and chain code as one more condition, so Saltgrave keeps working unchanged.
 
@@ -276,20 +321,21 @@ Gabriel asked to start on 2026-12-19, before Saltgrave's hand playtest. Order:
 
 1. **WT1** BogController, ground tags and FogArea in a test room; Grounded in the lightning code. (W1 to W5) *Built: the Bog Yard, `scripts/dungeon/bog/`, `data/dungeons/wispmire/bog.tres`.*
 2. **WT2** Fire burning fog and Smouldering peat, tested with the Phoenix rune's Burning. (W6)
-3. **WT3** Greybox the Mirefoot and Old Lanthorn; wisps and Will-o'-Wisps; Lanthorn solo. (W7, W8)
-4. **WT4** Lanthorn duo and trio. (W9)
-5. **WT5** Trench, Fairy Ring and the Lost Wake; bog dead and Thornknight. (W16)
-6. **WT6** Fiachra with Threefold Death, the stone stair and all variants. (W10, W11)
-7. **WT7** Glamoured Halls; Courtier, Changeling enemy. (W13)
-8. **WT8** Síofra's three phases, Fair Bargain, all variants. (W12 to W15)
+3. **WT3** Greybox the Mirefoot and Old Lanthorn; wisps and Will-o'-Wisps; Lanthorn solo. (W7, W8) *Built.*
+4. **WT4** Lanthorn duo and trio. (W9) *Built.*
+5. **WT5** Trench, Fairy Ring and the Lost Wake; bog dead and Thornknight. (W16) *Built.*
+6. **WT6** Fiachra with Threefold Death, the stone stair and all variants. (W10, W11) *Built.*
+7. **WT7** Glamoured Halls; Courtier, Changeling enemy. (W13) *Built.*
+8. **WT8** Síofra's three phases, Fair Bargain, all variants. (W12 to W15) *Built.*
 9. **WT9** Feats and loot data. (W17, W18)
 10. **WT10** Playtests solo with each class, then duo and trio; tune `bog.tres` and the \[Guess\] values.
 
-**Scenery (Dec 25, 2026):** the whole route can already be walked, without enemies: `scenes/wispmire_hollow.tscn` (environment-art spec, E15). WT3, WT5, WT6, WT7 and WT8 put their fights into it and may change its sizes.
+**Scenery (Dec 25, 2026):** the route is `scenes/wispmire_hollow.tscn` (environment-art spec, E15). The fights stand in it since 2026-12-26.
 
 ## Open questions
 
 - [ ] Does fog limiting target lock feel fun, or just annoying? A playtest of WT1 should answer this before anything else is built.
+- [ ] Fog never got its hand playtest before the fights were built. Does it feel right in a real fight?
 - [ ] Is Fair Bargain locking a random ability too punishing? Option: the player picks which ability to give up.
 - [ ] Should Changelings in a duo copy your friend (current guess) or yourself?
 - [ ] Grounded: should a Soaked enemy in a bog pool still be Grounded (current guess), or should pools conduct?

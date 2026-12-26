@@ -102,7 +102,7 @@ func run() -> void:
 	await boss_fight(d.bosses[0], Vector3(0, 0.5, -62), "brannoc")
 	# Stair
 	await clear_enemies_near(Vector3(0, 0, -125), 30.0, 80.0)
-	print("stair water level ", d.stair_water.level)
+	print("stair water level ", (d as SaltgraveRun).stair_water.level)
 	await shot("stair_after")
 	# Hall + stone circle
 	p.global_position = Vector3(-10, 0.5, -170)

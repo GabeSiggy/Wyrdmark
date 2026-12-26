@@ -371,9 +371,9 @@ func test_rigged_enemy_models() -> void:
 		if d.weapon_tip > 0.0:
 			check(triangles <= 400000, "V45 %s has %d triangles, at most 400000" % [d.id, triangles])
 			for id: String in materials:
-				check(id == "EyesGlow" or RealSurfaces.WEARS.has(id), "V44 %s has no real surface for %s" % [d.id, id])
+				check(id in RealTrashModel.KEPT or RealSurfaces.WEARS.has(id), "V44 %s: %s is a real surface, or keeps its own look" % [d.id, id])
 			var bones := scene.find_children("*", "Skeleton3D")[0] as Skeleton3D
-			check(bones.find_bone("weapon") >= 0, "V44 %s has a weapon bone for its warning light" % d.id)
+			check(bones.find_bone("weapon") >= 0 or bones.find_bone("hips") >= 0, "V44 %s has a bone for its warning light" % d.id)
 		else:
 			check(triangles <= 15000, "V16 %s has %d triangles, at most 15000" % [d.id, triangles])
 			check(materials.size() <= 4 and "Body" in materials and "Weapon" in materials, "V16 %s has the materials the game colours: %s" % [d.id, materials])
@@ -1879,15 +1879,85 @@ func test_ch5_an_old_save_becomes_the_first_character_once() -> void:
 	_clear_test_store()
 
 
+# ---------------------------------------------------------------- Wispmire Hollow's fights (WT3 to WT8)
+
+func test_w10_threefold_death_by_party_size() -> void:
+	var count := func(lists: Array[Array], curse: StringName) -> int:
+		return lists.filter(func(l: Array) -> bool: return curse in l).size()
+	var one := Threefold.assign(0, false, [0] as Array[int])
+	check(one[0] == [Threefold.CORD, Threefold.DROWNING], "W10 alone: Cord and Drowning only")
+	check(Threefold.BLOW in Threefold.assign(0, true, [0] as Array[int])[0], "W10 alone on a Mark: Blow too")
+	var both := Threefold.assign(0, false, [1, 0] as Array[int])
+	check(both[1].size() == 3 and both[0].is_empty(), "W10 two players: all three on one")
+	var split := Threefold.assign(1, false, [1, 0] as Array[int])
+	check(split[0].size() + split[1].size() == 3 and not split[0].is_empty() and not split[1].is_empty(), "W10 two players: every other cast is shared")
+	check(count.call(Threefold.assign(0, false, [2, 0, 1] as Array[int]), Threefold.CORD) == 1, "W10 three players: one member is marked")
+	check(count.call(Threefold.assign(0, false, [2, 0, 1, 3] as Array[int]), Threefold.CORD) == 2, "W10 four players: a second Cord")
+	check(count.call(Threefold.assign(0, false, [2, 0, 1, 3, 4] as Array[int]), Threefold.BLOW) == 2, "W10 five players: two members are marked")
+	check(Threefold.dash_breaks_cord(2) and not Threefold.dash_breaks_cord(3), "W10 from three players on, friends have to cut the Cord")
+
+
+func test_w12_w15_bargain_locks() -> void:
+	for id: StringName in [&"stormcaller", &"barrow_knight", &"ogham_seer"]:
+		var cd := ClassData.of(id)
+		var bar: Array[AbilityData] = []
+		for file in cd.default_loadout.slice(0, Loadout.SLOT_COUNT):
+			bar.append(cd.load_pool().get(file))
+		var solo := HollowSpells.lockable(bar, true)
+		check(solo.all(func(i: int) -> bool: return bar[i].slot_kind != "movement"), "W15 %s keeps their way to move when alone" % id)
+		check(HollowSpells.lockable(bar, false).size() == bar.filter(func(a: AbilityData) -> bool: return a != null).size(), "W12 %s can lose any slotted ability in a group" % id)
+	var on := AuraSet.new()
+	check(not HollowSpells.is_locked(on, 0), "W12 nothing is locked without a bargain")
+	on.apply(&"bargain_lock_b", 5.0, 3)
+	check(HollowSpells.is_locked(on, 3) and not HollowSpells.is_locked(on, 0), "W12 a bargain locks one slot")
+
+
+func test_w13_changelings_copy_every_ability() -> void:
+	var kinds := {}
+	for id: StringName in [&"stormcaller", &"barrow_knight", &"ogham_seer"]:
+		var bar: Array[AbilityData] = []
+		for a: AbilityData in ClassData.of(id).load_pool().values():
+			if a.slot_kind == "passive":
+				continue
+			bar.append(a)
+			kinds[MirrorMove.of(a)] = true
+			check(MirrorMove.find(id, a.id) == a, "W13 a Changeling finds %s" % a.id)
+		var picked := MirrorMove.pick(bar, 4)
+		check(picked.size() == 4 and picked.map(MirrorMove.of).all(func(k: int) -> bool: return picked.map(MirrorMove.of).count(k) == 1), "W13 a copy of a %s uses four different kinds of ability" % id)
+	check(kinds.size() == MirrorMove.Kind.size(), "W13 every kind of copied move comes from a real ability (%d of %d)" % [kinds.size(), MirrorMove.Kind.size()])
+
+
+func test_wispmire_run_data() -> void:
+	var d := load("res://data/dungeons/wispmire/dungeon.tres") as DungeonData
+	for size in range(1, 6):
+		check(not StartPicker.pick(d.starts, size, 1).is_empty(), "a party of %d has a way into Wispmire" % size)
+	var table := load("res://data/dungeons/wispmire/loot.tres") as LootTable
+	for id: String in ["lanthorn", "fiachra", "siofra"]:
+		var b: Dictionary = table.bosses[id]
+		check(b["items"].size() == b["slots"].size(), "W18 %s has a slot for each item" % id)
+	check(table.dungeon_material == "Wisp-Amber", "W18 Wispmire drops Wisp-Amber")
+	check(MarkLadder.load_default().par_for(&"wispmire") > 0.0, "Wispmire has a par time")
+	var t := load("res://data/dungeons/wispmire/bog.tres") as BogTuning
+	for list: Array[int] in [t.wake_true_wisps, t.wake_false_wisps, t.wake_bog_dead, t.wake_bearers]:
+		check(list.size() == 5, "W16 the Lost Wake has numbers for 1 to 5 players")
+
+
 ## CLAUDE.md rule 3: a boss's numbers live in its data file. Every value a script asks for
 ## must exist, and every value in the file must be used, so neither side can go stale.
 func test_boss_numbers_match_their_data() -> void:
 	var asks := RegEx.create_from_string("(?:\\bf|\\bv|_percent)\\(\"(\\w+)\"\\)")
 	var shared := FileAccess.get_file_as_string("res://scripts/bosses/boss_base.gd")
-	for id: String in ["brannoc", "morrigh", "hrafnkel"]:
-		var data := load("res://data/dungeons/saltgrave/bosses/%s.tres" % id) as BossData
+	var bog_boss := FileAccess.get_file_as_string("res://scripts/bosses/bog_boss.gd")
+	# The bargain's numbers are used on the player's side.
+	var bargain := RegEx.create_from_string("_value\\(\"(\\w+)\"\\)")
+	for id: String in ["brannoc", "morrigh", "hrafnkel", "lanthorn", "fiachra", "siofra"]:
+		var in_bog := id in ["lanthorn", "fiachra", "siofra"]
+		var data := load("res://data/dungeons/%s/bosses/%s.tres" % ["wispmire" if in_bog else "saltgrave", id]) as BossData
 		var used := {}
-		for m in asks.search_all(shared + FileAccess.get_file_as_string("res://scripts/bosses/%s.gd" % id)):
+		if id == "siofra":
+			for m in bargain.search_all(FileAccess.get_file_as_string("res://scripts/dungeon/wispmire/hollow_spells.gd")):
+				used[m.get_string(1)] = true
+		for m in asks.search_all(shared + (bog_boss if in_bog else "") + FileAccess.get_file_as_string("res://scripts/bosses/%s.gd" % id)):
 			used[m.get_string(1)] = true
 		for key: String in used:
 			check(data.values.has(key), "%s.tres has the value '%s' its script asks for" % [id, key])

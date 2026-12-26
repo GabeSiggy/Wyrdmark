@@ -759,13 +759,17 @@ const PLAYER_AURAS := {
 	&"unquiet_rest": "SHADE (get healed!)", &"barkskin_ward": "Barkskin Ward", &"rowan_ward": "Rowan Ward",
 	&"bleed": "Bleed", &"rot": "Rot (less healing)", &"sunder": "Sunder (more damage taken)", &"cc_immune": "CC immune",
 	&"rune_shield": "Vow shield", &"storm_mantle": "Storm Mantle", &"bonewhirl": "Bonewhirl",
-	&"walking_grove": "Walking Grove", &"wildwood_stride": "Wildwood Stride",
+	&"dragged_under": "DRAGGED UNDER (a friend can hit the thrall)", &"dazzled": "Dazzled", &"lanternlight": "Lanternlight",
+	&"lantern_leash": "YOU CARRY THE LIGHT", &"wisp_lantern": "Wisp lantern", &"name_stolen": "Name stolen (no targeted heals)",
+	&"curse_cord": "CORD (dash, or let friends cut it!)", &"curse_blow": "BLOW (shield or defensive!)",
+	&"curse_drowning": "DROWNING (leave the pool!)", &"fair_bargain": "Fair Bargain", &"walking_grove": "Walking Grove", &"wildwood_stride": "Wildwood Stride",
 }
 const ENEMY_AURAS := {
 	&"soaked": "Soaked", &"warded": "Warded", &"shelled": "Shell Up", &"locked_out": "Locked out", &"named": "NAMED",
 	&"rooted": "Rooted", &"taunted": "Taunted", &"frenzy": "FRENZY", &"rended": "Rended",
 	&"curse_of_the_grave": "Curse of the Grave", &"hawthorn_hex": "Hawthorn Hex", &"squall_hex": "Squall Hex",
 	&"weakened": "Weakened", &"slowed": "Slowed", &"grave_mark": "Marked",
+	&"briar_ward": "BRIAR WARD (hit it up close)", &"flickering": "Flickering",
 }
 
 
@@ -878,7 +882,12 @@ func _update_bar() -> void:
 		shade.position = Vector2(0, sz * (1.0 - frac))
 		(s["cd"] as Label).text = text
 		var sb := s["style"] as StyleBoxFlat
-		var usable := combat.can_afford(a)
+		var taken := HollowSpells.is_locked(player.auras, i)
+		if taken:
+			shade.size = Vector2(sz, sz)
+			shade.position = Vector2.ZERO
+			(s["cd"] as Label).text = "X"
+		var usable := combat.can_afford(a) and not taken
 		if a.is_spender() and combat.slate.is_empty():
 			usable = false
 		sb.border_color = AbilityIcon.tint(a) if usable else Color(0.3, 0.3, 0.35)
