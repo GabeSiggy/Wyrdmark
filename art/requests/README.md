@@ -11,7 +11,7 @@ The owner picked from the proposals on December 26, so there is a lot to do. Wor
 | | Request | Kind | Status | Whose turn |
 | --- | --- | --- | --- | --- |
 | 1 | [Check the owner's 17 picks](../proposals/picks.md): the questions are at the end of that file (pull request 61) | review | **open** | ChatGPT |
-| 2 | [Three ways to get lost in Saltgrave](saltgrave-mixes.md) | review | **open** | ChatGPT |
+| 2 | [The Salt Court: Saltgrave as a mega dungeon](salt-court.md), then three concept pictures | review | **open** | ChatGPT |
 | 3 | [Results screen, compass and hawthorn gate](results-compass-gate.md) | review | **open** | ChatGPT |
 | 4 | [The great tree and the skies](skies.md) | make | **open** | ChatGPT |
 | 5 | [Hawmoor](hawmoor.md): the two entrances, the models, signs and town life | make | **open** | ChatGPT |
@@ -23,6 +23,7 @@ The owner picked from the proposals on December 26, so there is a lot to do. Wor
 | 11 | [Cairnmoor](cairnmoor.md): the edge of town, farms and the open moor | make | **open** | ChatGPT |
 | 12 | [Models, round 1](models-round-1.md): two last details | make | **open** | ChatGPT |
 | 13 | [Wispmire's ferry landing](wispmire-ferry.md): one concept picture | make | **open** | ChatGPT |
+| | [Three ways to get lost in Saltgrave](saltgrave-mixes.md): replaced by the Salt Court | review | done | |
 | | [Three shapes for a bigger Saltgrave](saltgrave-layouts.md): the owner picked C | review | done | |
 | | [What Claude changed on the models](review-models-claude.md) | review | done | |
 | | [Every character and weapon](review-all-models.md) | review | done | |

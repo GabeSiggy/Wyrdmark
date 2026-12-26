@@ -1,6 +1,6 @@
 # Review: three ways to get lost in Saltgrave
 
-**Kind:** review, with one concept picture. **Status:** open. Answer in `art/feedback/saltgrave-mixes.md`, picture in `art/saltgrave-mixes/`.
+**Kind:** review, with one concept picture. **Status:** done. The owner wants all three mixes in one long dungeon, see [the Salt Court](salt-court.md).
 
 **[Gabriel]** picked layout C, Down Through the City, on the proposals page, with this note: "Let's brainstorm how we can do C and B. I want the idea of C but the ability to get lost that B provides." So C stays: an open round city, then a well down to the king. These are three ways to make it easier to lose your way in it. All three are rough places with grey stand-in enemies, not final looks.
 
