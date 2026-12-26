@@ -1,6 +1,6 @@
 # Wispmire's ferry landing
 
-**Kind:** make, with a review of what stands there now. **Status:** open for step 1. The models come after Hawmoor and Saltgrave's cove.
+**Kind:** make, with a review of what stands there now. **Status:** open for step 1. The owner picked a ferry as Wispmire's entrance in town too, so this is where that boat arrives: make them look like the same ferry line. The models come after Hawmoor and Saltgrave's cove.
 
 Read `AGENTS.md`, `specs/hollow-courts/spec.md` and `specs/wispmire-hollow/spec.md` first. Everything here is Claude's guess, and you may improve it. The owner has decided the dark Celtic direction, and that no Viking shapes stay.
 
