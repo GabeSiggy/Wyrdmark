@@ -55,6 +55,7 @@ Play Wyrdmark with up to 4 friends over the internet. One friend **hosts** (thei
 - **N18 Boss arena locks for all.** GIVEN a boss engages THEN its arena wall rises on every screen and holds every player inside.
 - **N27 Shared dungeon objects.** GIVEN the host makes or changes a dungeon object (runes on the floor, Hungry Glyphs, wreckage, graves, the runestone, Ogham stones, the water level) THEN every screen shows it within a moment, and any living member can pick it up or use it.
 - **N28 Boss calls.** GIVEN a boss calls out a move, strikes a pose or changes its status line THEN every screen shows it, and "press the key" hints use each player's own key.
+- **N29 Slow loading screens.** GIVEN a friend's PC takes seconds longer to load a level WHEN they arrive THEN hits, heals, effects and red warnings reach them within a second, as if they had loaded quickly. Nobody sends the 20-a-second updates to a game that hasn't said it has loaded the level.
 
 ### Deaths and wipes
 
@@ -119,12 +120,16 @@ This is why levels must build the same enemies on every machine (party size is s
 | Effect on an enemy (interrupt, knockback, pull, Soak, aura apply or remove) | client → host | reliable |
 | Effect on a player (damage, heal, knockback, pull, stun, root, Soak, aura) | host or healer → owner | reliable |
 | Fx and Telegraph shapes | anyone → everyone else | reliable |
-| Roster, scene change, run state, boss defeated, respawn | host → clients | reliable |
+| Roster, scene change, boss defeated, respawn | host → clients | reliable |
+| Run state, Cairnmoor's events and weather | host → clients | unreliable |
+| "I have loaded this level" (N29) | everyone → everyone | reliable |
 | Shared dungeon objects (`NetThings`): only the ones that changed | host → clients | reliable, checked 10/s |
 | Using an object with the interact key | client → host | reliable |
 | Boss call-outs and poses, rune given or taken, revive in place | host → clients or owner | reliable |
 
 "Unreliable" messages can be lost; the next one 50 ms later replaces them. "Reliable" ones always arrive, in order.
+
+A game that is loading reads no messages. If the 20-a-second updates keep coming, the computer's small waiting room for messages overflows and some reliable ones are lost too. A lost one is only sent again after a wait based on how slowly the friend answered before, and a loading game answers very slowly. Every later message waits in line behind it, up to 20 seconds in our tests. So unreliable messages only go to friends who have said they loaded the same level (N29).
 
 ### Scene changes
 
@@ -165,6 +170,7 @@ This is why levels must build the same enemies on every machine (party size is s
 | N-T6 Fx and Telegraph mirroring | N17 | This PR |
 | N-T7 Group deaths, wipes, shared run state, personal loot per machine | N19 to N23 | This PR |
 | N-T8 Boss mechanics and dungeon interactables for every party member | N14, N15 for bosses, N27, N28 | Done |
+| N-T13 Hold back the frequent updates while a friend loads; `coop-duo` plays with a slow friend | N29 | Done |
 | N-T9 Mirror player-made ground zones and stones | N17 | Next |
 | N-T10 Group recipe rolls | N24 | Later |
 | N-T11 Steam lobbies (GodotSteam, Steam friends invite) | (new reqs) | Later |
