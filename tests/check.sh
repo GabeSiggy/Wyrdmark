@@ -57,6 +57,7 @@ hub|res://scenes/runewick.tscn|--autotest=hub
 scenery-runewick|res://scenes/runewick.tscn|--autotest=scenery
 scenery-yard|$YARD|--autotest=scenery
 scenery-barrow|$BARROW|--autotest=scenery
+sleeper|res://assets/sleeper/preview.tscn|--autotest=sleeper --check
 start-cave|$BARROW|--autotest=starts --start=cave --party=2
 start-reef|$BARROW|--autotest=starts --start=reef --party=3
 start-headland|$BARROW|--autotest=starts --start=headland --party=4
