@@ -13,9 +13,11 @@ Right now it contains a playable prototype:
 - **A Training Yard** with training dummies, sparring dummies that hit back, a sparring partner who needs healing, a tide pool, a **Group Drill** stone that adds stand-in party members so you can practise tanking or healing, and a damage and healing meter.
 - **Runewick**, the hub town where you start: shops, the workshop, damage dummies and portals to everything.
 - **Cairnmoor**, a small open zone where events start on their own and rain squalls Soak anyone in the open.
-- **Saltgrave Barrow**, the whole v1 dungeon as a greybox (plain shapes, no art yet): trash packs, the rising tide, the Stonecircle event, all three bosses (Brannoc, Morrigh, Hrafnkel), feats, Wyrd luck and loot rolls. Solo or online co-op, Normal or a Mark (difficulty tiers 1 to 10 with a par timer and weekly affixes; pick one at the Mark Stone next to the red portal).
+- **Saltgrave Barrow**, the whole v1 dungeon, with a first pass of scenery: trash packs, the rising tide, the Stonecircle event, all three bosses (Brannoc, Morrigh, Hrafnkel), feats, Wyrd luck and loot rolls. Solo or online co-op, Normal or a Mark (difficulty tiers 1 to 10 with a par timer and weekly affixes; pick one at the Mark Stone next to the red portal).
 
-Everything is built from simple coloured shapes on purpose. Art comes later; the goal now is to see if the combat and the dungeon feel fun.
+- **Wispmire Hollow**, the second dungeon, to walk through only: the scenery is there, the enemies aren't yet. Use its portal in Runewick.
+
+Places have a first pass of semi-realistic scenery, made with free photo scans (`specs/environment-art/spec.md`). Characters and enemies are still simple shapes; the goal now is to see if the combat and the dungeon feel fun.
 
 ---
 
@@ -33,7 +35,7 @@ You only need to do steps 1 to 3 once.
 
 To stop the game, close its window or press **F8** in the editor.
 
-**If it runs slowly on the laptop:** in Godot go to *Project > Project Settings > Rendering > Renderer*, set *Rendering Method* to **gl_compatibility**, save, and restart Godot.
+**If it runs slowly on the laptop:** first press **Esc** in the game and untick **Extra scenery**. If that isn't enough, in Godot go to *Project > Project Settings > Rendering > Renderer*, set *Rendering Method* to **gl_compatibility**, save, and restart Godot.
 
 ## Controls
 
@@ -132,7 +134,7 @@ To stop the game, close its window or press **F8** in the editor.
 
 **Carving runes.** Bosses drop rune stones. In Runewick or the Training Yard, press **E** at the **carving bench**. Pick a gear piece from your bag and a rune stone. One rune just adds its stat. A second rune **fuses** with the first into something new, but you won't know what until you try: undiscovered results show as **???**. Each pair can roll 5 outcomes (Plain 60%, Twisted 30%, Overcharged 6%, Blessed 3%, Mythic 1%). Every outcome you roll goes into your recipe book (**J**) for all your characters. A fused piece is maxed until you **polish** it with Polishing Grit, which wipes its runes. Runes don't change your combat numbers yet; that comes with the stat system.
 
-**Testing keys:** F4 adds a test gear piece, rune stones and Polishing Grit to your bag, F7 cycles a test gear level (Worn gear, then White to best in slot), F8 pretends a week has passed (to test the Weekly Board), F9 god mode, F10 damage ×5 (press again for one-shot: every hit kills, press a third time for normal), F11 skip to the next dungeon section. Using any of them turns off the Low Tide feat for that run.
+**Testing keys:** F5 (in Saltgrave Barrow) restarts at the next of the six starting spots, F4 adds a test gear piece, rune stones and Polishing Grit to your bag, F7 cycles a test gear level (Worn gear, then White to best in slot), F8 pretends a week has passed (to test the Weekly Board), F9 god mode, F10 damage ×5 (press again for one-shot: every hit kills, press a third time for normal), F11 skip to the next dungeon section. Using any of them turns off the Low Tide feat for that run.
 
 ## Gear and the week
 
@@ -150,9 +152,9 @@ To stop the game, close its window or press **F8** in the editor.
 6. **The Unwritten Causeway**: a narrow path with waves every 12s that knock you into the water. Jump onto a driftwood log and the wave washes under you.
 7. **Hrafnkel the Unwritten**: pick up the green Hunt Rune (he takes +20% damage, but ghosts chase you; set it down in an empty grave to clear them; graves with hands steal it). When he stamps a *Bindrune Seal* on you, step onto any grave within 6s. In phase 2 stand on the raised stones before *Tidal Crown*. In phase 3 carry the gold Name Runes to his runestone, press E and hold still to carve them; when all 3 are carved he takes 50% more damage. Take longer than 75s and his name is lost for good: he enrages and ever-bigger waves of ghosts come every 5s, so burn him fast. When he dies, an end screen shows your time, which feats you got or missed this run, and your loot. Esc closes it.
 
-## Play with friends (online co-op, up to 3)
+## Play with friends (online co-op, up to 5)
 
-One of you **hosts**; up to two friends **join**. Everyone needs the same version of the game (the same branch).
+One of you **hosts**; up to four friends **join**. Everyone needs the same version of the game (the same branch).
 
 1. **Host:** in Runewick or the Training Yard press **O** to open the Party panel, type your name, and click **Host**. The panel shows your address (for example `192.168.1.20`).
 2. **Friends:** press **O**, type your name and the host's address in *Host address*, and click **Join**. Within a few seconds you appear next to each other and a small health list of the party shows on the left.
@@ -168,7 +170,7 @@ godot --path . -- --host --name=Gabe
 godot --path . -- --join=127.0.0.1 --name=Friend
 ```
 
-What works in a party today, and what doesn't yet, is in `specs/online-coop/spec.md` ("Known gaps"). In short: fights, damage, heals, warnings, deaths, wipes and personal loot all work for everyone; boss objects (Hungry Glyphs, Hunt and Name Runes, graves, the Stonecircle) work for the host only for now.
+What works in a party today, and what doesn't yet, is in `specs/online-coop/spec.md` ("Known gaps"). In short: fights, damage, heals, warnings, deaths, wipes, personal loot and boss objects (Hungry Glyphs, Hunt and Name Runes, graves, the Stonecircle) all work for everyone.
 
 ## Where things are
 

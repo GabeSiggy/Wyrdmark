@@ -8,6 +8,18 @@ var kind: StringName = &""
 var _special: StringName = &""
 
 
+## A shield as wide as its bearer, held out in front, so players can see which side is covered.
+func _wall_shield() -> void:
+	var wood := CharacterModel.mat(Color(0.42, 0.16, 0.13))
+	var iron := CharacterModel.mat(IRON, 0.0, 0.45)
+	var s := part(joints[&"torso"], CharacterModel.rod(0.56, 0.56, 0.05, 16), Vector3(-0.16, 0.12, -0.5), iron, Vector3(90, 0, 0))
+	part(s, CharacterModel.rod(0.51, 0.51, 0.07, 16), Vector3.ZERO, wood)
+	part(s, CharacterModel.box(Vector3(0.98, 0.085, 0.12)), Vector3.ZERO, CharacterModel.mat(Color(0.8, 0.74, 0.6)))
+	part(s, CharacterModel.box(Vector3(0.12, 0.085, 0.98)), Vector3.ZERO, CharacterModel.mat(Color(0.8, 0.74, 0.6)))
+	part(s, CharacterModel.ball(0.15), Vector3.ZERO, iron)
+	joints[&"arm_l"].rotation_degrees.x = 55.0
+
+
 func build(d: EnemyData) -> TrashModel:
 	kind = d.id
 	_special = d.special
@@ -41,6 +53,13 @@ func build(d: EnemyData) -> TrashModel:
 		&"barrow_skeleton":
 			_skeleton()
 			_sword()
+		&"huscarl_shieldbearer":
+			_humanoid(Color(0.45, 0.55, 0.58), 1.25)
+			_beard(Color(0.25, 0.32, 0.3))
+			_round_helm()
+			_glow_eyes(WATER_GLOW)
+			_axe(false)
+			_wall_shield()
 		&"drowned_huscarl":
 			_humanoid(Color(0.45, 0.55, 0.58), 1.25)
 			_beard(Color(0.25, 0.32, 0.3))

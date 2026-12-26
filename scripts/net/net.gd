@@ -1,7 +1,7 @@
 extends Node
-## Autoload "Net": online co-op for up to 3 players (spec specs/online-coop/spec.md).
+## Autoload "Net": online co-op for up to 5 players (spec specs/online-coop/spec.md).
 ##
-## One friend hosts and runs the world (enemies, bosses, the dungeon run). Up to two friends join
+## One friend hosts and runs the world (enemies, bosses, the dungeon run). Up to four friends join
 ## by address. Each player's own game runs their own character in full, so it feels as responsive
 ## as solo; the host's game is the authority for everything else.
 ##
@@ -15,9 +15,9 @@ signal roster_changed
 signal status_changed(text: String)
 
 ## Bump this whenever the messages below or the abilities change, so mismatched builds refuse to join (N6).
-const VERSION := "wyrdmark-coop-5"
+const VERSION := "wyrdmark-coop-7"
 const DEFAULT_PORT := 24680
-const MAX_PLAYERS := 3
+const MAX_PLAYERS := 5
 const SEND_INTERVAL := 0.05
 ## Every enemy is re-sent at least this often, even if nothing changed.
 const FULL_SNAPSHOT_INTERVAL := 1.0
@@ -33,6 +33,8 @@ var player_name: String = "Player"
 var port: int = DEFAULT_PORT
 var status_text: String = "Offline"
 var registry := NetRegistry.new()
+## The host's other world objects: runes, graves, water (N27). A child node, so its path matches everywhere.
+var things := NetThings.new()
 
 var _peer: ENetMultiplayerPeer = null
 var _registry_level: Node = null
@@ -68,6 +70,8 @@ func _ready() -> void:
 	multiplayer.connected_to_server.connect(_on_connected_to_server)
 	multiplayer.connection_failed.connect(_on_connection_failed)
 	multiplayer.server_disconnected.connect(_on_server_disconnected)
+	things.name = "Things"
+	add_child(things)
 	_panel = PartyPanel.new()
 	_panel.name = "PartyPanel"
 	add_child(_panel)
@@ -282,7 +286,7 @@ func _rpc_hello(version: String, info: Dictionary) -> void:
 	Game.announce("%s joined the party." % roster[sender]["name"], Color(0.6, 1.0, 0.7))
 	_roster_updated()
 	_rpc_roster.rpc(roster)
-	_rpc_load_scene.rpc_id(sender, current_scene_path(), Game.mark, Game.active_affixes, Game.party_size, Game.level_seed)
+	_rpc_load_scene.rpc_id(sender, current_scene_path(), Game.mark, Game.active_affixes, Game.party_size, Game.level_seed, Game.forced_start)
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -311,12 +315,13 @@ func _roster_updated() -> void:
 ## Host side of Game.change_level: every client loads the same scene.
 func broadcast_level(path: String) -> void:
 	if is_host():
-		_rpc_load_scene.rpc(path, Game.mark, Game.active_affixes, Game.party_size, Game.level_seed)
+		_rpc_load_scene.rpc(path, Game.mark, Game.active_affixes, Game.party_size, Game.level_seed, Game.forced_start)
 
 
 @rpc("authority", "call_remote", "reliable")
-func _rpc_load_scene(path: String, mark: int, affixes: Array, party_size: int, level_seed: int) -> void:
+func _rpc_load_scene(path: String, mark: int, affixes: Array, party_size: int, level_seed: int, start: StringName) -> void:
 	Game.level_seed = level_seed
+	Game.forced_start = start
 	Game.mark = mark
 	Game.active_affixes.clear()
 	for a: Variant in affixes:
@@ -369,6 +374,7 @@ func _rpc_level_ready(path: String, info: Dictionary) -> void:
 		if e != null and not e.is_dead:
 			_rpc_spawn_enemy.rpc_id(sender, path, _spawn_info(e))
 	_last_sent.clear()
+	things.resend_all()
 
 
 func _sync_remote_players() -> void:
@@ -393,12 +399,14 @@ func _sync_remote_players() -> void:
 		rp.class_id = StringName(roster[peer]["class"])
 		rp.display_name = roster[peer]["name"]
 		rp.look_save = roster[peer].get("look", {})
-		_level.add_child(rp)
+		# Placed before it joins the level: it stays there until their first update, which can take
+		# seconds if their machine is still loading.
 		var idx := NetCodec.party_index(roster.keys(), peer)
 		if not _spawn_points.is_empty():
-			rp.global_position = _spawn_points[idx % _spawn_points.size()]
+			rp.position = _spawn_points[idx % _spawn_points.size()]
 		elif local_player() != null:
-			rp.global_position = local_player().global_position + Vector3(2.0 * idx, 0, 0)
+			rp.position = local_player().global_position + Vector3(2.0 * idx, 0, 0)
+		_level.add_child(rp)
 		_remote_players[peer] = rp
 
 
@@ -485,7 +493,7 @@ func _rpc_player_call(method: StringName, args: Array) -> void:
 
 const PLAYER_CALLS: Array[StringName] = [&"take_damage", &"receive_heal", &"knockback", &"pull_toward",
 	&"stun", &"root", &"apply_soaked", &"aura_apply", &"aura_remove", &"trash_cc", &"add_threat_stack",
-	&"add_death_throes", &"drift_toward", &"stop_drift", &"cancel_pull"]
+	&"add_death_throes", &"drift_toward", &"stop_drift", &"cancel_pull", &"carry", &"gain_rune", &"tell", &"revive"]
 
 
 func _do_player_call(method: StringName, args: Array) -> void:
@@ -721,6 +729,72 @@ func _rpc_enemy_call(id: int, method: StringName, args: Array) -> void:
 				e.taunt_by(taunter, float(args[0]))
 		_:
 			e.callv(method, args)
+
+
+# ---------------------------------------------------------------- boss calls and poses (N28)
+
+## A line everyone in the party must see, such as a boss call. {interact} becomes each player's own key.
+func announce_all(text: String, color: Color) -> void:
+	Game.announce(text.format({"interact": Settings.key_for(&"interact")}), color)
+	if is_host():
+		_rpc_announce.rpc(current_scene_path(), text, color)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _rpc_announce(path: String, text: String, color: Color) -> void:
+	if path == current_scene_path():
+		Game.announce(text.format({"interact": Settings.key_for(&"interact")}), color)
+
+
+## Host: an enemy's model started a pose (a wind-up, a throw). `target` is sent as a player id.
+func send_tell(e: EnemyBase, id: StringName, info: Dictionary) -> void:
+	if not is_host() or e.net_id <= 0:
+		return
+	var out := info.duplicate()
+	var target := out.get("target") as Player
+	out.erase("target")
+	if target != null:
+		out["peer"] = target.peer_id
+	_rpc_tell.rpc(current_scene_path(), e.net_id, id, out)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _rpc_tell(path: String, enemy_id: int, id: StringName, info: Dictionary) -> void:
+	if path != current_scene_path():
+		return
+	var e := registry.get_obj(enemy_id) as EnemyBase
+	if e == null or e.is_dead or e.model == null:
+		return
+	if info.has("peer"):
+		info["target"] = member(int(info["peer"]))
+	_applying_remote += 1
+	e.model.play_tell(id, info)
+	_applying_remote -= 1
+
+
+## The party member with this network id, on any machine.
+func member(peer: int) -> Player:
+	for p in Party.members(get_tree()):
+		if p.peer_id == peer:
+			return p
+	return null
+
+
+## Healing done by a party member. The host needs it for threat (group roles G2) and for Morrigh's Feast.
+func report_heal(healer: Player, healed: float) -> void:
+	if healed <= 0.0:
+		return
+	if is_client():
+		_rpc_heal_done.rpc_id(1, healed)
+	else:
+		EnemyBase.on_party_heal(get_tree(), healer, healed)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_heal_done(healed: float) -> void:
+	var who := remote_player(multiplayer.get_remote_sender_id())
+	if is_host() and who != null:
+		EnemyBase.on_party_heal(get_tree(), who, healed)
 
 
 # ---------------------------------------------------------------- shared effects (N17)

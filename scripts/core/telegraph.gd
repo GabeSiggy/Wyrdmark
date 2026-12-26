@@ -136,6 +136,8 @@ func _ready() -> void:
 	omat.albedo_color = Color(color, area_alpha)
 	omat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	omat.no_depth_test = false
+	# Drawn after water, so a warning on a flooded floor is never tinted or hidden (environment-art E4).
+	omat.render_priority = 2
 	_outline.material_override = omat
 	_outline.position.y = 0.06
 	add_child(_outline)
@@ -168,6 +170,8 @@ func _ready() -> void:
 		_symbol.outline_modulate = Color(0, 0, 0, 0.85)
 		_symbol.rotation_degrees = Vector3(-90, 0, 0)
 		_symbol.no_depth_test = false
+		_symbol.render_priority = 4
+		_symbol.outline_render_priority = 3
 		_symbol.position = Vector3(0, 0.12, _symbol_z())
 		add_child(_symbol)
 

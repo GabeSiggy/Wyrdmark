@@ -48,4 +48,4 @@ A rule that nothing checks gets broken sooner or later. When the same mistake ha
 2. **Block merges when checks fail.** GitHub, Settings, Branches, add a rule for `main`, tick "Require status checks to pass" and pick `checks`. Do this after the first pull request with this check has run.
 3. **Let Godot enforce typed code.** Set `debug/gdscript/warnings/untyped_declaration` to Error. About 110 lines need a type first, nearly all loop variables. Do it when no other pull requests are open, because it touches many files.
 4. **Split the biggest files** when you next work in them, not as a project of its own.
-5. **Finish co-op boss objects** (known gap in `specs/online-coop`) before adding a second dungeon, so new bosses copy the right pattern.
+5. **Copy the shared-object pattern for new bosses.** Saltgrave's bosses now work for every player online. Rule 10 in `specs/online-coop/spec.md` says how.

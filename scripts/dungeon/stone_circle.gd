@@ -30,10 +30,10 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if state != &"idle":
+	# The host runs the event for the whole party (online co-op spec N27).
+	if state != &"idle" or not Net.is_authority():
 		return
-	var p := get_tree().get_first_node_in_group(&"player") as Player
-	if p != null and not p.is_dead and p.global_position.distance_to(global_position) < 9.0:
+	if not Party.within(get_tree(), global_position, 9.0).is_empty():
 		_show_sequence()
 
 
@@ -43,14 +43,14 @@ func _show_sequence() -> void:
 	for i in stones.size():
 		order.append(i)
 	order.shuffle()
-	Game.announce("The Ogham stones stir. Watch the order...", Color(0.6, 1.0, 0.7))
+	Net.announce_all("The Ogham stones stir. Watch the order...", Color(0.6, 1.0, 0.7))
 	for i in order:
 		await get_tree().create_timer(0.6).timeout
 		stones[i].flash(Color(0.5, 1.0, 0.6), 0.8)
 		await get_tree().create_timer(0.9).timeout
 	state = &"input"
 	_step = 0
-	Game.announce("Now touch the stones in the same order.", Color(0.6, 1.0, 0.7))
+	Net.announce_all("Now touch the stones in the same order.", Color(0.6, 1.0, 0.7))
 
 
 func on_stone_touched(i: int) -> void:
@@ -63,7 +63,7 @@ func on_stone_touched(i: int) -> void:
 			state = &"done"
 			for s in stones:
 				s.set_lit(true)
-			Game.announce("Seer's Blessing! Morrigh's Devour will be weaker.", Color(0.6, 1.0, 0.7))
+			Net.announce_all("Seer's Blessing! Morrigh's Devour will be weaker.", Color(0.6, 1.0, 0.7))
 			completed.emit(_mistakes == 0)
 	else:
 		_mistakes += 1
@@ -72,10 +72,10 @@ func on_stone_touched(i: int) -> void:
 			s.flash(Color(1.0, 0.3, 0.3), 0.6)
 		if _mistakes >= _max_mistakes():
 			state = &"failed"
-			Game.announce("Wrong again! The stones go dark. No blessing this run.", Color(1.0, 0.4, 0.4))
+			Net.announce_all("Wrong again! The stones go dark. No blessing this run.", Color(1.0, 0.4, 0.4))
 			failed.emit()
 			return
-		Game.announce("Wrong stone! Watch again. One more mistake and the stones go dark.", Color(1.0, 0.4, 0.4))
+		Net.announce_all("Wrong stone! Watch again. One more mistake and the stones go dark.", Color(1.0, 0.4, 0.4))
 		state = &"cooldown"
 		await get_tree().create_timer(2.0).timeout
 		_show_sequence()

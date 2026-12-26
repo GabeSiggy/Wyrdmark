@@ -285,6 +285,15 @@ func is_fighting() -> bool:
 	return in_combat and not is_dead
 
 
+## A party member healed someone, on the machine that runs the world.
+static func on_party_heal(tree: SceneTree, healer: Node, healed: float) -> void:
+	add_heal_threat(tree, healer, healed)
+	for n in tree.get_nodes_in_group(&"enemies"):
+		var b := n as BossBase
+		if b != null and b.is_engaged and not b.is_dead:
+			b.on_party_healed(healed)
+
+
 ## Healing makes threat (G2): heal_threat_per_point per point healed, split evenly between
 ## every enemy in combat. Call it with the healing actually done.
 static func add_heal_threat(tree: SceneTree, healer: Node, healed: float) -> void:
@@ -360,6 +369,13 @@ func taunt_by(who: Node, seconds: float) -> void:
 		return
 	var gt := GroupRolesTuning.load_default()
 	threat.taunt(who, seconds, gt.taunt_bonus if gt != null else 0.1)
+
+
+## Play a pose on this enemy's model here and on every friend's screen.
+func pose_tell(id: StringName, info: Dictionary = {}) -> void:
+	if model != null:
+		model.play_tell(id, info)
+		Net.send_tell(self, id, info)
 
 
 ## Hook for subclasses (aggro, Devour tracking, glyph breaking).
@@ -481,6 +497,9 @@ func forward() -> Vector3:
 	return -global_basis.z
 
 
+@onready var _unstick := Unstick.new(_tuning().unstick_patience)
+
+
 ## Subclasses set this each frame to walk.
 func desired_velocity() -> Vector3:
 	return Vector3.ZERO
@@ -509,6 +528,8 @@ func _physics_process(delta: float) -> void:
 		v = Vector3.ZERO
 	elif auras.has(&"slowed"):
 		v *= 1.0 - clampf(auras.value(&"slowed"), 0.0, 0.9)
+	if _unstick.is_pinned(global_position, v, delta):
+		global_position.y += _tuning().unstick_lift
 	velocity.x = v.x + external_velocity.x
 	velocity.z = v.z + external_velocity.z
 	if not is_on_floor():

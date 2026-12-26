@@ -40,6 +40,8 @@ func _ready() -> void:
 
 
 func _make_model() -> CharacterModel:
+	if data.inert:
+		return BarrowPropModel.new().build(data)
 	if data.rigged_model != null:
 		return RiggedTrashModel.new().build(data)
 	return TrashModel.new().build(data)
@@ -79,14 +81,34 @@ func enemies_fighting_player() -> int:
 
 ## Arcs never pull an idle pack (classes spec C8).
 func can_take_arcs() -> bool:
-	return in_combat
+	return in_combat or data.inert
 
 
 func engage() -> void:
-	if in_combat or is_dead:
+	if in_combat or is_dead or data.inert:
 		return
 	in_combat = true
 	aggroed.emit()
+
+
+## The shield-bearer's shield: aimed abilities from in front do nothing (dungeon spec D56).
+func incoming_damage_multiplier(hit: HitInfo) -> float:
+	var from := hit.source as Node3D
+	if data.blocks_aimed_front and hit.is_aimed and from != null and ShieldMath.is_in_front(forward(), from.global_position - global_position):
+		if from is Player and not (from is RemotePlayer):
+			Fx.floating_text(get_parent(), center() + Vector3(0, 1.2, 0), "Blocked! Hit him from behind", Color(0.8, 0.85, 1.0))
+		return 0.0
+	return super.incoming_damage_multiplier(hit)
+
+
+func knockback(from: Vector3, strength: float) -> void:
+	if not data.inert:
+		super.knockback(from, strength)
+
+
+func pull_toward(point: Vector3, seconds: float) -> void:
+	if not data.inert:
+		super.pull_toward(point, seconds)
 
 
 func _on_damaged(hit: HitInfo) -> void:
@@ -106,6 +128,8 @@ func _process(delta: float) -> void:
 		if _life_left <= 0.0:
 			_fade()
 			return
+	if data.inert:
+		return
 	if not in_combat:
 		# Walking into aggro range pulls it (any party member, group roles spec G4).
 		for m in party_members():
@@ -155,13 +179,15 @@ func desired_velocity() -> Vector3:
 	to.y = 0.0
 	var want := data.attack_range * 0.85
 	if to.length() > want:
+		if pack != null:
+			to = pack.way_to(global_position, p.global_position) - global_position
+			to.y = 0.0
 		return to.normalized() * data.move_speed
 	return Vector3.ZERO
 
 
 func _auto_attack(p: Node3D) -> void:
-	if model != null:
-		model.melee_swing()
+	pose_tell(&"melee_swing")
 	if data.role in [&"ranged", &"caster"]:
 		var color := Fx.LIGHTNING_COLOR if data.special == &"brine_bolt" else Color(0.7, 0.5, 1.0)
 		Fx.lightning(get_parent(), center() + Vector3(0, 0.3, 0), p.call(&"center"), color, 0.05)
@@ -187,7 +213,7 @@ func _party_in(t: Telegraph) -> Array[Node3D]:
 func _do_special(p: Node3D) -> void:
 	_special_body(p)
 	if model != null and (is_casting() or data.special in [&"shell_up", &"ward_glyph"]):
-		_tells().windup_special(cast_remaining)
+		pose_tell(&"windup_special", {"seconds": cast_remaining})
 
 
 func _special_body(p: Node3D) -> void:
@@ -292,8 +318,8 @@ func _cc(m: Node3D, kind: StringName, seconds: float, label: String) -> bool:
 
 
 func _release() -> void:
-	if model != null and not is_dead:
-		_tells().release_special()
+	if not is_dead:
+		pose_tell(&"release_special")
 
 
 func _make_glyph() -> void:

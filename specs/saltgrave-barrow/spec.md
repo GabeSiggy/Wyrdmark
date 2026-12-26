@@ -6,20 +6,20 @@ Dec 16, 2026 · Gabriel Sigman
 
 ## Overview
 
-Saltgrave Barrow is the one v1 dungeon: a flooding sea-cliff tomb with 3 bosses, about 25 minutes per clear \[Guess\], built for 1 to 3 players. It is the third feature spec under the Game vision spec, next to the Gearing and runes spec and the Classes and combat spec, and follows the SDD layout: requirements, design, tasks. \[Guess\] marks a call made without Gabriel's input.
+Saltgrave Barrow is the one v1 dungeon: a flooding sea-cliff tomb with 3 bosses, about 25 minutes per clear \[Guess\], built for 1 to 5 players (3 until 2026-12-25). It is the third feature spec under the Game vision spec, next to the Gearing and runes spec and the Classes and combat spec, and follows the SDD layout: requirements, design, tasks. \[Guess\] marks a call made without Gabriel's input.
 
 **Pitch.** The first great rune-carver, Jarl Hrafnkel, was buried in a barrow on the sea cliffs with his name scratched off his own runestone so he could never rest. Sea raiders broke the seals hunting his runes, and now the tide pours in. Players fight down through the wreck-choked cove, a flooded hall of standing stones and a raider witch's lair, to the drowned king himself.
 
 **Goals**
 
 - Every boss tests the core combat ideas: the Rune Slate, Soaked and chaining, aimed heals, Grit.
-- One route that plays well solo and gets richer with 2 or 3 players, through mechanic changes, not only health scaling.
+- One dungeon that plays well solo and gets bigger and richer with more players, up to 5, through mechanic changes, not only health scaling.
 - A loot table worth farming: personal gear, rare enchant recipes, rune stones, the Orange chase item and a sliver of Cyan.
 - Feats that give skilled or daring runs a better shot at rare recipes.
 
-**In scope for v1:** one dungeon, one route, Normal and the Mark ladder (replaces Hard, see `specs/mark-ladder/spec.md`), 4 trash families, 3 bosses, 8 feats, the full loot table.
+**In scope for v1:** one dungeon with 6 starting spots (added 2026-12-25), 1 to 5 players, Normal and the Mark ladder (replaces Hard, see `specs/mark-ladder/spec.md`), 4 trash families, 3 bosses, 8 feats, the full loot table.
 
-**Out of scope for v1:** alternate routes and starting spots by party size, 4+ players, a leaderboard, the solo Tower challenge, voiced story.
+**Out of scope for v1:** a leaderboard, the solo Tower challenge, voiced story.
 
 ## Setting and route
 
@@ -27,15 +27,39 @@ The dungeon runs in a straight line from the cove to the king's tomb, with the t
 
 **Lore in three lines.** Hrafnkel carved the first runes that held power, and his rivals scratched his name off his runestone at burial so he would wander forever, unwritten. The Ebbwalkers, sea raiders who drown themselves to serve the tide, broke the barrow's seals to steal his runes. Their witch Morrigh learned to eat carved runes, and her feeding woke the king.
 
-1. **Wreckers' Cove (entrance).** A shingle beach full of broken longships. 2 trash packs of Ebbwalkers teach Soaked and interrupts. Tide: Low.
+0. **The way in.** One of six starting spots, picked by party size. See "Starting spots".
+1. **Wreckers' Cove.** A shingle beach full of broken longships. 2 trash packs of Ebbwalkers teach Soaked and interrupts. Tide: Low.
 2. **Brannoc the Wreck-Warden (boss 1).** The cove's mouth, a ring of wreckage at the waterline.
 3. **The Drowning Stair.** A spiral cut into the cliff with tide gates. 3 packs, including the first barrow wights and a Runeward Sentinel. Tide: Rising.
-4. **Hall of Standing Stones.** A flooded hall where Ogham stones glow. 2 packs plus an optional Stonecircle event (see Trash packs) that grants a buff for boss 2. Tide: Rising.
+4. **Hall of Standing Stones.** A flooded hall where Ogham stones glow, with two side rooms that hold the seals on Morrigh's gate (see "The sealed gate"). 2 packs plus an optional Stonecircle event (see Trash packs) that grants a buff for boss 2. Tide: Rising.
 5. **Morrigh the Rune-Eater (boss 2).** Her lair, the barrow's carving room, walls covered in half-eaten runes.
 6. **The Unwritten Causeway.** A narrow stone path over drowned graves. 2 packs of wights and crabs; the tide washes over the path in waves. Tide: High.
 7. **Hrafnkel the Unwritten (boss 3).** The tomb, a round chamber around his defaced runestone, which floods each phase.
 
 After the final boss, a hub portal and a loot chest appear \[Guess: the chest is cosmetic, all loot is personal per R1\].
+
+## Starting spots
+
+Added 2026-12-25. Gabriel: "expand out the 1st dungeon to his full size ... I want 2 possible starting spots for each of the following comps. Solo and Duo, Trio and Quad, and 5. Take inspiration from Brackenhide Hollow, Hullbreaker Isle and Maw of Souls." The vision always wanted this ("different paths, routes or starting spots"); the first version of this spec had left it out of v1.
+
+**The idea \[Guess\]: the bigger the party, the farther out it starts.** Every way in ends in Wreckers' Cove, and from there all parties fight the same three bosses. The run picks one of the two spots for your party size at random, so two runs in a row can open differently.
+
+| Party | Spot | What it is | Leads through | Helps / hinders (rule I12) |
+| --- | --- | --- | --- | --- |
+| 1 or 2 | **Shingle Landing** | The beach itself, straight into the cove. The start the dungeon always had. | Cove | Even: beach and shallows |
+| 1 or 2 | **Smugglers' Cave** | A sea cave with a fallen roof, east of the cove. A crab nest around a blowhole pool. Comes out behind the first cove pack, so you may skip it. | Cave, then the far end of the cove | Tight and wet: area damage, stuns and lightning. Hard for ranged kiting |
+| 3 or 4 | **Breaker Reef** | A black reef at low tide. Blowholes erupt under your feet. | Reef, cove | Very wet: lightning and chains shine, fire is doused |
+| 3 or 4 | **Watcher's Headland** | The clifftop above the cove, held by raiders on lookout. A path leads down to the beach. | Headland, cove | Dry and open: fire and long range shine, nothing gets Soaked for free |
+| 5 | **The Drowned Longship** | A giant wreck stuck on the reef, its crew still aboard. Fight down one side of the deck or the other, then ring the bell to drop the gangplank. | Ship, reef, cove | Dry deck, then very wet |
+| 5 | **Raiders' War Camp** | A camp on the headland. Free 3 of 4 captives, in any order you like, and they open the gate. | Camp, headland, cove | Dry and open, fights from several sides |
+
+**What we borrowed.** Maw of Souls: a ghost ship whose lower deck splits in two sides, and you clear either ([guide](https://www.icy-veins.com/wow/maw-of-souls-mythic-guide)). Brackenhide Hollow: free captives from guarded cages in the order you choose ([guide](https://www.icy-veins.com/wow/brackenhide-hollow-dungeon-guide)). Hullbreaker Isle: geysers and a wreck-strewn shore ([wiki](https://ffxiv.consolegameswiki.com/wiki/Hullbreaker_Isle)).
+
+**Blowholes.** A ring of blue shows on the rock for 1.8s, then the sea bursts out: damage, a knock away from the hole, and Soaked. Enemies caught in it are Soaked too, so a good party fights next to one on purpose \[Guess\].
+
+**The sealed gate \[Guess\].** The doorway from the Hall of Standing Stones to Morrigh is shut by glowing seals. The west side room (the **Bone Crypt**, dry) and the east one (the **Drowned Chapel**, flooded) each hold one seal behind a pack. Parties of 1 to 3 break one seal and choose which. Parties of 4 or 5 break both.
+
+**Standing at a lock.** Captives' cages, the ship's bell and seals all work the same way: kill the guards, then one living player stands next to it for 2 seconds. No key press, so it works the same for the host and for friends.
 
 ## Rising tide and party-size scaling
 
@@ -58,7 +82,9 @@ Players choose between pulling enemies into the water (more Stormcaller damage) 
 | --- | --- | --- | --- | --- |
 | 1 | 100% | 100% | 2 to 3 | Bosses use their solo variant |
 | 2 | 175% \[Guess\] | 110% \[Guess\] | 3 to 4 | Duo variant |
-| 3 | 250% \[Guess\] | 120% \[Guess\] | 4 to 5 | Trio variant, the intended full experience |
+| 3 | 250% \[Guess\] | 120% \[Guess\] | 4 to 5 | Trio variant |
+| 4 | 325% \[Guess\] | 130% \[Guess\] | 5 to 6 | Trio variant with more adds and runes |
+| 5 | 400% \[Guess\] | 140% \[Guess\] | 6 to 7 | The biggest version |
 
 **Trash health.** Trash pack enemies get +40% health on top of the table above and Hard mode (`trash_health_multiplier` in `dungeon.tres`) \[Guess\]. Bosses and boss adds don't. Added 2026-12-17, picked by Gabriel: the loadout test showed solo pulls dying in 8 to 15s at best gear, too fast for spenders and combos. With +40% they last about 13 to 22s.
 
@@ -238,6 +264,10 @@ The drowned jarl, reborn as a demon queller in Norse form: the leader of the Wil
 | 2 | Hand graves have health and a 10s Rise; kill the hands to use the grave. Soul Urn on. Stormbrand always targets a rune carrier, so the other player must be dry or far away. 4 Name Runes. Huscarls: 2. |
 | 3 | Hand graves Rise in 8s and two start rising at once \[Guess\]. Soul Urn on. 5 Name Runes; the last two must be carved at the same time on opposite faces of the stone. Huscarls: 3, one of them a shield-bearer that blocks aimed abilities from the front. |
 
+Parties of 4 and 5 play the party of 3 version with more Name Runes and huscarls \[Guess\].
+
+**How the group moves are built** \[Guess\]: details the text above left open are in `docs/ASSUMPTIONS.md` A270 to A281. Class identity rules touched: I12 (the environment and the fights suit some builds more than others). Movement tools help the Chained Harpoon, healers matter most in Feast, and the shield-bearer favours tab-target abilities, but no class is required.
+
 On death, Hrafnkel's name glows whole on the stone and the barrow drains. His defeat line \[Guess\]: "Written... at last."
 
 ## Feats
@@ -317,10 +347,24 @@ Each requirement is a testable GIVEN / WHEN / THEN statement. IDs start with D t
 
 **Run flow**
 
-- **D1 Entering.** GIVEN a party of 1 to 3 players in the hub, WHEN the leader picks Saltgrave Barrow and a difficulty, THEN everyone loads into Wreckers' Cove together.
+- **D1 Entering.** GIVEN a party of 1 to 5 players in the hub, WHEN the leader picks Saltgrave Barrow and a difficulty, THEN everyone loads into the same starting spot (D40) together.
 - **D2 Party size lock.** GIVEN a pull starts, WHEN enemies enter combat, THEN their health, damage, pack members and boss variant use the current party size, and keep it until combat ends.
 - **D3 Wipes.** GIVEN everyone is dead with no resurrect (gearing R14, classes C12), WHEN the wipe resolves, THEN players respawn at the last checkpoint (dungeon start, after each boss) and the boss resets to full health.
 - **D4 Clear.** GIVEN Hrafnkel dies, WHEN the fight ends, THEN the run is marked cleared, the clear time shows, and a hub portal appears.
+
+**Starting spots, locks and the full-size route** (2026-12-25)
+
+- **D40 Two starts per bracket.** GIVEN a party of 1 or 2, 3 or 4, or 5 players, WHEN the dungeon loads, THEN one of that bracket's two starting spots is picked from the run's seed, both can come up, and every machine in the party picks the same one.
+- **D41 All ways lead to the cove.** GIVEN any starting spot, WHEN its locks are open, THEN a player can walk from it to Wreckers' Cove and on to Morrigh's gate.
+- **D42 Checkpoints on the way in.** GIVEN a start with areas before the cove, WHEN the leader enters the next area (reef, headland or cove), THEN it becomes the checkpoint.
+- **D43 Locks.** GIVEN a lock with guards, WHEN all its guard packs are dead (for the bell: either side's pack) and a living party member stands within reach for 2s, THEN it counts as done. WHILE a guard lives, THEN nothing happens. WHEN enough locks of a gate are done, THEN the gate opens for everyone and stays open, also after a wipe.
+- **D44 Enough.** GIVEN the war camp, THEN 3 of 4 captives open the gate. GIVEN the longship, THEN 1 bell opens the gangplank. GIVEN Morrigh's gate, THEN parties of 1 to 3 need 1 seal and parties of 4 or 5 need 2.
+- **D45 Blowholes.** GIVEN a blowhole with a living player within 24m, WHEN its timer ends, THEN a hazard ring shows for 1.8s and then every player inside takes damage, is knocked away and gets Soaked, and every enemy inside gets Soaked.
+- **D46 Four and five players.** GIVEN a party of 4 or 5, THEN enemies use the 4 or 5 player health and damage, packs add one more member per player, and each boss uses its variant for that size.
+- **D47 Fair clocks.** GIVEN a start that adds areas, THEN its extra seconds are added to the Mark par time and to the Low Tide limit.
+- **D48 Testing the starts.** GIVEN the F5 testing key in Saltgrave (leader only), THEN the dungeon loads again at the next of the six spots, whatever the party size, and the run counts as assisted.
+
+- **D49 Out of the room.** GIVEN a pack in a room with walls (side rooms, cave, the ship's lanes), WHEN it fights a player on the other side of a wall, THEN its enemies walk through a doorway and reach the player instead of pushing at the wall. WHEN it wants to walk but gets nowhere for half a second, THEN it is lifted a hair off the floor, which frees it from a wall's edge.
 
 **Tide**
 
@@ -346,9 +390,12 @@ Each requirement is a testable GIVEN / WHEN / THEN statement. IDs start with D t
 **Bosses**
 
 - **D8 Brannoc's cover.** GIVEN a player stands behind a Wreckage pile, WHEN Harpoon Volley fires, THEN that player takes no damage and the pile breaks.
-- **D9 Chained Harpoon.** GIVEN a party of 2 or 3, WHEN two players are tethered and are 15m apart within 6s, THEN the chain snaps with no penalty; otherwise both are pulled in and stunned 2s.
+- **D9 Chained Harpoon.** GIVEN a party of 2 or more, WHEN two players are tethered and are 15m apart within 6s, THEN the chain snaps with no penalty; otherwise both are pulled in and stunned 2s.
 - **D10 Devour.** GIVEN Morrigh finishes Devour, WHEN the cast ends, THEN she eats the last ability that hit her and 1s later casts it at every player with the variant's empowerment.
-- **D11 Feast.** GIVEN a party of 2 or 3, WHEN players use abilities during Feast's 5s channel, THEN every one is eaten; when the channel ends, damage abilities hit every player empowered and heals heal every player at the variant's reduced amount.
+- **D11 Feast.** GIVEN a party of 2 or more, WHEN players use abilities during Feast's 5s channel, THEN every one is eaten; when the channel ends, damage abilities hit every player empowered and heals heal every player at the variant's reduced amount.
+- **D50 Boss moves reach everyone.** GIVEN a party of 2 or more, WHEN a boss move covers an area, THEN every living member inside is hit, and moves aimed at one player can pick any living member.
+- **D51 Two waves.** GIVEN a party of 3 or more, WHEN Harpoon Volley fires, THEN a second volley follows 2s later, and a pile that stopped the first is broken and gives no cover from the second.
+- **D52 Blood Scrawl in groups.** GIVEN a party of 2 or more, WHEN Blood Scrawl lands again on a player, THEN it stacks up to its cap. WHEN Feast ends, THEN every stack is gone.
 - **D12 Name Runes.** GIVEN phase 3, WHEN a player carves a Name Rune into the stone (2s channel), THEN Hrafnkel's damage drops 10%; when all are carved he is Named and takes 50% more damage.
 - **D13 Unwriting.** GIVEN the name is unfinished 75s into phase 3, WHEN the timer ends, THEN carved runes reset, no more Name Runes can be carved, he deals 50% more damage, and every 5s a wave of N ghosts spawns where N goes up by 1 each wave.
 - **D14 Solo safety.** GIVEN a solo player carving a Name Rune, WHEN they take damage, THEN the channel is not interrupted.
@@ -358,8 +405,11 @@ Each requirement is a testable GIVEN / WHEN / THEN statement. IDs start with D t
 - **D20 Hunt Rune.** GIVEN a Hunt Rune on the floor or in an empty grave, WHEN a player runs over it, THEN they carry it, Hrafnkel takes +20% damage from the party, and a ghost spawns on the carrier every 3s until it is set down in an empty grave.
 - **D21 Hand graves.** GIVEN a carrier runs over a hand grave, WHEN solo, THEN the hands snatch the rune until the next Call the Hunt; WHEN in a group, THEN the grave takes the rune only if its hands are dead, and a finished Rise spawns a Barrow Skeleton.
 - **D22 Bindrune Seal.** GIVEN a sealed player, WHEN 6s pass without the seal broken (ally heal or aimed ability in groups, stepping onto a grave solo), THEN they are rooted and silenced for 4s.
-- **D23 Soul Urn.** GIVEN a party of 2 or 3, WHEN a player dies in this fight, THEN an urn holds their spirit; smashing it within 15s revives them at 30% health, otherwise Hrafnkel swallows it and heals.
+- **D23 Soul Urn.** GIVEN a party of 2 or more, WHEN a player dies in this fight, THEN an urn holds their spirit; smashing it within 15s revives them at 30% health, otherwise Hrafnkel swallows it and heals.
 - **D24 Judgment.** GIVEN phase 2 or 3, WHEN Judgment of the Dead fires, THEN the player with the most damage dealt in the last 10s is marked for 2s and then smitten.
+- **D54 A dropped rune is never lost.** GIVEN a carrier dies or leaves the game, THEN the rune lies where they fell and anyone can pick it up. GIVEN a Name Rune goes missing any other way, THEN a new one appears by the runestone.
+- **D55 The last two names.** GIVEN a party of 3 or more with two Name Runes left, WHEN two players carve on opposite faces of the stone at the same time, THEN both runes are carved together. WHILE only one player carves, THEN the carving waits for the second.
+- **D56 Shield-bearer.** GIVEN a party of 3 or more, WHEN the huscarls rise, THEN one is a shield-bearer. WHEN an aimed ability hits it from the front, THEN it does no damage. Tab-target abilities, and aimed ones from the side or behind, hit as usual.
 
 **Feats and loot**
 
@@ -391,11 +441,11 @@ The dungeon is one Godot scene split into area sub-scenes, and every encounter i
 - `dungeons/saltgrave/dungeon.tres`: areas in route order, checkpoints, party-size scaling table, difficulty modifiers.
 - `dungeons/saltgrave/enemies/*.tres`: one per enemy type (health, damage, abilities, family).
 - `dungeons/saltgrave/packs/*.tres`: core members and per-player extras for each of the 9 packs.
-- `dungeons/saltgrave/bosses/<boss>.tres`: phases, abilities, timers, and a `variants` map keyed by party size (1, 2, 3) that overrides numbers or toggles abilities.
+- `dungeons/saltgrave/bosses/<boss>.tres`: phases, abilities, timers, and a `variants` map keyed by party size (1 to 5) that overrides numbers or toggles abilities.
 - `dungeons/saltgrave/feats.tres`: feat id, name, event it listens for, pass and fail rules, bonus.
 - `dungeons/saltgrave/loot.tres`: per boss slots, items, rarity odds by difficulty, rare recipe list, favored rune types; plus Orange and Cyan entries.
 
-**How variants stay simple.** Each boss ability has base numbers and an optional override per party size, for example Feast `{heal_return: 0.5}` with `{3: {heal_return: 0.4}}`. New mechanics that only exist in groups (Chained Harpoon, Feast) are abilities with `min_party_size: 2` or `3`. One fight file covers all three sizes.
+**How variants stay simple.** Each boss ability has base numbers and an optional override per party size, for example Feast `{heal_return: 0.5}` with `{3: {heal_return: 0.4}}`. New mechanics that only exist in groups (Chained Harpoon, Feast) are abilities with `min_party_size: 2` or `3`. One fight file covers every size.
 
 **Events.** Encounters emit events (`wreckage_lost`, `ability_devoured`, `stormbrand_chain`, `name_rune_carved`, `player_died`) that FeatTracker and the UI listen to, so feats need no special code inside the fights.
 
@@ -407,11 +457,11 @@ Build order assumes the classes spec's tasks T1 to T7 exist (movement, combat co
 2. **DT2** TideController: water volumes apply Soaked to players and enemies; enemy lightning chains through Soaked players. (D5, D6)
 3. **DT3** Pack spawner with party-size extras and the scaling table; the 3 Ebbwalker enemies. (D2)
 4. **DT4** EncounterDirector, BossAbility .tres format and variant overrides; Brannoc solo with Wreckage cover. (D8)
-5. **DT5** Brannoc duo and trio variants with Chained Harpoon. (D9)
+5. **DT5** Brannoc group variants with Chained Harpoon. (D9, D50, D51) Done.
 6. **DT6** Drowning Stair and Hall greybox; tide stages; barrow wight, Keener and Runeward Sentinel; Stonecircle event. (D7)
-7. **DT7** Morrigh: Devour tracking the last ability that hit her and replaying it empowered at the group; Feast recording every ability in the channel and replaying damage and heals; glyphs and Gorge. (D10, D11)
+7. **DT7** Morrigh: Devour tracking the last ability that hit her and replaying it empowered at the group; Feast recording every ability in the channel and replaying damage and heals; glyphs and Gorge. (D10, D11, D52) Done.
 8. **DT8** Causeway greybox with waves; tide beast enemies.
-9. **DT9** Hrafnkel phases 1 to 3: Hunt Rune and graves, Bindrune Seal, Soul Urn, Judgment, Name Runes, Unwriting enrage, all three variants. (D12, D13, D14, D20 to D24)
+9. **DT9** Hrafnkel phases 1 to 3: Hunt Rune and graves, Bindrune Seal, Soul Urn, Judgment, Name Runes, Unwriting enrage, all variants. (D12, D13, D14, D20 to D24, D54 to D56) Done.
 10. **DT10** FeatTracker and the on-screen tracker for all 6 feats. (D15, D16)
 11. **DT11** Loot tables per boss, Orange and Cyan rolls, rune stone weighting, wired into the gearing spec's loot roller. (D17, D18, D19)
 12. **DT12** Run flow: enter from hub, wipes and checkpoints, clear timer, exit portal. (D1, D3, D4)
@@ -421,6 +471,10 @@ Build order assumes the classes spec's tasks T1 to T7 exist (movement, combat co
 16. **DT18** Run-to-run variety: rolled packs, spawn wiggle, enemy crits, patrols. (D34 to D37)
 17. **DT17** Smarter test bot: interrupts, kill order, dodging telegraphs, movement and ultimates; chain-pull test against the "earned" targets.
 17. **DT13** Playtests: solo with each class, then a duo and a trio; tune .tres numbers and the \[Guess\] values.
+18. **DT14** Start picker, start data and the testing key. (D40, D47, D48)
+19. **DT15** Locks and gates; the sealed gate with its two side rooms. (D43, D44)
+20. **DT16** The six ways in: layout, packs, checkpoints, blowholes, and their scenery (environment-art E18). (D41, D42, D45)
+21. **DT17** Parties of 4 and 5: scaling tables, boss variants, co-op cap. (D46, online co-op N3, N4)
 
 ## Open questions
 

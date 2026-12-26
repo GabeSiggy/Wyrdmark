@@ -7,9 +7,12 @@ extends Node3D
 @export var touch_radius: float = 1.4
 
 var player_inside: bool = false
-## True for things that change the shared world (graves, rune pickups, Ogham stones). Online they
-## only work on the host for now (online co-op spec, task N-T8); on a friend's machine they do nothing.
+## True for things that change the shared world (graves, runes on the floor, Ogham stones). The host
+## watches every party member touch them, and does it for a friend who presses the interact key
+## (online co-op spec N27). A friend's own machine only shows them.
 var host_only: bool = false
+## Host only: which party members (network ids) are touching it.
+var _inside: Dictionary = {}
 
 
 func _ready() -> void:
@@ -17,9 +20,9 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if host_only and not Net.is_authority():
-		if is_in_group(&"interactables"):
-			remove_from_group(&"interactables")
+	if host_only:
+		if Net.is_authority():
+			_watch_party()
 		return
 	var p := get_player()
 	if p == null or p.is_dead:
@@ -32,6 +35,27 @@ func _process(_delta: float) -> void:
 	elif not inside and player_inside:
 		player_inside = false
 		on_leave(p)
+
+
+func _watch_party() -> void:
+	for p in Party.alive(get_tree()):
+		var was: bool = _inside.get(p.peer_id, false)
+		var now := flat_distance(p.global_position) <= touch_radius
+		_inside[p.peer_id] = now
+		if now and not was:
+			on_touch(p)
+			if is_queued_for_deletion():
+				return
+		elif was and not now:
+			on_leave(p)
+
+
+## The interact key was pressed here.
+func use(p: Player) -> void:
+	if host_only and not Net.is_authority():
+		Net.things.send_use(self)
+	else:
+		interact(p)
 
 
 func get_player() -> Player:

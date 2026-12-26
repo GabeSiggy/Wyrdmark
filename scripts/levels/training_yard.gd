@@ -8,7 +8,7 @@ var hud: Hud
 
 
 func _ready() -> void:
-	Greybox.environment(self, Color(0.25, 0.32, 0.45), Color(0.6, 0.65, 0.7), 0.004, 1.1)
+	YardScenery.new().build(self)
 	_build_ground()
 	_spawn_dummies()
 	_build_portals()
@@ -23,7 +23,7 @@ func _ready() -> void:
 	add_child(player)
 	player.global_position = Vector3(0, 0.2, 14)
 	player.respawn_point = player.global_position
-	Net.setup_level(self, player, [Vector3(0, 0.2, 14), Vector3(-2.5, 0.2, 14), Vector3(2.5, 0.2, 14)])
+	Net.setup_level(self, player, [Vector3(0, 0.2, 14), Vector3(-2.5, 0.2, 14), Vector3(2.5, 0.2, 14), Vector3(-1.3, 0.2, 12), Vector3(1.3, 0.2, 12)])
 	hud = Hud.new()
 	add_child(hud)
 	hud.bind(player)
@@ -42,32 +42,24 @@ func _ready() -> void:
 
 
 func _build_ground() -> void:
-	Greybox.box(self, Vector3(80, 1, 80), Vector3(0, -0.5, 0), Color(0.36, 0.42, 0.3))
-	# Shingle path
-	Greybox.box(self, Vector3(6, 0.05, 40), Vector3(0, 0.02, 8), Color(0.42, 0.4, 0.36))
-	# Fence posts around the yard
-	for i in 24:
-		var a := TAU * i / 24.0
-		Greybox.pillar(self, 0.25, 1.6, Vector3(cos(a) * 34, 0, sin(a) * 34), Color(0.4, 0.3, 0.2))
-	# Standing stones with glowing carved runes
+	Scenery.block(self, Vector3(80, 1, 80), Vector3(0, -0.5, 0))
+	# The palisade around the yard. What it looks like is in scripts/scenery/yard_scenery.gd.
+	for i in 40:
+		var a := TAU * (i + 0.5) / 40.0
+		Scenery.block(self, Vector3(5.7, 6.0, 0.8), Vector3(cos(a) * YardScenery.RING, 3.0, sin(a) * YardScenery.RING), 90.0 - rad_to_deg(a))
 	for p in [Vector3(-14, 0, -14), Vector3(14, 0, -14), Vector3(-18, 0, 6), Vector3(18, 0, 6)]:
-		Greybox.pillar(self, 0.8, 3.5, p, Color(0.45, 0.47, 0.5))
-		Greybox.prop(self, _rune_mesh(), p + Vector3(0, 2.2, 0.75), Color(0.4, 0.9, 1.0), 3.0)
+		Scenery.block_round(self, 0.8, 3.5, p)
 	Greybox.label(self, "TRAINING YARD", Vector3(0, 5, -16), 96)
 	Greybox.label(self, "Lone dummy: chains need Soaked\nenemies within 10m of each other", Vector3(-22, 3.6, -6), 40)
 	# A tide pool: standing in it Soaks you (and dummies pulled into it).
 	var pool := WaterZone.new()
+	pool.foam = 0.3
+	pool.ripple = 0.5
 	pool.size = Vector3(10, 0, 8)
 	pool.level = 0.3
 	add_child(pool)
 	pool.position = Vector3(16, 0, -2)
 	Greybox.label(self, "Tide pool: stand in water 2s\nto become Soaked", Vector3(16, 2.5, -2), 40)
-
-
-func _rune_mesh() -> Mesh:
-	var m := BoxMesh.new()
-	m.size = Vector3(0.12, 0.8, 0.05)
-	return m
 
 
 func _spawn_dummies() -> void:

@@ -11,6 +11,10 @@ var fov: float = 70.0
 var sound_volume: float = 1.0
 var fullscreen: bool = false
 var vsync: bool = true
+## Grass, smoke, mist and birds (environment-art spec E6). Off helps a slow laptop.
+var extra_scenery: bool = true
+## S29: frames per second in the corner.
+var show_fps: bool = false
 var show_help_on_start: bool = true
 var pad_look_speed: float = 1.0
 var invert_pad_y: bool = false
@@ -42,6 +46,8 @@ func reset_general(t: SettingsTuning) -> void:
 	sound_volume = 1.0
 	fullscreen = false
 	vsync = true
+	extra_scenery = true
+	show_fps = false
 	show_help_on_start = true
 	pad_look_speed = t.pad_look_speed_default
 	invert_pad_y = false
@@ -68,6 +74,8 @@ func write_to(cfg: ConfigFile) -> void:
 	cfg.set_value("display", "fov", fov)
 	cfg.set_value("display", "fullscreen", fullscreen)
 	cfg.set_value("display", "vsync", vsync)
+	cfg.set_value("display", "extra_scenery", extra_scenery)
+	cfg.set_value("display", "show_fps", show_fps)
 	cfg.set_value("display", "show_help_on_start", show_help_on_start)
 	cfg.set_value("sound", "volume", sound_volume)
 	cfg.set_value("mouse", "sensitivity", mouse_sensitivity)
@@ -87,6 +95,8 @@ func read_from(cfg: ConfigFile, t: SettingsTuning) -> void:
 	fov = float(cfg.get_value("display", "fov", fov))
 	fullscreen = bool(cfg.get_value("display", "fullscreen", fullscreen))
 	vsync = bool(cfg.get_value("display", "vsync", vsync))
+	extra_scenery = bool(cfg.get_value("display", "extra_scenery", extra_scenery))
+	show_fps = bool(cfg.get_value("display", "show_fps", show_fps))
 	show_help_on_start = bool(cfg.get_value("display", "show_help_on_start", show_help_on_start))
 	sound_volume = float(cfg.get_value("sound", "volume", sound_volume))
 	mouse_sensitivity = float(cfg.get_value("mouse", "sensitivity", mouse_sensitivity))

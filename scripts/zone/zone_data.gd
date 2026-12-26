@@ -7,9 +7,9 @@ extends Resource
 @export var display_name: String = ""
 
 @export_group("Scaling (Z4)")
-## Index 0 = 1 player, 1 = 2 players, 2 = 3 players. Lighter than a dungeon. [Guess]
-@export var health_by_party_size: Array[float] = [0.8, 1.4, 2.0]
-@export var damage_by_party_size: Array[float] = [0.85, 0.95, 1.05]
+## Index 0 = 1 player, 1 = 2 players, 2 = 3 players, up to 5. Lighter than a dungeon. [Guess]
+@export var health_by_party_size: Array[float] = [0.8, 1.4, 2.0, 2.6, 3.2]
+@export var damage_by_party_size: Array[float] = [0.85, 0.95, 1.05, 1.15, 1.25]
 ## The zone has no Hard mode, so these stay 0.
 ## Extra health for idle pack enemies (dungeons have the same knob).
 @export var trash_health_multiplier: float = 1.0

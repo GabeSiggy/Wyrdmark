@@ -177,12 +177,17 @@ func run() -> void:
 	await wait(0.4)
 	await shot("hub_dummy_yard")
 
-	# Portal Circle: the Wispmire portal is closed.
-	var closed: HubPortal = null
+	# Portal Circle: Wispmire is open to look around, and a portal with no scene stays closed.
+	var wispmire: HubPortal = null
 	for n in find("HubPortal"):
 		if (n as HubPortal).destination == &"wispmire":
-			closed = n
-	check(closed != null and not closed.is_open() and closed.current_prompt(p).contains("not open"), "H6 Wispmire Hollow's portal says it isn't open yet")
+			wispmire = n
+	check(wispmire != null and wispmire.is_open() and wispmire.current_prompt(p).contains("no enemies yet"), "E15 Wispmire Hollow's portal says there are no enemies yet")
+	var closed := HubPortal.new()
+	closed.title = "Nowhere"
+	closed.needs_scene = "res://scenes/not_built_yet.tscn"
+	check(not closed.is_open() and closed.current_prompt(p).contains("not open"), "H6 a portal whose scene isn't built says it isn't open yet")
+	closed.free()
 	p.global_position = Vector3(0, 0.3, -10)
 	p.camera_yaw = 0.0
 	p.camera_pitch = -0.15

@@ -153,11 +153,11 @@ func threat_multiplier() -> float:
 
 
 func lone_path_damage_bonus() -> float:
-	return kt.lone_path_damage_bonus[clampi(Game.party_size, 1, 3) - 1]
+	return Party.by_size(kt.lone_path_damage_bonus, Game.party_size)
 
 
 func lone_path_damage_reduction() -> float:
-	return kt.lone_path_damage_reduction[clampi(Game.party_size, 1, 3) - 1]
+	return Party.by_size(kt.lone_path_damage_reduction, Game.party_size)
 
 
 func max_health_multiplier() -> float:

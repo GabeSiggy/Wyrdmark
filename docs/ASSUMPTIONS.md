@@ -86,13 +86,13 @@ Legend: **Spec** = the spec already said this as a [Guess], I just used it. **Ne
 | A46 | **Hrafnkel**: Unwritten Blade 300 (1.6s cone, every 12s), Stormbrand 220 lightning in a 3m circle at your feet (1.5s warning; twice in phase 2), Bindrune Seal every 20s (step on any grave within 6s or be rooted and silenced 4s), Call the Hunt every 40s, ghosts every 3s while you carry a rune (150 health, 10s life), 1 Drowned Huscarl at 85%. | Spec, damage New |
 | A47 | Hrafnkel phase 2 (70%): the tomb floods except 3 raised stones, he is Soaked the whole phase, Tidal Crown every 25s (2.5s warning) knocks you back for 120 unless you are on a stone, Judgment of the Dead every 30s is a 2s circle at your feet (400). Inner graves are flooded and can't take the Hunt Rune; the 3 graves on the stones can. | Spec, numbers New |
 | A48 | Hrafnkel phase 3 (35%): water drains, 3 Name Runes appear (one is the shattered Hunt Rune if you carried it), carving is "stand at the runestone, press F, stay still 2s". Each carved rune lowers his damage 10%; all 3 = Named, +50% damage taken. Unwriting at 75s: carved runes reset, he deals +50%, and new Name Runes appear so the fight stays winnable. | Spec, the respawn is New |
-| A49 | Not built (groups only): Chained Harpoon, Feast, Soul Urn, hand graves with health and Rise, Restless No More feat. | Scope |
+| A49 | Built 2026-12-25 for groups only: Chained Harpoon, Feast, Soul Urn, hand graves with health and Rise, Restless No More feat (details A270 to A281). | Scope |
 
 ## Feats, luck and loot (numbers in `data/dungeons/saltgrave/loot.tres` and `dungeon.tres`)
 
 | ID | Assumption | Kind |
 | --- | --- | --- |
-| A50 | 7 of 8 feats work solo; Restless No More shows as "groups only". Unbroken Hunt needs you to pick the Hunt Rune up at least once. Grounded solo = no Stormbrand ever hits you while Soaked. | Spec, details New |
+| A50 | 7 of 8 feats work solo; Restless No More needs a group. Unbroken Hunt needs you to pick the Hunt Rune up at least once. Grounded solo = no Stormbrand ever hits you while Soaked. | Spec, details New |
 | A51 | The loot window shows one personal roll per boss: gear (70%), materials (20%) or both (10%); gear has 2 random secondary stats of about +40; item level 100 (105 on Hard). Loot is shown, not kept: there is no inventory yet. | Spec split, the rest New |
 | A52 | The rare recipe roll is your Stormcaller recipe from that boss at 5% + 1.25 points per feat done + 0.05 points per lifetime clear, only while you don't own it. Won recipes are saved. | Spec |
 | A53 | Item names for the Stormcaller's weapon: "Witchbone Staff" and "Unwritten Staff". | New |
@@ -381,3 +381,45 @@ These replace the slot parts of A160 and A169.
 | A217 | Icon colours follow the school of magic, not each ability's own colour, so yellow always means lightning and blue always means water. | `data/ui/ability_art.tres` | New |
 | A218 | The screen groups abilities as Builders, Spenders, Skills, Ultimates and so on. "Core" and "Flex" are gone from what players see. | `scripts/combat/loadout.gd` (`job_of`) | New |
 | A219 | Placing an ability plays a quiet stone tap with a rune ringing. It uses the sound volume slider like every other sound. | `data/tuning/feel_tuning.tres` (`ui_volume_db`), `tools/make_sounds.py` | New |
+
+## Environment art (2026-12-25)
+
+| ID | Assumption | Where | Kind |
+| --- | --- | --- | --- |
+| A240 | ~~Scenery is built from simple shapes, not downloads.~~ Replaced 2026-12-25 by photo scans, see A282. | `scripts/scenery/` | Changed |
+| A241 | Runewick is always at dusk with northern lights. | `data/scenery/runewick.tres` | New |
+| A242 | The Training Yard is a wooden ring fort in the morning. Its palisade now stops you walking off the edge. | `scripts/levels/training_yard.gd` | New |
+| A243 | Saltgrave Barrow is open to the sky, though it is a burial mound, so the camera never hits a roof and warnings stay easy to see. | `scripts/scenery/saltgrave_scenery.gd` | New |
+| A244 | Each area of the barrow has its own light: sand, drowned blue, green (Stonecircle), violet (Morrigh), cold blue (Hrafnkel). | `data/scenery/saltgrave_*.tres` | New |
+| A245 | Wispmire Hollow is open to walk through without enemies or loot. Sizes are a first try. | `scripts/levels/wispmire_hollow.gd` | New |
+| A246 | Training dummies are straw. Dummies and shopkeepers got a simple look, because a bare capsule in a dressed town looks broken. Real character art is still to come. | `scripts/models/dummy_model.gd`, `scripts/hub/trader_figure.gd` | New |
+| A247 | Runes on scenery are real Elder Futhark letters. Three that modern hate groups use as symbols (sowilo, tiwaz, othala) are left out. | `scripts/scenery/runes.gd` | New |
+| A248 | An **Extra scenery** setting (on by default) hides grass, smoke, mist, birds, lamp glow, light beams and soft corner shading for slow laptops. | `scripts/core/settings_data.gd` | New |
+| A249 | Cairnmoor waits for its own pass. It only got the new water and portals. | `scripts/levels/cairnmoor.gd` | New |
+| A251 | Every area of a dungeon has its own sky, even under the open barrow: gold, night blue, green, violet. Mood beats realism. | `data/scenery/` | New |
+| A252 | Copies of the game from before this change can't join a party with it (co-op version 6), because the Wispmire portal leads to a place they don't have. | `scripts/net/net.gd` `VERSION` | New |
+| A253 | The bigger the party, the farther out it starts: 1 or 2 at the cove, 3 or 4 one area before it, 5 two areas before it. Which of the two spots you get is rolled each run. | `data/dungeons/saltgrave/dungeon.tres` `starts` | New |
+| A254 | All starts lead to the cove and the same three bosses. No start has its own boss yet. | `scripts/levels/saltgrave_starts.gd` | New |
+| A255 | Party numbers for 4 and 5: enemy health 325% and 400%, damage 130% and 140%, one more enemy per pack per player, 2 and 3 gear drops, more name runes, glyphs and huscarls. Never tried by real people. | `dungeon.tres`, `bosses/*.tres`, `scripts/dungeon/loot_table.gd` | New |
+| A256 | Extra par time: beach and cave 1 minute, reef and headland 3, longship 5.5, war camp 7. | `dungeon.tres` `extra_seconds` | New |
+| A257 | Morrigh's door is sealed. Parties of 1 to 3 break one seal (their choice of side room), 4 or 5 break both. | `dungeon.tres` `seals_by_party_size` | New |
+| A258 | Locks open by standing next to them for 2 seconds after the guards die, with no key press. | `scripts/dungeon/route_switch.gd` | New |
+| A259 | Copies of the game from before this change can't join a party with it (co-op version 7), because the dungeon is laid out differently. | `scripts/net/net.gd` `VERSION` | New |
+| A270 | Chained Harpoon comes every 40s and picks one random player and whoever is closest to them. It yanks them together first, so running apart always takes effort. | `data/dungeons/saltgrave/bosses/brannoc.tres` | New |
+| A271 | With 3 or more players the others can also cut the chain by breaking its middle link (7,000 health before party scaling). | `brannoc.tres` `chain_can_be_cut`, `data/enemies/harpoon_chain.tres` | New |
+| A272 | The first Feast starts 28s into Morrigh's fight, and she never starts Devour within 6s of one. Damage and heals still work while she eats them; she returns a copy. | `data/dungeons/saltgrave/bosses/morrigh.tres` | New |
+| A273 | What Feast returns has no cap, so a big burst into it can kill the group. The first second is free, and builders and fillers don't fail Starved. | `morrigh.tres` `feast_grace_seconds` | New |
+| A274 | In groups each Blood Scrawl stack is half as strong as the solo one, lasts 14s and caps at 150%. | `morrigh.tres` `blood_scrawl_*` | New |
+| A275 | Hands stick out of the hand graves from the start of the fight. They start pulling up a skeleton at 16s, then every 30s. After the skeleton climbs out, that grave is open. No hands in phase 3. | `hrafnkel.tres` `first_rise`, `rise_*`, `data/enemies/grave_hands.tres` | New |
+| A276 | The Soul Urn has 9,000 health before party scaling. If he swallows it he heals 5%. | `hrafnkel.tres` `urn_*`, `data/enemies/soul_urn.tres` | New |
+| A277 | In groups Judgment can't be dodged, only softened with a defensive or a shield, as the spec's "takes turns" suggests. | `scripts/bosses/hrafnkel.gd` | New |
+| A278 | In groups a grave still breaks a Bindrune Seal, as it does solo, on top of an ally's heal, ward or aimed ability. | `scripts/bosses/hrafnkel.gd` | New |
+| A279 | Ghosts chase only the rune carrier. | `scripts/bosses/hrafnkel.gd` | New |
+| A280 | Only one shield-bearer comes, also with 4 or 5 players. | `hrafnkel.tres` `shieldbearers` | New |
+| A281 | Anyone still dead when Hrafnkel falls stands back up. | `scripts/bosses/hrafnkel.gd` | New |
+| A250 | The scenery limits (lamps, triangles, meshes) are guesses for a gaming PC. Frame rate has never been measured on a real graphics card. | `tests/scenery_shots.json` (`rules`) | New |
+| A282 | Scenery uses free CC0 scans from Poly Haven and ambientCG only. They add about 110 MB to the repo. | `tools/scans.json`, `assets/scans/` | New |
+| A283 | Houses, ships and rune stones are still our own shapes wearing scanned wood and stone. Rocks, cliffs, barrels, chests, fallen wood and ferns are scanned models. | `scripts/scenery/props.gd` | New |
+| A284 | At most 8 lamps cast shadows at once near the player. | `tests/autotest_scenery.gd` `SHADOW_LAMPS` | New |
+| A285 | The reef's corals and weed are muted instead of neon, so runes and warnings stay the brightest things on the ground. | `scripts/scenery/saltgrave_starts_scenery.gd` | New |
+| A286 | The Bone Crypt is lit by warm torches and the queen's court by warm lanterns, as a contrast to the cold sky. | `saltgrave_scenery.gd`, `wispmire_scenery.gd` | New |
