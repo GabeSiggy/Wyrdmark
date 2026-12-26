@@ -52,7 +52,7 @@ When the vows you hold change what a spender covers (a Whirlpool, a Thunderstorm
 | Corran | Judgment of the Dead (solo) | Kept | It falls on you, not from his sword |
 | Corran | Tidal Crown | Never had one | The whole room, with a shout |
 
-New bosses fill in the same table in their own dungeon's spec. Planned for Wispmire Hollow by the same rule: **removed** for Old Lanthorn's Crook Sweep and Síofra's Name Burst (solo); **kept** for Fiachra's Turf Slam and Torc Throw, which land on a player or fly far from him.
+The owner approved this list on 2026-12-26. New bosses fill in the same table in their own dungeon's spec. For Wispmire Hollow, approved at the same time: **removed** for Old Lanthorn's Crook Sweep and Síofra's Name Burst (solo); **kept** for Fiachra's Turf Slam and Torc Throw, which land on a player or fly far from him.
 
 ## Spell hits: two versions to try
 
@@ -102,6 +102,5 @@ Class identity rules touched: none. Every class gets its own signs from the magi
 
 ## Open questions
 
-1. Is the table of boss attacks right?
-2. Which hit look wins, B or C? Or one for normal hits and the other for big ones?
-3. Is "hold to aim, let go to cast" good, or should every key cast at once?
+1. Which hit look wins, B or C? Or one for normal hits and the other for big ones?
+2. Is "hold to aim, let go to cast" good, or should every key cast at once?
