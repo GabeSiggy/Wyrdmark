@@ -12,11 +12,25 @@ These are **rough test places, not the game**. You can walk through them. Enemie
 
 **Recommended [Guess]:** `both`. An open middle with one clear end gives freedom without getting lost.
 
+## Three ways to get lost in it
+
+Gabriel picked `both` on Dec 26, 2026, with a note: "Let's brainstorm how we can do C and B. I want the idea of C but the ability to get lost that B provides." So these are three changes to `both` (code in `layout_mixes.gd`). Gabriel hasn't chosen one yet.
+
+| Layout | Where you get lost | Weak at |
+| --- | --- | --- |
+| `under`: C1, The Undercity | A maze of drains under the streets, on two levels, with four extra ways in and two back doors into the well. Blue lamps lead to the king, violet ones to side rooms | No sky down there |
+| `crooked`: C2, The Crooked Streets | The city becomes a maze of alleys between tall houses | Tight for five players |
+| `tide`: C3, The Turning Tide | The bell raises the sea. Low tide: the streets. High tide (`--tide=high`): roofs and bridges | The most rules, the hardest to build |
+
+**Recommended [Guess]:** `under`. The city stays easy to read, and a wrong turn below still leads somewhere.
+
+Not built: ringing the bell doesn't move the water yet, and deep water doesn't stop you.
+
 ## Try them
 
     godot --path . res://prototypes/saltgrave_layouts/layout.tscn -- --autotest=layouts --layout=both
 
-`--layout=` takes `well`, `city` or `both`. `--marks` shows the ways through. Add `--headless --fixed-fps 60` before the two dashes and `--walk` after them to send the real character along every route. It prints which routes work and how long they are.
+`--layout=` takes `well`, `city`, `both`, `under`, `crooked` or `tide`. `--marks` shows the ways through. Add `--headless --fixed-fps 60` before the two dashes and `--walk` after them to send the real character along every route. It prints which routes work and how long they are.
 
 ## Rules the layouts follow
 
