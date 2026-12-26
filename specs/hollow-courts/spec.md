@@ -125,7 +125,7 @@ One at a time, in this order.
 2. **HC-T2** Words: `ShownNames`, every shown "rune" and the new names. Needs an old save as a test. (HC1 to HC5)
 3. **HC-T3** Letters: vow marks in the game. After PR 26 is merged. (HC6, HC7)
 4. **HC-T4** Hawmoor rebuilt around the Oathtree, and the training yard. After PR 26. (HC8 to HC10)
-5. **HC-T5** Saltgrave's cove and the fallen bell, then the rest of the route. (HC8 to HC10)
+5. **HC-T5** Saltgrave's cove and the fallen bell, then the rest of the route. Then Wispmire's drowned longship becomes a ferry landing. (HC8 to HC10)
 6. **HC-T6** New enemy, townsfolk and class models, each from its own spec (`specs/models-telegraphs`, `specs/hub-town`). (HC8)
 7. **HC-T7** Older specs and the README use the new words, each together with the task that changes the game.
 
