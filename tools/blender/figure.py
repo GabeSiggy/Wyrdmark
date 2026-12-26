@@ -4,7 +4,9 @@ heroes.py uses the normal body. The bosses call fit() first to change the should
 trunk, and then use the same boots, sleeves, cloaks and hands. The legs keep their size: a giant
 is built at about two metres and made bigger in the game.
 """
+import json
 import math
+import os
 
 import bpy
 from mathutils import Vector
@@ -311,18 +313,19 @@ def belt(s, z=1.045, color=LEATHER, buckle=BRASS, h=.034, off=.020, mat="Detail"
 
 
 def rune(s, at, right, up, size, bones_, mat, strokes=None, r=.0075):
-    """A carved rune: strokes are pairs of points in the rune's own square."""
-    for a, b in strokes or RUNES[0]:
-        p, q = (V(at) + V(right) * (k[0] * size) + V(up) * (k[1] * size) for k in (a, b))
-        s.tube([p, q], r, bones_, mat=mat, seg=4)
+    """A carved mark: strokes are lines of points in the mark's own square."""
+    for line in strokes or RUNES[0]:
+        s.tube([V(at) + V(right) * (x * size) + V(up) * (y * size) for x, y in line], r, bones_, mat=mat, seg=4)
 
 
-RUNES = [
-    [((0, -1), (0, 1)), ((0, .9), (.6, .35)), ((0, .3), (.6, -.25))],
-    [((-.4, -1), (-.4, 1)), ((.4, -1), (.4, 1)), ((-.4, 1), (.4, .1)), ((.4, 1), (-.4, .1))],
-    [((0, -1), (0, 1)), ((-.55, .45), (0, 1)), ((.55, .45), (0, 1))],
-    [((-.35, 1), (.3, .3)), ((.3, .3), (-.3, -.2)), ((-.3, -.2), (.35, -1))],
-]
+def _vows():
+    """The vow marks of the Hollow Courts, moved into a square from -1 to 1. The game reads the same file."""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "specs", "hollow-courts", "vow-marks.json"), encoding="utf-8") as f:
+        return {m["vow"]: [[(2 * x, 2 * y - .92) for x, y in line] for line in m["lines"]] for m in json.load(f)["marks"]}
+
+
+VOWS = _vows()
+RUNES = [VOWS[k] for k in ("Storm", "Stamina", "Might", "Haste")]
 
 
 def barnacles(s, at, out, r, bones_, n=3):

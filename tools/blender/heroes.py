@@ -328,7 +328,7 @@ for row, (z, off, ln, cnt) in enumerate(((1.50, .032, .40, 17), (1.56, .032, .24
         s.sheet(strip, 2, 4, .008, torso_w, mat="Trim", color=shade(WHITE, s.rng.uniform(.85, 1.3)))
 for i, (a, z) in enumerate(((-24, 1.40), (4, 1.33), (27, 1.42), (-14, 1.22), (17, 1.20))):
     p = on_body(a, z, .082)
-    rune(s, p, V((math.cos(math.radians(a)), -math.sin(math.radians(a)), 0)), Z, .030, "chest" if z > 1.3 else "spine", "GlowRune", RUNES[i % 4][:2 + i % 2], r=.006)
+    rune(s, p, V((math.cos(math.radians(a)), -math.sin(math.radians(a)), 0)), Z, .030, "chest" if z > 1.3 else "spine", "GlowRune", RUNES[i % 4], r=.006)
 wrap(s, [(1.55, .044), (1.60, .052), (1.655, .058), (1.66, .046)], {"chest": .7, "neck": .3}, mat="Trim", caps=(False, False))
 for n, f, sx in SIDES:
     for i in range(5):
@@ -359,7 +359,7 @@ for t, r in ((1.36, .076), (1.60, .070), (1.86, .067)):
 hands(s)
 s.sheet(lambda u, v: V(((u - .5) * (.19 + .05 * v), .176 + .080 * v + .008 * math.sin(u * 9), 1.02 - .52 * v - .04 * (1 - abs(u - .5) * 2) * v ** 3)), 6, 6, .010, lambda p: blend(-p.z, [(-1.04, "hips"), (-.9, "robe_f"), (9, "robe_f")]), mat="Main")
 s.sheet(lambda u, v: on_body(-26 + 52 * u, 1.09 + .40 * v, .030), 6, 6, .008, torso_w, mat="Main")
-rune(s, on_body(0, 1.31, .042), X, Z, .085, "chest", "Metal", [((0, -1), (0, 1)), ((-.7, .4), (0, 1)), ((.7, .4), (0, 1)), ((-.7, -.4), (0, .2)), ((.7, -.4), (0, .2))], r=.010)
+rune(s, on_body(0, 1.31, .042), X, Z, .085, "chest", "Metal", RUNES[2], r=.010)
 belt(s, 1.045, DARK_LEATHER, GOLD, h=.042, off=.034)
 for row, (z, off, ln, cnt) in enumerate(((1.50, .046, .120, 24), (1.555, .044, .110, 20), (1.605, .040, .085, 15))):
     for i in range(cnt):
