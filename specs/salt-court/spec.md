@@ -89,10 +89,10 @@ Gabriel, 2026-12-26: a fence you slowly become friends with until he does it for
 
 | Who | How you find them | What they sell |
 | --- | --- | --- |
-| The Lamplighter | Undercity: a violet lamp that goes out as you come near | Lanterns, glowing looks |
-| The Saltwife | A cellar in the streets. Shut if you hurt a townsperson this run | A jar that makes you look drowned for a minute |
+| The Lamplighter | Undercity: a violet lamp that goes out as you come near | A lantern for your back or hip that gives real light, and glowing looks. Its flame changes colour near a hidden merchant |
+| The Saltwife | A cellar in the streets. Shut if you hurt a townsperson this run | A jar that makes you look drowned: a sneak toy (SC30) |
 | The Ticket Seller | A dock in the streets, with places on a boat that never leaves | A toy boat, the title *Passenger* |
-| The Raftman | On a floating door, only during the flood | Looks fished out of the water, the title *High and Dry* |
+| The Raftman | On a floating door, only during the flood | Looks fished out of the water, the title *High and Dry*. Save him and he helps (SC31) |
 
 ## Requirements
 
@@ -125,6 +125,8 @@ Gabriel, 2026-12-26: a fence you slowly become friends with until he does it for
 - **SC27 The fence remembers.** GIVEN Fintan, THEN his friendship is kept on your account, never goes down, and changes his fee and what he says. (Gabriel; the steps are [Guess])
 - **SC28 Hidden merchants.** GIVEN a run, THEN one or two hidden merchants are in it and no map or marker shows them. (Gabriel asked whether we should; which and how many: [Guess])
 - **SC29 Never power.** Hidden merchants sell looks, toys and titles for Drowned Salt, and nothing that makes you stronger, so nobody needs a guide to keep up. [Guess]
+- **SC30 The jar is a sneak toy.** GIVEN the Saltwife's jar, WHEN you use it (once per run), THEN townsfolk who have turned take you for one of their own for about 20 seconds. It ends if you attack, and it doesn't fool bosses. The tally (SC5) still asks for some packs. (Gabriel asked for the sneaking; the limits are [Guess])
+- **SC31 The Raftman helps.** GIVEN the flood, WHEN you throw the Raftman a rope in time, THEN in Corran's fight he picks up players who fall in, and once per fight brings his raft in as dry ground. He deals no damage. (Gabriel asked for his help; how he helps is [Guess])
 
 ## Leaving, and loot: the sums
 
@@ -162,7 +164,7 @@ Each task is one pull request, tested, and leaves today's Saltgrave playable unt
 7. **SCT7** The Nine. **SCT8** Oran the Tollman.
 8. **SCT9** The flood. (SC9, SC10, SC11)
 9. **SCT10** Dahan. **SCT11** Corran at the bell court. (SC12)
-10. **SCT12** Marks, loot and feats for seven bosses. (SC4, SC13, SC24, SC25) **SCT13** Leaving, retreating and the pay for staying. (SC18 to SC23, SC26) **SCT14** Fintan and the hidden merchants. (SC27 to SC29)
+10. **SCT12** Marks, loot and feats for seven bosses. (SC4, SC13, SC24, SC25) **SCT13** Leaving, retreating and the pay for staying. (SC18 to SC23, SC26) **SCT14** Fintan and the hidden merchants. (SC27 to SC31)
 
 Part 1 can be played by friends before parts 2 and 3 exist.
 
