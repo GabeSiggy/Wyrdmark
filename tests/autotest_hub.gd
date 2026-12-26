@@ -139,6 +139,18 @@ func _check_bag() -> void:
 	check(bag_panel.size.y < tall, "WG2.5 the bag window shrinks again with fewer items")
 	await _tap(&"clear_target")
 	check(not bag_panel.visible and not Settings.is_menu_open(), "WG2.5 Esc closes the bag, not opens the menu")
+	# WG2.6: loot and the end-of-run screen never hide behind the Tally.
+	var tally: Label = hud.get(&"_slate_hint")
+	hud.show_loot("Vow Dust x2\n".repeat(8))
+	await wait(0.2)
+	var loot_panel: Control = hud.get(&"_loot")
+	check(loot_panel.get_global_rect().end.y <= tally.global_position.y, "WG2.6 the loot window ends above the Tally (%d, %d)" % [loot_panel.get_global_rect().end.y, tally.global_position.y])
+	hud.show_summary("Vow Dust x2\n".repeat(80))
+	await wait(0.2)
+	var summary: Control = hud.get(&"_summary")
+	check(summary.get_global_rect().end.y <= tally.global_position.y and summary.global_position.y >= 0.0, "WG2.6 a long end-of-run screen ends above the Tally (%d)" % summary.get_global_rect().end.y)
+	await _tap(&"clear_target")
+	check(not hud.summary_visible(), "WG2.6 Esc closes the end-of-run screen")
 	get_window().size = window_size
 
 

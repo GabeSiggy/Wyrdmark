@@ -11,6 +11,10 @@ const BAR_ROWS: Array = [[0, 1, 2, 3, 4, 5], [6, 7, 9, 10, 11]]
 const MOVEMENT_SLOT := 8
 ## Screen height the bag leaves free: 120 below it, and its border and a little air above.
 const BAG_MARGIN := 160.0
+## Height of the Tally and the action bars under it. Loot and the end-of-run screen stay above.
+const BARS_HEIGHT := 290.0
+## Where the end-of-run screen starts.
+const SUMMARY_TOP := 40.0
 
 ## The player hovered a bar slot and its tooltip showed (the tutorial listens).
 signal tooltip_shown
@@ -52,6 +56,7 @@ var _slate_hint: Label
 var _slots: Array[Dictionary] = []
 var _reticle: Label
 var _summary: PanelContainer
+var _summary_scroll: ScrollContainer
 var _summary_text: RichTextLabel
 var _announce: Label
 var _announce_time: float = 0.0
@@ -160,7 +165,8 @@ func _place(c: Control, anchor: int, offset: Vector2) -> void:
 
 func _layout() -> void:
 	var vp := get_viewport().get_visible_rect().size
-	_bag_scroll.custom_minimum_size = Vector2(456, minf(_bag_text.get_combined_minimum_size().y, vp.y - BAG_MARGIN))
+	_fit_scroll(_bag_scroll, _bag_text, vp.y - BAG_MARGIN)
+	_fit_scroll(_summary_scroll, _summary_text, vp.y - SUMMARY_TOP - BARS_HEIGHT - 14.0)
 	for entry in _placed:
 		var c: Control = entry[0]
 		var a: Vector2 = entry[1]
@@ -173,6 +179,27 @@ func _layout() -> void:
 		if a.y >= 1.0 and c is PanelContainer:
 			pos.y = vp.y + off.y - c.size.y + 0.0
 		c.position = pos
+
+
+## Puts a long text in a panel with a scroll box, so it can't grow past the screen.
+func _scroll_box(panel: PanelContainer, text: RichTextLabel) -> ScrollContainer:
+	text.scroll_active = false
+	# PASS, so the mouse wheel reaches the scroll box around it.
+	text.mouse_filter = Control.MOUSE_FILTER_PASS
+	# At the end of the list the wheel stops here instead of zooming the camera behind it.
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	panel.mouse_force_pass_scroll_events = false
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(scroll)
+	scroll.add_child(text)
+	return scroll
+
+
+## As tall as its text, up to max_height. The 16 is room for the scroll bar.
+func _fit_scroll(scroll: ScrollContainer, text: RichTextLabel, max_height: float) -> void:
+	var wanted := text.get_combined_minimum_size()
+	scroll.custom_minimum_size = Vector2(wanted.x + 16, minf(wanted.y, max_height))
 
 
 func _bar(color: Color, height: float = 18.0) -> ProgressBar:
@@ -529,7 +556,7 @@ func _build_death() -> void:
 
 
 func _build_loot() -> void:
-	_loot = _panel(Vector2(-260, -200), Vector2(520, 0), Control.PRESET_CENTER_BOTTOM)
+	_loot = _panel(Vector2(-260, -BARS_HEIGHT), Vector2(520, 0), Control.PRESET_CENTER_BOTTOM)
 	_loot_text = RichTextLabel.new()
 	_loot_text.bbcode_enabled = true
 	_loot_text.fit_content = true
@@ -540,13 +567,14 @@ func _build_loot() -> void:
 
 
 func _build_summary() -> void:
-	_summary = _panel(Vector2(-300, -260), Vector2(600, 0), Control.PRESET_CENTER)
+	_summary = _panel(Vector2(-388, SUMMARY_TOP), Vector2(776, 0), Control.PRESET_CENTER_TOP)
+	# Solid, because announcements show up behind it.
+	(_summary.get_theme_stylebox(&"panel") as StyleBoxFlat).bg_color.a = 0.97
 	_summary_text = RichTextLabel.new()
 	_summary_text.bbcode_enabled = true
 	_summary_text.fit_content = true
-	_summary_text.custom_minimum_size = Vector2(580, 0)
-	_summary_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_summary.add_child(_summary_text)
+	_summary_text.custom_minimum_size = Vector2(740, 0)
+	_summary_scroll = _scroll_box(_summary, _summary_text)
 	_summary.visible = false
 
 
@@ -567,18 +595,8 @@ func _build_bag() -> void:
 	_bag_text.bbcode_enabled = true
 	_bag_text.fit_content = true
 	_bag_text.custom_minimum_size = Vector2(440, 0)
-	_bag_text.scroll_active = false
-	# PASS, so the mouse wheel reaches the scroll box around it.
-	_bag_text.mouse_filter = Control.MOUSE_FILTER_PASS
 	_bag_text.meta_clicked.connect(_on_bag_clicked)
-	# A full bag is taller than the screen, so it scrolls (weekly-progression WG2.1).
-	_bag_scroll = ScrollContainer.new()
-	_bag_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	# At the end of the list the wheel stops here instead of zooming the camera behind it.
-	_bag.mouse_filter = Control.MOUSE_FILTER_STOP
-	_bag.mouse_force_pass_scroll_events = false
-	_bag.add_child(_bag_scroll)
-	_bag_scroll.add_child(_bag_text)
+	_bag_scroll = _scroll_box(_bag, _bag_text)
 	_bag.visible = false
 	Game.gear_changed.connect(func() -> void:
 		if _bag.visible:

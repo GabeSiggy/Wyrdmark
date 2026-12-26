@@ -37,6 +37,7 @@ Today the game has loot, but nothing you wear: your power comes from the F7 test
 - WG2.3 GIVEN a gear piece in my bag or in a loot window has a higher item level than what I wear in its slot, WHEN I look at it, THEN it is marked as an upgrade with the difference (for example "▲ +5").
 - WG2.4 GIVEN I equip something, WHEN I log out and back in, THEN I still wear it.
 - WG2.5 GIVEN the bag is open, WHEN it holds more than fits on the screen, THEN it stays on the screen and scrolls with the mouse wheel. Esc closes it, like every other window.
+- WG2.6 GIVEN a loot window or the end-of-run screen is up, THEN it stays above the Tally and the action bar and covers neither. A longer end-of-run screen scrolls with the mouse wheel, and Esc closes it.
 
 **WG3 Gear score.** As a player, I want one number that says how strong my gear is.
 
