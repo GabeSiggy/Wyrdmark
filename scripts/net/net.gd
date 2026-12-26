@@ -254,7 +254,21 @@ func _on_connection_failed() -> void:
 
 func _on_server_disconnected() -> void:
 	Game.announce("The host closed the party.", Color(1.0, 0.6, 0.4))
-	leave(true)
+	# The line is already cut, so leave() can't tell that this machine was a friend (N7).
+	leave(false)
+	Game.go_to_hub()
+
+
+## Every way of closing the game ends here. Leaving first means friends hear "the party is closed".
+## Without it a closing host tells them that every enemy is gone, one by one.
+func quit_game() -> void:
+	leave(false)
+	get_tree().quit()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_online():
+		leave(false)
 
 
 func _on_peer_connected(_id: int) -> void:

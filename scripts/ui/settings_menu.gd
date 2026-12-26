@@ -107,7 +107,7 @@ func _build() -> void:
 	buttons.add_child(_abilities_button)
 	_character_button = _button("Change character", _on_character_pressed)
 	buttons.add_child(_character_button)
-	var quit := _button("Quit game", func() -> void: get_tree().quit())
+	var quit := _button("Quit game", Net.quit_game)
 	buttons.add_child(quit)
 
 

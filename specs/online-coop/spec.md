@@ -35,7 +35,7 @@ Play Wyrdmark with up to 4 friends over the internet. One friend **hosts** (thei
 - **N4 Five max** (3 until 2026-12-25)**.** GIVEN 5 players are connected WHEN a 6th tries to join THEN they are refused with "The party is full (5 players)".
 - **N5 No joining mid-dungeon.** GIVEN the host is inside a dungeon WHEN someone tries to join THEN they are refused with "Your friend is in a dungeon. Join when they are back in town." \[Guess\]
 - **N6 Version check.** GIVEN a friend runs a different game version WHEN they join THEN they are refused with a message naming both versions.
-- **N7 Leaving.** GIVEN a party WHEN a client leaves or drops THEN everyone else sees "<name> left the party", their character disappears and `party_size` drops (enemies already spawned keep their health) \[Guess\]. WHEN the host leaves THEN clients see "The host closed the party" and go back to the Training Yard solo.
+- **N7 Leaving.** GIVEN a party WHEN a client leaves or drops THEN everyone else sees "<name> left the party", their character disappears and `party_size` drops (enemies already spawned keep their health) \[Guess\]. WHEN the host leaves, closes the game or drops, also in a dungeon, THEN clients see "The host closed the party" and go back to Hawmoor solo.
 
 ### Moving together
 
