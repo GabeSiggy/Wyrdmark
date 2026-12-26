@@ -4,6 +4,12 @@
 
 [resource]
 script = ExtResource("1_art")
+show_pictures = false
+picture_folder = "res://assets/ui/abilities"
+picture_fit = {
+"passive": 1.3,
+"spender": 1.08
+}
 abilities = {
 "ball_lightning": {"glyph": "orb", "tint": "lightning"},
 "breaker": {"glyph": "burst", "tint": "water"},

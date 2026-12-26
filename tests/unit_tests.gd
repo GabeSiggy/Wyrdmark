@@ -566,6 +566,32 @@ func test_u2_u4_u6_what_a_build_needs() -> void:
 	check(_default(&"stormcaller").is_valid(two), "U4 a build can hold two spenders")
 
 
+func test_u23_ability_pictures() -> void:
+	var art := AbilityArt.shared().duplicate() as AbilityArt
+	art.show_pictures = true
+	var known := {}
+	for c: StringName in ClassData.IDS:
+		var pool := ClassData.of(c).load_pool()
+		for f: String in pool:
+			known[String((pool[f] as AbilityData).id)] = true
+	var strays: Array[String] = []
+	var poor: Array[String] = []
+	for f in ResourceLoader.list_directory(art.picture_folder):
+		var id := f.get_basename()
+		if not known.has(id) or f.get_extension() not in ["png", "jpg"]:
+			strays.append(f)
+			continue
+		var pic := art.picture(id)
+		if pic == null or pic.get_width() < 256 or pic.get_width() != pic.get_height() or not pic.get_image().has_mipmaps():
+			poor.append(f)
+	check(strays.is_empty(), "U23 every picture is a png or jpg named after an ability's id %s" % [strays])
+	check(poor.is_empty(), "U23 every picture is square, at least 256 wide, and has smaller copies %s" % [poor])
+	check(art.picture(&"lightning_bolt") != null, "U23 Lightning Bolt has a picture")
+	check(art.picture(&"not_an_ability") == null, "U23 an ability without a picture falls back to its drawing")
+	art.show_pictures = false
+	check(art.picture(&"lightning_bolt") == null, "U24 with pictures switched off, every ability shows its drawing")
+
+
 func test_u19_ability_art() -> void:
 	var art := AbilityArt.shared()
 	for c: StringName in ClassData.IDS:
