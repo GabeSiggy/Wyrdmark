@@ -12,6 +12,13 @@ Claude built three rough places you can walk through. They show size and shape, 
 
 Pictures and maps: `art/requests/saltgrave-layouts-reference/`. How to walk through them yourself: `prototypes/saltgrave_layouts/README.md` on branch `claude/project-thread-wgbgg9`.
 
+| | Map | From above | Inside |
+| --- | --- | --- | --- |
+| Today | [map](saltgrave-layouts-reference/0-today.jpg) | | |
+| A | [map](saltgrave-layouts-reference/1-the-long-fall.jpg) | [picture](saltgrave-layouts-reference/a-long-fall-above.jpg) | [picture](saltgrave-layouts-reference/a-long-fall-inside.jpg) |
+| B | [map](saltgrave-layouts-reference/2-the-sunken-city.jpg) | [picture](saltgrave-layouts-reference/b-sunken-city-above.jpg) | [picture](saltgrave-layouts-reference/b-sunken-city-inside.jpg) |
+| C | [map](saltgrave-layouts-reference/3-down-through-the-city.jpg) | [picture](saltgrave-layouts-reference/c-down-through-the-city-above.jpg) | [picture](saltgrave-layouts-reference/c-down-through-the-city-inside.jpg) |
+
 **Questions**
 
 1. Which one would you pick, and why? Which is weakest?
