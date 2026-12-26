@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="1"]
+
+[ext_resource type="PackedScene" path="res://assets/models/folk/ebbwalker_harpooner.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"dahan_stand_in"
+display_name = "Dahan"
+rigged_model = ExtResource("2")
+weapon_tip = 1.45
+model_height = 1.88
+body_color = Color(0.3, 0.36, 0.44, 1)
+body_height = 5.0
+special = &"none"
+special_interval = 999.0

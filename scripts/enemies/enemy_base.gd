@@ -185,6 +185,11 @@ func can_take_arcs() -> bool:
 	return true
 
 
+## Whether the target key (Tab) stops at this one. Calm townsfolk are skipped (Salt Court, Oran).
+func can_tab_to() -> bool:
+	return true
+
+
 func apply_soaked(seconds: float) -> void:
 	if is_dead:
 		return

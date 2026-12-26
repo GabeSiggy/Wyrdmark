@@ -10,6 +10,8 @@ signal damaged(amount: float)
 
 const SPEED := 6.5
 const JUMP_VELOCITY := 6.0
+## Metres per second while something pulls you.
+const PULL_SPEED := 14.0
 
 ## Which class this character is. Your own Player takes Game.player_class; a friend's copy
 ## (RemotePlayer) is told theirs.
@@ -71,6 +73,8 @@ var _gravity: float = 20.0
 var rescue_below: float = -15.0
 var _pull_point: Vector3
 var _pull_remaining: float = 0.0
+## While a hook carries you through the air: the height it holds you at. INF = nothing does.
+var _haul_height: float = INF
 ## A slow drift (Morrigh's Devour). Unlike pull_toward it never interrupts casting
 ## and does not count as moving, so casts keep going.
 var _drift_point: Vector3
@@ -426,7 +430,7 @@ func _physics_process(delta: float) -> void:
 		_pull_remaining -= delta
 		var to := _pull_point - global_position
 		to.y = 0.0
-		v = to.normalized() * 14.0 if to.length() > 1.0 else Vector3.ZERO
+		v = to.normalized() * PULL_SPEED if to.length() > 1.0 else Vector3.ZERO
 	if _drift_remaining > 0.0:
 		_drift_remaining -= delta
 		var dr := _drift_point - global_position
@@ -448,6 +452,10 @@ func _physics_process(delta: float) -> void:
 	if external_velocity.y > 0.0:
 		velocity.y = external_velocity.y
 		external_velocity.y = 0.0
+	if _haul_height < INF:
+		velocity.y = clampf((_haul_height - global_position.y) * 6.0, -12.0, 12.0)
+		if _pull_remaining <= 0.0:
+			_haul_height = INF
 	external_velocity.x = move_toward(external_velocity.x, 0.0, 18.0 * delta)
 	external_velocity.z = move_toward(external_velocity.z, 0.0, 18.0 * delta)
 	move_and_slide()
@@ -845,6 +853,7 @@ func _stand_up(health_share: float) -> void:
 	auras.clear()
 	water_seconds = 0.0
 	external_velocity = Vector3.ZERO
+	_haul_height = INF
 	_dash_remaining = 0.0
 	_pull_remaining = 0.0
 	_drift_remaining = 0.0
@@ -862,6 +871,41 @@ func pull_toward(point: Vector3, seconds: float) -> void:
 		combat.interrupt_own_cast("pulled")
 
 
+## Dragged through the air to a point, over any gap on the way (Dahan's hook). It arrives when it arrives.
+func haul(point: Vector3) -> void:
+	var way := Vector2(point.x - global_position.x, point.z - global_position.z).length()
+	pull_toward(point, way / PULL_SPEED + 0.1)
+	_haul_height = point.y + 0.5
+
+
+## Rushing water carries you this far (Dahan's Swell). A dash of your own still gets you out of it.
+func sweep(dir: Vector3, distance: float, seconds: float) -> void:
+	if is_dead or (combat != null and combat.ignores_knockback()):
+		return
+	cancel_pull()
+	if combat:
+		combat.interrupt_own_cast("swept away")
+	dash(dir, distance, seconds)
+
+
+## Health that no shield or defensive can save: the cold sea, a toll. A life-saving proc still works.
+func lose_health(amount: float, source_name: String) -> void:
+	if is_dead or amount <= 0.0 or Game.debug_god_mode:
+		return
+	last_damage_time = Game.time
+	health -= amount
+	stop_rest()
+	Fx.floating_text(get_parent(), center() + Vector3(0, 1.4, 0), "-" + str(int(amount)), Color(1.0, 0.35, 0.3))
+	Game.log_text("%s costs you %d health." % [source_name, int(amount)])
+	damaged.emit(amount)
+	if health <= 0.0:
+		if combat != null and combat.prevent_death():
+			health = 1.0
+		else:
+			health = 0.0
+			die(source_name)
+
+
 ## Dash `distance` metres along `dir` over `seconds`, then stop. Pulls and knockbacks are separate.
 func dash(dir: Vector3, distance: float, seconds: float) -> void:
 	var flat := Vector3(dir.x, 0.0, dir.z)
@@ -874,6 +918,7 @@ func dash(dir: Vector3, distance: float, seconds: float) -> void:
 
 ## Stop any pull in progress (used when a boss is skipped).
 func cancel_pull() -> void:
+	_haul_height = INF
 	_pull_remaining = 0.0
 	_drift_remaining = 0.0
 

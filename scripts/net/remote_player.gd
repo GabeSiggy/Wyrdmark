@@ -153,6 +153,18 @@ func pull_toward(point: Vector3, seconds: float) -> void:
 	Net.send_player_call(peer_id, &"pull_toward", [point, seconds])
 
 
+func haul(point: Vector3) -> void:
+	Net.send_player_call(peer_id, &"haul", [point])
+
+
+func sweep(dir: Vector3, distance: float, seconds: float) -> void:
+	Net.send_player_call(peer_id, &"sweep", [dir, distance, seconds])
+
+
+func lose_health(amount: float, source_name: String) -> void:
+	Net.send_player_call(peer_id, &"lose_health", [amount, source_name])
+
+
 func stun(seconds: float, label: String = "Stunned") -> void:
 	Net.send_player_call(peer_id, &"stun", [seconds, label])
 
