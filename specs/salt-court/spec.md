@@ -93,6 +93,24 @@ Gabriel, 2026-12-26: the starting zones need "some sort of story or lore on why 
 - **SC15 A reason to be here.** GIVEN any start, WHEN the run begins, THEN the player learns where they are, what they want and how to get down, from the opening or from the narrator.
 - **SC16 The opening.** GIVEN a start this character hasn't seen, WHEN the run begins, THEN an opening of about 15 seconds plays. Nothing can hurt the party until it ends. GIVEN a start they have seen, THEN only the narrator line shows.
 - **SC17 Skipping.** WHEN a player skips the opening, THEN it ends for them at once and the narrator line shows on their screen while they play. In a party, each player skips only their own [Guess].
+- **SC18 Leaving safely.** GIVEN every boss of a part is dead, THEN a way out opens there (the well mouth, a boat, the hub portal). WHEN you take it, THEN you keep all the gold and materials you carry. (Gabriel, 2026-12-26)
+- **SC19 Stay, and the dam breaks.** GIVEN part 2 is finished, THEN the wall cracks and the boat waits. The flood of SC9 starts only when the party chooses to stay. [Guess]
+- **SC20 Wiping.** GIVEN the whole party is down, THEN each player can try again or retreat. WHEN you retreat, THEN you keep a share of the gold and materials you carry equal to the share of the dungeon you have cleared (Gabriel, 2026-12-26), and never less than half of what finished parts paid [Guess].
+- **SC21 Trying again costs a little.** WHEN the party tries again, THEN everyone loses 10% of the gold and materials they carry. [Guess]
+- **SC22 Gear is always yours.** Gear and tokens are never lost by a wipe, a retreat or a lost connection. (Gear: Gabriel. Tokens: [Guess])
+- **SC23 A reason to stay.** GIVEN you go on without leaving, THEN gold and materials pay 25% more in part 2 and 50% more in part 3. Starting at a later part starts this over at zero. [Guess]
+- **SC24 Two loot tables.** GIVEN a boss dies, THEN each player always gets gold and materials, and has a 20% chance of that boss's own gear (Blue or Purple) and a 30% chance of gear from the pool all seven share (mostly Green), never both. (Two tables and no promised gear: Gabriel. The chances: [Guess])
+- **SC25 Tokens.** GIVEN a kill without that boss's own gear, THEN you get one token of that boss. Ten tokens buy one piece of your choice from that boss. [Guess]
+
+## Leaving, and loot: the sums
+
+Draft, 2026-12-26. Every number goes in data.
+
+- Today a boss gives gear on 80% of kills. With seven bosses, a solo player fills all 8 slots in about 4 runs. That is why the chances drop.
+- With SC24 and SC25: about 7 runs to fill every slot with anything, and about 11 to fill every slot with bosses' own gear. One run in 128 gives no gear at all. (20,000 simulated solo runs, 3 own pieces per boss for your class.)
+- One piece you want from one boss takes about 7 or 8 kills on average, and never more than 10.
+- This changes the gearing spec: R1.1 (70/20/10) and D17 (3 slots per boss). Both change with task SCT12, not before.
+- Someone who drops out of an online run counts as retreating, so pulling the plug is never better than wiping. [Guess]
 
 ## What else has to change
 
@@ -114,12 +132,13 @@ Each task is one pull request, tested, and leaves today's Saltgrave playable unt
 7. **SCT7** The Nine. **SCT8** Oran the Tollman.
 8. **SCT9** The flood. (SC9, SC10, SC11)
 9. **SCT10** Dahan. **SCT11** Corran at the bell court. (SC12)
-10. **SCT12** Marks, loot and feats for seven bosses. (SC4, SC13)
+10. **SCT12** Marks, loot and feats for seven bosses. (SC4, SC13, SC24, SC25) **SCT13** Leaving, retreating and the pay for staying. (SC18 to SC23)
 
 Part 1 can be played by friends before parts 2 and 3 exist.
 
 ## Open questions
 
-- [ ] Is progress kept between parts, or is it one long run? (Asked 2026-12-26; building with it kept.)
+- [ ] After leaving at the end of a part, can you start at the next part another day? (Asked 2026-12-26; building with yes, and the extra pay starts over.)
+- [ ] Are the chances, the ten tokens and the 10% for a new try right?
 - [ ] Do the four new bosses sound right?
 - [ ] Do the townsfolk ignore you, or fear you?
