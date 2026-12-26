@@ -16,7 +16,7 @@ varying float cloud;
 void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	gust = smoothstep(0.35, 0.75, textureLod(grain, drift(w.xz, 5.0, TIME) * 0.016, 0.0).r);
-	cloud = smoothstep(0.42, 0.62, textureLod(grain, drift(w.xz, 2.2, TIME) * 0.007, 1.0).g);
+	cloud = smoothstep(0.42, 0.62, textureLod(grain, drift(w.xz, 2.2, scenery_time) * 0.007, 1.0).g);
 	float shake = sin(TIME * 2.4 + w.x * 0.9 + w.z * 0.7) * 0.35 + sin(TIME * 4.1 + w.x * 2.1 - w.z * 1.3) * 0.15;
 	float lean = gust * 1.0 + shake * (0.35 + gust);
 	vec3 push = vec3(lean * 0.83, -abs(lean) * 0.18, lean * 0.55) * COLOR.a * wind * 0.4;

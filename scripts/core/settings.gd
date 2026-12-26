@@ -67,6 +67,7 @@ func apply(save_too: bool = false) -> void:
 		var vs := DisplayServer.VSYNC_ENABLED if data.vsync else DisplayServer.VSYNC_DISABLED
 		if DisplayServer.window_get_vsync_mode() != vs:
 			DisplayServer.window_set_vsync_mode(vs)
+	Graphics.apply(get_tree())
 	get_tree().set_group(&"scenery_extra", &"visible", data.extra_scenery)
 	if data.show_fps and _frame_rate == null:
 		_frame_rate = FrameRateLabel.new()

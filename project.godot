@@ -37,10 +37,15 @@ export/convert_text_resources_to_binary=false
 [rendering]
 
 anti_aliasing/quality/msaa_3d=1
+occlusion_culling/use_occlusion_culling=true
 
 [shader_globals]
 
 scenery_clouds={
+"type": "float",
+"value": 0.0
+}
+scenery_time={
 "type": "float",
 "value": 0.0
 }

@@ -108,6 +108,7 @@ func build(p_class: StringName, look: Dictionary) -> ClassModel:
 	add_child(weapon)
 	weapon.setup(skeleton, WeaponLook.of(p_class, carried), String(p_class if carried == &"class" else carried))
 	_dress(look)
+	ShadowTwin.give(skeleton)
 	_add_idles()
 	_make_movement()
 	# Before the springs, so that hair and beard feel the head turn.

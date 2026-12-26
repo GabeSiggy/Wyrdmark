@@ -9,9 +9,15 @@ func _ready() -> void:
 	_follow_settings()
 
 
+## The clouds' clock (see common.gdshaderinc).
+func _process(_delta: float) -> void:
+	RenderingServer.global_shader_parameter_set(&"scenery_time", fmod(Time.get_ticks_msec() * 0.001, 3600.0))
+
+
 func _follow_settings() -> void:
 	var rich: bool = Settings.data.extra_scenery
-	environment.ssao_enabled = rich
-	environment.ssil_enabled = rich
-	environment.ssr_enabled = rich
-	environment.volumetric_fog_enabled = rich
+	var g := Graphics.current()
+	environment.ssao_enabled = rich and g.corner_shade
+	environment.ssil_enabled = rich and g.bounced_light
+	environment.ssr_enabled = rich and g.mirrors
+	environment.volumetric_fog_enabled = rich and g.thick_air

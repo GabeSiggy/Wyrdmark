@@ -79,9 +79,8 @@ static func stage(parent: Node, m: SceneryMood) -> WorldEnvironment:
 	sun.light_color = m.sun_color
 	sun.light_energy = m.sun_energy
 	sun.shadow_enabled = true
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-	sun.directional_shadow_max_distance = 110.0
-	sun.directional_shadow_blend_splits = true
+	sun.add_to_group(Graphics.SUNS)
+	Graphics.dress_sun(sun)
 	sun.light_angular_distance = 0.6
 	sun.shadow_blur = 1.2
 	sun.rotation_degrees = Vector3(m.sun_angle.x, m.sun_angle.y, 0)
@@ -128,6 +127,7 @@ static func lamp(parent: Node, at: Vector3, color: Color, energy: float = 2.0, r
 	l.light_specular = 0.7
 	l.light_volumetric_fog_energy = 0.3
 	l.shadow_enabled = energy >= 1.5 and reach >= 8.0
+	l.shadow_caster_mask = ~Sculpt.MOVING
 	# Two shadow pictures instead of six: a lamp's shadows are soft, so nobody sees the difference.
 	l.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
 	l.shadow_blur = 1.5
@@ -152,6 +152,7 @@ static func fire_light(parent: Node, at: Vector3, energy: float = 4.0, reach: fl
 	l.light_size = 0.18
 	l.light_volumetric_fog_energy = 1.0
 	l.shadow_enabled = true
+	l.shadow_caster_mask = ~Sculpt.MOVING
 	l.shadow_blur = 1.6
 	l.distance_fade_enabled = true
 	l.distance_fade_begin = 45.0
@@ -201,6 +202,7 @@ static func shaft(parent: Node, top: Vector3, foot: Vector3, color: Color, stren
 	l.spot_angle = rad_to_deg(atan2(wide * 1.25, length))
 	l.spot_angle_attenuation = 1.4
 	l.shadow_enabled = true
+	l.shadow_caster_mask = ~Sculpt.MOVING
 	l.shadow_blur = 1.5
 	l.distance_fade_enabled = true
 	l.distance_fade_begin = 60.0
@@ -250,7 +252,8 @@ static func sea(parent: Node, center: Vector3, size: Vector2, deep: Color, shall
 # ------------------------------------------------------------ many small things
 
 ## Copies of one mesh at many places, drawn in patches so patches behind you or far away are skipped.
-static func scatter(parent: Node, mesh: Mesh, places: Array[Transform3D], tints: Array[Color] = [], patch: float = 24.0, view_distance: float = 60.0, shadows: bool = false, is_extra: bool = true) -> void:
+## `plain` is a simpler mesh for patches further away than Sculpt.PLAIN_FROM (E29).
+static func scatter(parent: Node, mesh: Mesh, places: Array[Transform3D], tints: Array[Color] = [], patch: float = 24.0, view_distance: float = 60.0, shadows: bool = false, is_extra: bool = true, plain: Mesh = null) -> void:
 	var patches: Dictionary = {}
 	for i in places.size():
 		var o := places[i].origin
@@ -261,26 +264,31 @@ static func scatter(parent: Node, mesh: Mesh, places: Array[Transform3D], tints:
 	for key: Vector2i in patches:
 		var ids: Array = patches[key]
 		var center := Vector3((key.x + 0.5) * patch, 0, (key.y + 0.5) * patch)
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_colors = not tints.is_empty()
-		mm.mesh = mesh
-		mm.instance_count = ids.size()
-		for k in ids.size():
-			var t := places[ids[k]]
-			t.origin -= center
-			mm.set_instance_transform(k, t)
-			if mm.use_colors:
-				mm.set_instance_color(k, tints[ids[k]])
-		var mi := MultiMeshInstance3D.new()
-		mi.multimesh = mm
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		if view_distance > 0.0:
-			mi.visibility_range_end = view_distance + patch * 0.7
-		parent.add_child(mi)
-		mi.position = center
-		if is_extra:
-			extra(mi)
+		for far: bool in ([false, true] if plain != null else [false]):
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.use_colors = not tints.is_empty()
+			mm.mesh = plain if far else mesh
+			mm.instance_count = ids.size()
+			for k in ids.size():
+				var t := places[ids[k]]
+				t.origin -= center
+				mm.set_instance_transform(k, t)
+				if mm.use_colors:
+					mm.set_instance_color(k, tints[ids[k]])
+			var mi := MultiMeshInstance3D.new()
+			mi.multimesh = mm
+			if far:
+				mi.visibility_range_begin = Sculpt.PLAIN_FROM
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if plain != null and not far:
+				mi.visibility_range_end = Sculpt.PLAIN_FROM
+			elif view_distance > 0.0:
+				mi.visibility_range_end = view_distance + patch * 0.7
+			parent.add_child(mi)
+			mi.position = center
+			if is_extra:
+				extra(mi)
 
 
 ## Grass over a rectangle. `where(x, z)` returns how thick it grows there, 0 (none) to 1,
@@ -315,9 +323,12 @@ static func litter(parent: Node, area: Rect2, count: int, where: Callable, color
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	for kind in 3:
-		var s := Sculpt.new(seed_value + kind)
-		s.floor_dark = 0.0
-		s.ball(Vector3(1.0, 0.55, 0.8), Vector3(0, 0.2, 0), Color(1, 1, 1), 0.14, 1)
+		var pebbles: Array[Mesh] = []
+		for detail: int in [1, 0]:
+			var s := Sculpt.new(seed_value + kind)
+			s.floor_dark = 0.0
+			s.ball(Vector3(1.0, 0.55, 0.8), Vector3(0, 0.2, 0), Color(1, 1, 1), 0.14, detail)
+			pebbles.append(s.mesh(0.2))
 		var places: Array[Transform3D] = []
 		var tints: Array[Color] = []
 		for i in count / 3:
@@ -328,7 +339,7 @@ static func litter(parent: Node, area: Rect2, count: int, where: Callable, color
 			var k := lerpf(size.x, size.y, pow(rng.randf(), 3.0))
 			places.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(k, k, k * rng.randf_range(0.7, 1.2))), Vector3(x, 0, z)))
 			tints.append(Color(color.lightened(rng.randf() * 0.25) if rng.randf() < 0.5 else color.darkened(rng.randf() * 0.4), 1.0))
-		scatter(parent, s.mesh(0.2), places, tints, 20.0, 30.0)
+		scatter(parent, pebbles[0], places, tints, 20.0, 30.0, false, true, pebbles[1])
 
 
 # ------------------------------------------------------------ drifting dots

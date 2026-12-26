@@ -30,6 +30,7 @@ Run the tests for what you changed while you work, and everything once before th
 | Loadouts, runes, recipes | `builds` |
 | Cairnmoor or Wispmire | `moor`, `bog` |
 | How a place looks (`scripts/scenery/`, `data/scenery/`) | `scenery-runewick scenery-yard scenery-barrow scenery-bog scenery-hollow`, then take pictures |
+| Anything that could make the game slower | `--autotest=perf` before and after (environment-art E25) |
 | Settings, controls, tutorial, character looks | `settings controls tutorial cosmetics` |
 | Boss models, `tools/blender/{brannoc,morrigh,hrafnkel}.py` | `bosses models dungeon coop-duo` |
 | Player models, `tools/blender/heroes.py`, `*_body.py`, `weapons.py`, `figure.py`, `data/weapons/` | `heroes-knight heroes-seer heroes-stormcaller cosmetics models` |

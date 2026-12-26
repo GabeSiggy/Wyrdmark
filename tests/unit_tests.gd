@@ -2086,6 +2086,87 @@ func test_every_weapon_has_its_own_look() -> void:
 			check(ResourceLoader.exists("res://assets/sounds/%s.wav" % sound), "W6 %s has the sound %s" % [key, sound])
 
 
+# ---------------------------------------------------------------- running smoothly
+
+func test_e26_still_shaders_stay_still() -> void:
+	# Godot redraws a lamp's shadows in every frame while a shader near it may change a shape by itself.
+	for file in DirAccess.get_files_at("res://assets/scenery"):
+		if not file.ends_with(".gdshader") or file in ["leaf.gdshader", "sway.gdshader"]:
+			continue
+		var code := (load("res://assets/scenery/" + file) as Shader).code
+		var casts := not ("shadows_disabled" in code or "ALPHA =" in code)
+		check(not (casts and "discard" in code and "TIME" in code), "E26 %s doesn't use TIME beside a discard" % file)
+
+
+func test_e29_plain_twins_stand_in_the_same_places() -> void:
+	var parent := Node3D.new()
+	var places: Array[Transform3D] = [Transform3D(Basis(), Vector3(3, 0, 4)), Transform3D(Basis().scaled(Vector3.ONE * 2.0), Vector3(9, 1, 7))]
+	Scenery.scatter(parent, BoxMesh.new(), places, [Color.RED, Color.BLUE], 24.0, 60.0, false, false, BoxMesh.new())
+	var both := parent.find_children("*", "MultiMeshInstance3D", true, false)
+	check(both.size() == 2, "E29 a patch has a full and a plain version")
+	for one: MultiMeshInstance3D in both:
+		check(one.multimesh.instance_count == 2, "E29 both hold every pebble")
+		# Without a window Godot forgets the places, so only a run with one can compare them.
+		if DisplayServer.get_name() != "headless":
+			check(one.multimesh.get_instance_transform(0).origin.is_equal_approx(Vector3(-9, 0, -8)), "E29 a pebble lies where it was put")
+	parent.free()
+
+
+func test_e27_big_scenery_is_cut_into_blocks() -> void:
+	var parent := Node3D.new()
+	var s := Sculpt.new(1)
+	var boxes := 0
+	while s.triangle_count() <= Sculpt.BLOCK_TRIANGLES:
+		s.box(Vector3.ONE, Vector3((boxes % 10) * Sculpt.BLOCK_SIZE + 3.0, 0.5, 5.0), Color.WHITE)
+		boxes += 1
+	var whole := s.triangle_count()
+	s.commit(parent)
+	var pieces := 0
+	var triangles := 0
+	for m: MeshInstance3D in parent.find_children("*", "MeshInstance3D", true, false):
+		if m.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			pieces += 1
+			triangles += m.mesh.get_faces().size() / 3
+	check(pieces > 1 and triangles == whole, "E27 %d blocks hold every one of the %d triangles" % [pieces, whole])
+	parent.free()
+
+
+func test_v50_characters_have_shadow_copies() -> void:
+	for folder: String in ["folk", "heroes", "npcs", "wispmire"]:
+		for file in ResourceLoader.list_directory("res://assets/models/" + folder):
+			if not file.ends_with(".glb"):
+				continue
+			var body := (load("res://assets/models/%s/%s" % [folder, file]) as PackedScene).instantiate()
+			var missing := 0
+			var most := 0
+			for m: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
+				if not m.mesh.has_meta(ShadowTwin.META):
+					# A part that is only light or smoke has no shadow.
+					missing += 1 if m.mesh.get_faces().size() / 3 > 3000 else 0
+					continue
+				most = maxi(most, (m.mesh.get_meta(ShadowTwin.META) as Mesh).get_faces().size() / 3)
+			check(missing == 0 and most > 0 and most < 25000, "V50 %s has shadow copies, at most %d triangles" % [file, most])
+			body.free()
+
+
+func test_s32_graphics_quality() -> void:
+	var t := load("res://data/ui/settings_tuning.tres") as SettingsTuning
+	var s := SettingsData.from_defaults(t)
+	s.graphics = 1
+	var cfg := ConfigFile.new()
+	s.write_to(cfg)
+	var s2 := SettingsData.from_defaults(t)
+	s2.read_from(cfg, t)
+	check(s2.graphics == 1, "S32 the graphics quality survives save and load")
+	s2.graphics = 99
+	s2.clamp_all(t)
+	check(s2.graphics == Graphics.HIGH, "S32 a wrong quality is put right")
+	check(Graphics.titles() == (["Low", "Medium", "High"] as Array[String]), "S32 there are three levels")
+	var high := Graphics.level(Graphics.HIGH)
+	check(high.render_scale == 1.0 and high.bounced_light and high.mirrors and high.thick_air, "S32 High gives nothing up")
+	check(Graphics.level(0).render_scale < Graphics.level(1).render_scale, "S32 lower levels draw less")
+
+
 # ---------------------------------------------------------------- environment art spec
 
 func test_e2_sculpt_makes_one_mesh() -> void:
@@ -2093,9 +2174,15 @@ func test_e2_sculpt_makes_one_mesh() -> void:
 	var s := Sculpt.new(1)
 	for i in 50:
 		s.box(Vector3.ONE, Vector3(i * 2.0, 0.5, 0), Color.WHITE)
+	var closed := Node3D.new()
+	s.commit(closed)
+	closed.free()  # a level that closes before its copies are ready must not stop the others
 	s.commit(parent)
+	ShadowTwin.finish()
 	var meshes := parent.find_children("*", "MeshInstance3D", true, false)
-	check(meshes.size() == 1, "E2 fifty boxes become one mesh, not fifty")
+	var seen := meshes.filter(func(m: MeshInstance3D) -> bool: return m.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
+	check(seen.size() == 1, "E2 fifty boxes become one mesh, not fifty")
+	check(meshes.size() == 2 and (seen[0] as MeshInstance3D).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "E30 one copy casts their shadow")
 	parent.free()
 
 

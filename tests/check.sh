@@ -73,18 +73,21 @@ cosmetics|res://scenes/character_creation.tscn|--autotest=cosmetics
 characters|res://scenes/character_select.tscn|--autotest=characters
 "
 
+# Words in the log that fail a test. The last one means copies of a mesh lost their places.
+export BAD="SCRIPT ERROR|Parse Error|Cannot set a buffer on a Multimesh"
+
 # Runs one command with its own save folder and reports ok or FAIL.
 run_one() {
   local name="$1" start=$SECONDS code
   shift
   XDG_DATA_HOME="$LOGS/$name.saves" timeout "${LIMIT:-600}" "$@" > "$LOGS/$name.log" 2>&1
   code=$?
-  if [ $code -eq 0 ] && ! grep -qE "SCRIPT ERROR|Parse Error" "$LOGS/$name.log"; then
+  if [ $code -eq 0 ] && ! grep -qE "$BAD" "$LOGS/$name.log"; then
     echo "ok    $name ($((SECONDS - start))s)"
     return 0
   fi
   echo "FAIL  $name (exit code $code, $((SECONDS - start))s, log $LOGS/$name.log)"
-  grep -E "FAIL|SCRIPT ERROR|Parse Error|timed out" -A 2 "$LOGS/$name.log" | head -20 | sed 's/^/        /'
+  grep -E "FAIL|$BAD|timed out" -A 2 "$LOGS/$name.log" | head -20 | sed 's/^/        /'
   touch "$LOGS/failed"
 }
 export -f run_one
