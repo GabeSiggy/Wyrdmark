@@ -15,7 +15,7 @@ signal roster_changed
 signal status_changed(text: String)
 
 ## Bump this whenever the messages below or the abilities change, so mismatched builds refuse to join (N6).
-const VERSION := "wyrdmark-coop-12"
+const VERSION := "wyrdmark-coop-13"
 const DEFAULT_PORT := 24680
 const MAX_PLAYERS := 5
 const SEND_INTERVAL := 0.05
@@ -1040,6 +1040,17 @@ func _rpc_boss_defeated(path: String, id: int, state: Dictionary) -> void:
 		b.health = 0.0
 		b._die()
 		_applying_remote -= 1
+
+
+## Everyone, once, when their run is cleared: my own numbers for the awards (results-screen spec RS8).
+func send_run_stats(run_seed: int, stats: RunStats) -> void:
+	if is_online():
+		_rpc_run_stats.rpc(run_seed, stats.to_net())
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_run_stats(run_seed: int, data: Dictionary) -> void:
+	RunResults.receive(multiplayer.get_remote_sender_id(), run_seed, RunStats.from_net(data))
 
 
 ## Host: stand a party member back up at the checkpoint (N19, N20).

@@ -9,6 +9,10 @@ signal error(text: String)
 signal ability_used(ability: AbilityData)
 ## Fired for every hit the player lands (damage meter, feats).
 signal dealt_damage(hit: HitInfo, target: EnemyBase)
+## Healing this player really did, on anyone.
+signal healed(amount: float)
+## This player stopped an enemy's cast.
+signal interrupted
 
 ## Keys for the 12 bar slots, in Loadout order (see scripts/core/input_setup.gd).
 const SLOT_ACTIONS: Array[StringName] = Loadout.SLOT_ACTIONS
@@ -614,6 +618,14 @@ func deal_damage(target: EnemyBase, base: float, school: StringName, a: AbilityD
 	return hit
 
 
+## Stops the target's cast if it can be stopped. Every class ability that interrupts goes through here.
+func interrupt_target(target: EnemyBase) -> bool:
+	if not target.interrupt():
+		return false
+	interrupted.emit()
+	return true
+
+
 ## Heals the player (or a training ally). Flat heals scale with gear like damage does; heals that
 ## are already a share of max health or of damage dealt pass scale_with_gear = false.
 ## Returns the healing actually done (overhealing doesn't count).
@@ -630,6 +642,7 @@ func heal_unit(unit: Node3D, base: float, show_text: bool = true, scale_with_gea
 	# Healing makes a little threat on every enemy in the fight (group roles spec G2).
 	Net.report_heal(player, done)
 	if done > 0.0:
+		healed.emit(done)
 		break_seal(unit)
 	return done
 

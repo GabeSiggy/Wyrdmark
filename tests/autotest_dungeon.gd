@@ -132,11 +132,86 @@ func run() -> void:
 	print("feats ", d.feats)
 	print("time ", d.elapsed())
 	check(d.end_time > 0.0, "the run counts as cleared")
-	check(d.hud.summary_visible(), "the end-of-run summary shows")
-	print(d.summary_text())
-	await shot("cleared")
+	await check_results(d)
 	print("AUTOTEST DONE: %d failed" % failures)
 	get_tree().quit(1 if failures > 0 else 0)
+
+
+## RS1 to RS6, RS9, RS10: the results screen after a real run. With --party=5 the bot plays alone, so
+## four made-up friends hand in their numbers here.
+func check_results(d: DungeonRun) -> void:
+	var screen := d.hud.results_screen
+	check(screen.visible and screen.tab == 0, "RS1 the results screen opens on the Results tab")
+	var r := RunResults.last
+	check(r != null and r.feats.size() == DungeonRun.FEATS.size() and r.feats_done == d.feats_done(), "RS2 it lists every feat")
+	check(text_in(screen).contains("Shipshape") and text_in(screen).contains(r.time), "RS2 the feats and the time are on screen")
+	var mine: RunStats = r.players[0]["stats"]
+	check(mine.of(&"damage") > 0.0 and mine.of(&"best_hit") > 0.0 and mine.best_hit_name != "", "RS7 my damage was counted (%s, best %s)" % [PartyAwards.number(&"damage", mine.of(&"damage")), mine.best_hit_name])
+	check(mine.of(&"metres") > 10.0 and mine.of(&"wet_seconds") > 0.0, "RS7 my way and my time in water were counted (%d m)" % int(mine.of(&"metres")))
+	await shot("cleared")
+	screen.show_tab(1)
+	check(text_in(screen).contains(PartyAwards.number(&"damage", mine.of(&"damage"))), "RS3 my numbers are on the second tab")
+	if Game.party_size == 1:
+		check(screen._tabs[1].text == "You", "RS6 alone, the tab is called You")
+		await shot("results_you")
+	screen.show_tab(2)
+	check(r.loot.size() == d.run_loot.size() and not r.loot.is_empty(), "RS9 the loot is listed")
+	await shot("results_loot")
+	var names := ["Bran the Unready", "Aoife", "Wolfram von Langname", "Tam"]
+	for i in Game.party_size - 1:
+		r.add_player(100 + i, names[i], ClassData.IDS[i % ClassData.IDS.size()])
+	if Game.party_size > 1:
+		screen.show_tab(1)
+		check(text_in(screen).contains("Waiting for their numbers"), "RS8 it waits for the friends' numbers")
+		for i in Game.party_size - 1:
+			var s := RunStats.new()
+			s.hit(4000.0 + 700.0 * i, "Barrow Verdict")
+			s.add(&"damage", 300000.0 + 41000.0 * i)
+			s.add(&"jumps", [212, 14, 31, 3][i])
+			s.add(&"taken", [9000, 64000, 21000, 3000][i])
+			s.add(&"deaths", [0, 3, 1, 0][i])
+			s.add(&"healing", [0, 90000, 2000, 0][i])
+			s.add(&"metres", 1500.0 + 100.0 * i)
+			RunResults.receive(100 + i, r.run_seed, s)
+		await wait(0.2)
+		check(not text_in(screen).contains("Waiting") and text_in(screen).contains("Hare-Blooded"), "RS4 the awards appear when the last numbers are in")
+		check(r.awards().all(func(a: Array) -> bool: return not a.is_empty()), "RS5 everyone has an award")
+		await shot("results_party")
+	var usual := get_window().content_scale_factor
+	for scale: float in [1.3, 0.75]:
+		get_window().content_scale_factor = usual * scale
+		# The size of a usual screen, also without a window.
+		get_window().size = Vector2i(1600, 900)
+		await wait(0.2)
+		var room := get_viewport().get_visible_rect()
+		check(room.encloses(screen.get_global_rect()), "RS11 it fits at %d%% (%s in %s)" % [roundi(scale * 100), screen.get_global_rect().size, room.size])
+		await shot("results_scale_%d" % roundi(scale * 100))
+	get_window().content_scale_factor = usual
+	await wait(0.1)
+	await tap(&"ui_right")
+	check(screen.tab == (2 if Game.party_size > 1 else 0), "RS12 the right arrow goes to the next tab")
+	await tap(&"clear_target")
+	check(not screen.visible and GameWindow.open_count == 0, "RS12 Esc closes it")
+	await tap(&"toggle_results")
+	check(screen.visible, "RS10 the results key opens it again")
+	screen.close()
+
+
+func tap(action: StringName) -> void:
+	for down: bool in [true, false]:
+		var e := InputEventAction.new()
+		e.action = action
+		e.pressed = down
+		Input.parse_input_event(e)
+		await wait(0.1)
+
+
+func text_in(n: Node) -> String:
+	var out := ""
+	for c in n.find_children("*", "", true, false):
+		if c is Label or c is RichTextLabel:
+			out += str(c.get(&"text")) + "\n"
+	return out
 
 
 func boss_fight(boss: BossBase, stand: Vector3, label: String) -> void:

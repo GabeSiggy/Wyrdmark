@@ -293,7 +293,7 @@ func _execute_ability(a: AbilityData, target: EnemyBase) -> void:
 		&"thunderclap":
 			_hit(target, a.damage, &"lightning", a)
 			Fx.lightning(player.get_parent(), player.hand_position(), target.center())
-			if not target.interrupt() and target.is_casting():
+			if not interrupt_target(target) and target.is_casting():
 				error.emit("That cast can't be interrupted")
 			if not target.is_boss:
 				target.knockback(player.global_position, 6.0)
@@ -568,7 +568,7 @@ func _waterspout(a: AbilityData, target: EnemyBase) -> void:
 	target.auras.apply(&"lifted", a.buff_duration)
 	if not target.is_boss:
 		target.auras.apply(&"stunned", a.buff_duration)
-		target.interrupt()
+		interrupt_target(target)
 		target.external_velocity = Vector3(0, 6.0, 0)
 
 

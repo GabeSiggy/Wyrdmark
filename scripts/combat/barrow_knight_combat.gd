@@ -331,7 +331,7 @@ func _execute_ability(a: AbilityData, target: EnemyBase) -> void:
 		&"hollow_bash":
 			deal_damage(target, a.damage, a.school, a)
 			var was_casting := target.is_casting()
-			if target.interrupt():
+			if interrupt_target(target):
 				# Cold Iron: a real interrupt gives Grit and carves Bone.
 				if was_casting and has_passive(&"cold_iron"):
 					gain_grit(lt.cold_iron_grit)
@@ -725,7 +725,7 @@ func _headsmans_due(a: AbilityData, target: EnemyBase) -> void:
 	if &"bone" in triads:
 		target.auras.apply(&"grave_mark", sp.broken_guard_seconds)
 	if spent["pattern"] == &"weave":
-		target.interrupt()
+		interrupt_target(target)
 		gain_grit(sp.dread_sentence_grit)
 	for r in runes:
 		if r == &"grave" and not target.is_dead:

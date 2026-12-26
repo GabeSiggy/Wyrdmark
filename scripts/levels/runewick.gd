@@ -21,6 +21,11 @@ const HOUSES: Array = [
 	[Vector3(22, 0, -28), 0.0],
 ]
 
+## From this many metres the portals are one icon on the compass, closer they are five.
+const PORTALS_SPLIT_AT := 20.0
+const PORTAL_ICONS := {&"saltgrave_normal": &"saltgrave", &"saltgrave_mark": &"saltgrave", &"wispmire": &"wispmire",
+	&"cairnmoor": &"cairnmoor", &"training_yard": &"training_yard"}
+
 
 func _ready() -> void:
 	RunewickScenery.new().build(self, HOUSES)
@@ -33,6 +38,7 @@ func _ready() -> void:
 	_build_workshop()
 	_build_dummy_yard()
 	_build_class_stones()
+	_build_compass()
 	window = HubWindow.new()
 	window.name = "HubWindow"
 	window.add_to_group(&"hub_window")
@@ -58,6 +64,37 @@ func _spawn_local_player() -> void:
 	Net.setup_level(self, player, spawn_points)
 
 
+## The big floating name of a whole area. It hides while the compass is on (town-compass spec TC8).
+func _area_name(text: String, at: Vector3, font_size: int) -> void:
+	Greybox.label(self, text, at, font_size).add_to_group(&"area_names")
+
+
+## What the town compass shows (town-compass spec TC2). The portals share one icon from afar (TC4).
+func _build_compass() -> void:
+	var circle := Vector3(0, 0, -27)
+	CompassMarker.add(self, &"portals", "Portal Circle", PORTALS_SPLIT_AT, 0.0, circle)
+	for n in get_children():
+		if n is HubPortal:
+			var p := n as HubPortal
+			var near := PORTALS_SPLIT_AT if p.destination != &"training_yard" else 0.0
+			CompassMarker.add(p, PORTAL_ICONS[p.destination], "", 0.0, near)
+		elif n is MarkStone:
+			CompassMarker.add(n, &"mark_stone", "Mark Stone", 0.0, PORTALS_SPLIT_AT)
+		elif n is VendorStall:
+			CompassMarker.add(n, &"market" if (n as VendorStall).vendor_id == "materials" else &"recipes")
+		elif n is WorkshopBench:
+			CompassMarker.add(n, &"workshop", "Enchanter's Workshop")
+		elif n is CarvingBench:
+			CompassMarker.add(n, &"vow_bench", "Oath Bench")
+		elif n is HubWeeklyBoard:
+			CompassMarker.add(n, &"weekly_board", "Weekly Board")
+		elif n is MeterBoardSign:
+			CompassMarker.add(n, &"dummies", "Dummy Yard")
+		elif n is Mirror:
+			CompassMarker.add(n, &"mirror", "Mirror")
+	CompassMarker.add(self, &"class_stones", "Class Stones", 0.0, 0.0, Vector3(13, 0, -13))
+
+
 func _build_ground() -> void:
 	Scenery.block(self, Vector3(90, 1, 60), Vector3(0, -0.5, -8))
 	# Low stone walls around the town edge (north, east, west).
@@ -71,13 +108,13 @@ func _build_harbour() -> void:
 	Scenery.block(self, Vector3(90, 1.0, 6), Vector3(0, -0.5, 23))
 	# An invisible rail stops players walking off the quay.
 	Scenery.block(self, Vector3(90, 3, 0.5), Vector3(0, 1.5, 26.2))
-	Greybox.label(self, "THE QUAY", Vector3(-8, 2.4, 25.6), 40)
+	_area_name("THE QUAY", Vector3(-8, 2.4, 25.6), 40)
 
 
 func _build_square() -> void:
 	# The Oathtree in the middle of the green.
 	Scenery.block_round(self, CourtProps.TRUNK, 7.0, Vector3.ZERO)
-	Greybox.label(self, "OATHTREE GREEN", Vector3(0, 6.6, 3.0), 64)
+	_area_name("OATHTREE GREEN", Vector3(0, 6.6, 3.0), 64)
 	# A signpost naming every place, facing the quay.
 	Scenery.block_round(self, 0.12, 3.2, Vector3(4, 0, 7))
 	Greybox.label(self, "North: Portal Circle\nEast: Market Row\nWest: Enchanter's Workshop\nNorth-west: Dummy Yard\nNorth-east: Class Stones", Vector3(4, 3.9, 7.2), 30)
@@ -108,7 +145,7 @@ func _build_portal_circle() -> void:
 	for i in 9:
 		var a := PI + PI * i / 8.0
 		Scenery.block_round(self, 0.6, 3.2, c + Vector3(cos(a) * 12, 0, sin(a) * 6 - 1))
-	Greybox.label(self, "PORTAL CIRCLE", c + Vector3(0, 7.5, -4), 64)
+	_area_name("PORTAL CIRCLE", c + Vector3(0, 7.5, -4), 64)
 	# H5: the open portals. H6: a portal whose scene is missing stays dark.
 	_portal(&"saltgrave_normal", "Saltgrave Barrow (Normal)", Color(0.4, 0.8, 1.0), c + Vector3(-9, 0, 0))
 	var marked := _portal(&"saltgrave_mark", "Saltgrave Barrow (Mark %d)" % Game.picked_mark, Color(0.9, 0.35, 0.3), c + Vector3(-3, 0, -2))
@@ -135,7 +172,7 @@ func _portal(dest: StringName, title: String, color: Color, at: Vector3, needs_s
 
 
 func _build_market() -> void:
-	Greybox.label(self, "MARKET ROW", Vector3(18, 5.0, -3.5), 56)
+	_area_name("MARKET ROW", Vector3(18, 5.0, -3.5), 56)
 	var mats := VendorStall.new()
 	mats.vendor_id = "materials"
 	mats.awning_color = CourtProps.MOSS_GREEN
@@ -179,7 +216,7 @@ func _build_class_stones() -> void:
 		add_child(stone)
 		stone.position = c + Vector3(x, 0, 0)
 		x += 6.0
-	Greybox.label(self, "CLASS STONES (%s to switch)" % Settings.key_for(&"interact"), c + Vector3(0, 5.6, 0), 48)
+	_area_name("CLASS STONES (%s to switch)" % Settings.key_for(&"interact"), c + Vector3(0, 5.6, 0), 48)
 
 
 func _build_dummy_yard() -> void:

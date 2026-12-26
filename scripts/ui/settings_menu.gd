@@ -276,6 +276,7 @@ func _build_general() -> void:
 	_check(page, "V-Sync (smoother, caps frame rate to the screen)", func() -> bool: return d.vsync, func(on: bool) -> void: d.vsync = on)
 	_check(page, "Extra scenery: grass, mist, light beams and soft shading (turn off on a slow laptop)", func() -> bool: return d.extra_scenery, func(on: bool) -> void: d.extra_scenery = on)
 	_check(page, "Show frame rate (FPS) in the corner", func() -> bool: return d.show_fps, func(on: bool) -> void: d.show_fps = on)
+	_check(page, "Show the compass in town", func() -> bool: return d.show_compass, func(on: bool) -> void: d.show_compass = on)
 	_check(page, "Show the controls panel (%s) when a level starts" % Settings.key_for(&"toggle_help"), func() -> bool: return d.show_help_on_start, func(on: bool) -> void: d.show_help_on_start = on)
 
 

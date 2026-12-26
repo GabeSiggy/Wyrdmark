@@ -34,6 +34,9 @@ Before this spec the game saved one character, so the creation screen only ever 
 - **CH7 Delete.** WHEN the player presses Delete, THEN the screen names the character and needs a second click. The save file is renamed to `.deleted`, not erased, and its number is never used again **[Guess]**.
 - **CH8 Limit.** GIVEN the largest number of characters (`max_characters` in `data/cosmetics/creation.tres`, **[Guess]**), THEN New character is greyed out and says why.
 - **CH9 Class stones in Runewick.** GIVEN the player is in Runewick, WHEN they press E at a class stone, THEN their current character becomes that class and Runewick reloads. The Training Yard has no class stones any more.
+- **CH10 The hawthorn gate.** WHEN the select or creation screen shows a character, THEN they stand on a damp stone threshold between two leaning stones, under a hawthorn at dusk, with a lantern on the left and hills far behind. (Gabriel's pick of 2026-12-26, option A.)
+- **CH11 Everything stands out.** THEN nothing covers the character's hands, weapon or hat, and light from the front and from behind keeps both dark and pale clothes readable.
+- **CH12 New art drops in.** GIVEN `assets/models/stage/hawthorn_gate.glb` or `assets/ui/stage_far.jpg` is in the project, THEN it replaces Claude's stand-in stones and trees, or the hills, without a code change. The model stands at the origin with its lantern near (-1.5, 1.95, -0.75) metres, where the game puts the light **[Guess]**.
 
 CH9 bends the "one class per character" decision on purpose: the stones are for testing.
 
@@ -44,7 +47,7 @@ CH9 bends the "one class per character" decision on purpose: the stones are for 
   - `wyrdmark_account.cfg`: the shared things and who was played last.
 - `Game` holds the loaded character and is the only writer. `Cosmetics` keeps the look and the unlocks in memory and asks `Game` to save.
 - Files still go through `SaveFile`, so the backup and damage rules (save-files SF1 to SF4) hold for each character. In test runs `Game.store` is empty, so nothing is saved (SF5).
-- `CharacterStage` (`scripts/ui/character_stage.gd`) is the 3D turntable shared by the select and creation screens.
+- `CharacterStage` (`scripts/ui/character_stage.gd`) is the 3D turntable shared by the select and creation screens. `HawthornGate` (`scripts/scenery/hawthorn_gate.gd`) builds the place around it (CH10 to CH12). Its sky and fog are in `data/scenery/character_stage.tres`.
 - Co-op needs no change: friends only ever see the character you loaded.
 
 ## Tasks
@@ -52,8 +55,9 @@ CH9 bends the "one class per character" decision on purpose: the stones are for 
 1. **CT1** `CharacterStore`, loading and saving per character, old save import. (CH2, CH5, CH7) Done.
 2. **CT2** Select screen, creation screen changes, menu button. (CH1, CH3, CH4, CH6, CH8) Done.
 3. **CT3** Class stones move to Runewick. (CH9) Done.
+4. **CT4** The hawthorn gate with stand-in art. (CH10, CH11, CH12) Done. ChatGPT's model and far view are asked for in `art/requests/screens.md`, part 2.
 
 ## How it is tested
 
 - Unit tests in `tests/unit_tests.gd` cover the files (CH2, CH5, CH7).
-- `bash tests/check.sh characters` plays through the screens with a throwaway save folder (CH1 to CH9).
+- `bash tests/check.sh characters` plays through the screens with a throwaway save folder (CH1 to CH10). CH11 and CH12 are checked in pictures.
