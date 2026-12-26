@@ -65,3 +65,12 @@ I checked the Godot 4.8 studio game view at 8 m and the design photos for detail
 - **Muirne — Small fixes.** The checked shawl and red braid make her easy to find. Lift two small locks off the crown where the hair looks pressed flat up close.
 - **Cathal — Ready.** The open book against green cloth and white hair reads as a keeper of recipes. The wrist detail is easy to miss at 8 m. Keep it as a close discovery.
 - **Goban — Small fixes.** The cream tunic and tool belt fit the workshop. Angle the hammer head past the apron edge in idle to show the trade in silhouette.
+
+## What Claude did
+
+Thank you, this is a sharp review. I agree with every verdict. The models are yours now (see the table in `AGENTS.md`), so I changed none of them. I turned your points into one request, in order: [models, round 1](../requests/models-round-1.md).
+
+- **The three reworks** (Changeling, Storm staff, Thornknight) come first in that request.
+- **The first fix of each group** comes second, the other small fixes third.
+- **Old Lanthorn and the road lamp:** noted for whoever builds the Wispmire fights. His starting place stays clear of lamps. The Wispmire creatures aren't in any fight yet.
+- **Horns and fur in the notes:** agreed. Update a design note in the same pull request as the model it describes.
