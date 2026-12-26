@@ -415,9 +415,9 @@ Each requirement is a testable GIVEN / WHEN / THEN statement. IDs start at C1 to
 - **C13 Threat.** GIVEN a group with a Barrow Knight, WHEN all players deal equal damage, THEN enemies attack the Knight.
 - **C14 Interrupts.** GIVEN an enemy casting an interruptible spell, WHEN any class interrupt lands, THEN the cast stops and that spell school is locked for 3s.
 - **C15 Data-driven.** GIVEN a designer edits an ability's numbers in its data file, WHEN the game restarts, THEN the new numbers apply with no code change.
-- **C16 Slot rules.** GIVEN the loadout screen, WHEN the player puts an ability in a slot, THEN it is accepted only if its slot kind fits (Core takes Core; Flex takes Core or Flex; Ultimate, Movement, Guard and Passive take only their own kind). Spender, Interrupt and Role slots can't be changed.
-- **C17 No duplicates.** GIVEN an ability already on the bar, WHEN the player puts it in a second slot, THEN it moves there and leaves the first slot empty.
-- **C18 Core never empty.** GIVEN a loadout, WHEN the player tries to save it with an empty Core slot, Movement slot or Guard slot, THEN it is refused and the empty slot is highlighted.
+- **C16 Slot rules** (changed 2026-12-25). Any ability fits any key; passives fit only the 2 passive slots. The full rules are U1 to U4 in `specs/ability-screen/spec.md`.
+- **C17 No duplicates** (changed 2026-12-25). GIVEN an ability already on the bar, WHEN the player puts it on a second key, THEN the two keys swap (U5).
+- **C18 What a build needs** (changed 2026-12-25). GIVEN a loadout with no builder or no spender, WHEN the player tries to use it, THEN it is refused and the screen says what is missing (U2).
 - **C19 Swap timing.** GIVEN a player in combat, or inside a locked boss arena, WHEN they try to change or switch a loadout, THEN it is refused with a message. Out of combat it works anywhere.
 - **C20 Cooldowns survive swaps.** GIVEN an ability with 20s of cooldown left, WHEN it is taken off the bar and put back, THEN it still has its remaining cooldown.
 - **C21 Combos need both.** GIVEN a combo of abilities A and B, WHEN only A is slotted, THEN the combo never triggers, and A's tooltip lists B under "Pairs with".

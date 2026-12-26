@@ -313,19 +313,20 @@ func _build_action_bar() -> void:
 		sb.set_corner_radius_all(6)
 		slot.add_theme_stylebox_override("panel", sb)
 		slot.mouse_filter = Control.MOUSE_FILTER_PASS
+		slot.gui_input.connect(_bar_slot_input.bind(i))
 		bar.add_child(slot)
-		var name_label := _label("", 11)
-		name_label.position = Vector2(4, 20)
-		name_label.size = Vector2(SLOT_SIZE - 8, 40)
-		# The small movement icon only shows its key; the name is in the tooltip.
-		name_label.visible = not small
-		name_label.autowrap_mode = TextServer.AUTOWRAP_WORD
-		name_label.max_lines_visible = 2
-		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		slot.add_child(name_label)
+		var icon := AbilityIcon.new()
+		icon.position = Vector2(4, 4)
+		icon.size = rect.size - Vector2(8, 8)
+		slot.add_child(icon)
 		var key := _label("", 11 if small else 14, Color(1.0, 0.9, 0.5))
-		key.position = Vector2(3, 1) if small else Vector2(5, 2)
+		key.position = Vector2(-3, -4)
+		var key_back := StyleBoxFlat.new()
+		key_back.bg_color = Color(0.03, 0.04, 0.06, 0.85)
+		key_back.set_corner_radius_all(4)
+		key_back.content_margin_left = 3
+		key_back.content_margin_right = 3
+		key.add_theme_stylebox_override("normal", key_back)
 		slot.add_child(key)
 		var shade := ColorRect.new()
 		shade.color = Color(0, 0, 0, 0.6)
@@ -341,7 +342,7 @@ func _build_action_bar() -> void:
 		var idx := i
 		slot.mouse_entered.connect(func() -> void: _show_tooltip(idx))
 		slot.mouse_exited.connect(func() -> void: _tooltip.visible = false)
-		_slots.append({"panel": slot, "style": sb, "name": name_label, "key": key, "shade": shade, "cd": cd, "size": rect.size.x})
+		_slots.append({"panel": slot, "style": sb, "icon": icon, "key": key, "shade": shade, "cd": cd, "size": rect.size.x})
 	_build_tooltip()
 	# Cast bar
 	_cast_bar = _bar(Color(1.0, 0.85, 0.3), 18)
@@ -378,6 +379,15 @@ func _build_action_bar() -> void:
 	_slate_hint.size = Vector2(400, 20)
 	_slate_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	slate.add_child(_slate_hint)
+
+
+## Right-click a button on the bar to choose what goes there (ability-screen spec U15).
+func _bar_slot_input(event: InputEvent, i: int) -> void:
+	var mb := event as InputEventMouseButton
+	if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_RIGHT:
+		_tooltip.visible = false
+		loadout_screen.open_on(i)
+		get_viewport().set_input_as_handled()
 
 
 ## A solid panel for ability tooltips (settings spec S12), shown above the hovered slot.
@@ -459,7 +469,7 @@ func help_bbcode() -> String:
 	])
 	t += "\n[color=#ffd770][b]WINDOWS[/b][/color]\n"
 	t += _help_table([
-		[k.call(&"toggle_loadout"), "Loadout"], [k.call(&"toggle_bag"), "Bag"],
+		[k.call(&"toggle_loadout"), "Abilities"], [k.call(&"toggle_bag"), "Bag"],
 		[k.call(&"toggle_recipe_book"), "Recipes"], [k.call(&"toggle_wardrobe"), "Wardrobe"],
 		[k.call(&"toggle_party"), "Party"],
 	])
@@ -636,9 +646,20 @@ var recipe_book_panel: RecipeBookPanel
 
 
 func _build_windows() -> void:
+	# Dims the game around the ability screen, so the eye goes to the abilities.
+	var dim := ColorRect.new()
+	dim.color = Color(0.01, 0.015, 0.03, 0.4)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dim.visible = false
+	_root.add_child(dim)
 	loadout_screen = LoadoutScreen.new()
 	_root.add_child(loadout_screen)
 	loadout_screen.setup(combat)
+	# The controls panel would stick out from under the window.
+	loadout_screen.visibility_changed.connect(func() -> void:
+		dim.visible = loadout_screen.visible
+		_help.modulate.a = 0.0 if loadout_screen.visible else 1.0)
 	carving_panel = CarvingPanel.new()
 	_root.add_child(carving_panel)
 	carving_panel.setup()
@@ -662,25 +683,19 @@ func _show_tooltip(i: int) -> void:
 	if combat == null:
 		return
 	var a := combat.abilities[i]
+	# Long tooltips reach up over the Rune Slate, so draw on top of it.
+	_tooltip.move_to_front()
 	var size := Settings.tooltip_font_size()
 	_tooltip_text.add_theme_font_size_override("normal_font_size", size)
 	_tooltip_text.add_theme_font_size_override("bold_font_size", size)
 	var key := Settings.key_for(ClassCombat.SLOT_ACTIONS[i])
 	if a == null:
-		_tooltip_text.text = "Empty %s slot. Press %s to open your loadout." % [Loadout.slot_label(i), Settings.key_for(&"toggle_loadout")]
+		_tooltip_text.text = "Nothing on %s. Right-click to choose an ability, or press %s for the whole screen." % [key, Settings.key_for(&"toggle_loadout")]
 		_tooltip.visible = true
 		_place_tooltip.call_deferred(i)
 		return
-	var info := "[font_size=%d][b][color=#%s]%s[/color][/b]   [color=#ffe680]%s[/color][/font_size]\n%s" % [size + 3, a.color.lightened(0.3).to_html(false), a.display_name, key, a.tooltip]
-	var bits: Array[String] = []
-	if a.resource_cost > 0:
-		bits.append("%d %s" % [int(a.resource_cost), combat.resource_name()])
-	if a.ammo_cost > 0:
-		bits.append("%d %s" % [a.ammo_cost, String(a.ammo).capitalize()])
-	if a.cast_time > 0:
-		bits.append("%.1fs cast" % a.cast_time)
-	if a.cooldown > 0:
-		bits.append("%ds cooldown" % int(a.cooldown))
+	var info := "[font_size=%d][b][color=#%s]%s[/color][/b]   [color=#ffe680]%s[/color][/font_size]\n%s" % [size + 3, AbilityIcon.tint(a).to_html(false), a.display_name, key, LoadoutScreen.described(combat, a)]
+	var bits := LoadoutScreen.cost_bits(combat, a)
 	if not bits.is_empty():
 		info += "\n[color=#9fb6d8]" + "   ".join(bits) + "[/color]"
 	info += LoadoutScreen.pairs_line(combat, a)
@@ -839,14 +854,13 @@ func _update_bar() -> void:
 		var a := combat.abilities[i]
 		var s := _slots[i]
 		var sz: float = s["size"]
-		(s["key"] as Label).text = Settings.key_for(ClassCombat.SLOT_ACTIONS[i])
+		(s["key"] as Label).text = Settings.key_badge(ClassCombat.SLOT_ACTIONS[i])
+		(s["icon"] as AbilityIcon).ability = a
 		if a == null:
-			(s["name"] as Label).text = ""
 			(s["cd"] as Label).text = ""
 			(s["shade"] as ColorRect).size = Vector2(sz, 0)
 			(s["style"] as StyleBoxFlat).border_color = Color(0.22, 0.22, 0.26)
 			continue
-		(s["name"] as Label).text = a.display_name
 		var cd_left := combat.cooldowns.remaining(a.id)
 		var gcd_left := combat.cooldowns.gcd_remaining if a.on_gcd else 0.0
 		var frac := 0.0
@@ -864,7 +878,7 @@ func _update_bar() -> void:
 		var usable := combat.can_afford(a)
 		if a.is_spender() and combat.slate.is_empty():
 			usable = false
-		sb.border_color = a.color if usable else Color(0.3, 0.3, 0.35)
+		sb.border_color = AbilityIcon.tint(a) if usable else Color(0.3, 0.3, 0.35)
 		if combat.slot_highlighted(a):
 			sb.border_color = Color.WHITE
 	_cast_bar.visible = combat.casting != null

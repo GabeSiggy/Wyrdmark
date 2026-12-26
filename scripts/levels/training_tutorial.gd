@@ -152,6 +152,11 @@ func _lookup(token: String) -> String:
 	if token.begins_with("slot:"):
 		var i := int(token.trim_prefix("slot:"))
 		return combat.abilities[i].display_name if i < combat.abilities.size() and combat.abilities[i] != null else "?"
+	if token.begins_with("kindkey:") or token.begins_with("kind:"):
+		var i := combat.slot_of_kind(StringName(token.get_slice(":", 1)))
+		if i < 0:
+			return "?"
+		return combat.abilities[i].display_name if token.begins_with("kind:") else Settings.key_for(ClassCombat.SLOT_ACTIONS[i])
 	if token == "spender" or token == "spenderkey":
 		var s := spender_slot()
 		if s < 0:
@@ -216,6 +221,8 @@ func _on_ability_used(a: AbilityData) -> void:
 	var slot := player.combat.slot_of(a.id)
 	if a.is_spender() and tracker.notify("spender"):
 		return
+	if tracker.notify("kind:" + a.slot_kind):
+		return
 	tracker.notify("slot:%d" % slot)
 
 
@@ -266,11 +273,13 @@ func _process(delta: float) -> void:
 func _needs_empty_slot(goal: String) -> bool:
 	if goal == "spender":
 		return spender_slot() < 0
+	if goal == "interrupt":
+		return player.combat.slot_of_kind(&"interrupt") < 0
+	if goal.begins_with("kind:"):
+		return player.combat.slot_of_kind(StringName(goal.trim_prefix("kind:"))) < 0
 	var slot := -1
 	if goal.begins_with("slot:"):
 		slot = int(goal.trim_prefix("slot:"))
-	elif goal == "interrupt":
-		slot = ClassCombat.SLOT_ACTIONS.find(&"interrupt")
 	return slot >= 0 and (slot >= player.combat.abilities.size() or player.combat.abilities[slot] == null)
 
 

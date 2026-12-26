@@ -104,6 +104,12 @@ func key_for(action: StringName) -> String:
 	return InputSetup.label(action, using_pad)
 
 
+## The same, short enough for the corner of an icon: "D-pad left" becomes "Left".
+func key_badge(action: StringName) -> String:
+	var text := key_for(action)
+	return text.trim_prefix("D-pad ").capitalize() if text.begins_with("D-pad ") else text
+
+
 # ---------------------------------------------------------------- rebinding (S4 to S7)
 
 func bind_key(action: StringName, keycode: int) -> Dictionary:

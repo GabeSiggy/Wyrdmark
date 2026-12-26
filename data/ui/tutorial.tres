@@ -46,11 +46,11 @@ steps = Array[Dictionary]([{
 "id": "interrupt",
 "goal": "interrupt",
 "marker": Vector3(9, 0, 6),
-"text": "The Casting Dummy keeps casting. Target it ({key:tab_target} or click) and press {slotkey:7} ({slot:7}) while the cast bar fills to interrupt it."
+"text": "The Casting Dummy keeps casting. Target it ({key:tab_target} or click) and press {kindkey:interrupt} ({kind:interrupt}) while the cast bar fills to interrupt it."
 }, {
 "id": "dash",
-"goal": "slot:8",
-"text": "Press {slotkey:8} to use {slot:8}, your movement ability. Use it to get out of danger fast."
+"goal": "kind:movement",
+"text": "Press {kindkey:movement} to use {kind:movement}, your movement ability. Use it to get out of danger fast."
 }, {
 "id": "rest",
 "goal": "rest",

@@ -368,3 +368,16 @@ Fourteen features were built side by side, and some overlapped. These are the ch
 | A211 | A deleted character's file is renamed to `.deleted`, not erased, so it can be rescued by hand. | `scripts/core/character_store.gd` `remove` | New |
 | A212 | Change character isn't possible in a party: you leave the party first. | `scripts/ui/settings_menu.gd` | New |
 | A213 | The class stones stand north-east of Rune Square, behind Market Row. | `scripts/levels/runewick.gd` | New |
+
+## Ability screen (2026-12-25)
+
+These replace the slot parts of A160 and A169.
+
+| ID | Assumption | Where | Kind |
+| --- | --- | --- | --- |
+| A214 | A build can hold only one Ultimate. Placing a second one takes the first off the bar. | `scripts/combat/loadout.gd` (`SINGLE_KINDS`) | New |
+| A215 | A build must have a builder and a spender. Without an interrupt, movement or guard ability it only warns. | `scripts/combat/loadout.gd` (`REQUIRED_KINDS`, `ADVISED_KINDS`) | New |
+| A216 | The action bar shows icons without ability names. Names are in the tooltips and on the ability screen. | `scripts/ui/hud.gd` | New |
+| A217 | Icon colours follow the school of magic, not each ability's own colour, so yellow always means lightning and blue always means water. | `data/ui/ability_art.tres` | New |
+| A218 | The screen groups abilities as Builders, Spenders, Skills, Ultimates and so on. "Core" and "Flex" are gone from what players see. | `scripts/combat/loadout.gd` (`job_of`) | New |
+| A219 | Placing an ability plays a quiet stone tap with a rune ringing. It uses the sound volume slider like every other sound. | `data/tuning/feel_tuning.tres` (`ui_volume_db`), `tools/make_sounds.py` | New |

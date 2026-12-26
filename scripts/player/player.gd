@@ -185,6 +185,8 @@ func facing() -> Vector3:
 # ---------------------------------------------------------------- input
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton and _pad_in_window():
+		return
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_RIGHT:
@@ -255,7 +257,15 @@ func mouse_running() -> bool:
 ## Which way the player wants to go, from keys, stick and mouse together: x is right, y is back.
 ## Movement and dashes both read this.
 func move_input() -> Vector2:
+	# Typing in a text box (the ability search, a party code) mustn't walk you around.
+	# A controller steers the open window instead of the character.
+	if get_viewport().gui_get_focus_owner() is LineEdit or _pad_in_window():
+		return Vector2.ZERO
 	return combine_move(Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back"), mouse_running())
+
+
+func _pad_in_window() -> bool:
+	return Settings.using_pad and GameWindow.open_count > 0
 
 
 ## Adds the two-button run to the keys. Holding back cancels it out, as in WoW.
@@ -331,7 +341,7 @@ func _physics_process(delta: float) -> void:
 		velocity.x = _dash_velocity.x
 		velocity.z = _dash_velocity.z
 	if is_on_floor():
-		if Input.is_action_just_pressed(&"jump") and can_move():
+		if Input.is_action_just_pressed(&"jump") and can_move() and not _pad_in_window():
 			velocity.y = JUMP_VELOCITY
 	else:
 		velocity.y -= _gravity * delta

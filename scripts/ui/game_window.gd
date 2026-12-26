@@ -66,7 +66,10 @@ func _on_close() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed(&"clear_target"):
+	# Esc, or B on a controller: a controller can't walk away from an open window.
+	var pad := event as InputEventJoypadButton
+	var back := pad != null and pad.pressed and pad.button_index == JOY_BUTTON_B
+	if visible and (back or event.is_action_pressed(&"clear_target")):
 		close()
 		get_viewport().set_input_as_handled()
 
@@ -98,6 +101,13 @@ static func button(text: String, on_press: Callable, min_width: float = 0.0) -> 
 	b.add_theme_font_size_override("font_size", 14)
 	b.pressed.connect(on_press)
 	return b
+
+
+## Empties a container now, so new children don't share a frame with the old ones.
+static func clear(box: Node) -> void:
+	for c in box.get_children():
+		box.remove_child(c)
+		c.queue_free()
 
 
 static func centre(c: Control, size: Vector2) -> void:

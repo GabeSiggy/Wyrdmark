@@ -29,9 +29,9 @@ This spec does not repeat the rules already in the classes spec and the gearing 
 
 The classes spec rules C16 to C24 apply as written. These add what the build needs.
 
-- **B1 Bar layout.** GIVEN any class, WHEN the game starts, THEN the bar has 12 buttons in this order: Core 1, Core 2, Flex 3, Flex 4, Flex 5, Spender 6, Ultimate Q, Interrupt R, Movement Shift, Guard T, Guard F, Role G, plus 2 passive slots with no key. A class with no role ability (the Stormcaller) leaves Role empty.
+- **B1 Bar layout.** GIVEN any class, WHEN the game starts, THEN the bar has 12 buttons. The default loadouts fill them in this order (since 2026-12-25 any ability can go on any key, see `specs/ability-screen/spec.md` U1): Core 1, Core 2, Flex 3, Flex 4, Flex 5, Spender 6, Ultimate Q, Interrupt R, Movement Shift, Guard T, Guard F, Role G, plus 2 passive slots with no key. A class with no role ability (the Stormcaller) leaves Role empty.
 - **B2 Bar reads the loadout.** GIVEN a saved loadout, WHEN it becomes active, THEN each key fires the ability in its slot, the action bar shows those abilities, and only slotted passives work.
-- **B3 Loadout screen.** GIVEN the player presses **P** out of combat, WHEN the screen opens, THEN it shows the 12 slots and 2 passive slots, the class pool grouped by slot kind with a Melee, Ranged or Any tag, and each ability's tooltip with its "Pairs with" list. Clicking a pool ability and then a slot puts it there if C16 allows it.
+- **B3 Loadout screen.** GIVEN the player presses **P** out of combat, WHEN the screen opens, THEN it shows the 12 slots and 2 passive slots, the class pool grouped by slot kind with a Melee, Ranged or Any tag, and each ability's tooltip with its "Pairs with" list. Clicking a slot and then an ability puts it there. (The screen was rebuilt on 2026-12-25: `specs/ability-screen/spec.md`, U8 to U20.)
 - **B4 Save slots.** GIVEN the loadout screen, WHEN the player picks loadout 1, 2 or 3, THEN that loadout becomes active (C19, C22). Changes save to disk when the screen closes or a slot changes.
 - **B5 Per class.** GIVEN the player switches class at a class stone, WHEN the new class loads, THEN it has its own 3 loadouts, kept separately from the other classes'.
 - **B6 Unbuilt abilities.** GIVEN an ability that is listed in the classes spec but not built yet, WHEN the loadout screen opens, THEN it does not appear in the pool. Only built abilities can be slotted.
@@ -40,7 +40,7 @@ The classes spec rules C16 to C24 apply as written. These add what the build nee
 
 - **B7 Build code.** GIVEN an active loadout, WHEN the player clicks **Copy build code**, THEN a short code like `WM1-SC-12A4B5C6D7E8F0-KL-Q` is put on the clipboard. It holds the code version, the class, every slot and both passives, and a check letter.
 - **B8 Load a code.** GIVEN a valid code for the player's class, WHEN they paste it and click **Load code**, THEN the active loadout becomes that build (still following C19 swap timing).
-- **B9 Bad codes.** GIVEN a code with a wrong check letter, an unknown version, an ability that breaks C16, or an empty Core, Movement or Guard slot, WHEN it is loaded, THEN it is refused with a plain message and the loadout is unchanged.
+- **B9 Bad codes.** GIVEN a code with a wrong check letter, an unknown version, a passive on a key, two Ultimates, or no builder or spender (U1 to U3), WHEN it is loaded, THEN it is refused with a plain message and the loadout is unchanged.
 - **B10 Wrong class.** GIVEN a code for another class, WHEN it is loaded, THEN it is refused with "This build is for the <class>."
 - **B11 Stable codes.** GIVEN a code made today, WHEN new abilities are added to a class pool later, THEN the old code still loads the same build. (New abilities go at the end of the pool list; nothing is ever removed or reordered.)
 

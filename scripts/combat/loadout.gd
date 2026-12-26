@@ -1,31 +1,28 @@
 class_name Loadout
 extends RefCounted
-## One ability loadout (classes spec C16 to C24, build-discovery spec B1 to B11).
+## One ability loadout (ability-screen spec U1 to U7, build-discovery spec B1 to B11).
 ## Pure logic, no scene nodes: 12 bar slots plus 2 passive slots, each holding an ability
 ## file name ("" = empty). Slot rules, saving and build codes live here so tests can check them.
 
 const SLOT_COUNT := 12
 const PASSIVE_COUNT := 2
 
-## Slot kinds in bar order (B1). Passive slots come after these.
-const SLOT_KINDS: Array[StringName] = [
-	&"core", &"core", &"flex", &"flex", &"flex", &"spender",
-	&"ultimate", &"interrupt", &"movement", &"guard", &"guard", &"role",
-]
 ## Input actions for each bar slot (see scripts/core/input_setup.gd).
 const SLOT_ACTIONS: Array[StringName] = [
 	&"ability_1", &"ability_2", &"ability_3", &"ability_4", &"ability_5", &"ability_6",
 	&"ultimate", &"interrupt", &"dash", &"shield", &"defensive", &"role",
 ]
 const KEY_LABELS: Array[String] = ["1", "2", "3", "4", "5", "6", "Q", "R", "Shift", "T", "F", "G"]
-const SLOT_NAMES: Array[String] = [
-	"Core", "Core", "Flex", "Flex", "Flex", "Spender",
-	"Ultimate", "Interrupt", "Movement", "Guard", "Guard", "Role",
+## What abilities do, in the order screens list them. All but passives fit any key (U1).
+const KINDS: Array[StringName] = [
+	&"builder", &"spender", &"skill", &"ultimate", &"interrupt", &"movement", &"guard", &"role", &"passive",
 ]
-## Slots the player can't change (C16): they always hold the class's own ability.
-const FIXED_KINDS: Array[StringName] = [&"spender", &"interrupt", &"role"]
-## Slots that may never be empty when saving (C18).
-const REQUIRED_KINDS: Array[StringName] = [&"core", &"movement", &"guard"]
+## Kinds a build must hold at least one of (U2).
+const REQUIRED_KINDS: Array[StringName] = [&"builder", &"spender"]
+## Kinds a build can do without, but the player is warned (U6).
+const ADVISED_KINDS: Array[StringName] = [&"interrupt", &"movement", &"guard"]
+## Kinds a build can hold only one of (U3). [Guess] A214
+const SINGLE_KINDS: Array[StringName] = [&"ultimate"]
 
 ## Build code alphabet: 0 = empty, then pool positions 1 to 35.
 const CODE_DIGITS := "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
@@ -41,28 +38,34 @@ func _init() -> void:
 	slots.fill("")
 
 
-## file -> slot kind, from file -> AbilityData. Loadout checks take this.
+## What an ability does: builder (carves runes), spender, skill (any other attack or trick),
+## ultimate, interrupt, movement, guard, role or passive. Every Core ability carves a rune, even
+## Pebble Shot, whose rune depends on what it hits.
+static func job_of(a: AbilityData) -> StringName:
+	match a.slot_kind:
+		"core":
+			return &"builder"
+		"flex":
+			return &"builder" if a.carves_rune != &"" else &"skill"
+	return StringName(a.slot_kind)
+
+
+## file -> kind (job_of), from file -> AbilityData. Loadout checks take this.
 static func kinds_of(abilities_by_file: Dictionary) -> Dictionary:
 	var k := {}
 	for f: String in abilities_by_file:
-		k[f] = StringName((abilities_by_file[f] as AbilityData).slot_kind)
+		k[f] = job_of(abilities_by_file[f])
 	return k
 
 
-static func kind_of_slot(i: int) -> StringName:
-	return SLOT_KINDS[i] if i < SLOT_COUNT else &"passive"
+static func is_passive_slot(i: int) -> bool:
+	return i >= SLOT_COUNT
 
 
-## C16: can an ability of `ability_kind` go into slot `i`? Flex takes Core or Flex.
+## U1: can an ability of `ability_kind` go into slot `i`? Passives have no key to press, so they
+## only fit passive slots; everything else fits every key.
 static func kind_fits(ability_kind: StringName, i: int) -> bool:
-	var slot_kind := kind_of_slot(i)
-	if slot_kind == &"flex":
-		return ability_kind == &"flex" or ability_kind == &"core"
-	return ability_kind == slot_kind
-
-
-static func is_fixed(i: int) -> bool:
-	return FIXED_KINDS.has(kind_of_slot(i))
+	return (ability_kind == &"passive") == is_passive_slot(i)
 
 
 func copy() -> Loadout:
@@ -80,50 +83,90 @@ func passives() -> Array[String]:
 	return slots.slice(SLOT_COUNT)
 
 
-## Puts `file` (an ability of `ability_kind`) into slot `i`. If it is already in another slot,
-## it moves and leaves that slot empty (C17). Returns "" or the reason it was refused.
-func place(i: int, file: String, ability_kind: StringName) -> String:
+## Puts `file` into slot `i`. If it is already in another slot, the two slots swap (U5). A second
+## Ultimate replaces the first, and what was in slot `i` takes the old Ultimate's place (U3).
+## `kinds` maps ability file -> kind. Returns "" or the reason it was refused.
+func place(i: int, file: String, kinds: Dictionary) -> String:
 	if i < 0 or i >= slots.size():
 		return "No such slot"
-	if is_fixed(i):
-		return "The %s slot can't be changed" % SLOT_NAMES[i]
-	if not kind_fits(ability_kind, i):
-		return "That ability doesn't fit a %s slot" % slot_label(i)
-	for j in slots.size():
-		if j != i and slots[j] == file:
-			slots[j] = ""
+	if not kinds.has(file):
+		return "Your class doesn't have that ability"
+	if not kind_fits(kinds[file], i):
+		return "Passives only go in the passive slots" if kinds[file] == &"passive" else "Only passives go in a passive slot"
+	var from := slots.find(file)
+	if from < 0:
+		from = _same_single_kind(file, kinds)
+	if from >= 0:
+		slots[from] = slots[i]
 	slots[i] = file
 	return ""
 
 
+## The slot holding another ability of `file`'s kind, when a build may hold only one of it (-1 = none).
+func _same_single_kind(file: String, kinds: Dictionary) -> int:
+	if kinds[file] in SINGLE_KINDS:
+		for i in slots.size():
+			if kinds.get(slots[i], &"") == kinds[file]:
+				return i
+	return -1
+
+
 func clear_slot(i: int) -> void:
-	if i >= 0 and i < slots.size() and not is_fixed(i):
+	if i >= 0 and i < slots.size():
 		slots[i] = ""
 
 
-static func slot_label(i: int) -> String:
-	return "Passive" if i >= SLOT_COUNT else SLOT_NAMES[i]
-
-
-## C16 and C18 check. `kinds` maps ability file -> slot kind. Returns the bad slot indices
-## (empty when the loadout is valid). Role may be empty only for a class with no role ability.
+## Slots holding something that can't be there: an ability this class doesn't have, a passive on
+## a key, a copy, or a second Ultimate.
 func invalid_slots(kinds: Dictionary) -> Array[int]:
 	var bad: Array[int] = []
 	var seen := {}
+	var single_seen := {}
 	for i in slots.size():
 		var f := slots[i]
 		if f == "":
-			if REQUIRED_KINDS.has(kind_of_slot(i)):
-				bad.append(i)
 			continue
 		if not kinds.has(f) or not kind_fits(kinds[f], i) or seen.has(f):
 			bad.append(i)
+			continue
 		seen[f] = true
+		if kinds[f] in SINGLE_KINDS:
+			if single_seen.has(kinds[f]):
+				bad.append(i)
+			single_seen[kinds[f]] = true
 	return bad
 
 
+func has_kind(kind: StringName, kinds: Dictionary) -> bool:
+	return slots.any(func(f: String) -> bool: return kinds.get(f, &"") == kind)
+
+
+## Kinds this build needs but doesn't have (U2).
+func missing_kinds(kinds: Dictionary) -> Array[StringName]:
+	return REQUIRED_KINDS.filter(func(k: StringName) -> bool: return not has_kind(k, kinds))
+
+
+## One plain sentence saying why this build can't be used, or "" when it can.
+func why_invalid(kinds: Dictionary) -> String:
+	var missing := missing_kinds(kinds)
+	if not missing.is_empty():
+		return "Your build needs at least one %s" % missing[0]
+	if not invalid_slots(kinds).is_empty():
+		return "Your build holds an ability that can't be there"
+	return ""
+
+
+## Things worth knowing that don't stop the build (U6).
+func warnings(kinds: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	for k in ADVISED_KINDS:
+		if not has_kind(k, kinds):
+			out.append("No %s ability" % k)
+	return out
+
+
 func is_valid(kinds: Dictionary) -> bool:
-	return invalid_slots(kinds).is_empty()
+	return why_invalid(kinds) == ""
 
 
 func to_dict() -> Dictionary:
@@ -177,7 +220,7 @@ static func normalise_code(code: String) -> String:
 
 
 ## Reads a build code for `class_id`. Returns {"loadout": Loadout} or {"error": "..."}.
-## `kinds` maps ability file -> slot kind, used to refuse builds that break C16 or C18 (B9).
+## `kinds` maps ability file -> kind, used to refuse builds that break the slot rules (B9).
 static func from_code(code: String, class_id: StringName, pool: Array, kinds: Dictionary, class_titles: Dictionary = {}) -> Dictionary:
 	var c := normalise_code(code)
 	var parts := c.split("-")
@@ -199,7 +242,7 @@ static func from_code(code: String, class_id: StringName, pool: Array, kinds: Di
 		if pos < 0 or pos > pool.size():
 			return {"error": "That code uses an ability this version doesn't have."}
 		l.slots[i] = "" if pos == 0 else String(pool[pos - 1])
-	var bad := l.invalid_slots(kinds)
-	if not bad.is_empty():
-		return {"error": "That build isn't allowed: check the %s slot." % slot_label(bad[0])}
+	var why := l.why_invalid(kinds)
+	if why != "":
+		return {"error": "That build isn't allowed. %s." % why}
 	return {"loadout": l}

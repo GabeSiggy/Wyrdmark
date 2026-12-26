@@ -170,9 +170,9 @@ func resource_gain_of(a: AbilityData) -> float:
 ## Stormborn: lightning crits shorten your Ultimate's cooldown.
 func _on_dealt_damage(hit: HitInfo, _target: EnemyBase) -> void:
 	if hit.is_crit and hit.school == &"lightning" and has_passive(&"stormborn"):
-		var ult := abilities[6]
-		if ult != null:
-			cooldowns.reduce(ult.id, lt.stormborn_seconds)
+		var ult := slot_of_kind(&"ultimate")
+		if ult >= 0:
+			cooldowns.reduce(abilities[ult].id, lt.stormborn_seconds)
 
 
 func _class_damage_multiplier(target: EnemyBase, school: StringName) -> float:

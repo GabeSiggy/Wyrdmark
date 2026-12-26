@@ -92,16 +92,16 @@ const REBINDABLE: Array = [
 	[&"ability_4", "Bar slot 4"],
 	[&"ability_5", "Bar slot 5"],
 	[&"ability_6", "Bar slot 6"],
-	[&"ultimate", "Bar slot 7 (ultimate)"],
-	[&"interrupt", "Bar slot 8 (interrupt)"],
-	[&"dash", "Bar slot 9 (dash)"],
-	[&"shield", "Bar slot 10 (guard)"],
-	[&"defensive", "Bar slot 11 (guard)"],
-	[&"role", "Bar slot 12 (role)"],
+	[&"ultimate", "Bar slot 7"],
+	[&"interrupt", "Bar slot 8"],
+	[&"dash", "Bar slot 9"],
+	[&"shield", "Bar slot 10"],
+	[&"defensive", "Bar slot 11"],
+	[&"role", "Bar slot 12"],
 	[&"interact", "Interact"],
 	[&"rest", "Rest"],
 	[&"toggle_bag", "Bag"],
-	[&"toggle_loadout", "Loadout"],
+	[&"toggle_loadout", "Abilities"],
 	[&"toggle_recipe_book", "Rune recipe book"],
 	[&"toggle_wardrobe", "Wardrobe"],
 	[&"toggle_party", "Party panel"],
@@ -127,6 +127,12 @@ const STICK_ACTIONS: Array[StringName] = [
 ## Puts the default bindings into Godot's InputMap. The Settings autoload then applies saved changes.
 static func register() -> void:
 	apply(defaults())
+	# Godot's own "press the highlighted button" action has no controller button, so A did
+	# nothing in any menu (ability-screen spec U21).
+	var a := InputEventJoypadButton.new()
+	a.button_index = JOY_BUTTON_A
+	if not InputMap.action_has_event(&"ui_accept", a):
+		InputMap.action_add_event(&"ui_accept", a)
 
 
 ## A fresh copy of the default bindings.
