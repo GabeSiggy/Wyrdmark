@@ -147,6 +147,10 @@ func _check_use(a: AbilityData, _target: EnemyBase) -> String:
 				return "Already used this encounter"
 			if _fallen_ally() == null:
 				return "No fallen ally nearby"
+		&"menhir_shot":
+			# A miss would waste the whole Slate, so the stone waits for something to hit (SP5).
+			if _menhir_target(a) == null:
+				return "Nobody in front of you"
 	return ""
 
 
@@ -216,6 +220,9 @@ func damage_taken_multiplier() -> float:
 	for z in stones:
 		if is_instance_valid(z) and z.contains(player.global_position):
 			m *= 1.0 - st.rowan_damage_reduction * z.runes.count(&"rowan")
+	var grove := follow_zone(&"walking_grove")
+	if grove != null:
+		m *= 1.0 - sp.grove_reduction_per_rowan * grove.runes.count(&"rowan")
 	# Stonehide: close to an enemy, the Seer's bark hardens. [Guess] applies to all damage.
 	if stonehide_active():
 		m *= 1.0 - lt.stonehide_reduction
@@ -230,6 +237,9 @@ func stonehide_active() -> bool:
 
 ## A Triad of Rowan stone stops knockbacks (Saltgrave's waves, Tidal Crown) for anyone inside.
 func ignores_knockback() -> bool:
+	var grove := follow_zone(&"walking_grove")
+	if grove != null and RuneSlate.is_triad_of(grove.runes, &"rowan"):
+		return true
 	for z in stones:
 		if is_instance_valid(z) and z.runes.count(&"rowan") == RuneSlate.SIZE and z.contains(player.global_position):
 			return true
@@ -258,21 +268,6 @@ func rune_letter(r: StringName) -> String:
 
 func rune_color(r: StringName) -> Color:
 	return RUNE_COLORS.get(r, Color.GRAY)
-
-
-func pattern_hint() -> String:
-	match pattern():
-		&"triad":
-			match slate.runes[0]:
-				&"birch":
-					return "Triad of Birch: stone cleanses"
-				&"rowan":
-					return "Triad of Rowan: stone stops knockbacks"
-				&"hawthorn":
-					return "Triad of Hawthorn: stone roots enemies"
-		&"weave":
-			return "Weave: stone lasts %ds" % int(st.weave_stone_seconds)
-	return "Rune Slate" if slate.is_empty() else ""
 
 
 func meter_lines() -> Array[String]:
@@ -330,6 +325,12 @@ func _execute_ability(a: AbilityData, _target: EnemyBase) -> void:
 			_grove_circle(a)
 		&"raise_ogham_stone":
 			_raise_stone(a)
+		&"thornquake":
+			_thornquake(a)
+		&"menhir_shot":
+			_menhir_shot(a)
+		&"walking_grove":
+			_walking_grove(a)
 		&"return_from_the_mound":
 			var ally := _fallen_ally()
 			if ally != null:
@@ -462,6 +463,9 @@ func _raise_stone(a: AbilityData) -> void:
 	player.get_parent().add_child(zone)
 	zone.global_position = cast_point
 	stones.append(zone)
+	Fx.ring(player.get_parent(), cast_point, zone.color, a.radius, 0.5)
+	Fx.spray(player.get_parent(), cast_point, Fx.STONE_COLOR.darkened(0.3), 24, 7.0, true)
+	Fx.sound(player.get_parent(), "boulder", cast_point)
 	if pat == &"triad":
 		Game.log_text("Triad of %s!" % rune_display_name(runes[0]))
 		if runes[0] == &"hawthorn":
@@ -826,3 +830,153 @@ func _hawthorn_hedge(a: AbilityData) -> void:
 		if not is_instance_valid(hedges[i]) or hedges[i].is_queued_for_deletion():
 			hedges.remove_at(i)
 	hedges.append(hedge)
+
+
+# ---------------------------------------------------------------- spenders (specs/spenders/spec.md)
+
+func _living_friends_within(at: Vector3, radius_m: float) -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	for u in friendly_units():
+		if not unit_is_dead(u) and u.global_position.distance_to(at) <= radius_m:
+			out.append(u)
+	return out
+
+
+## Thornquake (SP30): the melee Seer's spender. Hurts what is close, helps everyone near.
+func _thornquake(a: AbilityData) -> void:
+	var parent := player.get_parent()
+	var spent := read_slate()
+	var runes: Array[StringName] = spent["runes"]
+	var hawthorn := runes.count(&"hawthorn")
+	var birch := runes.count(&"birch")
+	var rowan := runes.count(&"rowan")
+	var ground := player.global_position
+	var tint: Color = RUNE_COLORS.get(spent["triad"], a.color)
+	Fx.spikes(parent, ground, tint, a.radius, 18, 2.0)
+	Fx.ring(parent, ground, tint, a.radius, 0.4)
+	Fx.spray(parent, ground, Color(0.42, 0.33, 0.22), 26, 8.0, true)
+	Fx.spray(parent, ground, tint, 24, 6.0)
+	Fx.sound(parent, "roots", ground)
+	if birch > 0 or rowan > 0:
+		Fx.ring(parent, ground, Color(0.85, 1.0, 0.8), sp.quake_ally_range, 0.8)
+	if hawthorn > 0:
+		for e in enemies_within(player.global_position, a.radius):
+			deal_damage(e, a.damage * hawthorn, a.school, a)
+			if spent["triad"] == &"hawthorn":
+				e.apply_dot(&"brambles", self, a, sp.brambles_damage_per_second, 1.0, sp.brambles_seconds, a.school)
+	for u in _living_friends_within(player.global_position, sp.quake_ally_range):
+		if birch > 0:
+			heal_unit(u, a.heal * birch)
+		if spent["triad"] == &"birch":
+			hots.append({"unit": u, "left": sp.overgrowth_seconds, "per_second": sp.overgrowth_heal_per_second})
+		add_shield(u, sp.quake_shield_per_rowan * rowan * (sp.canopy_multiplier if spent["triad"] == &"rowan" else 1.0))
+	if spent["pattern"] == &"weave":
+		pebbles = mini(pebble_cap(), pebbles + sp.deep_roots_pebbles)
+		dust = mini(dust_cap(), dust + sp.deep_roots_dust)
+		Game.log_text("Deep Roots: your pouch refills.")
+
+
+func _menhir_target(a: AbilityData) -> Node3D:
+	return player.targeting.first_on_line(clear_length(player.global_position, player.facing(), a.max_range), st.shot_width, true, true)
+
+
+## Menhir Shot (SP31): the whole Slate in one stone, for one target.
+func _menhir_shot(a: AbilityData) -> void:
+	var hit := _menhir_target(a)
+	var spent := read_slate()
+	if hit == null:
+		return
+	_menhir_land(a, hit, spent, player.hand_position())
+	if spent["pattern"] == &"weave":
+		var next := _skip_target(hit)
+		if next != null:
+			Game.log_text("Skipping Stone!")
+			_menhir_land(a, next, spent, unit_center(hit))
+
+
+## Skipping Stone: the nearest other enemy after an enemy, the most hurt other ally after an ally.
+func _skip_target(first: Node3D) -> Node3D:
+	var best: Node3D = null
+	if first is EnemyBase:
+		for e in enemies_within(first.global_position, sp.skipping_range):
+			if e != first and e.can_take_arcs() and (best == null or e.global_position.distance_to(first.global_position) < best.global_position.distance_to(first.global_position)):
+				best = e
+		return best
+	for u in _living_friends_within(first.global_position, sp.skipping_range):
+		if u != first and (best == null or unit_health_fraction(u) < unit_health_fraction(best)):
+			best = u
+	return best
+
+
+func _menhir_land(a: AbilityData, who: Node3D, spent: Dictionary, from: Vector3) -> void:
+	var parent := player.get_parent()
+	var runes: Array[StringName] = spent["runes"]
+	var triad: StringName = spent["triad"]
+	var hawthorn := runes.count(&"hawthorn")
+	var birch := runes.count(&"birch")
+	var rowan := runes.count(&"rowan") * (sp.stoneskin_multiplier if triad == &"rowan" else 1.0)
+	var at := who.global_position
+	var tint: Color = RUNE_COLORS.get(triad, a.color)
+	Fx.hurl(parent, &"stone", from, unit_center(who), tint, 0.2, 1.3)
+	Fx.ring(parent, at, tint, 3.0, 0.45)
+	Fx.spray(parent, unit_center(who), Fx.STONE_COLOR, 20, 8.0, true)
+	Fx.spray(parent, unit_center(who), tint, 22, 6.0)
+	Fx.sound(parent, "boulder", at)
+	if who is EnemyBase:
+		var e := who as EnemyBase
+		if hawthorn > 0:
+			deal_damage(e, a.damage * hawthorn, a.school, a)
+		if birch > 0:
+			heal_unit(player, sp.menhir_self_heal * birch)
+		if rowan > 0.0:
+			weaken(e, sp.weakened_per_rune * rowan, sp.weakened_seconds)
+		if e.has_method(&"engage"):
+			e.call(&"engage")
+	else:
+		if birch > 0:
+			heal_unit(who, a.heal * birch)
+		add_shield(who, sp.menhir_shield_per_rowan * rowan)
+		if hawthorn > 0:
+			for e in enemies_within(at, a.radius):
+				deal_damage(e, sp.menhir_thorn_damage * hawthorn, a.school, a)
+	if triad == &"hawthorn":
+		Fx.spikes(parent, at, RUNE_COLORS[&"hawthorn"], a.radius, 12)
+		for e in enemies_within(at, a.radius):
+			if e != who:
+				deal_damage(e, a.damage * hawthorn * sp.shatterstone_share, a.school, a, "Shatterstone")
+	elif triad == &"birch":
+		seeds.append({"unit": who, "left": lt.seed_bloom_seconds, "ability": ability(&"seed_pebble")})
+
+
+## Walking Grove (SP32): an Ogham Stone's pulse that goes where you go.
+func _walking_grove(a: AbilityData) -> void:
+	var spent := read_slate()
+	var runes: Array[StringName] = spent["runes"]
+	var triad: StringName = spent["triad"]
+	var birch := runes.count(&"birch")
+	var hawthorn := runes.count(&"hawthorn")
+	var pulse := func(z: GroundZone) -> void:
+		Fx.ring(player.get_parent(), z.global_position, a.color, z.radius, 0.6)
+		if birch > 0:
+			for u in _living_friends_within(z.global_position, z.radius):
+				heal_unit(u, a.heal * birch, false)
+		if hawthorn > 0:
+			for e in enemies_within(z.global_position, z.radius):
+				deal_damage(e, a.tick_damage * hawthorn, a.school, a)
+				if triad == &"hawthorn":
+					e.auras.apply(&"slowed", a.tick_seconds + 0.5, sp.briar_cloak_slow)
+	var zone := start_follow_zone(a, player, a.radius, a.buff_duration, pulse, &"grove")
+	zone.runes = runes
+	Fx.sound(player.get_parent(), "roots", player.global_position, -4.0)
+	if triad == &"birch":
+		zone.ended.connect(func(z: GroundZone) -> void:
+			Game.log_text("Last Bloom!")
+			Fx.ring(player.get_parent(), player.global_position, Fx.NATURE_COLOR, z.radius, 0.7)
+			Fx.spray(player.get_parent(), player.center(), Color(1.0, 0.75, 0.85), 44, 9.0)
+			Fx.sound(player.get_parent(), "roots", player.global_position)
+			for u in _living_friends_within(z.global_position, z.radius):
+				heal_unit(u, sp.last_bloom_heal))
+	elif triad == &"rowan":
+		add_shield(player, sp.unbending_shield)
+	elif spent["pattern"] == &"weave":
+		player.auras.apply(&"wildwood_stride", a.buff_duration, sp.wildwood_stride_speed)

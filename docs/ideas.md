@@ -2,6 +2,7 @@
 
 Liked, but not being built yet.
 
+- **A bigger Rune Slate**: set pieces, runes or enchants that give 4 or 5 builder slots, so spenders do more. Gabriel's examples and a suggested rule are in [`rune-slate-growth.md`](rune-slate-growth.md).
 - **Mage Tower-style challenges**: solo and group trials with rising tiers that unlock better enchants, spell ranks (upgraded key class spells) and passives.
 - **200+ rare rune procs and passives**: brainstorm once classes and specs are settled. Gabriel asked to be reminded.
 - **Rune fusion recipe book UI**, "secret recipe" discovery, rune stacking previews (gearing spec).

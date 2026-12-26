@@ -15,7 +15,7 @@ signal roster_changed
 signal status_changed(text: String)
 
 ## Bump this whenever the messages below or the abilities change, so mismatched builds refuse to join (N6).
-const VERSION := "wyrdmark-coop-7"
+const VERSION := "wyrdmark-coop-8"
 const DEFAULT_PORT := 24680
 const MAX_PLAYERS := 5
 const SEND_INTERVAL := 0.05
@@ -829,7 +829,53 @@ func _rpc_fx(path: String, kind: StringName, a: Array) -> void:
 			Fx.disc(scene, a[0], a[1], a[2], a[3])
 		&"streak":
 			Fx.streak(scene, a[0], a[1], a[2], a[3], a[4])
+		&"spray":
+			Fx.spray(scene, a[0], a[1], clampi(a[2], 1, 60), a[3], a[4], a[5])
+		&"ring":
+			Fx.ring(scene, a[0], a[1], a[2], a[3])
+		&"flash":
+			Fx.flash(scene, a[0], a[1], a[2], a[3], a[4])
+		&"spikes":
+			Fx.spikes(scene, a[0], a[1], a[2], clampi(a[3], 1, 30), a[4], a[5])
+		&"hurl":
+			Fx.hurl(scene, a[0], a[1], a[2], a[3], a[4], a[5])
+		&"wave":
+			Fx.wave(scene, a[0], a[1], a[2], a[3], a[4])
+		&"sound":
+			Fx.sound(scene, a[0], a[1], a[2])
 	_replaying = false
+
+
+## Friends see the storm, bones or grove that follows you or an enemy (spenders spec SP41).
+## It is only a picture: hits and heals travel their own way.
+func mirror_zone_look(id: StringName, look: StringName, who: Node3D, radius: float, color: Color, seconds: float) -> void:
+	if not is_online():
+		return
+	var enemy_id: int = (who as EnemyBase).net_id if who is EnemyBase else 0
+	_rpc_zone_look.rpc(current_scene_path(), id, look, enemy_id, radius, color, seconds)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_zone_look(path: String, id: StringName, look: StringName, enemy_id: int, radius: float, color: Color, seconds: float) -> void:
+	var scene := get_tree().current_scene
+	if path != current_scene_path() or scene == null:
+		return
+	var peer := multiplayer.get_remote_sender_id()
+	var who: Node3D = registry.get_obj(enemy_id) as Node3D if enemy_id > 0 else remote_player(peer) as Node3D
+	if who == null:
+		return
+	var node_name := "ZoneLook_%d_%s" % [peer, id]
+	var old := scene.get_node_or_null(node_name)
+	if old != null:
+		old.name = "Old"
+		old.queue_free()
+	if seconds <= 0.0:
+		return
+	var picture := ZoneLook.build(look, radius, color)
+	picture.name = node_name
+	picture.follow = who
+	picture.time_left = seconds
+	scene.add_child(picture)
 
 
 ## Telegraph's constructors call this: the host's red warnings show on every screen.

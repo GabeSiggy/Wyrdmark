@@ -38,6 +38,9 @@ builds|$YARD|--autotest=builds
 combos-stormcaller|$YARD|--autotest=bt10 --class=stormcaller
 combos-knight|$YARD|--autotest=bt10 --class=barrow_knight
 combos-seer|$YARD|--autotest=bt10 --class=ogham_seer
+spenders-stormcaller|$YARD|--autotest=spenders --class=stormcaller
+spenders-knight|$YARD|--autotest=spenders --class=barrow_knight
+spenders-seer|$YARD|--autotest=spenders --class=ogham_seer
 controls|$YARD|--autotest=controls
 group-knight|$YARD|--autotest=group --class=barrow_knight
 group-seer|$YARD|--autotest=group --class=ogham_seer

@@ -165,12 +165,9 @@ func _lookup(token: String) -> String:
 	return ""
 
 
-## The first bar slot whose ability spends the Rune Slate.
+## The spender the tutorial teaches: the everyday one, which works from the range the class likes.
 func spender_slot() -> int:
-	for i in player.combat.abilities.size():
-		if player.combat.abilities[i] != null and player.combat.abilities[i].is_spender():
-			return i
-	return -1
+	return player.combat.main_spender_slot()
 
 
 func _refresh_text() -> void:

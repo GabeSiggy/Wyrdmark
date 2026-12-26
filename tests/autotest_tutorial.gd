@@ -94,6 +94,10 @@ func do_step(goal: String) -> void:
 			get_tree().current_scene.hud._tooltip.visible = false
 		"spender":
 			var s := tut.spender_slot()
+			if s != 5:
+				print("FAIL SP42 the tutorial teaches the everyday spender on key 6, not slot %d" % s)
+				get_tree().quit(1)
+				return
 			for i in 3:
 				c.try_use(0)
 				await wait(1.7)

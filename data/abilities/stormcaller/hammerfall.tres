@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"hammerfall"
+display_name = "Hammerfall"
+range_style = "melee"
+targeting = 3
+max_range = 5.0
+resource_cost = 15.0
+school = &"lightning"
+damage = 1700.0
+radius = 5.0
+snaps_action_camera = false
+tooltip = "Melee spender (5m). Bring the storm down with your fist.
+Spark: a heavy lightning blow.
+Tide: a shield of 4% max health.
+3 Spark = Shockfront: also hits every enemy within 5m.
+3 Tide = Breakwater: Soaks enemies around you and throws trash back.
+Mixed = Slipstream: your movement ability comes back 5s sooner."
+on_gcd = true
+color = Color(1.0, 0.85, 0.35, 1)
+slot_kind = "spender"
+is_builder_or_filler = false
+pattern_names = {
+&"spark": "Shockfront",
+&"tide": "Breakwater",
+&"weave": "Slipstream"
+}
+pairs_with = Array[StringName]([&"thunder_fist", &"squall_step"])

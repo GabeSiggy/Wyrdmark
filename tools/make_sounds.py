@@ -84,6 +84,14 @@ write("boss_windup", make(1.0, lambda t, T: (sum(math.sin(2 * math.pi * 98 * k *
 write("devour_inhale", sweep_noise(2.8, 0.02, 0.35, 1.5, rising=True))
 write("slam", [a + b * 0.6 for a, b in zip(thud(48, 0.7, 0.6), sweep_noise(0.7, 0.4, 0.02, 3.0))])
 write("harpoon_throw", sweep_noise(0.3, 0.6, 0.08, 1.5))
+# Spenders (spenders spec SP40).
+rumble = lowpass(noise(int(1.3 * RATE)), 0.06)
+write("thunder", [(random.uniform(-1, 1) * env(i / RATE, 0.22, 0.001, 4) * 0.5) + rumble[i] * 3.0 * env(i / RATE, 1.3, 0.01, 2) + 0.6 * math.sin(2 * math.pi * 46 * i / RATE) * env(i / RATE, 0.6, 0.002, 3) for i in range(len(rumble))])
+write("wave", [a + 0.6 * b for a, b in zip(sweep_noise(1.0, 0.08, 0.35, 1.2), lowpass(sweep_noise(1.0, 0.5, 0.05, 1.5), 0.2))])
+write("axe", [a + b for a, b in zip(thud(62, 0.7, 0.7), make(0.7, lambda t, T: 0.35 * sum(math.sin(2 * math.pi * f * t) for f in (523, 831, 1310)) * env(t, T, 0.001, 3)))])
+write("bones", [sum(env(t - k, 0.05, 0.001, 3) * math.sin(2 * math.pi * (700 + 230 * (j % 4)) * t) for j, k in enumerate((0.0, 0.07, 0.12, 0.2, 0.26, 0.35)) if 0 <= t - k < 0.05) + 0.25 * random.uniform(-1, 1) * env(t, 0.5, 0.05, 2) for t in (i / RATE for i in range(int(0.5 * RATE)))])
+write("roots", [a + 0.5 * b for a, b in zip(thud(55, 0.8, 0.8), make(0.8, lambda t, T: math.sin(2 * math.pi * (90 + 60 * t / T) * t) * (0.5 + 0.5 * math.sin(2 * math.pi * 23 * t)) * env(t, T, 0.05, 2)))])
+write("boulder", [a + 0.8 * b for a, b in zip(thud(70, 0.6, 1.0), sweep_noise(0.6, 0.5, 0.03, 3.0))])
 print("wrote", len(os.listdir(OUT)), "sounds to", os.path.abspath(OUT))
 # Ability screen: a stone tap with a bright rune ringing over it, and a softer one falling away.
 def ring(freqs, seconds):

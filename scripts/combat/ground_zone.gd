@@ -5,6 +5,8 @@ extends Node3D
 ## The class that makes it passes `on_pulse`, which is called with this zone.
 
 signal ended(zone: GroundZone)
+## It lost who it followed and found someone new (Roaming Storm).
+signal moved(zone: GroundZone)
 
 var radius: float = 6.0
 var duration: float = 10.0
@@ -13,9 +15,17 @@ var color: Color = Color(0.5, 1.0, 0.6)
 ## Runes read into it (Ogham Stone) or any other note the owner wants to keep.
 var runes: Array[StringName] = []
 var on_pulse: Callable
+## The zone moves with this node when set: you (Walking Grove) or an enemy (Hanging Storm).
+var follow: Node3D = null
+## Asked for a new node when `follow` dies or is gone. Without it (or with null) the zone ends.
+var on_lost: Callable
+## What it looks like when it follows someone, see ZoneLook. Empty = only the circle.
+var look: StringName = &""
 ## A standing stone in the middle (Ogham Stone) instead of only a flat circle.
 var has_stone: bool = false
 
+## True when this zone was made to follow something (a freed `follow` can't tell us).
+var follows: bool = false
 var time_left: float = 0.0
 var _pulse_timer: float = 0.0
 var _mat: StandardMaterial3D
@@ -46,6 +56,8 @@ func _ready() -> void:
 	_mat.albedo_color = Color(color, 0.18)
 	fill.material_override = _mat
 	add_child(fill)
+	if look != &"":
+		add_child(ZoneLook.build(look, radius, color))
 	if has_stone:
 		var stone := MeshInstance3D.new()
 		var box := BoxMesh.new()
@@ -72,7 +84,19 @@ func contains(p: Vector3) -> bool:
 	return Vector2(p.x - global_position.x, p.z - global_position.z).length() <= radius
 
 
+static func _is_gone(n: Variant) -> bool:
+	return not is_instance_valid(n) or (n as Node).get(&"is_dead") == true
+
+
 func _process(delta: float) -> void:
+	if follows:
+		if _is_gone(follow):
+			follow = on_lost.call() if on_lost.is_valid() else null
+			if follow == null:
+				end()
+				return
+			moved.emit(self)
+		global_position = follow.global_position
 	time_left -= delta
 	_pulse_timer -= delta
 	_mat.albedo_color = Color(color, 0.12 + 0.08 * sin(Game.time * 4.0))

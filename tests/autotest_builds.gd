@@ -122,6 +122,7 @@ func _check_ability_screen(p: Player, hud: Hud, c: ClassCombat) -> void:
 	check(c.slot_of(&"thunderclap") == 11, "U13 pressing G over a card puts it on G")
 	await _click(_middle(screen._tiles[11]), MOUSE_BUTTON_RIGHT)
 	check(c.abilities[11] == null and screen.selected_slot == 11, "U14 right-click empties a key and selects it")
+	await _click(_middle(screen._tiles[4]), MOUSE_BUTTON_RIGHT)
 	await _click(_middle(screen._tiles[5]), MOUSE_BUTTON_RIGHT)
 	check(c.slot_of(&"call_the_thunderhead") == 5 and String(screen._status.text).contains("spender"), "U2 without a spender the bar stays as it was: " + screen._status.text)
 	await shot("ability_screen_needs_spender")
@@ -204,7 +205,7 @@ func run() -> void:
 	hud.loadout_screen._select_slot(4)
 	hud.loadout_screen._place("static_arc")
 	await wait(0.2)
-	check(c.slot_of(&"static_arc") == 4 and c.slot_of(&"downpour") == 2, "U5 moving Static Arc to key 5 swaps it with Downpour and the bar follows")
+	check(c.slot_of(&"static_arc") == 4 and c.slot_of(&"hammerfall") == 2, "U5 moving Static Arc to key 5 swaps it with Hammerfall and the bar follows")
 	var cd_before := 0.0
 	c.cooldowns.start(&"downpour", 20.0)
 	cd_before = c.cooldowns.remaining(&"downpour")
@@ -217,7 +218,7 @@ func run() -> void:
 	var code: String = hud.loadout_screen._code_edit.text
 	check(code.begins_with("WM1-SC-"), "B7 Copy build code makes a code: " + code)
 	hud.loadout_screen._switch_saved(1)
-	check(Game.loadout_book(c.class_id).active == 1 and c.slot_of(&"downpour") == 4, "C22 switching to Loadout 2 changes the whole bar")
+	check(Game.loadout_book(c.class_id).active == 1 and c.slot_of(&"downpour") == 11, "C22 switching to Loadout 2 changes the whole bar")
 	hud.loadout_screen._code_edit.text = code
 	hud.loadout_screen._load_code()
 	check(c.slot_of(&"downpour") == 0, "B8 loading the code puts that build on Loadout 2")

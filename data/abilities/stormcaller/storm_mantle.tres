@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"storm_mantle"
+display_name = "Storm Mantle"
+range_style = "any"
+targeting = 2
+spends_slate = true
+resource_cost = 15.0
+school = &"lightning"
+tick_damage = 160.0
+tick_seconds = 1.0
+buff_duration = 8.0
+radius = 8.0
+tooltip = "Spender. Wear the storm for 8s, no target needed.
+Spark: the mantle zaps the nearest enemy within 8m every second.
+Tide: a shield of 5% max health.
+3 Spark = Thundercoat: it zaps every enemy near you.
+3 Tide = High Tide: heals 8% max health, and nothing can knock you back.
+Mixed = Seacoat: it Soaks what it zaps and lasts 4s longer."
+on_gcd = true
+color = Color(0.55, 0.75, 1.0, 1)
+slot_kind = "spender"
+is_builder_or_filler = false
+pattern_names = {
+&"spark": "Thundercoat",
+&"tide": "High Tide",
+&"weave": "Seacoat"
+}
+pairs_with = Array[StringName]([&"stormcharged_skin", &"breaker"])

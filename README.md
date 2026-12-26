@@ -61,13 +61,14 @@ To stop the game, close its window or press **F8** in the editor.
 | 2 | **Lightning Bolt**: 2s cast; each Soaked enemy near the target has a 50% chance to take an arc (up to 2); carves Spark |
 | 3 | **Static Arc**: instant, works while moving; carves Spark |
 | 4 | **Tidal Surge**: cone in front of you; Soaks everything hit; carves Tide; breaks Ward Glyphs |
-| 5 | **Downpour**: rain where the crosshair points; keeps enemies inside Soaked for 10s; carves Tide |
-| 6 | **Call the Thunderhead**: spends your Rune Slate (see below) |
+| 5 | **Hammerfall**: spends your Rune Slate on one huge blow; you have to stand next to the enemy |
+| 6 | **Call the Thunderhead**: spends your Rune Slate from range (see below) |
 | Q | **Maelstrom**: for 12s all lightning arcs to every Soaked enemy near the target |
 | R | **Thunderclap**: interrupt (works mid-cast) |
 | Shift | **Riptide**: dash; the water trail Soaks enemies |
 | T | **Tide Barrier**: shield |
 | F | **Rain Ward**: take 30% less damage, heal while standing still |
+| G | **Downpour**: rain where the crosshair points; keeps enemies inside Soaked for 10s; carves Tide |
 | (passives) | **Static**: arcs build Static; at 10 your next Lightning Bolt is instant and hits twice. **Gale Runner**: cast Lightning Bolt while moving (50% slower) |
 | E | Use (portals, runestone, carving bench) |
 | H | Show or hide the controls panel |
@@ -87,7 +88,7 @@ To stop the game, close its window or press **F8** in the editor.
 | 2 | **Leeching Strike**: hit and heal for half the damage; carves Blood |
 | 3 | **Marrow Rend**: the target bleeds for 12s and takes 5% more damage from everyone meanwhile; carves Bone |
 | 4 | **Rot Field**: cursed ground where the crosshair points; each enemy inside gives Grit |
-| 5 | **Cairn Slam**: hits enemies within 8m; they take 10% more damage from you for 10s; carves Grave |
+| 5 | **Grave Volley**: spends your Rune Slate from up to 30m away |
 | 6 | **Barrow Verdict**: spends your Rune Slate (see below) |
 | Q | **Crown of the Barrow King**: for 15s, +20% health and every Verdict counts as a full Triad |
 | R | **Hollow Bash**: interrupt |
@@ -108,7 +109,7 @@ To stop the game, close its window or press **F8** in the editor.
 | 2 | **Dust Scatter** (aimed cone): heals allies and hurts enemies in front; carves Rowan. Uses 1 Dust |
 | 3 | **Seed Pebble** (aimed): a seed in the first ally it hits (or you) that blooms after 4s for a big heal; carves Birch |
 | 4 | **Grind**: turn 2 Pebbles into 1 Dust |
-| 5 | **Gravel Storm** (aimed): a stream of Pebbles for up to 3s, healing or hurting whatever you sweep across |
+| 5 | **Thornquake**: spends your Rune Slate on a stomp; hurts enemies close to you, and Birch and Rowan runes help friends close to you |
 | 6 | **Raise Ogham Stone**: spends your Slate; plants a stone where the crosshair points (up to 2) |
 | Q | **Grove Circle**: a ring that heals everyone inside for 8s |
 | R | **Stone's Silence**: aimed interrupt |

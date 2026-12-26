@@ -29,7 +29,7 @@ This spec does not repeat the rules already in the classes spec and the gearing 
 
 The classes spec rules C16 to C24 apply as written. These add what the build needs.
 
-- **B1 Bar layout.** GIVEN any class, WHEN the game starts, THEN the bar has 12 buttons. The default loadouts fill them in this order (since 2026-12-25 any ability can go on any key, see `specs/ability-screen/spec.md` U1): Core 1, Core 2, Flex 3, Flex 4, Flex 5, Spender 6, Ultimate Q, Interrupt R, Movement Shift, Guard T, Guard F, Role G, plus 2 passive slots with no key. A class with no role ability (the Stormcaller) leaves Role empty.
+- **B1 Bar layout.** GIVEN any class, WHEN the game starts, THEN the bar has 12 buttons. The default loadouts fill them in this order (since 2026-12-25 any ability can go on any key, see `specs/ability-screen/spec.md` U1): Core 1, Core 2, Flex 3, Flex 4, second Spender 5, Spender 6, Ultimate Q, Interrupt R, Movement Shift, Guard T, Guard F, Role G, plus 2 passive slots with no key. A class with no role ability (the Stormcaller) has a skill there.
 - **B2 Bar reads the loadout.** GIVEN a saved loadout, WHEN it becomes active, THEN each key fires the ability in its slot, the action bar shows those abilities, and only slotted passives work.
 - **B3 Loadout screen.** GIVEN the player presses **P** out of combat, WHEN the screen opens, THEN it shows the 12 slots and 2 passive slots, the class pool grouped by slot kind with a Melee, Ranged or Any tag, and each ability's tooltip with its "Pairs with" list. Clicking a slot and then an ability puts it there. (The screen was rebuilt on 2026-12-25: `specs/ability-screen/spec.md`, U8 to U20.)
 - **B4 Save slots.** GIVEN the loadout screen, WHEN the player picks loadout 1, 2 or 3, THEN that loadout becomes active (C19, C22). Changes save to disk when the screen closes or a slot changes.
@@ -88,7 +88,7 @@ Barrow Knight
 - **B36 Wight's Grasp and Grave pit.** WHEN Wight's Grasp is cast, THEN trash within 10m is rooted for 3s (bosses are not **[Guess]**, A201), you gain 5 Grit per enemy rooted, and if any of them stands in your Rot Field you carve a free Grave rune.
 - **B37 Raise Thrall.** WHEN Raise Thrall is cast, THEN a Barrow Thrall party bot (tank role, taunts enemies hitting others) fights for 20s. Only one at a time. It is local to your game in co-op **[Guess]** (A204).
 - **B38 Open the wound.** GIVEN the target bleeds from Marrow Rend, WHEN a Barrow Verdict spends a Grave rune, THEN the bleed ends and its remaining damage lands at once.
-- **B39 King's verdict.** GIVEN Crown of the Barrow King is up, WHEN the Verdict is a Weave, THEN it keeps its runes and gets all three Triad bonuses (Grave cone, Bone ward, Blood mend). Other Verdicts still count as a Triad of their most common rune.
+- **B39 King's verdict.** GIVEN Crown of the Barrow King is up, WHEN the Verdict (or, since `specs/spenders/spec.md` SP7, any Knight spender) is a Weave, THEN it keeps its runes and gets all three Triad bonuses (Grave cone, Bone ward, Blood mend). Other Verdicts still count as a Triad of their most common rune.
 - **B40 Feast in the rot.** GIVEN you stand in your Rot Field, WHEN you use Death's Toll, THEN it heals 2% of max health more for each enemy in that field.
 
 Ogham Seer
@@ -154,13 +154,14 @@ Codes are case-insensitive and ignore spaces. Readable, short enough to type, an
 | Slot | Stormcaller "Tempest" | Barrow Knight "Barrow Warden" | Ogham Seer "Stone Sling" |
 | --- | --- | --- | --- |
 | Core 1, 2 | Drench, Lightning Bolt | Barrow Cleave, Leeching Strike | Pebble Shot, Dust Scatter |
-| Flex 3, 4, 5 | Static Arc, Tidal Surge, Downpour | Marrow Rend, Rot Field, Cairn Slam | Seed Pebble, Grind, Gravel Storm |
+| Flex 3, 4 | Static Arc, Tidal Surge | Marrow Rend, Rot Field | Seed Pebble, Grind |
+| Second spender 5 (spenders spec SP42) | Hammerfall | Grave Volley | Thornquake |
 | Spender 6 | Call the Thunderhead | Barrow Verdict | Raise Ogham Stone |
 | Ultimate Q | Maelstrom | Crown of the Barrow King | Grove Circle |
 | Interrupt R | Thunderclap | Hollow Bash | Stone's Silence |
 | Movement Shift | Riptide | Barrow Chains | Willow Step |
 | Guard T, F | Tide Barrier, Rain Ward | Death's Toll, Bone Wall | Barkskin Ward, Rowan Ward |
-| Role G | (none) | Grave Call | Return from the Mound |
+| Role G | Downpour (no role ability yet) | Grave Call | Return from the Mound |
 | Passives | Static, Gale Runner | Bone Armor, Chill of the Mound | Ley Line, Deep Pouch |
 
 ### Fusion families

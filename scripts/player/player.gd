@@ -392,6 +392,8 @@ func slow_multiplier() -> float:
 	if auras.has(&"fog_bank"):
 		# Fog Bank stores its speed multiplier as the aura's value (loadout tuning).
 		m *= auras.value(&"fog_bank") if auras.value(&"fog_bank") > 0.0 else 1.3
+	# Wildwood Stride (the Seer's Walking Grove).
+	m *= 1.0 + auras.value(&"wildwood_stride")
 	# Waystone Stride (zone spec Z18): faster out of combat in Cairnmoor.
 	if auras.has(&"waystone_stride") and not in_combat():
 		m *= 1.0 + auras.value(&"waystone_stride")
@@ -636,7 +638,7 @@ func take_damage(amount: float, school: StringName, source_name: String, show_te
 
 
 ## Shield auras, used up in this order. Their value is the shield left.
-const ABSORB_AURAS: Array[StringName] = [&"tide_barrier", &"bone_shield", &"rowan_ward"]
+const ABSORB_AURAS: Array[StringName] = [&"tide_barrier", &"bone_shield", &"rowan_ward", &"rune_shield"]
 
 
 func shield_total() -> float:
