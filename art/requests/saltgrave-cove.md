@@ -1,6 +1,6 @@
 # Saltgrave's cove, the shore of the Salt Court
 
-**Kind:** make, with a review of what stands there now. **Status:** answered. [Step 1](../saltgrave-cove/README.md) awaits owner selection before modelling.
+**Kind:** make, with a review of what stands there now. **Status:** owner. [Step 1](../saltgrave-cove/README.md) is painted. [Claude's answer](../feedback/saltgrave-cove.md). Step 3 starts when the owner has said yes.
 
 Read `AGENTS.md`, `art/design-notes/README.md`, `specs/hollow-courts/spec.md` and `art/feedback/saltgrave-sleeper.md` first. **[Gabriel]** marks the owner's words. The rest is Claude's guess, and you may improve it.
 

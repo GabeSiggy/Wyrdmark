@@ -1,7 +1,7 @@
 class_name AbilityIcon
 extends Control
-## An ability's icon, drawn in code (ability-screen spec U19). The outline says what kind of
-## ability it is, the colour says its school, and the picture says which one it is.
+## An ability's icon (ability-screen spec U19, U23). The outline says what kind of ability it is,
+## the edge colour says its school, and the picture says which one it is.
 ## Pictures live in data/ui/ability_art.tres.
 
 const GOLD := Color(1.0, 0.84, 0.42)
@@ -41,6 +41,8 @@ var ability: AbilityData:
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Pictures are shown much smaller than they are, so they need their smaller copies.
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 
 ## The bright colour of an ability's school, for names and borders that match its icon.
@@ -68,12 +70,18 @@ func _draw() -> void:
 	for p: Array in art.frames[job]:
 		outline.append(_at(Vector2(p[0], p[1])))
 	var edge := GOLD if job == "ultimate" else bright
-	_draw_plate(outline, plate, bright)
+	var picture := art.picture(ability.id)
+	if picture != null:
+		_draw_picture(outline, picture, float(art.picture_fit.get(job, 1.0)))
+	else:
+		_draw_plate(outline, plate, bright)
 	outline.append(outline[0])
 	# A wide soft line under the sharp one makes the edge glow.
 	draw_polyline(outline, Color(edge, 0.16), _px(11.0), true)
 	draw_polyline(outline, edge, _px(5.0 if job in ["spender", "ultimate"] else 3.0), true)
-	# Picture
+	if picture != null:
+		return
+	# No picture yet: the drawing
 	var zoom: float = art.glyph_scale[job]
 	var nudge: Array = art.glyph_offset.get(job, [0, 0])
 	var move := Transform2D(0.0, Vector2(zoom, zoom), 0.0, Vector2(50, 50) + Vector2(nudge[0], nudge[1])) * Transform2D(0.0, Vector2(-50, -50))
@@ -89,6 +97,14 @@ func _draw() -> void:
 			_draw_step(step, move, zoom, plate, bright)
 	else:
 		_draw_name_rune(move, zoom, bright)
+
+
+## The painted picture, cut to the outline.
+func _draw_picture(outline: PackedVector2Array, picture: Texture2D, fit: float) -> void:
+	var uv := PackedVector2Array()
+	for p in outline:
+		uv.append((p / size - Vector2(0.5, 0.5)) * fit + Vector2(0.5, 0.5))
+	draw_colored_polygon(outline, Color.WHITE, uv, picture)
 
 
 ## The plate: lit in the middle in the school's colour, dark towards the bottom.
