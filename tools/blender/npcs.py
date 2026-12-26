@@ -5,7 +5,8 @@
 
 Their bodies come from npc_people.py. Their clothes are cut wide and then dropped onto the body with
 Blender's cloth simulation while the arms come down, so they hang by their own weight. The result is
-saved as assets/models/npcs/<name>.glb with one mesh and the animations "idle" and "talk".
+saved as assets/models/npcs/<name>.glb. How they stand and move is in npc_moves.py and goes to
+assets/models/npcs/moves/<name>.glb. Run with MOVES=1 to make only that, in a few seconds.
 Set DRAFT=1 for a quick build with little hair.
 """
 import json
@@ -29,9 +30,10 @@ from mathutils.bvhtree import BVHTree  # noqa: E402
 from mathutils.kdtree import KDTree  # noqa: E402
 
 import kit  # noqa: E402
+import npc_moves  # noqa: E402
 import npc_skin as paint_  # noqa: E402
 from anatomy import FINGERS, OURS, Body  # noqa: E402
-from kit import Mover, Sculptor, export, material, mix, shade, skeleton  # noqa: E402
+from kit import Sculptor, export, material, mix, shade, skeleton  # noqa: E402
 
 kit.FINE = True
 V = Vector
@@ -187,20 +189,34 @@ for i, p in enumerate(REST):
 near_body.balance()
 
 
-def body_bones(p):
-    """The pull of the closest skin."""
+near_made = KDTree(len(human.points))  # the same body as it was made, with its arms out
+for i, p in enumerate(human.points):
+    near_made.insert(p, i)
+near_made.balance()
+BORN = {}  # where each point of a dress was before it dropped
+
+
+def body_bones(p, born=None):
+    """The pull of the closest skin. For cloth that was sewn with the arms out, the skin it was close to then:
+    once the arms hang, a sleeve lies against the ribs and nobody could tell the two apart."""
     out = {}
-    for q, i, d in near_body.find_n(p, 8):
+    for q, i, d in near_body.find_n(p, 8) if born is None else near_made.find_n(born, 8):
         for b, v in PULL[i].items():
             out[b] = out.get(b, 0) + v / (d + .01)
     total = sum(out.values())
     return {b: v / total for b, v in out.items() if v > .03 * total}
 
 
-def skirt_bones(p):
+def front_bones(p):
+    """An apron never follows the arms."""
+    w = {b: v for b, v in skirt_bones(p).items() if not b.startswith(("upper", "fore", "hand"))}
+    return w if sum(w.values()) > .05 else {"chest": 1.0}
+
+
+def skirt_bones(p, born=None):
     """Cloth below the belt follows the hips, whatever leg it is close to."""
     k = ease(HIP + .02, HIP - .10, p.z) if p.z < HIP + .02 else 0
-    w = {b: v * (1 - k) for b, v in body_bones(p).items() if not b.startswith(("hand", "fore")) or p.z > HIP + .1}
+    w = {b: v * (1 - k) for b, v in body_bones(p, born).items() if not b.startswith(("hand", "fore")) or p.z > HIP + .1}
     w["hips"] = w.get("hips", 0) + k + .001
     return w
 
@@ -359,6 +375,7 @@ def drop(ob, pin=None, mass=.35, stiff=12, bend=.4, room=.0, frames=75, gap=.005
             k = pin(v.co)
             if k > 0:
                 g.add([v.index], k, "REPLACE")
+    born = [v.co.copy() for v in ob.data.vertices]
     c = ob.modifiers.new("Cloth", "CLOTH")
     s = c.settings
     s.quality, s.mass, s.air_damping = 6, mass, 2.0
@@ -378,6 +395,7 @@ def drop(ob, pin=None, mass=.35, stiff=12, bend=.4, room=.0, frames=75, gap=.005
     me = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
     ob.modifiers.clear()
     ob.data = me
+    BORN[ob.name] = born
     scene.frame_set(1)
     return ob
 
@@ -417,19 +435,21 @@ MUD, SOOT = (.115, .085, .058), (.045, .038, .034)
 WORN = {"muirne": (.55, .60), "cathal": (.85, .10), "goban": (.60, .95)}[WHO]  # how much mud, and how much soot
 
 
-def dirty(c, p):
+def dirty(c, p, mat):
     """What work and weather do to cloth: mud at the hem, soot and grease down the front and on the cuffs, sun on the shoulders."""
     wide, fine = noise.noise(p * 7 + V((3, 1, 8))), noise.noise(p * 26)
     c = shade(c, 1 + .16 * wide + .08 * fine)
     c = mix(c, shade(c, 1.35), .55 * ease(SHOULDER - .09, SHOULDER + .03, p.z))
     mud = ease(.46, .06, p.z + .13 * wide + .04 * fine) * WORN[0]
     belly = ease(-.02, .10, p.y) * ease(HIP - .42, HIP - .05, p.z) * ease(SHOULDER, SHOULDER - .16, p.z)
-    hand = ease(.27, .07, min((p - SPOT["hand_r"]).length, (p - SPOT["hand_l"]).length))
+    if mat != "Leather":  # the apron keeps the rest of it clean
+        belly *= ease(BELT - .12, BELT + .02, p.z)
+    hand = max(ease(.27, .07, (p - SPOT[h]).length) * ease(-.03, .05, p.z - SPOT[h].z) for h in ("hand_r", "hand_l"))
     soot = min(.88, (belly * max(0, .42 + 1.1 * wide + .6 * fine) + hand * (.75 + .5 * fine)) * WORN[1])
     return mix(mix(c, MUD, mud), SOOT, soot)
 
 
-def wear_cloth(s, ob, mat, color, bones, thick=.006, border=None, lay=None):
+def wear_cloth(s, ob, mat, color, bones, thick=.006, border=None, lay=None, seen=None):
     """Put the hanging cloth into the model, with a thickness, and a border colour along its edges."""
     me = ob.data
     n = len(me.vertices)
@@ -449,15 +469,21 @@ def wear_cloth(s, ob, mat, color, bones, thick=.006, border=None, lay=None):
         on_edge.insert((me.vertices[a].co + me.vertices[b].co) / 2, i)
     on_edge.balance()
     far = [on_edge.find(v.co)[2] or 9 for v in me.vertices]
+    if bones in (skirt_bones, body_bones):
+        pull = [bones(v.co, p) for v, p in zip(me.vertices, BORN[ob.name])]
+    else:
+        pull = [bones(v.co) for v in me.vertices]
     base = len(s.verts)
     for k in (0, 1):
-        for v, q in zip(me.vertices, normal):
-            s.point(v.co + q * (thick * (.5 - k)), bones(v.co))
+        for v, q, w in zip(me.vertices, normal, pull):
+            s.point(v.co + q * (thick * (.5 - k)), w)
     plain = color if callable(color) else (lambda p: color)
 
     def tone(p):
-        return dirty(plain(p), p)
+        return dirty(plain(p), p, mat)
     for p in me.polygons:
+        if seen and not seen(p.center):
+            continue
         f = list(p.vertices)
         c = tone(p.center)
         # Weave runs around the body and down, in metres.
@@ -470,8 +496,14 @@ def wear_cloth(s, ob, mat, color, bones, thick=.006, border=None, lay=None):
         if min(far[v] for v in f) < .16:  # the inside only shows near an edge
             s.face([base + n + v for v in f][::-1], shade(c, .5), mat, uv[::-1])
     if border:
-        seams(me, edges, bones, *border, mat)
+        close = KDTree(n)
+        for v in me.vertices:
+            close.insert(v.co, v.index)
+        close.balance()
+        seams(me, edges, lambda p: pull[close.find(p)[1]], *border, mat)
     for a, b in edges:
+        if seen and not seen(me.vertices[a].co):
+            continue
         s.face([base + a, base + b, base + n + b, base + n + a], shade(tone(me.vertices[a].co), .8), mat)
 
 
@@ -711,12 +743,9 @@ def skin(s, keep):
             continue
         ids = {v: i for i, v in enumerate(dict.fromkeys(v for f in faces for v in f))}
         ob = link(name, [REST[v] for v in ids], [[ids[v] for v in f] for f in faces])
-        m = ob.modifiers.new("Round", "SUBSURF")
-        m.levels, m.use_limit_surface = 1, False
-        bpy.ops.object.select_all(action="DESELECT")
+        bpy.ops.object.select_all(action="DESELECT")  # kit.py rounds it off once, that is fine enough
         ob.select_set(True)
         bpy.context.view_layer.objects.active = ob
-        bpy.ops.object.modifier_apply(modifier="Round")
         me = ob.data
         lay = me.uv_layers.new(name="UVMap")
         if limb:
@@ -729,6 +758,10 @@ def skin(s, keep):
             low = min(v.co.z for v in me.vertices)
             for p in me.polygons:
                 q = [me.vertices[v].co for v in p.vertices]
+                if min(math.hypot(k.x, k.y - MID.y) for k in q) < .02 and q[0].z > EYE_Z:
+                    for li, k in zip(p.loop_indices, q):  # the crown, where all angles meet, has its own corner
+                        lay.data[li].uv = (.977 + .3 * k.x, .5 + .3 * (k.y - MID.y))
+                    continue
                 a = [math.atan2(k.x, k.y - MID.y) for k in q]
                 a = [k + 2 * math.pi if k < max(a) - math.pi else k for k in a]
                 for li, k, t in zip(p.loop_indices, q, a):
@@ -792,13 +825,40 @@ BEARD = {"muirne": HAIR, "cathal": (.60, .58, .54), "goban": (.13, .085, .06)}[W
 BROW = {"muirne": (.30, .15, .08), "cathal": (.70, .67, .62), "goban": (.09, .06, .05)}[WHO]
 
 
+# How much of each material is left in the end. Skin keeps all: its pictures must not slide.
+KEEP = {"Main": .26, "Trim": .26, "Check": .5, "Leather": .32, "Face": 1, "Limb": 1, "Eye": .5}
+
+
 class Hairy(Sculptor):
     """Lays the shared hair cards (kit.py, tools/make_hair.py) along any path, not only as straight locks."""
+
+    def _masks(self, me):
+        """Once shadows and wear are known, take out every point that the shape can do without."""
+        super()._masks(me)
+        ob = bpy.context.view_layer.objects.active
+        bpy.ops.object.select_all(action="DESELECT")
+        ob.select_set(True)
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.separate(type="MATERIAL")
+        bpy.ops.object.mode_set(mode="OBJECT")
+        parts = list(bpy.context.selected_objects)
+        for part in parts:
+            kind = part.data.materials[part.data.polygons[0].material_index].name.split(".")[0]
+            keep = KEEP.get(kind, .45)
+            if keep < 1:
+                bpy.context.view_layer.objects.active = part
+                m = part.modifiers.new("Lighter", "DECIMATE")
+                m.ratio = keep
+                bpy.ops.object.modifier_apply(modifier="Lighter")
+        bpy.context.view_layer.objects.active = ob
+        bpy.ops.object.join()
 
     def ribbon(self, points, normals, wide, bones, color, root=.62, strip=None, deep=1.0):
         t, at, last = self.thin, len(self.thin["verts"]), len(points) - 1
         strip = self.rng.randrange(5) if strip is None else strip
         flip = self.rng.choice((-1, 1))
+        across = (-1, 0, 1) if wide > .012 else (-1, 1)
+        n_ = len(across)
         for k, (p, n) in enumerate(zip(points, normals)):
             # The picture starts thin at the root, so the first bit of it is left out.
             along = points[min(last, k + 1)] - points[max(0, k - 1)]
@@ -806,16 +866,16 @@ class Hairy(Sculptor):
             side = side.normalized() if side.length > 1e-9 else X
             w = bones(p) if callable(bones) else {bones: 1.0}
             b = wide * (1 - .45 * (k / last) ** 1.5)
-            for sg in (-1, 0, 1):  # bent like a gutter, around the head
+            for sg in across:  # wide ones are bent like a gutter, around the head
                 t["uv"][len(t["verts"])] = (kit.CARD + (strip + .5 + flip * sg * .47) / 8, .86 * (1 - k / last))
                 t["verts"].append(p + side * (sg * b * .5) - n * (b * .16 * abs(sg)))
                 t["weights"].append(w)
                 t["normals"].append((n + side * sg * .28).normalized())
                 t["open"].append((root + (1 - root) * min(1, 1.6 * k / last)) * deep)
         for k in range(last):
-            for q in range(2):
-                a = at + 3 * k + q
-                t["faces"].append([a, a + 1, a + 4, a + 3])
+            for q in range(n_ - 1):
+                a = at + n_ * k + q
+                t["faces"].append([a, a + 1, a + n_ + 1, a + n_])
                 t["colors"].append(color)
                 t["mats"].append("Hair")
 
@@ -828,6 +888,9 @@ def hair_tone(p, color):
 
 
 GRAY = {"muirne": .55, "cathal": .25, "goban": .35}[WHO]
+
+
+SPANS = 6  # pieces in one card of hair
 
 
 def combed(s, count, grow, way, length, lift=(.002, .014), wide=.0150, steps=9, wave=.0, drop_=0.0, color=HAIR, tidy=.12, thick=lambda p: 1.0, over=None, full=0.0):
@@ -884,6 +947,8 @@ def combed(s, count, grow, way, length, lift=(.002, .014), wide=.0150, steps=9, 
             ns.append((ns[-1] * .4 + m_ * .6).normalized())
         for _ in range(2):  # no kinks where it meets the clothes
             pts = [pts[0]] + [(pts[i - 1] + pts[i] * 2 + pts[i + 1]) / 4 for i in range(1, len(pts) - 1)] + [pts[-1]]
+        few = sorted({round(q * steps / SPANS) for q in range(SPANS + 1)})  # grown in small steps, kept in larger ones
+        pts, ns = [pts[q] for q in few], [ns[q] for q in few]
         s.ribbon(pts, ns, wide * min(1, .45 + long_ * 3.5) * broad * rng.uniform(.8, 1.2) * (1 - .5 * edge_), lambda q_: {"head": 1.0} if q_.z > NECK + .02 else {"head": .6, "chest": .4}, hair_tone(p, color), strip=strip, deep=deep)
 
 
@@ -998,7 +1063,7 @@ def apron(over, top, low, half, wide, color, mat="Leather", deep=.19, belt=BELT)
     resting(over)
     body.modifiers.clear()
     drop(ob, pin=lambda p: 1.0 if p.z > top - .02 or abs(p.z - belt) < .02 else 0, mass=.6, stiff=25, bend=4, frames=45, room=.03)
-    wear_cloth(s, ob, mat, lambda p: shade(color, 1 + .25 * noise.noise(p * 11)), skirt_bones, thick=.007, border=(.012, shade(color, .55)))
+    wear_cloth(s, ob, mat, lambda p: shade(color, 1 + .25 * noise.noise(p * 11)), front_bones, thick=.007, border=(.012, shade(color, .55)))
     return ob
 
 
@@ -1084,6 +1149,25 @@ def shoes(color, top=.24, puff=.014, mat="Leather"):
     for v in near:
         if points[v][1] > SPOT["foot_r"].y + .03:
             points[v][2] = max(points[v][2], .012)
+    for n in "rl":  # the toes go inside a boot of one round shape
+        mine = [v for v in near if (REST[v][0] > 0) == (SPOT["foot_" + n].x > 0)]
+        y0, tip = SPOT["ball_" + n].y - .035, max(REST[v][1] for v in mine) + .022
+
+        def across(y):
+            row = np.array([REST[v] for v in mine if abs(REST[v][1] - y) < .014])
+            return (row[:, 0].max() + row[:, 0].min()) / 2, np.ptp(row[:, 0]) / 2, row[:, 2].max()
+        (c0, w0, h0), (c1, _, _) = across(y0), across(y0 + .04)
+        rings = []
+        for i in range(12):
+            u = i / 11
+            y = y0 - .012 + (tip - y0 + .012) * math.sin(u * math.pi / 2)
+            end = math.sqrt(max(.0006, 1 - ((y - y0 + .012) / (tip - y0 + .012)) ** 3.2))
+            tall = (h0 + puff * 1.5) * (1 - .22 * u) * (.30 + .70 * end)
+            rings.append({"at": V((c0 + (c1 - c0) * (y - y0) / .04 * .8, y, tall / 2)), "rx": (w0 + puff * 1.15) * end, "ry": tall / 2, "side": X, "front": Z, "bones": "foot_" + n})
+        s.loft(rings, seg=16, color=color, mat=mat, power=2.4)
+        for v in mine:
+            k = .75 * ease(y0 - .005, y0 + .03, points[v][1])
+            points[v] = points[v] * (1 - k) + np.array((c0, y0 + .01, h0 * .4)) * k
     me = link("feet", points, BODY_FACES).data
     normal = [v.normal.copy() for v in me.vertices]
     ids = {}
@@ -1097,6 +1181,9 @@ def shoes(color, top=.24, puff=.014, mat="Leather"):
 
 
 s = Hairy(3)
+if os.environ.get("MOVES"):  # only the way they stand and move: seconds instead of minutes
+    npc_moves.build(WHO, human, SPOT, TIP, CROWN, EYE_Z, os.path.join(os.path.dirname(OUT), "moves", WHO + ".glb"))
+    sys.exit()
 body = collider()
 with open(os.path.join(HERE, "npc_" + WHO + ".py")) as own:
     text = own.read()
@@ -1105,41 +1192,11 @@ with open(os.path.join(HERE, "npc_" + WHO + ".py")) as own:
     exec(compile(text, own.name, "exec"))
 
 # ------------------------------------------------------------------ skeleton, model and movement
-b_ = {"hips": (None, V(human.joint["pelvis"]), V(human.joint["spine_01"])), "spine": ("hips", V(human.joint["spine_01"]), V(human.joint["spine_03"])),
-    "chest": ("spine", V(human.joint["spine_03"]), V(human.joint["neck_01"])), "neck": ("chest", V(human.joint["neck_01"]), V(human.joint["head"])), "head": ("neck", V(human.joint["head"]), V((0, human.joint["head"][1], CROWN)))}
-for n in "rl":
-    b_["upper_" + n] = ("chest", SPOT["upperarm_" + n], SPOT["lowerarm_" + n])
-    b_["fore_" + n] = ("upper_" + n, SPOT["lowerarm_" + n], SPOT["hand_" + n])
-    b_["hand_" + n] = ("fore_" + n, SPOT["hand_" + n], SPOT["middle_01_" + n])
-    b_["thigh_" + n] = ("hips", SPOT["thigh_" + n], SPOT["calf_" + n])
-    b_["shin_" + n] = ("thigh_" + n, SPOT["calf_" + n], SPOT["foot_" + n])
-    b_["foot_" + n] = ("shin_" + n, SPOT["foot_" + n], SPOT["ball_" + n])
 for ob in list(bpy.data.objects):
     bpy.data.objects.remove(ob)
-arm = skeleton("Person", b_)
+arm = skeleton("Person", npc_moves.bones(human, SPOT, CROWN))
 used = dict.fromkeys(s.mats + s.thin["mats"])
 s.build(WHO.capitalize(), arm, {m: material(m) for m in used})
 print(WHO, "triangles", sum(len(p.vertices) - 2 for o in bpy.data.objects if o.type == "MESH" for p in o.data.polygons))
-m = Mover(arm)
-TAU = 2 * math.pi
-
-
-def idle(t):
-    """Breathing, weight that moves from one leg to the other, and eyes that wander over the square."""
-    a, b, c = math.sin(TAU * t), math.sin(TAU * t * 3 - .9), math.sin(TAU * t * 2 + .7)
-    look = ease(.10, .22, t) - ease(.40, .52, t) - .7 * (ease(.58, .68, t) - ease(.84, .95, t))
-    return {"move": (.010 * a, 0, -.004), "foot_r": (0, 0, 0), "foot_l": (0, 0, 0), "hips": (0, 1.1 * a, 1.0 * a), "spine": (.7 * b, -1.0 * a, 0), "chest": (1.1 * b, -.5 * a, -1.2 * a + 2.5 * look), "neck": (0, 0, 5 * look),
-        "head": (-1.0 * b + 1.2 * c, 1.5 * c, 11 * look), "upper_r": (.6 * b, 0, 0), "upper_l": (.6 * b, 0, 0)}
-
-
-def talk(t):
-    """A nod and a small gesture when you walk up."""
-    k = ease(0, .25, t) * (1 - ease(.7, 1, t))
-    nod = math.sin(TAU * t * 2) * k
-    return {"foot_r": (0, 0, 0), "foot_l": (0, 0, 0), "spine": (-3 * k, 0, 0), "chest": (-3 * k, 0, 3 * k), "head": (-7 * nod, 3 * k, 0), "fore_l": (7 * k + 3 * nod, 0, 0), "hand_l": (6 * nod, 0, 0)}
-
-
-m.clip("idle", 9.0, idle, step=6)
-m.clip("talk", 2.0, talk, step=3)
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 export(OUT)

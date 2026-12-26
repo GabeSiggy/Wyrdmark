@@ -367,6 +367,7 @@ Fourteen features were built side by side, and some overlapped. These are the ch
 | A205 | Stone storm: each Gravel Storm pebble fired from inside your stone hits what it meets three times (no spread). Sacred Grove also makes Grind free. | `scripts/combat/ogham_seer_combat.gd` | New |
 | A206 | Number guesses for the new abilities: Ball Lightning 220 a zap, Brine Lance 700, Thorn Sling 300 plus 180 a second, Hawthorn Hedge 150 a second, Shroud gives 0.02 Grit per point soaked, Walk the line heals 600. | `data/abilities/*/`, `data/tuning/loadout_tuning.tres` | New |
 | A320 | The Hollow Courts: the story details, every new word and name except Hawmoor, the shapes of the vow marks and each place's landmark. Design only, nothing in the game has changed yet. | `specs/hollow-courts/spec.md` | New |
+| A321 | Townsfolk may have up to 300,000 triangles, make a gesture every 9 to 18 seconds, and turn their head to a player within 6.5 metres. Which gestures each one makes is made up too. Nobody has measured the frame rate on a real graphics card yet. | `tools/blender/npc_moves.py`, `scripts/models/npc_model.gd` (H24, H25) | New |
 
 ## Character select (2026-12-25)
 

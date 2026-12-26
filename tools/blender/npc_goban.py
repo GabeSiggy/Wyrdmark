@@ -5,7 +5,7 @@ sleeves, a thick burnt apron, wool trousers, heavy boots, and a full black beard
 trousers = cut([trunk([(HIP - .16, .012, 0, 0), (HIP - .05, .022, 0, 0), (HIP + .05, .020, 0, 0), (BELT, .012, 0, 0), (BELT + .04, .012, 0, 0)])] + [tube([(V(human.joint["thigh_" + n]).lerp(V(human.joint["calf_" + n]), t) if t <= 1 else V(human.joint["calf_" + n]).lerp(V(human.joint["foot_" + n]), t - 1), r, r * 1.08, X, Y) for t, r in ((.05, .118), (.4, .116), (1, .096), (1.5, .098), (1.85, .080))], 24) for n in "rl"],
     lambda p: p.z > BELT + .015 or p.z < .24)
 drop(trousers, pin=lambda p: 1.0 if p.z > BELT - .02 or p.z < .27 else 0, room=.07, frames=40)
-wear_cloth(s, trousers, "Main", (.24, .21, .18), body_bones)
+wear_cloth(s, trousers, "Main", (.24, .21, .18), body_bones, seen=lambda p: p.z < .545)  # the rest is under the tunic
 resting(trousers, .004)
 tunic = gown(.52, .10, .12, [(-.3, .092), (0, .104), (.5, .104), (.8, .104), (1.0, .106), (1.1, .106)], .86, room=.09)
 wear_cloth(s, tunic, "Trim", lambda p: mix((.62, .55, .43), (.30, .25, .20), .5 * max(0, noise.noise(p * 5) + .25)), skirt_bones, border=(.016, (.36, .20, .12)))

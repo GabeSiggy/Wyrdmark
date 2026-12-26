@@ -68,6 +68,34 @@ func go_to(n: Node3D, dist: float = 3.0, side: Vector3 = Vector3(0, 0, 1)) -> vo
 	await wait(0.4)
 
 
+## H24 and H25: they move by themselves on feet that stay put, and are light enough.
+func _check_person(who: NpcModel, place: String) -> void:
+	var triangles := 0
+	for piece: MeshInstance3D in who.find_children("*", "MeshInstance3D", true, false):
+		for i in piece.mesh.get_surface_count():
+			triangles += (piece.mesh as ArrayMesh).surface_get_array_index_len(i) / 3
+	check(triangles > 0 and triangles <= 300000, "H25 the %s model has %d triangles, at most 300000" % [place, triangles])
+	check(who.fidgets().size() >= 2, "H24 the %s person has gestures of their own" % place)
+	var idle := who.player.get_animation(&"stand/idle")
+	var skeleton := who.head_look.get_skeleton()
+	who.player.play(&"stand/idle", 0.0)
+	who.player.advance(1.0)
+	var hips := Vector2(INF, -INF)
+	var slide := 0.0
+	var start: Dictionary[String, Vector3] = {}
+	for step in 32:
+		who.player.seek(idle.length * step / 32.0, true)
+		var x := skeleton.get_bone_global_pose(skeleton.find_bone("hips")).origin.x
+		hips = Vector2(minf(hips.x, x), maxf(hips.y, x))
+		for foot: String in ["foot_l", "foot_r"]:
+			var at := skeleton.get_bone_global_pose(skeleton.find_bone(foot)).origin
+			slide = maxf(slide, at.distance_to(start.get_or_add(foot, at)))
+	check(hips.y - hips.x > 0.02, "H24 the %s person shifts their weight (%.3f m)" % [place, hips.y - hips.x])
+	check(slide < 0.01, "H24 the feet of the %s person stay put (%.4f m)" % [place, slide])
+	who.fidget()
+	check(String(who.player.current_animation).begins_with("stand/fidget"), "H24 the %s person makes a gesture" % place)
+
+
 func run() -> void:
 	await wait(1.0)
 	var p := player()
@@ -97,9 +125,10 @@ func run() -> void:
 	await shot("hub_market")
 	mats.interact(p)
 	check(window.visible, "H10 E at a stall opens the trade window")
+	check(mats.trader.player.current_animation == "stand/talk" or recipes.trader.player.current_animation == "stand/talk", "H23 the trader nods when you talk to them")
 	for stall: VendorStall in stalls:
-		check(stall.trader.player.has_animation(&"idle"), "H22 the %s seller is a living person" % stall.vendor_id)
-	check(mats.trader.player.current_animation == "talk" or recipes.trader.player.current_animation == "talk", "H23 the trader nods when you talk to them")
+		check(stall.trader.player.has_animation(&"stand/idle"), "H22 the %s seller is a living person" % stall.vendor_id)
+		_check_person(stall.trader, stall.vendor_id)
 	mats.call(&"_buy", mats.data.vendors["materials"]["items"][0])
 	check(Game.bag.count_of("Rune Dust") == 5 and Game.gold == 175, "H10 bought 5 Rune Dust for 25 gold")
 	await wait(0.2)
@@ -115,6 +144,7 @@ func run() -> void:
 
 	# Workshop: learn, enchant the chest, salvage the boots.
 	var bench := find("WorkshopBench")[0] as WorkshopBench
+	_check_person(bench.smith, "workshop")
 	await go_to(bench, 4.0)
 	bench.interact(p)
 	var ri := -1

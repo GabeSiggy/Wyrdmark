@@ -61,7 +61,9 @@ The Training Yard stays as a separate practice scene (tide pool, sparring partne
 ### Townsfolk
 
 - **H22 People, not dolls.** GIVEN Runewick, WHEN a player looks at the two stalls and the Carver's Workshop, THEN a person with a human body, real materials and hanging clothes stands at each: Muirne (metal and rune dust), Cathal (recipes) and Goban (the workshop smith). They breathe, shift their weight and look around. Up close their faces hold up too: skin with pores and wrinkles, shadowed eyes with lashes, soft hair, and no face the same left and right. From the game camera, brow, eye sockets, cheekbones and jaw still read. Their clothes show their work: soot, stains and a muddy hem. Each wears a hawthorn sprig, the token of the town, and one small dull vow mark: Muirne on the back of her hand, Cathal at the wrist, Goban burnt into the apron. No fur, paired brooches, plaited beards or Norse letters. Names and characters are \[Guess\].
-- **H23 They notice you.** GIVEN one of them, WHEN a player opens their window, THEN they lean in and nod.
+- **H23 They notice you.** GIVEN one of them, WHEN a player opens their window, THEN they greet them with a nod and a gesture.
+- **H24 Nobody stands like a statue.** GIVEN one of them, WHEN nobody talks to them, THEN their weight goes from one leg to the other, and every 9 to 18 seconds they do something of their own: Muirne weighs dust in her palm or leans in to look over the square, Cathal turns a page or strokes his beard, Goban checks the head of his hammer or wipes his brow. Their feet stay put. WHEN a player is within 6.5 metres, THEN their head follows that player.
+- **H25 Light enough.** GIVEN one of them, THEN the model has at most 300,000 triangles up close and gets simpler by itself further away.
 
 ### Carver's Workshop (enchanting)
 
@@ -100,7 +102,7 @@ The workshop is the station the gearing spec's salvage and enchant rules (R5, R6
 5. **HT5** Dummy Yard, `MeterBoard` logic and the board. (H17 to H20)
 6. **HT6** Weekly Board window reading `Game.weekly`. (H21)
 7. **HT7** `--autotest=hub` walks the town, uses each station and takes screenshots.
-8. **HT8** Models of the townsfolk: `tools/blender/npcs.py`, `NpcModel`. (H22, H23)
+8. **HT8** Models of the townsfolk: `tools/blender/npcs.py` (bodies and clothes), `tools/blender/npc_moves.py` (movement), `NpcModel`. (H22 to H25)
 
 ## Open questions
 
