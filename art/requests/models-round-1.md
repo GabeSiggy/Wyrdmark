@@ -1,6 +1,6 @@
 # Models, round 1: the changes from your review
 
-**Kind:** make. **Status:** open
+**Kind:** make. **Status:** answered. Review the three Wispmire submissions together before marking this done.
 
 **What and why:** your own review, [all models](../feedback/all-models.md), listed what to change on the characters and weapons. This puts those points in order. Make the parts one at a time, one pull request each, so a finished part can go into the game while you work on the next.
 
