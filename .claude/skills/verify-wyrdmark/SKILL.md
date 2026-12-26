@@ -33,7 +33,7 @@ Run the tests for what you changed while you work, and everything once before th
 | Settings, controls, tutorial, character looks | `settings controls tutorial cosmetics` |
 | Boss models, `tools/blender/{brannoc,morrigh,hrafnkel}.py` | `bosses models dungeon coop-duo` |
 | Player models, `tools/blender/heroes.py`, `*_body.py`, `weapons.py`, `figure.py`, `data/weapons/` | `heroes-knight heroes-seer heroes-stormcaller cosmetics models` |
-| Anything in `scripts/net/`, or anything friends should see | `coop-duo coop-full coop-boss coop-moor coop-exit` |
+| Anything in `scripts/net/`, or anything friends should see | `coop-duo coop-full coop-boss coop-moor coop-exit coop-slow` |
 | A boss move that only exists in groups | `group-moves coop-boss` |
 
 ## Look at it
