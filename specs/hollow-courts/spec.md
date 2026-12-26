@@ -123,7 +123,7 @@ They are original. Don't add real Norse runes. Some of those are also used today
 - Fixed sentences in scripts change in place.
 - Friends playing together must run the same version (the co-op version went up by one). Names of loot sent between players stay the saved ones, so nothing else changes in co-op.
 - Shapes: `scripts/scenery/court_props.gd` (`CourtProps`) holds the new props: Oathtree, round houses, oath posts, boats, hill doors, wicker giant. They are stand-ins, so a finished model can replace each one alone. Players bump into the Oathtree's trunk and the two round rooms of each house; the sizes are in the same file. Everything else in the town stands where it stood (HC10).
-- Saltgrave's bell lies at `SaltgraveScenery.BELL`, against the east cliff, and blocks players. The drowned towers stand in the sea, out of reach. The sea further west stays free for ChatGPT's breathing island (pull request 39).
+- Saltgrave's bell lies at `SaltgraveScenery.BELL`, against the east cliff, and blocks players. It is ChatGPT's cracked bell, lying on its side with the crown against the cliff. ChatGPT's breathing island lies at `SaltgraveScenery.ISLAND`, far out in the west. The drowned towers stand in the sea to the north-west, out of reach, so the island has open water in front of it.
 - Letters: `scripts/scenery/vow_marks.gd` (`VowMarks`) reads `data/vow_marks.json` and draws the marks. Blender scripts should read the same file. The three old boss models still have older shapes until they are rebuilt (HC-T6).
 
 ## Tasks
@@ -135,7 +135,7 @@ One at a time, in this order.
 3. **HC-T3** Letters: vow marks on every stone, wall, portal, bench and banner in the game. (HC6, HC7) Done, except on models made in Blender (HC-T6).
 4. **HC-T4** Hawmoor rebuilt around the Oathtree, and the training yard. (HC8 to HC10) Done with plain stand-ins. ChatGPT makes the concept pictures and the finished models (art request `hawmoor`).
 5. **HC-T5** (HC8 to HC10), in three steps:
-   - Saltgrave's cove, the fallen bell and the route down to the tomb. Done with plain stand-ins (art request `saltgrave-cove`).
+   - Saltgrave's cove, the fallen bell and the route down to the tomb. Done with plain stand-ins (art request `saltgrave-cove`), except the bell and the island, which are ChatGPT's (`specs/saltgrave-sleeper`).
    - The other ways in: the Drowned Ship and the Wreckers' Camp still have the old shapes.
    - Wispmire's drowned longship becomes a ferry landing.
 6. **HC-T6** New enemy, townsfolk and class models, each from its own spec (`specs/models-telegraphs`, `specs/hub-town`). (HC8)

@@ -19,9 +19,13 @@ const DARK := Color(0, 0, 0, 0)
 const HAG := Color(0.76, 0.42, 1.0)
 const COLD_CORE := Color(0.8, 0.95, 1.0)
 
-## The fallen bell: where it lies (saltgrave_barrow.gd collides with it) and how big it is.
+## ChatGPT's two landmarks (art/saltgrave-sleeper): the cracked bell and the island that breathes.
+const LANDMARKS := preload("res://assets/sleeper/landmarks.tscn")
+## The fallen bell: where its middle lies (saltgrave_barrow.gd collides with it) and how big it is.
 const BELL := Vector3(14.6, 0, -19.5)
-const BELL_SIZE := 2.7
+const BELL_SIZE := 1.4
+## The middle of the breathing island, in the sea west of the cove. It is about 250 metres long.
+const ISLAND := Vector3(-165, 0, 18)
 
 var root: Node3D
 var s: Sculpt
@@ -150,11 +154,12 @@ func _outer_land() -> void:
 	else:
 		Scenery.mountains(o, Vector3(0, 0, -160), 320.0, 85.0, 22, rock, snow, -75.0, 160.0)
 	# Sea-stacks standing off the beach.
-	for p: Array in [[Vector3(-52, -1, 8), 10.0, 6.0], [Vector3(-85, -1, -20), 26.0, 13.0], [Vector3(-75, -1, -95), 20.0, 12.0]]:
+	for p: Array in [[Vector3(-58, -1, 24), 10.0, 6.0], [Vector3(-88, -1, -80), 26.0, 13.0], [Vector3(-75, -1, -95), 20.0, 12.0]]:
 		Props.standing_stone(o, p[0], p[1], p[2], CLIFF)
 	# The Salt Court, as far as the sea has left it standing. A few windows still burn.
-	for q: Array in [[Vector3(-33, -2, -27), 21.0, 2.7, Vector2(2, 5), false, TIDE], [Vector3(-46, -3, -40), 30.0, 3.4, Vector2(-3, -4), false, DARK], [Vector3(-34, -2, -47), 11.0, 2.6, Vector2(5, 9), true, DARK],
-			[Vector3(-66, -4, -30), 26.0, 3.4, Vector2(3, -6), true, DARK], [Vector3(-58, -4, -74), 34.0, 3.8, Vector2(-2, 4), false, TIDE], [Vector3(-38, -2, -92), 14.0, 2.8, Vector2(-6, -5), true, DARK]]:
+	# Its towers keep to the north-west, so the breathing island has open water in front of it.
+	for q: Array in [[Vector3(-36, -2, -55), 21.0, 2.7, Vector2(2, 5), false, TIDE], [Vector3(-51, -3, -66), 30.0, 3.4, Vector2(-3, -4), false, DARK], [Vector3(-33, -2, -72), 11.0, 2.6, Vector2(5, 9), true, DARK],
+			[Vector3(-68, -4, -56), 26.0, 3.4, Vector2(3, -6), true, DARK], [Vector3(-62, -4, -92), 34.0, 3.8, Vector2(-2, 4), false, TIDE], [Vector3(-38, -2, -100), 14.0, 2.8, Vector2(-6, -5), true, DARK]]:
 		CourtProps.round_tower(o, q[0], q[1], q[2], q[5], q[3], q[4])
 	o.commit(root, 0.3, 1.8, false)
 	Scenery.birds(root, Vector3(-34, 15, -28), 14.0, 7, Color(0.8, 0.82, 0.85), 22.0)
@@ -184,6 +189,19 @@ func _sea_rocks(z0: float, z1: float, x: float) -> void:
 		z -= s.rng.randf_range(1.8, 2.8)
 
 
+## The bell lies on its side, crown against the cliff, with its crack toward the way in. The breathing island is far
+## out in the west, behind the drowned towers. Neither has any collision of its own.
+func _landmarks() -> void:
+	var both := LANDMARKS.instantiate() as Node3D
+	var bell := both.get_node("Bell") as Node3D
+	bell.rotation = Vector3(-1.72, -1.75, 0)
+	bell.scale = Vector3.ONE * BELL_SIZE
+	# The model stands on its rim, so step back half its height to put the middle on the spot.
+	bell.position = BELL + Vector3(0, 2.2, 0) - bell.basis.y * 1.9
+	(both.get_node("Whale") as Node3D).position = ISLAND
+	root.add_child(both)
+
+
 func _cove() -> void:
 	_sand(Rect2(-20, -50, 40, 54.5), -6.0)
 	s = Sculpt.new(53)
@@ -206,7 +224,7 @@ func _cove() -> void:
 	CourtProps.round_boat(s, Vector3(14, 0.1, -28), 70, 9.5, SAIL, true, Vector2(4, 16))
 	# The landmark: the bell of the Salt Court, under the stump of the tower it fell from.
 	CourtProps.round_tower(s, Vector3(24.5, 10.0, -23), 11.0, 3.2, DARK, Vector2(3, 4), true)
-	CourtProps.bell(s, BELL + Vector3(0, -0.5, 0), -60, BELL_SIZE, Vector2(24, 10))
+	_landmarks()
 	for i in 9:
 		var a := TAU * i / 9.0
 		Props.rocks(s, BELL + Vector3(cos(a), 0, sin(a)) * 3.3, s.rng.randf_range(0.4, 0.8), 2, CLIFF)
