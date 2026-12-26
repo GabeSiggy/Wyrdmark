@@ -30,7 +30,7 @@ Not built: ringing the bell doesn't move the water yet, and deep water doesn't s
 
     godot --path . res://prototypes/saltgrave_layouts/layout.tscn -- --autotest=layouts --layout=both
 
-`--layout=` takes `well`, `city`, `both`, `under`, `crooked` or `tide`. `--marks` shows the ways through. Add `--headless --fixed-fps 60` before the two dashes and `--walk` after them to send the real character along every route. It prints which routes work and how long they are.
+`--layout=` takes `well`, `city`, `both`, `under`, `crooked` or `tide`. `--marks` shows the ways through. Add `--headless --fixed-fps 60` before the two dashes and `--walk` after them to send the real character along every route. It prints which routes work and how long they are. `--chase` instead of `--walk` puts a real enemy at the end of every route and checks that it finds you at the start.
 
 ## Rules the layouts follow
 
@@ -43,8 +43,8 @@ Not built: ringing the bell doesn't move the water yet, and deep water doesn't s
 ## What the real rebuild has to change
 
 1. `DungeonRun` knows where you are by how far along the line you are. It needs areas in any place and order, and a checkpoint per area.
-2. Enemies walk straight at you. Round corners, on stairs and over bridges they need path finding (a navigation mesh).
-3. The game puts a player back who falls below -15 m, and an enemy below -20 m. The player's limit can now be set (`Player.rescue_below`); the enemy's can't yet.
+2. Enemies used to walk straight at you. `WalkMap` (`scripts/core/walk_map.gd`, spec D57) now finds them a way round corners, up stairs and between floors. The rebuilt level has to call `WalkMap.make(...)` once its floors are in place.
+3. The game puts a player back who falls below -15 m. That limit can now be set (`Player.rescue_below`). For enemies it follows the walk map's deepest floor.
 4. The three bosses know their arena by two doors on the line.
 5. Light and sky change along the line (`MoodPath`). Here they change with depth.
 6. The six starting spots need new places on the sea wall, in the harbour and on the beach.

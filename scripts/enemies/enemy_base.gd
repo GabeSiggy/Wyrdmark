@@ -502,6 +502,32 @@ func forward() -> Vector3:
 @onready var _unstick := Unstick.new(_tuning().unstick_patience)
 
 
+@onready var _walk_path := WalkPath.new(_tuning().repath_seconds, _tuning().repath_metres)
+
+
+## Where to walk now to reach `goal`: past the next corner if the level has a walk map (D57), else
+## straight at it. Call once per physics frame.
+func way_to(goal: Vector3) -> Vector3:
+	var map := WalkMap.of(self)
+	if map == null:
+		return goal
+	if _walk_path.is_stale(goal, get_physics_process_delta_time()):
+		_walk_path.set_way(map.path(global_position, goal), goal)
+	return _walk_path.aim(global_position, goal)
+
+
+## An enemy that falls out of the level goes back to where it started.
+func _rescue_below() -> float:
+	var map := WalkMap.of(self)
+	return -20.0 if map == null else minf(-20.0, map.lowest - 10.0)
+
+
+## How far to go to someone. On another floor, being right above or below them isn't being there.
+func _gap_to(goal: Vector3) -> float:
+	var flat := Vector2(goal.x - global_position.x, goal.z - global_position.z).length()
+	return global_position.distance_to(goal) if WalkMap.of(self) != null else flat
+
+
 ## Subclasses set this each frame to walk.
 func desired_velocity() -> Vector3:
 	return Vector3.ZERO
@@ -550,7 +576,7 @@ func _physics_process(delta: float) -> void:
 			apply_soaked(_tuning().soaked_duration)
 	else:
 		water_seconds = 0.0
-	if global_position.y < -20.0:
+	if global_position.y < _rescue_below():
 		global_position = spawn_position
 
 

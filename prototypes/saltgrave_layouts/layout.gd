@@ -3,7 +3,8 @@ extends Node3D
 ##   godot --path . res://prototypes/saltgrave_layouts/layout.tscn -- --layout=well
 ## Layouts: `well` (The Long Fall), `city` (The Sunken City), `both` (Down Through the City), and
 ## three mixes of the last two (layout_mixes.gd): `under`, `crooked`, `tide` (add --tide=high).
-## Extra: --marks shows the routes, --walk sends the player along every route and measures it.
+## Extra: --marks shows the routes, --walk sends the player along every route and measures it,
+## --chase lets a real enemy find its own way from the end of every route to the start.
 ## Enemies are grey figures that only show size and place. Prototype only, not part of the game.
 
 const O := Vector3.ZERO
@@ -43,11 +44,13 @@ var _last_mood: float = -9.0
 func _ready() -> void:
 	var marks := false
 	var walk := false
+	var chase := false
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--layout="):
 			id = a.trim_prefix("--layout=")
 		marks = marks or a == "--marks"
 		walk = walk or a == "--walk"
+		chase = chase or a == "--chase"
 		high_tide = high_tide or a == "--tide=high"
 	kit = LayoutKit.new(self)
 	mixes = LayoutMixes.new(kit)
@@ -85,6 +88,8 @@ func _ready() -> void:
 	hud.bind(player, false)
 	if walk:
 		_walk_all()
+	if chase:
+		_chase_all()
 
 
 func _process(_delta: float) -> void:
@@ -772,6 +777,40 @@ func _walk_all() -> void:
 	print("BELOW " + JSON.stringify(mixes.below))
 	print("SPOTS " + JSON.stringify(spots.map(func(p: Dictionary) -> Array: return [p["name"], p["at"].x, p["at"].y, p["at"].z])))
 	print("ROUTES " + JSON.stringify(routes.map(func(p: Dictionary) -> Array: return [p["name"], p["main"], p["points"].map(func(v: Vector3) -> Array: return [v.x, v.y, v.z])])))
+	get_tree().quit(1 if bad > 0 else 0)
+
+
+## Can a real enemy find the player? (dungeon spec D57)
+func _chase_all() -> void:
+	Engine.max_physics_steps_per_frame = 64
+	var began := Time.get_ticks_msec()
+	WalkMap.make(kit.root)
+	print("walk map made in %d ms" % (Time.get_ticks_msec() - began))
+	for i in 3:
+		await get_tree().physics_frame
+	var bad := 0
+	for r in routes:
+		var pts: Array[Vector3] = r["points"]
+		var e := Enemy.from_data(load("res://data/enemies/ebbwalker_raider.tres") as EnemyData)
+		add_child(e)
+		e.global_position = pts[-1] + Vector3(0, 0.2, 0)
+		e.spawn_position = e.global_position
+		player.global_position = pts[0] + Vector3(0, 0.2, 0)
+		await get_tree().physics_frame
+		e.engage()
+		var t := 0.0
+		var there := false
+		while t < 240.0 and not there:
+			await get_tree().physics_frame
+			t += get_physics_process_delta_time()
+			player.health = player.max_health
+			player.velocity = Vector3.ZERO
+			player.global_position = pts[0] + Vector3(0, 0.2, 0)
+			there = e.global_position.distance_to(player.global_position) <= e.data.attack_range
+		bad += 0 if there else 1
+		print("%s %-28s %3d s %s" % ["ok  " if there else "FAIL", r["name"], t, "" if there else "at %s" % e.global_position])
+		e.queue_free()
+	print("chase %s: %d routes, %d failed" % [id, routes.size(), bad])
 	get_tree().quit(1 if bad > 0 else 0)
 
 

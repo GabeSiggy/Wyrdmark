@@ -2168,6 +2168,20 @@ func test_d49_notices_a_pinned_enemy() -> void:
 	check(pinned == 2, "D49 a pinned one is noticed every half second (%d)" % pinned)
 
 
+func test_d57_walk_path_turns_at_corners() -> void:
+	var w := WalkPath.new(0.4, 1.5)
+	var goal := Vector3(10, 0, 0)
+	check(w.is_stale(goal, 0.0), "D57 a new path is asked for at once")
+	check(w.aim(Vector3.ZERO, goal) == goal, "D57 with no way known it walks straight there")
+	w.set_way(PackedVector3Array([Vector3.ZERO, Vector3(0, 0, 5), goal]), goal)
+	check(w.aim(Vector3.ZERO, goal) == Vector3(0, 0, 5), "D57 it heads for the first corner")
+	check(w.aim(Vector3(0, 4, 5), goal) == Vector3(0, 0, 5), "D57 right above the corner isn't there yet")
+	check(w.aim(Vector3(0.1, 0, 5), goal) == goal, "D57 past the corner it goes on to the goal")
+	check(not w.is_stale(goal, 0.1), "D57 a fresh path is kept")
+	check(w.is_stale(goal + Vector3(2, 0, 0), 0.0), "D57 a target that moved needs a new one")
+	check(w.is_stale(goal, 0.4), "D57 and so does an old path")
+
+
 func test_d56_shield_covers_the_front() -> void:
 	check(ShieldMath.is_in_front(Vector3.FORWARD, Vector3(1, 0, -3)), "D56 the front is covered")
 	check(not ShieldMath.is_in_front(Vector3.FORWARD, Vector3(0, 0, 3)), "D56 the back is open")
