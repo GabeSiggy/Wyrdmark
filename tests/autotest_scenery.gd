@@ -8,6 +8,9 @@ extends Node
 ##          --shots=path (another list of stops)
 ##          --film (every stop is a moving shot, saved as numbered frames; add --fixed-fps 30
 ##          before the two dashes. A stop may give "from2", "to2", "seconds", "tells" and "extra".
+##          "path": a list of [from, to] pairs gives a curved move instead of a straight one.
+##          "run": a list of points sends the player along them, seen by the game's own camera.
+##          "marks": true shows the route marks of a rough layout.
 ##          "play": true stands the player at "from" and uses the game's own camera)
 ##          "open": true opens every gate first, "empty": true hides enemies and bosses)
 ## Headless (as in tests/check.sh) it takes no pictures: it checks the scenery rules instead.
@@ -69,8 +72,11 @@ func _pictures() -> void:
 		if not _only.is_empty() and not String(s["name"]) in _only:
 			continue
 		cam.fov = float(s.get("fov", 65.0))
-		cam.look_at_from_position(_v(s["from"]), _v(s["to"]))
-		if s.get("play", false):
+		if s.has("from"):
+			cam.look_at_from_position(_v(s["from"]), _v(s["to"]))
+		if s.has("run"):
+			_stand_player(_v(s["run"][0]), _v(s["run"][1]))
+		elif s.get("play", false):
 			_stand_player(_v(s["from"]), _v(s["to"]))
 		else:
 			cam.make_current()
@@ -81,6 +87,8 @@ func _pictures() -> void:
 			await get_tree().create_timer(7.0).timeout
 		if s.has("extra"):
 			get_tree().set_group(&"scenery_extra", &"visible", bool(s["extra"]))
+		if s.has("marks"):
+			get_tree().set_group(&"route_marks", &"visible", bool(s["marks"]))
 		if s.get("empty", false):
 			get_tree().set_group(&"enemies", &"visible", false)
 			get_tree().set_group(&"enemies", &"process_mode", Node.PROCESS_MODE_DISABLED)
@@ -107,18 +115,42 @@ func _stand_player(at: Vector3, look: Vector3) -> void:
 
 
 func _shoot_film(cam: Camera3D, s: Dictionary) -> void:
-	var from := _v(s["from"])
-	var to := _v(s["to"])
-	var from2 := _v(s.get("from2", s["from"]))
-	var to2 := _v(s.get("to2", s["to"]))
+	var from := _v(s.get("from", [0, 0, 0]))
+	var to := _v(s.get("to", [0, 0, -1]))
+	var from2 := _v(s.get("from2", [from.x, from.y, from.z]))
+	var to2 := _v(s.get("to2", [to.x, to.y, to.z]))
 	var frames := int(float(s.get("seconds", 5.0)) * 30.0)
+	var path: Array = s.get("path", [])
+	var run: Array = s.get("run", [])
+	var p := get_tree().get_first_node_in_group(&"player") as Player
+	var next := 1
+	if not run.is_empty():
+		_stand_player(_v(run[0]), _v(run[1]))
+		p.camera_pitch = float(s.get("pitch", -0.22))
 	DirAccess.make_dir_recursive_absolute("%s/%s" % [_out, s["name"]])
 	for i in frames:
 		var t := float(i) / maxi(1, frames - 1)
-		cam.look_at_from_position(from.lerp(from2, t), to.lerp(to2, t))
+		if not run.is_empty():
+			var ahead := _v(run[next]) - p.global_position
+			if Vector2(ahead.x, ahead.z).length() < 1.2 and next < run.size() - 1:
+				next += 1
+			p.camera_yaw = lerp_angle(p.camera_yaw, atan2(-ahead.x, -ahead.z), 0.09)
+			Input.action_press(&"move_forward")
+		elif not path.is_empty():
+			cam.look_at_from_position(_along(path, 0, t), _along(path, 1, t))
+		else:
+			cam.look_at_from_position(from.lerp(from2, t), to.lerp(to2, t))
 		await RenderingServer.frame_post_draw
 		_save("%s/%s/%04d.jpg" % [_out, s["name"], i])
 		await get_tree().process_frame
+
+
+## A smooth curve through one half (0 = camera, 1 = what it looks at) of the pairs in `path`.
+static func _along(path: Array, half: int, t: float) -> Vector3:
+	var eased := lerpf(t, smoothstep(0.0, 1.0, t), 0.6) * (path.size() - 1)
+	var i := mini(int(eased), path.size() - 2)
+	var at := func(k: int) -> Vector3: return _v(path[clampi(k, 0, path.size() - 1)][half])
+	return at.call(i).cubic_interpolate(at.call(i + 1), at.call(i - 1), at.call(i + 2), eased - i)
 
 
 func _save(path: String) -> void:

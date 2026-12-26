@@ -1,0 +1,36 @@
+# Three rough shapes for a bigger Saltgrave
+
+Gabriel, Dec 26, 2026: "lets work on making the dungeon portion itself way more robust. the straight line it is in now just feels super rigid.. lets suggest some changes to the dungeons length, sections, verticality and depth. as well as possible path of way more open." And: "the whole thing felt rigid with clear cut entry and exit and in a straight line.. i think its time we expand and add more."
+
+These are **rough test places, not the game**. You can walk through them. Enemies are grey figures that show size and place only. Gabriel picks one; then the dungeon spec changes (`specs/saltgrave-barrow/spec.md`), and only then the dungeon is rebuilt.
+
+| Layout | Idea | Size | Ways through |
+| --- | --- | --- | --- |
+| `well`: The Long Fall | A drowned tower. A stair winds down its inside to the sea floor, and Morrigh hangs halfway | 94 m wide, 58 m deep, 770 m on foot | One stair, 2 shortcuts, a loop round the rim, 2 crypts |
+| `city`: The Sunken City | A round city below sea level, behind a wall that still holds the sea back. Harbour, market, rooftops, chapel, bell tower | 242 m across, 24 m from street to bell | 9, bosses 1 and 2 in any order |
+| `both`: Down Through the City | The city first, then the well under the king's island | 242 m across, 41 m deep | 11, open first, one deep road last |
+
+**Recommended [Guess]:** `both`. An open middle with one clear end gives freedom without getting lost.
+
+## Try them
+
+    godot --path . res://prototypes/saltgrave_layouts/layout.tscn -- --autotest=layouts --layout=both
+
+`--layout=` takes `well`, `city` or `both`. `--marks` shows the ways through. Add `--headless --fixed-fps 60` before the two dashes and `--walk` after them to send the real character along every route. It prints which routes work and how long they are.
+
+## Rules the layouts follow
+
+- Fights happen on flat floors at least 11 m wide, because ground warnings are drawn flat. Stairs only join them. Exceptions: the fallen spans, the rooftops and the bell tower, which are meant to be narrow.
+- The arrival beach, the drowned towers and the bell stay (`specs/hollow-courts/spec.md`).
+- A landmark is always in sight: the king's island in the city, the light from above in the well.
+- Not every pack must be fought [Guess]: a tally fills as you clear, and the king's door opens when it is full and both other bosses are dead.
+- Wet and dry places on every way through, so the choice of route suits some classes more than others (rule I12).
+
+## What the real rebuild has to change
+
+1. `DungeonRun` knows where you are by how far along the line you are. It needs areas in any place and order, and a checkpoint per area.
+2. Enemies walk straight at you. Round corners, on stairs and over bridges they need path finding (a navigation mesh).
+3. The game puts a player back who falls below -15 m, and an enemy below -20 m. The player's limit can now be set (`Player.rescue_below`); the enemy's can't yet.
+4. The three bosses know their arena by two doors on the line.
+5. Light and sky change along the line (`MoodPath`). Here they change with depth.
+6. The six starting spots need new places on the sea wall, in the harbour and on the beach.
