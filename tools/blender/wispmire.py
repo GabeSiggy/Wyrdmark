@@ -156,7 +156,7 @@ def fiachra():
             o = (sd * math.cos(a) + fr * math.sin(a))
             c.root([q, q + o * .07 + d * .03, q + o * .13 + d * .09], .017, BOG_OAK, "fore_r", end=.08, gnarl=.3)
         if i % 3 == 0:
-            c.tuft(path[3], (path[3] - (el + d * ln)).normalized(), 90, .06, mix(MOSS, MOSS_LIGHT, .3), "fore_r", wide=.003, spread=.09, droop=1.5)
+            c.tuft(path[3], (path[3] - (el + d * ln)).normalized(), 44, .06, mix(MOSS, MOSS_LIGHT, .3), "fore_r", wide=.0055, spread=.09, droop=1.5)
     # Roots creep from it up his arm and over his chest.
     up = j["upper_r"][0]
     for i in range(6):
@@ -166,8 +166,8 @@ def fiachra():
         a = rng.uniform(0, TAU)
         p, n = c.near((math.sin(a) * rng.uniform(.10, .30), -.03 + math.cos(a) * .16, up.z + .10), .006)
         if n.z > .05 and p.z > up.z - .06 and abs(p.x) > .07:
-            c.tuft(p, n * .5, 60, .075, mix(MOSS, MOSS_LIGHT, rng.random() ** 2), droop=1.8, wide=.003, spread=.06)
-    c.finish((1.0, .62, .18), dirt=.62, extra={"Crown": material("Crown", rough=.3, metal=.9)})
+            c.tuft(p, n * .5, 26, .075, mix(MOSS, MOSS_LIGHT, rng.random() ** 2), droop=1.8, wide=.0055, spread=.06)
+    c.finish((1.0, .62, .18), budget=72000, dirt=.62, extra={"Crown": material("Crown", rough=.3, metal=.9)})
     dead_clips(c, hunch=.45, heavy=True)
     c.save()
 
@@ -215,7 +215,7 @@ def old_lanthorn():
         p = V((o.x * .075, o.y * .07, neck + .055))
         q = c.near((o.x * .30, o.y * .20, chest + .02), .035)[0]
         t = q + V((o.x * .10, o.y * .10, -.24 * rng.uniform(.7, 1.3)))
-        s.strand([p, p.lerp(q, .55) + Z * .035, q + o * .02, t], .008 * rng.uniform(.6, 1.4), lambda w: {"chest": 1.0}, shade(mix(RUSH, MOSS_LIGHT, .15), rng.uniform(.5, 1.3)), "Detail", o * .6 + Z)
+        s.strand([p, p.lerp(q, .55) + Z * .035, q + o * .02, t], .008 * rng.uniform(.6, 1.4), lambda w: {"chest": 1.0}, shade(mix(RUSH, MOSS_LIGHT, .15), rng.uniform(.5, 1.3)), "Detail", o * .6 + Z + V([rng.gauss(0, .45) for _ in range(3)]))
     # His head is a lantern: a bronze cage with panes of old horn, and a wisp inside.
     h0 = neck + .14
     hy = c.eye.y - .075
@@ -261,7 +261,7 @@ def old_lanthorn():
             o = V((math.sin(a), math.cos(a), 0))
             s.tube([lamp + Z * .055 * k, lamp + o * .045 * k + Z * .025 * k, lamp + o * .048 * k - Z * .03 * k, lamp - Z * .062 * k], .0042, "weapon", OLD_BRONZE, seg=4)
         s.ball(lamp - Z * .004, .026 * k, "weapon", (1, 1, 1), "Eyes", seg=9, rows=7)
-    c.finish((.50, 1.0, .72), dirt=1.0, wrinkle=.8, extra={"Horn": material("Horn", (.95, .75, .4), rough=.4, paint=False)})
+    c.finish((.50, 1.0, .72), budget=85000, dirt=1.0, wrinkle=.8, extra={"Horn": material("Horn", (.55, .36, .13), rough=.4, glow=(.06, .075, .03), paint=False)})
     dead_clips(c, hunch=.35, staff=True)
     c.save()
 
@@ -301,6 +301,12 @@ def bog_keener():
     c.save()
 
 
+def robed(c):
+    """Under a floor-length robe there is no need for legs, and they would push through it at a run."""
+    legs = sum(c.w[b + n] for b in ("thigh_", "shin_") for n in "rl" if b + n in c.w)
+    return (c.points[:, 2] > c.j["hips"][0].z + .02) | (c.points[:, 2] < .16) | (legs + c.w["hips"] < .5)
+
+
 def wide_sleeves(c, color, inner, flare=.055, hang_=.30):
     j = c.j
     for n, f, sx in SIDES:
@@ -331,10 +337,10 @@ def turf_cutter():
     # On his back a creel of willow, piled with wet turf.
     for k in range(13):
         z, w = chest - .52 + .045 * k, .17 + .006 * k
-        s.tube([V((math.cos(a) * w, -.34 + math.sin(a) * w * .72, z + .012 * math.sin(a * 9 + k * math.pi))) for a in [TAU * i / 36 for i in range(37)]], .011, "chest", shade(paint(.30, .21, .12, "wood"), rng.uniform(.6, 1.2)), seg=5)
+        s.tube([V((math.cos(a) * w, -.275 + math.sin(a) * w * .72, z + .012 * math.sin(a * 9 + k * math.pi))) for a in [TAU * i / 36 for i in range(37)]], .011, "chest", shade(paint(.30, .21, .12, "wood"), rng.uniform(.6, 1.2)), seg=5)
     for k in range(9):
         for lay in range(3):
-            q = V((rng.uniform(-.10, .10), -.34 + rng.uniform(-.06, .06), chest - .10 + .10 * lay + rng.uniform(0, .05)))
+            q = V((rng.uniform(-.10, .10), -.275 + rng.uniform(-.06, .06), chest - .10 + .10 * lay + rng.uniform(0, .05)))
             ax = (Matrix.Rotation(rng.uniform(0, 3), 3, "Z") @ Matrix.Rotation(rng.uniform(-.4, .4), 3, "X"))
             s.box(q, (.24, .11, .08), axes=ax, bones="chest", color=shade(PEAT, rng.uniform(.8, 1.5)))
             if lay == 2:
@@ -361,7 +367,7 @@ def turf_cutter():
     s.sheet(lambda u, v: lo + V((.16 * u + .004, .10 + .02 * v, .04 - .36 * v - .05 * u)), 6, 8, .012, "weapon", lambda u, v: shade(iron, 1.5 if u > .9 or v > .92 else .9), "Weapon")
     s.box(hi, (.05, .20, .04), bones="weapon", color=BOG_OAK)
     c.finish((1.0, .70, .25), dirt=.75)
-    dead_clips(c, hunch=.6, staff=True)
+    dead_clips(c, hunch=.6, staff=True, bow=.6)
     c.save()
 
 
@@ -446,7 +452,7 @@ def torso_bones(c):
 def hollow_courtier():
     c = Creature("hollow_courtier", "ogham_seer", 1.98, hands=(LIMP, LIMP), arms=1.08)
     s, j, rng = c.s, c.j, c.s.rng
-    c.skin(paint(.46, .47, .43, "hide"), keep=lambda c: c.points[:, 2] > .0)
+    c.skin(paint(.46, .47, .43, "hide"), keep=robed)
     waist, chest, neck = j["hips"][0].z, j["chest"][1].z, j["neck"][0].z
     robe, under = paint(.20, .085, .10, "cloth"), paint(.075, .055, .075, "cloth")
     c.snug(lambda c: (c.w["hand_r"] + c.w["hand_l"] < .4) & (c.points[:, 2] > waist - .06) & (c.w["head"] < .03) & (c.points[:, 2] < neck + .04), .007, robe, "Cloth", .004)
@@ -469,7 +475,8 @@ def hollow_courtier():
     def mask(u, v):
         x = (u - .5) * .156 * (1 - .42 * max(0, .5 - v) ** 1.2 * 2)
         return V((x, e.y + .036 - 6.2 * x * x + .010 * math.exp(-(x / .012) ** 2) * (.4 < v < .8), e.z - .125 + .20 * v))
-    s.sheet(mask, 14, 16, .006, "head", lambda u, v: shade(birch, .25 if (int(v * 32) * 7919 + int(u * 7)) % 9 == 0 else 1.0), "Detail")
+    s.sheet(lambda u, v: mask(u, v) - Y * .004, 14, 16, .006, "head", birch, "Detail")
+    c.painted(mask, 28, 64, "head", lambda u, v: shade(birch, .25 if (int(v * 32) * 7919 + int(u * 7)) % 9 == 0 else 1.0), "Detail", Y)
     for sx in (-1, 1):
         s.tube([V((sx * x, mask(.5 + sx * x / .156, .62).y + .004, e.z + z)) for x, z in ((.016, -.006), (.034, .003), (.056, .012))], [.002, .0055, .002], "head", (1, 1, 1), "Eyes", seg=6)
         base = V((sx * .06, e.y - .02, e.z + .075))
@@ -544,7 +551,23 @@ def swollen(p, eye):
 def drowned_rower():
     """A ferryman of the Hollow Court. He rowed the lost to the mound in a boat of hide and hazel (a
     currach), and drowned under it. He still carries it on his back, the way such boats are carried."""
-    c = Creature("drowned_rower", "drowned_raider", 1.88, hands=(FIST, CLAW))  # the name in the files; players see Drowned Ferryman
+    def puffed(c):
+        """Water swells a face unevenly: one cheek, heavy lids (one almost shut), split lips."""
+        p, e = c.points.copy(), np.array(c.eye)
+        skin = (c.w["head"] > .5) & ~c.eyes
+
+        def bump(at, wide, by):
+            d = np.linalg.norm((p - np.array(at)) / np.array(wide), axis=1)
+            p[skin] += (np.exp(-d ** 2)[:, None] * np.array(by))[skin]
+        for sx, k in ((1, 1.0), (-1, .35)):
+            bump((sx * .050, e[1] - .012, e[2] - .050), (.030, .040, .030), (sx * .013 * k, .010 * k, -.006 * k))  # cheek
+            bump((sx * .055, e[1] - .040, e[2] - .095), (.030, .045, .026), (sx * .010 * k, .003 * k, -.010 * k))  # jowl
+            bump((sx * e[0], e[1] + .006, e[2] - .017), (.019, .020, .009), (0, .008 * k + .002, .002 * k))  # bag under the eye
+            bump((sx * e[0], e[1] + .006, e[2] + .013), (.021, .022, .010), (0, .007 * k + .002, -.010 * k - .002))  # upper lid
+        bump((.010, e[1] + .015, e[2] - .070), (.020, .020, .009), (.003, .007, -.003))
+        bump((0, e[1] - .02, e[2] - .115), (.045, .040, .022), (0, .004, -.007))
+        return p
+    c = Creature("drowned_rower", "drowned_raider", 1.88, hands=(FIST, CLAW), thin=puffed)  # the name in the files; players see Drowned Ferryman
     s, j, rng = c.s, c.j, c.s.rng
     c.skin(WHITE, keep=lambda c: (c.arms > .3) | (c.w["head"] > .02) | (c.w["neck"] > .3) | (c.points[:, 2] < .56))
     s.dyes["Skin"] = lambda p: swollen(V(p), c.eye)
@@ -607,12 +630,12 @@ def drowned_rower():
     for _ in range(150):
         t, a = rng.random(), rng.uniform(-85, 85)
         if noise.noise(V((t * 4, a / 30, 3))) > -.05:
-            for _ in range(60):
+            for _ in range(30):
                 t2, a2 = min(1, max(0, t + rng.gauss(0, .022))), max(-90, min(90, a + rng.gauss(0, 7)))
                 q = hull(t2, a2, .004)
                 n = (q - hull(t2, a2, -.05)).normalized()
                 g = shade(mix(MOSS, MOSS_LIGHT, rng.random() * .8), rng.uniform(.6, 1.2))
-                s.strand([q, q + n * .014 - Z * .006, q + n * .012 - Z * rng.uniform(.018, .045)], .0060, "chest", g, "Leaf", n)
+                s.strand([q, q + n * .014 - Z * .006, q + n * .012 - Z * rng.uniform(.018, .045)], .0095, "chest", g, "Leaf", n)
     for sx in (-1, 1):  # weed trails from the rim
         for i in range(44):
             q = hull(.06 + .90 * rng.random() ** .8, 90 * sx, .02)
@@ -650,7 +673,7 @@ def drowned_rower():
     c.root([V((w.x + .045, w.y + .01, 1.30)), V((w.x + .03, w.y + .02, 1.60)), V((w.x + .035, w.y, 2.05))], .020, wood, "weapon", end=.85, gnarl=.08)
     for z in (1.33, 1.44):
         c.cord([V((w.x + .032 + math.cos(k * .9) * .036, w.y + .01 + math.sin(k * .9) * .030, z + .003 * k)) for k in range(26)], .0062, bones="weapon")
-    c.finish((.45, 1.0, .75), dirt=.75)
+    c.finish((.45, 1.0, .75), dirt=.75, budget=52000)
     dead_clips(c, hunch=.55, staff=True, bow=.6)
     c.save()
 
@@ -698,7 +721,7 @@ def light(name, many):
                 s.sheet(wing, 5, 12, .0015 * k, b, lambda u, v: shade(paint(.40, .52, .46, "leaf"), .45 if abs((v * 9 + u * 2) % 1 - .5) > .42 or u < .1 else 1.0), "Detail")
     c = Creature.__new__(Creature)
     c.name, c.s, c.arm, c.eye = name, s, arm, V((0, 0, 9))
-    c.finish((.45, 1.0, .75), dirt=.01, wrinkle=0)
+    c.finish((.45, 1.0, .75), dirt=.01, wrinkle=0, budget=14000 if many == 1 else 45000)
     m = Mover(arm)
 
     def drift(t, fast=1.0, lean=0.0, spread=1.0):
@@ -732,7 +755,7 @@ def siofra():
     c = Creature("siofra", "fae_woman", 1.98, hands=(LIMP, LIMP), arms=1.05)
     s, j, rng = c.s, c.j, c.s.rng
     pale = paint(.66, .60, .56, "hide")
-    c.skin(lambda p, w: mix(pale, (.22, .30, .27), .75 * sum(v for k, v in w.items() if k[:-2] in ("hand",))))
+    c.skin(lambda p, w: mix(pale, (.22, .30, .27), .75 * sum(v for k, v in w.items() if k[:-2] in ("hand",))), keep=robed)
     c.eyeballs(.0118, .000)
     waist, chest, neck = j["hips"][0].z, j["chest"][1].z, j["neck"][0].z
     # A gown the colour of deep moss over black water, closed to the throat.
@@ -800,17 +823,17 @@ def siofra():
                 vein = abs((u * 9) % 1 - .5) > .44
                 c_ = mix(pale_wing, rust, max(0, min(1, (v - .80) * 6)) * .9 + (.35 if u < .07 else 0))
                 return shade(c_, (.55 if vein else 1.0) * (.75 + .3 * v))
-            s.sheet(wing, 34, 26, .003, "cape_1", scale, "Leaf")
+            c.painted(wing, 72, 52, "cape_1", scale, "Leaf", (0, 1, 0))
             for i in range(420):  # fur along the front edge and the shoulders
                 v = rng.random()
                 p = wing(.01, v)
                 s.strand([p, p + V((sx * .008, .012, .012)), p + V((sx * .02, rng.gauss(0, .014), .030))], .003, "cape_1", shade(rust, rng.uniform(.6, 1.3)), "Hairy", Y)
-    for i in range(3600):  # a ruff of moth fur
+    for i in range(1900):  # a ruff of moth fur
         a = rng.uniform(0, TAU)
         o = V((math.sin(a), math.cos(a), 0))
         p = V(c.shoulders.find_nearest(V((o.x * .15, -.02 + o.y * .13, neck - .015 - .030 * max(0, o.y) + rng.uniform(-.015, .02))))[0]) + o * .004
         ln = rng.uniform(.05, .11)
-        s.strand([p, p + o * ln * .55 + Z * ln * (.30 - .3 * max(0, o.y)), p + o * ln - Z * ln * (.12 + .4 * max(0, o.y))], .0032, {"chest": .8, "neck": .2}, shade(mix(pale_wing, rust, rng.random() ** 3), rng.uniform(.6, 1.25)), "Hairy", o + Z * .5)
+        s.strand([p, p + o * ln * .55 + Z * ln * (.30 - .3 * max(0, o.y)), p + o * ln - Z * ln * (.12 + .4 * max(0, o.y))], .0052, {"chest": .8, "neck": .2}, shade(mix(pale_wing, rust, rng.random() ** 3), rng.uniform(.6, 1.25)), "Hairy", o + Z * .5)
     # White hair to the waist.
     white = paint(.72, .74, .68, "hairy")
     c.hair(white, 130, .70, .022, face=.40, lie=.70, bones=lambda p: blend(p.z, [(c.eye.z - .30, "chest"), (c.eye.z - .10, "head")]))
@@ -833,7 +856,7 @@ def siofra():
                 h = q + d * ln * rng.uniform(.2, .95)
                 o = V((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, .6))).normalized()
                 s.leaf(h, h + o * .036, .020, Z, "head", mix(leaf, paint(.42, .25, .08, "leaf"), rng.random()), "Detail")
-    c.finish((.70, 1.0, .82), dirt=.28, wrinkle=0.0, extra={"Crown": material("Crown", rough=.3, metal=.9), "Name": material("Name", (.6, 1, .75), glow=(.45, 1.0, .65), paint=False)})
+    c.finish((.70, 1.0, .82), budget=66000, dirt=.28, wrinkle=0.0, extra={"Crown": material("Crown", rough=.3, metal=.9), "Name": material("Name", (.6, 1, .75), glow=(.45, 1.0, .65), paint=False)})
     queen_clips(c)
     c.save()
 

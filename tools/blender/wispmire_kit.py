@@ -43,6 +43,7 @@ class Creature:
 
     def __init__(self, name, body, tall, hands=(LIMP, LIMP), arms=1.0, legs=0.0, thin=None):
         self.name, self.legs = name, legs
+        self.soft = {}  # painted sheets: a colour for every corner of a face
         old_bend = flesh.bones_of_hand
         by_side = {"r": hands[0], "l": hands[1]}
         flesh.bones_of_hand = lambda n, bend: old_bend(n, by_side[n])
@@ -202,6 +203,35 @@ class Creature:
             return V((math.sin(a) * r, y + math.cos(a) * r, z))
         self.s.sheet(at, nu, nv, thick, bones or self.cloth_bones, mat=mat, color=color if callable(color) else (lambda u, v: shade(color, 1.05 - .45 * v)))
 
+    def painted(self, at, nu, nv, bones, color, mat, out):
+        """A thin sheet whose pattern matters more than its shape, such as a wing or a mask. It joins the model
+        after lighter(), so its picture stays whole. `out` is the way its front faces."""
+        t, first = self.s.thin, len(self.s.thin["verts"])
+        out = V(out)
+        flip = (V(at(.6, .5)) - V(at(.4, .5))).cross(V(at(.5, .6)) - V(at(.5, .4))).dot(out) < 0
+        for j in range(nv + 1):
+            for i in range(nu + 1):
+                u, v = i / nu, j / nv
+                a = V(at(min(1, u + .01), v)) - V(at(max(0, u - .01), v))
+                b = V(at(u, min(1, v + .01))) - V(at(u, max(0, v - .01)))
+                n = a.cross(b) * (-1 if flip else 1)
+                p = V(at(u, v))
+                t["uv"][len(t["verts"])] = (p.x + .5, p.z)
+                t["verts"].append(p)
+                w = bones(p) if callable(bones) else bones
+                t["weights"].append(w if isinstance(w, dict) else {w: 1.0})
+                t["normals"].append(n.normalized() if n.length > 1e-12 else out.normalized())
+                t["open"].append(1.0)
+        for j in range(nv):
+            for i in range(nu):
+                a = first + j * (nu + 1) + i
+                f = [a, a + 1, a + nu + 2, a + nu + 1]
+                t["faces"].append(f[::-1] if flip else f)
+                t["colors"].append(color((i + .5) / nu, (j + .5) / nv))
+                spots = [((i + x) / nu, (j + y) / nv) for x, y in ((0, 0), (1, 0), (1, 1), (0, 1))]
+                self.soft[len(t["faces"]) - 1] = [color(*q) for q in (spots[::-1] if flip else spots)]
+                t["mats"].append(self.s._name(t["colors"][-1], mat))
+
     def shawl(self, low, color, wide=(.33, .25), tears=.35, top=.045, off=.018, seed=0, mat="Detail", deep=.012):
         """Cloth laid over the shoulders and the upper arms, open to the neck. `low` is how far it hangs."""
         c0 = self.j["chest"][1].z
@@ -301,7 +331,7 @@ class Creature:
         # Close wet hair on the skull, so that no bald skin shows between the locks.
         hy, hz = self.eye.y, self.eye.z
         if cap:
-            self.snug(lambda c: (c.w["head"] > .6) & ((me[:, 2] > hz + .068 - np.clip(hy - me[:, 1], 0, .09) * 1.15) & (np.abs(me[:, 0]) < .2)), .005, shade(color, .75), "Hairy", .004)
+            self.snug(lambda c: (c.w["head"] > .6) & ((me[:, 2] > hz + .068 - np.clip(hy - me[:, 1], 0, .09) * 1.15) & (np.abs(me[:, 0]) < .2)), .005, shade(paint(*color[:3], "hide"), .75), "Skin", .004)  # the hair material would shine like glass here
         ok = np.nonzero((self.w["head"] > .8) & ~self.eyes & (me[:, 2] > self.eye.z + .012 + low) | (self.w["head"] > .8) & (me[:, 1] < self.eye.y - .10) & (me[:, 2] > self.eye.z - .04))[0]
         # Hair that lies flat on the skull and runs from the parting outward and down.
         flat_ = [i for i in range(len(me)) if self.w["head"][i] > .6 and me[i, 2] > hz + .072 - np.clip(hy - me[i, 1], 0, .09) * 1.15]
@@ -314,7 +344,11 @@ class Creature:
                 go = (go - n_ * go.dot(n_)).normalized()
                 p = q + go * min(long, .30) * .11 * rng.uniform(.8, 1.2)
             o = (way[0] - V((0, hy - .09, hz))).normalized()
+            at = len(self.s.thin["verts"])
             self.s.card(way, .034, bones or "head", shade(color, rng.uniform(.75, 1.12)), "Hairy", o, rng.randrange(3), root=.75, away=o)
+            # Lit as one round head, or every card flashes on its own.
+            for v in range(at, len(self.s.thin["verts"])):
+                self.s.thin["normals"][v] = (self.s.thin["verts"][v] - V((0, hy - .09, hz))).normalized()
         for i in rng.sample(list(ok), min(n, len(ok))):
             p = V(me[i])
             mid = V((0, self.eye.y - .09, self.eye.z + .01))
@@ -327,6 +361,9 @@ class Creature:
                 flat = (X * (1 if p.x > 0 else -1) * 1.7 - Y * .9).normalized() * 1.5
             m = p + o * .012 + flat * (.05 + .10 * (p.z - self.eye.z)) - Z * ln * .25
             tip = m + flat * .015 - Z * ln * lie * 1.2 - Y * .02
+            path = [p.lerp(m, k / 6).lerp(m.lerp(tip, k / 6), k / 6) for k in range(7)]
+            if any(abs(q.x) < .066 and q.y > hy - .035 and hz - .13 < q.z < hz + .05 for q in path):
+                continue  # it would hang over the face
             self.s.lock(p - o * .006, m, tip, r * rng.uniform(.85, 1.3), .55, bones or "head", shade(color, rng.uniform(.75, 1.15)), "Hairy")
 
     def bark(self, a, b, r0, r1, bones, color, n=9, wide=.8, lift=.0, mat="Detail"):
@@ -363,26 +400,60 @@ class Creature:
         return a, b
 
     # -------------------------------------------------------------- finishing
-    def finish(self, glow=(.55, 1.0, .75), dirt=None, wrinkle=1.0, extra=None):
-        """Join it all into one mesh, dry out the skin and rub peat into it."""
+    def finish(self, glow=(.55, 1.0, .75), dirt=None, wrinkle=1.0, extra=None, budget=80000):
+        """Join it all into one mesh, dry out the skin and rub peat into it. `budget` is how many triangles
+        the solid shapes may keep (hair and moss come on top). HEAVY=1 keeps everything, for close-up pictures."""
         mats = {"Skin": material("Skin", rough=.55), "Detail": material("Detail"), "Weapon": material("Weapon", rough=.4, metal=.5), "Main": material("Main"),
             "Eyes": material("Eyes", glow, glow=glow, paint=False), **(extra or {})}
         s = self.s
         s.mats = [s._name(c_, m) for c_, m in zip(s.colors, s.mats)]
         mats |= {k: material(k) for k in kit.KINDS if k in s.mats or k in s.thin["mats"]}
         many = {m for m in s.mats} | set(s.thin["mats"])
+        done = []
+
+        def lighter(ob):
+            """Before the hair goes on: carve the skin's wrinkles, then drop every triangle that is hardly seen."""
+            done.append(1)
+            me = ob.data
+            skin = {i for i, m in enumerate(me.materials) if m.name == "Skin"}
+            hit = sorted({v for p in me.polygons if p.material_index in skin for v in p.vertices})
+            normal = {i: me.vertices[i].normal.copy() for i in hit}
+            for i in hit:
+                v = me.vertices[i]
+                p = v.co
+                face = min(1, max(0, (p.z - self.eye.z + .16) / .08))
+                a = 1 - abs(noise.noise(V((p.x * 34, p.y * 34, p.z * 17)))) * 2.4
+                b = 1 - abs(noise.noise(V((p.x * 80, p.y * 80, p.z * 46 + 9)))) * 2.4
+                v.co = p + normal[i] * wrinkle * (a * .0024 * (1 - .45 * face) + b * .0011)
+            me.update()
+            many = sum(len(p.vertices) - 2 for p in me.polygons)
+            if os.environ.get("HEAVY") or many <= budget:
+                return
+            import bpy
+            mod = ob.modifiers.new("Lighter", "DECIMATE")
+            mod.ratio = budget / many
+            bpy.context.view_layer.objects.active = ob
+            bpy.ops.object.modifier_move_to_index(modifier="Lighter", index=0)
+            bpy.ops.object.modifier_apply(modifier="Lighter")
+            ob.data.shade_smooth()
+            ob.data.set_sharp_from_angle(angle=math.radians(52))
+        put_on = s._add_thin
+
+        def thin(ob, arm, materials):
+            lighter(ob)
+            old = len(ob.data.loops)
+            put_on(ob, arm, materials)
+            # A painted sheet blends from corner to corner, so that its pattern has no steps.
+            first = np.cumsum([0] + [len(f) for f in s.thin["faces"]]) + old
+            tint = ob.data.color_attributes["Color"].data
+            for face, colors in self.soft.items():
+                for k, c in enumerate(colors):
+                    tint[int(first[face]) + k].color_srgb = (*c[:3], 1.0)
+        s._add_thin = thin
         ob = s.build(self.name + "_mesh", self.arm, {k: v for k, v in mats.items() if k in many}, smooth_angle=32.0)
+        if not done:
+            lighter(ob)
         me = ob.data
-        skin = {i for i, m in enumerate(me.materials) if m.name == "Skin"}
-        hit = sorted({v for p in me.polygons if p.material_index in skin for v in p.vertices})
-        normal = {i: me.vertices[i].normal.copy() for i in hit}
-        for i in hit:
-            v = me.vertices[i]
-            p = v.co
-            face = min(1, max(0, (p.z - self.eye.z + .16) / .08))
-            a = 1 - abs(noise.noise(V((p.x * 34, p.y * 34, p.z * 17)))) * 2.4
-            b = 1 - abs(noise.noise(V((p.x * 80, p.y * 80, p.z * 46 + 9)))) * 2.4
-            v.co = p + normal[i] * wrinkle * (a * .0024 * (1 - .45 * face) + b * .0011)
         tint = me.color_attributes["Color"].data
         co = np.empty(len(me.vertices) * 3)
         me.vertices.foreach_get("co", co)
