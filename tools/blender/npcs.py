@@ -8,6 +8,8 @@ Blender's cloth simulation while the arms come down, so they hang by their own w
 saved as assets/models/npcs/<name>.glb. How they stand and move is in npc_moves.py and goes to
 assets/models/npcs/moves/<name>.glb. Run with MOVES=1 to make only that, in a few seconds.
 Set DRAFT=1 for a quick build with little hair.
+
+What each design is meant to feel like, and what to keep: art/design-notes/townsfolk.md
 """
 import json
 import math

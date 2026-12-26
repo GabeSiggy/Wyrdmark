@@ -13,6 +13,7 @@ You both work in this repo at the same time. Claude first finishes the art it ha
 - Never show the player the word "rune" or a Norse name. The new words are in the spec. From pull request 37 on, a test fails on the old ones.
 - Saved item names keep their old spelling, so old saves still load. When a screen shows an item, get its name from `ShownNames.of_item()` (also from pull request 37).
 - Letters are **vow marks** (`specs/hollow-courts/vow-marks.png`) or Ogham. Take the shapes from `specs/hollow-courts/vow-marks.json`. Never add real runes. Some are used as hate symbols.
+- **Design notes: `art/design-notes/README.md`.** The mood of the game, and for every character and weapon: the idea, the feel, what to keep and what is unfinished, with pictures. Read the note of a design before you change it.
 - Semi-realistic people and materials, at the level of a high-end indie game. Pretty things have something wrong with them. Nothing cute, plastic or doll-like.
 - Every character must be told apart by its outline from 8 metres away, the normal camera distance.
 - The owner likes the skies, the layouts, the class outlines and the Stormcaller's robe. Keep them.
@@ -24,6 +25,7 @@ You both work in this repo at the same time. Claude first finishes the art it ha
 | What | Where |
 | --- | --- |
 | Concept pictures, paint-overs and reviews | `art/<topic>/` |
+| Graphic design, concept art and styling for every new place, starting with Hawmoor. Claude's requests are in `art/requests/`: take the first one that isn't done | `art/<topic>/`, new props and textures in `assets/` |
 | New props, characters, textures and materials, under new file names | `assets/` and `tools/blender/` |
 | Rebuilding the three old Saltgrave bosses, which still look Norse | `assets/models/{brannoc,morrigh,hrafnkel}.glb` and their scripts in `tools/blender/` |
 | The 12 Wispmire creatures (finished by Claude, handed over Dec 26). Review them first, then improve | `assets/models/wispmire/`, `tools/blender/wispmire*.py` |
@@ -39,7 +41,7 @@ You both work in this repo at the same time. Claude first finishes the art it ha
 
 | What | Where | Still to come |
 | --- | --- | --- |
-| Places and the town's new look | `scripts/scenery/`, `data/scenery/`, `scenes/` | The Hollow Courts look |
+| Building the places: layout, scenes and scenery code. You design how they look, Claude builds them from your art | `scripts/scenery/`, `data/scenery/`, `scenes/`, `assets/scans/` | Hawmoor and the training yard first, then Saltgrave's cove |
 | Ability icons | | The owner is choosing a style |
 
 **Always Claude's:** rules, combat, co-op, saves, and every number that changes how the game plays. If your art needs a change there, ask for it in the pull request.

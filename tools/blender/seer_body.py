@@ -2,6 +2,8 @@
 
 heroes.py uses this. It changes the shared figure to this body, then adds the head, the legs, the
 hair, beards and face paint that fit it, and the class outfit. "Skin" is its fur.
+
+What each design is meant to feel like, and what to keep: art/design-notes/classes.md
 """
 import math
 

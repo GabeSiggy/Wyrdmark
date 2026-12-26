@@ -3,7 +3,7 @@ extends Node3D
 ##   godot --path . res://tests/empty_room.tscn -- --autotest=studio --model=folk/barrow_wight --out=C:/temp/studio
 ## --model= is a file in assets/models without ".glb" (folk/..., npcs/..., wispmire/...) or a class:
 ## barrow_knight, ogham_seer, stormcaller. A boss: brannoc, morrigh, hrafnkel. --views=25,90,180 are the sides in degrees (0 is the front).
-## --close adds a close-up of the head, --game a wide picture at the distance of the game's camera. --at=2 is the second of the animation, --anim=idle which one.
+## --weapon=tide_greatsword puts another weapon in a class's hand and adds a picture of it. --close adds a close-up of the head, --game a wide picture at the distance of the game's camera. --at=2 is the second of the animation, --anim=idle which one.
 
 const PICTURE_SIZE := Vector2i(900, 1200)
 const GAME_SIZE := Vector2i(1920, 1080)
@@ -38,6 +38,12 @@ func _ready() -> void:
 		var at := bones.find_bone("head")
 		var head: Vector3 = Vector3(0, tall * 0.88, 0) if at < 0 else (bones.global_transform * bones.get_bone_global_pose(at)) * Vector3(0, 0.1, 0)
 		shots.append([id.get_file() + "_close", 25.0, head, float(_args.get("size", "0.8"))])
+	if _args.has("weapon"):
+		for i in 3:
+			await get_tree().process_frame
+		var bones := find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+		var grip := bones.global_transform * bones.get_bone_global_pose(bones.find_bone("weapon"))
+		shots.append(["weapon_" + String(_args["weapon"]), 25.0, grip * Vector3(0, 0.45, 0), 2.1])
 	if _args.has("game"):
 		shots.append([id.get_file() + "_game", 25.0, Vector3(0, tall * 0.5, 0), 0.0])
 	get_viewport().disable_3d = true
@@ -75,6 +81,8 @@ func _show_class(id: StringName) -> AABB:
 	var look := Cosmetics.model_look(id, Game.base_class_look(id)).duplicate()
 	if id == &"stormcaller":
 		look.merge({"beard": 2, "hair_style": 2, "hair_color": Color(0.78, 0.82, 0.9)}, true)
+	if _args.has("weapon"):
+		look["weapon"] = StringName(_args["weapon"])
 	m.build(id, look)
 	var body := CharacterBody3D.new()
 	add_child(body)

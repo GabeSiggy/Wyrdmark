@@ -4,6 +4,8 @@
 
 Everything here is drawn in final measures, on the outline of the body itself (Outline), so clothes sit
 right on any build. The bodies come from anatomy.py.
+
+What each design is meant to feel like, and what to keep: art/design-notes/saltgrave.md
 """
 import math
 import os

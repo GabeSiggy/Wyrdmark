@@ -13,6 +13,8 @@ beard_*, mark_*, weapon_*.
 
 White surfaces are coloured by the game through their material: "Skin", "Hair", "Main" and "Trim"
 (the two dyes) and "Woad" (face paint). "Detail" and "Metal" keep the colours painted here.
+
+What each design is meant to feel like, and what to keep: art/design-notes/classes.md
 """
 import math
 import os

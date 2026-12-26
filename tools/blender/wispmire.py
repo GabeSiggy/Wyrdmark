@@ -5,6 +5,8 @@
 
 The bodies are the real human ones from anatomy.py. wispmire_kit.py holds what they all share.
 Animations have the names that RiggedTrashModel plays: idle, run, windup, release, swing, death.
+
+What each design is meant to feel like, and what to keep: art/design-notes/wispmire.md
 """
 import os
 import subprocess

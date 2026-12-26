@@ -6,6 +6,8 @@ Moving pieces hang on bones named <motion>_<weapon>, and scripts/models/weapon_f
     open_  opens while casting            chain_ swings by itself (see ClassModel.SWAY)
 Three materials, Slate1 to Slate3, light up one by one as runes are carved into the Rune Slate.
 "Veil" is a see-through edge that shows when the weapon strikes, and "Water" is moving water.
+
+What each design is meant to feel like, and what to keep: art/design-notes/weapons.md
 """
 import math
 

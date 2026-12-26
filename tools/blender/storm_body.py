@@ -4,6 +4,8 @@ the hands and feet inward. "Volt" is what he has already turned into.
 heroes.py uses this. It changes the shared figure to this body, then adds the head, hair, beards
 and face paint that fit it, the hands and feet of lightning, and the class outfit: a crooked hat,
 torn robes and lapped leather shoulders.
+
+What each design is meant to feel like, and what to keep: art/design-notes/classes.md
 """
 import math
 

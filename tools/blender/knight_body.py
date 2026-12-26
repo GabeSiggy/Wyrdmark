@@ -2,6 +2,8 @@
 dragon helm, with winged shoulders, scale mail, claws and a runed glaive.
 
 heroes.py uses this. The body is the shared human one; only the class's own gear is here.
+
+What each design is meant to feel like, and what to keep: art/design-notes/classes.md
 """
 import math
 
