@@ -1,0 +1,753 @@
+Path	Bytes	Role or baseline verdict	Dimensions or GLB contents
+.claude/settings.json	194	Source
+assets/models/brannoc.glb	2666664	Being replaced	5 meshes, 12 materials. idle, walk, harpoon_windup, harpoon_throw, smash_windup, smash, toss, undertow, swing, death
+assets/models/ebbwalker_raider.glb	1537188	Being replaced	1 meshes, 4 materials. idle, run, windup, release, swing, death
+assets/models/heroes/barrow_knight.glb	7188352	Being replaced	27 meshes, 19 materials. sword_idle, sword_run_f, sword_run_b, sword_run_r, sword_run_l, sword_air, sword_swing_a, sword_swing_b, sword_slam, sword_guard, sword_cast, death, sword_rest
+assets/models/heroes/ogham_seer.glb	6664704	Being replaced	28 meshes, 20 materials. staff_idle, staff_run_f, staff_run_b, staff_run_r, staff_run_l, staff_air, staff_thrust, staff_throw, staff_slam, staff_guard, staff_cast, death, staff_rest
+assets/models/heroes/stormcaller.glb	7525480	Being replaced	27 meshes, 21 materials. staff_idle, staff_run_f, staff_run_b, staff_run_r, staff_run_l, staff_air, staff_thrust, staff_throw, staff_slam, staff_guard, staff_cast, death, staff_rest, staff_overload
+assets/models/hrafnkel.glb	3219028	Being replaced	4 meshes, 12 materials. idle, walk, blade_windup, blade_sweep, storm, judgment, tide, tide_end, swing, death
+assets/models/morrigh.glb	2291476	Being replaced	9 meshes, 10 materials. idle, drift, devour, snap, spit, hex, gorge, death
+assets/scans/bark/color.jpg	1154613	Keep	2048x2048
+assets/scans/bark/height.jpg	176747	Keep	1024x1024
+assets/scans/bark/normal.jpg	1809177	Keep	2048x2048
+assets/scans/bark/orm.jpg	945970	Keep	2048x2048
+assets/scans/blocks/color.jpg	1034325	Keep	2048x2048
+assets/scans/blocks/height.jpg	62060	Keep	1024x1024
+assets/scans/blocks/normal.jpg	787807	Keep	2048x2048
+assets/scans/blocks/orm.jpg	751947	Keep	2048x2048
+assets/scans/bronze/color.jpg	325256	Keep	1024x1024
+assets/scans/bronze/height.jpg	235146	Keep	1024x1024
+assets/scans/bronze/normal.jpg	172461	Keep	1024x1024
+assets/scans/bronze/orm.jpg	178229	Keep	1024x1024
+assets/scans/cobbles/color.jpg	1543682	Keep	2048x2048
+assets/scans/cobbles/height.jpg	142247	Keep	1024x1024
+assets/scans/cobbles/normal.jpg	1702733	Keep	2048x2048
+assets/scans/cobbles/orm.jpg	929859	Keep	2048x2048
+assets/scans/drystone/color.jpg	1601361	Keep	2048x2048
+assets/scans/drystone/height.jpg	153481	Keep	1024x1024
+assets/scans/drystone/normal.jpg	1909304	Keep	2048x2048
+assets/scans/drystone/orm.jpg	1311373	Keep	2048x2048
+assets/scans/flagstones/color.jpg	1090848	Keep	2048x2048
+assets/scans/flagstones/height.jpg	109267	Keep	1024x1024
+assets/scans/flagstones/normal.jpg	1553095	Keep	2048x2048
+assets/scans/flagstones/orm.jpg	666282	Keep	2048x2048
+assets/scans/gold/color.jpg	82081	Keep	1024x1024
+assets/scans/gold/height.jpg	18390	Keep	1024x1024
+assets/scans/gold/normal.jpg	22879	Keep	1024x1024
+assets/scans/gold/orm.jpg	33366	Keep	1024x1024
+assets/scans/grass/color.jpg	1992725	Keep	2048x2048
+assets/scans/grass/height.jpg	345181	Keep	1024x1024
+assets/scans/grass/normal.jpg	2687818	Keep	2048x2048
+assets/scans/grass/orm.jpg	1446142	Keep	2048x2048
+assets/scans/hide/color.jpg	1323513	Keep	2048x2048
+assets/scans/hide/height.jpg	273453	Keep	1024x1024
+assets/scans/hide/normal.jpg	1343028	Keep	2048x2048
+assets/scans/hide/orm.jpg	2085295	Keep	2048x2048
+assets/scans/leaves/color.png	5638277	Keep	2048x2048
+assets/scans/linen/color.jpg	1362531	Keep	2048x2048
+assets/scans/linen/height.jpg	432569	Keep	1024x1024
+assets/scans/linen/normal.jpg	1309801	Keep	2048x2048
+assets/scans/linen/orm.jpg	2050354	Keep	2048x2048
+assets/scans/models/axe/color.jpg	256368	Keep	1024x1024
+assets/scans/models/axe/mesh.glb	72808	Keep	1 meshes, 0 materials.
+assets/scans/models/axe/normal.jpg	157582	Keep	1024x1024
+assets/scans/models/axe/orm.jpg	181658	Keep	1024x1024
+assets/scans/models/barrel/color.jpg	206853	Keep	1024x1024
+assets/scans/models/barrel/mesh.glb	187028	Keep	1 meshes, 0 materials.
+assets/scans/models/barrel/normal.jpg	188205	Keep	1024x1024
+assets/scans/models/barrel/orm.jpg	168113	Keep	1024x1024
+assets/scans/models/basket/color.jpg	221289	Keep	1024x1024
+assets/scans/models/basket/mesh.glb	184960	Keep	1 meshes, 0 materials.
+assets/scans/models/basket/normal.jpg	147555	Keep	1024x1024
+assets/scans/models/basket/orm.jpg	256839	Keep	1024x1024
+assets/scans/models/boulders/color.jpg	205370	Keep	1024x1024
+assets/scans/models/boulders/mesh.glb	449960	Keep	7 meshes, 0 materials.
+assets/scans/models/boulders/normal.jpg	314791	Keep	1024x1024
+assets/scans/models/boulders/orm.jpg	154119	Keep	1024x1024
+assets/scans/models/bucket/color.jpg	220200	Keep	1024x1024
+assets/scans/models/bucket/mesh.glb	89640	Keep	1 meshes, 0 materials.
+assets/scans/models/bucket/normal.jpg	209907	Keep	1024x1024
+assets/scans/models/bucket/orm.jpg	204091	Keep	1024x1024
+assets/scans/models/candlestick/color.jpg	389499	Keep	1024x1024
+assets/scans/models/candlestick/mesh.glb	171620	Keep	1 meshes, 0 materials.
+assets/scans/models/candlestick/normal.jpg	256035	Keep	1024x1024
+assets/scans/models/candlestick/orm.jpg	192375	Keep	1024x1024
+assets/scans/models/chest_wood/color.jpg	228151	Keep	1024x1024
+assets/scans/models/chest_wood/mesh.glb	93312	Keep	1 meshes, 0 materials.
+assets/scans/models/chest_wood/normal.jpg	169430	Keep	1024x1024
+assets/scans/models/chest_wood/orm.jpg	201739	Keep	1024x1024
+assets/scans/models/cliff_ledge/color.jpg	843806	Keep	2048x2048
+assets/scans/models/cliff_ledge/mesh.glb	323848	Keep	1 meshes, 0 materials.
+assets/scans/models/cliff_ledge/normal.jpg	1393852	Keep	2048x2048
+assets/scans/models/cliff_ledge/orm.jpg	532932	Keep	2048x2048
+assets/scans/models/cliff_tall/color.jpg	1305543	Keep	2048x2048
+assets/scans/models/cliff_tall/mesh.glb	455348	Keep	1 meshes, 0 materials.
+assets/scans/models/cliff_tall/normal.jpg	1847331	Keep	2048x2048
+assets/scans/models/cliff_tall/orm.jpg	667792	Keep	2048x2048
+assets/scans/models/crags/color.jpg	177397	Keep	1024x1024
+assets/scans/models/crags/mesh.glb	470940	Keep	6 meshes, 0 materials.
+assets/scans/models/crags/normal.jpg	240759	Keep	1024x1024
+assets/scans/models/crags/orm.jpg	82817	Keep	1024x1024
+assets/scans/models/driftwood/color.jpg	233333	Keep	1024x1024
+assets/scans/models/driftwood/mesh.glb	85212	Keep	1 meshes, 0 materials.
+assets/scans/models/driftwood/normal.jpg	396290	Keep	1024x1024
+assets/scans/models/driftwood/orm.jpg	170074	Keep	1024x1024
+assets/scans/models/fern/color.jpg	94181	Keep	1024x1024
+assets/scans/models/fern/mesh.glb	181264	Keep	4 meshes, 0 materials.
+assets/scans/models/fern/normal.jpg	124170	Keep	1024x1024
+assets/scans/models/fern/orm.jpg	88729	Keep	1024x1024
+assets/scans/models/fire_pit/color.jpg	271839	Keep	1024x1024
+assets/scans/models/fire_pit/mesh.glb	97220	Keep	1 meshes, 0 materials.
+assets/scans/models/fire_pit/normal.jpg	362704	Keep	1024x1024
+assets/scans/models/fire_pit/orm.jpg	159470	Keep	1024x1024
+assets/scans/models/log/color.jpg	335625	Keep	1024x1024
+assets/scans/models/log/mesh.glb	157376	Keep	1 meshes, 0 materials.
+assets/scans/models/log/normal.jpg	471231	Keep	1024x1024
+assets/scans/models/log/orm.jpg	196558	Keep	1024x1024
+assets/scans/models/roots/color.jpg	247058	Keep	1024x1024
+assets/scans/models/roots/mesh.glb	243104	Keep	1 meshes, 0 materials.
+assets/scans/models/roots/normal.jpg	561500	Keep	1024x1024
+assets/scans/models/roots/orm.jpg	215501	Keep	1024x1024
+assets/scans/models/statue/color.jpg	410809	Keep	1024x1024
+assets/scans/models/statue/mesh.glb	505784	Keep	1 meshes, 0 materials.
+assets/scans/models/statue/normal.jpg	439377	Keep	1024x1024
+assets/scans/models/statue/orm.jpg	272219	Keep	1024x1024
+assets/scans/models/stump/color.jpg	341194	Keep	1024x1024
+assets/scans/models/stump/mesh.glb	144544	Keep	1 meshes, 0 materials.
+assets/scans/models/stump/normal.jpg	511190	Keep	1024x1024
+assets/scans/models/stump/orm.jpg	205370	Keep	1024x1024
+assets/scans/models/sword/color.jpg	235305	Keep	1024x1024
+assets/scans/models/sword/mesh.glb	101600	Keep	1 meshes, 0 materials.
+assets/scans/models/sword/normal.jpg	239726	Keep	1024x1024
+assets/scans/models/sword/orm.jpg	244366	Keep	1024x1024
+assets/scans/models/treasure_chest/color.jpg	283173	Keep	1024x1024
+assets/scans/models/treasure_chest/mesh.glb	286428	Keep	1 meshes, 0 materials.
+assets/scans/models/treasure_chest/normal.jpg	302468	Keep	1024x1024
+assets/scans/models/treasure_chest/orm.jpg	280191	Keep	1024x1024
+assets/scans/models/vase/color.jpg	207579	Keep	1024x1024
+assets/scans/models/vase/mesh.glb	66180	Keep	1 meshes, 0 materials.
+assets/scans/models/vase/normal.jpg	161105	Keep	1024x1024
+assets/scans/models/vase/orm.jpg	122096	Keep	1024x1024
+assets/scans/mossy_stone/color.jpg	1574195	Keep	2048x2048
+assets/scans/mossy_stone/height.jpg	186140	Keep	1024x1024
+assets/scans/mossy_stone/normal.jpg	2096176	Keep	2048x2048
+assets/scans/mossy_stone/orm.jpg	782942	Keep	2048x2048
+assets/scans/peat/color.jpg	1444010	Keep	2048x2048
+assets/scans/peat/height.jpg	138405	Keep	1024x1024
+assets/scans/peat/normal.jpg	1780048	Keep	2048x2048
+assets/scans/peat/orm.jpg	1227047	Keep	2048x2048
+assets/scans/pebbles/color.jpg	1260274	Keep	2048x2048
+assets/scans/pebbles/height.jpg	179737	Keep	1024x1024
+assets/scans/pebbles/normal.jpg	1840241	Keep	2048x2048
+assets/scans/pebbles/orm.jpg	855980	Keep	2048x2048
+assets/scans/planks/color.jpg	751774	Keep	2048x2048
+assets/scans/planks/height.jpg	70088	Keep	1024x1024
+assets/scans/planks/normal.jpg	944394	Keep	2048x2048
+assets/scans/planks/orm.jpg	558376	Keep	2048x2048
+assets/scans/rock/color.jpg	1450775	Keep	2048x2048
+assets/scans/rock/height.jpg	101837	Keep	1024x1024
+assets/scans/rock/normal.jpg	1672861	Keep	2048x2048
+assets/scans/rock/orm.jpg	950922	Keep	2048x2048
+assets/scans/rough_wood/color.jpg	1462049	Keep	2048x2048
+assets/scans/rough_wood/height.jpg	95295	Keep	1024x1024
+assets/scans/rough_wood/normal.jpg	1148219	Keep	2048x2048
+assets/scans/rough_wood/orm.jpg	670221	Keep	2048x2048
+assets/scans/rust/color.jpg	1279343	Keep	2048x2048
+assets/scans/rust/height.jpg	135453	Keep	1024x1024
+assets/scans/rust/normal.jpg	1146479	Keep	2048x2048
+assets/scans/rust/orm.jpg	822600	Keep	2048x2048
+assets/scans/sand/color.jpg	1214224	Keep	2048x2048
+assets/scans/sand/height.jpg	79348	Keep	1024x1024
+assets/scans/sand/normal.jpg	1014580	Keep	2048x2048
+assets/scans/sand/orm.jpg	1066863	Keep	2048x2048
+assets/scans/slate_roof/color.jpg	1308539	Keep	2048x2048
+assets/scans/slate_roof/height.jpg	142843	Keep	1024x1024
+assets/scans/slate_roof/normal.jpg	1410797	Keep	2048x2048
+assets/scans/slate_roof/orm.jpg	904450	Keep	2048x2048
+assets/scans/steel/color.jpg	105113	Keep	1024x1024
+assets/scans/steel/height.jpg	136464	Keep	1024x1024
+assets/scans/steel/normal.jpg	136654	Keep	1024x1024
+assets/scans/steel/orm.jpg	107092	Keep	1024x1024
+assets/scans/thatch/color.jpg	1283581	Keep	2048x2048
+assets/scans/thatch/height.jpg	187328	Keep	1024x1024
+assets/scans/thatch/normal.jpg	2104302	Keep	2048x2048
+assets/scans/thatch/orm.jpg	1041455	Keep	2048x2048
+assets/scans/tiles/color.jpg	1458823	Keep	2048x2048
+assets/scans/tiles/height.jpg	207207	Keep	1024x1024
+assets/scans/tiles/normal.jpg	1620561	Keep	2048x2048
+assets/scans/tiles/orm.jpg	872306	Keep	2048x2048
+assets/scans/wool/color.jpg	1415845	Keep	2048x2048
+assets/scans/wool/height.jpg	478144	Keep	1024x1024
+assets/scans/wool/normal.jpg	1357033	Keep	2048x2048
+assets/scans/wool/orm.jpg	2012020	Keep	2048x2048
+assets/scenery/aurora.gdshader	809	Source
+assets/scenery/common.gdshaderinc	616	Source
+assets/scenery/fire.gdshader	1972	Source
+assets/scenery/glow.gdshader	497	Source
+assets/scenery/grain.png	157788	Keep	256x256
+assets/scenery/halo.gdshader	1035	Source
+assets/scenery/land.gdshader	5440	Source
+assets/scenery/leaf.gdshader	2266	Source
+assets/scenery/model.gdshader	1833	Source
+assets/scenery/motes.gdshader	1775	Source
+assets/scenery/portal.gdshader	708	Source
+assets/scenery/scan.gdshaderinc	2245	Source
+assets/scenery/sky.gdshader	1796	Source
+assets/scenery/solid.gdshader	4293	Source
+assets/scenery/sway.gdshader	2187	Source
+assets/scenery/wall.gdshader	2426	Source
+assets/scenery/water.gdshader	4058	Source
+assets/textures/surfaces/bone.png	222411	Keep	512x512
+assets/textures/surfaces/bone_n.png	273725	Keep	512x512
+assets/textures/surfaces/cloth.png	198182	Keep	512x512
+assets/textures/surfaces/cloth_n.png	262560	Keep	512x512
+assets/textures/surfaces/fur.png	197536	Keep	512x512
+assets/textures/surfaces/fur_n.png	386048	Keep	512x512
+assets/textures/surfaces/hair.png	103929	Keep	512x512
+assets/textures/surfaces/hair_n.png	176722	Keep	512x512
+assets/textures/surfaces/hide.png	282304	Keep	512x512
+assets/textures/surfaces/hide_n.png	471813	Keep	512x512
+assets/textures/surfaces/leather.png	309315	Keep	512x512
+assets/textures/surfaces/leather_n.png	484019	Keep	512x512
+assets/textures/surfaces/mail.png	302049	Keep	512x512
+assets/textures/surfaces/mail_n.png	195305	Keep	512x512
+assets/textures/surfaces/metal.png	360233	Keep	512x512
+assets/textures/surfaces/metal_n.png	349751	Keep	512x512
+assets/textures/surfaces/rope.png	110338	Keep	512x512
+assets/textures/surfaces/rope_n.png	351446	Keep	512x512
+assets/textures/surfaces/skin.png	157227	Keep	512x512
+assets/textures/surfaces/skin_n.png	403313	Keep	512x512
+assets/textures/surfaces/steel.png	322397	Keep	512x512
+assets/textures/surfaces/steel_n.png	222399	Keep	512x512
+assets/textures/surfaces/stone.png	190805	Keep	512x512
+assets/textures/surfaces/stone_n.png	558507	Keep	512x512
+assets/textures/surfaces/wood.png	141982	Keep	512x512
+assets/textures/surfaces/wood_n.png	196047	Keep	512x512
+data/abilities/barrow_knight/barrow_chains.tres	1120	Source
+data/abilities/barrow_knight/barrow_cleave.tres	1086	Source
+data/abilities/barrow_knight/barrow_lantern.tres	752	Source
+data/abilities/barrow_knight/barrow_verdict.tres	1373	Source
+data/abilities/barrow_knight/bloodsworn.tres	498	Source
+data/abilities/barrow_knight/bone_armor.tres	518	Source
+data/abilities/barrow_knight/bone_wall.tres	1032	Source
+data/abilities/barrow_knight/bonewhirl.tres	1100	Source
+data/abilities/barrow_knight/cairn_slam.tres	685	Source
+data/abilities/barrow_knight/chill_of_the_mound.tres	446	Source
+data/abilities/barrow_knight/cold_iron.tres	504	Source
+data/abilities/barrow_knight/crown_of_the_barrow_king.tres	752	Source
+data/abilities/barrow_knight/curse_of_the_grave.tres	525	Source
+data/abilities/barrow_knight/deathless_charge.tres	607	Source
+data/abilities/barrow_knight/deaths_toll.tres	1098	Source
+data/abilities/barrow_knight/grave_bargain.tres	629	Source
+data/abilities/barrow_knight/grave_call.tres	1112	Source
+data/abilities/barrow_knight/grave_javelin.tres	707	Source
+data/abilities/barrow_knight/grave_volley.tres	1060	Source
+data/abilities/barrow_knight/grave_warcry.tres	504	Source
+data/abilities/barrow_knight/gravebound.tres	476	Source
+data/abilities/barrow_knight/headsmans_due.tres	1094	Source
+data/abilities/barrow_knight/hollow_bash.tres	1056	Source
+data/abilities/barrow_knight/hungering_blade.tres	620	Source
+data/abilities/barrow_knight/leeching_strike.tres	1063	Source
+data/abilities/barrow_knight/long_shackle.tres	496	Source
+data/abilities/barrow_knight/marrow_rend.tres	1101	Source
+data/abilities/barrow_knight/raise_thrall.tres	588	Source
+data/abilities/barrow_knight/rot_field.tres	1084	Source
+data/abilities/barrow_knight/shroud_of_the_barrow.tres	657	Source
+data/abilities/barrow_knight/unquiet_rest.tres	674	Source
+data/abilities/barrow_knight/wights_grasp.tres	738	Source
+data/abilities/ogham_seer/barkskin_ward.tres	1061	Source
+data/abilities/ogham_seer/birch_blessing.tres	544	Source
+data/abilities/ogham_seer/blackthorn_staff.tres	678	Source
+data/abilities/ogham_seer/cairn_burst.tres	589	Source
+data/abilities/ogham_seer/deep_pouch.tres	436	Source
+data/abilities/ogham_seer/dust_scatter.tres	1086	Source
+data/abilities/ogham_seer/elder_grove.tres	496	Source
+data/abilities/ogham_seer/gravel_storm.tres	759	Source
+data/abilities/ogham_seer/grind.tres	1026	Source
+data/abilities/ogham_seer/grove_circle.tres	1097	Source
+data/abilities/ogham_seer/hawthorn_hedge.tres	800	Source
+data/abilities/ogham_seer/hawthorn_hex.tres	543	Source
+data/abilities/ogham_seer/ley_line.tres	578	Source
+data/abilities/ogham_seer/menhir_shot.tres	1154	Source
+data/abilities/ogham_seer/pebble_shot.tres	1186	Source
+data/abilities/ogham_seer/raise_ogham_stone.tres	1479	Source
+data/abilities/ogham_seer/return_from_the_mound.tres	1076	Source
+data/abilities/ogham_seer/root_sweep.tres	746	Source
+data/abilities/ogham_seer/rootbind.tres	583	Source
+data/abilities/ogham_seer/rowan_ward.tres	1087	Source
+data/abilities/ogham_seer/rowans_shelter.tres	498	Source
+data/abilities/ogham_seer/sacred_grove.tres	782	Source
+data/abilities/ogham_seer/sap_blessing.tres	510	Source
+data/abilities/ogham_seer/seed_pebble.tres	764	Source
+data/abilities/ogham_seer/stonehide.tres	565	Source
+data/abilities/ogham_seer/stones_silence.tres	1094	Source
+data/abilities/ogham_seer/swift_sling.tres	455	Source
+data/abilities/ogham_seer/thorn_sling.tres	745	Source
+data/abilities/ogham_seer/thornquake.tres	1081	Source
+data/abilities/ogham_seer/walking_grove.tres	1164	Source
+data/abilities/ogham_seer/wayfinder_stone.tres	593	Source
+data/abilities/ogham_seer/willow_step.tres	1096	Source
+data/abilities/stormcaller/ball_lightning.tres	832	Source
+data/abilities/stormcaller/breaker.tres	719	Source
+data/abilities/stormcaller/brine_lance.tres	692	Source
+data/abilities/stormcaller/call_the_thunderhead.tres	1297	Source
+data/abilities/stormcaller/conductor.tres	490	Source
+data/abilities/stormcaller/downpour.tres	686	Source
+data/abilities/stormcaller/drench.tres	883	Source
+data/abilities/stormcaller/fog_bank.tres	565	Source
+data/abilities/stormcaller/gale_runner.tres	465	Source
+data/abilities/stormcaller/hammerfall.tres	989	Source
+data/abilities/stormcaller/hanging_storm.tres	1070	Source
+data/abilities/stormcaller/lightning_bolt.tres	928	Source
+data/abilities/stormcaller/maelstrom.tres	932	Source
+data/abilities/stormcaller/rain_ward.tres	906	Source
+data/abilities/stormcaller/riptide.tres	929	Source
+data/abilities/stormcaller/skyspear.tres	957	Source
+data/abilities/stormcaller/squall_hex.tres	525	Source
+data/abilities/stormcaller/squall_step.tres	720	Source
+data/abilities/stormcaller/static.tres	564	Source
+data/abilities/stormcaller/static_arc.tres	927	Source
+data/abilities/stormcaller/storm_mantle.tres	1033	Source
+data/abilities/stormcaller/stormborn.tres	478	Source
+data/abilities/stormcaller/stormcharged_skin.tres	552	Source
+data/abilities/stormcaller/thunder_fist.tres	681	Source
+data/abilities/stormcaller/thunderbird_form.tres	704	Source
+data/abilities/stormcaller/thunderclap.tres	882	Source
+data/abilities/stormcaller/tidal_surge.tres	911	Source
+data/abilities/stormcaller/tide_barrier.tres	907	Source
+data/abilities/stormcaller/tidecaller.tres	505	Source
+data/abilities/stormcaller/undertow.tres	780	Source
+data/abilities/stormcaller/waterspout.tres	745	Source
+data/classes/barrow_knight.tres	1678	Source
+data/classes/ogham_seer.tres	1929	Source
+data/classes/stormcaller.tres	1838	Source
+data/cosmetics/catalog.tres	12388	Source
+data/cosmetics/creation.tres	1164	Source
+data/difficulty/marks.tres	1833	Source
+data/dungeons/saltgrave/bosses/brannoc.tres	1747	Source
+data/dungeons/saltgrave/bosses/hrafnkel.tres	2303	Source
+data/dungeons/saltgrave/bosses/morrigh.tres	1937	Source
+data/dungeons/saltgrave/dungeon.tres	1338	Source
+data/dungeons/saltgrave/loot.tres	1096	Source
+data/dungeons/wispmire/bog.tres	475	Source
+data/enemies/aurochs_calf.tres	683	Source
+data/enemies/barrow_skeleton.tres	742	Source
+data/enemies/barrow_wight.tres	751	Source
+data/enemies/drowned_huscarl.tres	758	Source
+data/enemies/ebbwalker_captain.tres	717	Source
+data/enemies/ebbwalker_harpooner.tres	712	Source
+data/enemies/ebbwalker_raider.tres	894	Source
+data/enemies/ebbwalker_tidecaller.tres	773	Source
+data/enemies/grave_hands.tres	523	Source
+data/enemies/harpoon_chain.tres	520	Source
+data/enemies/hunt_ghost.tres	686	Source
+data/enemies/huscarl_shieldbearer.tres	796	Source
+data/enemies/kelp_strangler.tres	724	Source
+data/enemies/moor_wolf.tres	695	Source
+data/enemies/runeward_sentinel.tres	768	Source
+data/enemies/saltwyrm_hatchling.tres	725	Source
+data/enemies/skerry_crab.tres	713	Source
+data/enemies/soul_urn.tres	516	Source
+data/enemies/storm_aurochs.tres	709	Source
+data/enemies/wight_keener.tres	689	Source
+data/hub/runewick.tres	2766	Source
+data/party/barrow_thrall.tres	572	Source
+data/party/mender.tres	504	Source
+data/party/shieldbearer.tres	586	Source
+data/party/striker.tres	486	Source
+data/party_buffs/birch_blessing.tres	495	Source
+data/party_buffs/curse_of_the_grave.tres	519	Source
+data/party_buffs/grave_warcry.tres	462	Source
+data/party_buffs/hawthorn_hex.tres	522	Source
+data/party_buffs/sap_blessing.tres	458	Source
+data/party_buffs/squall_hex.tres	490	Source
+data/progression/progression.tres	225	Source
+data/runes/rune_table.tres	4330	Source
+data/scenery/models/axe.tres	286	Source
+data/scenery/models/barrel.tres	289	Source
+data/scenery/models/basket.tres	289	Source
+data/scenery/models/boulders.tres	291	Source
+data/scenery/models/bucket.tres	289	Source
+data/scenery/models/candlestick.tres	294	Source
+data/scenery/models/chest_wood.tres	293	Source
+data/scenery/models/cliff_ledge.tres	294	Source
+data/scenery/models/cliff_tall.tres	294	Source
+data/scenery/models/crags.tres	288	Source
+data/scenery/models/driftwood.tres	292	Source
+data/scenery/models/fern.tres	287	Source
+data/scenery/models/fire_pit.tres	291	Source
+data/scenery/models/log.tres	286	Source
+data/scenery/models/roots.tres	288	Source
+data/scenery/models/statue.tres	289	Source
+data/scenery/models/stump.tres	288	Source
+data/scenery/models/sword.tres	288	Source
+data/scenery/models/treasure_chest.tres	297	Source
+data/scenery/models/vase.tres	287	Source
+data/scenery/runewick.tres	784	Source
+data/scenery/saltgrave_camp.tres	773	Source
+data/scenery/saltgrave_causeway.tres	761	Source
+data/scenery/saltgrave_cave.tres	765	Source
+data/scenery/saltgrave_cove.tres	785	Source
+data/scenery/saltgrave_hall.tres	764	Source
+data/scenery/saltgrave_headland.tres	777	Source
+data/scenery/saltgrave_morrigh.tres	762	Source
+data/scenery/saltgrave_reef.tres	757	Source
+data/scenery/saltgrave_ship.tres	763	Source
+data/scenery/saltgrave_stair.tres	756	Source
+data/scenery/saltgrave_tomb.tres	765	Source
+data/scenery/stuff/bark.tres	354	Source
+data/scenery/stuff/bone.tres	359	Source
+data/scenery/stuff/bronze.tres	355	Source
+data/scenery/stuff/cloth.tres	353	Source
+data/scenery/stuff/cobbles.tres	357	Source
+data/scenery/stuff/flags.tres	359	Source
+data/scenery/stuff/gold.tres	351	Source
+data/scenery/stuff/hay.tres	354	Source
+data/scenery/stuff/iron.tres	357	Source
+data/scenery/stuff/land_grass.tres	355	Source
+data/scenery/stuff/peat.tres	354	Source
+data/scenery/stuff/pebbles.tres	357	Source
+data/scenery/stuff/planks.tres	358	Source
+data/scenery/stuff/rock.tres	358	Source
+data/scenery/stuff/rope.tres	353	Source
+data/scenery/stuff/sand.tres	351	Source
+data/scenery/stuff/shingles.tres	360	Source
+data/scenery/stuff/stone.tres	356	Source
+data/scenery/stuff/tiles.tres	355	Source
+data/scenery/stuff/wall_blocks.tres	359	Source
+data/scenery/stuff/wall_dry.tres	360	Source
+data/scenery/stuff/wall_mossy.tres	363	Source
+data/scenery/stuff/wax.tres	350	Source
+data/scenery/stuff/wood.tres	364	Source
+data/scenery/training_yard.tres	784	Source
+data/scenery/wispmire.tres	783	Source
+data/scenery/wispmire_court.tres	773	Source
+data/scenery/wispmire_pool.tres	784	Source
+data/scenery/wispmire_ring.tres	778	Source
+data/tuning/barrow_knight_tuning.tres	227	Source
+data/tuning/camera_tuning.tres	588	Source
+data/tuning/combat_tuning.tres	273	Source
+data/tuning/feel_tuning.tres	524	Source
+data/tuning/group_roles.tres	334	Source
+data/tuning/loadout_tuning.tres	208	Source
+data/tuning/ogham_seer_tuning.tres	289	Source
+data/tuning/spender_tuning.tres	208	Source
+data/ui/ability_art.tres	17975	Source
+data/ui/settings_tuning.tres	216	Source
+data/ui/tutorial.tres	2869	Source
+data/zones/cairnmoor/events/carve_waystones.tres	767	Source
+data/zones/cairnmoor/events/drive_to_sea.tres	642	Source
+data/zones/cairnmoor/events/retake_shieling.tres	665	Source
+data/zones/cairnmoor/events/shieling_raid.tres	814	Source
+data/zones/cairnmoor/events/storm_aurochs.tres	692	Source
+data/zones/cairnmoor/zone.tres	801	Source
+docs/screenshots/cairnmoor/moor_arrival.jpg	147603	Keep	1600x900
+docs/screenshots/cairnmoor/moor_retake.jpg	166674	Keep	1600x900
+docs/screenshots/cairnmoor/moor_shieling_raid.jpg	176747	Keep	1600x900
+docs/screenshots/cairnmoor/moor_storm_aurochs.jpg	180018	Keep	1600x900
+docs/screenshots/cairnmoor/moor_waystones.jpg	165325	Keep	1600x900
+docs/screenshots/cairnmoor/moor_wreck_point.jpg	168666	Keep	1600x900
+docs/screenshots/cosmetics/bare_head.jpg	180398	Keep	1600x900
+docs/screenshots/cosmetics/knight.jpg	73335	Keep	1600x900
+docs/screenshots/cosmetics/lineup.jpg	72518	Keep	1600x900
+docs/screenshots/cosmetics/name_error.jpg	75501	Keep	1600x900
+docs/screenshots/cosmetics/seer.jpg	73959	Keep	1600x900
+docs/screenshots/cosmetics/wardrobe.jpg	197665	Keep	1600x900
+docs/screenshots/models/brannoc_harpoon_throw.jpg	75886	Keep	1600x900
+docs/screenshots/models/brannoc_harpoon_windup.jpg	65577	Keep	1600x900
+docs/screenshots/models/brannoc_hullsmash_windup.jpg	75313	Keep	1600x900
+docs/screenshots/models/brannoc_idle.jpg	83095	Keep	1600x900
+docs/screenshots/models/brannoc_undertow.jpg	85900	Keep	1600x900
+docs/screenshots/models/brannoc_wreck_toss.jpg	71728	Keep	1600x900
+docs/screenshots/models/classes_casting.jpg	61551	Keep	1600x900
+docs/screenshots/models/classes_rest.jpg	63389	Keep	1600x900
+docs/screenshots/models/hrafnkel_blade_windup.jpg	59651	Keep	1600x900
+docs/screenshots/models/hrafnkel_idle.jpg	56822	Keep	1600x900
+docs/screenshots/models/hrafnkel_stormbrand.jpg	66989	Keep	1600x900
+docs/screenshots/models/hrafnkel_tidal_crown.jpg	70677	Keep	1600x900
+docs/screenshots/models/morrigh_devour_close.jpg	64543	Keep	1600x900
+docs/screenshots/models/morrigh_devour_early.jpg	75376	Keep	1600x900
+docs/screenshots/models/morrigh_devour_late.jpg	76479	Keep	1600x900
+docs/screenshots/models/morrigh_idle.jpg	50722	Keep	1600x900
+docs/screenshots/models/trash_ebbwalkers_tells.jpg	96819	Keep	1600x900
+docs/screenshots/models/trash_lineup.jpg	87675	Keep	1600x900
+docs/screenshots/models/trash_lineup_tells.jpg	87730	Keep	1600x900
+icon.svg	419	Keep
+scenes/bog_yard.tscn	181	Source
+scenes/cairnmoor.tscn	186	Source
+scenes/character_creation.tscn	195	Source
+scenes/character_select.tscn	191	Source
+scenes/runewick.tscn	182	Source
+scenes/saltgrave_barrow.tscn	203	Source
+scenes/training_yard.tscn	193	Source
+scenes/wispmire_hollow.tscn	201	Source
+scripts/bosses/boss_base.gd	10009	Source
+scripts/bosses/boss_data.gd	825	Source
+scripts/bosses/brannoc.gd	9118	Source
+scripts/bosses/hrafnkel.gd	21231	Source
+scripts/bosses/morrigh.gd	8097	Source
+scripts/combat/ability_data.gd	5314	Source
+scripts/combat/aura_set.gd	1582	Source
+scripts/combat/ball_lightning.gd	2233	Source
+scripts/combat/barrow_knight_combat.gd	29606	Source
+scripts/combat/barrow_knight_tuning.gd	3550	Source
+scripts/combat/chain_logic.gd	3160	Source
+scripts/combat/class_combat.gd	28099	Source
+scripts/combat/class_data.gd	3245	Source
+scripts/combat/combat_tuning.gd	5347	Source
+scripts/combat/cooldown_tracker.gd	1549	Source
+scripts/combat/electrified_puddle.gd	1676	Source
+scripts/combat/ground_zone.gd	3764	Source
+scripts/combat/group_buffs.gd	3134	Source
+scripts/combat/group_roles_tuning.gd	1107	Source
+scripts/combat/hawthorn_hedge.gd	1887	Source
+scripts/combat/hit_info.gd	922	Source
+scripts/combat/loadout.gd	8628	Source
+scripts/combat/loadout_book.gd	1300	Source
+scripts/combat/loadout_tuning.gd	7657	Source
+scripts/combat/ogham_seer_combat.gd	35536	Source
+scripts/combat/ogham_seer_tuning.gd	2857	Source
+scripts/combat/party_buff_data.gd	1875	Source
+scripts/combat/rune_slate.gd	1886	Source
+scripts/combat/shield_math.gd	351	Source
+scripts/combat/spender_tuning.gd	4710	Source
+scripts/combat/stormcaller_combat.gd	32589	Source
+scripts/combat/threat_math.gd	1392	Source
+scripts/combat/threat_table.gd	3661	Source
+scripts/combat/zone_look.gd	7215	Source
+scripts/core/character_store.gd	4059	Source
+scripts/core/fx.gd	18563	Source
+scripts/core/game.gd	22780	Source
+scripts/core/greybox.gd	3444	Source
+scripts/core/input_setup.gd	13425	Source
+scripts/core/save_file.gd	2545	Source
+scripts/core/settings.gd	6797	Source
+scripts/core/settings_data.gd	6045	Source
+scripts/core/settings_tuning.gd	3578	Source
+scripts/core/telegraph.gd	9904	Source
+scripts/cosmetics/character_look.gd	5087	Source
+scripts/cosmetics/cosmetic_catalog.gd	2056	Source
+scripts/cosmetics/cosmetic_collection.gd	2017	Source
+scripts/cosmetics/cosmetic_item.gd	1750	Source
+scripts/cosmetics/cosmetics.gd	5404	Source
+scripts/cosmetics/creation_options.gd	1237	Source
+scripts/dungeon/barrow_pieces.gd	478	Source
+scripts/dungeon/blowhole.gd	2213	Source
+scripts/dungeon/bog/bog_controller.gd	4075	Source
+scripts/dungeon/bog/bog_rules.gd	1838	Source
+scripts/dungeon/bog/bog_tuning.gd	1313	Source
+scripts/dungeon/bog/clear_patch.gd	1243	Source
+scripts/dungeon/bog/fog_area.gd	504	Source
+scripts/dungeon/bog/ground_tag.gd	1531	Source
+scripts/dungeon/bog/mire_grip.gd	997	Source
+scripts/dungeon/dungeon_data.gd	3626	Source
+scripts/dungeon/dungeon_run.gd	19534	Source
+scripts/dungeon/grave.gd	4139	Source
+scripts/dungeon/harpoon_chain.gd	2102	Source
+scripts/dungeon/hungry_glyph.gd	1390	Source
+scripts/dungeon/interactable.gd	2038	Source
+scripts/dungeon/loot_roller.gd	6317	Source
+scripts/dungeon/loot_table.gd	1940	Source
+scripts/dungeon/marks/affix_director.gd	4681	Source
+scripts/dungeon/marks/mark_ladder.gd	4205	Source
+scripts/dungeon/ogham_stone.gd	2255	Source
+scripts/dungeon/pack.gd	7983	Source
+scripts/dungeon/pack_roll.gd	985	Source
+scripts/dungeon/portal.gd	2943	Source
+scripts/dungeon/route_gate.gd	2139	Source
+scripts/dungeon/route_switch.gd	1618	Source
+scripts/dungeon/rune_pickup.gd	1011	Source
+scripts/dungeon/runestone.gd	5402	Source
+scripts/dungeon/saltgrave_feats.gd	974	Source
+scripts/dungeon/shelter_check.gd	481	Source
+scripts/dungeon/social_aggro.gd	573	Source
+scripts/dungeon/start_picker.gd	1274	Source
+scripts/dungeon/stone_circle.gd	2767	Source
+scripts/dungeon/water_zone.gd	2856	Source
+scripts/dungeon/wreckage.gd	2645	Source
+scripts/enemies/enemy.gd	13655	Source
+scripts/enemies/enemy_base.gd	19749	Source
+scripts/enemies/enemy_data.gd	2383	Source
+scripts/enemies/training_dummy.gd	1763	Source
+scripts/enemies/unstick.gd	895	Source
+scripts/feel/feel.gd	2429	Source
+scripts/feel/feel_tuning.gd	1688	Source
+scripts/feel/sfx.gd	1508	Source
+scripts/hub/hub_data.gd	1308	Source
+scripts/hub/hub_portal.gd	847	Source
+scripts/hub/hub_station.gd	1767	Source
+scripts/hub/hub_weekly_board.gd	2290	Source
+scripts/hub/hub_window.gd	4704	Source
+scripts/hub/meter_board.gd	2893	Source
+scripts/hub/meter_board_sign.gd	4597	Source
+scripts/hub/shop.gd	2477	Source
+scripts/hub/trader_figure.gd	485	Source
+scripts/hub/vendor_stall.gd	5289	Source
+scripts/hub/workshop.gd	5549	Source
+scripts/hub/workshop_bench.gd	5252	Source
+scripts/items/bag.gd	1415	Source
+scripts/items/equipment.gd	3480	Source
+scripts/items/recipe_book.gd	2919	Source
+scripts/items/rune_fusion.gd	7367	Source
+scripts/items/rune_table.gd	1463	Source
+scripts/levels/bog_yard.gd	4442	Source
+scripts/levels/cairnmoor.gd	9525	Source
+scripts/levels/carving_bench.gd	1431	Source
+scripts/levels/class_stone.gd	1992	Source
+scripts/levels/group_drill.gd	3997	Source
+scripts/levels/mark_stone.gd	2400	Source
+scripts/levels/mirror.gd	1376	Source
+scripts/levels/runewick.gd	8345	Source
+scripts/levels/saltgrave_barrow.gd	16038	Source
+scripts/levels/saltgrave_starts.gd	13424	Source
+scripts/levels/training_ally.gd	3331	Source
+scripts/levels/training_tutorial.gd	10561	Source
+scripts/levels/training_yard.gd	5652	Source
+scripts/levels/weekly_board.gd	1851	Source
+scripts/levels/wispmire_hollow.gd	5555	Source
+scripts/models/barrow_prop_model.gd	3004	Source
+scripts/models/brannoc_model.gd	6602	Source
+scripts/models/character_model.gd	8450	Source
+scripts/models/class_model.gd	16239	Source
+scripts/models/devour_vortex.gd	4516	Source
+scripts/models/dummy_model.gd	2405	Source
+scripts/models/hrafnkel_model.gd	3163	Source
+scripts/models/humanoid_model.gd	5619	Source
+scripts/models/morrigh_model.gd	4588	Source
+scripts/models/overload_ball.gd	7606	Source
+scripts/models/rigged_boss_model.gd	5231	Source
+scripts/models/rigged_trash_model.gd	3344	Source
+scripts/models/surfaces.gd	1962	Source
+scripts/models/sway.gd	1134	Source
+scripts/models/trash_model.gd	13883	Source
+scripts/net/net.gd	33231	Source
+scripts/net/net_aura_set.gd	2327	Source
+scripts/net/net_codec.gd	3372	Source
+scripts/net/net_registry.gd	1478	Source
+scripts/net/net_things.gd	4572	Source
+scripts/net/party.gd	1668	Source
+scripts/net/party_panel.gd	3169	Source
+scripts/net/remote_player.gd	6949	Source
+scripts/party/party_bot.gd	10610	Source
+scripts/party/party_bot_data.gd	1610	Source
+scripts/player/air_motion.gd	592	Source
+scripts/player/camera_framing.gd	2471	Source
+scripts/player/camera_tuning.gd	1864	Source
+scripts/player/player.gd	34054	Source
+scripts/player/target_selector.gd	7304	Source
+scripts/progression/progression_tuning.gd	3139	Source
+scripts/progression/weekly_goals.gd	9544	Source
+scripts/scenery/fire_light.gd	616	Source
+scripts/scenery/mood_path.gd	2405	Source
+scripts/scenery/props.gd	63715	Source
+scripts/scenery/runes.gd	2973	Source
+scripts/scenery/runewick_scenery.gd	23003	Source
+scripts/scenery/saltgrave_scenery.gd	39036	Source
+scripts/scenery/saltgrave_starts_scenery.gd	39647	Source
+scripts/scenery/scenery.gd	26808	Source
+scripts/scenery/scenery_air.gd	561	Source
+scripts/scenery/scenery_mood.gd	2009	Source
+scripts/scenery/scenery_stuff.gd	1017	Source
+scripts/scenery/sculpt.gd	34735	Source
+scripts/scenery/wispmire_scenery.gd	33263	Source
+scripts/scenery/yard_scenery.gd	13639	Source
+scripts/tutorial/tutorial_data.gd	1451	Source
+scripts/tutorial/tutorial_tracker.gd	2355	Source
+scripts/ui/ability_art.gd	1181	Source
+scripts/ui/ability_icon.gd	6162	Source
+scripts/ui/ability_tile.gd	7300	Source
+scripts/ui/carving_panel.gd	7991	Source
+scripts/ui/character_creation.gd	6961	Source
+scripts/ui/character_select.gd	5280	Source
+scripts/ui/character_stage.gd	1810	Source
+scripts/ui/event_tracker.gd	4363	Source
+scripts/ui/frame_rate_label.gd	2054	Source
+scripts/ui/game_window.gd	3190	Source
+scripts/ui/hud.gd	35327	Source
+scripts/ui/loadout_screen.gd	25600	Source
+scripts/ui/nameplate.gd	651	Source
+scripts/ui/recipe_book_panel.gd	1217	Source
+scripts/ui/settings_menu.gd	18770	Source
+scripts/ui/wardrobe_panel.gd	4700	Source
+scripts/ui/weekly_panel.gd	5817	Source
+scripts/zone/event_enemy.gd	1405	Source
+scripts/zone/event_site.gd	8098	Source
+scripts/zone/event_structure.gd	1702	Source
+scripts/zone/zone_data.gd	2226	Source
+scripts/zone/zone_director.gd	10223	Source
+scripts/zone/zone_event_data.gd	2360	Source
+scripts/zone/zone_event_logic.gd	5069	Source
+scripts/zone/zone_rules.gd	2399	Source
+scripts/zone/zone_shelter.gd	307	Source
+scripts/zone/zone_weather.gd	1093	Source
+specs/hollow-courts/vow-marks.json	5511	Source
+specs/hollow-courts/vow-marks.png	32629	Reference	1800x1000
+tests/autotest_ability_screen_video.gd	11803	Source
+tests/autotest_balance.gd	2438	Source
+tests/autotest_bog.gd	6480	Source
+tests/autotest_bosses.gd	6675	Source
+tests/autotest_bt10.gd	15289	Source
+tests/autotest_builds.gd	12644	Source
+tests/autotest_chainpull.gd	2350	Source
+tests/autotest_characters.gd	6766	Source
+tests/autotest_classes.gd	11646	Source
+tests/autotest_controls.gd	10481	Source
+tests/autotest_coop.gd	9390	Source
+tests/autotest_coop_boss.gd	9334	Source
+tests/autotest_coop_exit.gd	2606	Source
+tests/autotest_coop_full.gd	3361	Source
+tests/autotest_coop_moor.gd	4019	Source
+tests/autotest_cosmetics.gd	7102	Source
+tests/autotest_dungeon.gd	6357	Source
+tests/autotest_dungeon_video.gd	688	Source
+tests/autotest_fixes.gd	3195	Source
+tests/autotest_group.gd	9525	Source
+tests/autotest_group_boss.gd	2436	Source
+tests/autotest_group_moves.gd	12280	Source
+tests/autotest_heroes.gd	8020	Source
+tests/autotest_hub.gd	7828	Source
+tests/autotest_mana.gd	1804	Source
+tests/autotest_marks.gd	3387	Source
+tests/autotest_models.gd	9646	Source
+tests/autotest_moor.gd	8043	Source
+tests/autotest_pool.gd	4653	Source
+tests/autotest_queue.gd	1583	Source
+tests/autotest_scenery.gd	10056	Source
+tests/autotest_settings.gd	4580	Source
+tests/autotest_spender_video.gd	11175	Source
+tests/autotest_spenders.gd	17805	Source
+tests/autotest_starts.gd	10400	Source
+tests/autotest_tutorial.gd	4689	Source
+tests/autotest_unwriting.gd	1652	Source
+tests/autotest_weekly.gd	3608	Source
+tests/autotest_yard.gd	1583	Source
+tests/autotest_yard_video.gd	3081	Source
+tests/class_bot.gd	4803	Source
+tests/fake_friend.gd	1632	Source
+tests/run_tests.gd	1363	Source
+tests/scenery_shots.json	3280	Source
+tests/smart_bot.gd	5659	Source
+tests/spender_video.json	13620	Source
+tests/unit_tests.gd	106843	Source
+tools/blender/brannoc.py	22625	Source
+tools/blender/ebbwalker_raider.py	26890	Source
+tools/blender/figure.py	20174	Source
+tools/blender/heroes.py	41745	Source
+tools/blender/hrafnkel.py	23275	Source
+tools/blender/kit.py	27959	Source
+tools/blender/knight_body.py	17711	Source
+tools/blender/leaf_cards.py	10910	Source
+tools/blender/morrigh.py	21031	Source
+tools/blender/scan_props.py	4608	Source
+tools/blender/seer_body.py	21846	Source
+tools/blender/storm_body.py	30291	Source
+tools/fetch_scans.py	6198	Source
+tools/make_ability_files.py	6449	Source
+tools/make_cosmetics_files.py	7326	Source
+tools/make_enemy_files.py	3967	Source
+tools/make_knight_seer_abilities.py	10268	Source
+tools/make_scenery_grain.py	1277	Source
+tools/make_sounds.py	5689	Source
+tools/make_surfaces.py	8912	Source
+tools/scan_imports.py	1159	Source
+tools/scans.json	6103	Source

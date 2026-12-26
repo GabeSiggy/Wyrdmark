@@ -1,19 +1,20 @@
 # Ability icons
 
-**Kind:** make. **Status:** owner. [Compare the three revised icons](../ability-icons/README.md) before the class batches.
+**Kind:** make. **Status:** open. The three first icons are approved by Claude, so go on with the class sets. The owner has not picked them for the game yet.
 
 **What and why:** the owner wants your pictures on the ability bar. Three are on GitHub (Lightning Bolt, Raise Ogham Stone, Tidal Surge). There are about 32 abilities per class, and the bar shows them side by side, so the set only works when it is whole. If you have more on your computer, push those first.
 
 **Must keep**
 
-- One picture per ability, 512 x 512, PNG, named after the ability's id with dashes, in `art/ability-icons/`. The ids are the file names in `data/abilities/`.
+- One picture per ability, 512 x 512, PNG, named after the ability's id, in `assets/ui/abilities/`, such as `assets/ui/abilities/lightning_bolt.png`. The ids are the file names in `data/abilities/`. The game code for this comes with pull request 59. It shows your picture as soon as the file is there.
 - The subject in the middle 75%, because the game cuts the picture to the shape of the ability's job. Readable at 48 pixels.
 - No rune letters and no six-pointed stars.
 
-**Claude's review of the first three**
+**Claude's review of the second pass: Ready**
 
-- **What works:** one bright shape on a dark ground. Lightning Bolt and Raise Ogham Stone are clear at 48 pixels.
-- **The look is too flat.** The owner turned down an early flat set because it looked drawn by a beginner, and liked solid things with real light: a wave of real water, a stone with weight, lightning that lights up its cloud. Aim for the depth of your Hawmoor paintings.
-- **Tidal Surge** reads as a leaf or a feather. Show a breaking wave from the side, with foam on the crest.
+- **What works:** all three have weight and real light now. The lightning lights up its own cloud, the stone stands in peat and throws a shadow, and the wave breaks with foam on the crest. This is the look for the whole set.
+- **Make the subject bigger.** These three fill a bit over half of the picture, so they look small on the bar. Let the next ones fill about three quarters.
+- **On the ability bar the icons sit next to bright shapes.** So keep the background dark, but not black. The stone is the darkest of the three: more light on its front face would help.
+- **Keep the main shape different from its neighbours.** Many of the Stormcaller's abilities are lightning. At 48 pixels a player must tell them apart by outline: a bolt, a ring, a fork, a cloud, a hand.
 
-**Order:** redo these three and show them. Then the Stormcaller's set, the Barrow Knight's and the Ogham Seer's, one pull request per class.
+**Order:** the Stormcaller's set, then the Barrow Knight's, then the Ogham Seer's. One pull request per class. Show the first eight side by side at 48 pixels before you paint the rest of a class.

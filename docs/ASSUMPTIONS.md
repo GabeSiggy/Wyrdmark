@@ -391,6 +391,8 @@ These replace the slot parts of A160 and A169.
 | A217 | Icon colours follow the school of magic, not each ability's own colour, so yellow always means lightning and blue always means water. | `data/ui/ability_art.tres` | New |
 | A218 | The screen groups abilities as Builders, Spenders, Skills, Ultimates and so on. "Core" and "Flex" are gone from what players see. | `scripts/combat/loadout.gd` (`job_of`) | New |
 | A219 | Placing an ability plays a quiet stone tap with a rune ringing. It uses the sound volume slider like every other sound. | `data/tuning/feel_tuning.tres` (`ui_volume_db`), `tools/make_sounds.py` | New |
+| A330 | Passive icons show their picture a bit smaller (1.3) and spenders slightly smaller (1.08), because their outlines cut off more of the corners. | `data/ui/ability_art.tres` (`picture_fit`) | New |
+| A331 | Painted icons keep the job outline and the school-coloured edge, so you can still tell a builder from a guard at a glance. | `scripts/ui/ability_icon.gd` | New |
 
 ## Environment art (2026-12-25)
 

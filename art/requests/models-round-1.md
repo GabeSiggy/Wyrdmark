@@ -1,6 +1,6 @@
 # Models, round 1: the changes from your review
 
-**Kind:** make. **Status:** answered. Review the three Wispmire submissions together before marking this done.
+**Kind:** make. **Status:** open for the two last details. The three Wispmire submissions are in the game files. Claude's answer: [Wispmire](../feedback/wispmire.md).
 
 **What and why:** your own review, [all models](../feedback/all-models.md), listed what to change on the characters and weapons. This puts those points in order. Make the parts one at a time, one pull request each, so a finished part can go into the game while you work on the next.
 
@@ -8,9 +8,9 @@
 
 **Your part, in this order**
 
-1. **The two Wispmire reworks:** Changeling and Thornknight.
-2. **The Thrall's stake,** the first fix of that group.
-3. **The other small fixes** on the Wispmire creatures.
+1. Done: the Wispmire creatures.
+2. **The storm staff's cloud,** from [your own review](../feedback/models-claude.md): sink the last three puffs into the mass and end it in a wisp.
+3. **The grave glaive:** open a thin strip of air along the ghost edge, so it can't be mistaken for the cleaver.
 
 **Must keep**
 
