@@ -393,7 +393,6 @@ These replace the slot parts of A160 and A169.
 | A219 | Placing an ability plays a quiet stone tap with a rune ringing. It uses the sound volume slider like every other sound. | `data/tuning/feel_tuning.tres` (`ui_volume_db`), `tools/make_sounds.py` | New |
 | A330 | Passive icons show their picture a bit smaller (1.3) and spenders slightly smaller (1.08), because their outlines cut off more of the corners. | `data/ui/ability_art.tres` (`picture_fit`) | New |
 | A331 | Painted icons keep the job outline and the school-coloured edge, so you can still tell a builder from a guard at a glance. | `scripts/ui/ability_icon.gd` | New |
-| A332 | Painted icons stay switched off until the set is complete, because a few pictures among many drawings look unfinished on the bar. | `data/ui/ability_art.tres` (`show_pictures`) | New |
 
 ## Environment art (2026-12-25)
 

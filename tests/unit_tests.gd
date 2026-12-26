@@ -586,7 +586,8 @@ func test_u23_ability_pictures() -> void:
 			poor.append(f)
 	check(strays.is_empty(), "U23 every picture is a png or jpg named after an ability's id %s" % [strays])
 	check(poor.is_empty(), "U23 every picture is square, at least 256 wide, and has smaller copies %s" % [poor])
-	check(art.picture(&"lightning_bolt") != null, "U23 Lightning Bolt has a picture")
+	var missing := known.keys().filter(func(id: String) -> bool: return art.picture(id) == null)
+	check(missing.is_empty(), "U23 every ability has a picture %s" % [missing])
 	check(art.picture(&"not_an_ability") == null, "U23 an ability without a picture falls back to its drawing")
 	art.show_pictures = false
 	check(art.picture(&"lightning_bolt") == null, "U24 with pictures switched off, every ability shows its drawing")
