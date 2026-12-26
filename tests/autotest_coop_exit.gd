@@ -8,6 +8,13 @@ func in_scene(path: String) -> bool:
 	return Net.current_scene_path() == path and Net.local_player() != null
 
 
+func bell_look() -> int:
+	for g in get_tree().get_nodes_in_group(&"dungeon_gates"):
+		if (g as DungeonGate).dungeon_id == &"saltgrave":
+			return (g as DungeonGate).look
+	return -1
+
+
 ## Opens the menu and clicks Exit to hub twice, checking that the first click only warned.
 func click_exit() -> void:
 	var before := Net.current_scene_path()
@@ -41,8 +48,13 @@ func go_host() -> void:
 	Game.go_to_training_yard()
 	check(await wait_until(func() -> bool: return Net.roster.size() == 2, 20.0), "the friend joined again")
 	await wait(2.0)
+	Game.unlocked_marks[&"saltgrave"] = 7
+	Game.picked_mark = 6
 	await click_exit()
 	check(await wait_until(func() -> bool: return in_scene(Game.RUNEWICK), 10.0), "S26 the leader is in Runewick")
+	await wait(3.0)
+	(get_tree().get_first_node_in_group(&"mark_stones") as MarkStone).interact(Net.local_player())
+	check(Game.picked_mark == 7, "H27 the leader picks Mark 7")
 	await wait(2.0)
 	check(Net.roster.size() == 2, "S26 the party is still together")
 	Game.go_to_dungeon(0)
@@ -62,6 +74,11 @@ func go_friend() -> void:
 	check(await wait_until(func() -> bool: return in_scene(Game.TRAINING_YARD), 20.0), "back in the party in the yard")
 	check(await wait_until(func() -> bool: return in_scene(Game.RUNEWICK), 20.0), "S26 the leader's exit brought the friend to Runewick")
 	check(Net.is_client(), "S26 the friend is still in the party")
+	check(await wait_until(func() -> bool: return bell_look() == 2, 3.0), "H29 a friend who arrives sees the leader's Mark 6 on the bell")
+	check(await wait_until(func() -> bool: return bell_look() == 3, 6.0), "H29 the bell changes for the friend too when the leader picks Mark 7")
+	var own := Game.picked_mark
+	(get_tree().get_first_node_in_group(&"mark_stones") as MarkStone).interact(Net.local_player())
+	check(Game.picked_mark == own and bell_look() == 3, "H29 a friend can't change the difficulty")
 	check(await wait_until(func() -> bool: return in_scene(Game.SALTGRAVE), 30.0), "in the dungeon with the leader again")
 	check(await wait_until(func() -> bool: return not Net.is_online(), 30.0), "N7 the leader quit the game")
 	check(await wait_until(func() -> bool: return in_scene(Game.RUNEWICK), 10.0), "N7 the friend is back in town, not stuck in the dungeon")

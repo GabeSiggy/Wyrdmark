@@ -210,12 +210,40 @@ func run() -> void:
 	await wait(0.4)
 	await shot("hub_dummy_yard")
 
-	# Portal Circle: Wispmire is open to look around, and a portal with no scene stays closed.
-	var wispmire: HubPortal = null
-	for n in find("HubPortal"):
-		if (n as HubPortal).destination == &"wispmire":
-			wispmire = n
-	check(wispmire != null and wispmire.is_open() and wispmire.current_prompt(p).contains("no enemies yet"), "E15 Wispmire Hollow's portal says there are no enemies yet")
+	# The Crossings: one entrance for each dungeon (H26), and a portal with no scene stays closed (H6).
+	var bell: DungeonGate = null
+	var ferry: DungeonGate = null
+	for n in find("DungeonGate"):
+		if (n as DungeonGate).dungeon_id == &"wispmire":
+			ferry = n
+		else:
+			bell = n
+	check(find("DungeonGate").size() == 2 and bell != null and ferry != null, "H26 one entrance for Saltgrave and one for Wispmire")
+	check(ferry.current_prompt(p).contains("no enemies yet"), "E15 Wispmire Hollow's entrance says there are no enemies yet")
+	var stone := find("MarkStone")[0] as MarkStone
+	Game.unlocked_marks[&"saltgrave"] = 10
+	Game.picked_mark = 0
+	stone.refresh()
+	check(bell.look == 0 and bell.title.contains("Normal"), "H27 the bell starts at Normal")
+	var seen: Array[int] = []
+	for i in 10:
+		stone.interact(p)
+		if not bell.look in seen:
+			seen.append(bell.look)
+	check(Game.picked_mark == 10 and bell.title.contains("Mark 10") and seen == ([1, 2, 3] as Array[int]), "H28 the bell looks harder in three steps up to Mark 10")
+	check(ferry.look == 0, "H28 the ferry stays calm while Wispmire has no Marks")
+	await go_to(bell, 9.0)
+	await shot("hub_bell_mark_10")
+	stone.interact(p)
+	check(Game.picked_mark == 0 and bell.look == 0, "H27 after the highest Mark the stone goes back to Normal")
+	# Nobody falls down the steps or into the pond.
+	for g: DungeonGate in [bell, ferry]:
+		await go_to(g, 10.5 if g == ferry else 7.0)
+		Input.action_press(&"move_forward")
+		await wait(2.5)
+		Input.action_release(&"move_forward")
+		check(p.global_position.y > -0.3 and p.global_position.z > g.global_position.z - 1.0, "H26 the way into %s stops you at the edge" % g.place)
+		check(g.flat_distance(p.global_position) <= g.use_radius, "H5 you can use %s from where you stop" % g.place)
 	var closed := HubPortal.new()
 	closed.title = "Nowhere"
 	closed.needs_scene = "res://scenes/not_built_yet.tscn"

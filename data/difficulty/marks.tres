@@ -9,6 +9,7 @@ mark1_health = 1.4
 mark1_damage = 1.25
 health_growth = 1.1
 damage_growth = 1.08
+gate_look_marks = Array[int]([1, 4, 7])
 par_seconds = {
 &"saltgrave": 1500.0
 }

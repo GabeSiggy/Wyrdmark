@@ -29,6 +29,8 @@ const FIRST_TUESDAY := 432000
 ## The Mark at which the focus affix, the first rotating and the second rotating affix turn on.
 @export var focus_affix_mark: int = 2
 @export var rotating_affix_marks: Array[int] = [4, 7]
+## The Marks at which a dungeon's entrance in Hawmoor steps up to its next look (hub-town H28).
+@export var gate_look_marks: Array[int] = [1, 4, 7]
 ## Weekly schedule, loops. Each row: {"focus": &"hardened", "rotating": [&"rallying", &"wyrdfall"]}.
 @export var schedule: Array[Dictionary] = []
 ## Affix numbers keyed by affix id. Text and numbers both live here.
@@ -70,10 +72,26 @@ func item_level_bonus(mark: int) -> int:
 
 
 ## The Mark Stone's next pick after `current`: up by 1, wrapping from `unlocked` back to 1 (L1).
-static func next_mark(current: int, unlocked: int) -> int:
-	if current >= unlocked or current < 1:
-		return 1
+## With `normal` it wraps to Normal (0) instead (hub-town H27).
+static func next_mark(current: int, unlocked: int, normal: bool = false) -> int:
+	var first := 0 if normal else 1
+	if current >= unlocked or current < first:
+		return first
 	return current + 1
+
+
+## Which look a dungeon's entrance has for this Mark: 0 for Normal, up to 3 (hub-town H28).
+func gate_look(mark: int) -> int:
+	var look := 0
+	for from in gate_look_marks:
+		if mark >= from:
+			look += 1
+	return look
+
+
+## "Normal" or "Mark 4".
+static func title(mark: int) -> String:
+	return "Normal" if mark <= 0 else "Mark %d" % mark
 
 
 ## Week number that changes every Tuesday at 00:00 UTC. Use the same function for any weekly reset.

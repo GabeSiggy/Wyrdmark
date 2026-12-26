@@ -28,8 +28,8 @@ var player_class: StringName = &"stormcaller"
 var party_size: int = 1
 ## The Mark of this run (mark ladder spec): 0 = Normal, 1 to 10 = Mark 1 to Mark 10. Replaces Hard mode.
 var mark: int = 0
-## The Mark picked at the Training Yard's Mark Stone (saved).
-var picked_mark: int = 1
+## The difficulty picked at a Mark Stone, 0 for Normal (saved).
+var picked_mark: int = 0
 ## Affixes on for this run, set when the run starts.
 var active_affixes: Array[StringName] = []
 var ladder: MarkLadder = null
@@ -364,6 +364,16 @@ func current_week() -> int:
 
 
 ## Highest Mark you can pick for a dungeon. Mark 1 is always open while testing (like Hard was).
+## The difficulty the party goes in at from Hawmoor: the leader's pick, 0 for Normal (hub-town H29).
+func shown_mark() -> int:
+	return Net.party_mark if Net.is_client() else clampi(picked_mark, 0, unlocked_mark())
+
+
+## The Mark for the red portals in the yard and on the moor. They have no Normal.
+func portal_mark() -> int:
+	return maxi(shown_mark(), 1)
+
+
 func unlocked_mark(dungeon_id: StringName = &"saltgrave") -> int:
 	return maxi(1, int(unlocked_marks.get(dungeon_id, 1)))
 
@@ -553,7 +563,7 @@ func _read_progress(cfg: ConfigFile) -> void:
 	marked_clears = _saved(cfg, "marked_clears", _saved(cfg, "hard_clears", 0))
 	unlocked_marks = _saved(cfg, "unlocked_marks", {})
 	best_timed_marks = _saved(cfg, "best_timed_marks", {})
-	picked_mark = _saved(cfg, "picked_mark", 1)
+	picked_mark = _saved(cfg, "picked_mark", 0)
 	won_recipes = _saved(cfg, "won_recipes", [])
 	bag.load_from(_saved(cfg, "bag", []))
 	equipment.load_from(_saved(cfg, "equipment", {}))

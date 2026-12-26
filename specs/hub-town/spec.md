@@ -26,14 +26,14 @@ Players arrive on the **quay** facing north, into the square.
 | --- | --- | --- |
 | The Quay (arrival) | South | Three spawn points for up to 3 friends. Two round-bellied boats moored. |
 | Oathtree Green | Centre | The Oathtree, a giant hawthorn, with a sign naming every place. Rest here. |
-| Portal Circle | North | A ring of standing stones with the dungeon portals. |
+| The Crossings [Guess: the name] | North | One entrance for each dungeon, built as a place of its own: Saltgrave's drowned bell at the end of the street, Wispmire's last ferry on a black pond to its right, and the portal to Cairnmoor on the left. |
 | Market Row | East | Two vendor stalls: the material merchant and the recipe seller. |
 | Enchanter's Workshop | West | The enchanting bench (salvage, learn and enchant). |
 | Dummy Yard | North-west | Training dummies and the meter board. |
 | Class Stones | North-east of the square | Switch your character's class, for testing (character-select CH9). |
 | Weekly Board | Square, beside the Oathtree | This week's goals and the weekly cache. |
 
-The Training Yard stays as a separate practice scene (tide pool, sparring partner). A portal in the Portal Circle leads to it, and it gets a portal back to Hawmoor.
+The Training Yard stays as a separate practice scene (tide pool, sparring partner). A portal west of the street leads to it, and it gets a portal back to Hawmoor.
 
 ## Requirements
 
@@ -46,9 +46,18 @@ The Training Yard stays as a separate practice scene (tide pool, sparring partne
 
 ### Dungeon portals
 
-- **H5 Portals.** GIVEN a player stands at a portal in the Portal Circle, WHEN they press E, THEN it loads that place: Saltgrave Barrow Normal, Saltgrave Barrow Hard, or the Training Yard.
+- **H5 Entrances.** GIVEN a player stands at an entrance or portal, WHEN they press E, THEN it loads that place: Saltgrave Barrow at the chosen difficulty, Wispmire Hollow, Cairnmoor or the Training Yard.
 - **H6 Closed portal.** GIVEN a dungeon whose scene doesn't exist yet, WHEN a player presses E at its portal, THEN nothing loads and the prompt says it is not open yet. Wispmire Hollow can be entered to look around since Dec 25, 2026, and its portal says there are no enemies yet (environment-art E15).
 - **H7 Leader picks.** GIVEN a party of 2 or 3, WHEN anyone presses E at a dungeon portal, THEN only the leader's choice takes the party in (D1 in the Saltgrave spec). Until co-op lands, the solo player is the leader. \[Guess\]
+
+### Entrances that show the danger
+
+Gabriel picked these two on December 26 (`art/proposals/picks.md`, picks 3 and 4): the drowned bell for Saltgrave, and the last ferry, with no portal, for Wispmire. A harder run has to show on the entrance.
+
+- **H26 One entrance for each dungeon.** GIVEN Hawmoor, THEN Saltgrave has one entrance for every difficulty: wet steps that lead down under a cracked bronze bell. Wispmire's is a boardwalk to an empty boat with a lantern. Neither has a swirl of light. Players can't fall down the steps or into the pond.
+- **H27 Pick the difficulty there.** GIVEN the Mark Stone beside the bell, WHEN the player presses E, THEN the choice goes from Normal to Mark 1, up to the highest unlocked Mark, and back to Normal. The entrance's name says which one is chosen, and going in starts that one. The choice is saved.
+- **H28 The entrance looks as hard as it is.** GIVEN a chosen difficulty, THEN the entrance has one of four looks: Normal, Mark 1 to 3, Mark 4 to 6, Mark 7 to 10 (data, [Guess]). Each look adds to the one before. Shape and movement change, not only colour, so colour-blind players see it too. Wispmire has the same four looks, but stays on Normal until it has Marks.
+- **H29 The party sees the same.** GIVEN a party in town, WHEN the leader changes the difficulty, THEN every friend's entrance changes too, also for a friend who arrives later. A friend who presses E at the stone is told that the leader picks.
 
 ### Vendors and gold
 
@@ -91,18 +100,20 @@ The workshop is the station the gearing spec's salvage and enchant rules (R5, R6
 - **Data:** `data/hub/runewick.tres` (`HubData`): vendor stock and prices, sell prices by rarity, salvage yields by rarity, enchant recipes (slot, effect, cost), trial length, recent fights kept.
 - **Pure logic, unit tested (no scene nodes):** `Shop` (buy and sell against the bag and gold), `Workshop` (salvage, learn, enchant), `MeterBoard` (fight and trial tracking from damage events and the clock).
 - **Scene pieces:** `HubStation` (an `Interactable` that opens a window), `HubWindow` (a CanvasLayer with buttons; Esc or walking away closes it), `MeterBoardSign` (the 3D board).
+- **Entrances:** `DungeonGate` (a `HubPortal`) puts up the model and shows the look. `GateProps` draws the plain stand-ins until ChatGPT's `gate_*.glb` files arrive (art request `hawmoor`, step 3). `MarkLadder.gate_look()` turns a Mark into a look. `Net.send_picked_mark()` tells the party.
 - **Game:** `Game.gold`, saved; `Game.RUNEWICK` and `Game.go_to_hub()`; `Game.known_recipes` reuses `won_recipes`. The dungeon exit portal and the Training Yard return to Hawmoor.
 
 ## Tasks
 
 1. **HT1** Hawmoor scene, layout, spawn points, main scene, return portals. (H1 to H4)
-2. **HT2** Portal Circle with open and closed portals. (H5 to H7)
+2. **HT2** Portals, open and closed. (H5 to H7) HT9 replaced the Portal Circle.
 3. **HT3** Gold, `Shop` logic and the two vendors with their windows. (H8 to H12)
 4. **HT4** `Workshop` logic and the Enchanter's Workshop window. (H13 to H16)
 5. **HT5** Dummy Yard, `MeterBoard` logic and the board. (H17 to H20)
 6. **HT6** Weekly Board window reading `Game.weekly`. (H21)
 7. **HT7** `--autotest=hub` walks the town, uses each station and takes screenshots.
 8. **HT8** Models of the townsfolk: `tools/blender/npcs.py` (bodies and clothes), `tools/blender/npc_moves.py` (movement), `NpcModel`. (H22 to H25)
+9. **HT9** The Crossings: both entrances in four looks, the Mark Stone with Normal, and the party sees it. (H5, H26 to H29) *Built with plain stand-ins.*
 
 ## Open questions
 

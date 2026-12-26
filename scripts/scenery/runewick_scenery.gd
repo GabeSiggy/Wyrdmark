@@ -15,7 +15,12 @@ const STREETS: Array[Rect2] = [
 	Rect2(-3, 10, 6, 10), Rect2(4, -16, 18, 6)]
 ## Fairy hills in the woods behind the town: where, how wide, and the light in the door.
 const HILLS: Array = [[Vector3(-33, 6, -66), 14.0, Color(0.45, 1.0, 0.62)], [Vector3(35, 7, -70), 15.0, Color(0.72, 0.45, 1.0)], [Vector3(3, 10, -92), 15.0, Color(0.4, 0.8, 1.0)]]
-const PORTAL_CIRCLE := Rect2(-12, -34, 24, 14)
+## The Crossings: the paved place in front of the dungeon entrances, and where each one stands.
+const CROSSINGS := Rect2(-13, -28.5, 19, 8.5)
+const BELL := Vector3(0, 0, -31.5)
+const FERRY := Vector3(11.2, 0, -29.2)
+const MOOR := Vector3(-9.2, 0, -28.6)
+const MOOR_STONES: Array[Vector3] = [Vector3(-13.4, 0, -25.6), Vector3(-13.0, 0, -29.6), Vector3(-10.6, 0, -32.6), Vector3(-7.0, 0, -32.8), Vector3(-5.6, 0, -29.8)]
 ## The wicker giant stands outside the yard's fence (hollow-courts spec, Hawmoor).
 const GIANT := Vector3(-37.6, 0, -24.0)
 const DUMMY_YARD := Rect2(-35, -25, 18, 14)
@@ -34,7 +39,7 @@ func build(level: Node3D, houses: Array) -> void:
 	_streets()
 	_square()
 	_houses(houses)
-	_portal_circle()
+	_crossings()
 	_market()
 	_workshop()
 	_dummy_yard()
@@ -49,8 +54,22 @@ static func near_street(x: float, z: float) -> float:
 	for r in STREETS:
 		best = minf(best, _outside(r, x, z))
 	best = minf(best, _outside(DUMMY_YARD, x, z))
-	best = minf(best, _outside(PORTAL_CIRCLE, x, z))
+	best = minf(best, _outside(CROSSINGS, x, z))
+	best = minf(best, _outside(Rect2(-5, -36, 10, 9), x, z))
+	best = minf(best, _pond_edge(x, z) * 0.6)
 	return best
+
+
+## How far a spot is from the ferry's pond. Below zero is in the water.
+static func _pond_edge(x: float, z: float) -> float:
+	var middle := GateProps.POND.get_center()
+	var p := Vector2((x - FERRY.x - middle.x) / (GateProps.POND.size.x * 0.5), (z - FERRY.z - middle.y) / (GateProps.POND.size.y * 0.5))
+	return (p.length() - 1.0) * 5.5
+
+
+## Hawmoor's ground is flat, except for the pond.
+static func town_height(x: float, z: float) -> float:
+	return -1.1 * smoothstep(0.4, -1.8, _pond_edge(x, z))
 
 
 static func _outside(r: Rect2, x: float, z: float) -> float:
@@ -79,7 +98,9 @@ func _land() -> void:
 	s = Sculpt.new(11)
 	s.floor_dark = 0.0
 	# The town's floor is flat (it matches the collision); hills start outside the wall.
-	s.ground(TOWN, 1.5, func(_x: float, _z: float) -> float: return 0.0, _ground_color)
+	var stairs := GateProps.STAIRS
+	stairs.position += Vector2(BELL.x, BELL.z)
+	s.ground(TOWN, 1.5, town_height, _ground_color, stairs)
 	s.commit(root)
 	s = Sculpt.new(12)
 	s.floor_dark = 0.0
@@ -196,37 +217,25 @@ func _houses(houses: Array) -> void:
 	s.commit(root)
 
 
-func _portal_circle() -> void:
+## The paved place in front of the entrances. DungeonGate draws the bell and the ferry themselves.
+func _crossings() -> void:
 	s = Sculpt.new(17)
 	s.floor_dark = 0.2
-	var c := Vector3(0, 0, -27)
-	Props.flagstones(s, PORTAL_CIRCLE, 0.1, Color(0.42, 0.44, 0.42), func(x: float, z: float) -> bool:
-		var d := Vector2((x) / 12.0, (z + 27.0) / 7.0).length()
-		return d < 0.92 or s.rng.randf() < 0.45)
-	for i in 9:
-		var a := PI + PI * i / 8.0
-		var at := c + Vector3(cos(a) * 12, 0, sin(a) * 6 - 1)
-		var turn := rad_to_deg(atan2(-at.x, -26.0 - at.z + 8.0))
-		Props.standing_stone(s, at, 3.6 + (i % 2) * 1.0, 1.25, Props.STONE, "ogham" if i % 2 == 0 else "vows", Color(0.45, 0.95, 0.75), turn, Vector2(s.rng.randf_range(-3, 3), s.rng.randf_range(-3, 3)))
-	# Two trilithons (stone doorways) crown the back of the ring.
-	for x: float in [-4.6, 4.6]:
-		s.begin(c + Vector3(x, 0, -8.6), -x * 2.0)
-		for px: float in [-1.4, 1.4]:
-			Props.standing_stone(s, Vector3(px, 0, 0), 4.6, 1.2, Props.STONE.darkened(0.08))
-		s.box(Vector3(4.6, 0.8, 1.1), Vector3(0, 4.55, 0), Props.STONE, Vector3(0, 0, 1.5), Vector2(0.94, 0.9))
-		s.end()
-		for px: float in [-1.4, 1.4]:
-			Scenery.block_round(root, 0.6, 4.6, c + Vector3(x + px, 0, -8.6))
-	Props.brazier(s, c + Vector3(-11, 0, 5.4))
-	Props.brazier(s, c + Vector3(11, 0, 5.4))
-	for x: float in [-11.0, 11.0]:
-		Scenery.block_round(root, 0.45, 1.6, c + Vector3(x, 0, 5.4))
-	Props.candles(s, c + Vector3(-7.4, 0.05, 3.9), 5)
+	Props.flagstones(s, CROSSINGS, 0.1, Color(0.42, 0.44, 0.42), func(x: float, z: float) -> bool:
+		if _pond_edge(x, z) < 0.8:
+			return false
+		return _outside(CROSSINGS.grow(-1.2), x, z) < 0.1 or s.rng.randf() < 0.5)
+	for i in MOOR_STONES.size():
+		var at := MOOR_STONES[i]
+		var turn := rad_to_deg(atan2(MOOR.x - at.x, MOOR.z + 6.0 - at.z))
+		Props.standing_stone(s, at, 3.4 + (i % 2) * 0.9, 1.2, Props.STONE, "ogham" if i % 2 == 0 else "vows", Color(0.45, 0.95, 0.75), turn, Vector2(s.rng.randf_range(-3, 3), s.rng.randf_range(-3, 3)))
+	for x: float in [-3.9, 4.4]:
+		Props.brazier(s, Vector3(x, 0, -21.6))
+		Scenery.block_round(root, 0.45, 1.6, Vector3(x, 0, -21.6))
 	s.commit(root)
-	for x: float in [-11.0, 11.0]:
-		Scenery.embers(root, c + Vector3(x, 1.5, 5.4))
-		Scenery.lamp(root, c + Vector3(x, 2.0, 5.4), Props.FIRE, 1.8, 9.0)
-	Scenery.mist(root, c + Vector3(0, 0.5, -5), Vector3(24, 0.5, 6), 9, Color(0.6, 0.75, 0.8, 0.1), Vector2(3, 5))
+	for x: float in [-3.9, 4.4]:
+		Scenery.embers(root, Vector3(x, 1.5, -21.6))
+		Scenery.lamp(root, Vector3(x, 2.0, -21.6), Props.FIRE, 1.9, 7.8)
 
 
 func _market() -> void:

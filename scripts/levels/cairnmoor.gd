@@ -171,7 +171,7 @@ func _build_wreck_point() -> void:
 	normal.position = Vector3(48, 0, 14)
 	var marked := Portal.new()
 	marked.destination = &"saltgrave_mark"
-	marked.title = "Saltgrave Barrow (Mark %d)" % Game.picked_mark
+	marked.title = "Saltgrave Barrow (Mark %d)" % Game.portal_mark()
 	marked.color = Color(0.9, 0.35, 0.3)
 	add_child(marked)
 	marked.position = Vector3(48, 0, 24)
