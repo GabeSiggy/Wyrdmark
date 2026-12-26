@@ -31,8 +31,8 @@ Three we have, four new. The new ones have one idea each. Gabriel said yes to th
 | 1 | **Senan the Drainwarden** | The great sluice, upper drains | He opens and shuts sluice gates. Each gate you turn floods one half of the room and dries the other, so you choose where the water is | New |
 | 1 | **Morrigh** | Her larder, lower drains | She eats what you cast | Has a fight, moves here |
 | 2 | **Brannoc the Wreck-Warden** | The harbour | Cover against his harpoons | Has a fight, stays at the water |
-| 2 | **The Nine** | The choir | Nine drowned singers share one song. Each one you silence changes it, so the order you choose is the fight | New |
-| 2 | **Oran the Tollman** | The toll yard | The townsfolk are in the room. He takes a toll from anyone who hurts them, and calls them in when he is losing | New |
+| 2 | **The Nine** | The choir | Three kinds of voice roam the hall: one puts you to sleep, one calls you to her, one paralyses you if you look. Which do you silence first? | New |
+| 2 | **Oran the Tollman** | The toll yard | The townsfolk are in the room. He weighs every one you hurt, and turns some of them on you again and again | New |
 | 3 | **Dahan, who opened the gates** | The rooftops | The fight moves from roof to roof as each one goes under | New |
 | 3 | **Corran the Unsworn** | The bell court | His whole fight, on the last dry place, with the sea rising each phase | Has a fight, moves here |
 
@@ -121,7 +121,7 @@ Gabriel, 2026-12-26: a fence you slowly become friends with until he does it for
 - **SC18 Leaving safely.** GIVEN every boss of a part is dead, THEN a way out opens there (the well mouth, a boat, the hub portal). WHEN you take it, THEN you keep all the gold and materials you carry. (Gabriel, 2026-12-26)
 - **SC19 The dam breaks either way.** WHEN the party leaves after part 2, THEN they ride the boat out ahead of the wave, in a short ending they can skip. WHEN they stay, THEN they run for the roofs. (Gabriel, 2026-12-26)
 - **SC20 Wiping.** GIVEN the whole party is down, THEN each player can try again or retreat. WHEN you retreat, THEN you keep a share of the gold and materials you carry equal to the share of the dungeon you have cleared, and never less than half of what finished parts paid. (Gabriel, 2026-12-26)
-- **SC21 Trying again costs a little.** WHEN the party tries again, THEN everyone loses 10% of the gold and materials they carry. (Agreed by Gabriel, 2026-12-26)
+- **SC21 Trying again costs a little.** WHEN the party tries again, THEN everyone loses 10% of the gold and materials they carry. (Agreed by Gabriel, 2026-12-26) It never cuts into the protected half of finished parts, and coming back after a lost connection isn't a new try. [Guess, from ChatGPT's review]
 - **SC22 Gear is always yours.** Gear and tokens are never lost by a wipe, a retreat or a lost connection. (Gear: Gabriel. Tokens: [Guess])
 - **SC23 A reason to stay.** GIVEN you go on without leaving, THEN gold and materials pay 25% more in part 2 and 50% more in part 3. Starting at a later part starts this over at zero. (Agreed by Gabriel, 2026-12-26)
 - **SC24 Two loot tables.** GIVEN a boss dies, THEN each player always gets gold and materials, and has a 20% chance of that boss's own gear (Blue or Purple) and a 30% chance of gear from the pool all seven share (mostly Green), never both. (Two tables and no promised gear: Gabriel. The chances: agreed by Gabriel as a start)
