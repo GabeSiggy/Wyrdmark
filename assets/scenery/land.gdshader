@@ -82,7 +82,7 @@ void fragment() {
 	rough = mix(rough, 0.6, snow);
 	c *= mix(0.75, 1.22, slow.x) * mix(0.88, 1.12, slow.y);
 	weather(c, rough, bump, grain, world_pos, up_way.y, low, slow, wet * (1.0 - far), 0.0, 0.25 * b.z * (1.0 - bright), 0.0);
-	float cloud = smoothstep(0.42, 0.62, texture(grain, drift(world_pos.xz, 2.2, TIME) * 0.007).g);
+	float cloud = smoothstep(0.42, 0.62, texture(grain, drift(world_pos.xz, 2.2, scenery_time) * 0.007).g);
 	c *= 1.0 - 0.42 * cloud * scenery_clouds;
 	vec3 lean = vec3(gn.x, 0.0, -gn.y) * b.x * 0.8 + vec3(en.x, 0.0, -en.y) * b.y + rock_lean * b.z * mix(1.3, 1.9, far);
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(up_way + lean * bump * (1.0 - 0.6 * snow)), 0.0)).xyz);

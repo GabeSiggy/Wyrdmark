@@ -107,6 +107,8 @@ Every tell starts when the ability's cast or red telegraph starts, and its relea
 - **V47 Eyes on something.** GIVEN a hero has a target, THEN head, neck and a little of the chest turn towards it, up to 60 degrees. GIVEN no target, THEN they glance around by themselves.
 - **V48 Small gestures.** GIVEN a hero is left alone with no target, THEN every 9 to 18 seconds \[Guess\] they make one of their class's small gestures, never the same one twice in a row. WHEN they move, cast, attack or pick a target, THEN the gesture fades out at once.
 - **V49 Soft arrivals.** WHEN a hero stops running or ends an attack, THEN they settle into the stance over about a third of a second. Two heroes of the same class never breathe in step. A light breeze moves cape, hair and beard.
+- **V50 Light shadows.** GIVEN a character model in `folk`, `heroes`, `npcs` or `wispmire`, WHEN Godot imports it, THEN every part gets a copy with at most about 21,000 triangles, and in the game only the copy casts a shadow. A new model needs `import_script/path="res://tools/shadow_twins.gd"` in its `.import` file (in Godot: select the model, *Import* tab, *Import Script*). A unit test fails when it is missing.
+- **V51 Far enemies rest.** GIVEN an enemy with a Blender model more than 85 metres from the camera, THEN it isn't drawn or moved, and beyond 45 metres it casts no shadow. \[Guess\]
 
 ## Design (Godot)
 
@@ -153,7 +155,7 @@ Tell sizes and angles are look-only values, so they live in the model scripts, n
 7. **VT7** Brannoc, Morrigh and Hrafnkel in Blender, with every tell. (V23 to V26) *Built.*
 8. **VT9** Surfaces, worn edges and stains for the bosses and the classes. (V27, V28) *Built.*
 9. **VT10** A body of its own for each class. (V29 to V32, cosmetics K20) *Built.*
-10. **VT11** Idle stances, gestures and glances for the three classes. (V46 to V49) *Built.*
+I. **VT12** Light shadows and resting far enemies. (V50, V51) *Built.*
 11. **VT8** The other trash enemies in Blender.
 
 ## How to change how a class stands

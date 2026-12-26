@@ -1,7 +1,7 @@
 class_name FrameRateLabel
 extends CanvasLayer
 ## Frames per second in the bottom right corner, with the slowest moment of the last seconds, the
-## picture size and the graphics card, so a player can report how the game runs (S29).
+## picture size, the graphics card and how hard it works, so a player can report how the game runs (S29).
 
 const REFRESH_SECONDS := 0.5
 const WINDOW_SECONDS := 5.0
@@ -15,6 +15,7 @@ var _clock: float = 0.0
 
 func _ready() -> void:
 	layer = 120
+	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_label = Label.new()
 	_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 10)
@@ -26,6 +27,10 @@ func _ready() -> void:
 	_label.add_theme_color_override(&"font_outline_color", Color.BLACK)
 	_label.add_theme_constant_override(&"outline_size", 6)
 	add_child(_label)
+
+
+func _exit_tree() -> void:
+	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), false)
 
 
 func _process(_delta: float) -> void:
@@ -42,7 +47,15 @@ func _process(_delta: float) -> void:
 	var size := get_viewport().get_visible_rect().size
 	if get_window() != null:
 		size = Vector2(get_window().size)
-	_label.text = "%s\n%d x %d, %s" % [summary(_frames), int(size.x), int(size.y), RenderingServer.get_video_adapter_name()]
+	_label.text = "%s\n%s\n%d x %d, %s, %s" % [summary(_frames), work(), int(size.x), int(size.y), Graphics.current().title, RenderingServer.get_video_adapter_name()]
+
+
+## What one frame costs the graphics card and the processor, so we know which one to help.
+func work() -> String:
+	var view := get_viewport().get_viewport_rid()
+	var card := RenderingServer.viewport_get_measured_render_time_gpu(view)
+	var processor := RenderingServer.viewport_get_measured_render_time_cpu(view) + RenderingServer.get_frame_setup_time_cpu() + Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+	return "graphics card %.1f ms, processor %.1f ms" % [card, processor]
 
 
 ## "72 FPS, slowest 58": the average of these frames, and the longest one.

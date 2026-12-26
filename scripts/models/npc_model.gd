@@ -42,6 +42,7 @@ func build(who: String) -> NpcModel:
 			var m := _material(who, piece.mesh.surface_get_material(i).resource_name, masked)
 			if m:
 				piece.set_surface_override_material(i, m)
+	ShadowTwin.give(body)
 	player = AnimationPlayer.new()
 	body.add_child(player)
 	player.add_animation_library(STAND, _moves(who))
@@ -116,8 +117,8 @@ static func _material(who: String, id: String, masked: bool) -> ShaderMaterial:
 			m.set_shader_parameter("age", EYES[who][1])
 		"Check":
 			m.shader = CHECK
-			m.set_shader_parameter("picture", load(RealSurfaces.FOLDER + "wool_c.jpg"))
-			m.set_shader_parameter("bumps", load(RealSurfaces.FOLDER + "wool_n.jpg"))
+			m.set_shader_parameter("picture", RealSurfaces._picture("wool", "color"))
+			m.set_shader_parameter("bumps", RealSurfaces._picture("wool", "normal"))
 		"Hair":  # the shared hair, dyed brighter like the clothes
 			m = RealSurfaces.dress(id, HAIR_DYE, masked)
 		_:

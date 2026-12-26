@@ -13,6 +13,11 @@ const BLEND := 0.14
 ## Seconds the body lies there before it is hidden.
 const LIE_STILL := 0.9
 
+## Enemies further from the camera than this aren't drawn or moved, in metres (V51). Fog and walls hide the
+## change. Their shadows end sooner.
+const SEEN := 85.0
+const SHADOW_SEEN := 45.0
+
 var player: AnimationPlayer
 var _busy: bool = false
 var _fallen: bool = false
@@ -28,6 +33,8 @@ func build(d: EnemyData) -> TrashModel:
 	for id: StringName in [&"idle", &"run"]:
 		player.get_animation(id).loop_mode = Animation.LOOP_LINEAR
 	_own_materials(body.find_children("*", "MeshInstance3D")[0] as MeshInstance3D, d)
+	for piece: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
+		piece.visibility_range_end = SEEN if piece.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY else SHADOW_SEEN
 	scale = Vector3.ONE * (d.body_height / d.model_height)
 	player.play(&"idle")
 	# A pack shouldn't breathe in step.
@@ -52,6 +59,9 @@ func _own_materials(mesh: MeshInstance3D, d: EnemyData) -> void:
 
 func _process(delta: float) -> void:
 	if not _busy and not _fallen:
+		var cam := get_viewport().get_camera_3d()
+		if cam != null and cam.global_position.distance_squared_to(global_position) > SEEN * SEEN:
+			return
 		var speed := 0.0
 		if host is CharacterBody3D:
 			var v := (host as CharacterBody3D).velocity
