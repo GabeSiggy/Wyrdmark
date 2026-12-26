@@ -24,7 +24,7 @@ The way up from part 1 to part 2 is the king's well: you climb its stair from th
 
 ## Bosses
 
-Three we have, four new. The new ones have one idea each. Their abilities and numbers come in their own task, after Gabriel has seen the ideas. All names and ideas of the new four are [Guess].
+Three we have, four new. The new ones have one idea each. Gabriel said yes to the four ideas on 2026-12-26. Their ability designs are in [new-bosses.md](new-bosses.md), still [Guess].
 
 | # | Boss | Where | The one idea | Status |
 | --- | --- | --- | --- | --- |
@@ -46,7 +46,12 @@ Class identity rule I12, on purpose: Senan and Brannoc are wet and suit lightnin
 
 ## The living city
 
-The drowned in the streets go about their day: they sweep, carry, haggle and pray. They ignore you [Guess]. Two things turn them: hurting one, or the bell. After each boss in part 2 the bell tolls once, and one more quarter turns on you. So the city gets more dangerous in the order you choose.
+Two kinds of drowned live in the streets, and they must look different from far away (Gabriel asked on 2026-12-26 whether they are the same; the split is [Guess]).
+
+- **The enemies** are the king's guard, the toll collectors and the things that came in with the sea. They stand in packs, block the ways through, and always fight you. The boss doors need some of them cleared (SC5), so nobody walks through part 2 without a fight.
+- **The townsfolk** sweep, carry, haggle and pray between the packs. They have no weapons and never start a fight. Tab targeting skips them, and chain lightning doesn't jump to them.
+
+Two things turn townsfolk into enemies: hurting them, or the bell. The first hit from an area attack only frightens them, and they run. A second one turns those in sight. After each boss in part 2 the bell tolls once, and the townsfolk of one more quarter turn on you. So the city gets more dangerous in the order you choose.
 
 ## Why you are here: the six starts
 
@@ -102,7 +107,7 @@ Gabriel, 2026-12-26: a fence you slowly become friends with until he does it for
 - **SC4 One part is a session.** GIVEN any part, THEN it takes about 20 to 25 minutes on Normal, and you can leave safely at its end. [Guess]
 - **SC5 Not every pack.** GIVEN a part, THEN a tally fills as you clear. Its bosses' doors don't ask for every pack. [Guess]
 - **SC6 Lost, not stuck.** GIVEN a fork in the drains, THEN blue lamps lead on to the bosses and the well, and violet lamps lead to side rooms. GIVEN a dead end, THEN there is something in it.
-- **SC7 The townsfolk.** GIVEN a townsperson who hasn't turned, WHEN you walk past, THEN nothing happens. WHEN you hurt one, THEN those in sight turn on you.
+- **SC7 The townsfolk.** GIVEN a calm townsperson, WHEN you walk past, THEN nothing happens. WHEN an area attack hits one once, THEN they run. WHEN you hurt them again, THEN those in sight turn on you. Tab targeting and chains skip calm townsfolk. Enemy packs are separate and always hostile.
 - **SC8 The bell.** GIVEN part 2, WHEN one of its bosses dies, THEN the bell tolls and one more quarter turns.
 - **SC9 The dam breaks.** GIVEN part 2, WHEN its third boss dies, THEN the sea wall cracks in plain sight and a boat waits. WHEN the party leaves or stays, THEN the wall breaks. From every street there is a way up to a roof in less time than the water needs. The time is a number in data.
 - **SC10 The water doesn't kill a run.** GIVEN the flood, WHEN a player is caught by the water, THEN they are carried to the last dry roof they stood on and lose some health. They don't die.
@@ -171,5 +176,4 @@ Part 1 can be played by friends before parts 2 and 3 exist.
 ## Open questions
 
 - [ ] Should one player's unlock let the whole party skip a part?
-- [ ] Do the four new bosses sound right?
-- [ ] Do the townsfolk ignore you, or fear you?
+- [x] Do the four new bosses sound right? Yes (Gabriel, 2026-12-26). Their abilities are waiting for Gabriel's view.
