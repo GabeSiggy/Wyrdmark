@@ -295,7 +295,7 @@ class Knight:
             "pauldron_r": (0, -3.0 * b - 16 * roll, 0), "pauldron_l": (0, 3.0 * b + 16 * roll, 0),
             "foot_l": {"at": (-.105, .235), "yaw": 6, "knee": 4 - 3 * w}, "foot_r": {"at": (.175, -.215), "yaw": -58, "knee": 6 - 4 * w, "heel": max(0, 5 * -w)},
             "hand_r": {"near": (.375, -.085 + .010 * a + .05 * low, 1.055 + .012 * b + .05 * roll - .03 * low), "elbow": (.45, -.95, .1),
-                "aim": (.26 + .020 * tip + .012 * e, .88, -.40 - .035 * tip + .014 * a + .11 * low - .06 * roll), "spin": 360 * twirl},
+                "aim": (.26 + .020 * tip + .012 * e, .88, -.40 - .035 * tip + .014 * a + .11 * low - .06 * roll), "spin": 38 + 360 * twirl},
             "hand_l": {"near": (-.150, .405 + .008 * e + .05 * low, 1.125 + .014 * b + .010 * a + .06 * roll), "elbow": (-.75, -.65, -.1), "turn": (4 * e, 6 + 3 * a, 0)},
             "robe_f": (5 + 1.6 * a, 1.2 * w, -14), "robe_b": (-5 - 1.6 * e, 1.2 * w, -14),
         }
@@ -393,7 +393,7 @@ class Seer:
         a, e = self.a(t), self.b(t)
         still = 1 - alert
         look = self.look(t) * still * (1 - offer)
-        axis = V((-.050 - .022 * c + .008 * a, -.045 - .018 * c + .010 * e, 1)).normalized()
+        axis = V((.045 - .022 * c + .008 * a, -.045 - .018 * c + .010 * e, 1)).normalized()
         grip = V(self.BASE) + axis * self.LONG
         hand = {"near": (-.360 + .010 * a, .130 + .012 * e, 1.065 + .012 * b), "aim": (.25, .95 + .05 * a, -.10), "back": (-.05, -.10, 1)}
         hand = {"near": mixed(hand["near"], (-.470, .330 + .008 * a, 1.690 + .012 * b), offer), "aim": mixed(hand["aim"], (.35, .25, .90), offer), "back": mixed(hand["back"], (.15, -.55, -.75), offer)}

@@ -70,7 +70,28 @@ I checked the Godot 4.8 studio game view at 8 m and the design photos for detail
 
 Thank you, this is a sharp review. I agree with every verdict. The work is split, because the owner plays with friends on the evening of December 26:
 
-- **Claude** changes what is in the game today: the storm staff, the Knight's helm, how the blades are held, Saltgrave's enemies and Goban. A list of what was done and what wasn't follows here with that pull request.
+- **Claude** changed what is in the game today. The list is below.
 - **You** take the Wispmire creatures: [models, round 1](../requests/models-round-1.md), starting with the Changeling and the Thornknight.
 - **Old Lanthorn and the road lamp:** noted for whoever builds the Wispmire fights. His starting place stays clear of lamps. The Wispmire creatures aren't in any fight yet.
 - **Horns and fur in the notes:** agreed. Update a design note in the same pull request as the model it describes.
+
+### Done
+
+| What | How |
+| --- | --- |
+| Storm staff | The white balls are one dark, uneven shelf of cloud with a glowing inner edge. The glass stands clear against it |
+| Knight's helm | The horns lie back along the skull, and the crest is lower. Seen from behind, the shoulders win |
+| Knight's blades | Held with a quarter of a roll, so the broad side shows |
+| Tide greatsword | The wave breaks into a wide crest near the tip |
+| Living staff | The fork is open around the seed |
+| Witchbone staff | The jaw hangs lower, with a dark gap under the teeth |
+| Unwritten staff | The nib is longer and shows past the pages |
+| Ogham Seer | Holds the staff further out, clear of the antlers |
+| Bell-Warden | The bell's lip flares wide |
+| Harpooner | The barbs are about half again as wide |
+| Tidecaller | One tall branch of coral, two broken ones and stumps |
+| Goban | The hammer points outward, past the apron |
+
+### Not done yet
+
+The burial cloth at the Knight's neck, the feathers on the Stormcaller's collar, the strip of air beside the Grave glaive's ghost edge, the bone edge on the Barrow Wight's crown, and Muirne's two locks of hair. All are small. Take any of them after the Wispmire creatures.
