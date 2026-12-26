@@ -4,7 +4,7 @@ Draft, 2026-12-20. \[Guess\] marks a call made without Gabriel. Requirement IDs 
 
 ## Overview
 
-Cairnmoor is one small open zone between the hub town and the dungeons. It is a windswept heath on the sea cliffs, dotted with old rune cairns (piles of carved stones that mark graves and roads). You cross it to reach Saltgrave Barrow, and while you're there, things happen: raiders attack a shepherd's hut, the old waystones need carving, and a storm beast walks out of the rain.
+Cairnmoor is one small open zone between the hub town and the dungeons. It is a windswept heath on the sea cliffs, dotted with old rune cairns (piles of carved stones that mark graves and roads). You cross it to reach Saltgrave Barrow, and while you're there, things happen: wreckers attack a shepherd's hut, the old waystones need carving, and a storm beast walks out of the rain.
 
 **What it borrows and from where**
 
@@ -23,13 +23,13 @@ Cairnmoor is one small open zone between the hub town and the dungeons. It is a 
 
 ## The place
 
-About 120m across. The road from the hub comes in from the south. \[Guess: layout\]
+About 120m across. The road from the hub comes in from the south. \[Guess: layout\] How it looks: `specs/environment-art/spec.md` E25 and E26, drawn by `scripts/scenery/cairnmoor_scenery.gd`.
 
 | Spot | Where | What's there |
 | --- | --- | --- |
 | Hubward Road | South edge | Where you arrive. A portal back to the hub town, Runewick. Respawn point. |
 | The Shieling | Centre | A shepherd's summer hut with a turf roof. Event 1 happens here. |
-| Wreck Point | East cliff edge | A beached Ebbwalker longboat (event 1 success branch) and the Saltgrave Barrow portals (Normal and your picked Mark). |
+| Wreck Point | East cliff edge | The wreckers' beached boat (event 1 success branch) and the Saltgrave Barrow portals (Normal and your picked Mark). |
 | Waystone Ridge | West | Three rune cairns on a low ridge (event 2) and a small tarn (a mountain pond). |
 | The Open Heath | North | Wide open heather. The Storm Aurochs (event 3) roams here. |
 

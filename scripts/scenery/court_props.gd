@@ -264,7 +264,11 @@ static func round_boat(s: Sculpt, at: Vector3, turn: float, length: float, sail:
 		for p: Vector3 in ribs[i]:
 			rib.append(p * Vector3(0.94, 1, 1) + Vector3(0, 0.07, 0))
 		s.tube(rib, 0.04, 0.04, WICKER, 4)
-	s.box(Vector3(beam * 1.75, 0.08, length * 0.66), Vector3(0, 0.12, 0), Props.WOOD.darkened(0.25))
+	# Floor boards, each as wide as the hull is there.
+	for i in 9:
+		var t := (i - 4) * 0.165
+		var w := beam * sqrt(1.0 - pow(absf(t), 2.6)) * 0.8
+		s.box(Vector3(w * 2.0, 0.07, length * 0.08), Vector3(0, 0.12 + pow(absf(t), 2.4) * length * 0.1, t * length * 0.5), s.vary(Props.WOOD.darkened(0.25), 0.1))
 	for z: float in [-0.24, 0.02, 0.27]:
 		s.box(Vector3(beam * 1.7, 0.07, 0.34), Vector3(0, 0.55, z * length), Props.PALE_WOOD.darkened(0.2))
 	if wreck:
@@ -372,6 +376,61 @@ static func ferry_landing(s: Sculpt, at: Vector3, turn: float, length: float, gl
 	s.lathe([Vector2(0.0, 0.42), Vector2(0.12, 0.4), Vector2(0.16, 0.15), Vector2(0.25, 0.0), Vector2(0.2, 0.02)], Vector3(-0.5, 3.1, 0.2), Props.BRONZE.darkened(0.2), 14)
 	s.tube([Vector3(-0.5, 3.7, 0.2), Vector3(-0.5, 3.48, 0.2)], 0.02, 0.02, Props.ROPE, 4)
 	Props._lantern_body(s, Vector3(-1.05, 2.5, 0.2), glow, 1.1)
+	s.end()
+
+
+## The Vow Stone: a leaning slab with a hole you could drive a cart through. Two people who swore a
+## vow joined hands through it. Faces +z, `height` metres tall.
+static func vow_stone(s: Sculpt, at: Vector3, turn: float, height: float, glow: Color) -> void:
+	s.begin(at, turn, 1.0, Vector2(4, -3))
+	var eye := height * 0.62
+	var hole := height * 0.17
+	var half := height * 0.36
+	var noise := FastNoiseLite.new()
+	noise.seed = 77
+	noise.frequency = 0.22
+	# Go once round the hole. Each step is a slice through the stone, from the hole to its edge and back.
+	var grid: Array[Array] = []
+	for i in 73:
+		var a := TAU * i / 72.0
+		var up := maxf(sin(a), 0.0) / (height - eye) + maxf(-sin(a), 0.0) / (eye + 1.0)
+		var edge := pow(pow(absf(cos(a)) / half, 4.0) + pow(up, 4.0), -0.25)
+		var out := Vector3(cos(a), sin(a), 0)
+		var ring: Array[Vector3] = []
+		for q: Array in [[0.0, 0.5], [0.12, 0.85], [0.4, 1.0], [0.7, 0.95], [0.93, 0.7], [1.0, 0.25], [1.0, -0.25], [0.93, -0.7], [0.7, -0.95], [0.4, -1.0], [0.12, -0.85], [0.0, -0.5]]:
+			var p := out * lerpf(hole, edge, q[0]) + Vector3(0, eye, height * 0.065 * (q[1] as float))
+			ring.append(p + (out * 0.8 + Vector3(0, 0, signf(q[1] as float) * 0.5)) * noise.get_noise_3dv(p * 2.0))
+		grid.append(ring)
+	Props.rounded(s, grid, Color(0.42, 0.43, 0.42, 2.0 + Sculpt.Stuff.ROCK))
+	s.layer = Sculpt.Layer.GLOW
+	for i in 12:
+		var a := TAU * i / 12.0
+		s.begin(Vector3(cos(a) * hole * 1.42, eye + sin(a) * hole * 1.42, height * 0.068 + 0.28), 0.0, 1.0, Vector2(0, rad_to_deg(a) - 90.0))
+		VowMarks.mark(s, i, Vector3(0, -0.4, 0), 0.85, glow)
+		s.end()
+	s.layer = Sculpt.Layer.SOLID
+	s.end()
+
+
+## A waystone cairn, three metres of stacked field stones with a marked slab on top. The steps match
+## the round boxes players bump into: 1.3, 0.9 and 0.5 metres wide.
+static func cairn(s: Sculpt, at: Vector3, turn: float, mark: int, glow: Color) -> void:
+	s.begin(at, turn)
+	for row: Array in [[0.0, 1.25, 11, 0.42], [0.45, 1.1, 10, 0.4], [0.88, 0.92, 8, 0.38], [1.28, 0.72, 7, 0.34], [1.65, 0.5, 5, 0.32]]:
+		for i in int(row[2]):
+			var a := TAU * (i + s.rng.randf_range(-0.2, 0.2)) / (row[2] as int) + (row[0] as float) * 2.0
+			var tint := Props.STONE.darkened(0.12).lerp(Props.MOSS, s.rng.randf() * 0.3)
+			Props.rock(s, Vector3(cos(a), 0, sin(a)) * (row[1] as float) * 0.8 + Vector3(0, row[0], 0), row[3], Color(s.vary(tint, 0.12), 1.0), 0.8)
+	s.cyl(1.0, 0.4, 1.9, Vector3.ZERO, Props.STONE.darkened(0.45), 9)
+	Props.standing_stone(s, Vector3(0, 1.75, 0), 1.7, 0.85, Props.STONE.lightened(0.06))
+	s.layer = Sculpt.Layer.GLOW
+	for face: float in [0.0, 180.0]:
+		s.begin(Vector3.ZERO, face)
+		VowMarks.mark(s, mark, Vector3(0, 2.1, 0.31), 0.9, glow)
+		s.end()
+	s.layer = Sculpt.Layer.SOLID
+	for side: float in [-1.0, 1.0]:
+		Props.hanging(s, Vector3(side * 0.42, 2.75, 0.1), 0.8, 2, 0.08, MADDER if side > 0.0 else WOOL)
 	s.end()
 
 
