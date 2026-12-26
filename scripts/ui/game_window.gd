@@ -29,7 +29,7 @@ func open() -> void:
 		return
 	visible = true
 	open_count += 1
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	MousePointer.show(get_viewport())
 	_on_open()
 
 

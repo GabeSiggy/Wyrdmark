@@ -125,6 +125,59 @@ func check_free_look() -> void:
 	await wait(0.1)
 
 
+## S32, every way the pointer gets hidden. Needs a real window: without one nothing is ever hidden.
+func check_pointer_comes_back() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var spot := get_viewport().get_visible_rect().size * Vector2(0.3, 0.7)
+	var both: Array[MouseButton] = [MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_LEFT]
+	var right_only: Array[MouseButton] = [MOUSE_BUTTON_RIGHT]
+	await pointer_trip(spot, right_only, right_only, "the right button")
+	await pointer_trip(spot, both, both, "both buttons, right let go first")
+	await pointer_trip(spot, both, [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT], "both buttons, left let go first")
+	# Many quick looks in a row must not make it creep.
+	for i in 10:
+		mouse(MOUSE_BUTTON_RIGHT, true, spot)
+		await wait(0.05)
+		mouse(MOUSE_BUTTON_RIGHT, false)
+		await wait(0.05)
+	expect_pointer_at(spot, "ten more right clicks")
+	get_viewport().warp_mouse(spot)
+	await wait(0.1)
+	press_v()
+	await wait(0.2)
+	expect(Input.mouse_mode == Input.MOUSE_MODE_CAPTURED, "the action camera hides the pointer")
+	Settings.open_menu()
+	await wait(0.2)
+	expect_pointer_at(spot, "opening the menu from the action camera")
+	Settings.close_menu()
+	await wait(0.2)
+	press_v()
+	await wait(0.2)
+	expect_pointer_at(spot, "leaving the action camera")
+
+
+func pointer_trip(spot: Vector2, press: Array[MouseButton], let_go: Array[MouseButton], what: String) -> void:
+	get_viewport().warp_mouse(spot)
+	await wait(0.1)
+	for b in press:
+		mouse(b, true, spot)
+	await wait(0.1)
+	expect(Input.mouse_mode == Input.MOUSE_MODE_CAPTURED, "%s hides the pointer" % what)
+	drag(Vector2(120, 0))
+	await wait(0.1)
+	for b in let_go:
+		mouse(b, false)
+		drag(Vector2(20, 0))
+		await wait(0.1)
+	expect_pointer_at(spot, what)
+
+
+func expect_pointer_at(spot: Vector2, what: String) -> void:
+	var at := get_viewport().get_mouse_position()
+	expect(Input.mouse_mode == Input.MOUSE_MODE_VISIBLE and at.distance_to(spot) < 3.0, "S32 the pointer is back in place after %s (%s, wanted %s)" % [what, at, spot])
+
+
 ## Action camera spec AC1 to AC3, AC5 and AC6.
 func check_action_camera() -> void:
 	p.global_position = Vector3(0, 0.3, 10)
@@ -227,6 +280,7 @@ func run() -> void:
 	mouse(MOUSE_BUTTON_LEFT, false)
 	mouse(MOUSE_BUTTON_RIGHT, false)
 	await check_free_look()
+	await check_pointer_comes_back()
 	await check_action_camera()
 	# S24: one click from the Training Yard.
 	Settings.open_menu()

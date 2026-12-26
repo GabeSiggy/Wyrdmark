@@ -255,11 +255,8 @@ func _zoom_by(metres: float) -> void:
 func _left_button(mb: InputEventMouseButton) -> void:
 	left_mouse_held = mb.pressed
 	if not mb.pressed:
-		var put_back := _pointer_hidden_by_free_look()
 		free_looking = false
 		_update_mouse_mode()
-		if put_back and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
-			get_viewport().warp_mouse(_left_press_at)
 		return
 	_left_press_at = mb.position
 	_left_travel = 0.0
@@ -371,7 +368,11 @@ static func combine_move(keys: Vector2, run_forward: bool) -> Vector2:
 func _update_mouse_mode() -> void:
 	_drop_released_buttons()
 	var wants := mouselook or _pointer_hidden_by_free_look() or ((action_camera or aim_camera_active()) and GameWindow.open_count == 0)
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if wants else Input.MOUSE_MODE_VISIBLE
+	if wants:
+		# A free look starts a few pixels after the press, so it names the spot itself.
+		MousePointer.hide(_left_press_at if _pointer_hidden_by_free_look() else get_viewport().get_mouse_position())
+	else:
+		MousePointer.show(get_viewport())
 
 
 ## True while an aimed ability is casting or just fired: the action camera is forced on
