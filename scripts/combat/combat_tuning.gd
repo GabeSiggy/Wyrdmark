@@ -39,6 +39,10 @@ extends Resource
 ## An enemy that walks but gets nowhere for this many seconds is lifted this many metres, to free it.
 @export var unstick_patience: float = 0.5
 @export var unstick_lift: float = 0.1
+## In a level with a walk map, a chasing enemy looks for its way again after this many seconds, or
+## when its target has moved this many metres. [Guess]
+@export var repath_seconds: float = 0.4
+@export var repath_metres: float = 1.5
 ## Arcs reach Soaked enemies this close to the target ("next to it"). [Guess]
 @export var chain_radius: float = 6.0
 ## How lightning spreads. Arc to Soaked: any lightning hit may arc TO Soaked enemies near the target.

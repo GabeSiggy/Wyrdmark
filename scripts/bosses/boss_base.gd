@@ -300,9 +300,9 @@ func desired_velocity() -> Vector3:
 	var p := attack_target()
 	if p == null:
 		return Vector3.ZERO
-	var to := p.global_position - global_position
-	to.y = 0.0
-	if to.length() > reach * 0.9:
+	if _gap_to(p.global_position) > reach * 0.9:
+		var to := way_to(p.global_position) - global_position
+		to.y = 0.0
 		return to.normalized() * move_speed
 	return Vector3.ZERO
 

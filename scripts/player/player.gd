@@ -67,6 +67,8 @@ var camera: Camera3D
 var combat: ClassCombat
 var targeting: TargetSelector
 var _gravity: float = 20.0
+## Fall lower than this and you are put back. A deep place sets it lower.
+var rescue_below: float = -15.0
 var _pull_point: Vector3
 var _pull_remaining: float = 0.0
 ## A slow drift (Morrigh's Devour). Unlike pull_toward it never interrupts casting
@@ -454,7 +456,7 @@ func _physics_process(delta: float) -> void:
 			apply_soaked(tuning.soaked_duration)
 	else:
 		water_seconds = 0.0
-	if global_position.y < -15.0:
+	if global_position.y < rescue_below:
 		global_position = respawn_point
 		velocity = Vector3.ZERO
 
