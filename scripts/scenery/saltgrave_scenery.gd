@@ -284,7 +284,7 @@ func _barrow_mouth() -> void:
 		for span: Vector3 in [Vector3(5.5, 10.5, 1.0), Vector3(10.0, 23.0, 5.5)]:
 			Props.cliff(s, Vector3(minf(side * span.x, side * span.y), 0, 0), Vector3(maxf(side * span.x, side * span.y), 0, 0), 5.0, Vector3(0, 0, 1), HEATH.darkened(0.1), HEATH, 1.0 if span.z < 2.0 else 3.5, span.z)
 		s.end()
-		Props.standing_stone(s, Vector3(side * 9.2, 0, 3.6), 6.2, 2.0, BLOCKS.lightened(0.05), "runes", TIDE, -side * 14.0, Vector2(3, side * 2))
+		Props.standing_stone(s, Vector3(side * 9.2, 0, 3.6), 6.2, 2.0, BLOCKS.lightened(0.05), "vows", TIDE, -side * 14.0, Vector2(3, side * 2))
 		Props.standing_stone(s, Vector3(side * 14.4, 0, 3.0), 4.4, 1.6, BLOCKS, "ogham", TIDE, -side * 18.0, Vector2(-2, side * -4))
 		Props.skull(s, Vector3(side * 7.4, 0, 2.6), side * -15.0, 1.4)
 		Props.candles(s, Vector3(side * 7.9, 0, 3.4), 5)
@@ -496,8 +496,8 @@ static func sealed_door(gate: Node3D) -> Node3D:
 		for x in 5:
 			for y in 3:
 				b.begin(Vector3(-3.4 + x * 1.7, 0.9 + y * 1.5, 0.08 * f), 0.0 if f > 0.0 else 180.0)
-				for st: Array in RuneShapes.FUTHARK[(x * 3 + y) % 12]:
-					RuneShapes._stroke(b, Vector3.ZERO, Vector2(st[0], st[1]), Vector2(st[2], st[3]), 0.09, HAG)
+				for st: Array in VowMarks.all[(x * 3 + y) % 12]:
+					VowMarks._stroke(b, Vector3.ZERO, Vector2(st[0], st[1]), Vector2(st[2], st[3]), 0.09, HAG)
 				b.end()
 	for i in 10:
 		b.box(Vector3(0.05, 5.0, 0.05), Vector3(-4.3 + i * 0.955, 2.5, 0), HAG.darkened(0.35))
@@ -556,17 +556,23 @@ func _morrigh() -> void:
 	s.commit(root, 0.35, 1.8, false)
 	s = Sculpt.new(61)
 	_barrow_walls(-200.6, -242, 34, 7.6, stone.lightened(0.02))
-	# Half-eaten runes: whole near the door, torn to scraps near her nest.
+	# Half-eaten vow marks: whole near the door, torn to scraps near her nest.
 	s.layer = Sculpt.Layer.GLOW
 	for side: float in [-1.0, 1.0]:
 		for i in 13:
 			for row in 3:
 				var z := -203.4 - i * 2.95
 				s.begin(Vector3(side * 16.72, 1.2 + row * 1.75 + s.rng.randf_range(-0.2, 0.2), z), -90.0 * side)
-				var strokes: Array = RuneShapes.FUTHARK[s.rng.randi_range(0, 11)]
-				for st: Array in strokes:
-					if s.rng.randf() > 0.12 + i * 0.045:
-						RuneShapes._stroke(s, Vector3.ZERO, Vector2(st[0], st[1]) * 1.15, Vector2(st[2], st[3]) * 1.15, 0.11, HAG.darkened(s.rng.randf() * 0.45))
+				var strokes: Array = VowMarks.all[s.rng.randi_range(0, 11)]
+				var glow := HAG.darkened(s.rng.randf() * 0.45)
+				var bitten := false
+				for n in strokes.size():
+					# She bites off a few strokes at a time, so gaps read as bites and not as dots.
+					if n % 3 == 0:
+						bitten = s.rng.randf() < 0.12 + i * 0.045
+					var st: Array = strokes[n]
+					if not bitten:
+						VowMarks._stroke(s, Vector3.ZERO, Vector2(st[0], st[1]) * 1.15, Vector2(st[2], st[3]) * 1.15, 0.11, glow)
 				s.end()
 	s.layer = Sculpt.Layer.SOLID
 	# Claw marks across the walls.
@@ -576,7 +582,7 @@ func _morrigh() -> void:
 		for k in 4:
 			s.box(Vector3(0.07, 1.6, 0.05), Vector3(k * 0.2, 0.8, 0), Color(0.08, 0.07, 0.1), Vector3(0, 0, 28))
 		s.end()
-	# Gnawed tablets and rune scraps piled against the walls, off the fighting floor.
+	# Gnawed tablets and scraps of marks piled against the walls, off the fighting floor.
 	for side: float in [-1.0, 1.0]:
 		for i in 7:
 			var p := Vector3(side * s.rng.randf_range(15.3, 16.3), 0, -204.5 - i * 5.6)
@@ -587,7 +593,7 @@ func _morrigh() -> void:
 				Props.bones(s, p + Vector3(-side * 0.3, 0, 1.6), 5, 0.5)
 	# Her nest of torn sailcloth and stolen stones by the far door.
 	for side: float in [-1.0, 1.0]:
-		Props.standing_stone(s, Vector3(side * 8.0, 0, -240.6), 5.0, 1.8, stone, "runes", HAG, -side * 10.0, Vector2(0, side * 7))
+		Props.standing_stone(s, Vector3(side * 8.0, 0, -240.6), 5.0, 1.8, stone, "vows", HAG, -side * 10.0, Vector2(0, side * 7))
 		s.begin(Vector3(side * 12.0, 6.6, -241.2))
 		Props.hanging(s, Vector3.ZERO, 5.0, 12, 2.6, Color(0.28, 0.2, 0.32))
 		s.end()
@@ -650,7 +656,7 @@ func _causeway() -> void:
 		var side := -1.0 if i % 2 == 0 else 1.0
 		var p := Vector3(side * s.rng.randf_range(7.4, 11.0), 0, -246 - i * 3.8)
 		s.box(Vector3(1.3, 0.3, 2.2), p + Vector3(0, 0.14, 0), BLOCKS, Vector3(s.rng.randf_range(-6, 6), s.rng.randf_range(-14, 14), s.rng.randf_range(-8, 8)))
-		Props.standing_stone(s, p + Vector3(0, -0.2, -1.5), s.rng.randf_range(1.5, 2.2), 1.0, BLOCKS.lightened(0.06), "runes" if i % 3 == 0 else "", TIDE.darkened(0.2), 0, Vector2(s.rng.randf_range(-12, 10), s.rng.randf_range(-12, 12)))
+		Props.standing_stone(s, p + Vector3(0, -0.2, -1.5), s.rng.randf_range(1.5, 2.2), 1.0, BLOCKS.lightened(0.06), "vows" if i % 3 == 0 else "", TIDE.darkened(0.2), 0, Vector2(s.rng.randf_range(-12, 10), s.rng.randf_range(-12, 12)))
 		if i % 4 == 1:
 			Props.candles(s, p + Vector3(0.2, 0.3, 0.3), 4)
 	for i in 6:

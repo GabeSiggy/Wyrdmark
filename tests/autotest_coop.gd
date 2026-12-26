@@ -10,6 +10,8 @@ var _role: String = ""
 var _arrived_at: float = 0.0
 var _slowest_message: float = 0.0
 var _clock_count: int = 0
+var _loading_level: bool = false
+var _said_too_early: bool = false
 
 
 func check(cond: bool, what: String) -> void:
@@ -58,8 +60,13 @@ func _clock(sent_at: float) -> void:
 
 func _load_slowly(node: Node) -> void:
 	if node.scene_file_path == Game.SALTGRAVE:
-		get_tree().node_added.disconnect(_load_slowly)
 		OS.delay_msec(6000)
+		_loading_level = true
+	elif node is Hud and _loading_level:
+		# The level makes its HUD after it has called Net.setup_level: the loading isn't over yet.
+		get_tree().node_added.disconnect(_load_slowly)
+		_said_too_early = Net.said_arrived
+		OS.delay_msec(2500)
 
 
 ## With `--shot=FOLDER` (and a window), saves a screenshot for the docs.
@@ -222,6 +229,7 @@ func run_friend() -> void:
 	check(await wait_until(func() -> bool: return p.is_dead, 10.0), "N20 the friend dies to the host's hit")
 	check(await wait_until(func() -> bool: return not p.is_dead, 10.0), "N20 the friend stands up after the wipe")
 	await wait(1.5)
+	check(_loading_level and not _said_too_early, "N29 the friend says \"I have loaded\" only when the level is finished")
 	check(_clock_count > 20 and _slowest_message < 1.0, "N29 after a slow loading screen no message is late (slowest %.2fs of %d)" % [_slowest_message, _clock_count])
 	check(run.deaths >= 2, "N23 the friend's tracker shows the party's deaths (%d)" % run.deaths)
 

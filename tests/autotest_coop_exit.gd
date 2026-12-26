@@ -1,7 +1,7 @@
 extends "res://tests/autotest_coop.gd"
 ## "Exit to hub" in a party (settings spec S26). Run with: bash tests/coop_test.sh exit
 ## First the friend exits from the dungeon and only they leave. Then they join again and the leader
-## exits, which brings both to Runewick.
+## exits, which brings both to Runewick. Last, the leader quits the game in the dungeon (N7).
 
 
 func in_scene(path: String) -> bool:
@@ -19,7 +19,7 @@ func click_exit() -> void:
 
 
 func go() -> void:
-	get_tree().create_timer(60.0).timeout.connect(func() -> void:
+	get_tree().create_timer(90.0).timeout.connect(func() -> void:
 		print("[%s] timed out" % _role)
 		get_tree().quit(2))
 	await wait(0.3)
@@ -45,6 +45,10 @@ func go_host() -> void:
 	check(await wait_until(func() -> bool: return in_scene(Game.RUNEWICK), 10.0), "S26 the leader is in Runewick")
 	await wait(2.0)
 	check(Net.roster.size() == 2, "S26 the party is still together")
+	Game.go_to_dungeon(0)
+	check(await wait_until(func() -> bool: return in_scene(Game.SALTGRAVE), 20.0), "the leader is in the dungeon again")
+	await wait(6.0)
+	check(Net.roster.size() == 2, "the friend came along")
 
 
 func go_friend() -> void:
@@ -58,5 +62,7 @@ func go_friend() -> void:
 	check(await wait_until(func() -> bool: return in_scene(Game.TRAINING_YARD), 20.0), "back in the party in the yard")
 	check(await wait_until(func() -> bool: return in_scene(Game.RUNEWICK), 20.0), "S26 the leader's exit brought the friend to Runewick")
 	check(Net.is_client(), "S26 the friend is still in the party")
-	# Stay connected until the leader has checked the party too.
-	await wait(4.0)
+	check(await wait_until(func() -> bool: return in_scene(Game.SALTGRAVE), 30.0), "in the dungeon with the leader again")
+	check(await wait_until(func() -> bool: return not Net.is_online(), 30.0), "N7 the leader quit the game")
+	check(await wait_until(func() -> bool: return in_scene(Game.RUNEWICK), 10.0), "N7 the friend is back in town, not stuck in the dungeon")
+	check(Game.party_size == 1, "N7 the friend is on their own")

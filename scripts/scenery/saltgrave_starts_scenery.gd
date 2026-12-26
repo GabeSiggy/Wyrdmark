@@ -358,7 +358,7 @@ func _headland(first: bool) -> void:
 	Props.crate(s, Vector3(18.4, 0, 48.0), 1.0, 14)
 	for p: Array in [[Vector3(-7.6, 0, 66), 0], [Vector3(7.6, 0, 66), 0], [Vector3(-8.4, 0, 31), 20], [Vector3(8.4, 0, 31), -20]]:
 		Props.banner_pole(s, p[0], p[1], RAIDER_RED, Props.BONE, 7, 5.6)
-	Props.standing_stone(s, Vector3(-16.4, 0, 66), 5.4, 1.8, Props.STONE.lightened(0.05), "runes", SaltgraveScenery.TIDE, 80, Vector2(3, 6))
+	Props.standing_stone(s, Vector3(-16.4, 0, 66), 5.4, 1.8, Props.STONE.lightened(0.05), "vows", SaltgraveScenery.TIDE, 80, Vector2(3, 6))
 	# Skulls on stakes warn you off.
 	for x: float in [-6.4, 6.4]:
 		s.cyl(0.06, 0.05, 2.2, Vector3(x, 0, 57), Props.DARK_WOOD, 5)

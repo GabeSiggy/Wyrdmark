@@ -24,7 +24,7 @@ func _ready() -> void:
 	s.lathe([Vector2(0.14, 0), Vector2(0.34, 0.14), Vector2(0.4, 0.26), Vector2(0.32, 0.26), Vector2(0.2, 0.14)], Vector3(0, 0.95, 0), Props.BRONZE, 10)
 	s.layer = Sculpt.Layer.GLOW
 	s.cyl(0.3, 0.3, 0.01, Vector3(0, 1.16, 0), Props.RUNE_BLUE.darkened(0.2), 10)
-	RuneShapes.rune(s, 5, Vector3(0, 1.3, 0), 0.55, Props.RUNE_BLUE, 0.16)
+	VowMarks.mark(s, 5, Vector3(0, 1.3, 0), 0.55, Props.RUNE_BLUE, 0.1)
 	s.layer = Sculpt.Layer.SOLID
 	Props.urn(s, Vector3(-1.15, 0.95, -0.2), 0.42, Color(0.4, 0.45, 0.5))
 	Props.urn(s, Vector3(-0.85, 0.95, 0.15), 0.32)

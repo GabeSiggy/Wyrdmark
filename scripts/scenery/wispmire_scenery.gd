@@ -130,7 +130,7 @@ func _triskele(at: Vector3, r: float, color: Color, thick: float = 0.07) -> void
 			var t := i / 26.0
 			var p := c + Vector2.from_angle(TAU * arm / 3.0 - PI * 0.5 + t * TAU * 2.0) * r * 0.5 * (1.0 - t * 0.9)
 			if i > 0:
-				RuneShapes._stroke(s, at, last, p, thick, color)
+				VowMarks._stroke(s, at, last, p, thick, color)
 			last = p
 
 

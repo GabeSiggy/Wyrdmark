@@ -68,7 +68,7 @@ func _build_ui() -> void:
 	box.add_child(row)
 	_new = _button(row, "New character", Cosmetics.open_creation)
 	_delete = _button(row, "Delete", delete)
-	_button(row, "Quit game", func() -> void: get_tree().quit())
+	_button(row, "Quit game", Net.quit_game)
 	_message = Label.new()
 	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_message.custom_minimum_size.y = 44

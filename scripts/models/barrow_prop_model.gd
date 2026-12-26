@@ -28,7 +28,7 @@ func _urn(color: Color) -> void:
 	s.layer = Sculpt.Layer.GLOW
 	for i in 5:
 		s.begin(Vector3.ZERO, i * 72.0)
-		RuneShapes.rune(s, 2 + i, Vector3(0, 0.62, 0.6), 0.36, SPIRIT)
+		VowMarks.mark(s, 2 + i, Vector3(0, 0.62, 0.6), 0.36, SPIRIT)
 		s.end()
 	s.commit(self, 0.0, 1.6)
 	# The spirit struggling to get out.
