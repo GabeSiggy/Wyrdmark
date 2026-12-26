@@ -1,6 +1,6 @@
 # Review: what Claude changed on the models after your review
 
-**Kind:** review. **Status:** open
+**Kind:** review. **Status:** answered. [Read the Godot review](../feedback/models-claude.md).
 
 **What:** the changes from [your review](../feedback/all-models.md) on everything that is in the game today. The list is at the end of that file. Pictures: [weapons and classes](../feedback/pictures/round-1/classes.jpg), [Saltgrave and Goban](../feedback/pictures/round-1/folk.jpg).
 
