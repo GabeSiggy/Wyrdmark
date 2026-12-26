@@ -5,7 +5,8 @@
 #   bash tests/check.sh dungeon hub  only the self-playing tests with these names
 # Set GODOT=/path/to/godot if it isn't on your PATH, and JOBS=2 to run fewer at once.
 #
-# A test fails if it exits with an error, runs out of time, or prints a script error. Godot
+# A test fails if it exits with an error, runs out of time, prints a script error or asks for a
+# missing file. Godot
 # keeps going after a script error, so the exit code alone can't be trusted.
 # Every test gets its own empty save folder, so nothing here can touch your real save.
 cd "$(dirname "$0")/.." || exit 1
@@ -79,12 +80,12 @@ run_one() {
   shift
   XDG_DATA_HOME="$LOGS/$name.saves" timeout "${LIMIT:-600}" "$@" > "$LOGS/$name.log" 2>&1
   code=$?
-  if [ $code -eq 0 ] && ! grep -qE "SCRIPT ERROR|Parse Error" "$LOGS/$name.log"; then
+  if [ $code -eq 0 ] && ! grep -qE "SCRIPT ERROR|Parse Error|Resource file not found" "$LOGS/$name.log"; then
     echo "ok    $name ($((SECONDS - start))s)"
     return 0
   fi
   echo "FAIL  $name (exit code $code, $((SECONDS - start))s, log $LOGS/$name.log)"
-  grep -E "FAIL|SCRIPT ERROR|Parse Error|timed out" -A 2 "$LOGS/$name.log" | head -20 | sed 's/^/        /'
+  grep -E "FAIL|SCRIPT ERROR|Parse Error|Resource file not found|timed out" -A 2 "$LOGS/$name.log" | head -20 | sed 's/^/        /'
   touch "$LOGS/failed"
 }
 export -f run_one
