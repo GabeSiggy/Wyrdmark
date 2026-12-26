@@ -141,9 +141,9 @@ One at a time, in this order.
    - Cairnmoor's first real look, with the Vow Stone (`specs/environment-art` E25, E26). Done with plain stand-ins (art request `cairnmoor`).
    - Wispmire's drowned longship becomes a ferry landing. Done with plain stand-ins (art request `wispmire-ferry`).
 6. **HC-T6** New enemy, townsfolk and class models, each from its own spec (`specs/models-telegraphs`, `specs/hub-town`). (HC8)
-7. **HC-T7** Older specs use the new words. Done, except `specs/saltgrave-barrow` and `specs/wispmire-hollow`: other work is changing those two, so they follow later.
+7. **HC-T7** Older specs use the new words. The README already does.
 
-Code names, file names and saved names in the specs keep the old words (HC4). The logs in `docs/` keep them too, because they record what was said at the time. Where another spec disagrees with this one about a name or a look, this spec wins. For rules, the other one wins.
+Until HC-T7, older specs still say "rune" and "Runewick". Where they disagree with this spec about a name or a look, this spec wins. For rules, they win.
 
 ## How it will be tested
 

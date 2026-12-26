@@ -15,7 +15,7 @@ signal roster_changed
 signal status_changed(text: String)
 
 ## Bump this whenever the messages below or the abilities change, so mismatched builds refuse to join (N6).
-const VERSION := "wyrdmark-coop-13"
+const VERSION := "wyrdmark-coop-12"
 const DEFAULT_PORT := 24680
 const MAX_PLAYERS := 5
 const SEND_INTERVAL := 0.05
@@ -27,8 +27,6 @@ const ENEMIES_PER_MESSAGE := 6
 ## Scenes where friends may join (N5). The hub thread adds its town here.
 const TOWN_SCENES: Array[String] = ["res://scenes/training_yard.tscn", "res://scenes/runewick.tscn"]
 
-## Friend: the difficulty the party leader has picked in town, 0 for Normal (hub-town H29).
-var party_mark: int = 0
 ## peer id -> {"name": String, "class": String, "look": CharacterLook.to_save()}
 var roster: Dictionary = {}
 var player_name: String = "Player"
@@ -436,19 +434,6 @@ func _rpc_level_ready(path: String, info: Dictionary) -> void:
 			_rpc_spawn_enemy.rpc_id(sender, path, _spawn_info(e))
 	_last_sent.clear()
 	things.resend_all()
-	_rpc_picked_mark.rpc_id(sender, Game.shown_mark())
-
-
-## Leader: the difficulty changed at the Mark Stone. Friends' entrances change with it (hub-town H29).
-func send_picked_mark() -> void:
-	if is_host():
-		_rpc_picked_mark.rpc(Game.shown_mark())
-
-
-@rpc("authority", "call_remote", "reliable")
-func _rpc_picked_mark(mark: int) -> void:
-	party_mark = clampi(mark, 0, Game.ladder.max_mark)
-	get_tree().call_group(&"mark_stones", &"refresh")
 
 
 func _sync_remote_players() -> void:

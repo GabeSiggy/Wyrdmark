@@ -1,27 +1,27 @@
-# Build discovery spec: loadouts, secret bargains and build sharing
+# Build discovery spec: loadouts, secret rune fusions and build sharing
 
 Dec 20, 2026 · written for Gabriel Sigman
 
 ## Overview
 
-Wyrdmark's long game is finding builds: which abilities you slot, which vows you swear onto your gear, and what those vows turn into when they fuse. This spec finishes three pieces of that and ties them together:
+Wyrdmark's long game is finding builds: which abilities you slot, which runes you carve into your gear, and what those runes turn into when they fuse. This spec finishes three pieces of that and ties them together:
 
 1. **Loadouts.** The Neverwinter-style bar from the classes spec ("Ability loadouts", C16 to C24) becomes real: a loadout screen, 3 saved loadouts, and the bar reading from the loadout.
-2. **Secret bargains.** Swearing vows onto gear and fusing two of them, with every result hidden as **???** until you roll it (gearing spec R8 to R10). Discoveries go into a recipe book.
+2. **Secret rune fusions.** Carving runes into gear and fusing two of them, with every result hidden as **???** until you roll it (gearing spec R8 to R10). Discoveries go into a recipe book.
 3. **Build sharing.** A short text code for a loadout that you can copy, paste into Discord and load on another character.
 
 This spec does not repeat the rules already in the classes spec and the gearing spec. It points to them by ID and adds what is new. New IDs start with **B** (requirements) and **BT** (tasks) so they don't clash with other specs.
 
-**In scope:** the loadout system and screen, build codes, vows and bargains on gear in your bag, the recipe book, breaking vows, and the first batch of pool abilities each class needs for its default loadout.
+**In scope:** the loadout system and screen, build codes, rune carving and fusion on gear in your bag, the recipe book, polishing, and the first batch of pool abilities each class needs for its default loadout.
 
-**Out of scope (later):** vow stats changing your combat numbers (that waits for the stat system, gearing T13), bargain twists other than the default template (the 200+ rare procs brainstorm), the material merchant, sharing gear or vow setups in a build code, and key rebinding.
+**Out of scope (later):** rune stats changing your combat numbers (that waits for the stat system, gearing T13), fusion twists other than the default template (the 200+ rare procs brainstorm), the material merchant, sharing gear or rune setups in a build code, and key rebinding.
 
 ## How it fits together
 
 - **Loadout** is pure logic (no scene nodes), so it can be unit tested: slot layout, slot rules, saves and the build code.
 - **Ability pool** is data. Each class file (`data/classes/<class>.tres`) lists its pool and its default loadout. Each ability file says which slot kind it fits.
-- **Bargain** is pure logic too: a vow table, a bargain table, a tier roll and a recipe book. The oath bench and the book are just windows on top of it.
-- **Builds feed each other.** A loadout picks how you fight; vows push the numbers you care about; and a dungeon's environment (Saltgrave's water) decides which build is best there. Sharing a code lets friends try each other's answers.
+- **Rune fusion** is pure logic too: a rune table, a fusion table, a tier roll and a recipe book. The carving bench and the book are just windows on top of it.
+- **Builds feed each other.** A loadout picks how you fight; runes push the numbers you care about; and a dungeon's environment (Saltgrave's water) decides which build is best there. Sharing a code lets friends try each other's answers.
 
 ## Requirements
 
@@ -44,18 +44,18 @@ The classes spec rules C16 to C24 apply as written. These add what the build nee
 - **B10 Wrong class.** GIVEN a code for another class, WHEN it is loaded, THEN it is refused with "This build is for the <class>."
 - **B11 Stable codes.** GIVEN a code made today, WHEN new abilities are added to a class pool later, THEN the old code still loads the same build. (New abilities go at the end of the pool list; nothing is ever removed or reordered.)
 
-### Vows and secret bargains
+### Rune carving and secret fusions
 
-Gearing spec R8 (swear), R9 (fuse, with ??? previews), R10 (recipe book), R11 (break the vow) and R12 (vows persist) apply. These add how v1 shows them.
+Gearing spec R8 (carve), R9 (fuse, with ??? previews), R10 (recipe book), R11 (polish) and R12 (runes persist) apply. These add how v1 shows them.
 
-- **B12 Oath bench.** GIVEN the player is in the Training Yard, WHEN they press E at the oath bench, THEN a window lists the gear in their bag, the vow stones they hold, and the selected piece's vows.
-- **B13 One vow.** GIVEN a piece with no vows, WHEN the player uses a vow stone on it, THEN the vow's value rolls inside its range, the stone is used up, and the piece shows the vow.
-- **B14 Preview before fusing.** GIVEN a piece with one vow and a second stone selected, WHEN the preview shows, THEN an undiscovered pair reads "???", a discovered pair shows its family name, each found tier with its chance, every unfound tier as "???", and "X of Y found".
-- **B15 Fuse.** GIVEN the player confirms the second vow, WHEN it resolves, THEN a tier is rolled by the pair's chances, the two vows become one fused vow with that tier, the piece is maxed, and a first-time tier gets a discovery flourish and enters the recipe book.
-- **B16 Account-wide discovery.** GIVEN a bargain tier was found on any character, WHEN any character (any class) previews that pair, THEN it shows as found. Class-specific bargains are the exception (gearing spec): they show only for the class that found them.
-- **B17 Recipe book.** GIVEN the player presses **J**, WHEN the book opens, THEN it lists only discovered pairs and tiers, with a total "X of Y bargains found" line. Nothing undiscovered is named.
-- **B18 Break the vow.** GIVEN a piece with vows and Oathbreaker's Salt in the bag, WHEN the player breaks its vows at the bench and confirms, THEN all vows are removed and one Oathbreaker's Salt is used up.
-- **B19 Vows stay.** GIVEN a sworn piece, WHEN the game is closed and reopened, THEN the piece still has its vows and rolled values (R12).
+- **B12 Carving bench.** GIVEN the player is in the Training Yard, WHEN they press E at the carving bench, THEN a window lists the gear in their bag, the rune stones they hold, and the selected piece's runes.
+- **B13 One rune.** GIVEN a piece with no runes, WHEN the player carves a rune stone into it, THEN the rune's value rolls inside its range, the stone is used up, and the piece shows the rune.
+- **B14 Preview before fusing.** GIVEN a piece with one rune and a second stone selected, WHEN the preview shows, THEN an undiscovered pair reads "???", a discovered pair shows its family name, each found tier with its chance, every unfound tier as "???", and "X of Y found".
+- **B15 Fuse.** GIVEN the player confirms the second carve, WHEN it resolves, THEN a tier is rolled by the pair's chances, the two runes become one fused rune with that tier, the piece is maxed, and a first-time tier gets a discovery flourish and enters the recipe book.
+- **B16 Account-wide discovery.** GIVEN a fusion tier was found on any character, WHEN any character (any class) previews that pair, THEN it shows as found. Class-specific fusions are the exception (gearing spec): they show only for the class that found them.
+- **B17 Recipe book.** GIVEN the player presses **J**, WHEN the book opens, THEN it lists only discovered pairs and tiers, with a total "X of Y fusions found" line. Nothing undiscovered is named.
+- **B18 Polish.** GIVEN a piece with runes and Polishing Grit in the bag, WHEN the player polishes it at the bench and confirms, THEN all runes are removed and one Polishing Grit is used up.
+- **B19 Runes stay.** GIVEN a carved piece, WHEN the game is closed and reopened, THEN the piece still has its runes and rolled values (R12).
 
 ### Pool abilities
 
@@ -74,7 +74,7 @@ Stormcaller
 - **B25 Riptide reset.** GIVEN the target stands in your Downpour, WHEN Undertow drags enemies to it, THEN each one takes 2s off Downpour's cooldown.
 - **B26 Undertow + Breaker.** GIVEN enemies Undertow dragged in the last 4s, WHEN Breaker hits them, THEN their Soak lasts twice as long.
 - **B27 Fog Bank.** GIVEN Fog Bank is up (4s), THEN enemies don't pick you as their target or walk to you, and you move 30% faster. Area attacks and telegraphs still hit you **[Guess]** (A203). Your threat is kept, so they find you again after.
-- **B28 Thunderbird Form.** GIVEN Thunderbird Form is up (15s), THEN every spell can be cast while moving, and each lightning ability swears one extra Spark.
+- **B28 Thunderbird Form.** GIVEN Thunderbird Form is up (15s), THEN every spell can be cast while moving, and each lightning ability carves one extra Spark.
 - **B29 Eye of the storm.** GIVEN Maelstrom is up, WHEN an Overloaded Lightning Bolt chains, THEN every enemy in the chain is hit twice.
 - **B30 Grounded.** GIVEN the Bolt's target stands in Electrified Water, WHEN Lightning Bolt hits, THEN every other enemy in that puddle is hit too, with no jump limit. (Not the same as Wispmire's peat "Grounded", see open questions.)
 - **B31 Live wire.** GIVEN a Riptide trail from the last 6s, WHEN Static Arc hits an enemy standing on it, THEN the trail becomes Electrified Water for 6s. Older trails do nothing.
@@ -85,10 +85,10 @@ Barrow Knight
 - **B33 Grave Bargain and Blood price.** WHEN Grave Bargain is used, THEN you pay 20% of current health (it never kills you), gain 30 Grit, and the payment counts as damage taken for Death's Toll.
 - **B34 Shroud of the Barrow.** GIVEN the shroud (5s, 20% max health), THEN it soaks magic damage (any school but physical) before health and other shields, never physical damage, and absorbed damage becomes Grit.
 - **B35 Hungering Blade.** GIVEN Hungering Blade is up (10s), THEN Leeching Strike has no cooldown and Blood healing is doubled.
-- **B36 Wight's Grasp and Grave pit.** WHEN Wight's Grasp is cast, THEN trash within 10m is rooted for 3s (bosses are not **[Guess]**, A201), you gain 5 Grit per enemy rooted, and if any of them stands in your Rot Field you swear a free Grave vow.
+- **B36 Wight's Grasp and Grave pit.** WHEN Wight's Grasp is cast, THEN trash within 10m is rooted for 3s (bosses are not **[Guess]**, A201), you gain 5 Grit per enemy rooted, and if any of them stands in your Rot Field you carve a free Grave rune.
 - **B37 Raise Thrall.** WHEN Raise Thrall is cast, THEN a Barrow Thrall party bot (tank role, taunts enemies hitting others) fights for 20s. Only one at a time. It is local to your game in co-op **[Guess]** (A204).
-- **B38 Open the wound.** GIVEN the target bleeds from Marrow Rend, WHEN a Barrow Verdict spends a Grave vow, THEN the bleed ends and its remaining damage lands at once.
-- **B39 King's verdict.** GIVEN Crown of the Barrow King is up, WHEN the Verdict (or, since `specs/spenders/spec.md` SP7, any Knight spender) is a Weave, THEN it keeps its vows and gets all three Triad bonuses (Grave cone, Bone ward, Blood mend). Other Verdicts still count as a Triad of their most common vow.
+- **B38 Open the wound.** GIVEN the target bleeds from Marrow Rend, WHEN a Barrow Verdict spends a Grave rune, THEN the bleed ends and its remaining damage lands at once.
+- **B39 King's verdict.** GIVEN Crown of the Barrow King is up, WHEN the Verdict (or, since `specs/spenders/spec.md` SP7, any Knight spender) is a Weave, THEN it keeps its runes and gets all three Triad bonuses (Grave cone, Bone ward, Blood mend). Other Verdicts still count as a Triad of their most common rune.
 - **B40 Feast in the rot.** GIVEN you stand in your Rot Field, WHEN you use Death's Toll, THEN it heals 2% of max health more for each enemy in that field.
 
 Ogham Seer
@@ -132,18 +132,18 @@ Class identity (I1 to I13): these abilities add no new class or spec, and no par
 
 Codes are case-insensitive and ignore spaces. Readable, short enough to type, and nothing secret in them.
 
-### Vow data
+### Rune data
 
-- `data/runes/rune_table.tres` (`RuneTable`) lists the 10 v1 vows (6 stats, 4 elements) with their single-vow value ranges, the default tier template, the same-vow (Pure) tiers, and family names for all 55 pairs.
+- `data/runes/rune_table.tres` (`RuneTable`) lists the 10 v1 runes (6 stats, 4 elements) with their single-rune value ranges, the default tier template, the same-rune (Pure) tiers, and family names for all 55 pairs.
 - `RuneFusion` (`scripts/items/rune_fusion.gd`) is pure logic: `pair_key`, `preview`, `carve`, `polish`. It reads and writes the `runes` key on a gear Dictionary, so it works on any gear the Bag or a later Equipment holds.
-- A gear piece's vows: `{"runes": [{"rune": "Fire", "value": 3.1}]}` for one vow, or `{"runes": [], "fused": {"pair": "Fire+Haste", "family": "Phoenix", "tier": "twisted", "a": "Fire", "b": "Haste", "values": [..]}}` once fused. A fused piece is maxed.
+- A gear piece's runes: `{"runes": [{"rune": "Fire", "value": 3.1}]}` for one rune, or `{"runes": [], "fused": {"pair": "Fire+Haste", "family": "Phoenix", "tier": "twisted", "a": "Fire", "b": "Haste", "values": [..]}}` once fused. A fused piece is maxed.
 - `RecipeBook` (`scripts/items/recipe_book.gd`) is account-wide: `{pair_key: [tier ids]}`, saved under `[account]` in the save file so every class shares it. Class-specific pairs are saved under the class id.
-- Vow stones are the bag materials already dropped by bosses (`Rune stone: Fire`).
+- Rune stones are the bag materials already dropped by bosses (`Rune stone: Fire`).
 
 ### Windows
 
 - **Loadout screen** (P): `scripts/ui/loadout_screen.gd`.
-- **Oath bench** (E at the bench in the Training Yard): `scripts/ui/carving_panel.gd`.
+- **Carving bench** (E at the bench in the Training Yard): `scripts/ui/carving_panel.gd`.
 - **Recipe book** (J): `scripts/ui/recipe_book_panel.gd`.
 - Opening any of them shows the mouse; closing hands control back. None open in combat.
 
@@ -164,9 +164,9 @@ Codes are case-insensitive and ignore spaces. Readable, short enough to type, an
 | Role G | Downpour (no role ability yet) | Grave Call | Return from the Mound |
 | Passives | Static, Gale Runner | Bone Armor, Chill of the Mound | Ley Line, Deep Pouch |
 
-### Bargain families
+### Fusion families
 
-Fire + Haste is **Phoenix** (confirmed). The other 54 names are \[Guess\] and live in `rune_table.tres`, so they can be renamed freely. Same-vow pairs are "Pure <vow>".
+Fire + Haste is **Phoenix** (confirmed). The other 54 names are \[Guess\] and live in `rune_table.tres`, so they can be renamed freely. Same-rune pairs are "Pure <rune>".
 
 ## Tasks
 
@@ -177,8 +177,8 @@ Each task names the requirements it covers.
 - [x] **BT3** Bar and keys read the loadout; Q and G keys; empty slots; `has_passive`. (B1, B2)
 - [x] **BT4** Build codes: encode, decode, check letter, errors. Unit tests. (B7 to B11)
 - [x] **BT5** Loadout screen with save slots, copy and load code. (B3, B4, B5, C19, C21)
-- [x] **BT6** Vow table data, `RuneFusion` and `RecipeBook` with unit tests (every pair has a family, chances sum to 100%). (B13 to B16, B18, gearing T1, T9, T10)
-- [x] **BT7** Oath bench and recipe book windows; a test key to get vow stones and a gear piece. (B12, B14, B15, B17, B18, B19, gearing T11)
+- [x] **BT6** Rune table data, `RuneFusion` and `RecipeBook` with unit tests (every pair has a family, chances sum to 100%). (B13 to B16, B18, gearing T1, T9, T10)
+- [x] **BT7** Carving bench and recipe book windows; a test key to get rune stones and a gear piece. (B12, B14, B15, B17, B18, B19, gearing T11)
 - [x] **BT8** Default-loadout abilities: Stormcaller Downpour, Static, Gale Runner; Knight Cairn Slam, Crown of the Barrow King, Bone Armor, Chill of the Mound; Seer Seed Pebble, Gravel Storm, Ley Line, Deep Pouch. (B20)
 - [x] **BT9** Playstyle abilities and passives (classes spec T18) so each class has real choices, plus their 4 combos (Javelin + Chains, Lantern + Rot Field, Staff + Seed Pebble, Root Sweep + Ogham Stone). (B21)
 - [x] **BT10** The rest of each class's "more abilities" table and the combos, a class at a time. (B22 to B49; tests: `--autotest=bt10 --class=<class>` and `--autotest=pool`)
@@ -187,7 +187,7 @@ Each task names the requirements it covers.
 ## As built (2026-12-20)
 
 - Pools now: Stormcaller 21, Barrow Knight 24, Ogham Seer 24 (passives included). The last six (Grave Warcry, Curse of the Grave, Sap Blessing, Birch Blessing, Hawthorn Hex, Squall Hex) are the party buff and curse passives from the group roles work (PR 13); their effects live there. BT10 (2026-12-24) appended Ball Lightning, Brine Lance, Undertow, Waterspout, Fog Bank, Thunderbird Form to the Stormcaller pool (27); Wight's Grasp, Grave Bargain, Hungering Blade, Shroud of the Barrow, Raise Thrall to the Knight pool (29); Thorn Sling, Cairn Burst, Rootbind, Hawthorn Hedge, Sacred Grove to the Seer pool (29). New code: `ball_lightning.gd`, `hawthorn_hedge.gd`, `data/party/barrow_thrall.tres`, and two class hooks in `ClassCombat` (`_forces_crit`, `absorb_school_damage`).
-- Tests: `tests/run_tests.gd` (loadout rules, codes, bargain table, swearing, book), `--autotest=builds` (windows, swaps, codes and swearing in the real game, with screenshots), `--autotest=pool --class=<class>` (every pool ability fires, every passive runs).
+- Tests: `tests/run_tests.gd` (loadout rules, codes, fusion table, carving, book), `--autotest=builds` (windows, swaps, codes and carving in the real game, with screenshots), `--autotest=pool --class=<class>` (every pool ability fires, every passive runs).
 - Guesses are logged as A160 to A169 in `docs/ASSUMPTIONS.md`.
 
 ## Open questions
@@ -196,5 +196,5 @@ Each task names the requirements it covers.
 - Raise Thrall and Fog Bank in co-op: the thrall only exists in its owner's game, and enemies run by the host only lose track of a friend in Fog Bank once the friend's aura reaches the host.
 
 - Keys Q (ultimate) and G (role) are still the classes spec's guesses. Do they feel right?
-- Should a build code also carry vow choices once vow stats affect combat?
-- Should the oath bench move to the hub when the hub exists? (Assumed yes.)
+- Should a build code also carry rune choices once rune stats affect combat?
+- Should the carving bench move to the hub when the hub exists? (Assumed yes.)

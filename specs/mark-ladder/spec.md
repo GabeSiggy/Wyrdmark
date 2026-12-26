@@ -8,7 +8,7 @@ Today Saltgrave Barrow has two settings: Normal and Hard. That gives one step of
 
 It is the cheapest way to get hundreds of hours out of one dungeon, and it suits a small team.
 
-**Name.** A tier is called a **Mark**: "Saltgrave Barrow, Mark 4". The game is Wyrdmark, and a Mark is the dungeon's fate carved into an oathstone; each step up carves a deeper mark \[Guess\]. Mark is a shared, world-wide system name (naming rule in CLAUDE.md). Normal stays Normal.
+**Name.** A tier is called a **Mark**: "Saltgrave Barrow, Mark 4". The game is Wyrdmark, and a Mark is the dungeon's fate carved into a runestone; each step up carves a deeper mark \[Guess\]. Mark is a shared, world-wide system name (naming rule in CLAUDE.md). Normal stays Normal.
 
 **Goals**
 
@@ -74,7 +74,7 @@ Affixes are extra rules. Each week has one **focus** affix (Mark 2+) and a pair 
 | Affix | Rule | Who it favours | Who it hurts |
 | --- | --- | --- | --- |
 | Rallying | When a trash enemy dies, every other trash enemy within 10m heals 15% of its max health (bosses never heal from it) | Even, spread AoE (Stormcaller arcs, Knight Rot Field) that kills a pack together | Focus-fire one-at-a-time builds |
-| Vowburst | When a trash enemy dies, a 4m vow circle appears where it fell and bursts after 2.5s for 600 damage | Ranged builds | Melee (Barrow Knight) who stand on corpses |
+| Runeburst | When a trash enemy dies, a 4m rune circle appears where it fell and bursts after 2.5s for 600 damage | Ranged builds | Melee (Barrow Knight) who stand on corpses |
 | Wyrdfall | Every 12s in combat, a 3m circle appears under a random player and strikes after 2s for 800 damage | Mobile builds with dashes | Long cast times and builds that plant themselves |
 | Downpour | Every 6s in combat, every enemy and player is Soaked | Lightning (arcs everywhere) | Fire builds (Soaked douses fire stacks), and players hit by enemy lightning |
 
@@ -85,9 +85,9 @@ Damage numbers are before party-size and Mark scaling (they scale like any enemy
 | Week | Focus | Rotating (Mark 4+, Mark 7+) |
 | --- | --- | --- |
 | 1 | Hardened | Rallying, Wyrdfall |
-| 2 | Crowned | Vowburst, Downpour |
+| 2 | Crowned | Runeburst, Downpour |
 | 3 | Hardened | Wyrdfall, Downpour |
-| 4 | Crowned | Rallying, Vowburst |
+| 4 | Crowned | Rallying, Runeburst |
 
 ### Loot by Mark
 
@@ -97,7 +97,7 @@ Everything that was "Hard only" now means "Mark 1 or higher".
 | --- | --- | --- | --- |
 | Item level | base (100) | +5 | +2 more \[Guess\] |
 | Rarity odds | as listed | one step up (as Hard did) | same as Mark 1 |
-| Cyan weapon | no | 0.1% of Corran's gear drops | same \[Guess\] |
+| Cyan weapon | no | 0.1% of Hrafnkel's gear drops | same \[Guess\] |
 | Clear streak (gearing spec R15.1) | no | counts | counts |
 
 So Mark 10 drops item level 123.
@@ -108,7 +108,7 @@ The Saltgrave spec lists "Hard extras" per boss (Brannoc's Undertow pulls piles,
 
 ## Requirements
 
-- **L1 Pick a Mark.** GIVEN the player is at the Mark Stone in the Training Yard, WHEN they press E, THEN the chosen Mark goes up by 1, wrapping from the highest unlocked Mark back to 1, and the Saltgrave Mark portal shows the chosen Mark. In Hawmoor the stone beside the drowned bell also offers Normal (hub-town H27).
+- **L1 Pick a Mark.** GIVEN the player is at the Mark Stone in the Training Yard, WHEN they press E, THEN the chosen Mark goes up by 1, wrapping from the highest unlocked Mark back to 1, and the Saltgrave Mark portal shows the chosen Mark.
 - **L2 Unlocks.** GIVEN a new save, WHEN the player opens the Mark Stone, THEN Mark 1 is available. GIVEN a timed clear of Mark N with an upgrade U, WHEN the run ends, THEN Marks up to min(N + U, max Mark) are unlocked and stay unlocked.
 - **L3 Tier scaling.** GIVEN a run at Mark N ≥ 1, WHEN enemies and bosses spawn, THEN their health is multiplied by `mark1_health × health_growth^(N−1)` and their damage by `mark1_damage × damage_growth^(N−1)`, on top of party-size scaling. GIVEN Normal, THEN neither multiplier applies.
 - **L4 Par timer.** GIVEN a Mark run, WHEN the tracker updates, THEN it shows the Mark, the time used (including death penalties), the par time and the affixes, and says OVER PAR once over par.
@@ -119,10 +119,10 @@ The Saltgrave spec lists "Hard extras" per boss (Brannoc's Undertow pulls piles,
 - **L9 Affixes by Mark.** GIVEN a Mark N run, WHEN affixes are chosen, THEN the focus affix is on at N ≥ 2, the first rotating affix at N ≥ 4 and the second at N ≥ 7. Normal and Mark 1 have none.
 - **L10 Hardened and Crowned.** GIVEN Hardened, THEN trash health and damage gain its bonuses and bosses don't. GIVEN Crowned, THEN boss health and damage gain its bonuses and trash doesn't.
 - **L11 Rallying.** GIVEN Rallying, WHEN a trash enemy dies, THEN each other living trash enemy within the radius heals the set share of its max health. Bosses never heal from it, and summoned adds (Hunt ghosts, skeletons) never set it off [Guess].
-- **L12 Vowburst.** GIVEN Vowburst, WHEN a trash enemy dies, THEN a circle telegraph appears at its feet and damages any player inside when it bursts. Summoned adds never set it off [Guess].
+- **L12 Runeburst.** GIVEN Runeburst, WHEN a trash enemy dies, THEN a circle telegraph appears at its feet and damages any player inside when it bursts. Summoned adds never set it off [Guess].
 - **L13 Wyrdfall.** GIVEN Wyrdfall and a player in combat, WHEN the interval passes, THEN a circle telegraph appears under that player and damages them if they are still inside when it strikes.
 - **L14 Downpour.** GIVEN Downpour and a player in combat, WHEN the interval passes, THEN every living enemy near the player and the player are Soaked.
-- **L15 Loot by Mark.** GIVEN a boss dies at Mark N ≥ 1, WHEN gear rolls, THEN the item level is base + 5 + 2 × (N − 1), rarity moves one step up, and Corran can drop the Cyan weapon. GIVEN Normal, THEN none of that applies.
+- **L15 Loot by Mark.** GIVEN a boss dies at Mark N ≥ 1, WHEN gear rolls, THEN the item level is base + 5 + 2 × (N − 1), rarity moves one step up, and Hrafnkel can drop the Cyan weapon. GIVEN Normal, THEN none of that applies.
 - **L16 Result hooks.** GIVEN a run ends, WHEN the result is known, THEN `Game.run_finished(dungeon_id, mark, timed, upgrade)` fires, a Mark 1+ clear counts toward the clear streak, and the best timed Mark is saved per dungeon.
 - **L17 End screen.** GIVEN a Mark run ends, WHEN the end-of-run screen shows, THEN it lists the Mark, the affixes, the time against par, and the upgrade (or "over time").
 
@@ -132,7 +132,7 @@ The Saltgrave spec lists "Hard extras" per boss (Brannoc's Undertow pulls piles,
 | --- | --- | --- |
 | `MarkLadder` (`scripts/dungeon/marks/mark_ladder.gd`) | `Resource` with pure static helpers | Holds every number; scaling for a Mark, upgrade for a time, week index, affixes for a Mark and week, item level bonus. No scene nodes, so `tests/run_tests.gd` can test it. |
 | `data/difficulty/marks.tres` | data | The numbers and the weekly schedule. |
-| `AffixDirector` (`scripts/dungeon/marks/affix_director.gd`) | `Node` child of `DungeonRun` | Runs the live affixes: listens for trash deaths (Rallying, Vowburst), ticks Wyrdfall and Downpour while the player is in combat. |
+| `AffixDirector` (`scripts/dungeon/marks/affix_director.gd`) | `Node` child of `DungeonRun` | Runs the live affixes: listens for trash deaths (Rallying, Runeburst), ticks Wyrdfall and Downpour while the player is in combat. |
 | `MarkStone` (`scripts/levels/mark_stone.gd`) | `Interactable` | The picker in the Training Yard. |
 | `Game` | autoload | `mark: int` replaces `difficulty`. Scale helpers read it. Saves `unlocked_marks` and `best_timed_marks` per dungeon and `marked_clears` (old `hard_clears` loads into it). Signal `run_finished`. |
 | `DungeonRun` | existing | Timer with penalties, upgrade at the end, tracker and end screen lines. |
@@ -155,6 +155,6 @@ Developer hook: `-- --mark=N` starts a run at Mark N; `-- --affixes=rallying,run
 - [ ] Is "Mark" the right name for a tier?
 - [ ] Should running out of time lower your Mark by 1 (Mythic+) or leave it (this draft)?
 - [ ] Par 25:00 solo: right for Saltgrave? Should par change by party size?
-- [ ] Are the four rotating affixes fun? Which others do you want (examples: enemies explode on death, enemies shielded until a vow is carved, a wandering mini-boss)?
+- [ ] Are the four rotating affixes fun? Which others do you want (examples: enemies explode on death, enemies shielded until a rune is carved, a wandering mini-boss)?
 - [ ] Should Mark 10 be the cap for v1, or go endless sooner?
 - [ ] Should higher Marks raise the Cyan chance or the recipe luck, not just item level?

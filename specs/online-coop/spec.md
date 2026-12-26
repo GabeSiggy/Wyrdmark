@@ -53,7 +53,7 @@ Play Wyrdmark with up to 4 friends over the internet. One friend **hosts** (thei
 - **N16 Healing friends.** GIVEN a healer heals a friend THEN the heal lands on the friend's machine and the friend sees the green number.
 - **N17 See each other's spells.** GIVEN anyone casts a spell with a visual effect (lightning, bursts, cones, streaks, discs) or an enemy shows a red ground warning THEN every machine draws it. A friend's character also makes the motion of the ability (a swing, a throw, a guard). Damage numbers stay private: you only see your own.
 - **N18 Boss arena locks for all.** GIVEN a boss engages THEN its arena wall rises on every screen and holds every player inside.
-- **N27 Shared dungeon objects.** GIVEN the host makes or changes a dungeon object (vows on the floor, Hungry Glyphs, wreckage, graves, the oathstone, Ogham stones, the water level) THEN every screen shows it within a moment, and any living member can pick it up or use it.
+- **N27 Shared dungeon objects.** GIVEN the host makes or changes a dungeon object (runes on the floor, Hungry Glyphs, wreckage, graves, the runestone, Ogham stones, the water level) THEN every screen shows it within a moment, and any living member can pick it up or use it.
 - **N28 Boss calls.** GIVEN a boss calls out a move, strikes a pose or changes its status line THEN every screen shows it, and "press the key" hints use each player's own key.
 - **N29 Slow loading screens.** GIVEN a friend's PC takes seconds longer to load a level WHEN they arrive THEN hits, heals, effects and red warnings reach them within a second, as if they had loaded quickly. Nobody sends the 20-a-second updates to a game that hasn't said it has loaded the level.
 
@@ -78,7 +78,7 @@ Play Wyrdmark with up to 4 friends over the internet. One friend **hosts** (thei
 
 ### Model: owner-authoritative players, host-authoritative world
 
-Each player's own game runs their character in full: movement, abilities, cooldowns, the Tally, damage maths, shields. That keeps your own character as responsive as solo. The host's game runs everything else: enemy and boss AI, packs, the dungeon run, feats, loot triggers. Clients turn their enemy AI off and draw copies of the host's enemies.
+Each player's own game runs their character in full: movement, abilities, cooldowns, the Rune Slate, damage maths, shields. That keeps your own character as responsive as solo. The host's game runs everything else: enemy and boss AI, packs, the dungeon run, feats, loot triggers. Clients turn their enemy AI off and draw copies of the host's enemies.
 
 ```
              host (peer 1)                               client (peer 2..3)
@@ -114,7 +114,7 @@ This is why levels must build the same enemies on every machine (party size is s
 
 | Message | From → to | How |
 | --- | --- | --- |
-| Player state: position, facing, health, max health, dead, class, casting name and progress, carried vow, aura ids | owner → everyone | unreliable, 20/s |
+| Player state: position, facing, health, max health, dead, class, casting name and progress, carried rune, aura ids | owner → everyone | unreliable, 20/s |
 | Enemy snapshot: id, position, facing, health, max health, dead, in combat, engaged, cast name/total/left/interruptible, auras | host → clients | unreliable, 20/s |
 | Hit on an enemy (amount after the client's own bonuses, school, crit, aimed, small, ability) | client → host | reliable |
 | Effect on an enemy (interrupt, knockback, pull, Soak, aura apply or remove) | client → host | reliable |
@@ -125,7 +125,7 @@ This is why levels must build the same enemies on every machine (party size is s
 | "I have loaded this level" (N29) | everyone → everyone | reliable |
 | Shared dungeon objects (`NetThings`): only the ones that changed | host → clients | reliable, checked 10/s |
 | Using an object with the interact key | client → host | reliable |
-| Boss call-outs and poses, vow given or taken, revive in place | host → clients or owner | reliable |
+| Boss call-outs and poses, rune given or taken, revive in place | host → clients or owner | reliable |
 
 "Unreliable" messages can be lost; the next one 50 ms later replaces them. "Reliable" ones always arrive, in order.
 
@@ -133,7 +133,7 @@ A game that is loading reads no messages. If the 20-a-second updates keep coming
 
 ### Scene changes
 
-`Game.change_level(path)` is the only way to change scene. Offline it just changes scene. On the host it also tells every client to load the same path with the same difficulty and party size. On a client it only works for reloading the scene you are already in (the class stones in Hawmoor do this). Each level calls `Net.setup_level(level, player, spawn_points)` after making its local player, which moves the player to their spawn point and creates a RemotePlayer for each friend.
+`Game.change_level(path)` is the only way to change scene. Offline it just changes scene. On the host it also tells every client to load the same path with the same difficulty and party size. On a client it only works for reloading the scene you are already in (the class stones in Runewick do this). Each level calls `Net.setup_level(level, player, spawn_points)` after making its local player, which moves the player to their spawn point and creates a RemotePlayer for each friend.
 
 ### Deaths, wipes and loot
 

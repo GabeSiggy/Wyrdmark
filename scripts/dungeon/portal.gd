@@ -2,7 +2,7 @@ class_name Portal
 extends Interactable
 ## A glowing ring that loads another scene when used.
 
-## &"saltgrave" (at the difficulty picked in Hawmoor), &"saltgrave_normal", &"saltgrave_mark" (the Mark picked at a MarkStone; &"saltgrave_hard" is the old name),
+## &"saltgrave_normal", &"saltgrave_mark" (the Mark picked at a MarkStone; &"saltgrave_hard" is the old name),
 ## &"bog_yard", &"wispmire", &"cairnmoor", &"runewick" or &"training_yard"
 @export var destination: StringName = &"training_yard"
 @export var title: String = "Portal"
@@ -16,11 +16,7 @@ func _ready() -> void:
 	use_radius = 4.0
 	touch_radius = 0.0
 	_build_arch()
-	_label = Greybox.label(self, title, Vector3(0, _label_height(), 0), 48)
-
-
-func _label_height() -> float:
-	return 4.3
+	_label = Greybox.label(self, title, Vector3(0, 4.3, 0), 48)
 
 
 ## A ring of carved stones on a step, with a swirl of light inside in the portal's colour.
@@ -72,12 +68,10 @@ func current_prompt(_player: Player) -> String:
 
 func interact(_player: Player) -> void:
 	match destination:
-		&"saltgrave":
-			Game.go_to_dungeon(Game.shown_mark())
 		&"saltgrave_normal":
 			Game.go_to_dungeon(0)
 		&"saltgrave_mark", &"saltgrave_hard":
-			Game.go_to_dungeon(Game.portal_mark())
+			Game.go_to_dungeon(Game.picked_mark)
 		&"bog_yard":
 			Game.go_to_bog_yard()
 		&"wispmire":

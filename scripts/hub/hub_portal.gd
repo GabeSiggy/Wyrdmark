@@ -1,6 +1,6 @@
 class_name HubPortal
 extends Portal
-## A portal in Hawmoor (hub spec H5, H6). A portal whose scene doesn't exist
+## A portal in Runewick's Portal Circle (hub spec H5, H6). A portal whose scene doesn't exist
 ## yet stays dark and says it isn't open, so the circle can show what's coming.
 
 ## The portal only opens when this scene file exists ("" = always open).

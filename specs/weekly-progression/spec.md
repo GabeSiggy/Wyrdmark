@@ -20,7 +20,7 @@ Today the game has loot, but nothing you wear: your power comes from the F7 test
 
 **In scope:** worn gear and equipping from the bag, gear score and the power it gives, a starter set, the weekly reset, weekly goals, the Wyrd Cache, a Weekly Board to see it all, and a gear track that tells you what to do next.
 
-**Out of scope:** enchants, vows on gear and salvage (enchanting workshop, hub town thread), Mark tiers (difficulty ladder thread), currency, multiplayer rules for the cache (each player has their own anyway), a character sheet with stats.
+**Out of scope:** enchants, runes on gear and salvage (enchanting workshop, hub town thread), Mark tiers (difficulty ladder thread), currency, multiplayer rules for the cache (each player has their own anyway), a character sheet with stats.
 
 ## Requirements
 
@@ -41,7 +41,7 @@ Today the game has loot, but nothing you wear: your power comes from the F7 test
 
 - WG3.1 GIVEN I wear gear, WHEN I open the bag or look at the HUD, THEN I see my gear score (average item level of the 8 slots, one decimal).
 - WG3.2 GIVEN my gear score changes, WHEN I am in the world, THEN my health and damage change right away. Power follows a curve in data: 95 = 50%, 100 = 60%, 105 = 75%, 110 = 90%, 115 = 100%, straight lines in between. **[Guess]** The old F7 tiers used the same numbers, so balance does not move.
-- WG3.3 Item level alone stops at 90% power (item level 110). The last 10% is for enchants and vows when they exist. **[Guess]**
+- WG3.3 Item level alone stops at 90% power (item level 110). The last 10% is for enchants and runes when they exist. **[Guess]**
 
 **WG4 Testing keys still work.** As the developer, I want F7 to keep forcing a gear level.
 

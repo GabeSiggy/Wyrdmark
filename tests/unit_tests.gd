@@ -1172,11 +1172,6 @@ func test_mark_ladder() -> void:
 				gear_ilvl = int(it["item_level"])
 	check(gear_ilvl == table.base_item_level + 11, "L15 Mark 4 gear is base item level + 11")
 	check(MarkLadder.next_mark(1, 3) == 2 and MarkLadder.next_mark(3, 3) == 1 and MarkLadder.next_mark(1, 1) == 1, "L1 the Mark Stone steps up and wraps to Mark 1")
-	check(MarkLadder.next_mark(0, 2, true) == 1 and MarkLadder.next_mark(1, 2, true) == 2 and MarkLadder.next_mark(2, 2, true) == 0, "H27 the stone at the bell goes from Normal up to the highest Mark and back to Normal")
-	var looks: Array[int] = []
-	for m in MarkLadder.load_default().max_mark + 1:
-		looks.append(MarkLadder.load_default().gate_look(m))
-	check(looks == ([0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 3] as Array[int]), "H28 the entrance has four looks: Normal, Mark 1 to 3, 4 to 6, 7 to 10")
 
 
 # ---------------------------------------------------------------- cosmetics spec
@@ -1967,7 +1962,7 @@ func test_hc3_old_saves_keep_their_items() -> void:
 
 
 func test_hc8_no_viking_shapes() -> void:
-	var files: Array[String] = ["res://scripts/scenery/runewick_scenery.gd", "res://scripts/scenery/yard_scenery.gd", "res://scripts/scenery/court_props.gd", "res://scripts/scenery/gate_props.gd",
+	var files: Array[String] = ["res://scripts/scenery/runewick_scenery.gd", "res://scripts/scenery/yard_scenery.gd", "res://scripts/scenery/court_props.gd",
 		"res://scripts/levels/runewick.gd", "res://scripts/levels/training_yard.gd", "res://scripts/levels/mirror.gd", "res://scripts/levels/class_stone.gd", "res://scripts/levels/group_drill.gd",
 		"res://scripts/scenery/saltgrave_scenery.gd", "res://scripts/dungeon/wreckage.gd", "res://scripts/scenery/wispmire_scenery.gd", "res://scripts/scenery/cairnmoor_scenery.gd", "res://scripts/levels/cairnmoor.gd"]
 	for file in DirAccess.get_files_at("res://scripts/hub"):

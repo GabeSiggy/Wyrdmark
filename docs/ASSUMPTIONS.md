@@ -393,8 +393,6 @@ These replace the slot parts of A160 and A169.
 | A219 | Placing an ability plays a quiet stone tap with a rune ringing. It uses the sound volume slider like every other sound. | `data/tuning/feel_tuning.tres` (`ui_volume_db`), `tools/make_sounds.py` | New |
 | A330 | Passive icons show their picture a bit smaller (1.3) and spenders slightly smaller (1.08), because their outlines cut off more of the corners. | `data/ui/ability_art.tres` (`picture_fit`) | New |
 | A331 | Painted icons keep the job outline and the school-coloured edge, so you can still tell a builder from a guard at a glance. | `scripts/ui/ability_icon.gd` | New |
-| A332 | Hawmoor's Portal Circle is now the Crossings: the drowned bell ends the street, the ferry's pond is on the right, Cairnmoor's portal on the left. The bell's stone also offers Normal. New characters start on Normal; older ones keep the Mark they had. | `scripts/levels/runewick.gd`, `mark_stone.gd` | New |
-| A333 | An entrance has four looks: Normal, Mark 1 to 3, 4 to 6 and 7 to 10. The bell gains skulls and coral thorns, then chains, then drowned hands, and swings harder. The ferry gains skulls, giant ribs, then a stag's skull and hands. Wispmire's ferry stays calm until that dungeon has Marks. | `data/difficulty/marks.tres` `gate_look_marks`, `scripts/scenery/gate_props.gd` | New |
 
 ## Environment art (2026-12-25)
 

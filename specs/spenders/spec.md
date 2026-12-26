@@ -1,18 +1,18 @@
-# Spenders spec: 4 or 5 ways to use your vows
+# Spenders spec: 4 or 5 ways to use your runes
 
 Dec 25, 2026 · asked for by Gabriel Sigman (2026-12-25)
 
 ## Overview
 
-A **builder** swears a vow on your Tally. A **spender** reads the vows and clears the Tally. Until now each class had one spender. Gabriel asked for 3 to 5 per class, with at least one that breaks the class's usual style (a melee button for a caster, a ranged button for a knight), "so the class doesn't feel super one-dimensional".
+A **builder** carves a rune on your Rune Slate. A **spender** reads the runes and clears the Slate. Until now each class had one spender. Gabriel asked for 3 to 5 per class, with at least one that breaks the class's usual style (a melee button for a caster, a ranged button for a knight), "so the class doesn't feel super one-dimensional".
 
 This spec adds 10 spenders. The Stormcaller now has 5, the Barrow Knight 4 and the Ogham Seer 4.
 
-**Who enjoys it?** Players who like choosing. The same three vows now do something different depending on which spender you press.
+**Who enjoys it?** Players who like choosing. The same three runes now do something different depending on which spender you press.
 
-**Smallest fun version.** Put two spenders on your bar. Fill the Tally, look at the fight, and pick one.
+**Smallest fun version.** Put two spenders on your bar. Fill the Slate, look at the fight, and pick one.
 
-**Not in this spec.** More than 3 vow slots. That is Gabriel's future idea, kept in [`docs/rune-slate-growth.md`](../../docs/rune-slate-growth.md). These spenders are built so it can be added later (SP4).
+**Not in this spec.** More than 3 rune slots. That is Gabriel's future idea, kept in [`docs/rune-slate-growth.md`](../../docs/rune-slate-growth.md). These spenders are built so it can be added later (SP4).
 
 ## What other games do
 
@@ -21,13 +21,13 @@ This spec adds 10 spenders. The Stormcaller now has 5, the Barrow Knight 4 and t
 | [Fellowship, Tariq](https://www.method.gg/fellowship/heroes/tariq/playstyle-and-rotation) | One bar, three spenders: a finisher below 30% health, an area hit for 3 or more enemies, a single-target hit. | Each spender has a "use me when" you can say in one sentence. |
 | [Fellowship, Rime](https://www.method.gg/fellowship/heroes/rime/playstyle-and-rotation) | Orbs go into a single-target blast or an area comet. | One enemy or many is the first question. |
 | [Guild Wars 2, Virtuoso](https://wiki.guildwars2.com/wiki/Bladesong) | The same stored blades pay for damage, conditions, a daze, or a dodge. | One fuel can buy attack, control or defence (Storm Mantle). |
-| [WoW, Holy Power](https://warcraft.wiki.gg/wiki/Holy_Power) | Many spenders, all with the same price. | Every spender costs "the Tally", so they are easy to compare. |
+| [WoW, Holy Power](https://warcraft.wiki.gg/wiki/Holy_Power) | Many spenders, all with the same price. | Every spender costs "the Slate", so they are easy to compare. |
 | [WoW, Enhancement Shaman](https://maxroll.gg/wow/class-guides/enhancement-shaman-mythic-plus-guide) | A melee class whose spenders are spells. | Mixing ranges inside one class feels good. |
 | [WoW, Blood Death Knight](https://www.icy-veins.com/wow/blood-death-knight-pve-tank-spell-summary) | Its ranged spender (Death Coil) is so weak that guides say to rarely press it. | The off-style spender must be good, not a spare. |
 | [Elder Scrolls Online, Arcanist](https://content1.uesp.net/wiki/Online:Crux) | Up to 3 Crux pay for a beam, a heal or a shield. | Three points is enough for real variety. |
-| [Final Fantasy XIV, Monk](https://ffxiv.consolegameswiki.com/wiki/Masterful_Blitz) and [Samurai](https://www.icy-veins.com/ffxiv/samurai-guide) | How many *different* marks you hold (Monk), or how many marks (Samurai), picks the attack. | Our Triad and Weave work like this already. More vows can change the kind of effect, not only its size. |
+| [Final Fantasy XIV, Monk](https://ffxiv.consolegameswiki.com/wiki/Masterful_Blitz) and [Samurai](https://www.icy-veins.com/ffxiv/samurai-guide) | How many *different* marks you hold (Monk), or how many marks (Samurai), picks the attack. | Our Triad and Weave work like this already. More runes can change the kind of effect, not only its size. |
 | [WildStar, Medic](https://www.tentonhammer.com/guides/medic-class-guide) | A close-range healer whose one fuel pays for damage, heals and shields. | Thornquake. |
-| [Magicka](https://www.gameskinny.com/tips/complete-magicka-2-master-spell-combination-guide/) | Up to 5 elements; the mix decides the spell, and wet enemies take double lightning. | The model for a bigger Tally. |
+| [Magicka](https://www.gameskinny.com/tips/complete-magicka-2-master-spell-combination-guide/) | Up to 5 elements; the mix decides the spell, and wet enemies take double lightning. | The model for a bigger Slate. |
 | [A WoW designer on Warlocks](https://gamedesignskills.com/game-design/post-mortem/class-design-warlock-mop-overhaul-new-resource-system/) | A choice needs different answers, a time when each is right, and freedom in when to press. | The "use it when" column below. |
 
 These come from summaries of the pages, and guides change with patches. A second research pass by a sibling thread added the Tariq example and the Lean rule in the growth notes.
@@ -90,11 +90,11 @@ These come from summaries of the pages, and guides change with patches. A second
 
 - **SP1 Three to five.** GIVEN any class, THEN its pool holds 3 to 5 spenders.
 - **SP2 One that breaks the style.** GIVEN any class, THEN at least one spender is melee and at least one works from range or while moving.
-- **SP3 You can see what you'll get.** GIVEN a full Tally with a pattern, THEN the text above the Tally lists, for each spender on the bar, its key and the name of the pattern it would do. Each tooltip explains every vow and every pattern.
-- **SP4 Vows are counted.** GIVEN a spender, WHEN it reads the Tally, THEN each vow's effect is multiplied by how many of that vow there are. No spender assumes there are exactly 3.
-- **SP5 A miss doesn't waste vows.** GIVEN Skyspear or Menhir Shot with nothing to hit, WHEN it is pressed, THEN it is refused with a message and the Tally stays. Both stop at walls.
+- **SP3 You can see what you'll get.** GIVEN a full Slate with a pattern, THEN the text above the Slate lists, for each spender on the bar, its key and the name of the pattern it would do. Each tooltip explains every rune and every pattern.
+- **SP4 Runes are counted.** GIVEN a spender, WHEN it reads the Slate, THEN each rune's effect is multiplied by how many of that rune there are. No spender assumes there are exactly 3.
+- **SP5 A miss doesn't waste runes.** GIVEN Skyspear or Menhir Shot with nothing to hit, WHEN it is pressed, THEN it is refused with a message and the Slate stays. Both stop at walls.
 - **SP6 Things that follow, and shields.** GIVEN a spender that leaves something following you or an enemy, THEN only one of each is up at a time, a new one replaces the old, and dying ends it. Shields from new spenders add up to at most 20% of max health **[Guess]**.
-- **SP7 The Crown helps every spender.** GIVEN Crown of the Barrow King is up, WHEN any Knight spender is used, THEN it counts as a full Triad of the most common vow, or gets all three Triad bonuses from one of each. Bone Armor also stacks from Bone vows in any spender. "Open the wound" stays with Barrow Verdict only.
+- **SP7 The Crown helps every spender.** GIVEN Crown of the Barrow King is up, WHEN any Knight spender is used, THEN it counts as a full Triad of the most common rune, or gets all three Triad bonuses from one of each. Bone Armor also stacks from Bone runes in any spender. "Open the wound" stays with Barrow Verdict only.
 - **SP8 No best button.** GIVEN the comparison table below, THEN no spender beats the others of its class for one enemy, for a pack, and for safety all at once.
 - **SP9 Old builds are safe.** GIVEN a save or build code from before, THEN it loads the same build. Defaults keep their first spender on 6. New files are at the end of each pool.
 
@@ -120,7 +120,7 @@ Bosses can't be thrown, dragged or rooted, the same as every other ability (A201
 ## Design
 
 - **Data:** one `.tres` per spender in `data/abilities/<class>/`. Numbers that don't fit there are in `data/tuning/spender_tuning.tres`. `AbilityData.pattern_names` holds the name of each pattern.
-- **Shared tools** in `ClassCombat`: `read_slate()` spends the Tally, `start_follow_zone()` makes a circle that walks with you or an enemy, `add_shield()` and `weaken()` do what they say. `BarrowKnightCombat.spend_slate()` adds the Crown and Bone Armor.
+- **Shared tools** in `ClassCombat`: `read_slate()` spends the Slate, `start_follow_zone()` makes a circle that walks with you or an enemy, `add_shield()` and `weaken()` do what they say. `BarrowKnightCombat.spend_slate()` adds the Crown and Bone Armor.
 - **`GroundZone`** can now follow something. That one piece makes the Mantle, the cloud, Bonewhirl and the Grove.
 - **Co-op:** hits, slows, pulls, shields and taunts already travel to the host. Friends see the effects, and since SP41 the storm, bones or grove that follows you. The co-op version went up, because older copies don't know these abilities (N6).
 
@@ -135,7 +135,7 @@ No new class or party buff. The cards change like this (I13):
 
 ## Comparison (SP8)
 
-Measured on 2026-12-25 with `--autotest=spenders --compare`: the Training Yard pack, best gear, solo, no crits, over 13 seconds. "One" is the damage to the main target. "All" is everyone together. Each row uses 3 of the class's damage vow.
+Measured on 2026-12-25 with `--autotest=spenders --compare`: the Training Yard pack, best gear, solo, no crits, over 13 seconds. "One" is the damage to the main target. "All" is everyone together. Each row uses 3 of the class's damage rune.
 
 | Stormcaller, 3 Spark | One (Soaked) | All (Soaked) | One (dry) | All (dry) |
 | --- | --- | --- | --- | --- |
@@ -174,7 +174,7 @@ Reviewed on 2026-12-25 with the checklists of three open-source design agents: [
 | --- | --- |
 | Does one option beat all others? | No, see the table above. Hanging Storm is the closest to weak: it pays out slowly, so it needs a fight that lasts. |
 | Can defence make you unkillable? | New shields stop at 20% of max health (SP6) and last a few seconds. |
-| Is there an endless loop? | Clean Cut gives back 2 vows per kill, so you still need a builder each time. It is a reward for finishing trash, not a loop. |
+| Is there an endless loop? | Clean Cut gives back 2 runes per kill, so you still need a builder each time. It is a reward for finishing trash, not a loop. |
 | What if the target dies halfway? | Found and fixed: Spear Rain stopped throwing at the rest of the group when the first target died. |
 | Can a weak effect be stretched? | Found and fixed by another thread's review: a small weakening used to renew a big one, so it could stay on a boss all fight. |
 | Can you hit what you can't see? | Found and fixed by the same review: Skyspear went through walls into the next room. |
@@ -184,7 +184,7 @@ Reviewed on 2026-12-25 with the checklists of three open-source design agents: [
 ## Tasks
 
 - [x] **SPT1** Slot rules that allow several spenders. Built in the ability screen spec (U1 to U4).
-- [x] **SPT2** `pattern_names`, the Tally text, following zones, shields and weakening. (SP3, SP4, SP6)
+- [x] **SPT2** `pattern_names`, the Slate text, following zones, shields and weakening. (SP3, SP4, SP6)
 - [x] **SPT3** Stormcaller spenders. (SP10 to SP13)
 - [x] **SPT4** Barrow Knight spenders and the Crown. (SP7, SP20 to SP22)
 - [x] **SPT5** Ogham Seer spenders. (SP30 to SP32)

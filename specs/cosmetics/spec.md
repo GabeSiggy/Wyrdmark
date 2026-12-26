@@ -26,11 +26,11 @@ The creation screen opens on first launch, before the Training Yard. A turntable
 | Choice | Options | Notes |
 | --- | --- | --- |
 | Name | 3 to 16 characters: letters, plus at most one space, apostrophe or hyphen inside the name | Shown above your head |
-| Class | Barrow Knight, Ogham Seer, Stormcaller | Class stones in Hawmoor still switch class while testing |
+| Class | Barrow Knight, Ogham Seer, Stormcaller | Class stones in Runewick still switch class while testing |
 | Build | Slim, Standard, Broad | Shoulder and limb width only |
 | Height | Short, Average, Tall | Looks only; your hit box never changes |
 | Skin tone | 8 tones | List in `data/cosmetics/creation.tres` |
-| Face markings | None, Woad stripes, Brow band, Cheek spirals, Vow mark | Celtic woad paint in blue |
+| Face markings | None, Woad stripes, Brow band, Cheek spirals, Rune mark | Celtic woad paint in blue |
 | Hair style | Bald, Cropped, Long, Braids, Topknot, Mohawk | Helms and hoods hide the top; long hair and braids still show below |
 | Hair colour | 8 colours | |
 | Beard | None, Short, Long, Braided | |
@@ -43,9 +43,9 @@ Each class keeps its own wardrobe (head, outfit, weapon, main dye, trim dye), so
 
 | Slot | Starter looks (everyone) | Earned looks |
 | --- | --- | --- |
-| Head | Class helm or hood, Bare head | Vow Circlet, Drowned Lord's Helm, Crown of the Unsworn |
-| Outfit | Class armour, Traveller's Garb | Wreckwalker Gear, Vow-Gnawed Mantle, Barrow King's Hauberk |
-| Weapon | Class weapon | Witchbone Staff, Unsworn Staff (Seer and Stormcaller), Tide-Forged Greatsword (Knight) |
+| Head | Class helm or hood, Bare head | Rune Circlet, Drowned Jarl's Helm, Crown of the Unwritten |
+| Outfit | Class armour, Traveller's Garb | Wreckwalker Gear, Rune-Gnawed Mantle, Barrow King's Hauberk |
+| Weapon | Class weapon | Witchbone Staff, Unwritten Staff (Seer and Stormcaller), Tide-Forged Greatsword (Knight) |
 
 - **Dyes:** 7 starter dyes (Class colours, Ash Grey, Peat Brown, Woad Blue, Heather Purple, Moss Green, Bone White) plus earned ones. A dye is an unlock, not a potion: once earned you can use it on any outfit, as often as you like. \[Guess\]
 - **Titles:** one for each Saltgrave feat (first completion), plus titles for clear counts and the first Hard clear.
@@ -57,13 +57,13 @@ The full list, with names, sources and colours, lives in `data/cosmetics/catalog
 | Source | Example | When it unlocks |
 | --- | --- | --- |
 | Starter | Traveller's Garb, Ash Grey | From the start |
-| Boss loot | Drowned Lord's Helm | The first time that item drops for you, even if your bag is full |
+| Boss loot | Drowned Jarl's Helm | The first time that item drops for you, even if your bag is full |
 | Feat | *Wreck-Warden* title (Shipshape) | The moment the feat completes, even if the run fails later |
 | Clears | *Barrow-Delver* title (10 clears) | When the clear is recorded |
 | Hard clears | Tide-Forged Greatsword | When the Hard clear is recorded |
 | Boss kill | Drowned Teal dye (kill Brannoc) | First kill of that boss, any difficulty |
 
-Following the naming rule, only Saltgrave's own sources give Saltgrave-themed cosmetics. Starters and the Vow Circlet use world-wide names.
+Following the naming rule, only Saltgrave's own sources give Saltgrave-themed cosmetics. Starters and the Rune Circlet use world-wide names.
 
 ## Requirements
 
@@ -74,7 +74,7 @@ Following the naming rule, only Saltgrave's own sources give Saltgrave-themed co
 - **K3 Look choices.** GIVEN the creation screen, WHEN the player changes class, build, height, skin tone, markings, hair style, hair colour or beard, THEN the preview model rebuilds at once with that choice.
 - **K4 Random.** WHEN the player presses Random, THEN every look choice is rolled from its list and the name and class stay.
 - **K20 Starting look.** GIVEN a new character, WHEN the player picks a class and has not changed a look choice yet, THEN the preview starts with that class's own look (the Stormcaller's long white beard, for example). Choices the class doesn't name are random. After the first change, switching class keeps the player's choices. Existing characters are never changed.
-- **K5 Saved.** WHEN the player presses Begin, THEN the name, class and look are saved as a new character and Hawmoor loads; after restarting the game that character is on the select screen.
+- **K5 Saved.** WHEN the player presses Begin, THEN the name, class and look are saved as a new character and Runewick loads; after restarting the game that character is on the select screen.
 - **K6 Mirror.** GIVEN the Training Yard, WHEN the player uses the Mirror (E), THEN the creation screen opens in edit mode, the class is shown but locked, Cancel keeps the old look, and Save keeps the new one. Changes are free.
 
 **Wardrobe and dyes**
@@ -95,7 +95,7 @@ Following the naming rule, only Saltgrave's own sources give Saltgrave-themed co
 - **K14 Every cosmetic has an in-game source.** GIVEN the catalog, THEN every entry has a source of starter, loot, feat, clears, hard clears or boss kill, and every loot source names an item in the loot table. The tests fail otherwise.
 - **K15 No power.** GIVEN any cosmetic is worn, THEN no health, damage, speed, mana or other combat number changes. Cosmetic data has no stat fields.
 - **K16 Unlocks are kept.** GIVEN an unlock, THEN it is saved at once, is shared by every class, and is never lost (not by death, class switch or bag space).
-- **K17 Locked looks show how to earn them.** GIVEN a locked cosmetic, WHEN the Wardrobe lists it, THEN it is greyed out and shows its source, such as "Feat: Shipshape" or "Drops from Corran".
+- **K17 Locked looks show how to earn them.** GIVEN a locked cosmetic, WHEN the Wardrobe lists it, THEN it is greyed out and shows its source, such as "Feat: Shipshape" or "Drops from Hrafnkel".
 - **K18 Run summary.** GIVEN cosmetics unlocked during a run, WHEN the end-of-run screen shows, THEN it lists them under "New in your wardrobe".
 - **K19 Nameplate.** GIVEN the player, THEN their name, and their title if they picked one, float above their head.
 
@@ -111,7 +111,7 @@ Following the naming rule, only Saltgrave's own sources give Saltgrave-themed co
 | `ClassModel` | `scripts/models/class_model.gd` (models spec V13) | Reads build, height, skin, hair, beard, markings, head, outfit, weapon and dyes from the look dictionary. |
 | Creation screen | `scenes/character_creation.tscn`, `scripts/ui/character_creation.gd` | K1 to K6. |
 | Wardrobe | `scripts/ui/wardrobe_panel.gd` | K7 to K13, K17. Opened with U. |
-| Mirror | `scripts/levels/mirror.gd` | K6. In Hawmoor's square and in the Training Yard. |
+| Mirror | `scripts/levels/mirror.gd` | K6. In Runewick's square and in the Training Yard. |
 | Game | `scripts/core/game.gd` | Holds the look and collection, saves them, `record_feat()`, `record_boss_kill()`, `record_loot()`; `class_look()` now applies the wardrobe. |
 
 Unlocking is driven by events the dungeon already has (feat complete, boss defeated, loot rolled, clear recorded), so fights need no cosmetic code. The look is saved with the character and the unlocks are shared by all characters (`specs/character-select`). Autotests never overwrite your saved look or unlocks.

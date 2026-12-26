@@ -94,7 +94,7 @@ func _build_portals() -> void:
 	normal.position = Vector3(-8, 0, 24)
 	var marked := Portal.new()
 	marked.destination = &"saltgrave_mark"
-	marked.title = "Saltgrave Barrow (Mark %d)" % Game.portal_mark()
+	marked.title = "Saltgrave Barrow (Mark %d)" % Game.picked_mark
 	marked.color = Color(0.9, 0.35, 0.3)
 	add_child(marked)
 	marked.position = Vector3(8, 0, 24)
