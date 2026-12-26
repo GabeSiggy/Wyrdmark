@@ -44,6 +44,8 @@ for p in "${PIDS[@]}"; do wait $p || FAIL=1; done
 [ "$(grep -h "^packs: " $LOGS/*.log | sort -u | wc -l)" -le 1 ] || { echo "  FAIL the packs differ between players"; FAIL=1; }
 # D40: and the same starting spot.
 [ "$(grep -h "^start: " $LOGS/*.log | sort -u | wc -l)" -le 1 ] || { echo "  FAIL the starts differ between players"; FAIL=1; }
+# RS8: and the same numbers on the results screen.
+[ "$(grep -h "^results: " $LOGS/*.log | sort -u | wc -l)" -le 1 ] || { echo "  FAIL the results differ between players"; FAIL=1; }
 grep -hE "ok  |FAIL|failed|timed out|enemies in|SCRIPT ERROR|^ERROR" $LOGS/*.log
 [ $FAIL -eq 0 ] && echo "ALL PASSED" || echo "SOMETHING FAILED (logs in $LOGS)"
 exit $FAIL

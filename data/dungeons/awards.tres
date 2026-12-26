@@ -1,0 +1,90 @@
+[gd_resource type="Resource" script_class="PartyAwards" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dungeon/party_awards.gd" id="1_awards"]
+
+[resource]
+script = ExtResource("1_awards")
+awards = Array[Dictionary]([{
+"id": &"best_hit",
+"title": "Hill-Splitter",
+"stat": &"best_hit",
+"best": "most",
+"at_least": 1.0,
+"text": "One hit for %s"
+}, {
+"id": &"least_taken",
+"title": "Barely a Scratch",
+"stat": &"taken",
+"best": "least",
+"at_least": 0.0,
+"text": "Only %s damage taken"
+}, {
+"id": &"jumps",
+"title": "Hare-Blooded",
+"stat": &"jumps",
+"best": "most",
+"at_least": 10.0,
+"text": "%s jumps. Nobody asked"
+}, {
+"id": &"damage",
+"title": "The Long Harvest",
+"stat": &"damage",
+"best": "most",
+"at_least": 1.0,
+"text": "%s damage in all"
+}, {
+"id": &"healing",
+"title": "Kind Hands",
+"stat": &"healing",
+"best": "most",
+"at_least": 1000.0,
+"text": "%s health given back"
+}, {
+"id": &"most_taken",
+"title": "Everyone's Favourite Target",
+"stat": &"taken",
+"best": "most",
+"at_least": 1000.0,
+"text": "%s damage, all in the face"
+}, {
+"id": &"interrupts",
+"title": "Hush, Now",
+"stat": &"interrupts",
+"best": "most",
+"at_least": 2.0,
+"text": "%s spells cut short"
+}, {
+"id": &"deaths",
+"title": "Known to the Dead",
+"stat": &"deaths",
+"best": "most",
+"at_least": 1.0,
+"text": "Deaths: %s. They wave now"
+}, {
+"id": &"wet",
+"title": "Half Selkie",
+"stat": &"wet_seconds",
+"best": "most",
+"at_least": 20.0,
+"text": "%s spent in the water"
+}, {
+"id": &"road",
+"title": "The Scenic Way",
+"stat": &"metres",
+"best": "most",
+"at_least": 200.0,
+"text": "Travelled %s",
+"close": false
+}, {
+"id": &"rest",
+"title": "Needed a Sit-Down",
+"stat": &"rest_seconds",
+"best": "most",
+"at_least": 15.0,
+"text": "Rested for %s"
+}])
+most_shown = 3
+close_title = "So Close"
+close_text = "Nearly won with: %s"
+close_share = 0.25
+nothing_text = "Was definitely there"

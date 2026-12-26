@@ -1455,6 +1455,7 @@ func test_s2_s3_settings_saved_and_clamped() -> void:
 	s.telegraph_palette = 1
 	s.extra_scenery = false
 	s.show_fps = true
+	s.show_compass = false
 	s.tutorial_state = &"skipped"
 	InputSetup.bind_key(s.bindings, &"rest", KEY_Z)
 	var cfg := ConfigFile.new()
@@ -1468,6 +1469,7 @@ func test_s2_s3_settings_saved_and_clamped() -> void:
 	check(is_equal_approx(s2.ui_scale, 1.25) and is_equal_approx(s2.mouse_sensitivity, 1.7) and s2.invert_pad_y, "S2 settings survive save and load")
 	check(s2.telegraph_palette == 1 and s2.tutorial_state == &"skipped" and s2.bindings[&"rest"]["keys"] == [KEY_Z], "S2 palette, tutorial and keys survive save and load")
 	check(s.extra_scenery != SettingsData.from_defaults(t).extra_scenery and s2.extra_scenery == false, "E6 the Extra scenery switch survives save and load")
+	check(not s2.show_compass and SettingsData.from_defaults(t).show_compass, "TC7 the compass switch survives save and load, and starts on")
 	check(s2.show_fps, "S29 the frame rate switch survives save and load")
 	var frames: Array[Vector2] = [Vector2(0.01, 0), Vector2(0.01, 0), Vector2(0.02, 0)]
 	check(FrameRateLabel.summary(frames) == "75 FPS, slowest 50", "S29 the frame rate is the average, with the slowest frame beside it")
@@ -2229,3 +2231,97 @@ func test_each_class_has_its_own_body() -> void:
 		for f in cd.start_look:
 			check(int(look.get(f)) == cd.start_look[f], "K20 a new %s starts with its %s" % [id, f])
 	check(models.size() == ClassData.IDS.size(), "V29 no two classes share a model")
+
+
+# ---------------------------------------------------------------- results screen (specs/results-screen)
+
+func _run_stats(numbers: Dictionary) -> RunStats:
+	var s := RunStats.new()
+	for key: StringName in numbers:
+		s.values[key] = float(numbers[key])
+	return s
+
+
+func _award_ids(list: Array) -> Array:
+	return list.map(func(a: Dictionary) -> StringName: return a["id"])
+
+
+func test_rs4_awards_go_to_the_best_number() -> void:
+	var a := _run_stats({&"best_hit": 5000, &"damage": 90000, &"taken": 8000, &"jumps": 3})
+	var b := _run_stats({&"best_hit": 2000, &"damage": 40000, &"taken": 500, &"jumps": 41})
+	var given := PartyAwards.shared().give([a, b])
+	check(_award_ids(given[0]) == [&"best_hit", &"damage", &"most_taken"], "RS4 the hard hitter's awards %s" % [_award_ids(given[0])])
+	check(_award_ids(given[1]) == [&"least_taken", &"jumps"], "RS4 the jumper's awards %s" % [_award_ids(given[1])])
+	check(String(given[1][1]["text"]).begins_with("41 jumps"), "RS4 an award shows its number")
+	var few := PartyAwards.shared().give([_run_stats({&"jumps": 3}), _run_stats({&"jumps": 1})])
+	check(not &"jumps" in _award_ids(few[0]), "RS4 three jumps are below the award's minimum")
+	var tie: Dictionary = {"stat": &"jumps", "best": "most", "at_least": 1.0}
+	check(PartyAwards.winners(tie, [_run_stats({&"jumps": 9}), _run_stats({&"jumps": 9}), _run_stats({&"jumps": 1})]) == [0, 1], "RS4 a tie shares the award")
+	check(PartyAwards.winners(tie, [_run_stats({&"jumps": 9}), _run_stats({&"jumps": 9})]).is_empty(), "RS4 nobody wins when all are equal")
+	for award in PartyAwards.shared().awards:
+		check(award["stat"] in RunStats.KEYS and award["best"] in ["most", "least"], "RS4 the award %s reads a number that is counted" % award["id"])
+		check(UiIconSet.shared().has(award["id"]), "RS4 the award %s has a picture" % award["id"])
+	check(UiIconSet.shared().has(&"so_close"), "RS5 So Close has a picture")
+
+
+func test_rs5_nobody_leaves_empty_handed() -> void:
+	var a := _run_stats({&"best_hit": 5000, &"damage": 90000, &"taken": 100, &"jumps": 40})
+	var b := _run_stats({&"best_hit": 100, &"damage": 1000, &"taken": 9000, &"jumps": 36})
+	var c := _run_stats({&"best_hit": 90, &"damage": 900, &"taken": 5000, &"jumps": 38})
+	var given := PartyAwards.shared().give([a, b, c])
+	check(_award_ids(given[2]) == [&"so_close"] and String(given[2][0]["text"]).contains("38 jumps"), "RS5 the third player nearly won with jumps %s" % [given[2]])
+	var idle := PartyAwards.shared().give([_run_stats({&"best_hit": 5000}), _run_stats({&"taken": 0})])
+	check(idle[1].size() == 1 and idle[1][0]["text"] == PartyAwards.shared().nothing_text, "RS5 even an idle player gets a line")
+	check(PartyAwards.shared().give([a])[0].is_empty(), "RS6 no awards alone")
+
+
+func test_rs7_counting() -> void:
+	var s := RunStats.new()
+	s.hit(100.0, "Bolt")
+	s.hit(900.0, "Tidal Lance")
+	s.hit(300.0, "Bolt")
+	s.took(999999.0, 10000.0)
+	check(s.of(&"damage") == 1300.0 and s.of(&"best_hit") == 900.0 and s.best_hit_name == "Tidal Lance", "RS7 damage adds up and the biggest hit keeps its name")
+	check(s.of(&"taken") == 10000.0, "RS7 a silly killing blow counts as full health")
+	check(PartyAwards.number(&"damage", 1234567.0) == "1,234,567" and PartyAwards.number(&"jumps", 12.0) == "12", "RS3 long numbers have commas")
+	check(PartyAwards.number(&"metres", 2340.0) == "2.3 km" and PartyAwards.number(&"wet_seconds", 65.0) == "1:05", "RS3 distances and times read well")
+
+
+func test_rs8_numbers_from_friends() -> void:
+	var s := RunStats.new()
+	s.hit(900.0, "Tidal Lance")
+	s.add(&"jumps", 7)
+	var back := RunStats.from_net(s.to_net())
+	check(back.values == s.values and back.best_hit_name == "Tidal Lance", "RS8 the numbers survive the trip")
+	var bad := RunStats.from_net({"damage": INF, "jumps": -5, "deaths": "many", "taken": NAN, "hack": 1, "best_hit_name": "x".repeat(500)})
+	check(bad.of(&"damage") == 0.0 and bad.of(&"jumps") == 0.0 and bad.of(&"deaths") == 0.0 and bad.of(&"taken") == 0.0, "RS8 broken numbers become 0")
+	check(not bad.values.has(&"hack") and bad.best_hit_name.length() == RunStats.NAME_LIMIT, "RS8 unknown numbers and endless names are cut")
+	RunResults.last = null
+	RunResults.receive(7, 42, s)
+	RunResults.receive(9, 41, s)
+	var r := RunResults.new()
+	r.run_seed = 42
+	r.add_player(1, "Host", &"stormcaller", _run_stats({&"jumps": 1}))
+	r.add_player(7, "Friend", &"ogham_seer")
+	r.add_player(9, "Late", &"barrow_knight")
+	r.publish()
+	check(r.players[1]["stats"] == s, "RS8 numbers that came early are kept for the right run")
+	check(r.players[2]["stats"] == null and r.waiting() and r.awards()[0].is_empty(), "RS8 numbers from another run are ignored, and awards wait")
+	r.keep_only([1, 7])
+	check(r.players.size() == 2 and not r.waiting() and not r.awards()[1].is_empty(), "RS8 someone who left no longer holds up the awards")
+	RunResults.last = null
+
+
+# ---------------------------------------------------------------- town compass (specs/town-compass)
+
+func test_tc1_directions() -> void:
+	check(is_equal_approx(CompassMath.heading(Vector3(0, 0, -1)), 0.0) and is_equal_approx(CompassMath.heading(Vector3(1, 0, 0)), 90.0), "TC1 north is -Z and east is +X")
+	check(is_equal_approx(CompassMath.offset(0.0, Vector3.ZERO, Vector3(5, 0, 0)), 90.0), "TC2 facing north, east is to the right")
+	check(is_equal_approx(CompassMath.offset(170.0, Vector3.ZERO, Vector3(-0.0, 0, 5)), 10.0) and is_equal_approx(CompassMath.turn(-170.0, 170.0), -20.0), "TC1 it wraps past south")
+	check(CompassMath.alpha(0.0, 75.0, 0.25) == 1.0 and CompassMath.alpha(75.0, 75.0, 0.25) == 0.0 and CompassMath.alpha(-70.0, 75.0, 0.25) < 0.5, "TC2 icons fade at the ends")
+
+
+func test_tc4_not_too_much() -> void:
+	check(CompassMath.in_range(30.0, 20.0, 0.0) and not CompassMath.in_range(10.0, 20.0, 0.0), "TC4 the shared icon shows from afar")
+	check(CompassMath.in_range(10.0, 0.0, 20.0) and not CompassMath.in_range(20.0, 0.0, 20.0), "TC4 its places show close by")
+	check(CompassMath.covered([100.0, 110.0, 130.0], 24.0) == [false, true, false], "TC4 a nearer icon covers a farther one, and a covered one covers nothing")

@@ -92,7 +92,22 @@ func run_host() -> void:
 	h.health = 1.0
 	Net.local_player().combat.deal_damage(h, 5000.0, &"lightning", null, "Coop test finisher")
 	check(h.is_dead, "Hrafnkel dies")
+	await check_results()
 	await wait_until(func() -> bool: return Net.roster.size() < 2, 20.0)
+
+
+## RS1, RS8: both screens open and end up with the same numbers and awards.
+func check_results() -> void:
+	check(await wait_until(func() -> bool: return RunResults.last != null, 5.0), "RS1 the run has results")
+	if RunResults.last == null:
+		return
+	check(_run().hud.results_screen.visible, "RS1 the results screen opens")
+	check(await wait_until(func() -> bool: return RunResults.last.players.size() == 2 and not RunResults.last.waiting(), 5.0), "RS8 the other player's numbers arrived")
+	var lines: Array[String] = []
+	for p in RunResults.last.players:
+		lines.append("%s %d %d" % [p["name"], roundi(p["stats"].of(&"damage")), roundi(p["stats"].of(&"deaths"))])
+	lines.sort()
+	print("results: ", ", ".join(lines))
 
 
 func track_circle(b: BossBase) -> Telegraph:
@@ -174,3 +189,4 @@ func run_friend() -> void:
 	h.runestone.use(p)
 	check(await wait_until(func() -> bool: return h.runestone.carved_count == 1, 5.0), "D12 my carving shows on the stone")
 	check(await wait_until(func() -> bool: return h.is_dead, 8.0), "Hrafnkel dies on my screen")
+	await check_results()

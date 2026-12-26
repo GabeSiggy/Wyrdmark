@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CompassTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/compass_tuning.gd" id="1_compass"]
+
+[resource]
+script = ExtResource("1_compass")
+half_view = 75.0
+width = 720.0
+top = 10.0
+target_frame_shift = 88.0
+icon_size = 30.0
+icon_size_near = 38.0
+near_metres = 6.0
+far_metres = 45.0
+name_degrees = 7.0
+edge_fade = 0.25
+covered_alpha = 0.3

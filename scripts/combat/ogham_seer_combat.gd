@@ -344,7 +344,7 @@ func _execute_ability(a: AbilityData, _target: EnemyBase) -> void:
 			Fx.streak(parent, player.hand_position(), end, Fx.STONE_COLOR, 0.1)
 			if hit != null:
 				deal_damage(hit, a.damage, a.school, a)
-				if not hit.interrupt() and hit.is_casting():
+				if not interrupt_target(hit) and hit.is_casting():
 					error.emit("That cast can't be interrupted")
 		&"willow_step":
 			_willow_step(a)

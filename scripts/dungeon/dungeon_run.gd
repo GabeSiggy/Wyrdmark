@@ -16,7 +16,7 @@ var start_time: float = 0.0
 var end_time: float = -1.0
 ## Driftwood and debris tops: a player standing on one is safe from Causeway waves.
 var wave_shelters: Array[AABB] = []
-## Every item won this run, as BBCode lines, for the end-of-run screen.
+## Every item won this run, as BBCode lines, for the results screen.
 var run_loot: Array[String] = []
 var deaths: int = 0
 var assisted: bool = false
@@ -29,6 +29,8 @@ var par_seconds: float = 0.0
 var upgrade: int = 0
 var timed: bool = false
 var affix_director: AffixDirector
+## Counts your own numbers for the results screen (results-screen spec RS7).
+var recorder := RunRecorder.new()
 ## Where this run started (D40), and the gates on the route by id (D43).
 var start: Dictionary = {}
 var gates: Dictionary = {}
@@ -58,6 +60,8 @@ func _ready() -> void:
 	affix_director.name = "AffixDirector"
 	affix_director.run = self
 	add_child(affix_director)
+	recorder.name = "RunRecorder"
+	add_child(recorder)
 
 
 func now() -> float:
@@ -92,6 +96,7 @@ func bind(p: Player, h: Hud) -> void:
 	hud = h
 	hud.run = self
 	checkpoint = p.global_position
+	recorder.follow(p)
 
 
 ## Adds a section of the route. `z_start` > `z_end` because the route runs toward -Z.
@@ -162,7 +167,7 @@ func tracker_text() -> String:
 	if current_section >= 0:
 		lines.append(sections[current_section]["name"])
 	if end_time > 0.0:
-		lines.append("CLEARED! Use the portal to return.")
+		lines.append("CLEARED! Use the portal to return. %s: results." % Settings.key_for(&"toggle_results"))
 	lines.append("")
 	lines.append("FEATS  (%d done, +%.2f%% recipe luck)" % [feats_done(), feats_done() * 1.25])
 	for id in FEATS:
@@ -445,42 +450,35 @@ func _finish_run(boss: BossBase) -> void:
 	portal.title = "Return to Hawmoor"
 	get_parent().add_child(portal)
 	portal.global_position = boss.arena_center + Vector3(0, 0, 6)
-	hud.show_summary(summary_text())
+	var results := make_results()
+	results.publish()
+	Net.send_run_stats(results.run_seed, recorder.stats)
+	hud.results_screen.show_last()
 
 
-## The end-of-run screen: time, deaths, every feat done or failed this run, and the loot.
-func summary_text() -> String:
-	var t := elapsed()
-	var lines: Array[String] = []
-	lines.append("[b][font_size=22]Saltgrave Barrow cleared[/font_size][/b]")
-	lines.append("Time %d:%02d    Deaths %d    %s, %d player%s%s" % [int(t) / 60, int(t) % 60, deaths,
-		Game.mark_title(), Game.party_size, "" if Game.party_size == 1 else "s",
-		"    [color=#ff9a2e](testing keys used)[/color]" if assisted else ""])
-	lines.append_array(mark_summary_lines())
-	lines.append("")
-	lines.append("[b]Feats this run[/b]  (%d done, +%.2f%% recipe luck)" % [feats_done(), feats_done() * 1.25])
+## This run for the results screen (specs/results-screen). Every machine makes its own.
+func make_results() -> RunResults:
+	var r := RunResults.new()
+	r.run_seed = Game.level_seed
+	r.dungeon = "Saltgrave Barrow"
+	r.difficulty = Game.mark_title()
+	r.time = _clock(elapsed())
+	r.deaths = deaths
+	r.assisted = assisted
+	r.mark_lines = mark_summary_lines()
 	for id in FEATS:
 		var st: StringName = feats[id]
-		match st:
-			&"done":
-				lines.append("[color=#7fe07f]DONE    %s[/color]" % FEATS[id][0])
-			&"n/a":
-				lines.append("[color=#778]n/a     %s (groups only)[/color]" % FEATS[id][0])
-			_:
-				lines.append("[color=#ff7070]FAILED  %s[/color]  [color=#9aa]%s[/color]" % [FEATS[id][0], FEATS[id][1]])
-	lines.append("")
-	lines.append("[b]Loot this run[/b]")
-	if run_loot.is_empty():
-		lines.append("[color=#9aa]Nothing this time.[/color]")
-	lines.append_array(run_loot)
-	if not Cosmetics.run_unlocks.is_empty():
-		lines.append("")
-		lines.append("[b]New in your wardrobe[/b]  (U to open)")
-		for u in Cosmetics.run_unlocks:
-			lines.append("[color=#ffd966]%s[/color]" % u)
-	lines.append("")
-	lines.append("[color=#9aa]Walk into the portal to go home. Esc closes this.[/color]")
-	return "\n".join(lines)
+		r.feats.append({"name": FEATS[id][0], "how": FEATS[id][1], "state": st if st in [&"done", &"n/a"] else &"failed"})
+	r.feats_done = feats_done()
+	r.luck = feats_done() * 1.25
+	r.loot = run_loot.duplicate()
+	for u in Cosmetics.run_unlocks:
+		r.unlocks.append(str(u))
+	r.add_player(Net.local_peer_id(), Net.player_name if Net.is_online() else Cosmetics.look.char_name, Game.player_class, recorder.finish())
+	for m in Party.members(get_tree()):
+		if m is RemotePlayer:
+			r.add_player(m.peer_id, (m as RemotePlayer).display_name, m.class_id)
+	return r
 
 
 ## End-screen lines for the Mark (L17): affixes, time against par and the gain.
