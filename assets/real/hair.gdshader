@@ -12,6 +12,7 @@ uniform float softness = 0.4; // how far light wraps round to the dark side
 
 varying float slide;
 varying vec3 along;
+varying float gloss; // cards shine, the smooth cap under them must not: its shine would be one big pale patch
 
 void vertex() {
 	// The way the hairs run: up the picture.
@@ -31,12 +32,14 @@ void fragment() {
 	// Hairs deep in a lock are darker and a little richer in colour than those on top.
 	float deep = mix(0.35, 1.0, h.g) * mix(0.25, 1.0, open);
 	vec3 c = base * mix(0.45, 1.42, h.r) * mix(vec3(0.42, 0.34, 0.30), vec3(1.0), deep);
+	c *= card ? 1.0 : 0.55; // the cap is only seen between the hairs
 	ALBEDO = c;
 	BACKLIGHT = c * 0.25 * open;
 	ROUGHNESS = 0.62;
 	SPECULAR = 0.15;
 	AO = deep;
 	AO_LIGHT_AFFECT = 0.35;
+	gloss = card ? 1.0 : 0.08;
 	slide = (h.b - 0.5) * 0.22;
 	ALPHA = card ? h.a : 1.0;
 	ALPHA_SCISSOR_THRESHOLD = 0.32;
@@ -60,5 +63,5 @@ void light() {
 	float b = dot(normalize(t + NORMAL * (-0.12 + slide)), half_way);
 	float pale = pow(max(0.0, 1.0 - a * a), 60.0) * 0.10;
 	float own = pow(max(0.0, 1.0 - b * b), 12.0);
-	SPECULAR_LIGHT += (vec3(pale) + ALBEDO * own * 0.55) * shine * wrap * ATTENUATION * LIGHT_COLOR;
+	SPECULAR_LIGHT += (pale * mix(ALBEDO * 2.0, vec3(1.0), 0.06) + ALBEDO * own * 0.55) * shine * gloss * wrap * ATTENUATION * LIGHT_COLOR;
 }
