@@ -5,11 +5,13 @@
 #   bash tests/coop_test.sh boss   host + 1 friend: the bosses' group moves reach both screens
 #   bash tests/coop_test.sh moor   host + 1 friend in Cairnmoor: shared events, weather and rewards
 #   bash tests/coop_test.sh exit   host + 1 friend: "Exit to hub" as a friend and as the leader
+#   bash tests/coop_test.sh slow   host + 1 friend: nobody is dropped during a slow loading screen
+#   bash tests/coop_test.sh run    host + 4 friends play all of Saltgrave (several minutes, not in check.sh)
 # Exit code 0 means every copy passed. Set GODOT=/path/to/godot if it isn't on your PATH.
 GODOT="${GODOT:-godot}"
 # Each check has its own port and log folder, so they can run at the same time.
 LOGS=/tmp/wyrdmark_coop_${1:-duo}
-case "$1" in full) PORT=24681 ;; moor) PORT=24682 ;; exit) PORT=24683 ;; boss) PORT=24684 ;; *) PORT=24680 ;; esac
+case "$1" in full) PORT=24681 ;; moor) PORT=24682 ;; exit) PORT=24683 ;; boss) PORT=24684 ;; run) PORT=24685 ;; slow) PORT=24686 ;; *) PORT=24680 ;; esac
 mkdir -p $LOGS
 rm -f $LOGS/*.log
 run() { "$GODOT" --headless --path . -- --port=$PORT "$@" > "$LOGS/$NAME.log" 2>&1 & PIDS+=($!); }
@@ -21,6 +23,13 @@ if [ "$1" = "full" ]; then
   for i in 1 2 3 4; do NAME=friend$i run --autotest=coop_full --start=roll --join=127.0.0.1 --name=Friend$i; done
   sleep 3
   NAME=sixth run --autotest=coop_full --join=127.0.0.1 --name=Sixth --sixth
+elif [ "$1" = "run" ]; then
+  NAME=host run --autotest=coop_run --start=roll --host --name=Host --class=barrow_knight
+  sleep 4
+  i=0
+  for c in ogham_seer stormcaller stormcaller ogham_seer; do
+    i=$((i + 1)); NAME=friend$i run --autotest=coop_run --start=roll --join=127.0.0.1 --name=Friend$i --class=$c
+  done
 elif [ "$1" = "moor" ]; then
   NAME=host run --autotest=coop_moor --host --name=Host
   sleep 2
@@ -33,6 +42,10 @@ elif [ "$1" = "exit" ]; then
   NAME=host run --autotest=coop_exit --host --name=Host
   sleep 2
   NAME=friend run --autotest=coop_exit --join=127.0.0.1 --name=Friend
+elif [ "$1" = "slow" ]; then
+  NAME=host run --autotest=coop_slow --host --name=Host
+  sleep 2
+  NAME=friend run --autotest=coop_slow --join=127.0.0.1 --name=Friend
 else
   NAME=host run --autotest=coop --host --name=Host
   sleep 2

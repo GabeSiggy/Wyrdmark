@@ -22,8 +22,13 @@ const SEND_INTERVAL := 0.05
 ## Every enemy is re-sent at least this often, even if nothing changed.
 const FULL_SNAPSHOT_INTERVAL := 1.0
 const RUN_STATE_INTERVAL := 1.0
+## Milliseconds a silent player is waited for before they are dropped (N30). A game says nothing while it
+## loads a level, and Godot's own setting can drop a friend on a quick line after only 5 seconds of that.
+const SILENCE_MIN := 90000
+const SILENCE_MAX := 120000
+const SILENCE_TRIES := 32
 ## Enemies per snapshot message, so each stays under one network packet (about 1,400 bytes).
-const ENEMIES_PER_MESSAGE := 6
+const ENEMIES_PER_MESSAGE := 4
 ## Scenes where friends may join (N5). The hub thread adds its town here.
 const TOWN_SCENES: Array[String] = ["res://scenes/training_yard.tscn", "res://scenes/runewick.tscn"]
 
@@ -273,8 +278,10 @@ func _notification(what: int) -> void:
 		leave(false)
 
 
-func _on_peer_connected(_id: int) -> void:
-	pass
+## Friends only have a line to the host (id 1), so there is nothing to set for each other.
+func _on_peer_connected(id: int) -> void:
+	if id == 1 or is_host():
+		_peer.get_peer(id).set_timeout(SILENCE_TRIES, SILENCE_MIN, SILENCE_MAX)
 
 
 func _on_peer_disconnected(id: int) -> void:
