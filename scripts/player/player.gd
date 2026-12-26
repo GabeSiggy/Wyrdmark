@@ -45,6 +45,17 @@ var mouselook: bool = false
 ## Left mouse was pressed on the world (not on a window) and is still down. With the right button
 ## also held, the character runs forward (settings spec S21).
 var left_mouse_held: bool = false
+## Left held and dragged: the camera orbits while the character keeps facing camera_yaw (S28).
+var free_looking: bool = false
+## How far the camera is turned away from the character's facing, in radians.
+var look_offset: float = 0.0
+## Where left was pressed, and how far the mouse has moved since. The pointer is only hidden after
+## a real drag, and comes back to the same spot (S29).
+var _left_press_at: Vector2
+var _left_travel: float = 0.0
+## True while the player's own keys, stick or mouse run are moving the character.
+var _steering_feet: bool = false
+var framing := CameraFraming.new(load("res://data/tuning/camera_tuning.tres") as CameraTuning)
 var action_camera: bool = false
 ## Game.time until which an aimed ability keeps the action camera on.
 var _aim_camera_until: float = 0.0
@@ -166,7 +177,7 @@ func _build_camera() -> void:
 	camera.fov = 70.0
 	spring.add_child(camera)
 	# Shift the camera a little to the right, over the shoulder.
-	camera.position = Vector3(0.6, 0, 0)
+	camera.position = Vector3(framing.tuning.shoulder_offset, 0, 0)
 
 
 ## Where spells come from.
@@ -191,27 +202,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_RIGHT:
 			mouselook = mb.pressed
+			if mb.pressed:
+				_face_camera()
 			_update_mouse_mode()
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
-			zoom = clampf(zoom - 0.8, 2.5, 20.0)
+			_zoom_by(-0.8)
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
-			zoom = clampf(zoom + 0.8, 2.5, 20.0)
+			_zoom_by(0.8)
 		elif mb.button_index == MOUSE_BUTTON_LEFT:
-			left_mouse_held = mb.pressed
-			if not mb.pressed or mouselook:
-				# With the right button held, left means "run": it must not change your target (S22).
-				pass
-			elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-				targeting.target_reticle()
-			else:
-				targeting.click_target(mb.position)
+			_left_button(mb)
+	elif event is InputEventMouseMotion and _free_look(event as InputEventMouseMotion):
+		pass
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var mm := event as InputEventMouseMotion
-		# Sensitivity and invert-Y come from the settings menu (settings spec S11).
-		var turn := Settings.mouse_turn_per_pixel()
-		var y_sign := -1.0 if Settings.data.invert_mouse_y else 1.0
-		camera_yaw -= mm.relative.x * turn
-		camera_pitch = clampf(camera_pitch - mm.relative.y * turn * y_sign, -1.3, 0.6)
+		camera_yaw -= mm.relative.x * Settings.mouse_turn_per_pixel()
+		_pitch_by_mouse(mm)
 	elif event.is_action_pressed(&"rest"):
 		start_rest()
 	elif event.is_action_pressed(&"interact"):
@@ -219,6 +224,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			nearby_interactable.use(self)
 	elif event.is_action_pressed(&"toggle_action_camera"):
 		action_camera = not action_camera
+		if action_camera:
+			_face_camera()
+			framing.settling_pitch = Settings.data.cinematic_action_camera
 		_update_mouse_mode()
 		Game.announce("Action camera " + ("on: the mouse steers, aim with the reticle" if action_camera else "off"), Color(0.7, 0.9, 1.0))
 	elif event.is_action_pressed(&"clear_target"):
@@ -230,6 +238,83 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			# Nothing left to clear: Esc opens the settings menu (settings spec S1).
 			Settings.open_menu()
+
+
+## True while the action camera uses its cinematic framing (action camera spec AC1, AC2).
+func cinematic() -> bool:
+	return action_camera and Settings.data.cinematic_action_camera
+
+
+func _zoom_by(metres: float) -> void:
+	if cinematic():
+		framing.zoom_by(metres)
+	else:
+		zoom = clampf(zoom + metres, 2.5, 20.0)
+
+
+func _left_button(mb: InputEventMouseButton) -> void:
+	left_mouse_held = mb.pressed
+	if not mb.pressed:
+		var put_back := _pointer_hidden_by_free_look()
+		free_looking = false
+		_update_mouse_mode()
+		if put_back and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
+			get_viewport().warp_mouse(_left_press_at)
+		return
+	_left_press_at = mb.position
+	_left_travel = 0.0
+	if mouselook:
+		# With the right button held, left means "run": it must not change your target (S22).
+		return
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		targeting.target_reticle()
+	else:
+		targeting.click_target(mb.position)
+
+
+func _pointer_hidden_by_free_look() -> bool:
+	return free_looking and _left_travel >= Settings.tuning.free_look_drag_pixels
+
+
+## Moving the mouse with left held turns only the camera (S28). Returns true if it used the movement.
+func _free_look(mm: InputEventMouseMotion) -> bool:
+	if not left_mouse_held or mouselook or action_camera or aim_camera_active():
+		return false
+	free_looking = true
+	_left_travel += mm.relative.length()
+	if _pointer_hidden_by_free_look() and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		_update_mouse_mode()
+	look_offset = wrapf(look_offset - mm.relative.x * Settings.mouse_turn_per_pixel(), -PI, PI)
+	_pitch_by_mouse(mm)
+	return true
+
+
+## Sensitivity and invert-Y come from the settings menu (settings spec S11).
+func _pitch_by_mouse(mm: InputEventMouseMotion) -> void:
+	if absf(mm.relative.y) > 1.0:
+		framing.settling_pitch = false
+	var y_sign := -1.0 if Settings.data.invert_mouse_y else 1.0
+	camera_pitch = clampf(camera_pitch - mm.relative.y * Settings.mouse_turn_per_pixel() * y_sign, -1.3, 0.6)
+
+
+## Turns the character to where the camera looks, without moving the view (S30).
+func _face_camera() -> void:
+	camera_yaw += look_offset
+	look_offset = 0.0
+	free_looking = false
+
+
+## After a free look the camera drifts back behind you while you walk, never while you stand still
+## (S30). The player can turn that off or change its speed (S31). Aimed abilities always bring it back.
+func _settle_free_look(delta: float, aiming: bool) -> void:
+	_free_swallowed_pointer()
+	if aiming:
+		free_looking = false
+	var t := framing.tuning
+	if aiming:
+		look_offset = CameraFraming.recenter(look_offset, t.aim_recenter_degrees_per_second, t.recenter_ease * 4.0, delta)
+	elif Settings.data.recenter_camera and _steering_feet and not free_looking:
+		look_offset = CameraFraming.recenter(look_offset, Settings.data.recenter_speed, t.recenter_ease, delta)
 
 
 func _notification(what: int) -> void:
@@ -244,12 +329,20 @@ func _notification(what: int) -> void:
 func _drop_released_buttons() -> void:
 	mouselook = mouselook and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
 	left_mouse_held = left_mouse_held and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	free_looking = free_looking and left_mouse_held
+
+
+## Shows the pointer again if a window swallowed the release that should have done it (S23).
+func _free_swallowed_pointer() -> void:
+	var right_gone := mouselook and not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+	var left_gone := free_looking and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	if right_gone or left_gone:
+		_update_mouse_mode()
 
 
 ## True while both mouse buttons are held: run forward, steering with the mouse (S21).
 func mouse_running() -> bool:
-	if mouselook and not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
-		_update_mouse_mode()
+	_free_swallowed_pointer()
 	_drop_released_buttons()
 	return mouselook and left_mouse_held
 
@@ -277,7 +370,7 @@ static func combine_move(keys: Vector2, run_forward: bool) -> Vector2:
 
 func _update_mouse_mode() -> void:
 	_drop_released_buttons()
-	var wants := mouselook or ((action_camera or aim_camera_active()) and GameWindow.open_count == 0)
+	var wants := mouselook or _pointer_hidden_by_free_look() or ((action_camera or aim_camera_active()) and GameWindow.open_count == 0)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if wants else Input.MOUSE_MODE_VISIBLE
 
 
@@ -313,6 +406,7 @@ func _physics_process(delta: float) -> void:
 	var input := Vector2.ZERO
 	if can_move():
 		input = move_input()
+	_steering_feet = input.length() > 0.1
 	var dir := (global_basis * Vector3(input.x, 0.0, input.y)).normalized()
 	var speed := SPEED * slow_multiplier()
 	var v := dir * speed
@@ -407,11 +501,8 @@ func _process(delta: float) -> void:
 		_aim_camera_was_on = aim_on
 		_update_mouse_mode()
 	_controller_look(delta)
-	camera.fov = Settings.data.fov
-	# Camera follows smoothly.
-	pivot.global_position = global_position + Vector3(0, 1.7, 0)
-	pivot.rotation = Vector3(camera_pitch, camera_yaw, 0.0)
-	spring.spring_length = lerpf(spring.spring_length, zoom, 10.0 * delta)
+	_settle_free_look(delta, aim_on)
+	_place_camera(delta)
 	_party_check -= delta
 	if _party_check <= 0.0:
 		_party_check = 0.5
@@ -499,11 +590,38 @@ func _refresh_party_buffs() -> void:
 	_apply_gear()
 
 
+## Puts the camera where the framing wants it: normal view or cinematic action camera (AC1 to AC5).
+func _place_camera(delta: float) -> void:
+	framing.update(delta, cinematic())
+	if framing.settling_pitch:
+		camera_pitch = framing.pitch_toward_rest(camera_pitch, delta)
+	camera.fov = framing.fov(Settings.data.fov)
+	camera.rotation.x = framing.tilt()
+	pivot.global_position = framing.follow(pivot.global_position, global_position + Vector3(0, framing.pivot_height(), 0), delta)
+	pivot.rotation = Vector3(camera_pitch, camera_yaw + look_offset, 0.0)
+	spring.spring_length = lerpf(spring.spring_length, framing.cine_zoom if cinematic() else zoom, 10.0 * delta)
+	camera.position.x = _clear_shoulder(framing.shoulder())
+
+
+## The spring arm keeps the camera out of walls behind you. This does the same for the wall beside you (AC5).
+func _clear_shoulder(want: float) -> float:
+	if framing.blend <= 0.0:
+		return want
+	var from := spring.global_transform * Vector3(0, 0, spring.get_hit_length())
+	var side := spring.global_basis.x
+	var query := PhysicsRayQueryParameters3D.create(from, from + side * (want + spring.margin), EnemyBase.LAYER_WORLD)
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	return want if hit.is_empty() else maxf(from.distance_to(hit.position) - spring.margin, 0.0)
+
+
 ## Right-stick camera (settings spec S9, S10). The stick deadzone is set on the look actions.
 func _controller_look(delta: float) -> void:
 	var look := Input.get_vector(&"look_left", &"look_right", &"look_up", &"look_down")
 	if look == Vector2.ZERO:
 		return
+	_face_camera()
+	if absf(look.y) > 0.1:
+		framing.settling_pitch = false
 	var rate := Settings.pad_turn_per_second() * delta
 	var y_sign := -1.0 if Settings.data.invert_pad_y else 1.0
 	camera_yaw -= look.x * rate

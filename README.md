@@ -44,8 +44,9 @@ To stop the game, close its window or press **F8** in the editor.
 | W A S D | Move (A and D step sideways) |
 | Space | Jump |
 | Hold right mouse | Look around; your character turns with the camera |
+| Hold left mouse | Free look: turn the camera around you without turning your character. It slowly drifts back behind you while you walk (change this in Esc > Camera) |
 | Hold left + right mouse | Run forward; move the mouse to steer. A and D still step sideways, S cancels it |
-| V | Action camera: the mouse always steers, aim with the centre reticle |
+| V | Action camera: the mouse always steers, aim with the centre reticle. The view is low, close and over the shoulder (turn that off in Esc > Camera) |
 | Mouse wheel | Zoom |
 | Tab | Next enemy in front of you |
 | Left click | Lock onto what you click (or what's under the crosshair in action camera) |

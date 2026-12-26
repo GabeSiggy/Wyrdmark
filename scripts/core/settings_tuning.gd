@@ -18,6 +18,13 @@ extends Resource
 @export var mouse_sensitivity_default: float = 1.0
 @export var mouse_sensitivity_min: float = 0.2
 @export var mouse_sensitivity_max: float = 3.0
+## Free look (S28 to S30): how far you drag with left held before the pointer hides, in pixels.
+@export var free_look_drag_pixels: float = 6.0
+## How fast the camera drifts back behind you while you walk after a free look, in degrees per
+## second (S31). WoW's own speed is 180.
+@export var recenter_speed_default: float = 60.0
+@export var recenter_speed_min: float = 15.0
+@export var recenter_speed_max: float = 240.0
 @export var fov_default: float = 70.0
 @export var fov_min: float = 55.0
 @export var fov_max: float = 100.0
