@@ -2,7 +2,11 @@ class_name RealSurfaces
 extends RefCounted
 ## Scanned materials for the semi-realistic look. Each line says what a Blender material is made of.
 
+## The characters share these scans with the scenery, so the game stores each picture once.
+const SCANS := "res://assets/scans/"
+## Scans that only the characters wear.
 const FOLDER := "res://assets/pbr/"
+const OWN: Array[String] = ["leather", "mail", "brushed"]
 const SHADER := preload("res://assets/real/worn.gdshader")
 const AVERAGE: Dictionary[String, Color] = {"steel": Color(.376, .382, .383), "brushed": Color(.744, .745, .745), "mail": Color(.329, .333, .341),
 	"leather": Color(.1, .095, .098), "hide": Color(.317, .178, .063), "linen": Color(.57, .671, .805), "wool": Color(.474, .46, .442), "planks": Color(.313, .264, .23),
@@ -43,6 +47,11 @@ const WISP := preload("res://assets/real/wisp.gdshader")
 static var _made: Dictionary = {}
 
 
+## kind: color, normal (the bumps) or orm (shade, roughness and metal in one picture).
+static func _picture(scan: String, kind: String) -> Texture2D:
+	return load("%s%s/%s.jpg" % [FOLDER if scan in OWN else SCANS, scan, kind])
+
+
 static func dress(name: String, tint: Color, masked: bool) -> ShaderMaterial:
 	if not WEARS.has(name):
 		return null
@@ -61,16 +70,15 @@ static func dress(name: String, tint: Color, masked: bool) -> ShaderMaterial:
 		_made[key] = m
 		return m
 	m.shader = FUR if name in THIN else SHADER
-	var path := FOLDER + String(w[0])
-	m.set_shader_parameter("picture", load(path + "_c.jpg"))
-	m.set_shader_parameter("bumps", load(path + "_n.jpg"))
-	m.set_shader_parameter("orm", load(path + "_orm.jpg"))
-	m.set_shader_parameter("grime", load(FOLDER + "rust_orm.jpg"))
+	m.set_shader_parameter("picture", _picture(w[0], "color"))
+	m.set_shader_parameter("bumps", _picture(w[0], "normal"))
+	m.set_shader_parameter("orm", _picture(w[0], "orm"))
+	m.set_shader_parameter("grime", _picture("rust", "orm"))
 	if name == "Fur":  # deer brown, never pink in firelight
 		tint = Color(tint.r * 0.92, tint.g, tint.b * 0.64)
 	var a: Color = AVERAGE[w[0]].srgb_to_linear()
 	m.set_shader_parameter("average", Vector3(a.r, a.g, a.b))
-	m.set_shader_parameter("dents", load(FOLDER + "rock_n.jpg"))
+	m.set_shader_parameter("dents", _picture("rock", "normal"))
 	m.set_shader_parameter("dented", 0.22 if w[0] == "steel" else 0.0)
 	m.set_shader_parameter("tint", Color(tint.r * float(w[9]), tint.g * float(w[9]), tint.b * float(w[9])))
 	m.set_shader_parameter("tile", w[1])

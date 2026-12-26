@@ -51,6 +51,8 @@ A longer research report with 15 more sources is in the project files (`research
 - **U17 In combat.** GIVEN the player is in combat, THEN they can look, but nothing can be changed (C19), and a line says why.
 - **U18 No accidental casts.** GIVEN the screen is open, WHEN an ability key is pressed, THEN it selects that key and casts nothing.
 - **U19 Icons.** GIVEN any ability, THEN it has its own icon. The outline shows what it does (circle for builders, hexagon for spenders, shield for guards), the colour shows its school (yellow lightning, blue water), and the picture shows which one it is. An ability with no picture yet gets a rune made from its name. The real action bar shows the same icons, without the names; names are in the tooltips **[Guess]** (A216).
+- **U23 Painted pictures.** GIVEN an ability with a painted picture, THEN its icon shows that picture cut to the outline from U19, with the edge still in its school's colour, on the action bar and the screen. GIVEN one without, THEN the drawing from U19 shows. A new picture needs only its file, no code. Every ability in the three class pools has one.
+- **U24 One switch.** GIVEN pictures are switched off in the data, THEN every ability shows its drawing, so a half-finished set never has to be on show.
 - **U20 Saved builds and codes.** The 3 saved loadouts and build codes work as before (B4, B7, B8).
 - **U21 Controller.** GIVEN a controller, WHEN the player opens the screen (Esc menu > Abilities), THEN the D-pad or left stick moves, A picks a key and then an ability, X empties a key, and B goes back and then closes. The character stands still meanwhile.
 - **U22 It feels good.** WHEN an ability lands on a key, THEN its icon drops in, a ring in its colour spreads out, and a short stone and rune sound plays. Icons grow a little under the mouse. **[Guess]** (A219)
@@ -58,7 +60,9 @@ A longer research report with 15 more sources is in the project files (`research
 ## Design
 
 - `Loadout` (`scripts/combat/loadout.gd`) owns the slot rules: `job_of` (what an ability does), `kind_fits` (U1), `place` (U3, U5), `missing_kinds` (U2), `why_invalid` (one plain sentence) and `warnings` (U6). It is pure logic.
-- `AbilityIcon` (`scripts/ui/ability_icon.gd`) draws the icon from `data/ui/ability_art.tres`. To give a new ability a picture, add one line there.
+- `AbilityIcon` (`scripts/ui/ability_icon.gd`) draws the icon from `data/ui/ability_art.tres`. A new ability needs one line there for its colour and drawing.
+- To add a painted picture, save it as `assets/ui/abilities/<ability id>.png`, such as `lightning_bolt.png`. A `.jpg` works too, but a `.png` wins, so final art can replace a stand-in by adding its file. Make it square and at least 256 pixels wide (512 is good), with the subject inside the middle three quarters, because the outline cuts the corners. `picture_fit` in `data/ui/ability_art.tres` shows more of the picture for outlines that cut more **[Guess]** (A330).
+- `show_pictures` in the same file is the switch from U24. It is on: Gabriel chose ChatGPT's 3 pictures plus 92 stand-ins by Claude on 2026-12-26. Each new ChatGPT `.png` replaces a stand-in `.jpg`; delete that `.jpg` in the same change.
 - `LoadoutScreen` (`scripts/ui/loadout_screen.gd`) is the window. It uses `Hud.slot_rect` for the bar's shape, so the two can't drift apart.
 - Code that used to rely on a key's kind now asks for the ability's kind: the tutorial and the Stormborn passive.
 - Build codes don't change: a code stores which ability is in which slot, and every old build passes the new rules. A code made with the new freedom is refused by older copies of the game.
@@ -75,6 +79,7 @@ A longer research report with 15 more sources is in the project files (`research
 - [x] **UT5** Right-click the real bar. (U15)
 - [x] **UT6** `--autotest=builds` covers the screen, and `--autotest=ability_screen_video` records a walkthrough.
 - [x] **UT7** Review rounds: controller support, sound and motion, richer icons and window. (U21, U22)
+- [x] **UT8** Show painted pictures where they exist, with one switch. (U23, U24)
 
 ## Questions for Gabriel
 
@@ -82,4 +87,4 @@ A longer research report with 15 more sources is in the project files (`research
 2. Is one Ultimate per build right, or should two be allowed at a cost?
 3. Is it fine to leave out your interrupt, movement or guard with only a warning?
 4. The movement key (Shift) stays a small icon, as you asked. Any ability can sit there now. Should it become full size if it holds something else?
-5. Do the drawn icons work for you for now, or do you want painted icons sooner?
+5. Answered 2026-12-26: painted icons (U23), ChatGPT's first and Claude's as stand-ins.

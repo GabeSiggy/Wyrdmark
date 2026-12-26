@@ -402,28 +402,6 @@ static func barnacles(s: Sculpt, at: Vector3, spread: float, count: int, way: Ve
 		s.ball(Vector3.ONE * k * 0.4, p + way * k * 0.75, Color(0.1, 0.1, 0.14), 0.0, 0)
 
 
-## The fallen bell of the Salt Court: green bronze, 1.9 metres high at size 1, half in the sand.
-static func bell(s: Sculpt, at: Vector3, turn: float, size: float, tilt: Vector2) -> void:
-	s.begin(at, turn, size, tilt)
-	var bronze := Color(0.2, 0.33, 0.28, 2.0 + Sculpt.Stuff.ROCK)
-	s.lathe([Vector2(1.12, 0), Vector2(1.18, 0.06), Vector2(1.0, 0.3), Vector2(0.8, 0.8), Vector2(0.7, 1.3), Vector2(0.62, 1.65), Vector2(0.36, 1.85), Vector2(0.0, 1.9)], Vector3.ZERO, bronze, 40)
-	s.lathe([Vector2(0.0, 1.6), Vector2(0.6, 1.5), Vector2(0.9, 0.3), Vector2(1.12, 0.0)], Vector3.ZERO, bronze.darkened(0.6), 24)
-	for y: Array in [[0.34, 0.99], [0.42, 0.955], [1.3, 0.7], [1.38, 0.685]]:
-		s.lathe([Vector2(y[1] as float, 0), Vector2((y[1] as float) + 0.04, 0.02), Vector2(y[1] as float, 0.05)], Vector3(0, y[0], 0), Color(0.45, 0.36, 0.2, Props.BRONZE.a), 40)
-	s.tube([Vector3(-0.25, 1.8, 0), Vector3(-0.2, 2.15, 0), Vector3(0.2, 2.15, 0), Vector3(0.25, 1.8, 0)], 0.09, 0.09, bronze, 6)
-	s.layer = Sculpt.Layer.GLOW
-	for i in 14:
-		var a := TAU * i / 14.0
-		s.begin(Vector3(cos(a), 0, sin(a)) * 0.92 + Vector3(0, 0.56, 0), 90.0 - rad_to_deg(a), 1.0, Vector2(-20, 0))
-		VowMarks.mark(s, i * 5, Vector3.ZERO, 0.36, Color(0.08, 0.5, 0.4))
-		s.end()
-	s.layer = Sculpt.Layer.SOLID
-	for i in 6:
-		var a := TAU * i / 6.0
-		barnacles(s, Vector3(cos(a), 0.18, sin(a)) * Vector3(1.05, 1, 1.05), 0.3, 12, Vector3(cos(a), 0, sin(a)))
-	s.end()
-
-
 ## A giant woven from willow, six metres tall, watching the people who train.
 static func wicker_giant(s: Sculpt, at: Vector3, turn: float) -> void:
 	s.begin(at, turn)

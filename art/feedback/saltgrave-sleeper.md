@@ -17,3 +17,7 @@ Claude's review of ChatGPT's [pull request 39](https://github.com/GabeSiggy/Wyrd
 3. **The bell's crack.** The pale edge is bright and flat, like a sticker. Give the broken edge thickness, and let green run down from it.
 
 **For whoever builds the cove:** the bell goes on dry rock beside the player's route. The raised water must stay out of the playable shallows. Both points are in ChatGPT's own notes.
+
+## Second look
+
+**Ready.** All three points are done. The closed lid keeps the secret, the cold water fits the Salt Court, and the break in the bell now has weight. Pull request 39 is in `main`. Next, Claude places the island in the sea west of the towers and the bell on the cove's sand.

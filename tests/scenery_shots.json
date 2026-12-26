@@ -20,6 +20,7 @@
  "saltgrave_barrow": [
   {"name": "barrow_cove", "from": [0, 4, 2], "to": [-3, 1.5, -24]},
   {"name": "barrow_bell", "from": [5, 3.2, -11], "to": [15.5, 2.2, -21]},
+  {"name": "barrow_island", "from": [-6, 4, -20], "to": [-150, 16, -30]},
   {"name": "barrow_cove_ships", "from": [8, 6, -20], "to": [-14, 1, -38]},
   {"name": "barrow_brannoc", "from": [0, 6, -52], "to": [0, 1.5, -80]},
   {"name": "barrow_stair", "from": [0, 4.5, -97], "to": [0, 1, -124]},

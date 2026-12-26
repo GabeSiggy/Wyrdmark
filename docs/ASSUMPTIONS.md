@@ -366,7 +366,7 @@ Fourteen features were built side by side, and some overlapped. These are the ch
 | A204 | Raise Thrall's thrall is a 5,000-health tank bot that lasts 20s and is only in its owner's game in co-op. Raise Thrall is instant (no cast time). | `data/party/barrow_thrall.tres`, `scripts/combat/barrow_knight_combat.gd` | New |
 | A205 | Stone storm: each Gravel Storm pebble fired from inside your stone hits what it meets three times (no spread). Sacred Grove also makes Grind free. | `scripts/combat/ogham_seer_combat.gd` | New |
 | A206 | Number guesses for the new abilities: Ball Lightning 220 a zap, Brine Lance 700, Thorn Sling 300 plus 180 a second, Hawthorn Hedge 150 a second, Shroud gives 0.02 Grit per point soaked, Walk the line heals 600. | `data/abilities/*/`, `data/tuning/loadout_tuning.tres` | New |
-| A320 | The Hollow Courts: the story details, every new word and name except Hawmoor, the shapes of the vow marks and each place's landmark. The words, the letters and Hawmoor are in the game. So is Saltgrave's cove. Wispmire's ferry landing isn't yet. Also a guess: the Oathtree is 17 metres tall and carries flowers and berries at once, a green bronze bell as tall as three people lies in the cove under the broken tower it fell from, three fairy hills with lit doors stand behind the town, and crooked trees replace the pines around it. | `specs/hollow-courts/spec.md`, `data/names.tres`, `scripts/scenery/court_props.gd` | New |
+| A320 | The Hollow Courts: the story details, every new word and name except Hawmoor, the shapes of the vow marks and each place's landmark. The words, the letters and Hawmoor are in the game. So is Saltgrave's cove. Wispmire's ferry landing isn't yet. Also a guess: the Oathtree is 17 metres tall and carries flowers and berries at once, a cracked bronze bell six metres wide lies in the cove under the broken tower it fell from, an island shaped like a sleeping whale lies in the sea to the west, three fairy hills with lit doors stand behind the town, and crooked trees replace the pines around it. | `specs/hollow-courts/spec.md`, `data/names.tres`, `scripts/scenery/court_props.gd` | New |
 | A321 | Townsfolk may have up to 300,000 triangles, make a gesture every 9 to 18 seconds, and turn their head to a player within 6.5 metres. Which gestures each one makes is made up too. Nobody has measured the frame rate on a real graphics card yet. | `tools/blender/npc_moves.py`, `scripts/models/npc_model.gd` (H24, H25) | New |
 
 ## Character select (2026-12-25)
@@ -391,6 +391,8 @@ These replace the slot parts of A160 and A169.
 | A217 | Icon colours follow the school of magic, not each ability's own colour, so yellow always means lightning and blue always means water. | `data/ui/ability_art.tres` | New |
 | A218 | The screen groups abilities as Builders, Spenders, Skills, Ultimates and so on. "Core" and "Flex" are gone from what players see. | `scripts/combat/loadout.gd` (`job_of`) | New |
 | A219 | Placing an ability plays a quiet stone tap with a rune ringing. It uses the sound volume slider like every other sound. | `data/tuning/feel_tuning.tres` (`ui_volume_db`), `tools/make_sounds.py` | New |
+| A330 | Passive icons show their picture a bit smaller (1.3) and spenders slightly smaller (1.08), because their outlines cut off more of the corners. | `data/ui/ability_art.tres` (`picture_fit`) | New |
+| A331 | Painted icons keep the job outline and the school-coloured edge, so you can still tell a builder from a guard at a glance. | `scripts/ui/ability_icon.gd` | New |
 
 ## Environment art (2026-12-25)
 

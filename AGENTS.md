@@ -35,6 +35,7 @@ You both work in this repo at the same time. Claude first finishes the art it ha
 | What every model shares. A change here changes them all, so photograph one of each kind before and after | `assets/real/`, `assets/pbr/`, `scripts/models/real_surfaces.gd`, `kit.py`, `figure.py`, `flesh.py`, `anatomy.py` |
 | Rebuilding Saltgrave's old-style enemies: the Ebbwalker Raider, the raid captain and the small creatures | `ebbwalker_raider.glb`, `ebbwalker_raider.py`, `scripts/models/trash_model.gd` |
 | Menus, bars and other screens: how they look, not what they do. **Start once [pull request 37](https://github.com/GabeSiggy/Wyrdmark/pull/37) is in `main`, from `main`**: it changes the words in many of these files | `scripts/ui/`, `data/ui/` |
+| Ability icons: one square PNG per ability, named after its id, such as `lightning_bolt.png`. The rules are in `specs/ability-screen/spec.md` (U23, U24). Every `.jpg` there is Claude's stand-in: add your `.png` and delete the `.jpg` with the same name | `assets/ui/abilities/` |
 | Visual effects of abilities: how they look, not what they hit | `scripts/core/fx.gd`, `scripts/combat/zone_look.gd` |
 
 **Claude is finishing these. Don't edit them yet.** You may review them in `art/<topic>/review.md`. When one is done, Claude moves its line to the table above. Check this table on the newest branch before you start.
@@ -42,7 +43,6 @@ You both work in this repo at the same time. Claude first finishes the art it ha
 | What | Where | Still to come |
 | --- | --- | --- |
 | Building the places: layout, scenes and scenery code. You design how they look, Claude builds them from your art | `scripts/scenery/`, `data/scenery/`, `scenes/`, `assets/scans/` | Hawmoor and the training yard first, then Saltgrave's cove |
-| Ability icons | | The owner is choosing a style |
 
 **Always Claude's:** rules, combat, co-op, saves, and every number that changes how the game plays. If your art needs a change there, ask for it in the pull request.
 
@@ -58,16 +58,16 @@ A new model doesn't appear in the game by itself. Say in the pull request where 
 
 The owner wants Claude and ChatGPT to check each other's work. When you are asked to take your turn:
 
-1. Get the newest version. That is `main`, or `claude/project-thread-reg76o` while [pull request 36](https://github.com/GabeSiggy/Wyrdmark/pull/36) is open.
+1. Get the newest `main`. GitHub may show another branch first, so always name `main`. Then look at the open pull requests whose title starts with "Art loop": Claude's newest requests and answers wait there until the owner merges them. Read them too.
 2. Read `art/feedback/`: Claude's reviews of your own work are there too. If one asks for changes to an open pull request of yours, do those first.
 3. Follow "ChatGPT's turn" in `art/requests/README.md`.
 4. Finish with a few lines for the owner: what you did, the branch or pull request, and anything the owner has to pick.
 
 ## How to hand work back
 
-1. Start from the newest `main`. While the pull request with the new models is still open, start from its branch, `claude/project-thread-reg76o`. GitHub may show another branch first, so always name the one you want.
+1. Start from the newest `main`. GitHub may show another branch first, so always name `main`.
 2. Make a branch called `chatgpt/<topic>`. One topic per branch.
-3. Push it and open a pull request into the branch you started from. If that branch has been merged since, change the pull request's target to `main`. A written review needs no pull request. Never push to `main` or to a `claude/` branch. Never merge. The owner decides.
+3. Push it and open a pull request into `main`. A written review needs no pull request. Never push to `main` or to a `claude/` branch. Never merge. The owner decides.
 4. In the pull request, say in plain words what changed and why. Add before and after pictures of any model.
 
 ## Rules for files

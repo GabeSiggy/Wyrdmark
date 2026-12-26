@@ -1,6 +1,6 @@
 # Hawmoor, the hub town
 
-**Kind:** make, with a review of what stands there now. **Status:** open. Make step 1 first.
+**Kind:** make, with a review of what stands there now. **Status:** owner. Step 1 is in [art/hawmoor](../hawmoor/README.md), and Claude's answer in [art/feedback](../feedback/hawmoor.md). Step 2 starts when the owner has picked.
 
 Read `AGENTS.md`, the theme notes (`art/design-notes/README.md`) and `specs/hollow-courts/spec.md` first. This request is about the town only. **[Gabriel]** marks the owner's decisions. The rest is Claude's guess, and you may improve it.
 
