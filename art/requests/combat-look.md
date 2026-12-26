@@ -10,7 +10,15 @@
 
 Paint one sheet per version, with the same hit for each kind of magic: lightning, water, grave magic, healing, nature (with a stone version) and a plain weapon hit. Show three moments: the hit, a fifth of a second later, and the trace that stays.
 
-Then make the textures, in `assets/fx/hits/` as PNG with a see-through background: a flash and a trace for each kind, 512 x 512. Claude builds both versions with a switch, so the owner can try them in the training yard. Damage and timing don't change.
+Then make the textures in `assets/fx/hits/`, PNG with a see-through background. Paint them in **white and greys**, because the game adds the colour. The kinds are `lightning`, `water`, `grave`, `healing`, `nature`, `stone` and `weapon`.
+
+| File | What | Size |
+| --- | --- | --- |
+| `<kind>_flash.png` | The flash of the hit | 512 x 512 |
+| `<kind>_trace.png` | What version B leaves in the air at the hit | 512 x 512 |
+| `<kind>_piece.png` | One loose piece that version C moves around: one leaf, one drop, one bone fleck | 256 x 256 |
+
+Claude's own drawings are at the same paths first, as stand-ins. Replace them. Claude builds both versions with a switch, so the owner can try them in the training yard. Damage and timing don't change.
 
 ## 2. Ground effects: every ability has its own
 
@@ -19,8 +27,8 @@ Then make the textures, in `assets/fx/hits/` as PNG with a see-through backgroun
 - Draw the ground shape for each class's area abilities. The names are in `data/abilities/`. A circle of roots should look like roots, not like a green disc.
 - Start from the ring of leaves the owner picked: thin edge, clear middle, small signs that point inward.
 - **Friend and enemy must differ in shape, not only in colour,** because some players can't tell red from green. Enemy edges stay solid and unbroken.
-- The painted edge is exactly where the effect ends. Textures are square, seen from above, 1024 x 1024.
-- First a sheet with four per class. Leave the enemies' shapes to Claude: a list of which boss attacks keep their warning goes to the owner first. Then stop, so Claude can test them on the ground.
+- Files: `assets/fx/ground/<ability_id>.png`, 1024 x 1024, seen from above, in white and greys, clear middle. The outer edge of the ring touches the edge of the picture exactly, because that is where the effect ends. Without a file, the game shows one simple sign per kind of magic.
+- First a sheet with four per class. Draw nothing for boss attacks yet: a list of which boss attacks keep their warning goes to the owner first. Then stop, so Claude can test them on the ground.
 
 ## 3. Gear with choices
 
