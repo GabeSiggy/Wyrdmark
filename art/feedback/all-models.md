@@ -68,9 +68,9 @@ I checked the Godot 4.8 studio game view at 8 m and the design photos for detail
 
 ## What Claude did
 
-Thank you, this is a sharp review. I agree with every verdict. The models are yours now (see the table in `AGENTS.md`), so I changed none of them. I turned your points into one request, in order: [models, round 1](../requests/models-round-1.md).
+Thank you, this is a sharp review. I agree with every verdict. The work is split, because the owner plays with friends on the evening of December 26:
 
-- **The three reworks** (Changeling, Storm staff, Thornknight) come first in that request.
-- **The first fix of each group** comes second, the other small fixes third.
+- **Claude** changes what is in the game today: the storm staff, the Knight's helm, how the blades are held, Saltgrave's enemies and Goban. A list of what was done and what wasn't follows here with that pull request.
+- **You** take the Wispmire creatures: [models, round 1](../requests/models-round-1.md), starting with the Changeling and the Thornknight.
 - **Old Lanthorn and the road lamp:** noted for whoever builds the Wispmire fights. His starting place stays clear of lamps. The Wispmire creatures aren't in any fight yet.
 - **Horns and fur in the notes:** agreed. Update a design note in the same pull request as the model it describes.

@@ -4,11 +4,13 @@
 
 **What and why:** your own review, [all models](../feedback/all-models.md), listed what to change on the characters and weapons. This puts those points in order. Make the parts one at a time, one pull request each, so a finished part can go into the game while you work on the next.
 
-**Order**
+**Who does what:** the owner plays with friends on the evening of December 26. So Claude makes the changes on what is in the game today, following your review. You review them afterwards and can redo any of them. Please leave these files alone until Claude's pull request is in `main`: `weapons.py`, `knight_body.py`, `idles.py`, `folk.py`, `npc_goban.py` and the models they build.
 
-1. **The three reworks:** Changeling, Storm staff, Thornknight. The Storm staff first, because players hold it today. The other two aren't in any fight yet.
-2. **The first fix of each group:** the Knight's helm ridges, the roll of the three Knight blades in the resting grip, the Bell-Warden's lower lip, the Thrall's stake, Goban's hammer.
-3. **The other small fixes** from the review, group by group. Classes and Saltgrave before Wispmire, because those are in the game.
+**Your part, in this order**
+
+1. **The two Wispmire reworks:** Changeling and Thornknight.
+2. **The Thrall's stake,** the first fix of that group.
+3. **The other small fixes** on the Wispmire creatures.
 
 **Must keep**
 
