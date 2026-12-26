@@ -114,7 +114,7 @@ IDs start with G (group).
 ## Design (Godot)
 
 - **`ThreatTable`** (`scripts/combat/threat_table.gd`, pure logic, unit tested): add, taunt, remove, tick, pick the target with the 10% rule. Keys are party member nodes. One per `EnemyBase` (`threat`).
-- **`EnemyBase.attack_target()`** returns the node the enemy should swing at and walk to. `Enemy` and `BossBase.melee()` use it instead of `player()`. Boss mechanics that aim at "the player" (Hrafnkel's Name Runes and so on) are left alone; the co-op work will generalise them.
+- **`EnemyBase.attack_target()`** returns the node the enemy should swing at and walk to. `Enemy` and `BossBase.melee()` use it instead of `player()`. Boss mechanics that aim at "the player" (Corran's Broken Vows and so on) are left alone; the co-op work will generalise them.
 - **Party members** join the node group `party` (each `Player`, every `PartyBot`, and later remote players). They answer `threat_multiplier()`, `party_class_id()`, `take_damage()`, `receive_heal()`, `center()`, `is_dead`, `health`, `max_health`, `auras`.
 - **`GroupBuffs`** (`scripts/combat/group_buffs.gd`, pure logic) and **`PartyBuffData`** (`data/party_buffs/*.tres`): each class's option list, active party buffs from every member's choice, multipliers, and which curse a hit applies. `Player.party_buff_ids()` reads the slotted passives (`ClassCombat.has_passive()`, PR 16); `Player` refreshes buffs every half second.
 - **`PartyBot`** (`scripts/party/party_bot.gd`) with `PartyBotData` resources in `data/party/`: `shieldbearer.tres`, `mender.tres`, `striker.tres`.

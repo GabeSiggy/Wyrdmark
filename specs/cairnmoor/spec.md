@@ -4,7 +4,7 @@ Draft, 2026-12-20. \[Guess\] marks a call made without Gabriel. Requirement IDs 
 
 ## Overview
 
-Cairnmoor is one small open zone between the hub town and the dungeons. It is a windswept heath on the sea cliffs, dotted with old rune cairns (piles of carved stones that mark graves and roads). You cross it to reach Saltgrave Barrow, and while you're there, things happen: wreckers attack a shepherd's hut, the old waystones need carving, and a storm beast walks out of the rain.
+Cairnmoor is one small open zone between the hub town and the dungeons. It is a windswept heath on the sea cliffs, dotted with old vow cairns (piles of carved stones that mark graves and roads). You cross it to reach Saltgrave Barrow, and while you're there, things happen: wreckers attack a shepherd's hut, the old waystones need carving, and a storm beast walks out of the rain.
 
 **What it borrows and from where**
 
@@ -27,10 +27,10 @@ About 120m across. The road from the hub comes in from the south. \[Guess: layou
 
 | Spot | Where | What's there |
 | --- | --- | --- |
-| Hubward Road | South edge | Where you arrive. A portal back to the hub town, Runewick. Respawn point. |
+| Hubward Road | South edge | Where you arrive. A portal back to the hub town, Hawmoor. Respawn point. |
 | The Shieling | Centre | A shepherd's summer hut with a turf roof. Event 1 happens here. |
 | Wreck Point | East cliff edge | The wreckers' beached boat (event 1 success branch) and the Saltgrave Barrow portals (Normal and your picked Mark). |
-| Waystone Ridge | West | Three rune cairns on a low ridge (event 2) and a small tarn (a mountain pond). |
+| Waystone Ridge | West | Three vow cairns on a low ridge (event 2) and a small tarn (a mountain pond). |
 | The Open Heath | North | Wide open heather. The Storm Aurochs (event 3) roams here. |
 
 A couple of idle packs of moor wolves sit between spots, so the walk isn't empty.
@@ -47,7 +47,7 @@ The design rule says every place should favour some builds and hinder others. Ca
 
 **Cairns (shelter and stone)**
 
-- Each rune cairn has a ring around it (6m \[Guess\]). Inside the ring you're sheltered: the squall never Soaks you there. The Shieling's roof shelters the same way.
+- Each vow cairn has a ring around it (6m \[Guess\]). Inside the ring you're sheltered: the squall never Soaks you there. The Shieling's roof shelters the same way.
 - Cairns are stone and old graves. A ground effect (Ogham Seer's Ogham Stones, Barrow Knight's Rot Field) placed inside a cairn ring lasts 50% longer \[Guess\].
 
 **Who it favours**
@@ -56,7 +56,7 @@ The design rule says every place should favour some builds and hinder others. Ca
 | --- | --- | --- |
 | Stormcaller (lightning) | Hindered: almost no water, so few chains unless you drag enemies to the tarn | Favoured: every enemy in the open is Soaked; fight out on the heath |
 | Ogham Seer, Barrow Knight (stone, ground effects) | Favoured at cairns: stones and Rot Fields last longer | Still favoured at cairns, and dry there |
-| Fire (Phoenix rune, future fire classes) | Favoured: dry heather (hook only, nothing burns yet) | Hindered: rain douses fire stacks |
+| Fire (Phoenix vow, future fire classes) | Favoured: dry heather (hook only, nothing burns yet) | Hindered: rain douses fire stacks |
 
 In a group this makes a fun tug-of-war: the Stormcaller wants to pull out into the rain, the Knight and Seer want to hold the cairn.
 
@@ -64,12 +64,12 @@ In a group this makes a fun tug-of-war: the Stormcaller wants to pull out into t
 
 Every event has a **radius**. You take part by being inside it while it runs. The event's banner shows on screen when you're close. Events never fail because a player died; they fail only by their own rule (a timer running out or the hut burning).
 
-**Event 1: Raiders at the Shieling (defend)**
+**Event 1: Wreckers at the Shieling (defend)**
 
 - Starts on its own a short time after you arrive, then again after a cooldown.
-- Ebbwalker raiders from the coast attack the Shieling in waves. Defend the hut (it has its own health) until the waves end.
+- Ebbwalker wreckers from the coast attack the Shieling in waves. Defend the hut (it has its own health) until the waves end.
 - Success: starts **Drive Them to the Sea**: their captain waits at the beached longboat at Wreck Point. Kill him.
-- Failure (hut burns): starts **Retake the Shieling**: the raiders hold the hut. Kill them all.
+- Failure (hut burns): starts **Retake the Shieling**: the wreckers hold the hut. Kill them all.
 - Either branch ends the chain; after a cooldown the raid comes again.
 
 **Event 2: Carve the Waystones (capture)**
@@ -93,17 +93,17 @@ Every event has a **radius**. You take part by being inside it while it runs. Th
 
 | Tier | Needs | Reward \[Guess\] |
 | --- | --- | --- |
-| Gold | 60% or more of the top score | 6 Rune Dust, 1 Sigil Shard |
-| Silver | 30% or more | 4 Rune Dust |
-| Bronze | took part at all | 2 Rune Dust |
+| Gold | 60% or more of the top score | 6 Vow Dust, 1 Sigil Shard |
+| Silver | 30% or more | 4 Vow Dust |
+| Bronze | took part at all | 2 Vow Dust |
 
-On a failure everyone gets one tier lower (Bronze gets nothing). Rewards go straight into your bag. Rune Dust and Sigil Shards are the shared materials from the gearing spec, so the zone is a slow, steady material source for enchanting later. Cairnmoor has no themed loot of its own (naming rule: only dungeons carry themed loot).
+On a failure everyone gets one tier lower (Bronze gets nothing). Rewards go straight into your bag. Vow Dust and Sigil Shards are the shared materials from the gearing spec, so the zone is a slow, steady material source for enchanting later. Cairnmoor has no themed loot of its own (naming rule: only dungeons carry themed loot).
 
 ## Requirements
 
 **Zone and travel**
 
-- **Z1 Getting there.** GIVEN the player is in the hub (Runewick), WHEN they use the Cairnmoor portal, THEN Cairnmoor loads with them at the Hubward Road.
+- **Z1 Getting there.** GIVEN the player is in the hub (Hawmoor), WHEN they use the Cairnmoor portal, THEN Cairnmoor loads with them at the Hubward Road.
 - **Z2 Portals out.** GIVEN the player is in Cairnmoor, WHEN they use a Saltgrave portal (Normal or your picked Mark) or the hub portal, THEN that place loads.
 - **Z3 Death.** GIVEN the player dies in Cairnmoor, WHEN 3s pass, THEN they respawn at the Hubward Road, and any running event keeps running.
 - **Z4 Zone scaling.** GIVEN Cairnmoor is loaded, WHEN an enemy spawns, THEN its health and damage use the zone's own table by party size (not the dungeon's, and never a Mark).
@@ -119,7 +119,7 @@ On a failure everyone gets one tier lower (Bronze gets nothing). Rewards go stra
 
 - **Z9 Joining.** GIVEN an event is running, WHEN a player is inside its radius, THEN they are a participant and see the event banner with its objective and progress. No invite or button is needed.
 - **Z10 Event chains.** GIVEN an event ends, WHEN it succeeded or failed, THEN its success or failure follow-up starts (if it has one); otherwise it goes on cooldown and starts again later.
-- **Z11 Defend.** GIVEN Raiders at the Shieling is running, WHEN all waves are beaten while the hut still stands, THEN it succeeds; WHEN the hut's health hits 0, THEN it fails.
+- **Z11 Defend.** GIVEN Wreckers at the Shieling is running, WHEN all waves are beaten while the hut still stands, THEN it succeeds; WHEN the hut's health hits 0, THEN it fails.
 - **Z12 Capture.** GIVEN Carve the Waystones is running, WHEN players stand in a cairn ring with no enemy in it, THEN that cairn's carving fills, faster for each extra player; WHEN an enemy is in the ring, THEN it pauses; WHEN all cairns are carved before the timer, THEN it succeeds, otherwise it fails.
 - **Z13 Champion.** GIVEN a squall starts and the Storm Aurochs event is ready, WHEN it starts, THEN the Aurochs and its calves spawn; killing the Aurochs before the timer succeeds, otherwise it leaves and the event fails.
 - **Z14 Kill objective.** GIVEN a "kill them all" event (Drive Them to the Sea, Retake the Shieling), WHEN every event enemy is dead, THEN it succeeds; WHEN the timer runs out first, THEN it fails.
@@ -160,7 +160,7 @@ All numbers live in data files. Pure logic has no scene nodes so it can be unit 
 ## Open questions
 
 - [ ] Name check: Cairnmoor, the Shieling, Wreck Point, Waystone Ridge, the Storm Aurochs. Keep or rename?
-- [ ] Should events also give a small chance at a rune stone, or stay materials only?
+- [ ] Should events also give a small chance at a vow stone, or stay materials only?
 - [ ] Is a 90s clear / 30s squall loop the right rhythm, or should squalls be rarer and longer?
 - [ ] Should the Barrow Knight get a zone favour of its own (right now it shares the cairn bonus with the Seer)?
 - [ ] Should Waystone Stride later become real fast travel between the cairns (like GW2 waypoints)?

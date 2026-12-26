@@ -14,8 +14,8 @@ This is a feature spec in the SDD layout: overview, requirements, design, tasks,
 
 - Each class has a clear optimal rotation that rewards practice, in the Fellowship and WoW Retail tradition.
 - Each class has enough self-sustain to solo, without making group play feel redundant.
-- Combat expresses the world's core magic: carving runes.
-- Class kits leave hooks for the rune fusions in the gearing spec (for example Phoenix rewards a caster who casts often).
+- Combat expresses the world's core magic: swearing vows.
+- Class kits leave hooks for the bargains in the gearing spec (for example Phoenix rewards a caster who casts often).
 
 **Decided so far**
 
@@ -31,7 +31,7 @@ This is a feature spec in the SDD layout: overview, requirements, design, tasks,
 
 ## Core combat rules
 
-All three v1 classes share one combat frame: tab-target with free movement, a global cooldown, and a 3-slot Rune Slate that turns builders into a spender.
+All three v1 classes share one combat frame: tab-target with free movement, a global cooldown, and a 3-slot Tally that turns builders into a spender.
 
 **Targeting and timing**
 
@@ -40,18 +40,18 @@ All three v1 classes share one combat frame: tab-target with free movement, a gl
 - Global cooldown (GCD) 1.5s \[Guess\], lowered by Haste to a floor of 0.75s. Defensives, interrupts and taunts are off the GCD.
 - Casts can be interrupted by moving, unless the ability says it can be cast while moving.
 
-**Rune Slate (shared by the v1 classes)**
+**Tally (shared by the v1 classes)**
 
-The three v1 classes share the Slate. Future classes do not have to use it and may have their own unrelated mechanic (class identity spec, I10).
+The three v1 classes share the Tally. Future classes do not have to use it and may have their own unrelated mechanic (class identity spec, I10).
 
-1. Builders carve one rune into the next empty slot of the Slate (3 slots). Each class has 2 or 3 rune types.
-2. The class spender reads every carved rune, applies one effect per rune, then clears the Slate.
-3. Patterns add a bonus: **Triad** (3 of the same rune) gives a strong focused bonus; **Weave** (all different, or a mix the class defines) gives a utility bonus.
-4. Carving onto a full Slate pushes out the oldest rune. Runes fade 10s after leaving combat.
+1. Builders swear one vow into the next empty slot of the Tally (3 slots). Each class has 2 or 3 vow types.
+2. The class spender reads every sworn vow, applies one effect per vow, then clears the Tally.
+3. Patterns add a bonus: **Triad** (3 of the same vow) gives a strong focused bonus; **Weave** (all different, or a mix the class defines) gives a utility bonus.
+4. Swearing onto a full Tally pushes out the oldest vow. Vows fade 10s after leaving combat.
 
-The optimal rotation is about which runes to carve, in what order, and when to spend, given what the fight needs right now.
+The optimal rotation is about which vows to swear, in what order, and when to spend, given what the fight needs right now.
 
-**Resources:** each class has one class resource (Grit, Sap and stone ammo, or Mana) next to the Slate. Details are in each class section.
+**Resources:** each class has one class resource (Grit, Sap and stone ammo, or Mana) next to the Tally. Details are in each class section.
 
 **Shared kit rules:** every v1 class has one interrupt, one movement ability, at least one major defensive, and a self-heal or absorb it can use without a healer. The tank has a taunt; the healer has one combat resurrect per encounter. This is a floor for solo play, not a template: how strong each tool is can differ a lot between classes, and a future class or spec may trade one away for something that defines it (class identity spec, I9).
 
@@ -73,7 +73,7 @@ A passive **Lone Path** buff scales each class by party size, so solo play is vi
 
 **Death and failure:** as in the gearing spec, an encounter fails only when everyone is dead with no resurrect left. In solo content, a death reversed by a life-saving proc (Phoenix Rebirth, the Knight's Unquiet Rest) never fails the encounter.
 
-**Stats:** classes use the stats defined in the gearing spec. Main stats belong to families of classes, not to every class, so a main-stat buff or rune can be useless to some classes (class identity spec, I8). Each class lists the secondary stats it values most so loot filtering and rune choices make sense.
+**Stats:** classes use the stats defined in the gearing spec. Main stats belong to families of classes, not to every class, so a main-stat buff or vow can be useless to some classes (class identity spec, I8). Each class lists the secondary stats it values most so loot filtering and vow choices make sense.
 
 ## Ability loadouts (all classes)
 
@@ -90,9 +90,9 @@ Added 2026-12-17. Every class works like Neverwinter: a big pool of abilities, b
 
 | Slot | Key | How many | What fits |
 | --- | --- | --- | --- |
-| Core | 1, 2 | 2 | Builders with no cooldown or a short one (8s or less). These feed the Rune Slate, so they can never be empty. |
+| Core | 1, 2 | 2 | Builders with no cooldown or a short one (8s or less). These feed the Tally, so they can never be empty. |
 | Flex | 3, 4, 5 | 3 | Any Core or Flex ability: AoE, control, summons, utility, offensive cooldowns. |
-| Spender | 6 | 1 or more | A Slate spender. Each class has 4 or 5 to choose from (`specs/spenders/spec.md`). A build needs at least one. |
+| Spender | 6 | 1 or more | A Tally spender. Each class has 4 or 5 to choose from (`specs/spenders/spec.md`). A build needs at least one. |
 | Ultimate | Q | 1 | One major cooldown, picked from the class's ultimates. |
 | Interrupt | R | 1, fixed | The class interrupt. Always on the bar. |
 | Movement | Shift | 1 | One movement ability. |
@@ -100,7 +100,7 @@ Added 2026-12-17. Every class works like Neverwinter: a big pool of abilities, b
 | Role | G | 1, fixed | Tank taunt or healer combat resurrect. The Stormcaller has none. |
 | Passives | (none) | 2 | Two passives from the class's passive pool. |
 
-**Class traits** stay on whatever you slot: Grit, the Stone Pouch and Living Stone, Soaked, Lone Path and the Rune Slate itself.
+**Class traits** stay on whatever you slot: Grit, the Stone Pouch and Living Stone, Soaked, Lone Path and the Tally itself.
 
 **Shared kit rules still hold:** the interrupt is fixed, the Movement slot is always filled, and any two Guard picks include a defensive and some self-sustain.
 
@@ -141,7 +141,7 @@ Each class gets a few new abilities so that its off-style is a real choice. Numb
 | Grave Javelin | Core | Ranged, aimed | 6s CD. Throw a spectral spear up to 25m with high threat. Carves **Grave**. Lets the Knight pull and hold enemies from range. |
 | Barrow Lantern | Flex | Ranged, ground | 20s CD. Place a grave-fire lantern for 10s. Enemies within 8m of it lose health to you each second, which heals you. Carves **Blood**. |
 | Deathless Charge | Movement | Ranged to melee | 15s CD. Charge an enemy, root it for 1s and gain 10 Grit. |
-| Long Shackle | Passive | Hybrid | Barrow Chains reaches 10m further and carves **Grave**. |
+| Long Shackle | Passive | Hybrid | Barrow Chains reaches 10m further and swears **Grave**. |
 
 - **Combo, Grave Javelin and Barrow Chains:** Chains on a target hit by Grave Javelin in the last 4s has no cooldown cost (it refunds fully once).
 - **Combo, Barrow Lantern and Rot Field:** an enemy standing in both gives double Grit.
@@ -168,8 +168,8 @@ Each class has 6 passives and picks 2, so passives are a real choice. Most bend 
 | Stormcaller | Tidecaller | Water builders cost no mana and restore twice as much. |
 | Stormcaller | Stormborn | Each lightning crit takes 1s off your Ultimate's cooldown. |
 | Barrow Knight | Gravebound | Grit decays half as fast out of combat and caps at 120. |
-| Barrow Knight | Bloodsworn | Blood runes heal 25% more, but Grave runes make 20% less threat. |
-| Barrow Knight | Cold Iron | Interrupting with Hollow Bash gives 15 Grit and carves **Bone**. |
+| Barrow Knight | Bloodsworn | Blood vows heal 25% more, but Grave vows make 20% less threat. |
+| Barrow Knight | Cold Iron | Interrupting with Hollow Bash gives 15 Grit and swears **Bone**. |
 | Ogham Seer | Elder Grove | Up to 3 Ogham Stones at once, but each lasts 3s less. |
 | Ogham Seer | Swift Sling | Pebbles regrow 25% faster. |
 | Ogham Seer | Rowan's Shelter | Rowan Ward on an ally under 30% health is 50% bigger. |
@@ -216,7 +216,7 @@ Each class has 6 passives and picks 2, so passives are a real choice. Most bend 
 The Barrow Knight is a two-handed tank who gets stronger the more it is hit: damage taken becomes Grit, and Grit becomes lifesteal. Fantasy: a knight bound to an ancient burial mound, kept alive by grave magic.
 
 - **Class resource:** Grit, 0 to 100. Gains 1 Grit per 1% of max health lost and +10 from Barrow Cleave \[Guess\]. Decays 2 per second out of combat.
-- **Slate runes:** Grave (threat and damage), Bone (absorb), Blood (healing).
+- **Tally vows:** Grave (threat and damage), Bone (absorb), Blood (healing).
 - **Values:** Mastery-style stat that boosts Grit healing, then Haste, then Versatility \[Guess, match to gearing spec stat names\].
 
 | Ability | Type | Cost / cooldown | Effect |
@@ -224,7 +224,7 @@ The Barrow Knight is a two-handed tank who gets stronger the more it is hit: dam
 | Barrow Cleave | Builder | GCD | Strike up to 3 enemies in front. Carves **Grave**. +10 Grit. |
 | Marrow Rend | Builder | 6s CD | Bleed for 12s; while it bleeds, the target takes 5% more damage from everyone \[Guess\]. Carves **Bone**. |
 | Leeching Strike | Builder | 8s CD | Strike and heal for 50% of damage dealt. Carves **Blood**. |
-| Barrow Verdict | Slate spender | GCD | Per Grave: heavy hit with high threat. Per Bone: absorb shield 5% max HP. Per Blood: heal 6% max HP. |
+| Barrow Verdict | Tally spender | GCD | Per Grave: heavy hit with high threat. Per Bone: absorb shield 5% max HP. Per Blood: heal 6% max HP. |
 | Death's Toll | Grit spender | 40 Grit | Heal for 25% of damage taken in the last 5s (minimum 8% max HP). The core survival button. |
 | Rot Field | AoE | 15s CD | Cursed ground for 10s. Enemies inside take damage; each enemy hit gives 2 Grit. |
 | Grave Call | Taunt | 8s CD, off GCD | Taunt the target. |
@@ -233,7 +233,7 @@ The Barrow Knight is a two-handed tank who gets stronger the more it is hit: dam
 | Bone Wall | Defensive | 90s CD | 30% damage reduction for 8s. |
 | Unquiet Rest | Cheat death | 3 min CD | When killed, become a shade for 6s: you can't die, and healing taken is doubled. If not back above 30% HP at the end, you die. |
 
-**Slate patterns**
+**Tally patterns**
 
 - Triad of Grave: Verdict hits every enemy in front of you.
 - Triad of Bone: also grants 20% damage reduction for 4s.
@@ -244,11 +244,11 @@ The Barrow Knight is a two-handed tank who gets stronger the more it is hit: dam
 
 1. Keep Rot Field down when 2 or more enemies are close.
 2. Use Death's Toll right after a big hit, never sitting at 100 Grit.
-3. Fill the Slate with what the fight needs: Grave to hold threat on a pull, Bone before a known big hit, Blood when health is low.
-4. Spend with Barrow Verdict at 3 runes.
+3. Fill the Tally with what the fight needs: Grave to hold threat on a pull, Bone before a known big hit, Blood when health is low.
+4. Spend with Barrow Verdict at 3 vows.
 5. Fill gaps with Barrow Cleave.
 
-**Solo sustain:** Leeching Strike, Blood runes and Death's Toll keep the Knight alive; Lone Path adds damage so solo kills don't drag.
+**Solo sustain:** Leeching Strike, Blood vows and Death's Toll keep the Knight alive; Lone Path adds damage so solo kills don't drag.
 
 ### Barrow Knight: more abilities
 
@@ -256,20 +256,20 @@ The Barrow Knight is a two-handed tank who gets stronger the more it is hit: dam
 | --- | --- | --- | --- |
 | Cairn Slam | Builder, AoE | 10s CD | Slam the ground; enemies within 8m get Grave Mark (take 10% more damage from you for 10s). Carves **Grave**. |
 | Wight's Grasp | Control | 30s CD | Skeletal hands root enemies within 10m for 3s. +5 Grit per enemy rooted. |
-| Bone Armor | Passive |  | Each Bone rune spent adds a stack of 3% damage reduction (max 5). A hit over 10% max HP removes one stack. |
+| Bone Armor | Passive |  | Each Bone vow spent adds a stack of 3% damage reduction (max 5). A hit over 10% max HP removes one stack. |
 | Grave Bargain | Grit generator | 20s CD, off GCD | Spend 20% of current health for 30 Grit. |
-| Hungering Blade | Offensive cooldown | 45s CD | For 10s, Leeching Strike has no cooldown and Blood runes heal double. |
+| Hungering Blade | Offensive cooldown | 45s CD | For 10s, Leeching Strike has no cooldown and Blood vows heal double. |
 | Shroud of the Barrow | Magic defensive | 60s CD | Absorb magic damage equal to 20% max HP for 5s; absorbed damage becomes Grit. |
 | Raise Thrall | Summon | 2 min CD | A skeletal thrall fights for 20s and taunts adds off you. Mostly a solo tool. |
 | Chill of the Mound | Aura, toggle |  | Enemies within 8m move 20% slower. |
-| Crown of the Barrow King | Major cooldown | 3 min CD | For 15s: +20% max health, and every Barrow Verdict counts as a full Triad of whichever rune it holds most of. |
+| Crown of the Barrow King | Major cooldown | 3 min CD | For 15s: +20% max health, and every Barrow Verdict counts as a full Triad of whichever vow it holds most of. |
 
 **Combos**
 
-- **Open the wound:** each Grave rune in Barrow Verdict consumes Marrow Rend's bleed and deals its remaining damage at once.
+- **Open the wound:** each Grave vow in Barrow Verdict consumes Marrow Rend's bleed and deals its remaining damage at once.
 - **Feast in the rot:** Death's Toll used inside your Rot Field heals an extra 2% max HP per enemy in the field.
 - **Blood price:** health paid to Grave Bargain counts as damage taken for Death's Toll, so Bargain then Toll heals you back for more than you paid.
-- **Grave pit:** Wight's Grasp on enemies inside Rot Field also carves a free Grave rune.
+- **Grave pit:** Wight's Grasp on enemies inside Rot Field also swears a free Grave vow.
 - **King's verdict:** a Weave Verdict during Crown of the Barrow King gets all three Triad bonuses.
 
 ## Ogham Seer (healer)
@@ -278,7 +278,7 @@ The Ogham Seer heals by aiming: a sling fires Pebbles at single targets and scat
 
 - **Aimed heals:** Pebble and Dust abilities fire where the reticle points, not at the tab target. A Pebble heals the first ally it hits and damages the first enemy. Dust is a cone that heals every ally and hurts every enemy inside. This gives the action feel of WildStar's healer guns inside a tab-target game.
 - **Class resources:** Sap (mana, regenerates) for stones and cooldowns, plus a **Stone Pouch**: up to 8 Pebbles (1 regrows every 1.5s \[Guess\]) and 3 Dust. Grind turns 2 Pebbles into 1 Dust, so the Seer manages ammo between single-target and AoE.
-- **Slate runes (Ogham trees):** Birch (renewal, heal over time), Rowan (protection, damage reduction), Hawthorn (thorns, damage).
+- **Tally vows (Ogham trees):** Birch (renewal, heal over time), Rowan (protection, damage reduction), Hawthorn (thorns, damage).
 - **Values:** Haste (more shots), then Crit, then Mastery \[Guess\].
 
 | Ability | Type | Cost / cooldown | Effect |
@@ -286,7 +286,7 @@ The Ogham Seer heals by aiming: a sling fires Pebbles at single targets and scat
 | Pebble Shot | Builder, aimed | 1 Pebble, GCD | Fast projectile. Ally: heal. Enemy: damage, and the Seer heals a little (decided 2026-12-17). Carves **Birch** on an ally hit, **Hawthorn** on an enemy hit. |
 | Dust Scatter | Builder, aimed | 1 Dust, GCD | 90 degree cone, 15m. Heals allies, damages enemies. Carves **Rowan**. |
 | Grind | Utility | Off GCD, 1s | Turn 2 Pebbles into 1 Dust. |
-| Raise Ogham Stone | Slate spender | 20 Sap | Plant a stone at the reticle for 12s; it pulses every 2s within 8m. Per Birch: heal pulse. Per Rowan: 5% damage reduction aura. Per Hawthorn: damage pulse to enemies. Up to 2 stones. |
+| Raise Ogham Stone | Tally spender | 20 Sap | Plant a stone at the reticle for 12s; it pulses every 2s within 8m. Per Birch: heal pulse. Per Rowan: 5% damage reduction aura. Per Hawthorn: damage pulse to enemies. Up to 2 stones. |
 | Living Stone | Passive |  | 30% of damage the Seer deals heals the lowest-health ally. Solo it is 10% and heals the Seer \[Guess\], so a solo Seer can still die (changed 2026-12-17, picked by Gabriel). |
 | Grove Circle | Major cooldown | 2 min CD | Raise a ring of stones; heals everyone inside heavily for 8s. |
 | Return from the Mound | Combat resurrect | Once per encounter | Bring a dead ally back at 50% health. |
@@ -294,7 +294,7 @@ The Ogham Seer heals by aiming: a sling fires Pebbles at single targets and scat
 | Willow Step | Movement | 15s CD | Short dash; the next Pebble Shot costs no ammo. |
 | Barkskin Ward | Defensive | 90s CD | 40% damage reduction for 8s, usable while casting. |
 
-**Slate patterns**
+**Tally patterns**
 
 - Triad of Birch: the stone also removes one harmful effect per pulse.
 - Triad of Rowan: the stone's aura also stops knockbacks.
@@ -340,7 +340,7 @@ The Stormcaller soaks enemies with water, then strikes them with lightning that 
 
 - **Class resource:** Mana. Lightning costs Mana; water spells are cheap and restore a little.
 - **Key debuff, Soaked:** lasts 15s. Lightning deals +20% damage to a Soaked target \[Guess\]. Lightning on any target can arc to Soaked enemies next to it (within 6m) that are already fighting (C8).
-- **Slate runes:** Tide (water) and Spark (lightning). Only two types, so the order and mix carry the choice.
+- **Tally vows:** Tide (water) and Spark (lightning). Only two types, so the order and mix carry the choice.
 - **Values:** Haste (more casts, more chains), then Crit, then Mastery that boosts chain damage \[Guess\].
 
 | Ability | Type | Cost / cooldown | Effect |
@@ -349,14 +349,14 @@ The Stormcaller soaks enemies with water, then strikes them with lightning that 
 | Tidal Surge | Builder, AoE | 12s CD | Wave in a cone; applies Soaked to every enemy hit. Carves **Tide**. |
 | Lightning Bolt | Builder | 2s cast | Single-target lightning. Can arc to up to 2 Soaked enemies next to the target (C8). Carves **Spark**. |
 | Static Arc | Builder | Instant, 6s CD | Quick lightning that can be cast while moving. Carves **Spark**. |
-| Call the Thunderhead | Slate spender | GCD | Per Spark: a lightning strike on the target that chains through Soaked enemies. Per Tide: spreads Soaked to every enemy within 8m and refreshes it. |
+| Call the Thunderhead | Tally spender | GCD | Per Spark: a lightning strike on the target that chains through Soaked enemies. Per Tide: spreads Soaked to every enemy within 8m and refreshes it. |
 | Maelstrom | Major cooldown | 2 min CD | For 12s, every lightning arc lands (no roll), up to 4 per hit, to Soaked enemies next to the target. |
 | Thunderclap | Interrupt | 15s CD | Interrupt a cast and knock the target back. |
 | Riptide | Movement | 15s CD | Dash forward, leaving a water trail that Soaks enemies it touches. |
 | Tide Barrier | Defensive / sustain | 30s CD | Water shield absorbing 15% max HP. Each Drench while it holds restores 2% of it. |
 | Rain Ward | Defensive | 90s CD | 30% damage reduction for 8s; heals 1% max HP per second while standing still. |
 
-**Slate patterns**
+**Tally patterns**
 
 - Triad of Spark: Thunderstorm, strikes every Soaked enemy in range at once.
 - Triad of Tide: Whirlpool, pulls enemies near the target together for 3s.
@@ -366,13 +366,13 @@ The Stormcaller soaks enemies with water, then strikes them with lightning that 
 
 1. Keep Soaked on the target, and on the pack with Tidal Surge.
 2. Use Maelstrom when 3 or more enemies are Soaked.
-3. Single target: carve Spark, Spark, Spark for Thunderstorm. Packs: Tide first to spread, then Sparks.
+3. Single target: swear Spark, Spark, Spark for Thunderstorm. Packs: Tide first to spread, then Sparks.
 4. Lightning Bolt as the filler; Static Arc while moving.
 5. Keep Tide Barrier up while solo.
 
 **Solo sustain:** Tide Barrier refreshed by Drench, Rain Ward, and Lone Path's extra damage reduction. Whirlpool groups enemies so a solo Stormcaller can burst them down.
 
-**Gearing hooks:** the Stormcaller casts often, which suits the Phoenix fusion (every cast stacks Burning). Storm and Frost runes from the gearing spec boost its lightning and water directly.
+**Gearing hooks:** the Stormcaller casts often, which suits the Phoenix bargain (every cast stacks Burning). Storm and Frost vows from the gearing spec boost its lightning and water directly.
 
 ### Stormcaller: more abilities
 
@@ -385,7 +385,7 @@ The Stormcaller soaks enemies with water, then strikes them with lightning that 
 | Undertow | Control | 30s CD | Pull Soaked enemies within 15m toward the target and slow them 30% for 4s. |
 | Waterspout | Control | 45s CD | Lifts an enemy for 3s; lightning on a lifted target crits. |
 | Fog Bank | Defensive | 2 min CD | Vanish into sea fog for 4s: enemies lose track of you and you move 30% faster. |
-| Thunderbird Form | Major cooldown | 3 min CD | For 15s, become the storm's thunderbird: you can cast every spell while moving, and each lightning cast adds a Spark to the Slate for free. |
+| Thunderbird Form | Major cooldown | 3 min CD | For 15s, become the storm's thunderbird: you can cast every spell while moving, and each lightning cast adds a Spark to the Tally for free. |
 
 **Combos**
 
@@ -401,16 +401,16 @@ Each requirement is a testable GIVEN / WHEN / THEN statement. IDs start at C1 to
 
 - **C1 Global cooldown.** GIVEN a player used an on-GCD ability, WHEN they press another on-GCD ability within 1.5s divided by (1 + Haste), THEN it is queued or refused, with a 0.75s floor. Off-GCD abilities always fire.
 - **C2 Tab-target.** GIVEN enemies in view, WHEN the player presses Tab, THEN the target cycles to the nearest enemy in front not already targeted. WHEN a Targeted ability is used with a valid target under the reticle, THEN it hits that target instead of the tab target (or the reverse, per the player's setting).
-- **C3 Aimed shots.** GIVEN the Seer uses Pebble Shot, WHEN the projectile meets an ally first, THEN it heals that ally; WHEN it meets an enemy first, THEN it damages that enemy and heals the Seer for part of its heal; it carves Birch or Hawthorn to match.
-- **C4 Carving.** GIVEN a Slate with fewer than 3 runes, WHEN a builder lands, THEN its rune fills the next empty slot. GIVEN a full Slate, THEN the oldest rune is pushed out.
-- **C5 Spending.** GIVEN a Slate with at least 1 rune, WHEN the class spender lands, THEN each rune applies its effect once, any Triad or Weave bonus applies, and the Slate empties.
+- **C3 Aimed shots.** GIVEN the Seer uses Pebble Shot, WHEN the projectile meets an ally first, THEN it heals that ally; WHEN it meets an enemy first, THEN it damages that enemy and heals the Seer for part of its heal; it swears Birch or Hawthorn to match.
+- **C4 Swearing.** GIVEN a Tally with fewer than 3 vows, WHEN a builder lands, THEN its vow fills the next empty slot. GIVEN a full Tally, THEN the oldest vow is pushed out.
+- **C5 Spending.** GIVEN a Tally with at least 1 vow, WHEN the class spender lands, THEN each vow applies its effect once, any Triad or Weave bonus applies, and the Tally empties.
 - **C6 Grit.** GIVEN a Barrow Knight in combat, WHEN it loses X% of max health, THEN it gains X Grit, capped at 100.
 - **C7 Death's Toll.** GIVEN 40 Grit, WHEN Death's Toll is used, THEN the Knight heals for the larger of 25% of damage taken in the last 5s or 8% max health.
 - **C8 Soaked arcs** (changed 2026-12-17, picked by Gabriel; tightened 2026-12-20 after playtest). GIVEN Soaked enemies within 6m of the target ([Guess], `combat_tuning.tres` `chain_radius`) that are already in combat, WHEN lightning hits the target (Soaked or not), THEN each of them has a chance ([Guess] 50%) to take an arc of the same lightning, up to the spell's arc count (Bolt 2, Static Arc 1), nearest first. Arcs go TO Soaked enemies and never onward from them. GIVEN only the target is Soaked, THEN nothing arcs; it just takes the Soaked damage bonus. GIVEN an idle enemy (not in a fight yet), THEN an arc never reaches it, so lightning can't pull a new pack. GIVEN Maelstrom is up, THEN every arc lands, up to `maelstrom_max_arcs` (4 [Guess]) per hit, still within 6m. The old rule (lightning on a Soaked enemy hops through Soaked enemies) stays as a playtest option in `combat_tuning.tres` `chain_rule`.
 - **C25 Dashes stop.** GIVEN a dash ability (Riptide, Willow Step), WHEN it is used, THEN the player moves exactly its `dash_distance` over `dash_seconds` (0.25s) and then stops with no slide, on any floor.
 - **C9 Stone ammo.** GIVEN a Seer with 2 or more Pebbles and fewer than 3 Dust, WHEN Grind is used, THEN 2 Pebbles become 1 Dust.
 - **C10 Lone Path.** GIVEN a party of N players (1 to 3), WHEN combat starts, THEN each member gets the Lone Path bonus for their class at size N, updated if the party size changes.
-- **C11 Solo cheat death.** GIVEN a solo player, WHEN Unquiet Rest or a rune proc saves them from death, THEN the encounter does not fail.
+- **C11 Solo cheat death.** GIVEN a solo player, WHEN Unquiet Rest or a vow proc saves them from death, THEN the encounter does not fail.
 - **C12 Encounter fail.** GIVEN a party, WHEN every member is dead and no combat resurrect is available, THEN the encounter fails and resets.
 - **C13 Threat.** GIVEN a group with a Barrow Knight, WHEN all players deal equal damage, THEN enemies attack the Knight.
 - **C14 Interrupts.** GIVEN an enemy casting an interruptible spell, WHEN any class interrupt lands, THEN the cast stops and that spell school is locked for 3s.
@@ -433,9 +433,9 @@ Combat is built from small Godot nodes on each character, and every ability is a
 
 | Component | Job |
 | --- | --- |
-| `CombatStats` | Health, primary and secondary stats from gear, enchants and runes. |
+| `CombatStats` | Health, primary and secondary stats from gear, enchants and vows. |
 | `ResourcePool` | One per resource (Grit, Sap, Mana, Pebbles, Dust): current, max, regen, decay. |
-| `RuneSlate` | 3 slots, carve, spend, pattern check (Triad, Weave). |
+| `RuneSlate` | 3 slots, swear, spend, pattern check (Triad, Weave). |
 | `AbilityCaster` | GCD, cooldowns, cast bars, movement interrupts, queueing. |
 | `Loadout` | Which abilities and passives sit in which slot; validates slot kinds and swap timing. Pure logic, unit tested. |
 | `AuraHandler` | Buffs and debuffs (Soaked, Bone Wall, Lone Path), stacks, durations, ticks. |
@@ -447,24 +447,24 @@ Combat is built from small Godot nodes on each character, and every ability is a
 - `id`, `name`, `class`, `icon`
 - `cost` (resource + amount), `cooldown`, `cast_time`, `on_gcd`, `castable_while_moving`
 - `targeting`: `tab_target`, `self`, `ground`, `aimed_projectile`, `aimed_cone`
-- `carves_rune` (rune id or a rule like "Birch on ally, Hawthorn on enemy")
+- `carves_rune` (vow id or a rule like "Birch on ally, Hawthorn on enemy")
 - `effects`: a list of effect entries (damage, heal, absorb, apply aura, gain resource, spread aura, chain)
-- `slate_spender`: per-rune effects plus Triad and Weave bonus effects
+- `slate_spender`: per-vow effects plus Triad and Weave bonus effects
 - `slot_kind`: `core`, `flex`, `spender`, `ultimate`, `interrupt`, `movement`, `guard`, `role` or `passive`
 - `range_style`: `melee`, `ranged` or `any` (used for the spellbook filter and build labels)
 - `pairs_with`: ability ids that combo with this one (shown in the tooltip)
 
 **Data tables**
 
-- `classes/*.tres`: class, role, resources, rune types, starting abilities, stat priorities.
+- `classes/*.tres`: class, role, resources, vow types, starting abilities, stat priorities.
 - `abilities/<class>/*.tres`: one per ability above.
 - `classes/<class>_loadout.tres`: slot layout (kinds, counts, keys) and the default loadout.
 - `tuning/lone_path.tres`: bonuses by class and party size.
-- `tuning/combat_globals.tres`: base GCD, GCD floor, threat multiplier, out-of-combat rune fade.
+- `tuning/combat_globals.tres`: base GCD, GCD floor, threat multiplier, out-of-combat vow fade.
 
 **As built (2026-12-17).** Shared rules live in `scripts/combat/class_combat.gd` (`ClassCombat`); each class extends it (`StormcallerCombat`, `BarrowKnightCombat`, `OghamSeerCombat`). Each class has a `data/classes/<class>.tres` file with its ability `pool` and `default_loadout` (updated 2026-12-20, see `specs/build-discovery/spec.md`). Class-wide numbers (Grit rules, Ogham Stone pulses, Lone Path) are in `data/tuning/<class>_tuning.tres`. Threat tables, taunt, party buffs and stand-in party members are in the group roles spec (`specs/group-roles/spec.md`); the Training Yard has a sparring partner to practise healing on and a Group Drill stone.
 
-**Flow of one ability press:** input → `AbilityCaster` checks GCD, cooldown and cost → `TargetSelector` picks or aims → cast or instant → effects apply through `AuraHandler` and `CombatStats` → `RuneSlate` carves or spends → UI updates.
+**Flow of one ability press:** input → `AbilityCaster` checks GCD, cooldown and cost → `TargetSelector` picks or aims → cast or instant → effects apply through `AuraHandler` and `CombatStats` → `RuneSlate` swears or spends → UI updates.
 
 ## Tasks
 
@@ -474,13 +474,13 @@ Build order runs from the shared frame to one playable class, then the other two
 - [ ] **T2** `CombatStats`, `ResourcePool`, `AuraHandler` with unit tests. (C6, C10)
 - [ ] **T3** `AbilityCaster`: GCD, cooldowns, cast bars, queueing, movement interrupts. (C1)
 - [ ] **T4** Ability `.tres` format and loader; first ability works from data. (C15)
-- [ ] **T5** `RuneSlate`: carve, spend, Triad and Weave. (C4, C5)
+- [ ] **T5** `RuneSlate`: swear, spend, Triad and Weave. (C4, C5)
 - [ ] **T6** Stormcaller full kit, Soaked and chaining, against 3 dummies. (C8)
 - [ ] **T7** Basic enemy AI with `ThreatTable`, interrupts and an interruptible cast. (C13, C14)
 - [x] **T8** Barrow Knight base kit (the 11 abilities in the main table), Grit, Death's Toll, Unquiet Rest. (C6, C7, C11) Built 2026-12-17; the "more abilities" table and combos are not built yet.
 - [x] **T9** Aimed shots and Ogham Seer base kit (the 10 abilities in the main table), Stone Pouch and Grind. (C3, C9) Built 2026-12-17; the "more abilities" table and combos are not built yet.
 - [ ] **T10** Lone Path party scaling and encounter fail/reset rules. (C10, C11, C12)
-- [ ] **T11** Combat UI: action bar, Slate display, resource bars, target frame, cast bar.
+- [ ] **T11** Combat UI: action bar, Tally display, resource bars, target frame, cast bar.
 - [ ] **T12** Solo playtest of each class on one trash pack and one boss; tune `.tres` numbers.
 - [x] **T13** `Loadout` pure class (no scene nodes): slot kinds, fixed slots, validation, cooldowns kept across swaps. Unit tests in `tests/run_tests.gd`. (C16, C17, C18, C20)
 - [x] **T14** Data: add `slot_kind`, `range_style` and `pairs_with` to ability `.tres`; add `classes/<class>_loadout.tres` with slot layout and default loadout. (C15, C23) Built as `pool` and `default_loadout` inside `classes/<class>.tres`; the slot layout is in `scripts/combat/loadout.gd`.
@@ -493,14 +493,14 @@ Build order runs from the shared frame to one playable class, then the other two
 ## Open questions
 
 - [x] Combat style: decided, hybrid tab or reticle targeting with aimed abilities for every class (ESO and Evoker style).
-- [x] Gear sharing between alts: decided. Gear up to Blue rarity can be shared with alts; Purple, Orange and Cyan cannot (rarity order White, Green, Blue, Purple, Orange, Cyan). Rune discoveries are already account-wide.
-- [ ] Does the shared Rune Slate idea feel right, or should each class have its own unrelated mechanic?
+- [x] Gear sharing between alts: decided. Gear up to Blue rarity can be shared with alts; Purple, Orange and Cyan cannot (rarity order White, Green, Blue, Purple, Orange, Cyan). Vow discoveries are already account-wide.
+- [ ] Does the shared Tally idea feel right, or should each class have its own unrelated mechanic?
 - [ ] Seer ammo names: keep Pebbles and Dust, or something more Celtic (for example Sling Stones and Cairn Dust)?
-- [ ] Should the Stormcaller have a fire interaction (steam when fire meets Soaked) for the Phoenix fusion, or stay pure storm and water?
+- [ ] Should the Stormcaller have a fire interaction (steam when fire meets Soaked) for the Phoenix bargain, or stay pure storm and water?
 - [ ] One spec per class in v1, or a second spec each (for example a melee Barrow Knight DPS)? Loadouts now cover melee, ranged and hybrid styles inside one class; a role change (tank to DPS) would still need a second spec.
 - [x] Loadout shape: 12 buttons plus 2 passives, confirmed. Each class picks 2 of 6 passives.
 - [ ] Do Q (ultimate) and G (role) feel good as keys?
 - [x] Should the Spender stay fixed? No. Gabriel asked for 3 to 5 spenders per class (2026-12-25), and a build can hold several.
 - [ ] Which secondary stats from the gearing spec map to each class priority? Needs the final stat list.
 - [ ] Main stat families: physical (Barrow Knight) and spell (Ogham Seer, Stormcaller) \[Guess\], or more? See the class identity spec.
-- [ ] Later: brainstorm the 200+ rare rune procs now that classes are set.
+- [ ] Later: brainstorm the 200+ rare vow procs now that classes are set.

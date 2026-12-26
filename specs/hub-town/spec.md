@@ -1,14 +1,14 @@
-# Hub town spec: Runewick
+# Hub town spec: Hawmoor
 
-> The town's new name is **Hawmoor** and its Norse look is going (`specs/hollow-courts/spec.md`). The rules and layout here still hold. This text changes when the town does.
+> The town was called Runewick until Dec 26, 2026. File names and ids still say so. Its look and names: `specs/hollow-courts/spec.md`.
 
 Built, 2026-12-20 (tasks HT1 to HT7 done). \[Guess\] marks a call made without Gabriel. Numbers live in `data/hub/runewick.tres`, not in this file.
 
 ## Overview
 
-**Runewick** is the harbour town where every session starts and every run ends. Friends meet there, gear up, test their damage, check the weekly goals and step through a portal into a dungeon. It follows the vision's session loop: "gather in the hub town, pick a dungeon, run it, split the loot, spend it, log off" (`docs/vision.md`).
+**Hawmoor** is the harbour town where every session starts and every run ends. Friends meet there, gear up, test their damage, check the weekly goals and step through a portal into a dungeon. It follows the vision's session loop: "gather in the hub town, pick a dungeon, run it, split the loot, spend it, log off" (`docs/vision.md`).
 
-The name is world-wide on purpose (naming rule in `CLAUDE.md`): *rune* for the world's core magic, *wick* from the Norse *vík*, a bay. It is not themed on any one dungeon. \[Guess: the name\]
+The name comes from *haw*, the red berry of the hawthorn, because the town grew around the Oathtree. It is not themed on any one dungeon (naming rule in `CLAUDE.md`). Gabriel picked it.
 
 **Look.** A small Celtic harbour at dusk: a stone quay and wooden jetties, two moored round-bellied boats, round thatched houses, the Oathtree on the green, a stone circle where the dungeon portals stand. Simple shapes and a few lamps that cast no shadows, so the weak laptop runs it (budget and full look: `specs/environment-art/spec.md`, E2 and E10).
 
@@ -16,7 +16,7 @@ The name is world-wide on purpose (naming rule in `CLAUDE.md`): *rune* for the w
 
 **In scope:** the town layout, arrival and return, dungeon portals, two vendors, the enchanting workshop (salvage, learn, enchant), a dummy yard with a meter board, the weekly goals board, three spawn points for friends.
 
-**Out of scope:** the networking itself (the co-op thread owns it), weekly goal rules and gear equipping (the weekly goals and gear thread owns them), rune carving and polishing (gearing spec T6 and T7), housing, a bank, a mailbox, chat.
+**Out of scope:** the networking itself (the co-op thread owns it), weekly goal rules and gear equipping (the weekly goals and gear thread owns them), swearing and breaking vows (gearing spec T6 and T7), housing, a bank, a mailbox, chat.
 
 ## Town layout
 
@@ -28,20 +28,20 @@ Players arrive on the **quay** facing north, into the square.
 | Oathtree Green | Centre | The Oathtree, a giant hawthorn, with a sign naming every place. Rest here. |
 | Portal Circle | North | A ring of standing stones with the dungeon portals. |
 | Market Row | East | Two vendor stalls: the material merchant and the recipe seller. |
-| Carver's Workshop | West | The enchanting bench (salvage, learn and enchant). |
+| Enchanter's Workshop | West | The enchanting bench (salvage, learn and enchant). |
 | Dummy Yard | North-west | Training dummies and the meter board. |
 | Class Stones | North-east of the square | Switch your character's class, for testing (character-select CH9). |
 | Weekly Board | Square, beside the Oathtree | This week's goals and the weekly cache. |
 
-The Training Yard stays as a separate practice scene (tide pool, sparring partner). A portal in the Portal Circle leads to it, and it gets a portal back to Runewick.
+The Training Yard stays as a separate practice scene (tide pool, sparring partner). A portal in the Portal Circle leads to it, and it gets a portal back to Hawmoor.
 
 ## Requirements
 
 ### Arrival and moving around
 
-- **H1 Start in town.** GIVEN a character was picked or made (character-select CH2), WHEN Runewick loads, THEN the player stands on the quay in Runewick with the HUD and a short welcome line naming the places.
-- **H2 Return home.** GIVEN a player uses a dungeon's exit portal or the Training Yard's town portal, WHEN it loads, THEN they arrive on the quay in Runewick.
-- **H3 Safe town.** GIVEN a player is in Runewick, WHEN anything runs, THEN no enemy can hurt them; only the dummies can be attacked, and Rest (C) works as anywhere else.
+- **H1 Start in town.** GIVEN a character was picked or made (character-select CH2), WHEN Hawmoor loads, THEN the player stands on the quay in Hawmoor with the HUD and a short welcome line naming the places.
+- **H2 Return home.** GIVEN a player uses a dungeon's exit portal or the Training Yard's town portal, WHEN it loads, THEN they arrive on the quay in Hawmoor.
+- **H3 Safe town.** GIVEN a player is in Hawmoor, WHEN anything runs, THEN no enemy can hurt them; only the dummies can be attacked, and Rest (C) works as anywhere else.
 - **H4 Spawn points.** GIVEN 1 to 3 players arrive together, WHEN they spawn, THEN each gets their own spawn point on the quay, so nobody spawns inside another player. The co-op work places remote players with the same list.
 
 ### Dungeon portals
@@ -53,23 +53,23 @@ The Training Yard stays as a separate practice scene (tide pool, sparring partne
 ### Vendors and gold
 
 - **H8 Gold.** GIVEN a player, WHEN the game saves, THEN their gold is saved with the rest of their progress. A new character starts with 0 gold.
-- **H9 Sell.** GIVEN a vendor's window is open, WHEN the player sells a gear piece or recipe from their bag, THEN it leaves the bag and they gain gold by its rarity (data). Gear with runes or an enchant asks to confirm first, like salvage (gearing R5.2).
+- **H9 Sell.** GIVEN a vendor's window is open, WHEN the player sells a gear piece or recipe from their bag, THEN it leaves the bag and they gain gold by its rarity (data). Gear with vows or an enchant asks to confirm first, like salvage (gearing R5.2).
 - **H10 Buy.** GIVEN a vendor's window is open, WHEN the player buys an item they can afford and have room for, THEN the gold is spent and the item goes into the bag. If they can't afford it, or the bag is full, nothing changes and a line says why.
-- **H11 Material merchant.** GIVEN the material merchant, WHEN their window opens, THEN they sell Polishing Grit and Rune Dust for gold (vision decision: polish materials drop from bosses and sell at a material merchant).
+- **H11 Material merchant.** GIVEN the material merchant, WHEN their window opens, THEN they sell Oathbreaker's Salt and Vow Dust for gold (vision decision: the salt drops from bosses and sells at a material merchant).
 - **H12 Recipe seller.** GIVEN the recipe seller, WHEN their window opens, THEN they sell the vendor enchant recipes (the Tidebound set recipes, gearing spec "Enchant recipe sources": vendor, baseline power).
 
 ### Townsfolk
 
-- **H22 People, not dolls.** GIVEN Runewick, WHEN a player looks at the two stalls and the Carver's Workshop, THEN a person with a human body, real materials and hanging clothes stands at each: Muirne (metal and rune dust), Cathal (recipes) and Goban (the workshop smith). They breathe, shift their weight and look around. Up close their faces hold up too: skin with pores and wrinkles, shadowed eyes with lashes, soft hair, and no face the same left and right. From the game camera, brow, eye sockets, cheekbones and jaw still read. Their clothes show their work: soot, stains and a muddy hem. Each wears a hawthorn sprig, the token of the town, and one small dull vow mark: Muirne on the back of her hand, Cathal at the wrist, Goban burnt into the apron. No fur, paired brooches, plaited beards or Norse letters. Names and characters are \[Guess\].
+- **H22 People, not dolls.** GIVEN Hawmoor, WHEN a player looks at the two stalls and the Enchanter's Workshop, THEN a person with a human body, real materials and hanging clothes stands at each: Muirne (metal and vow dust), Cathal (recipes) and Goban (the workshop smith). They breathe, shift their weight and look around. Up close their faces hold up too: skin with pores and wrinkles, shadowed eyes with lashes, soft hair, and no face the same left and right. From the game camera, brow, eye sockets, cheekbones and jaw still read. Their clothes show their work: soot, stains and a muddy hem. Each wears a hawthorn sprig, the token of the town, and one small dull vow mark: Muirne on the back of her hand, Cathal at the wrist, Goban burnt into the apron. No fur, paired brooches, plaited beards or Norse letters. Names and characters are \[Guess\].
 - **H23 They notice you.** GIVEN one of them, WHEN a player opens their window, THEN they greet them with a nod and a gesture.
 - **H24 Nobody stands like a statue.** GIVEN one of them, WHEN nobody talks to them, THEN their weight goes from one leg to the other, and every 9 to 18 seconds they do something of their own: Muirne weighs dust in her palm or leans in to look over the square, Cathal turns a page or strokes his beard, Goban checks the head of his hammer or wipes his brow. Their feet stay put. WHEN a player is within 6.5 metres, THEN their head follows that player.
 - **H25 Light enough.** GIVEN one of them, THEN the model has at most 300,000 triangles up close and gets simpler by itself further away.
 
-### Carver's Workshop (enchanting)
+### Enchanter's Workshop (enchanting)
 
-The workshop is the station the gearing spec's salvage and enchant rules (R5, R6) need. Rune carving and polishing come later.
+The workshop is the station the gearing spec's salvage and enchant rules (R5, R6) need. Swearing and breaking vows come later.
 
-- **H13 Salvage.** GIVEN a gear piece in the bag, WHEN the player salvages it at the workshop and confirms, THEN it is destroyed and they get materials by its rarity from the gearing spec's yield table (R5.1). A piece with runes or an enchant needs a second confirm (R5.2).
+- **H13 Salvage.** GIVEN a gear piece in the bag, WHEN the player salvages it at the workshop and confirms, THEN it is destroyed and they get materials by its rarity from the gearing spec's yield table (R5.1). A piece with vows or an enchant needs a second confirm (R5.2).
 - **H14 Learn.** GIVEN a recipe item in the bag, WHEN the player learns it at the workshop, THEN it moves into their enchant book for good and the item is used up (R6.1). A recipe already known says so and stays in the bag (sell it instead).
 - **H15 Enchant.** GIVEN a known recipe and a gear piece in the bag whose slot matches, WHEN the player has the materials and confirms, THEN the materials are spent and the piece gets that enchant (R6.2). A piece that already has one asks to replace it (R6.3).
 - **H16 Enchant book.** GIVEN the workshop window, WHEN it opens, THEN it lists every known recipe with its slot, effect and cost, and greys out the ones the player can't pay for.
@@ -91,14 +91,14 @@ The workshop is the station the gearing spec's salvage and enchant rules (R5, R6
 - **Data:** `data/hub/runewick.tres` (`HubData`): vendor stock and prices, sell prices by rarity, salvage yields by rarity, enchant recipes (slot, effect, cost), trial length, recent fights kept.
 - **Pure logic, unit tested (no scene nodes):** `Shop` (buy and sell against the bag and gold), `Workshop` (salvage, learn, enchant), `MeterBoard` (fight and trial tracking from damage events and the clock).
 - **Scene pieces:** `HubStation` (an `Interactable` that opens a window), `HubWindow` (a CanvasLayer with buttons; Esc or walking away closes it), `MeterBoardSign` (the 3D board).
-- **Game:** `Game.gold`, saved; `Game.RUNEWICK` and `Game.go_to_hub()`; `Game.known_recipes` reuses `won_recipes`. The dungeon exit portal and the Training Yard return to Runewick.
+- **Game:** `Game.gold`, saved; `Game.RUNEWICK` and `Game.go_to_hub()`; `Game.known_recipes` reuses `won_recipes`. The dungeon exit portal and the Training Yard return to Hawmoor.
 
 ## Tasks
 
-1. **HT1** Runewick scene, layout, spawn points, main scene, return portals. (H1 to H4)
+1. **HT1** Hawmoor scene, layout, spawn points, main scene, return portals. (H1 to H4)
 2. **HT2** Portal Circle with open and closed portals. (H5 to H7)
 3. **HT3** Gold, `Shop` logic and the two vendors with their windows. (H8 to H12)
-4. **HT4** `Workshop` logic and the Carver's Workshop window. (H13 to H16)
+4. **HT4** `Workshop` logic and the Enchanter's Workshop window. (H13 to H16)
 5. **HT5** Dummy Yard, `MeterBoard` logic and the board. (H17 to H20)
 6. **HT6** Weekly Board window reading `Game.weekly`. (H21)
 7. **HT7** `--autotest=hub` walks the town, uses each station and takes screenshots.
@@ -106,7 +106,7 @@ The workshop is the station the gearing spec's salvage and enchant rules (R5, R6
 
 ## Open questions
 
-- [ ] Is Runewick a good name, or do you want another?
+- [x] What is the town called? Hawmoor (Gabriel, 2026-12-26).
 - [ ] Gold comes only from selling to vendors for now. Should bosses drop gold too?
 - [ ] Enchants are stored on the gear but don't change combat numbers yet, because combat still uses the F7 test gear level. Wire them in when gear stats drive combat?
-- [x] Should the Training Yard's class stones move into Runewick? Yes (Gabriel, 2026-12-25).
+- [x] Should the Training Yard's class stones move into Hawmoor? Yes (Gabriel, 2026-12-25).

@@ -11,11 +11,11 @@ Draft, 2026-12-20. Gabriel asked for "some models for the classes, the enemies, 
 
 ## Goals
 
-- Bosses look like who they are: a drowned sea giant, a starving rune-eating hag, a ghostly jarl.
+- Bosses look like who they are: a drowned sea giant, a starving vow-eating hag, a ghostly jarl.
 - Every boss ability you must react to has a tell you can read without looking at the cast bar.
 - Stay cheap enough for the weak laptop (constitution rule): simple shapes, no textures, no extra lights, no heavy shaders.
 
-**Trash and classes (VT2, VT3):** every trash type gets its own look (Ebbwalker raiders with axe and shield, harpooners, tidecallers with a water-orb staff, Drowned Huscarls with a Dane axe, wights, wailing keeners, skeletons, stone Runeward Sentinels, kelp stranglers, saltwyrm hatchlings, skerry crabs, see-through Wild Hunt hounds). Their specials get small tells: the axe rises and glows before Boarding Axe or Huscarl Chop, the harpoon is drawn back before Harpoon, the staff is raised before Brine Bolt, keeners spread their arms to Keen, stranglers reach out, hatchlings rear back to Spray, crabs pull their claws in to Shell Up. The player sees their class: Barrow Knight in grave-iron plate with a glowing visor and greatsword, Ogham Seer in a green robe and leaf hood with an Ogham-notched staff, Stormcaller in a blue hooded robe with a storm-glass staff.
+**Trash and classes (VT2, VT3):** every trash type gets its own look (Ebbwalker wreckers with axe and shield, harpooners, tidecallers with a water-orb staff, Drowned Bell-Wardens with a Dane axe, wights, wailing keeners, skeletons, stone Oathward Sentinels, kelp stranglers, saltwyrm hatchlings, skerry crabs, see-through Wild Hunt hounds). Their specials get small tells: the axe rises and glows before Boarding Axe or Huscarl Chop, the harpoon is drawn back before Harpoon, the staff is raised before Brine Bolt, keeners spread their arms to Keen, stranglers reach out, hatchlings rear back to Spray, crabs pull their claws in to Shell Up. The player sees their class: Barrow Knight in grave-iron plate with a glowing visor and greatsword, Ogham Seer in a green robe and leaf hood with an Ogham-notched staff, Stormcaller in a blue hooded robe with a storm-glass staff.
 
 **Out of scope for now:** imported 3D art, skeletal animation files, sound, the group-only mechanics that aren't built yet (Chained Harpoon, Feast; their tells come with them).
 
@@ -23,13 +23,13 @@ Draft, 2026-12-20. Gabriel asked for "some models for the classes, the enemies, 
 
 - **Built from simple shapes in code** (boxes, balls, rods, rings), like the levels (A4), until each one is remade in Blender (V15, V18, V23). Low-poly and chunky, readable from far away. \[Guess\]
 - Colours come from each boss's `body_color` in its `.tres` for the main cloth, so the Soaked blue tint still shows on it.
-- Norse and Celtic flavour: iron helms, mail, hull planks and whalebone for the Ebbwalkers' giant, Ogham-style glowing runes for Morrigh, a crown and long beard for the Barrow King.
+- Norse and Celtic flavour: iron helms, mail, hull planks and whalebone for the Ebbwalkers' giant, Ogham-style glowing vows for Morrigh, a crown and long beard for the Barrow King.
 
 | Boss | Model |
 | --- | --- |
 | Brannoc the Wreck-Warden | Hunched sea giant, drowned grey-green skin, kelp beard, iron helm with whalebone horns. Ship's hull planks strapped on as armour, barnacles, a broken mast with a torn sail on his back. **Harpoon** in the right hand, **anchor** in the left. |
-| Morrigh the Rune-Eater | Tall starved hag who floats above the floor. Tattered purple robe, skull face under a deep hood with glowing eyes, a **hinged jaw**, long thin arms with claws. Stolen runes circle her. |
-| Hrafnkel the Unwritten | Ghostly jarl in a long mail coat and sea-blue cloak, round shield on his back, conical helm under a gold **crown**, long white beard, glowing eyes, the glowing **Unwritten Blade** in his right hand. |
+| Morrigh the Vow-Eater | Tall starved hag who floats above the floor. Tattered purple robe, skull face under a deep hood with glowing eyes, a **hinged jaw**, long thin arms with claws. Stolen vows circle her. |
+| Corran the Unsworn | Ghostly jarl in a long mail coat and sea-blue cloak, round shield on his back, conical helm under a gold **crown**, long white beard, glowing eyes, the glowing **Unsworn Blade** in his right hand. |
 
 ## Tells
 
@@ -41,13 +41,13 @@ Every tell starts when the ability's cast or red telegraph starts, and its relea
 | Brannoc | Hullsmash (1.8s cone) | He lifts the anchor high over his head, spear arm raised beside it, then slams it down in front of him as the cone fills. Dust bursts where it lands. |
 | Brannoc | Wreck Toss (2s circle) | He hoists a chunk of hull overhead and lobs it. You can watch it fly in an arc and land as the circle fills. |
 | Brannoc | Undertow | He reaches out with both arms and drags them back through the water as you are pulled in. |
-| Morrigh | Devour (3s cast) | She throws her arms wide, tips her head back and her jaw gapes open, glowing from inside. **The room is sucked in:** you drift slowly toward her (your casts keep going), purple streaks and loose runes stream from the arena's edge, spiralling faster and faster into her mouth, while purple rings on the floor shrink in toward her. Her orbiting runes speed up and close in. When the cast ends her jaw snaps shut; 1s later she thrusts her claws at you to throw the ability back. |
-| Morrigh | Rune-Hex | A claw flick; the bolt leaves from her mouth. |
+| Morrigh | Devour (3s cast) | She throws her arms wide, tips her head back and her jaw gapes open, glowing from inside. **The room is sucked in:** you drift slowly toward her (your casts keep going), purple streaks and loose vows stream from the arena's edge, spiralling faster and faster into her mouth, while purple rings on the floor shrink in toward her. Her orbiting vows speed up and close in. When the cast ends her jaw snaps shut; 1s later she thrusts her claws at you to throw the ability back. |
+| Morrigh | Vow-Hex | A claw flick; the bolt leaves from her mouth. |
 | Morrigh | Gorge | Jaw open, arms wide while the glyphs stream into her mouth. |
-| Hrafnkel | Unwritten Blade (1.6s cone) | The sword rises over his right shoulder and glows brighter, then sweeps across. |
-| Hrafnkel | Stormbrand | He raises his left hand to the sky and lightning crackles up from it. |
-| Hrafnkel | Judgment of the Dead | He turns and points the blade at you. |
-| Hrafnkel | Tidal Crown | Both arms raised, the crown blazes for 2.5s before the wave. |
+| Corran | Unsworn Blade (1.6s cone) | The sword rises over his right shoulder and glows brighter, then sweeps across. |
+| Corran | Stormbrand | He raises his left hand to the sky and lightning crackles up from it. |
+| Corran | Judgment of the Dead | He turns and points the blade at you. |
+| Corran | Tidal Crown | Both arms raised, the crown blazes for 2.5s before the wave. |
 | All | Auto attack | A quick swing of the weapon arm. |
 
 ## Requirements
@@ -59,11 +59,11 @@ Every tell starts when the ability's cast or red telegraph starts, and its relea
 - **V5 Tells match timing.** GIVEN a boss ability with a tell, WHEN the cast or telegraph starts, THEN the wind-up starts; WHEN the damage lands, THEN the release plays. Tells never change damage, timing, hit areas or targets.
 - **V6 Harpoon Volley tell.** GIVEN Brannoc starts Harpoon Volley, WHEN the cast runs, THEN he raises the harpoon behind his head, points it at the target, the barbs glow and an aim line to the target brightens; WHEN it fires, THEN harpoons fly to the target (or the blocking Wreckage pile) and around them.
 - **V7 Brannoc's other tells.** Hullsmash lifts the anchor overhead then slams; Wreck Toss lobs a visible piece of hull that lands when the circle fills; Undertow drags his arms back through the water.
-- **V8 Devour tell.** GIVEN Morrigh starts Devour, WHEN the cast runs, THEN her arms open, her jaw gapes and streaks and runes are pulled from across the arena into her mouth while rings shrink toward her; WHEN it ends, THEN her jaw snaps shut, and the throw-back thrusts her claws at the target. During the cast players are also dragged slowly toward her (`devour_pull_speed`, 1.5m per second \[Guess\], stopping `devour_pull_stop_distance` 3m from her, in `morrigh.tres`). You can walk against it. The pull never interrupts a cast and does not count as moving, so casts that need you to stand still keep going (Gabriel, 2026-12-20).
-- **V9 Hrafnkel's tells.** Unwritten Blade raises then sweeps the sword; Stormbrand raises a crackling hand; Judgment points the blade at the judged; Tidal Crown raises both arms as the crown blazes.
+- **V8 Devour tell.** GIVEN Morrigh starts Devour, WHEN the cast runs, THEN her arms open, her jaw gapes and streaks and vows are pulled from across the arena into her mouth while rings shrink toward her; WHEN it ends, THEN her jaw snaps shut, and the throw-back thrusts her claws at the target. During the cast players are also dragged slowly toward her (`devour_pull_speed`, 1.5m per second \[Guess\], stopping `devour_pull_stop_distance` 3m from her, in `morrigh.tres`). You can walk against it. The pull never interrupts a cast and does not count as moving, so casts that need you to stand still keep going (Gabriel, 2026-12-20).
+- **V9 Corran's tells.** Unsworn Blade raises then sweeps the sword; Stormbrand raises a crackling hand; Judgment points the blade at the judged; Tidal Crown raises both arms as the crown blazes.
 - **V10 Clean stop.** GIVEN a tell is playing, WHEN the boss resets (wipe) or dies, THEN the wind-up, aim line and Devour effect stop at once.
 - **V11 Screenshot check.** GIVEN `--autotest=models` runs with a window, THEN it saves a screenshot of every boss at rest and mid-tell; under `--headless` it plays every tell once to catch script errors.
-- **V12 Trash models.** GIVEN a trash enemy spawns, THEN it uses a model for its family (Ebbwalkers, Barrow dead, Tide beasts, Rune constructs, the Wild Hunt), with tells for its special (axe raised for Boarding Axe, harpoon drawn back for Harpoon, and so on).
+- **V12 Trash models.** GIVEN a trash enemy spawns, THEN it uses a model for its family (Ebbwalkers, Barrow dead, Tide beasts, Vow constructs, the Wild Hunt), with tells for its special (axe raised for Boarding Axe, harpoon drawn back for Harpoon, and so on).
 - **V13 Class models.** GIVEN the player picks a class, THEN they see a model for it (Barrow Knight, Ogham Seer, Stormcaller) that poses when abilities are cast.
 - **V14 Future tells.** GIVEN a new boss ability is built (Chained Harpoon, Feast, Wispmire's bosses), THEN it comes with a tell in this style.
 
@@ -76,9 +76,9 @@ Every tell starts when the ability's cast or red telegraph starts, and its relea
 - **V20 Every ability moves the body.** WHEN an ability fires, THEN the model swings, throws, thrusts, slams or guards, from how the ability is aimed. The motion starts at once and never delays the hit. Standing still, the whole body joins in; running, the legs keep running. WHILE a cast bar runs, the model holds a casting pose and its staff glows brighter.
 - **V21 Falling.** WHEN the player dies, THEN the model falls on its back and lies there until they stand up again. Rules around death don't change.
 - **V22 Laptop budget for heroes.** GIVEN any look, THEN the model has at most 23,000 triangles and only the shared surface pictures (V27). \[Guess\] It was 20,000 before the weapons got moving parts (weapons spec W5). Capes, long hair, braids and beards sway with Godot's own spring bones.
-- **V23 Bosses made in Blender.** GIVEN Brannoc, Morrigh or Hrafnkel spawns, THEN they use a Blender model with the look, body colour and Soaked tint above. Their fights, sizes, hit areas and timings don't change. The name label sits above the mast, bone crown or helm.
+- **V23 Bosses made in Blender.** GIVEN Brannoc, Morrigh or Corran spawns, THEN they use a Blender model with the look, body colour and Soaked tint above. Their fights, sizes, hit areas and timings don't change. The name label sits above the mast, bone crown or helm.
 - **V24 Boss tells on a skeleton.** GIVEN a boss tell (V5 to V11), THEN it is an animation stretched to the cast time: the wind-up is up after at most 80% of the cast and waits there until the hit lands. An auto attack swing never cuts a tell short. Every tell still plays by name for friends online.
-- **V25 Bosses fall.** WHEN a boss dies, THEN Brannoc drops to his knees and falls on his face, Morrigh crumples and her runes drop to the floor, and Hrafnkel kneels on his sword. The body stays for 1.6s after that. \[Guess\] Loot, walls and the clear time don't wait for it.
+- **V25 Bosses fall.** WHEN a boss dies, THEN Brannoc drops to his knees and falls on his face, Morrigh crumples and her vows drop to the floor, and Corran kneels on his sword. The body stays for 1.6s after that. \[Guess\] Loot, walls and the clear time don't wait for it.
 - **V26 Laptop budget for bosses.** GIVEN a boss, THEN the model has at most 26,000 triangles, 9 separate pieces and only the shared surface pictures (V27). \[Guess\] Only one boss is fought at a time. Sails, robes, cloaks, hair and beards sway with spring bones.
 - **V27 Each material looks like itself.** GIVEN a class or a Saltgrave boss, THEN its metal, wood, cloth, leather, skin, bone, rope, hair and stone each have their own grain, bumps and shine, so nothing reads as modelling clay. Edges are worn lighter and creases darker. Bosses are more stained than players. \[Guess\] Dyes, body colours and the Soaked tint still show through.
 - **V28 Laptop budget for surfaces.** GIVEN any class or boss, THEN all of them share one set of at most 13 surfaces, each two pictures of 512 by 512. \[Guess\] A script draws the pictures, so nothing is downloaded or licensed.
@@ -119,7 +119,7 @@ Every tell starts when the ability's cast or red telegraph starts, and its relea
 | `scripts/models/overload_ball.gd` (`OverloadBall`) | The ball of lightning: a glowing shell and bolts that are redrawn every frame (V32). |
 | `scripts/models/surfaces.gd` (`Surfaces`) | Which surface each material name wears, how big its pattern is, how metallic and how bumpy (V27). |
 | `tools/make_surfaces.py` | Draws the surface pictures in `assets/textures/surfaces/` (V28). |
-| `scripts/models/devour_vortex.gd` (`DevourVortex`) | The Devour room-suck effect: thin glowing boxes and rune tiles spiralling into her mouth, and three shrinking floor rings. Frees itself when done. |
+| `scripts/models/devour_vortex.gd` (`DevourVortex`) | The Devour room-suck effect: thin glowing boxes and vow tiles spiralling into her mouth, and three shrinking floor rings. Frees itself when done. |
 | `scripts/models/humanoid_model.gd` (`HumanoidModel`) | Shared people-shaped body plus helms, hoods, beards and weapons. |
 | `scripts/models/trash_model.gd` (`TrashModel`) | One look per trash type, `windup_special()` when a special's cast starts and `release_special()` when it lands (V12). |
 | `scripts/models/class_model.gd` (`ClassModel`) | The player's class model (V18 to V22): picks the parts, dyes them, mixes the animations and lets capes and hair sway. |
@@ -129,7 +129,7 @@ Every tell starts when the ability's cast or red telegraph starts, and its relea
 | `tools/blender/kit.py` | Shared Blender pieces: tubes, plates, tufts, painted-in shadows, skeleton, poses, export. |
 | `tools/blender/figure.py` | The shared body: measures, skeleton, sleeves, hands, boots, skirts and the walk. Classes and bosses are fitted to it. |
 | `tools/blender/brannoc.py`, `morrigh.py`, `hrafnkel.py` | One script per boss. Each writes `assets/models/<boss>.glb`. |
-| `tools/blender/ebbwalker_raider.py` | The Ebbwalker Raider: every shape, colour and pose as numbers. Writes `assets/models/ebbwalker_raider.glb`. |
+| `tools/blender/ebbwalker_raider.py` | The Ebbwalker Wrecker: every shape, colour and pose as numbers. Writes `assets/models/ebbwalker_raider.glb`. |
 | `tools/blender/heroes.py` | The three classes: the wardrobe everyone shares, and every movement. Writes `assets/models/heroes/<class>.glb`. `python heroes.py stormcaller` makes just one. |
 | `tools/blender/knight_body.py`, `seer_body.py`, `storm_body.py` | What is only one class's: body, head, own outfit, and how it moves differently (V29 to V32). The weapons are in `weapons.py` ([weapons spec](../weapons/spec.md)). |
 | `tools/blender/folk.py` | The enemies of V35, one function each, and the shared clothes they are made from: garments, mail, straps, kelp, barnacles, hair. |
@@ -148,9 +148,9 @@ Tell sizes and angles are look-only values, so they live in the model scripts, n
 2. **VT2** Trash models for each family, with tells for each special. (V12)
 3. **VT3** Class models for the player, posing on casts. (V13)
 4. **VT4** Tells for Chained Harpoon and Feast when the duo and trio versions are built (dungeon spec DT5, DT7). (V14)
-5. **VT5** Trial of a Blender-made enemy: the Ebbwalker Raider. (V15, V16, V17) *Built.* Gabriel said yes to the rest (2026-12-25): classes first, then the bosses.
+5. **VT5** Trial of a Blender-made enemy: the Ebbwalker Wrecker. (V15, V16, V17) *Built.* Gabriel said yes to the rest (2026-12-25): classes first, then the bosses.
 6. **VT6** The three classes in Blender, with every wardrobe look. (V18 to V22) *Built.*
-7. **VT7** Brannoc, Morrigh and Hrafnkel in Blender, with every tell. (V23 to V26) *Built.*
+7. **VT7** Brannoc, Morrigh and Corran in Blender, with every tell. (V23 to V26) *Built.*
 8. **VT9** Surfaces, worn edges and stains for the bosses and the classes. (V27, V28) *Built.*
 9. **VT10** A body of its own for each class. (V29 to V32, cosmetics K20) *Built.*
 10. **VT11** Idle stances, gestures and glances for the three classes. (V46 to V49) *Built.*

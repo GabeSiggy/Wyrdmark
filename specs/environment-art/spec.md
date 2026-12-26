@@ -6,7 +6,7 @@ Dec 25, 2026. Gabriel asked for the hub, the training grounds and the dungeons t
 
 Until now every place was a greybox: plain boxes that show where the walls are. This spec gives each place a look. It is a first pass. Everything can be moved, recoloured or thrown away without touching the fights.
 
-**In scope:** Runewick, the Training Yard, Saltgrave Barrow, the Bog Yard, and a walk-through of Wispmire Hollow's route.
+**In scope:** Hawmoor, the Training Yard, Saltgrave Barrow, the Bog Yard, and a walk-through of Wispmire Hollow's route.
 
 **Out of scope:** players, enemies, bosses and other characters; Cairnmoor (it only gets the new water and portals); music and ambient sound; an interior roof for the barrow.
 
@@ -31,7 +31,7 @@ The old flat-coloured low-poly look is gone.
 | Turning downloaded models into small game models | `tools/blender/scan_props.py`, `tools/blender/leaf_cards.py` |
 | The pen that draws triangles into one big mesh | `scripts/scenery/sculpt.gd` |
 | The props: house, boat, standing stone, dead tree… | `scripts/scenery/props.gd`, `court_props.gd` |
-| Rune and ogham letter shapes | `scripts/scenery/runes.gd` |
+| Vow and ogham letter shapes | `scripts/scenery/runes.gd` |
 | Sky, water, grass, mist, lamps, birds | `scripts/scenery/scenery.gd` |
 | What stands where in each place | `scripts/scenery/runewick_scenery.gd`, `yard_scenery.gd`, `saltgrave_scenery.gd`, `wispmire_scenery.gd` |
 | Sky colours, sunlight and fog of each place (a **mood**) | `data/scenery/*.tres` |
@@ -60,14 +60,14 @@ The old flat-coloured low-poly look is gone.
 - **E5 The air changes as you walk.** GIVEN Saltgrave Barrow or Wispmire Hollow, WHEN the player walks from one area to the next, THEN the sky, light and fog blend from one mood to the next with no jump. Everything in a mood file blends except the direction of the sun, which comes from the first mood.
 - **E6 Extra scenery switch.** GIVEN the settings menu, WHEN the player turns **Extra scenery** off, THEN grass, smoke, mist, birds, lamp glow, light beams and soft corner shading are hidden at once, and the choice is saved.
 - **E7 Fights don't move.** GIVEN this pass, THEN walls, cover, water, spawn points and portals stay where the level scripts had them. New collision is only added at the edge of a map, and on big props outside the fights (tents, carts, the burial ship), so you don't walk through them.
-- **E8 Themes stay home.** Wreck and tide pieces belong to Saltgrave, and bog and fae pieces to Wispmire. The hub and yard use world-wide pieces (runes, wood, stone).
+- **E8 Themes stay home.** Wreck and tide pieces belong to Saltgrave, and bog and fae pieces to Wispmire. The hub and yard use world-wide pieces (vows, wood, stone).
 - **E9 Free to ship.** GIVEN any downloaded surface or model, THEN it is CC0 (free for any use, no credit needed), listed in `tools/scans.json`, fetched by `tools/fetch_scans.py` and named in `assets/scans/SOURCES.md`. Nothing with other terms goes in this public repo, so no Megascans.
 - **E16 Alive, not still.** GIVEN any outdoor place with grass, THEN gusts of wind visibly cross it, and grass, leaves and flags all follow the same gust. Cloud shadows drift over the ground where the mood asks for them.
-- **E17 Grounded, not grey.** Surfaces keep the muted colours of the scans. Vivid colour comes from light: fire, moon, sky and runes. No place is mostly black. The skies stay as they are, Gabriel loves them.
+- **E17 Grounded, not grey.** Surfaces keep the muted colours of the scans. Vivid colour comes from light: fire, moon, sky and vows. No place is mostly black. The skies stay as they are, Gabriel loves them.
 - **E20 Real sizes.** GIVEN a scan, THEN it is laid at about the size it has in real life, within about 30%.
 - **E21 Nothing floats, nothing is clean.** GIVEN a wall or prop that meets the ground, THEN there is dirt, rubble, a base stone, damp or moss.
 - **E22 One idea per light.** GIVEN an area, THEN it has one main light and one contrasting light, such as warm fire against a cold moon, with little light from nowhere.
-- **E23 No flat glow.** Fires, coals and candles use the fire shader and a warm light. Coloured magic glow is kept for runes, class effects and warnings.
+- **E23 No flat glow.** Fires, coals and candles use the fire shader and a warm light. Coloured magic glow is kept for vows, class effects and warnings.
 - **E24 Judge it in the real renderer.** Pictures for review come from Forward+ (Godot's full renderer), never from the simple one.
 
 ### Places
@@ -81,7 +81,7 @@ The old flat-coloured low-poly look is gone.
 - **E25 Cairnmoor.** GIVEN a player arrives on the Hubward Road, THEN they see the Vow Stone on its hill in the north, the Shieling ahead, the sea in the east and the hills in the west. Each of the five spots can be told apart from one look. A ring of white stones shows how far a cairn's shelter reaches.
 - **E26 The moor's weather shows.** GIVEN a squall starts or ends, THEN sky, light and air blend to the storm or back within a few seconds. GIVEN the Shieling is lost, THEN its roof is burnt rafters and fire until the next raid begins.
 - **E14 Readable bog ground.** GIVEN a bog, THEN peat is dark brown, pools are dark water with reeds, and stone is pale flagstones.
-- **E15 Wispmire walk-through.** GIVEN the Wispmire portal in Runewick, WHEN a player walks in, THEN they can walk the whole route, from the Mirefoot to the Court Under the Hill, with bog ground and fog working and no enemies. A portal at each end leads home. \[Guess: sizes are a first try and may change when the fights are built.\]
+- **E15 Wispmire walk-through.** GIVEN the Wispmire portal in Hawmoor, WHEN a player walks in, THEN they can walk the whole route, from the Mirefoot to the Court Under the Hill, with bog ground and fog working and no enemies. A portal at each end leads home. \[Guess: sizes are a first try and may change when the fights are built.\]
 
 ## Quality bar
 
@@ -115,8 +115,8 @@ Dec 25, 2026. Checked against the design review and level design checklists of [
 
 ## Tasks
 
-- **ET1** The kit: pen, props, runes, water, sky, moods. (E2, E3, E9) *Built.*
-- **ET2** Runewick. (E10) *Built.*
+- **ET1** The kit: pen, props, vows, water, sky, moods. (E2, E3, E9) *Built.*
+- **ET2** Hawmoor. (E10) *Built.*
 - **ET3** Training Yard. (E11, E12) *Built.*
 - **ET4** Saltgrave Barrow. (E4, E5, E13) *Built.*
 - **ET5** Bog Yard and Wispmire walk-through. (E14, E15) *Built.*
@@ -128,7 +128,7 @@ Dec 25, 2026. Checked against the design review and level design checklists of [
 ## Open questions for Gabriel
 
 - [x] The skies are now bolder: gold over the cove, violet over Morrigh and the fae court. Too much, or right? **Gabriel, 2026-12-25: "The skies look great!"**
-- [ ] Runewick is always dusk with northern lights. Keep it, or should it be daytime?
+- [ ] Hawmoor is always dusk with northern lights. Keep it, or should it be daytime?
 - [ ] The barrow is open to the sky, so the camera never bumps into a roof. Would you rather have a closed, darker barrow with a camera that zooms in?
 - [x] Is the low-poly look right? **Gabriel, 2026-12-25: no, semi-realistic.** Built with free scans.
 - [ ] Wispmire Hollow is open to walk through. Keep it open, or close it until its fights exist?

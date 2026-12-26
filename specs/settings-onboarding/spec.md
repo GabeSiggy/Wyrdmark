@@ -28,7 +28,7 @@ Draft, 2026-12-20. Part of the lead-designer top-10 list Gabriel asked the team 
 
 - Press **Esc** when you have no target and no action camera to open the menu (Esc still clears your target first, like WoW). On a controller press **Start**. \[Guess\]
 - Solo, the game pauses while the menu is open. In a group it won't pause (groups don't exist yet). \[Guess\]
-- Buttons at the bottom: **Resume**, **Exit to hub** (back to Runewick) and **Quit game**.
+- Buttons at the bottom: **Resume**, **Exit to hub** (back to Hawmoor) and **Quit game**.
 - Tabs:
   - **General:** UI scale, mouse sensitivity, sound volume, invert mouse Y, fullscreen, V-Sync, show the controls panel (H) on start.
   - **Camera:** field of view, the drift back after a free look (on or off, and its speed), and the cinematic action camera.
@@ -102,7 +102,7 @@ Every telegraph has a **kind**, and the kind decides colour and symbol:
   5. Use ability 1.
   6. Use ability 2.
   7. Read a tooltip (hover a slot; skips itself after 10s for controller players).
-  8. Fill the Rune Slate and use your spender.
+  8. Fill the Tally and use your spender.
   9. Dodge: step out of a telegraph before it fills (practice ones do no damage).
   10. Interrupt a casting dummy.
   11. Dash.
@@ -135,10 +135,10 @@ Every telegraph has a **kind**, and the kind decides colour and symbol:
 - **S21 Mouse run.** GIVEN the right mouse button is held, WHEN the left button is held too (in either order), THEN the character runs forward at normal speed and moving the mouse steers; WHEN either button is let go, THEN the run stops. Step left and right combine with it, and Move back cancels it. Anything that stops walking (stun, root, death) stops it, and dashes follow it like the W key.
 - **S22 Running keeps your target.** GIVEN the right mouse button is held, WHEN the left button is pressed, THEN your target doesn't change. A left click on its own still targets.
 - **S23 No stuck running.** GIVEN both buttons are held, WHEN a menu or window opens, or the game loses focus, and the buttons are let go there, THEN the character isn't still running or turning afterwards.
-- **S24 Exit to hub.** GIVEN the player is anywhere but Runewick, WHEN they open the menu and click **Exit to hub**, THEN the menu closes, the game unpauses and Runewick loads. The button is hidden in Runewick and on the character creation screen.
+- **S24 Exit to hub.** GIVEN the player is anywhere but Hawmoor, WHEN they open the menu and click **Exit to hub**, THEN the menu closes, the game unpauses and Hawmoor loads. The button is hidden in Hawmoor and on the character creation screen.
 - **S25 Ask first.** GIVEN leaving costs something (a dungeon run or zone, or a party is affected), WHEN the player clicks Exit to hub, THEN the menu says what happens and a second click confirms. Alone in the Training Yard one click is enough.
 - **Change character** sits next to Exit to hub. Its rules are in `specs/character-select` (CH6).
-- **S26 Exit to hub in a party.** GIVEN the party leader exits to hub, THEN the whole party goes to Runewick. GIVEN a friend does it, THEN they leave the party and go to Runewick alone, and the others play on.
+- **S26 Exit to hub in a party.** GIVEN the party leader exits to hub, THEN the whole party goes to Hawmoor. GIVEN a friend does it, THEN they leave the party and go to Hawmoor alone, and the others play on.
 - **S28 Extra scenery.** GIVEN the General tab, WHEN the player turns Extra scenery off, THEN grass, smoke, mist and birds are hidden, to help slow laptops (environment-art E6).
 - **S29 Frame rate.** GIVEN the General tab, WHEN the player turns Show frame rate on, THEN the bottom right corner shows frames per second, the slowest moment of the last 5 seconds, the picture size and the graphics card. It is off by default and the choice is saved.
 - **S27 Sound volume.** GIVEN the General tab, WHEN the player moves Sound volume, THEN every sound gets quieter or louder at once, 0% is silent, and the choice is saved.

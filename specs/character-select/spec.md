@@ -1,6 +1,6 @@
 # Feature spec: character select
 
-Dec 25, 2026. Gabriel asked how to make a second character, picked "Build character select", and asked for the class stones to move to Runewick. **[Guess]** marks a call made without Gabriel.
+Dec 25, 2026. Gabriel asked how to make a second character, picked "Build character select", and asked for the class stones to move to Hawmoor. **[Guess]** marks a call made without Gabriel.
 
 ## Overview
 
@@ -18,7 +18,7 @@ Before this spec the game saved one character, so the creation screen only ever 
 | Each character has their own | Shared by all characters |
 | --- | --- |
 | Name, look, wardrobe choices, title | Unlocked cosmetics (cosmetics K16) |
-| Class and loadouts | Discovered rune fusions (build-discovery B16) |
+| Class and loadouts | Discovered bargains (build-discovery B16) |
 | Bag, worn gear, gold **[Guess]** | Settings and key bindings |
 | Learned enchant recipes, clears, Marks, dummy trial records **[Guess]** | |
 | Weekly goals, Wyrd Cache and Wyrd luck **[Guess]** | |
@@ -26,14 +26,14 @@ Before this spec the game saved one character, so the creation screen only ever 
 ## Requirements
 
 - **CH1 Pick a character.** GIVEN at least one saved character, WHEN the game starts, THEN the character select screen lists every character with name, class and gear score, shows the picked one in 3D, and starts on the one played last.
-- **CH2 Play.** WHEN the player presses Play (or double-clicks a character), THEN that character arrives in Runewick with their own class, gear, bag, gold and progress, and nothing from another character.
+- **CH2 Play.** WHEN the player presses Play (or double-clicks a character), THEN that character arrives in Hawmoor with their own class, gear, bag, gold and progress, and nothing from another character.
 - **CH3 New character.** WHEN the player presses New character, THEN the creation screen opens with an empty name. Begin saves a fresh character. Back returns to the list without saving.
 - **CH4 First launch.** GIVEN no characters, WHEN the game starts, THEN the creation screen opens straight away and has no Back button.
 - **CH5 Old save kept.** GIVEN a save from before this feature, WHEN the game starts, THEN it becomes the first character with everything it had. The old files are left as they were. This happens once.
 - **CH6 Change character.** GIVEN the player is in the world, WHEN they click **Change character** in the menu (Esc), THEN their progress is saved and the select screen opens. In a dungeon or zone it warns first and needs a second click. In a party it asks them to leave the party first.
 - **CH7 Delete.** WHEN the player presses Delete, THEN the screen names the character and needs a second click. The save file is renamed to `.deleted`, not erased, and its number is never used again **[Guess]**.
 - **CH8 Limit.** GIVEN the largest number of characters (`max_characters` in `data/cosmetics/creation.tres`, **[Guess]**), THEN New character is greyed out and says why.
-- **CH9 Class stones in Runewick.** GIVEN the player is in Runewick, WHEN they press E at a class stone, THEN their current character becomes that class and Runewick reloads. The Training Yard has no class stones any more.
+- **CH9 Class stones in Hawmoor.** GIVEN the player is in Hawmoor, WHEN they press E at a class stone, THEN their current character becomes that class and Hawmoor reloads. The Training Yard has no class stones any more.
 
 CH9 bends the "one class per character" decision on purpose: the stones are for testing.
 
@@ -51,7 +51,7 @@ CH9 bends the "one class per character" decision on purpose: the stones are for 
 
 1. **CT1** `CharacterStore`, loading and saving per character, old save import. (CH2, CH5, CH7) Done.
 2. **CT2** Select screen, creation screen changes, menu button. (CH1, CH3, CH4, CH6, CH8) Done.
-3. **CT3** Class stones move to Runewick. (CH9) Done.
+3. **CT3** Class stones move to Hawmoor. (CH9) Done.
 
 ## How it is tested
 
