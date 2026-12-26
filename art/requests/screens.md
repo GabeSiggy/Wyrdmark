@@ -29,8 +29,14 @@ The character stands at the origin and turns. Nothing may cover the hands, the w
 
 **[Gabriel]** picked two tabs, results and loot, and wants fun numbers for the group to laugh about: feats, highest hit, least damage taken, most jumps.
 
-Claude suggests three tabs **[Guess]**: Results with the feats, Party with the funny awards, and Loot. Everyone gets at least one award. Paint them for a group of three and for five. Give each funny award a small picture and a name in the voice of the world. Wait with the frame's material until the owner has picked a menu style.
+Claude suggests three tabs **[Guess]**: Results with the feats, Party with the funny awards, and Loot. Everyone gets at least one award. Paint them for a group of three and for five. Give each funny award a small picture and a name in the voice of the world.
+
+The award pictures are `assets/ui/icons/<name>.png`, 64 x 64, white on a see-through background, because the game adds the colour. Names: `best_hit`, `damage`, `healing`, `least_taken`, `most_taken`, `jumps`, `interrupts`, `deaths`, `road` (walked the furthest), `wet` (longest in water), `rest` (sat the longest), `so_close` (for whoever won nothing).
+
+Wait with the frame's material until the owner has picked a menu style.
 
 ## 4. The compass
 
-**[Gabriel]** wants a thin compass at the top, a bit like Skyrim's, with icons for shops and buildings, but quieter. Draw the strip and white icons at 64 x 64 for: anvil (workshop), scales (market), book (recipes), chest (bank), notice board, Saltgrave, Wispmire, Cairnmoor, training yard, party member, marked goal. Each must be clear at 20 pixels.
+**[Gabriel]** wants a thin compass at the top, a bit like Skyrim's, with icons for shops and buildings, but quieter. Paint the strip once in a view of the town. The icons are `assets/ui/icons/<name>.png`, 64 x 64, white on a see-through background. Each must be clear at 20 pixels. Claude's simple drawings stand in until your file with the same name is there.
+
+Names: `workshop`, `market`, `recipes`, `vow_bench`, `weekly_board`, `portals` (the travel circle seen from afar), `saltgrave`, `mark_stone` (where you choose a harder run), `wispmire`, `cairnmoor`, `training_yard`, `dummies`, `class_stones`, `mirror` (the wardrobe), `party_member`.
