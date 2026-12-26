@@ -10,7 +10,9 @@ You both work in this repo at the same time. Claude first finishes the art it ha
 
 - **The Hollow Courts**: a dark Celtic fairy tale. Fairy courts under the hills give power for a vow, and every vow has a price. Names, words and the look of each place: `specs/hollow-courts/spec.md`. Read it before you draw anything.
 - **Nothing Viking or Norse.** No longships, round shields, horned helmets, fur collars, paired brooches or Norse runes. The old bosses and the town still have some. They will be rebuilt.
-- Letters are **vow marks** (`specs/hollow-courts/vow-marks.png`, shapes in `vow-marks.json`) or Ogham. Never add real runes. Some are used as hate symbols.
+- Never show the player the word "rune" or a Norse name. The new words are in the spec. From pull request 37 on, a test fails on the old ones.
+- Saved item names keep their old spelling, so old saves still load. When a screen shows an item, get its name from `ShownNames.of_item()` (also from pull request 37).
+- Letters are **vow marks** (`specs/hollow-courts/vow-marks.png`) or Ogham. Take the shapes from `specs/hollow-courts/vow-marks.json`. Never add real runes. Some are used as hate symbols.
 - Semi-realistic people and materials, at the level of a high-end indie game. Pretty things have something wrong with them. Nothing cute, plastic or doll-like.
 - Every character must be told apart by its outline from 8 metres away, the normal camera distance.
 - The owner likes the skies, the layouts, the class outlines and the Stormcaller's robe. Keep them.
@@ -24,7 +26,7 @@ You both work in this repo at the same time. Claude first finishes the art it ha
 | Concept pictures, paint-overs and reviews | `art/<topic>/` |
 | New props, characters, textures and materials, under new file names | `assets/` and `tools/blender/` |
 | Rebuilding the three old Saltgrave bosses, which still look Norse | `assets/models/{brannoc,morrigh,hrafnkel}.glb` and their scripts in `tools/blender/` |
-| Menus, bars and other screens: how they look, not what they do | `scripts/ui/`, `data/ui/` |
+| Menus, bars and other screens: how they look, not what they do. **Start once [pull request 37](https://github.com/GabeSiggy/Wyrdmark/pull/37) is in `main`, from `main`**: it changes the words in many of these files | `scripts/ui/`, `data/ui/` |
 | Visual effects of abilities: how they look, not what they hit | `scripts/core/fx.gd`, `scripts/combat/zone_look.gd` |
 
 **Claude is finishing these. Don't edit them yet.** You may review them in `art/<topic>/review.md`. When one is done, Claude moves its line to the table above. Check this table on the newest branch before you start.
