@@ -129,7 +129,7 @@ This is why levels must build the same enemies on every machine (party size is s
 
 "Unreliable" messages can be lost; the next one 50 ms later replaces them. "Reliable" ones always arrive, in order.
 
-A game that is loading reads no messages. If the 20-a-second updates keep coming, the computer's small waiting room for messages overflows and some reliable ones are lost too. A lost one is only sent again after a wait based on how slowly the friend answered before, and a loading game answers very slowly. Every later message waits in line behind it, up to 20 seconds in our tests. So unreliable messages only go to friends who have said they loaded the same level (N29).
+A game that is loading reads no messages. If the 20-a-second updates keep coming, the computer's small waiting room for messages overflows and some reliable ones are lost too. A lost one is only sent again after a wait based on how slowly the friend answered before, and a loading game answers very slowly. Every later message waits in line behind it, up to 20 seconds in our tests. So unreliable messages only go to friends who have said they loaded the same level (N29). A game says so two frames after the level is built, not while it is still being built, because the message leaves at once.
 
 ### Scene changes
 

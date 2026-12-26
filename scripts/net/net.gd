@@ -44,6 +44,8 @@ var _spawn_points: Array[Vector3] = []
 var _remote_players: Dictionary = {}
 ## peer id -> path of the level that friend has finished loading (N29).
 var _peer_levels: Dictionary = {}
+## True once this game has told the others that its level is ready (N29).
+var said_arrived: bool = false
 var _send_timer: float = 0.0
 var _full_timer: float = 0.0
 var _run_timer: float = 0.0
@@ -357,10 +359,22 @@ func setup_level(level: Node3D, player: Player, spawn_points: Array[Vector3] = [
 		roster[1] = _my_info()
 		_roster_updated()
 		_rpc_roster.rpc(roster)
-	else:
-		_rpc_level_ready.rpc_id(1, current_scene_path(), _my_info())
-	_rpc_arrived.rpc(current_scene_path(), true)
+	said_arrived = false
+	_say_arrived(level)
 	_sync_remote_players()
+
+
+## The level is still being built when it calls setup_level, and that can take seconds more. A message
+## leaves at once, so this waits until frames run again before it says "I have loaded" (N29).
+func _say_arrived(level: Node3D) -> void:
+	for i in 2:
+		await get_tree().process_frame
+	if not is_online() or not is_instance_valid(level) or level != _level:
+		return
+	if not is_host():
+		_rpc_level_ready.rpc_id(1, current_scene_path(), _my_info())
+	said_arrived = true
+	_rpc_arrived.rpc(current_scene_path(), true)
 
 
 ## "I have loaded this level." Everyone else starts sending me their updates (N29). They answer with
