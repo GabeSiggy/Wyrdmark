@@ -7,6 +7,7 @@ extends CanvasLayer
 var _window: PanelContainer
 var _name_edit: LineEdit
 var _address_edit: LineEdit
+var _title: Label
 var _status: Label
 var _members: Label
 
@@ -22,6 +23,7 @@ func _ready() -> void:
 func toggle() -> void:
 	_window.visible = not _window.visible
 	if _window.visible:
+		_title.text = "PARTY  (%s to close)" % Settings.key_for(&"toggle_party")
 		_name_edit.text = Net.player_name
 		_refresh_members()
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -35,12 +37,12 @@ func _build_window() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	_window.add_child(box)
-	var title := Label.new()
-	title.text = "PARTY  (P to close)"
-	title.add_theme_font_size_override("font_size", 22)
-	box.add_child(title)
+	_title = Label.new()
+	_title.add_theme_font_size_override("font_size", 22)
+	box.add_child(_title)
 	var help := Label.new()
-	help.text = "Play with up to 2 friends. One of you presses Host. The others type the host's\naddress and press Join. Over the internet the host must forward UDP port %d." % Net.DEFAULT_PORT
+	help.text = ("Play with up to %d friends. One of you presses Host. The others type the host's\naddress and press Join while the host is in town. Over the internet the host must\nforward UDP port %d, or you all join the same VPN network."
+		% [Net.MAX_PLAYERS - 1, Net.DEFAULT_PORT])
 	help.add_theme_font_size_override("font_size", 13)
 	box.add_child(help)
 	_name_edit = _row(box, "Your name", Net.player_name)
