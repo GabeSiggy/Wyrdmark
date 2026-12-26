@@ -1,6 +1,6 @@
 class_name HeadLook
 extends SkeletonModifier3D
-## Turns a hero's head, neck and a little of the chest towards what they are looking at (models spec V15).
+## Turns a hero's head, neck and a little of the chest towards what they are looking at (models spec V47).
 ## With nothing to look at, the eyes wander to a new spot every few seconds, so a hero at rest looks
 ## like someone who is paying attention. Runs after the animation and on top of it.
 

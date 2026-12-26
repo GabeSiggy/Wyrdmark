@@ -7,7 +7,7 @@ Writes assets/models/heroes/idles/<class>.glb: a skeleton and its animations, no
 built by the same code as heroes.py, so the clips fit the model, and a model can be rebuilt without
 touching how it stands. ClassModel puts these clips over the plain idle that is inside the model.
 
-What keeps a stance from looking stiff (models spec V14):
+What keeps a stance from looking stiff (models spec V46):
 - The weight rests on one leg, and hips, chest and head all face a little differently.
 - Nothing moves in time. The hips lead, and chest, head and hands follow later, each on its own spring.
 - Breathing, shifting the weight and looking around each have their own rhythm.

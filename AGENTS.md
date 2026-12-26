@@ -27,6 +27,9 @@ You both work in this repo at the same time. Claude first finishes the art it ha
 | New props, characters, textures and materials, under new file names | `assets/` and `tools/blender/` |
 | Rebuilding the three old Saltgrave bosses, which still look Norse | `assets/models/{brannoc,morrigh,hrafnkel}.glb` and their scripts in `tools/blender/` |
 | The 12 Wispmire creatures (finished by Claude, handed over Dec 26). Review them first, then improve | `assets/models/wispmire/`, `tools/blender/wispmire*.py` |
+| The three classes and the seven weapons (handed over Dec 26). Review them first, then improve | `assets/models/heroes/`, `heroes.py`, `*_body.py`, `weapons.py`, `idles.py`, `scripts/models/weapon_*.gd` |
+| Saltgrave's five new enemies (handed over Dec 26). Review them first, then improve | `assets/models/folk/`, `folk.py`, `folk_moves.py` |
+| Rebuilding Saltgrave's old-style enemies: the Ebbwalker Raider, the raid captain and the small creatures | `ebbwalker_raider.glb`, `ebbwalker_raider.py`, `scripts/models/trash_model.gd` |
 | Menus, bars and other screens: how they look, not what they do. **Start once [pull request 37](https://github.com/GabeSiggy/Wyrdmark/pull/37) is in `main`, from `main`**: it changes the words in many of these files | `scripts/ui/`, `data/ui/` |
 | Visual effects of abilities: how they look, not what they hit | `scripts/core/fx.gd`, `scripts/combat/zone_look.gd` |
 
@@ -34,16 +37,16 @@ You both work in this repo at the same time. Claude first finishes the art it ha
 
 | What | Where | Still to come |
 | --- | --- | --- |
-| The three classes and the weapons | `assets/models/heroes/`, `heroes.py`, `*_body.py`, `weapons.py`, `idles.py`, `data/weapons/`, `scripts/models/weapon_*.gd` | New weapons, lighter versions |
-| Saltgrave's enemies | `assets/models/folk/`, `ebbwalker_raider.glb`, `folk.py` | Fight animations, lighter versions |
 | Hawmoor's townsfolk | `assets/models/npcs/`, `npc*.py`, `bodies/npc_*`, `scripts/models/npc_model.gd` | Better standing poses, lighter versions |
-| What all of them share | `assets/real/`, `assets/pbr/`, `scripts/models/real_surfaces.gd`, `kit.py`, `figure.py`, `flesh.py`, `anatomy.py` | Hair shine fix |
+| What every model shares | `assets/real/`, `assets/pbr/`, `scripts/models/real_surfaces.gd`, `kit.py`, `figure.py`, `flesh.py`, `anatomy.py` | Waits for the townsfolk, who use these too |
 | Places and the town's new look | `scripts/scenery/`, `data/scenery/`, `scenes/` | The Hollow Courts look |
 | Ability icons | | The owner is choosing a style |
 
 **Always Claude's:** rules, combat, co-op, saves, and every number that changes how the game plays. If your art needs a change there, ask for it in the pull request.
 
 A new model doesn't appear in the game by itself. Say in the pull request where it should go.
+
+**Not measured yet:** the frame rate on a real graphics card. The limits today are 350,000 triangles for a class and 400,000 for an enemy (rule V45 in `specs/models-telegraphs/spec.md`).
 
 **Good to know about the Wispmire creatures:** they aren't in any fight yet, because their moves aren't built. The bosses have only the six standard movements. In the game they get their materials from `RealSurfaces`, the way `tests/autotest_studio.gd` does it. Never give a solid shape the material "Hairy": Godot stretches a picture of hairs over it, and Blender doesn't show that. Dark hair and pale worn edges look too bright under the studio lamps.
 
@@ -57,7 +60,7 @@ A new model doesn't appear in the game by itself. Say in the pull request where 
 ## Rules for files
 
 - The repo is public. Add only things you made yourself or CC0 files (free for any use). For every CC0 file, write its web address in a `SOURCES.md` next to it.
-- GitHub refuses files over 100 MB. Aim for under 10 MB per model.
+- GitHub refuses files over 100 MB. Aim for under 10 MB per model. The classes (33 to 45 MB) and Saltgrave's enemies (16 to 28 MB) are above that today. `LIGHT` and `COAT` at the top of `heroes.py` and `folk.py` set how much detail is kept.
 - Every version of a big file stays in the history for good. Commit a `.glb` once, when it is finished, not after every try.
 - Models made by a script are rebuilt from it. Change the script, not the `.glb`, or the next build undoes your work.
 - No private details, keys or passwords in any file.

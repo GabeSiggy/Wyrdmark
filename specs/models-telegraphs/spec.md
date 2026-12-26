@@ -103,10 +103,10 @@ Every tell starts when the ability's cast or red telegraph starts, and its relea
 - **V43 Vow marks, not Norse letters** (owner, 2026-12-26). GIVEN a carved or glowing mark on class gear or an enemy, THEN it is drawn from `tools/blender/vow_marks.json`. The three old bosses still show the old letters until they are built again.
 - **V44 The new enemies fight.** GIVEN an enemy with a `rigged_model` and a `weapon_tip`, WHEN it runs, winds up, strikes, swings or dies, THEN it plays its own move from `tools/blender/folk_moves.py` with the timing of V5 and V17. Each has its own way: the Bell-Warden's overhead stroke, the Gate-Warden's thrust past his shield and a bash with the gate, the Harpooner's throw and haul, the Tidecaller's lift with both arms, the Barrow Wight's cut from above. WHILE a special winds up, THEN a hot light grows at the business end of the weapon. WHILE the enemy is Soaked or warded, THEN its whole body takes on that colour. \[Guess on the moves\]
 - **V45 Light enough for a gaming PC** (the laptop limits are off: owner, 2026-12-25). GIVEN a semi-realistic model, THEN Blender removes the triangles nobody can see before the file is saved: at most 400,000 for an enemy and 350,000 for the heaviest look of a class. Far away, Godot draws simpler versions that it makes by itself. This replaces V16 and V22 for these models. \[Guess on the numbers: no gaming PC has been measured yet\]
-- **V14 A stance of their own.** GIVEN a class stands still, THEN it has its own long idle (14 seconds or more before it repeats) with the weight on one leg and hips, chest and head facing a little differently. The Knight stands side on with the blade low, the Stormcaller hangs at ease with the staff low behind him, and the Seer leans on a planted staff. Hips lead, then chest, head and hands follow. Feet on the ground and a planted staff do not slide (at most 1.2 cm \[Guess\]). It works with every weapon and outfit. (Gabriel, 2026-12-26: "more organic standing/idle animations")
-- **V15 Eyes on something.** GIVEN a hero has a target, THEN head, neck and a little of the chest turn towards it, up to 60 degrees. GIVEN no target, THEN they glance around by themselves.
-- **V16 Small gestures.** GIVEN a hero is left alone with no target, THEN every 9 to 18 seconds \[Guess\] they make one of their class's small gestures, never the same one twice in a row. WHEN they move, cast, attack or pick a target, THEN the gesture fades out at once.
-- **V17 Soft arrivals.** WHEN a hero stops running or ends an attack, THEN they settle into the stance over about a third of a second. Two heroes of the same class never breathe in step. A light breeze moves cape, hair and beard.
+- **V46 A stance of their own.** GIVEN a class stands still, THEN it has its own long idle (14 seconds or more before it repeats) with the weight on one leg and hips, chest and head facing a little differently. The Knight stands side on with the blade low, the Stormcaller hangs at ease with the staff low behind him, and the Seer leans on a planted staff. Hips lead, then chest, head and hands follow. Feet on the ground and a planted staff do not slide (at most 1.2 cm \[Guess\]). It works with every weapon and outfit. (Gabriel, 2026-12-26: "more organic standing/idle animations")
+- **V47 Eyes on something.** GIVEN a hero has a target, THEN head, neck and a little of the chest turn towards it, up to 60 degrees. GIVEN no target, THEN they glance around by themselves.
+- **V48 Small gestures.** GIVEN a hero is left alone with no target, THEN every 9 to 18 seconds \[Guess\] they make one of their class's small gestures, never the same one twice in a row. WHEN they move, cast, attack or pick a target, THEN the gesture fades out at once.
+- **V49 Soft arrivals.** WHEN a hero stops running or ends an attack, THEN they settle into the stance over about a third of a second. Two heroes of the same class never breathe in step. A light breeze moves cape, hair and beard.
 
 ## Design (Godot)
 
@@ -153,7 +153,7 @@ Tell sizes and angles are look-only values, so they live in the model scripts, n
 7. **VT7** Brannoc, Morrigh and Hrafnkel in Blender, with every tell. (V23 to V26) *Built.*
 8. **VT9** Surfaces, worn edges and stains for the bosses and the classes. (V27, V28) *Built.*
 9. **VT10** A body of its own for each class. (V29 to V32, cosmetics K20) *Built.*
-10. **VT11** Idle stances, gestures and glances for the three classes. (V44 to V47) *Built.*
+10. **VT11** Idle stances, gestures and glances for the three classes. (V46 to V49) *Built.*
 11. **VT8** The other trash enemies in Blender.
 
 ## How to change how a class stands

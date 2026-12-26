@@ -1918,11 +1918,11 @@ func test_yard_hints_name_real_abilities() -> void:
 			check(StringName(m.get_string(1)) in ids, "%s's yard tip names a real ability (%s)" % [id, m.get_string(1)])
 
 
-## V14, V16: every class has its own long idle and at least two gestures to choose from.
+## V46, V48: every class has its own long idle and at least two gestures to choose from.
 func test_idle_stances() -> void:
 	for id in ClassData.IDS:
 		var library := load(ClassModel.IDLES % id) as AnimationLibrary
-		check(library != null, "V14 %s has its own way to stand" % id)
+		check(library != null, "V46 %s has its own way to stand" % id)
 		if library == null:
 			continue
 		var idles := 0
@@ -1932,9 +1932,9 @@ func test_idle_stances() -> void:
 				gestures += 1
 			elif clip.ends_with("_idle"):
 				idles += 1
-				check(library.get_animation(clip).length >= 14.0, "V14 %s's idle is long enough not to look like a loop" % id)
-		check(idles == 1, "V14 %s has one idle" % id)
-		check(gestures >= 2, "V16 %s has %d gestures, at least 2" % [id, gestures])
+				check(library.get_animation(clip).length >= 14.0, "V46 %s's idle is long enough not to look like a loop" % id)
+		check(idles == 1, "V46 %s has one idle" % id)
+		check(gestures >= 2, "V48 %s has %d gestures, at least 2" % [id, gestures])
 
 
 ## W1, W3, W6: every weapon has its own trail, hit and sounds.

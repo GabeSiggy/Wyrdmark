@@ -14,7 +14,7 @@ extends CharacterModel
 ## action (swing, throw, guard) on top. Capes, long hair, braids and beards sway by themselves.
 ##
 ## Standing still has its own file for each class, made by tools/blender/idles.py: one long idle, and
-## little gestures (fidgets) that a hero left alone makes now and then (V46). HeadLook turns the head.
+## little gestures (fidgets) that a hero left alone makes now and then (V48). HeadLook turns the head.
 
 ## The speed at which the running feet don't slide, in metres per second.
 const RUN_SPEED := 4.3

@@ -115,7 +115,7 @@ func _check() -> void:
 		for k in seen:
 			var far := seen[k].size.length()
 			var ok := far > 0.02 if k == "chest" else far < 0.012
-			print("%s V14 %s %s moves %.1f cm while standing" % ["PASS" if ok else "FAIL", id, k, far * 100.0])
+			print("%s V46 %s %s moves %.1f cm while standing" % ["PASS" if ok else "FAIL", id, k, far * 100.0])
 			bad += 0 if ok else 1
 		var foe := Node3D.new()
 		add_child(foe)
@@ -130,7 +130,7 @@ func _check() -> void:
 		for f in 45:
 			await get_tree().process_frame
 		var turned := rad_to_deg((now[0] * before.inverse()).get_rotation_quaternion().get_angle())
-		print("%s V15 %s turns the head %.0f degrees to a foe on the left" % ["PASS" if turned > 25.0 else "FAIL", id, turned])
+		print("%s V47 %s turns the head %.0f degrees to a foe on the left" % ["PASS" if turned > 25.0 else "FAIL", id, turned])
 		bad += 0 if turned > 25.0 else 1
 		m.queue_free()
 		foe.queue_free()
