@@ -91,6 +91,8 @@ func _lead(id: StringName) -> void:
 	await wait(6.0)
 	run.player.global_position = b.arena_center.lerp(run.entries[id], 0.5) + Vector3(0, 0.3, 0)
 	b.engage()
+	if id == &"brannoc":
+		b.timers[&"haul"] = 1.0
 	var began := Time.get_ticks_msec()
 	await wait(_fight(id))
 	print("  %s: %.0f s of fight took %.1f s, %d enemies awake" % [id, _fight(id), (Time.get_ticks_msec() - began) / 1000.0, get_tree().get_nodes_in_group(&"enemies").filter(func(e: Node) -> bool: return e.get(&"in_combat") == true).size()])
@@ -136,6 +138,8 @@ func _follow(id: StringName) -> void:
 	if id == &"senan":
 		check(seen.has("wet") and seen.has("dry"), "senan: one half is wet and one is dry %s" % [seen.keys()])
 		check(seen.has("turned"), "senan: two friends turn a wheel together, and everyone sees it")
+	if id == &"brannoc":
+		check(seen.get("wrecks", 0) >= 2 and seen.has("ship"), "brannoc: sees his wrecks and a ship on its way")
 	if id == &"nine":
 		check(seen.has("song"), "nine: hears a song")
 		check(seen.has("sung to"), "nine: and the song works on them")
@@ -164,6 +168,11 @@ func _hit_something(b: BossBase, me: Player) -> void:
 
 
 func _look(id: StringName, b: BossBase, seen: Dictionary) -> void:
+	if b is HarbourBrannoc:
+		var him := b as HarbourBrannoc
+		seen["wrecks"] = maxi(seen.get("wrecks", 0), him.room._ships.size())
+		if not him.hauls.is_empty():
+			seen["ship"] = true
 	if id == &"senan":
 		for h in (b as Senan).halves:
 			seen["wet" if h.is_wet else "dry"] = true

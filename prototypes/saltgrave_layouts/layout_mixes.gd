@@ -180,7 +180,7 @@ func bed_with_holes(rim: float, level: float = BED, wet: bool = true) -> void:
 		var start := 999
 		for x in range(-last_x, last_x + 1):
 			var near := Vector2(maxf(absf(x) - 0.5, 0), maxf(absf(z) - 0.5, 0)).length() * CELL
-			var solid := near < rim and near > 26.5 and not Vector2i(x, z) in _holes
+			var solid := near < rim and near > 26.5 and not Vector2i(x, z) in _holes and not (_mega and in_strand(Vector2(x, z) * CELL))
 			if solid and start == 999:
 				start = x
 			if start != 999 and (not solid or x == last_x):
@@ -671,12 +671,22 @@ func _alley(c: Vector2i, rng: RandomNumberGenerator) -> void:
 func way_through(from: Vector3, to: Vector3) -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	var start := _near(from)
-	var line := _maze.get_id_path(start, _near(to, start))
+	var last := _near(to, start)
+	if _maze.get_id_path(start, last).is_empty():
+		# That mouth belongs to a short alley of its own. Take the nearest one with a way to the goal.
+		last = _near(to)
+		start = _near(from, last)
+	var line := _maze.get_id_path(start, last)
 	out.append(_doorstep(line[0]))
 	for c in line:
 		out.append(spot(c, street()))
 	out.append(_doorstep(line[-1]))
 	return out
+
+
+## Brannoc's beach (specs/salt-court/brannoc.md), which lies lower than the streets round it.
+static func in_strand(p: Vector2, margin: float = 0.0) -> bool:
+	return p.x < -101.5 + margin and absf(p.y) < 24.5 + margin
 
 
 func _taken_here(p: Vector2) -> bool:
@@ -686,11 +696,15 @@ func _taken_here(p: Vector2) -> bool:
 	# The street under the sea wall, the harbour's lane, the Singers' Bridge, and the courts behind them.
 	if r > 100.0 + grown:
 		return true
+	if in_strand(p, 13.0):
+		return true
 	if r > 100.0:
 		if absf(p.x) < 22.5 or absf(p.y) < 10.5:
 			return true
 		return r < 120.0 and absf(p.angle()) < deg_to_rad(27) or r < 118.0 and absf(p.angle()) > deg_to_rad(160)
 	if taken(p):
+		return true
+	if in_strand(p, 13.0):
 		return true
 	if p.distance_to(Vector2(TOLL_YARD.x, TOLL_YARD.z)) < 28.0:
 		return true

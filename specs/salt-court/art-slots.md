@@ -58,7 +58,8 @@ These make the city look the way it does, so they come first. Rooms and maps: [l
 | `colossus` | 44 m high, at most 11 m thick at the foot | Two hooded kings beside the market. They look along **+Z**. No Viking helmets, no beards in braids |
 | `crown_pillar`, `crown_pillar_broken` | 34 m and 17 m high, 3 m thick | Eight round the king's well, like the points of a crown |
 | `belfry` | 66 m high | Stands over the bell tower. Four legs, 11.4 m from the middle on the diagonals and 2.8 m thick. Keep 9 m round the middle free up to 40 m: the climbing stair and the bell are there |
-| `harbour_wreck` | About 34 m long | Lies behind Brannoc's harbour. Round Celtic hull, no longship. Copy the stand-in's direction |
+| `harbour_wreck` | About 40 m long | Jammed in the gap in the sea wall behind Brannoc's beach, bow down towards the sand (-Z). Round Celtic hull, no longship |
+| `strand_hull` | 7 x 2.6 x 2.6 m | A ship Brannoc hauls up the beach, on its side, bow towards -Z. It must hide a player who stands behind it |
 
 ## People: also in `assets/salt_court/props/`, or in `models/`
 

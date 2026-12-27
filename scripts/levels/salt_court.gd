@@ -10,7 +10,8 @@ const LOW := LayoutMixes.LOWER
 ## Where the four new rooms stand, and how they are turned.
 const SLUICE := Vector3(141.4 + GROW, LayoutMixes.UPPER, -21)
 const CHOIR_HALL := Vector3(78, CHOIR, 0)
-const HARBOUR := Vector3(-76, STREET, 0)
+## Brannoc's beach runs down from the harbour quay towards the sea wall in the west.
+const STRAND := Vector3(-121.5, STREET, 0)
 const LARDER := Vector3(-80.5, LayoutMixes.LOWER, -24.5)
 const BELL_YARD := Vector3(0, BELLS + 0.02, -80)
 const TOLL_TURN := 135.0
@@ -95,6 +96,7 @@ func _start_play() -> void:
 	_rooms()
 	_walk_map()
 	_old_bosses()
+	_sea.visible = false
 	_packs()
 	player = Player.new()
 	player.name = "Player"
@@ -130,6 +132,7 @@ func _rooms() -> void:
 	Game.set_meta(&"raftman_saved", true)
 	_room(&"senan", SenanRoom.new(), SLUICE, -90.0, "The Great Sluice")
 	_room(&"oran", OranRoom.new(), LayoutMixes.TOLL_YARD + Vector3(0, 0.02, 0), TOLL_TURN, "The Toll Yard")
+	_room(&"brannoc", BrannocRoom.new(), STRAND, 90.0, "The Drowned Harbour")
 	_room(&"nine", NineRoom.new(), CHOIR_HALL, -90.0, "The Choir")
 	_room(&"dahan", DahanRoom.new(), LayoutMixes.HALL_ROOF, 0.0, "The Four Roofs")
 	(rooms[&"dahan"] as DahanRoom).sea_is_in = false
@@ -156,12 +159,6 @@ func _old_bosses() -> void:
 	m.door_centers = [LARDER + Vector3(14, 0, 3.5)] as Array[Vector3]
 	m.door_widths = [7.0] as Array[float]
 	m.door_turns = [90.0] as Array[float]
-	var b := Brannoc.new()
-	WaterZone.place(self, HARBOUR + Vector3(-4, 0, 0), Vector3(24, 0, 38), 0.3)
-	b.water = WaterZone.place(self, HARBOUR, Vector3(40, 0, 40), -0.6)
-	_boss(b, "brannoc", HARBOUR, Vector3(-7, 0.2, 0), 19.0, HARBOUR + Vector3(18, 0.2, 0), "The Drowned Harbour")
-	b.ring_seal = 20.0
-	b.place_start_piles([HARBOUR + Vector3(7, 0, -7), HARBOUR + Vector3(7, 0, 7)] as Array[Vector3])
 	_corran()
 
 
@@ -251,7 +248,7 @@ func area_at(at: Vector3) -> String:
 	for boss_id in rooms:
 		if rooms[boss_id].holds(at) and (boss_id != &"dahan" or at.y > -9.0):
 			return _room_name(boss_id)
-	for b: Array in [[&"morrigh", 14.0], [&"brannoc", 20.0], [&"hrafnkel", 19.0]]:
+	for b: Array in [[&"morrigh", 14.0], [&"hrafnkel", 19.0]]:
 		if run.by_id.has(b[0]):
 			var c := run.by_id[b[0]].arena_center
 			if absf(at.y - c.y) < 6.0 and Vector2(at.x - c.x, at.z - c.z).length() < b[1]:
@@ -283,6 +280,7 @@ func _room_name(boss_id: StringName) -> String:
 
 func _raise_sea(at_once: bool) -> void:
 	flooding = true
+	_sea.visible = true
 	var seconds := 1.0 if at_once else FLOOD_SECONDS
 	if _rise != null:
 		_rise.kill()
@@ -298,6 +296,8 @@ func _raise_sea(at_once: bool) -> void:
 
 func _lower_sea() -> void:
 	flooding = false
+	# It would show in the harbour, which lies lower than the streets.
+	_sea.visible = false
 	_rise.kill()
 	_sea.position.y = STREET - 0.6
 	(rooms[&"dahan"] as DahanRoom).sea_is_in = false

@@ -60,7 +60,7 @@ The beach is 0. Everything in the city lies below the sea outside.
 | The alleys | 5.6 wide, four quarters | The maze (LY2) |
 | Wall street | About 14 wide, all round | Outer way round the alleys, under the sea wall |
 | **The Toll Yard, Oran** | 48 across, the fight in the middle 36 | Scales 16 high. Townsfolk stand here |
-| **The harbour, Brannoc** | 42 across, open to the west | Wrecks for cover, a pool of 24 x 40, the great wreck behind |
+| **The harbour, Brannoc** | Quay 42 across, then a beach of 49 x 40 falling 2 m to an inlet | Wrecks he hauls up the beach, a tide, the great wreck in a gap in the sea wall (`brannoc.md`) |
 | **The Choir, the Nine** | 46 across, 22 high | Round hall on a hill of its own |
 | Singers' Bridge | 32 x 13, arches 7 high | The back way into the choir, from the wall stair |
 | The drowned chapel | 22 x 20 | A side way up to the bells. One pack |

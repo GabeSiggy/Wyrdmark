@@ -43,7 +43,9 @@ func think() -> bool:
 		var me := room.to_local(player.global_position)
 		var on_line := Geometry2D.get_closest_point_to_segment(Vector2(me.x, me.z), Vector2(h.from.x, h.from.z), Vector2(h.to.x, h.to.z))
 		if on_line.distance_to(Vector2(me.x, me.z)) < 4.5:
-			var side := h.way().cross(Vector3.UP) * (1.0 if room.to_local(player.global_position).x < 0.0 else -1.0)
+			var side := h.way().cross(Vector3.UP)
+			if side.dot(me - Vector3(on_line.x, 0, on_line.y)) < 0.0:
+				side = -side
 			return _step_to(player.global_position + room.global_basis * side * 5.0)
 	if b.cast_name == "Harpoon Volley" and b.is_casting() or player.auras.has(HarbourBrannoc.HOOKED):
 		var spot := _behind_a_wreck()

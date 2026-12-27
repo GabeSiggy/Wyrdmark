@@ -27,6 +27,8 @@ const ISLAND := -10.0
 const RIM := 114.0
 ## The mega dungeon's city is this much wider all round (layout LY6), so its alleys have room to lose you.
 const GROW := 42.0
+## The gap in the sea wall behind Brannoc's harbour, in degrees round the ring.
+const GAP := Vector2(174.0, 186.0)
 
 var id: String = "both"
 ## The sea wall's inner edge, and how far it and everything outside it moved out.
@@ -463,8 +465,22 @@ func _sea_wall() -> void:
 	var s := kit.s
 	# The walk on top. One stretch has fallen in.
 	kit.ring(O, rim, rim + 7.0, -46, 304, WALL, WALL, 1.4)
-	kit.ring_wall(O, rim, 0, 360, -16.5, WALL - 0.1, true, 9.0)
-	kit.ring_wall(O, rim + 7.0, 98, 442, -4, WALL + 1.1, false, 5.0)
+	if id == "mega":
+		# The gap behind Brannoc's harbour. The great wreck is jammed in it (SaltCourtGiants).
+		kit.ring_wall(O, rim, GAP.y, GAP.x + 360.0, -19.5, WALL - 0.1, true, 9.0)
+		kit.ring_wall(O, rim, GAP.x, GAP.y, -19.5, WALL - 9.0, true, 9.0)
+	else:
+		kit.ring_wall(O, rim, 0, 360, -16.5, WALL - 0.1, true, 9.0)
+	if id == "mega":
+		kit.ring_wall(O, rim + 7.0, 98, GAP.x, -4, WALL + 1.1, false, 5.0)
+		kit.ring_wall(O, rim + 7.0, GAP.y, 442, -4, WALL + 1.1, false, 5.0)
+		kit.ring_rail(O, rim + 6.8, GAP.x, GAP.y, WALL, WALL)
+		# The sea comes in over a ledge and falls into the inlet.
+		kit.ring(O, rim, rim + 8.0, GAP.x, GAP.y, WALL - 9.0, WALL - 9.0, 1.0, LayoutKit.STONE)
+		kit.waterfall(LayoutKit.on_ring(O, rim + 7.6, 180.0, -0.5), 33.0, 6.6, Vector3.RIGHT)
+		kit.waterfall(LayoutKit.on_ring(O, rim - 0.8, 180.0, WALL - 8.8), 32.0, 9.4, Vector3.RIGHT)
+	else:
+		kit.ring_wall(O, rim + 7.0, 98, 442, -4, WALL + 1.1, false, 5.0)
 	for gap: Array in [[98, 128], [168, 260], [280, 304], [-46, 12], [58, 82]]:
 		kit.ring_rail(O, rim + 0.4, gap[0], gap[1], WALL, WALL)
 	for a: float in [96.5, 83.5, 140.0, 200.0, 246.0, 30.0, -20.0]:
@@ -556,7 +572,10 @@ func _harbour() -> void:
 	var c := Vector3(-76, STREET, 0)
 	kit.disc(c, 21.0, 0.9, LayoutKit.STREET)
 	kit.deck(Vector3(-51, STREET, 0), Vector2(14, 11), 0, 0.9, LayoutKit.STREET)
-	kit.ring(O, 93.0, 116.0 if grown > 0.0 else rim, 163, 197, STREET, STREET, 0.9, LayoutKit.STREET)
+	if id == "mega":
+		_harbour_quay()
+		return
+	kit.ring(O, 93.0, rim, 163, 197, STREET, STREET, 0.9, LayoutKit.STREET)
 	kit.pool(c + Vector3(-4, 0.22, 0), Vector2(24, 40))
 	for t: Array in [[-94, 22, 30], [-92, -24, 150], [-70, -26, 80]]:
 		CourtProps.round_boat(kit.s, Vector3(t[0], STREET - 0.4, t[1]), t[2], 8.0, Color(0, 0, 0, 0), true, Vector2(4, 14))
@@ -565,6 +584,18 @@ func _harbour() -> void:
 	kit.lamp(Vector3(-57, STREET, -5))
 	kit.lamp(Vector3(-57, STREET, 5))
 	_spot("Drowned Harbour, Brannoc", c)
+
+
+## In the mega dungeon the square is a quay, and Brannoc's beach (BrannocRoom) runs down from it to an
+## inlet under the sea wall (specs/salt-court/brannoc.md). The beach itself is a hole here.
+func _harbour_quay() -> void:
+	for side: float in [-1.0, 1.0]:
+		_pack(Vector3(-124, STREET, side * 31.0))
+		kit.lamp(Vector3(-90, STREET, side * 14.0))
+		kit.lamp(Vector3(-57, STREET, side * 5.0))
+		CourtProps.round_boat(kit.s, Vector3(-83, STREET + 0.5, side * 16.0), 30.0 - side * 60.0, 8.0, Color(0, 0, 0, 0), true, Vector2(4, 24))
+		Props.anchor(kit.s, Vector3(-97.5, STREET, side * 9.0), side * 50.0, 1.6)
+	_spot("Drowned Harbour, Brannoc", Vector3(-88, STREET, 0))
 
 
 func _choir() -> void:
@@ -884,7 +915,8 @@ func _mega_routes() -> void:
 	_route("2 Ring street, harbour to choir", true, [Vector3(-70, STREET, 0), Vector3(-44, STREET, 0), LayoutKit.on_ring(O, 42, 215, STREET), LayoutKit.on_ring(O, 42, 250, STREET), LayoutKit.on_ring(O, 42, 290, STREET), LayoutKit.on_ring(O, 42, 325, STREET), Vector3(42, STREET, 0), Vector3(60, CHOIR, 0), Vector3(65, CHOIR, 5)] as Array[Vector3])
 	_route("2 Along the long market", true, [Vector3(0, WALL, 117 + grown), Vector3(0, WALL, 108 + grown), Vector3(0, MARKET, 85 + grown), Vector3(0, MARKET, 70), Vector3(0, STREET, 46)] as Array[Vector3])
 	_route("2 Bell walk to the wall", false, [Vector3(6, BELLS, -90), Vector3(5, BELLS, -101), Vector3(0, BELLS, -89 - grown), Vector3(0, WALL, -108 - grown), Vector3(0, WALL, -117 - grown)] as Array[Vector3])
-	_route("2 Harbour lane to the wall street", false, [Vector3(-100, STREET, 0), Vector3(-146, STREET, 6)] as Array[Vector3])
+	_route("2 Round the harbour, south quay", false, [Vector3(-90, STREET, 0), Vector3(-97, STREET, 30), Vector3(-146, STREET, 31)] as Array[Vector3])
+	_route("2 Round the harbour, north quay", false, [Vector3(-90, STREET, 0), Vector3(-97, STREET, -30), Vector3(-146, STREET, -31)] as Array[Vector3])
 	_route("2 Wall street to the toll yard", false, mixes.way_through(Vector3(-108, STREET, 96), toll + Vector3(-26, 0, -12)))
 	_route("2 Ring street to the bell alleys", false, mixes.way_through(LayoutKit.on_ring(O, 46, 335, STREET), Vector3(100, STREET, -104)))
 	_route("2 Market alleys, east", false, mixes.way_through(Vector3(26, STREET, 92), Vector3(112, STREET, 92)))
@@ -896,7 +928,7 @@ func _mega_routes() -> void:
 	var quay: Array[Vector3] = []
 	for i in 9:
 		quay.append(LayoutKit.on_ring(O, rim - 3.5, lerpf(129, 164, i / 8.0), lerpf(WALL, STREET, i / 8.0)))
-	quay.append(LayoutKit.on_ring(O, rim - 5.0, 172, STREET))
+	quay.append_array([Vector3(-144, STREET, 31), Vector3(-97, STREET, 30), Vector3(-90, STREET, 6)] as Array[Vector3])
 	_route("2 Wall stair to the harbour", false, quay)
 	_route("2 Harbour to the chapel", false, mixes.way_through(Vector3(-66, STREET, -18), LayoutKit.on_ring(O, 46, 222, STREET)))
 	# Part 3: up from the streets, then roof to roof.

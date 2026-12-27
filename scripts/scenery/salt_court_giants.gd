@@ -34,8 +34,8 @@ func build(p_kit: LayoutKit) -> void:
 	_giant("belfry", BELL + Vector3(0, STREET, 0), 0.0, func(n: Node3D) -> void: _made(n, _belfry))
 	for a: float in [45.0, 135.0, 225.0, 315.0]:
 		Scenery.block_round(kit.root, 1.5, 44.0, LayoutKit.on_ring(BELL, 11.4, a, STREET))
-	_giant("harbour_wreck", LayoutKit.on_ring(Vector3.ZERO, 150.0, 187.0, STREET), 83.0, func(n: Node3D) -> void:
-		_made(n, func(s: Sculpt) -> void: CourtProps.round_boat(s, Vector3(0, 3.0, 0), 0.0, 34.0, Color(0, 0, 0, 0), true, Vector2(8, 24))))
+	_giant("harbour_wreck", Vector3(-158.0, STREET + 7.0, 2.0), -86.0, func(n: Node3D) -> void:
+		_made(n, func(s: Sculpt) -> void: CourtProps.round_boat(s, Vector3.ZERO, 0.0, 40.0, Color(0, 0, 0, 0), true, Vector2(-32, 18))))
 
 
 ## A finished file for this slot, or the rough shape.
