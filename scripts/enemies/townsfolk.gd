@@ -81,6 +81,11 @@ func can_take_arcs() -> bool:
 	return false
 
 
+## Calm townsfolk aren't enemies (HB3).
+func shows_health() -> bool:
+	return is_turned() and super.shows_health()
+
+
 func can_tab_to() -> bool:
 	return is_turned()
 

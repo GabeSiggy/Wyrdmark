@@ -60,6 +60,7 @@ mana|$YARD|--autotest=mana
 queue|$YARD|--autotest=queue
 paths|$YARD|--autotest=paths
 notice|$YARD|--autotest=notice
+health-bars|$YARD|--autotest=health_bars
 settings|$YARD|--autotest=settings
 tutorial|$YARD|--autotest=tutorial
 weekly|$YARD|--autotest=weekly

@@ -534,3 +534,4 @@ These replace the slot parts of A160 and A169.
 | A400 | He is 6.2 m tall there, up from 4.6 m, because he pulls ships by hand. | `data/dungeons/salt_court/bosses/brannoc.tres` | New |
 | A401 | An enemy notices you if it can see you, you are at most 4 m above or below it, and the walk to you is at most three times its range. | `scripts/combat/combat_tuning.gd` `notice_*` (D59) | New |
 | A402 | A pack gives up after 10 s without seeing you or being hit, or 50 m from home. It walks home healed and can't be hurt on the way. | `scripts/combat/combat_tuning.gd` `lose_sight_seconds`, `leash_metres`, `go_home_*` (D61) | New |
+| A403 | Enemy health bars show within 40 m, also at full health, and stop shrinking after 12 m. Your own bar turns red below 35% health. | `data/tuning/feel_tuning.tres` `enemy_bar_*`, `low_health_share` (specs/health-bars) | New |
