@@ -7,6 +7,7 @@ const SKIN := Color(0.33, 0.39, 0.36)
 const IRON := Color(0.3, 0.25, 0.22)
 const WEED := Color(0.17, 0.27, 0.16)
 
+var _sink: Tween
 var _eyes: StandardMaterial3D
 
 
@@ -85,5 +86,13 @@ func play_tell(id: StringName, info: Dictionary = {}) -> bool:
 
 func fall_down() -> float:
 	pose(&"dead", {&"torso": Vector3(-68, 0, 8), &"arm_l": Vector3(80, 0, 0), &"arm_r": Vector3(80, 0, 0), &"leg_l": Vector3(80, 0, 0), &"leg_r": Vector3(80, 0, 0)}, 1.6)
-	create_tween().tween_property(self, "position:y", -2.3, 1.6).set_ease(Tween.EASE_IN)
+	_sink = create_tween()
+	_sink.tween_property(self, "position:y", -2.3, 1.6).set_ease(Tween.EASE_IN)
 	return 3.0
+
+
+func get_up() -> void:
+	if _sink != null:
+		_sink.kill()
+	position.y = 0.0
+	relax(0.3)

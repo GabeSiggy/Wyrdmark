@@ -136,7 +136,7 @@ To stop the game, close its window or press **F8** in the editor.
 
 **Swearing vows.** Bosses drop vow stones. In Hawmoor or the Training Yard, press **E** at the **oath bench**. Pick a gear piece from your bag and a vow stone. One vow just adds its stat. A second vow makes a **bargain** with the first, something new, but you won't know what until you try: undiscovered results show as **???**. Each pair can roll 5 outcomes (Plain 60%, Twisted 30%, Overcharged 6%, Blessed 3%, Mythic 1%). Every outcome you roll goes into your recipe book (**J**) for all your characters. A piece with a bargain is maxed until you **break the vow** with Oathbreaker's Salt, which clears it. Vows don't change your combat numbers yet; that comes with the stat system.
 
-**Testing keys:** F5 (in Saltgrave Barrow) restarts at the next of the six starting spots, F4 adds a test gear piece, vow stones and Oathbreaker's Salt to your bag, F7 cycles a test gear level (Worn gear, then White to best in slot), F8 pretends a week has passed (to test the Weekly Board), F9 god mode, F10 damage ×5 (press again for one-shot: every hit kills, press a third time for normal), F11 skip to the next dungeon section. Using any of them turns off the Low Tide feat for that run.
+**Admin panel:** press **F1** (or Esc, then "Admin panel") for every testing action in one window: free fly, god mode, no cooldowns, instant kill, test gear, class, go to / reset / kill any boss, and travel. Using it turns off the timed goals for that run.
 
 ## Gear and the week
 

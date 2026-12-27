@@ -183,7 +183,7 @@ func tracker_text() -> String:
 		lines.append("")
 	lines.append("Wyrd: %d clears (+%.2f%%)  Deaths: %d" % [Game.total_clears(), Game.total_clears() * 0.05, deaths])
 	if assisted:
-		lines.append("(testing keys used: %s)" % assisted_note)
+		lines.append("(admin panel used: %s)" % assisted_note)
 	return "\n".join(lines)
 
 
@@ -198,7 +198,7 @@ func _process(delta: float) -> void:
 		return
 	_tick_party_deaths(delta)
 	# Testing switches count as help, so timed goals are off for this run.
-	if not assisted and (Game.debug_god_mode or Game.debug_damage_multiplier != 1.0 or Game.debug_one_shot):
+	if not assisted and (Game.debug_god_mode or Game.debug_damage_multiplier != 1.0 or Game.debug_one_shot or Game.debug_no_cooldowns or player.flying):
 		_use_help()
 	_update_section()
 	_run_tick(delta)
@@ -408,7 +408,7 @@ func summary_text() -> String:
 	lines.append("[b][font_size=22]%s cleared[/font_size][/b]" % title)
 	lines.append("Time %d:%02d    Deaths %d    %s, %d player%s%s" % [int(t) / 60, int(t) % 60, deaths,
 		Game.mark_title(), Game.party_size, "" if Game.party_size == 1 else "s",
-		"    [color=#ff9a2e](testing keys used)[/color]" if assisted else ""])
+		"    [color=#ff9a2e](admin panel used)[/color]" if assisted else ""])
 	lines.append_array(mark_summary_lines())
 	if not feat_book.is_empty():
 		lines.append("")
@@ -484,6 +484,42 @@ func skip_section() -> void:
 			boss.skip_boss()
 		player.global_position = sections[i + 1]["entry"]
 		Game.announce("Skipped to " + sections[i + 1]["name"], Color.ORANGE)
+
+
+# ---------------------------------------------------------------- admin panel (specs/admin-panel)
+
+## Stands the whole party at a boss's door, which is also where they stand up again.
+func go_to_boss(boss: BossBase) -> void:
+	_use_help()
+	_leave_fights()
+	for s in sections:
+		if s["boss"] == boss:
+			set_checkpoint(s["entry"])
+	for m in Party.members(get_tree()):
+		_stand_up(m)
+	Game.announce("At %s's door" % boss.display_name, Color.ORANGE)
+
+
+## Starts a fight over. A beaten boss comes back.
+func reset_boss(boss: BossBase) -> void:
+	_use_help()
+	if boss.is_dead:
+		boss.rise_again()
+	else:
+		boss.reset_boss()
+	Game.announce("%s is back at full health" % boss.display_name, Color.ORANGE)
+
+
+func kill_boss(boss: BossBase) -> void:
+	_use_help()
+	boss.engage()
+	boss.kill()
+
+
+func _leave_fights() -> void:
+	for b in bosses:
+		if b.is_engaged and not b.is_dead:
+			b.reset_boss()
 
 
 # ---------------------------------------------------------------- online co-op (spec N23)

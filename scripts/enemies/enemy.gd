@@ -146,7 +146,7 @@ func _process(delta: float) -> void:
 	if not in_combat:
 		# Walking into aggro range pulls it (any party member, group roles spec G4).
 		for m in party_members():
-			if global_position.distance_to(m.global_position) <= data.aggro_radius:
+			if m.get(&"flying") != true and global_position.distance_to(m.global_position) <= data.aggro_radius:
 				engage()
 				break
 		return

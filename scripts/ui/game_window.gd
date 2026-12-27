@@ -110,6 +110,25 @@ static func clear(box: Node) -> void:
 		c.queue_free()
 
 
+## Shows a window of its own on top of the level, or closes it if it is already up (then: null).
+static func pop_up(tree: SceneTree, w: GameWindow, size: Vector2) -> GameWindow:
+	var group := StringName("popup_" + (w.get_script() as Script).get_global_name())
+	var old := tree.get_first_node_in_group(group) as GameWindow
+	if old != null:
+		w.free()
+		old.close()
+		return null
+	var layer := CanvasLayer.new()
+	layer.layer = 20
+	tree.current_scene.add_child(layer)
+	w.add_to_group(group)
+	layer.add_child(w)
+	centre(w, size)
+	w.closed.connect(layer.queue_free)
+	w.open()
+	return w
+
+
 static func centre(c: Control, size: Vector2) -> void:
 	c.custom_minimum_size = size
 	c.set_anchors_preset(Control.PRESET_CENTER)

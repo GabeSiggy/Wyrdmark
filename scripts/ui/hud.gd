@@ -518,7 +518,7 @@ func help_bbcode() -> String:
 		t += "[color=#8a93a6]Passives[/color]  %s\n" % ", ".join(passives)
 	for line in combat.help_notes().split("\n", false):
 		t += "• %s\n" % line
-	t += "\n[color=#8a93a6]Testing: F5 next start (Saltgrave), F7 gear, F8 week, F9 god,\nF10 damage, F11 skip[/color]"
+	t += "\n[color=#8a93a6]%s opens the admin panel (testing)[/color]" % k.call(&"admin_panel")
 	return t
 
 
@@ -960,7 +960,7 @@ func _update_meter() -> void:
 	lines.append("Damage: %d   DPS: %d" % [int(combat.meter_total), int(combat.meter_dps())])
 	lines.append_array(combat.meter_lines())
 	lines.append("Targeting: " + player.targeting.mode_name())
-	lines.append("Gear (F7): " + Game.gear_label(combat.tuning))
+	lines.append("Gear: " + Game.gear_label(combat.tuning))
 	lines.append("Gear score: %.1f" % Game.gear_score())
 	var flags: Array[String] = []
 	if Game.debug_god_mode:
@@ -969,6 +969,10 @@ func _update_meter() -> void:
 		flags.append("DAMAGE x%d" % int(Game.debug_damage_multiplier))
 	if Game.debug_one_shot:
 		flags.append("ONE-SHOT")
+	if Game.debug_no_cooldowns:
+		flags.append("NO COOLDOWNS")
+	if player.flying:
+		flags.append("FLYING")
 	if not flags.is_empty():
 		lines.append(" ".join(flags))
 	_meter.text = "\n".join(lines)

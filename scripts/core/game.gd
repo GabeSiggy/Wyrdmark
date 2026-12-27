@@ -42,6 +42,8 @@ var debug_god_mode: bool = false
 var debug_damage_multiplier: float = 1.0
 ## Testing switch (F10, third press): any hit from the player kills the enemy or boss outright.
 var debug_one_shot: bool = false
+## Testing switch: abilities are ready again at once (the global cooldown stays).
+var debug_no_cooldowns: bool = false
 ## F7 testing switch. -1 = Worn gear (your real gear score, the default); 0 and up = an index into
 ## CombatTuning.gear_tier_names (White ... Best in slot). Autotests start at Best in slot.
 const WORN_GEAR := -1
@@ -164,7 +166,9 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"debug_gear"):
+	if event.is_action_pressed(&"admin_panel"):
+		AdminPanel.show_in(get_tree())
+	elif event.is_action_pressed(&"debug_gear"):
 		var t := load("res://data/tuning/combat_tuning.tres") as CombatTuning
 		gear_tier += 1
 		if gear_tier >= t.gear_tier_names.size():
@@ -282,7 +286,7 @@ func switch_class(c: StringName) -> void:
 		return
 	player_class = c
 	save_progress()
-	change_level(Net.current_scene_path(), 0)
+	change_level(Net.current_scene_path(), 0, forced_start)
 
 
 ## F10 cycles: normal damage, then x5, then one-shot (every hit kills), then back to normal.

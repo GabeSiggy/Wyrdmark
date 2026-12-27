@@ -79,6 +79,15 @@ scenery-ship|$BARROW|--autotest=scenery --start=ship
 scenery-camp|$BARROW|--autotest=scenery --start=camp
 salt-art|res://scenes/salt_court_trial.tscn|--autotest=art_slots
 salt-city|res://scenes/salt_court.tscn|--autotest=salt_city
+salt-start-shingle|res://scenes/salt_court.tscn|--autotest=salt_starts --start=shingle
+salt-start-cave|res://scenes/salt_court.tscn|--autotest=salt_starts --start=cave
+salt-start-reef|res://scenes/salt_court.tscn|--autotest=salt_starts --start=reef
+salt-start-headland|res://scenes/salt_court.tscn|--autotest=salt_starts --start=headland
+salt-start-ship|res://scenes/salt_court.tscn|--autotest=salt_starts --start=ship
+salt-start-camp|res://scenes/salt_court.tscn|--autotest=salt_starts --start=camp
+admin-1|res://scenes/salt_court.tscn|--autotest=admin --part=1/3
+admin-2|res://scenes/salt_court.tscn|--autotest=admin --part=2/3
+admin-3|res://scenes/salt_court.tscn|--autotest=admin --part=3/3
 salt-walk-1|res://scenes/salt_court.tscn|--autotest=salt_walk --part=1/3
 salt-walk-2|res://scenes/salt_court.tscn|--autotest=salt_walk --part=2/3
 salt-walk-3|res://scenes/salt_court.tscn|--autotest=salt_walk --part=3/3

@@ -1,7 +1,7 @@
 class_name StartWindow
 extends GameWindow
 ## Playtesting: choose where the Salt Court starts, and for how many players the enemy groups are made
-## (SC14). Opens at its portal, and with F5 inside. Real runs will pick one by party size, as in D40.
+## (SC14). Opens at its portal, and from the admin panel. Real runs will pick one by party size, as in D40.
 
 static var _size_picked: int = 0
 
@@ -13,20 +13,7 @@ static func show_in(tree: SceneTree) -> StartWindow:
 	if Net.is_online() and not Net.is_authority():
 		Game.announce("Only the party leader can pick the start.", Color.ORANGE)
 		return null
-	var old := tree.get_first_node_in_group(&"start_window") as StartWindow
-	if old != null:
-		old.close()
-		return null
-	var layer := CanvasLayer.new()
-	layer.layer = 20
-	tree.current_scene.add_child(layer)
-	var w := StartWindow.new()
-	w.add_to_group(&"start_window")
-	layer.add_child(w)
-	GameWindow.centre(w, Vector2(640, 0))
-	w.closed.connect(layer.queue_free)
-	w.open()
-	return w
+	return GameWindow.pop_up(tree, StartWindow.new(), Vector2(640, 0)) as StartWindow
 
 
 func _on_open() -> void:

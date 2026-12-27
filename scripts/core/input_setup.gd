@@ -43,13 +43,15 @@ const KEYS := {
 	&"look_up": [],
 	&"look_down": [],
 	&"open_menu": [],
-	&"debug_gear": [KEY_F7],
-	&"debug_runes": [KEY_F4],
-	&"debug_next_start": [KEY_F5],
-	&"debug_next_week": [KEY_F8],
-	&"debug_god_mode": [KEY_F9],
-	&"debug_damage": [KEY_F10],
-	&"debug_skip": [KEY_F11],
+	&"admin_panel": [KEY_F1],
+	# Testing actions have no keys: the admin panel does all of them. Self-playing tests still press them.
+	&"debug_gear": [],
+	&"debug_runes": [],
+	&"debug_next_start": [],
+	&"debug_next_week": [],
+	&"debug_god_mode": [],
+	&"debug_damage": [],
+	&"debug_skip": [],
 }
 
 ## Default controller layout (spec "Controller layout", A152). Xbox names; other pads map to the same spots.
@@ -117,8 +119,8 @@ const REBINDABLE: Array = [
 	[&"open_menu", "Menu"],
 ]
 
-## Keys nobody can rebind onto (S6): Esc always clears target and opens the menu; F-keys are testing keys.
-const RESERVED_KEYS: Array[int] = [KEY_ESCAPE, KEY_F4, KEY_F5, KEY_F7, KEY_F8, KEY_F9, KEY_F10, KEY_F11, KEY_F12]
+## Keys nobody can rebind onto (S6): Esc always clears target and opens the menu; F-keys are kept for testing (F1 is the admin panel).
+const RESERVED_KEYS: Array[int] = [KEY_ESCAPE, KEY_F1, KEY_F4, KEY_F5, KEY_F7, KEY_F8, KEY_F9, KEY_F10, KEY_F11, KEY_F12]
 ## Actions on sticks: their deadzone follows the deadzone setting.
 const STICK_ACTIONS: Array[StringName] = [
 	&"move_forward", &"move_back", &"move_left", &"move_right", &"look_left", &"look_right", &"look_up", &"look_down",

@@ -28,7 +28,7 @@ const RAFT_STOP: Array[int] = [0, 1, 4, 5]
 var sea_is_in: bool = true:
 	set(on):
 		sea_is_in = on
-		if boss != null:
+		if boss != null and not boss.is_dead:
 			boss.visible = on
 			boss.collision_layer = EnemyBase.LAYER_ENEMY if on else 0
 			boss.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED

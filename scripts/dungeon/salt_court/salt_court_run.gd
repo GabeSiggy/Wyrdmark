@@ -17,6 +17,8 @@ var by_id: Dictionary[StringName, BossBase] = {}
 var flooded: bool = false
 ## Set by the level: raises the sea. True = at once, for the testing key.
 var raise_sea: Callable
+## Set by the level: takes the sea out again at once (admin panel).
+var lower_sea: Callable
 ## Set by the level: which part of the dungeon this place is in.
 var area_of: Callable
 ## Set by the level: the water's height over the streets, and where you stand up once they are gone.
@@ -106,6 +108,23 @@ func flood(at_once: bool) -> void:
 		set_checkpoint(high_ground)
 
 
+## Admin panel: the sea goes out again. With all three street bosses beaten it would come straight back,
+## so whoever asks for this brings one of them back first.
+func drain() -> void:
+	flooded = false
+	lower_sea.call()
+	if STREET_BOSSES.all(func(id: StringName) -> bool: return by_id[id].is_dead):
+		for id in STREET_BOSSES:
+			by_id[id].rise_again()
+
+
+## A street boss who comes back needs dry streets.
+func reset_boss(boss: BossBase) -> void:
+	super.reset_boss(boss)
+	if boss.data.id in STREET_BOSSES and flooded:
+		drain()
+
+
 func _boss_reward(boss: BossBase) -> void:
 	set_checkpoint(entries[boss.data.id])
 	if boss.data.id == final_boss:
@@ -143,24 +162,30 @@ func skip_section() -> void:
 	if not Net.is_authority():
 		Game.announce("Only the party leader can skip.", Color.ORANGE)
 		return
-	_use_help()
-	for b in bosses:
-		if b.is_engaged and not b.is_dead:
-			b.reset_boss()
 	for k in ORDER.size():
 		var next := (_skipped_to + 1 + k) % ORDER.size()
 		if by_id[ORDER[next]].is_dead:
 			continue
 		_skipped_to = next
 		break
-	var id := ORDER[_skipped_to]
+	go_to_boss(by_id[ORDER[_skipped_to]])
+
+
+## Dahan needs the sea in. The three street bosses need it out.
+func go_to_boss(boss: BossBase) -> void:
+	_use_help()
+	_leave_fights()
+	var id := boss.data.id
+	_skipped_to = ORDER.find(id)
 	if id == &"dahan" and not flooded:
 		flood(true)
+	elif id in STREET_BOSSES and flooded:
+		drain()
 	_saved_at = id
 	set_checkpoint(entries[id])
 	for m in Party.members(get_tree()):
 		_stand_up(m)
-	Game.announce("Skipped to %s" % by_id[id].display_name, Color.ORANGE)
+	Game.announce("At %s's door" % boss.display_name, Color.ORANGE)
 
 
 func net_state() -> Dictionary:

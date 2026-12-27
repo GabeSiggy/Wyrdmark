@@ -30,6 +30,8 @@ var hud: Hud
 ## The start this run picked (D40), standing at WAY_IN.
 var starts: SaltgraveStarts
 var _way_in: Node3D
+var _rise: Tween
+var _falls: Array[Node] = []
 var rooms: Dictionary[StringName, BossRoom] = {}
 var _pack_spots: Array[Vector3] = []
 
@@ -79,6 +81,7 @@ func _start_play() -> void:
 	run.area_of = area_at
 	run.sea_height = func() -> float: return _sea.position.y
 	run.raise_sea = _raise_sea
+	run.lower_sea = _lower_sea
 	run.high_ground = Vector3(-44, -8.8, 14)
 	starts.build()
 	SaltgraveScenery.new().build_way_in(_way_in, starts.id)
@@ -102,7 +105,7 @@ func _start_play() -> void:
 	add_child(hud)
 	hud.bind(player, false)
 	run.bind(player, hud)
-	Game.announce("%s. %s\nF5 picks another start, F11 goes to the next boss." % [run.start["name"], run.start["line"]], Color(0.8, 0.9, 1.0))
+	Game.announce("%s. %s\nF1 opens the admin panel: other starts, bosses, free fly." % [run.start["name"], run.start["line"]], Color(0.8, 0.9, 1.0))
 
 
 ## Locked gates open later, so enemies may plan a way through them.
@@ -276,11 +279,22 @@ func _room_name(boss_id: StringName) -> String:
 func _raise_sea(at_once: bool) -> void:
 	flooding = true
 	var seconds := 1.0 if at_once else FLOOD_SECONDS
-	var rise := create_tween()
-	rise.tween_property(_sea, "position:y", LayoutMixes.HIGH_WATER, seconds)
-	rise.tween_callback(func() -> void: (rooms[&"dahan"] as DahanRoom).sea_is_in = true)
+	_rise = create_tween()
+	_rise.tween_property(_sea, "position:y", LayoutMixes.HIGH_WATER, seconds)
+	_rise.tween_callback(func() -> void: (rooms[&"dahan"] as DahanRoom).sea_is_in = true)
 	for a: float in [200.0, 70.0]:
 		kit.waterfall(LayoutKit.on_ring(O, RIM, a, WALL + 1.0), 24.0, 14.0, -LayoutKit.on_ring(O, 1.0, a, 0))
+		_falls.append(kit.root.get_child(-1))
+
+
+func _lower_sea() -> void:
+	flooding = false
+	_rise.kill()
+	_sea.position.y = STREET - 0.6
+	(rooms[&"dahan"] as DahanRoom).sea_is_in = false
+	for fall in _falls:
+		fall.queue_free()
+	_falls.clear()
 
 
 # ---------------------------------------------------------------- walking test

@@ -101,6 +101,11 @@ func melee_swing() -> void:
 	_act(&"swing")
 
 
+func get_up() -> void:
+	_fallen = false
+	cancel_tells()
+
+
 func cancel_tells() -> void:
 	_cool()
 	if not _fallen:

@@ -237,6 +237,13 @@ func reset_pack() -> void:
 		m.reset_enemy()
 
 
+## Everyone who fell stands up again, at home (admin panel).
+func bring_back() -> void:
+	is_cleared = false
+	for m in _members:
+		m.rise_again()
+
+
 ## Developer skip: remove the pack without a fight.
 func skip() -> void:
 	for m in _members:

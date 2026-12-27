@@ -17,6 +17,13 @@ extends Resource
 @export var gear_tier_names: Array[String] = ["White", "Green", "Blue", "Purple", "Best in slot"]
 @export var gear_tier_power: Array[float] = [0.5, 0.6, 0.75, 0.9, 1.0]
 
+@export_group("Admin panel")
+## Free fly: metres a second at speed x1, and what the speed buttons multiply it by.
+@export var fly_speed: float = 14.0
+@export var fly_speeds: Array[float] = [1.0, 3.0, 8.0]
+## How far "Kill everything near me" and "Bring back enemies near me" reach, in metres.
+@export var admin_reach: float = 40.0
+
 @export_group("Stormcaller")
 @export var max_health: float = 10000.0
 @export var max_mana: float = 200.0

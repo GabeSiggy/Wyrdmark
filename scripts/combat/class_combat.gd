@@ -576,7 +576,8 @@ func _execute(a: AbilityData, target: EnemyBase) -> void:
 		error.emit("Not enough " + _cost_word(a))
 		return
 	_pay(a)
-	cooldowns.start(a.id, a.cooldown)
+	if not Game.debug_no_cooldowns:
+		cooldowns.start(a.id, a.cooldown)
 	_last_attack_time = now()
 	var zone := zone_of(a)
 	var at := player.global_position

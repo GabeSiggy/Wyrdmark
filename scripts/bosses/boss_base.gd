@@ -212,6 +212,8 @@ func _lower_wall() -> void:
 ## Keep the player inside the sealed room. The doorway walls block walking out; this catches
 ## a player who was outside the room when the fight began, or who dashed through a wall.
 func _hold_in_arena(p: Player) -> void:
+	if p.flying:
+		return
 	if ring_seal > 0.0 and _flat(p.global_position, arena_center) > ring_seal - 0.8:
 		var in_ring := (p.global_position - arena_center).slide(Vector3.UP).normalized() * (ring_seal - 1.0)
 		p.global_position.x = arena_center.x + in_ring.x
@@ -279,7 +281,7 @@ func _process(delta: float) -> void:
 	if not is_engaged:
 		for m in Party.alive(get_tree()):
 			# Not someone on a floor above or below (the Salt Court has five).
-			if absf(m.global_position.y - arena_center.y) < SAME_FLOOR and _flat(m.global_position, arena_center) <= arena_radius * 0.75:
+			if not m.flying and absf(m.global_position.y - arena_center.y) < SAME_FLOOR and _flat(m.global_position, arena_center) <= arena_radius * 0.75:
 				engage()
 				break
 		return
@@ -376,6 +378,12 @@ func reset_boss() -> void:
 
 func _on_reset() -> void:
 	pass
+
+
+## Also brings back a boss that was beaten or skipped (admin panel, AP5).
+func rise_again() -> void:
+	super.rise_again()
+	reset_boss()
 
 
 func _die() -> void:

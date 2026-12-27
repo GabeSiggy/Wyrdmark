@@ -219,6 +219,11 @@ func fall_down() -> float:
 	return 0.0
 
 
+## Undo fall_down().
+func get_up() -> void:
+	pass
+
+
 ## Hit reaction (game feel spec G2): freeze for a moment and swell slightly, then carry on.
 func hit_react(freeze_seconds: float, pop: float) -> void:
 	if not is_inside_tree():

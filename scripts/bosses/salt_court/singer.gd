@@ -154,21 +154,10 @@ func _round_the_edge() -> Vector3:
 	return (round_it + pull).normalized() * choir.f("high_speed")
 
 
-func _after_death() -> void:
-	if is_dead:
-		super._after_death()
-
-
 ## After a wipe the whole choir stands again.
 func rise_again() -> void:
-	is_dead = false
-	visible = true
-	process_mode = Node.PROCESS_MODE_INHERIT
-	collision_layer = LAYER_ENEMY
-	scale = Vector3.ONE
-	_name_label.visible = true
+	super.rise_again()
 	_strike_in = randf_range(1.5, 3.5)
-	reset_enemy()
 	if model != null:
 		model.play_tell(&"hush")
 	face_toward(choir.arena_center)

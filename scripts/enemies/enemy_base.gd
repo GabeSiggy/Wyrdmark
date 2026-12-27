@@ -416,8 +416,31 @@ func _die() -> void:
 	tw.tween_callback(_after_death)
 
 
+## Admin panel: dead at once, whatever shields it has (AP4).
+func kill() -> void:
+	if is_dead or is_puppet():
+		return
+	health = 0.0
+	_die()
+
+
+## Back on its feet at full health, at home and calm.
+func rise_again() -> void:
+	is_dead = false
+	visible = true
+	process_mode = Node.PROCESS_MODE_INHERIT
+	collision_layer = LAYER_ENEMY
+	scale = Vector3.ONE
+	_name_label.visible = true
+	if model != null:
+		model.get_up()
+	reset_enemy()
+
+
 ## Trash and bosses stay as corpses until reset; dummies override this.
 func _after_death() -> void:
+	if not is_dead:
+		return
 	visible = false
 	process_mode = Node.PROCESS_MODE_DISABLED
 

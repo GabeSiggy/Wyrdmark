@@ -43,6 +43,9 @@ var nearby_interactable: Interactable = null
 var camera_yaw: float = 0.0
 var camera_pitch: float = -0.3
 var zoom: float = 8.0
+## Admin panel: flying through walls, unseen by enemies that aren't fighting yet (AP2).
+var flying: bool = false
+var fly_speed: float = 1.0
 var mouselook: bool = false
 ## Left mouse was pressed on the world (not on a window) and is still down. With the right button
 ## also held, the character runs forward (settings spec S21).
@@ -223,7 +226,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var mm := event as InputEventMouseMotion
 		camera_yaw -= mm.relative.x * Settings.mouse_turn_per_pixel()
 		_pitch_by_mouse(mm)
-	elif event.is_action_pressed(&"rest"):
+	elif event.is_action_pressed(&"rest") and not flying:
 		start_rest()
 	elif event.is_action_pressed(&"interact"):
 		if nearby_interactable != null and is_instance_valid(nearby_interactable) and not is_dead:
@@ -410,7 +413,29 @@ func can_move() -> bool:
 
 # ---------------------------------------------------------------- movement
 
+## Admin panel, free fly (AP2): through walls, toward where the camera looks. Jump goes up, rest goes down.
+func _fly(delta: float) -> void:
+	rotation.y = camera_yaw
+	velocity = Vector3.ZERO
+	external_velocity = Vector3.ZERO
+	_air_lock = Vector3.ZERO
+	_dash_remaining = 0.0
+	_haul_height = INF
+	cancel_pull()
+	stop_drift()
+	var input := move_input() if not is_dead else Vector2.ZERO
+	var dir := Basis.from_euler(Vector3(camera_pitch, camera_yaw, 0.0)) * Vector3(input.x, 0.0, input.y)
+	if not _keys_are_taken() and not is_dead:
+		dir.y += Input.get_axis(&"rest", &"jump")
+	global_position += dir.limit_length(1.0) * tuning.fly_speed * fly_speed * delta
+	is_moving = false
+	water_seconds = 0.0
+
+
 func _physics_process(delta: float) -> void:
+	if flying:
+		_fly(delta)
+		return
 	# Turn the character to face where the camera looks (action-MMO style, A/D strafe).
 	rotation.y = camera_yaw
 	var input := Vector2.ZERO

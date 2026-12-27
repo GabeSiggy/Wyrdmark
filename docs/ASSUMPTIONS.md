@@ -492,3 +492,11 @@ These replace the slot parts of A160 and A169.
 | A359 | What Low and Medium give up, and that a new player starts on High unless the graphics are part of the processor. Never tried on a real graphics card. | `data/graphics/*.tres`, `scripts/core/graphics.gd` | New |
 | A360 | Lamps cast no shadows of cloth and leaves; the sun does. | `scripts/scenery/scenery.gd` | New |
 | A361 | The limits on separate scenery meshes went up (Hawmoor 220 to 240, yard 60 to 90, Saltgrave 900 to 950), because big scenery is now cut into blocks. | `tests/scenery_shots.json` | Changed |
+
+## The Salt Court and the admin panel (2026-12-27)
+
+| ID | Assumption | Where | Kind |
+| --- | --- | --- | --- |
+| A362 | Playing alone with bigger enemy groups changes only how many enemies there are. Their health and damage, and the bosses, stay those of one player. | `Game.pretend_party`, `scripts/dungeon/pack.gd` | New |
+| A363 | F1 opens the admin panel, the old testing keys are gone, and enemies don't notice you while you fly. | `scripts/ui/admin_panel.gd`, `specs/admin-panel/spec.md` | New |
+| A364 | An enemy killed from the panel counts as a real win: loot, weekly goals and gates. | `EnemyBase.kill()` | New |
