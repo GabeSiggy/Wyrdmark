@@ -22,7 +22,8 @@ var turned: float = 0.0
 var locked: float = 0.0
 ## The plate: seconds until it comes back up.
 var plate_down: float = 0.0
-var _haze: MeshInstance3D
+const HAZE_LAYERS := 5
+var _haze: Node3D
 var _haze_mat: StandardMaterial3D
 var _teeth: Node3D
 var _wheel: Node3D
@@ -36,12 +37,18 @@ func build(kit: LayoutKit) -> void:
 	water = WaterZone.place(self, Vector3.ZERO, Vector3(WIDE, 0, LONG), -0.6)
 	water.depth = 3.0
 	water.foam = 0.4
-	_haze = MeshInstance3D.new()
-	_haze.mesh = CharacterModel.box(Vector3(WIDE - 0.4, 3.6, LONG - 0.4))
+	_haze = Node3D.new()
 	_haze_mat = Fx._material(FOUL, true, 0.0)
-	_haze.material_override = _haze_mat
-	_haze.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_haze.position.y = 1.85
+	_haze_mat.proximity_fade_enabled = true
+	_haze_mat.proximity_fade_distance = 1.5
+	# Boxes in boxes, so the cloud thins out towards its edge instead of ending in a wall.
+	for i in HAZE_LAYERS:
+		var layer := MeshInstance3D.new()
+		layer.mesh = CharacterModel.box(Vector3(WIDE - 0.4 - i * 1.6, 3.6 - i * 0.6, LONG - 0.4 - i * 1.6))
+		layer.material_override = _haze_mat
+		layer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		layer.position.y = 1.85 - i * 0.3
+		_haze.add_child(layer)
 	add_child(_haze)
 	_build_teeth()
 	_build_wheel()
@@ -127,7 +134,7 @@ func slip() -> void:
 func _process(delta: float) -> void:
 	var full := clampf(air / maxf(air_safe, 1.0), 0.0, 1.6)
 	_haze.visible = full > 0.15 and not is_wet
-	_haze_mat.albedo_color.a = 0.13 * clampf(full, 0.0, 1.6)
+	_haze_mat.albedo_color.a = 0.13 / HAZE_LAYERS * 1.6 * clampf(full, 0.0, 1.6)
 	_teeth.position.y = move_toward(_teeth.position.y, 0.0 if is_wet else -1.6, 1.7 * delta)
 	_slip = maxf(_slip - delta, 0.0)
 	var jerk := sin(clampf((1.1 - _slip) / 0.5, 0.0, 1.0) * PI) * 0.12 if _slip > 0.0 else 0.0

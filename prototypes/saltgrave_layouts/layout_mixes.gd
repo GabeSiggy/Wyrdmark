@@ -19,6 +19,15 @@ const TOLL_YARD := Vector3(-56, -14, 56)
 const HALL_ROOF := Vector3(58, -6.5, -50)
 const STEPS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 const VIOLET := Color(0.8, 0.5, 1.0)
+## The Great Cistern (layout LY3): a hall 49 by 35 metres and 16 high, by its squares. A causeway crosses
+## it at the height of the upper drains, and its floor is level with the lower ones.
+const CISTERN := Rect2i(-6, 8, 7, 5)
+const CISTERN_HIGH := 15.8
+## Storeys of the city's houses (LY1). Every one is a finished piece ChatGPT can swap: tenement_4 and so on.
+const STOREYS: Array[int] = [4, 6, 8]
+const STOREY := 3.6
+## House fronts stand this far into the alley, so 7 metres of street become 5.6 (LY2).
+const FRONT := 0.7
 
 var kit: LayoutKit
 ## Floors below the streets, kept apart so the map can draw them on their own.
@@ -33,6 +42,12 @@ var _holes: Array[Vector2i] = []
 var _tall: Dictionary[Vector2i, float] = {}
 var _bed: float = BED
 var _mega: bool = false
+## The smugglers' tunnel comes out in the cistern (SC14). Only with the cave start.
+var tunnel: bool = false
+## How far the sea wall moved out from the first shape (LY6).
+var grown: float = 0.0
+## Small squares where alleys meet: room for a fight.
+var courts: Array[Vector3] = []
 
 
 func _init(p_kit: LayoutKit) -> void:
@@ -71,15 +86,15 @@ func plan_undercity(mega: bool = false) -> void:
 
 ## The drains as part 1 of the mega dungeon: in from the beach, two boss halls, out by the well.
 func _plan_mega() -> void:
-	for l: Array in [[1, 16, 1, 12], [1, 12, 0, 12], [0, 12, 0, 11], [-1, 5, -1, 7], [8, -6, 8, 5], [8, 5, -3, 5], [5, 0, 8, 0], [5, 3, 8, 3], [5, 3, 5, 5],
+	for l: Array in [[1, 16 + int(grown / CELL), 1, 12], [-1, 5, -1, 7], [8, -6, 8, 5], [8, 5, -3, 5], [5, 0, 8, 0], [5, 3, 8, 3], [5, 3, 5, 5],
 			[8, -6, -2, -6], [3, -6, 3, -9], [3, -9, 6, -9], [-2, -6, -2, -9], [-2, -9, -8, -9], [9, -3, 9, -3], [-5, -9, -5, -7]]:
 		_carve(l[0], l[1], l[2], l[3], UPPER)
-	_carve_room(-2, 8, 0, 10, UPPER)
 	# The long way to the Drainwarden, whose hall is out under the sea.
-	_carve(8, -3, 17, -3, UPPER)
-	for l: Array in [[-5, 0, -8, 0], [-8, -5, -8, 5], [-8, 5, -7, 5], [-9, -3, -9, -3], [-5, 3, -8, 3], [-9, 3, -10, 3]]:
+	_carve(8, -3, 17 + int(grown / CELL), -3, UPPER)
+	for l: Array in [[-5, 0, -8, 0], [-8, -5, -8, 5], [-8, 5, -7, 5], [-9, -3, -9, -3], [-5, 3, -8, 3], [-9, 3, -10, 3], [-7, 9, -8, 9], [-8, 9, -8, 6]]:
 		_carve(l[0], l[1], l[2], l[3], LOWER)
-	_hall(-13, -5, -10, -2, LOWER, 12.0)
+	_hall(-13, -5, -10, -2, LOWER, CISTERN_HIGH)
+	_hall(CISTERN.position.x, CISTERN.position.y, CISTERN.end.x - 1, CISTERN.end.y - 1, LOWER, CISTERN_HIGH)
 	_slope(Vector2i(-4, 5), Vector2i(-1, 0), UPPER, LOWER)
 	_slope(Vector2i(-8, -8), Vector2i(0, 1), UPPER, LOWER)
 
@@ -93,26 +108,26 @@ func _hall(x0: int, z0: int, x1: int, z1: int, y: float, high: float) -> void:
 
 ## From a pit on the beach, under the sea wall, to the first square of the drains.
 func way_in_from_the_beach() -> void:
-	var top := Vector3(7, 0, 160)
-	var foot := Vector3(7, UPPER, 117)
+	var top := Vector3(7, 0, 160 + grown)
+	var foot := Vector3(7, UPPER, 117 + grown)
 	kit.stairs(top, foot, CELL, 1.2)
-	kit.deck(Vector3(7, UPPER, 116), Vector2(CELL, 3), 0, 1.0)
+	kit.deck(Vector3(7, UPPER, 116 + grown), Vector2(CELL, 3), 0, 1.0)
 	for x: float in [3.5, 10.5]:
 		var n := 9
 		for i in n:
 			var a := top.lerp(foot, float(i) / n)
 			var b := top.lerp(foot, float(i + 1) / n)
-			var high := minf(a.y + 6.0, 0.9 if b.z > 147.0 else -2.9) - b.y
+			var high := minf(a.y + 6.0, 0.9 if b.z > 147.0 + grown else -2.9) - b.y
 			kit.wall(Vector3(x, b.y, a.z), Vector3(x, b.y, b.z), high, 0.8)
-			if b.z <= 147.0 and x < 5.0:
+			if b.z <= 147.0 + grown and x < 5.0:
 				_lid(Vector3(3.5, minf(a.y + 6.0, -2.9), b.z), Vector2(CELL, a.z - b.z))
-	_lid(Vector3(3.5, UPPER + HALL, 114.5), Vector2(CELL, 3))
+	_lid(Vector3(3.5, UPPER + HALL, 114.5 + grown), Vector2(CELL, 3))
 	for x: float in [3.5, 10.5]:
-		kit.wall(Vector3(x, UPPER, 117.2), Vector3(x, UPPER, 115.4), HALL, 0.8)
-	kit.lamp(Vector3(9.6, -0.1, 161.5))
-	kit.arch(Vector3(7, -6.9, 146.0), 0, 5.4, 1.4)
+		kit.wall(Vector3(x, UPPER, 117.2 + grown), Vector3(x, UPPER, 115.4 + grown), HALL, 0.8)
+	kit.lamp(Vector3(9.6, -0.1, 161.5 + grown))
+	kit.arch(Vector3(7, -6.9, 146.0 + grown), 0, 5.4, 1.4)
 	for z: float in [138.0, 126.0]:
-		kit.lamp(Vector3(4.4, top.lerp(foot, inverse_lerp(160.0, 117.0, z)).y, z), LayoutKit.LAMP, 4.5, 16.0)
+		kit.lamp(Vector3(4.4, top.lerp(foot, inverse_lerp(160.0, 117.0, z)).y, z + grown), LayoutKit.LAMP, 4.5, 16.0)
 
 
 func _lid(corner: Vector3, size: Vector2) -> void:
@@ -160,14 +175,15 @@ func bed_with_holes(rim: float, level: float = BED, wet: bool = true) -> void:
 	var water := SurfaceTool.new()
 	water.begin(Mesh.PRIMITIVE_TRIANGLES)
 	kit.ring(Vector3.ZERO, 26.0, 37.0, 0, 360, _bed - 0.02, _bed - 0.02, 1.0, stuff)
-	for z in range(-16, 17):
+	var last_x := ceili(rim / CELL) + 1
+	for z in range(-last_x, last_x + 1):
 		var start := 999
-		for x in range(-17, 18):
+		for x in range(-last_x, last_x + 1):
 			var near := Vector2(maxf(absf(x) - 0.5, 0), maxf(absf(z) - 0.5, 0)).length() * CELL
-			var solid := near < rim and near > 26.5 and not Vector2i(x, z) in _holes
+			var solid := near < rim and near > 26.5 and not Vector2i(x, z) in _holes and not (_mega and in_shipyard(Vector2(x, z) * CELL))
 			if solid and start == 999:
 				start = x
-			if start != 999 and (not solid or x == 17):
+			if start != 999 and (not solid or x == last_x):
 				var last := x - 1 if not solid else x
 				var wide := (last - start + 1) * CELL
 				kit.deck(Vector3((start + last) * 0.5 * CELL, _bed, z * CELL), Vector2(wide, CELL), 0, 1.0, stuff)
@@ -234,9 +250,19 @@ func build_undercity() -> void:
 				continue
 			var out := Vector3(d.x, 0, d.y)
 			var bottom := y
-			if n in _cells:
+			if _tall.has(c) and _cells.get(n, y) > y + 1.0:
+				# A door high up in the hall's wall: closed under it too.
+				var sill := Vector3(at.x, y, at.z) + out * h
+				var wide := out.cross(Vector3.UP) * h
+				kit.wall(sill + wide, sill - wide, _cells[n] - y - 0.05, 0.8, 1 if (-2.0 * wide).cross(Vector3.UP).dot(out) < 0.0 else 2)
+				bottom = _cells[n] + HALL - 0.2
+			elif tunnel and c == Vector2i(0, 9) and n == Vector2i(1, 9):
+				for z: float in [-3.0, 3.0]:
+					kit.wall(at + Vector3(h, 0, z - 0.6), at + Vector3(h, 0, z + 0.6), 4.8, 0.8)
+				bottom = y + 4.6
+			elif n in _cells:
 				bottom = y + (over if high > over else HALL) - 0.2
-			elif n == Vector2i(1, 17) or n == Vector2i(18, -3):
+			elif n == Vector2i(1, 17 + int(grown / CELL)) or n == Vector2i(18 + int(grown / CELL), -3):
 				continue
 			elif _is_well_door(c, n):
 				_well_door(c, n, y)
@@ -263,15 +289,15 @@ func build_undercity() -> void:
 
 
 func _dress_halls() -> void:
+	_dress_cistern()
 	var larder := Vector3(-11.5 * CELL, LOWER, -3.5 * CELL)
 	kit.boss(larder, 12.5, 3.4, Color(0.8, 0.45, 1.0))
 	for a: float in [45.0, 135.0, 225.0, 315.0]:
-		Props.pillar(kit.s, LayoutKit.on_ring(larder, 16.0, a, LOWER), 12.0, 1.0, LayoutKit.STONE)
+		Props.pillar(kit.s, LayoutKit.on_ring(larder, 16.0, a, LOWER), CISTERN_HIGH, 1.3, LayoutKit.STONE)
 	for i in 8:
-		Props.hanging(kit.s, LayoutKit.on_ring(larder, 8.0, i * 45.0, LOWER + 12.0), 5.0, 9, 1.2, LayoutKit.WEED)
+		Props.hanging(kit.s, LayoutKit.on_ring(larder, 8.0, i * 45.0, LOWER + CISTERN_HIGH), 7.0, 9, 1.2, LayoutKit.WEED)
 	for p: Vector3 in [larder + Vector3(-11, 0, 9), larder + Vector3(9, 0, -11), larder + Vector3(-11, 0, -9)]:
 		kit.lamp(p, VIOLET, 5.0, 19.0)
-	kit.pool(spot(Vector2i(-1, 9), UPPER + 0.25), Vector2(21, 21), false)
 
 
 func _is_well_door(c: Vector2i, n: Vector2i) -> bool:
@@ -329,6 +355,115 @@ func _dress(c: Vector2i, at: Vector3) -> void:
 var _maze: AStarGrid2D
 
 
+## The causeway across the cistern, its pillars, the stair to its floor, and the drowned king at its end.
+func _dress_cistern() -> void:
+	var s := kit.s
+	var c := CELL
+	kit.deck(Vector3(-0.5 * c, UPPER, 12 * c), Vector2(2 * c, c), 0, 1.4)
+	kit.deck(Vector3(-c, UPPER, 9.5 * c), Vector2(c, 4 * c), 0, 1.4)
+	kit.rail(Vector3(3.5, UPPER, 80.7), Vector3(-3.4, UPPER, 80.7))
+	for x: float in [-3.7, -10.3]:
+		kit.rail(Vector3(x, UPPER, 80.5), Vector3(x, UPPER, 52.9))
+	kit.stairs(Vector3(-10.5, UPPER, 84), Vector3(-30, LOWER, 84), 6.0, 1.4)
+	kit.rail(Vector3(-10.6, UPPER, 81.2), Vector3(-29, LOWER + 0.4, 81.2))
+	for z: float in [57.0, 67.0, 77.0]:
+		for x: float in [-3.9, -10.1]:
+			_great_pillar(Vector3(x, LOWER, z), UPPER - LOWER - 1.2)
+	for p: Vector2 in [Vector2(-20, 58), Vector2(-20, 70), Vector2(-31, 58), Vector2(-31, 70), Vector2(-41, 80), Vector2(-41, 57)]:
+		_great_pillar(Vector3(p.x, LOWER, p.y), CISTERN_HIGH)
+	Props.statue(s, Vector3(-42, LOWER, 71.5), 90, 12.5, LayoutKit.STONE.lightened(0.05))
+	Scenery.block_round(kit.root, 2.6, 12.0, Vector3(-42, LOWER, 71.5))
+	kit.pool(Vector3(-21, LOWER + 0.22, 66.5), Vector2(49, 28), false)
+	kit.waterfall(Vector3(-25.5, -16.8, 64), 4.0, 15.6, Vector3(1, 0, 0))
+	for p: Vector3 in [Vector3(-9.4, UPPER, 86.5), Vector3(-4.6, UPPER, 54), Vector3(-9.4, UPPER, 66)]:
+		kit.lamp(p, LayoutKit.LAMP, 5.0, 20.0)
+	for p: Vector3 in [Vector3(-37, LOWER, 67), Vector3(-37, LOWER, 77), Vector3(-15, LOWER, 60), Vector3(1.5, LOWER, 58)]:
+		kit.lamp(p, VIOLET, 6.0, 22.0)
+	for i in 7:
+		Props.hanging(s, Vector3(-40 + i * 6.5, LOWER + CISTERN_HIGH, 62 + (i % 3) * 7.0), 5.0, 9, 1.6, LayoutKit.WEED)
+
+
+func _great_pillar(at: Vector3, high: float) -> void:
+	Props.pillar(kit.s, at, high, 1.2, LayoutKit.STONE)
+	Scenery.block_round(kit.root, 1.2, high, at)
+
+
+## The smugglers' tunnel (SC14): from the back of their cave, round outside the sea wall and under it,
+## down to the floor of the cistern.
+const TUNNEL: Array[Vector3] = [Vector3(41, 0, 160.5), Vector3(86, -16, 150), Vector3(66, -22, 140), Vector3(8.6, LOWER, 63)]
+const TUNNEL_WIDE := 5.0
+const TUNNEL_MOUTH := Rect2(34, 148, 34, 20)
+const TUNNEL_HIGH := 4.4
+const TURN_ROOM := 4.2
+
+
+func dig_tunnel() -> void:
+	_tunnel_run(Vector3(41, 0, 165), TUNNEL[0] + Vector3(0, 0, 3.4))
+	for i in TUNNEL.size():
+		var here := TUNNEL[i]
+		var back := Vector3(41, 0, 165) if i == 0 else TUNNEL[i - 1]
+		var on := Vector3(0, LOWER, 63) if i == TUNNEL.size() - 1 else TUNNEL[i + 1]
+		_turn_room(here, _flat_way(here, back), _flat_way(here, on))
+		if i < TUNNEL.size() - 1:
+			_tunnel_run(here + _flat_way(here, on) * 3.4, on - _flat_way(here, on) * 3.4)
+	_tunnel_run(TUNNEL[-1] - Vector3(3.4, 0, 0), Vector3(3.3, LOWER, 63))
+	# Rocks over the stretch that is not yet deep enough to lie under the sea.
+	for i in 16:
+		var p := TUNNEL[0].lerp(TUNNEL[1], i / 26.0) + Vector3(0, TUNNEL_HIGH + 0.6, 0)
+		for side: float in [-4.6, 0.0, 4.6]:
+			Props.boulder(kit.s, p + Vector3(side * 0.25, -absf(side) * 0.5, side), Vector3(4.6, 2.6, 4.6), i * 47.0 + side * 9.0)
+
+
+static func _flat_way(a: Vector3, b: Vector3) -> Vector3:
+	return Vector3(b.x - a.x, 0, b.z - a.z).normalized()
+
+
+## One straight stretch, sloping or level, with rough walls, a roof, props and a lantern now and then.
+func _tunnel_run(a: Vector3, b: Vector3) -> void:
+	var side := _flat_way(a, b).cross(Vector3.UP) * TUNNEL_WIDE * 0.5
+	if is_equal_approx(a.y, b.y):
+		kit._solid([a - side, a + side, b + side, b - side] as Array[Vector3], 1.0)
+		kit._steps(a - side, a + side, b - side, b + side, 1.0, LayoutKit.STREET, false)
+	else:
+		kit.stairs(a, b, TUNNEL_WIDE, 1.0, LayoutKit.STREET)
+	var n := maxi(1, ceili(a.distance_to(b) / 5.0))
+	for i in n:
+		var p := a.lerp(b, float(i) / n)
+		var q := a.lerp(b, float(i + 1) / n)
+		var low := minf(p.y, q.y)
+		var high := absf(p.y - q.y) + TUNNEL_HIGH
+		for f: float in [-1.0, 1.0]:
+			kit.wall(Vector3(p.x, low, p.z) + side * f, Vector3(q.x, low, q.z) + side * f, high, 0.8)
+		var up := Vector3(0, TUNNEL_HIGH, 0)
+		_roof(p - side + up, p + side + up, q + side + up, q - side + up)
+		if i > 0:
+			for f: float in [-0.9, 0.9]:
+				kit.s.box(Vector3(0.3, TUNNEL_HIGH, 0.3), p + side * f + Vector3(0, TUNNEL_HIGH * 0.5, 0), LayoutKit.WOOD)
+			kit.s.tube([p - side + up * 0.95, p + side + up * 0.95], 0.2, 0.2, LayoutKit.WOOD, 5)
+		if i % 3 == 1:
+			kit.lamp(p + side * 0.75, Color(1.0, 0.72, 0.4), 3.2, 13.0)
+
+
+func _roof(a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
+	kit._solid([a + Vector3.UP, b + Vector3.UP, c + Vector3.UP, d + Vector3.UP] as Array[Vector3], 1.0)
+	kit.s.quad(a, b, c, d, LayoutKit.STONE.darkened(0.45))
+	kit.s.quad(d, c, b, a, LayoutKit.STONE.darkened(0.45))
+
+
+## A round place where the tunnel turns, open towards `one` and `two`.
+func _turn_room(at: Vector3, one: Vector3, two: Vector3) -> void:
+	kit.disc(at + Vector3(0, 0.01, 0), TURN_ROOM + 0.6, 1.0, LayoutKit.STREET, 16)
+	for i in 30:
+		var a := i * 12.0
+		var out := LayoutKit.on_ring(Vector3.ZERO, 1.0, a + 6.0, 0.0)
+		if maxf(out.dot(one), out.dot(two)) < cos(asin(TUNNEL_WIDE * 0.5 / TURN_ROOM)):
+			kit.ring_wall(at, TURN_ROOM, a, a + 12.0, at.y, at.y + TUNNEL_HIGH + 0.4, true, 5.0)
+	var r := TURN_ROOM + 1.0
+	var up := at + Vector3(0, TUNNEL_HIGH + 0.3, 0)
+	_roof(up + Vector3(-r, 0, -r), up + Vector3(r, 0, -r), up + Vector3(r, 0, r), up + Vector3(-r, 0, r))
+	Props.crate(kit.s, at - (one + two).normalized() * 2.9 if one.dot(two) > -0.95 else at + one.cross(Vector3.UP) * 3.0, 1.0, 20.0)
+
+
 ## Squares that already hold something: ring street, harbour, choir, market, bells, chapel, stairs.
 static func taken(p: Vector2) -> bool:
 	var r := p.length()
@@ -352,8 +487,8 @@ func build_alleys(mega: bool = false) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 29
 	var free: Dictionary[Vector2i, bool] = {}
-	for x in range(-14, 15):
-		for z in range(-14, 15):
+	for x in range(-_reach(), _reach() + 1):
+		for z in range(-_reach(), _reach() + 1):
 			if not _taken_here(Vector2(x, z) * CELL):
 				free[Vector2i(x, z)] = true
 	var nodes: Array[Vector2i] = []
@@ -380,15 +515,19 @@ func build_alleys(mega: bool = false) -> void:
 			open[here + way * 2] = true
 			trail.append(here + way * 2)
 	# Loops, so a wrong turn rarely means walking all the way back.
+	# The big city has fewer, so its houses stand in rows and the alleys stay a maze (LY2).
+	var loops := 0.15 if mega else 0.3
 	for c in free:
-		if not c in open and posmod(c.x + c.y, 2) == 1 and rng.randf() < 0.3:
+		if not c in open and posmod(c.x + c.y, 2) == 1 and rng.randf() < loops:
 			open[c] = true
+	if mega:
+		_open_courts(nodes, free, open)
 	_maze = AStarGrid2D.new()
-	_maze.region = Rect2i(-20, -20, 41, 41)
+	_maze.region = Rect2i(-_reach() - 3, -_reach() - 3, _reach() * 2 + 7, _reach() * 2 + 7)
 	_maze.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
 	_maze.update()
-	for x in range(-20, 21):
-		for z in range(-20, 21):
+	for x in range(-_reach() - 3, _reach() + 4):
+		for z in range(-_reach() - 3, _reach() + 4):
 			_maze.set_point_solid(Vector2i(x, z), not Vector2i(x, z) in open)
 	for c in free:
 		if c in open:
@@ -397,6 +536,9 @@ func build_alleys(mega: bool = false) -> void:
 		var seen := false
 		for d in STEPS:
 			seen = seen or c + d in open or not c + d in free
+		if mega:
+			_tenement(c, open, free, seen, rng)
+			continue
 		var tall := rng.randf_range(-7.0, -1.5) + (1.5 if Vector2(c).length() * CELL > 76.0 else 0.0)
 		var low := _under_planks(spot(c, 0.0))
 		if low < 90.0:
@@ -405,6 +547,112 @@ func build_alleys(mega: bool = false) -> void:
 			kit.house(spot(c, BED), Vector2(CELL + 0.1, CELL + 0.1), 0, tall, true, rng.randf_range(1.6, 3.2) if rng.randf() < 0.6 else 0.0)
 		else:
 			kit.deck(spot(c, tall), Vector2(CELL, CELL), 0, tall - BED)
+
+
+## Three by three squares cleared where the alleys leave room for it, well apart (LY2).
+func _open_courts(nodes: Array[Vector2i], free: Dictionary[Vector2i, bool], open: Dictionary[Vector2i, bool]) -> void:
+	for n in nodes:
+		var fits := courts.all(func(p: Vector3) -> bool: return p.distance_to(spot(n, street())) > 45.0)
+		for x in range(-1, 2):
+			for z in range(-1, 2):
+				fits = fits and n + Vector2i(x, z) in free and _under_planks(spot(n + Vector2i(x, z), 0.0)) > 90.0
+		if not fits:
+			continue
+		courts.append(spot(n, street()))
+		for x in range(-1, 2):
+			for z in range(-1, 2):
+				open[n + Vector2i(x, z)] = true
+
+
+## One of the city's tall houses (LY1). Under the plank ways they end below the planks, so part 3 has its roofs.
+func _tenement(c: Vector2i, open: Dictionary[Vector2i, bool], free: Dictionary[Vector2i, bool], seen: bool, rng: RandomNumberGenerator) -> void:
+	# Neighbours differ a little in width, so their fronts never lie in one plane.
+	var wide := CELL + FRONT * 2.0 * (0.9 if posmod(c.x + c.y, 2) == 0 else 1.1)
+	var low := _under_planks(spot(c, 0.0))
+	if low < 90.0:
+		kit.house(spot(c, BED), Vector2(CELL + 0.1, CELL + 0.1), 0, minf(-3.0, low - 1.2))
+		return
+	var far := Vector2(c).length() * CELL > 80.0
+	var storeys := STOREYS[mini(rng.randi() % 3 + (1 if far else 0), 2)]
+	var fronts: Array[int] = []
+	var ways: Array[Vector2i] = [Vector2i(0, 1), Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, 0)]
+	for f in 4:
+		if c + ways[f] in open or not c + ways[f] in free:
+			fronts.append(f)
+	var roof := BED + storeys * STOREY
+	_hides(spot(c, BED), wide - 0.3, storeys * STOREY)
+	if not ArtSlot.has_prop("tenement_%d" % storeys):
+		_rough_tenement(spot(c, BED), wide, storeys, fronts, seen, rng)
+		return
+	kit._solid(_square(spot(c, roof), wide), storeys * STOREY)
+	var place := Node3D.new()
+	kit.root.add_child(place)
+	place.position = spot(c, BED)
+	place.rotation.y = (fronts[0] if not fronts.is_empty() else 0) * PI * 0.5
+	place.scale = Vector3(wide / (CELL + FRONT * 2.0), 1, wide / (CELL + FRONT * 2.0))
+	ArtSlot.prop(place, "tenement_%d" % storeys, Callable())
+
+
+## Stone below, a timber storey leaning out on top, a steep roof. Narrow windows, few of them lit.
+func _rough_tenement(at: Vector3, wide: float, storeys: int, fronts: Array[int], lit: bool, rng: RandomNumberGenerator) -> void:
+	var s := kit.s
+	var high := storeys * STOREY
+	kit.slab(_square(at + Vector3(0, high, 0), wide), high, LayoutKit.STONE, true, false)
+	s.begin(at, 0.0)
+	var wood := LayoutKit.WOOD.lightened(rng.randf_range(-0.04, 0.08))
+	s.box(Vector3(wide + 1.0, STOREY - 0.4, wide + 1.0), Vector3(0, high - STOREY * 0.5, 0), wood)
+	s.box(Vector3(wide + 1.3, 0.35, wide + 1.3), Vector3(0, high - STOREY + 0.1, 0), wood.darkened(0.35))
+	s.begin(Vector3(0, high - 0.1, 0), 90.0 if rng.randf() < 0.5 else 0.0)
+	Props.gable_roof(s, Vector3.ZERO, Vector3(wide + 1.8, rng.randf_range(4.8, 7.5), wide + 1.6), Color(0.2, 0.23, 0.27), false)
+	s.end()
+	s.cyl(0.55, 0.42, 7.5, Vector3(wide * 0.28, high, wide * rng.randf_range(-0.3, 0.3)), LayoutKit.STONE.darkened(0.2), 8)
+	for f in fronts:
+		s.begin(Vector3.ZERO, f * 90.0)
+		var face := wide * 0.5
+		var top := high - STOREY
+		Props.block_wall(s, Vector3(-face, 0, face + 0.03), Vector3(face, 0, face + 0.03), top, Vector3(0, 0, 1), LayoutKit.STONE, 0.0)
+		for side: float in [-1.0, 1.0]:
+			s.box(Vector3(1.1, top * 0.55, 0.9), Vector3(side * (face - 0.5), top * 0.275, face + 0.1), LayoutKit.STONE.darkened(0.08), Vector3.ZERO, Vector2(0.75, 0.25))
+			for k in 2:
+				s.box(Vector3(0.3, STOREY - 0.5, 0.12), Vector3(side * (0.9 + k * 2.4), high - STOREY * 0.5, face + 0.55), wood.darkened(0.4))
+		s.box(Vector3(1.5, 2.5, 0.2), Vector3(0, 1.25, face), Color(0.03, 0.04, 0.05))
+		s.box(Vector3(2.1, 0.5, 0.5), Vector3(0, 2.7, face + 0.05), LayoutKit.STONE.lightened(0.05))
+		for row in range(1, storeys):
+			for x: float in [-2.2, 0.0, 2.2]:
+				if rng.randf() < 0.4:
+					continue
+				var y := row * STOREY + 1.7
+				var out := face + (0.5 if row == storeys - 1 else 0.02)
+				s.box(Vector3(0.62, 1.7, 0.12), Vector3(x, y, out), Color(0.03, 0.04, 0.05))
+				s.box(Vector3(0.95, 0.22, 0.35), Vector3(x, y - 0.95, out + 0.05), LayoutKit.STONE.lightened(0.04))
+				if lit and rng.randf() < 0.16:
+					s.layer = Sculpt.Layer.GLOW
+					s.box(Vector3(0.46, 1.5, 0.05), Vector3(x, y, out + 0.06), Color(0.16, 0.32, 0.36))
+					s.layer = Sculpt.Layer.SOLID
+		if rng.randf() < 0.5:
+			Props.hanging(s, Vector3(rng.randf_range(-1.5, 1.5), top, face + 0.15), 4.0, 9, 1.8, LayoutKit.WEED)
+		s.end()
+	s.end()
+
+
+## What stands behind a tall house isn't drawn: a box for the engine's occlusion culling.
+func _hides(foot: Vector3, wide: float, high: float) -> void:
+	var box := BoxOccluder3D.new()
+	box.size = Vector3(wide, high, wide)
+	var it := OccluderInstance3D.new()
+	it.occluder = box
+	kit.root.add_child(it)
+	it.position = foot + Vector3(0, high * 0.5, 0)
+
+
+static func _square(at: Vector3, wide: float) -> Array[Vector3]:
+	var h := wide * 0.5
+	return [at + Vector3(-h, 0, -h), at + Vector3(h, 0, -h), at + Vector3(h, 0, h), at + Vector3(-h, 0, h)] as Array[Vector3]
+
+
+## The last square an alley can reach, counted from the middle.
+func _reach() -> int:
+	return ceili((100.0 + grown) / CELL)
 
 
 func _alley(c: Vector2i, rng: RandomNumberGenerator) -> void:
@@ -423,7 +671,12 @@ func _alley(c: Vector2i, rng: RandomNumberGenerator) -> void:
 func way_through(from: Vector3, to: Vector3) -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	var start := _near(from)
-	var line := _maze.get_id_path(start, _near(to, start))
+	var last := _near(to, start)
+	if _maze.get_id_path(start, last).is_empty():
+		# That mouth belongs to a short alley of its own. Take the nearest one with a way to the goal.
+		last = _near(to)
+		start = _near(from, last)
+	var line := _maze.get_id_path(start, last)
 	out.append(_doorstep(line[0]))
 	for c in line:
 		out.append(spot(c, street()))
@@ -431,11 +684,28 @@ func way_through(from: Vector3, to: Vector3) -> Array[Vector3]:
 	return out
 
 
+## Brannoc's shipyard (specs/salt-court/brannoc.md), which brings its own floor.
+static func in_shipyard(p: Vector2, margin: float = 0.0) -> bool:
+	return p.x < -101.5 + margin and absf(p.y) < 24.5 + margin
+
+
 func _taken_here(p: Vector2) -> bool:
+	if not _mega:
+		return taken(p)
+	var r := p.length()
+	# The street under the sea wall, the harbour's lane, the Singers' Bridge, and the courts behind them.
+	if r > 100.0 + grown:
+		return true
+	if in_shipyard(p, 13.0):
+		return true
+	if r > 100.0:
+		if absf(p.x) < 22.5 or absf(p.y) < 10.5:
+			return true
+		return r < 120.0 and absf(p.angle()) < deg_to_rad(27) or r < 118.0 and absf(p.angle()) > deg_to_rad(160)
 	if taken(p):
 		return true
-	if not _mega:
-		return false
+	if in_shipyard(p, 13.0):
+		return true
 	if p.distance_to(Vector2(TOLL_YARD.x, TOLL_YARD.z)) < 28.0:
 		return true
 	for q: Vector3 in [Vector3(-27, 62, 9), Vector3(-31, 42, 8), Vector3(-44, 14, 8)]:
@@ -461,17 +731,22 @@ func _under_planks(p: Vector3) -> float:
 func _doorstep(c: Vector2i) -> Vector3:
 	for d in STEPS:
 		var q := c + d
-		if _maze.is_point_solid(q) and _taken_here(Vector2(q) * CELL) and Vector2(q).length() * CELL < 100.0:
+		if _maze.is_point_solid(q) and _taken_here(Vector2(q) * CELL) and not _is_raised(Vector2(q) * CELL) and Vector2(q).length() * CELL < 109.0 + grown:
 			return spot(q, street())
 	return Vector3.INF
+
+
+## The market, the choir and its bridge stand high above the alleys beside them.
+func _is_raised(p: Vector2) -> bool:
+	return _mega and (p.distance_to(Vector2(78, 0)) < 26.0 or (absf(p.x) < 22.5 and absf(p.y) > 60.0) or (p.x > 90.0 and absf(p.angle()) < deg_to_rad(27)))
 
 
 ## The alley mouth nearest to a place; with `from`, only one you can reach from there.
 func _near(p: Vector3, from: Vector2i = Vector2i(99, 99)) -> Vector2i:
 	var best := Vector2i.ZERO
 	var far := 1e9
-	for x in range(-14, 15):
-		for z in range(-14, 15):
+	for x in range(-_reach(), _reach() + 1):
+		for z in range(-_reach(), _reach() + 1):
 			var d := Vector2(p.x, p.z).distance_to(Vector2(x, z) * CELL)
 			if d < far and not _maze.is_point_solid(Vector2i(x, z)) and _doorstep(Vector2i(x, z)) != Vector3.INF and (from.x == 99 or (Vector2i(x, z) != from and not _maze.get_id_path(from, Vector2i(x, z)).is_empty())):
 				far = d
@@ -535,7 +810,7 @@ func flood(out: bool = false) -> Node3D:
 	kit.root.add_child(sea)
 	var home := kit.root
 	kit.root = sea
-	kit.sea_round(Vector3.ZERO, 26.0, 114.0, 0.9)
+	kit.sea_round(Vector3.ZERO, 26.0, 114.0 + grown, 0.9)
 	kit.root = home
 	sea.position.y = street() - 0.6 if out else HIGH_WATER
 	if not out:
@@ -556,8 +831,8 @@ func townsfolk() -> void:
 	rng.seed = 5
 	for i in 12:
 		kit.foe(LayoutKit.on_ring(TOLL_YARD, 15.5, i * 30.0, TOLL_YARD.y), 1.8, CALM)
-	for x in range(-14, 15):
-		for z in range(-14, 15):
+	for x in range(-_reach(), _reach() + 1):
+		for z in range(-_reach(), _reach() + 1):
 			if not _maze.is_point_solid(Vector2i(x, z)) and rng.randf() < 0.22:
 				for k in rng.randi_range(1, 2):
 					kit.foe(spot(Vector2i(x, z), street()) + Vector3(rng.randf_range(-2, 2), 0, rng.randf_range(-2, 2)), rng.randf_range(1.6, 1.95), CALM)

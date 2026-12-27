@@ -28,12 +28,16 @@ var run: DungeonRun
 var id: StringName
 ## Where players arrive, and which way "forward" is.
 var arrival: Vector3 = Vector3(0, 0.3, -2)
+## In the Salt Court the cave has a tunnel at its back, this wide (salt-court SC14).
+const TUNNEL_X := Vector2(38.5, 43.5)
+var has_tunnel: bool = false
 
 
 func _init(p_level: Node3D, p_run: DungeonRun) -> void:
 	level = p_level
 	run = p_run
 	id = StringName(run.start["id"])
+	has_tunnel = id == &"cave" and run is SaltCourtRun
 
 
 static func uses_reef(start_id: StringName) -> bool:
@@ -116,7 +120,11 @@ func _cave() -> void:
 	# The great cave, with a gap to the store.
 	_wall(Vector2(30, -20), Vector2(45.5, -20))
 	_wall(Vector2(54.5, -20), Vector2(58, -20))
-	_wall(Vector2(30, -45.5), Vector2(58, -45.5))
+	if has_tunnel:
+		_wall(Vector2(30, -45.5), Vector2(TUNNEL_X.x - 0.5, -45.5))
+		_wall(Vector2(TUNNEL_X.y + 0.5, -45.5), Vector2(58, -45.5))
+	else:
+		_wall(Vector2(30, -45.5), Vector2(58, -45.5))
 	# The way out to the beach.
 	_wall(Vector2(29.5, -20), Vector2(29.5, CAVE_MOUTH_Z.x + 0.5))
 	_wall(Vector2(29.5, CAVE_MOUTH_Z.y - 0.5), Vector2(29.5, -45))

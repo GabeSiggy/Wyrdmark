@@ -22,7 +22,7 @@ Every model can have `idle` (loops), `walk` (loops), `swing` (its normal hit), `
 
 | Name | Height | Attacks | What must read |
 | --- | --- | --- | --- |
-| `senan` | 9 m, hunched | `key` (2.2 s, a sweep of 12 m in front of him), `plug` (4 s, he pulls a chain out of the grate) | Players see mostly his legs and the key. The wind-up must read from those alone |
+| `senan` | 9 m, hunched | `key` (2.2 s, a sweep of 12 m in front of him), `plug` (5 s, he pulls a chain out of the grate) | Players see mostly his legs and the key. The wind-up must read from those alone |
 | `singer_low` | 2.4 m, wide, bent | `sing` (10 s) | Walks. Lullaby, heavy and slow |
 | `singer_middle` | 2.2 m | `sing` (6 s) | Glides, one hand held out |
 | `singer_high` | 3 m, thin | `sing` (8 s) | Floats up to 1.5 m, the game lifts her. A shape key called `scream`: 0 is calm, 1 is eyes huge and hair in a 2 m ring |
@@ -45,6 +45,23 @@ Every model can have `idle` (loops), `walk` (loops), `swing` (its normal hit), `
 | `roof_deck` | 20 m along x, 14 m along z | One file, used four times. Flat on top, and the top is at y = 0. The house goes 9 m down into the sea. A part named `loose_slates` lifts when the roof is about to sink |
 | `plank` | 2.4 m wide, 9.2 m long along z | Origin in the middle, top about 10 cm above it |
 | `raft` | 4 m wide, 5 m long | Origin at the waterline. Leave the middle free for the Raftman. Parts named `rope_1`, `rope_2` and `rope_3` are his ropes, and the game hides each one he uses |
+
+### The city itself (layout LY1 and LY5)
+
+These make the city look the way it does, so they come first. Rooms and maps: [layout.md](layout.md).
+
+| Name | Size | Notes |
+| --- | --- | --- |
+| `tenement_4`, `tenement_6`, `tenement_8` | 8.4 x 8.4 m on the ground. Walls 14.4, 21.6 and 28.8 m high, the roof on top of that | Used about 200 times in all, so at most 15,000 triangles each. The front looks along **+Z**, but every side can be seen. The base is 0.8 m under the street. Nothing below 4 m may stick out more than 0.2 m: the alleys are only 5.6 m wide. Stone below, timber on top, drowned |
+| `sea_pier`, `sea_pier_broken` | 72 m and about 45 m high, 12 m thick | 18 stand in the sea round the city. The waterline is 1.5 m above the base |
+| `sea_arch` | About 43 m between its feet, along X | Joins two piers. Origin in the middle between the feet, about 30 m above the sea |
+| `colossus` | 44 m high, at most 11 m thick at the foot | Two hooded kings beside the market. They look along **+Z**. No Viking helmets, no beards in braids |
+| `crown_pillar`, `crown_pillar_broken` | 34 m and 17 m high, 3 m thick | Eight round the king's well, like the points of a crown |
+| `belfry` | 66 m high | Stands over the bell tower. Four legs, 11.4 m from the middle on the diagonals and 2.8 m thick. Keep 9 m round the middle free up to 40 m: the climbing stair and the bell are there |
+| `great_ship` | 30 m long, along X | Half built, in the dry dock behind Brannoc's yard. Keel at y = 0. Round Celtic hull, no longship |
+| `yard_ship` | 9 x 3.2 m, mast up to 6 m | A whole ship, upright, bow towards -Z. It must hide a player who stands behind it |
+| `yard_piece_1`, `yard_piece_2`, `yard_piece_3` | 2.5 to 3.5 m | Torn pieces of that ship: a side, the bow, the mast. They tumble, so the middle is at the origin |
+| `yard_crane` | 11 m high | Timber, its arm over the berth towards +X |
 
 ## People: also in `assets/salt_court/props/`, or in `models/`
 

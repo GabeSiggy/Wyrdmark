@@ -198,13 +198,14 @@ func ring_rail(center: Vector3, r: float, from_deg: float, to_deg: float, y0: fl
 
 
 ## A drowned building with a flat roof you can walk over. `base` is the street, `roof` its height.
-func house(center: Vector3, size: Vector2, turn: float, roof: float, lit: bool = true, peak: float = 0.0) -> void:
+## `seen` = the sides that get doors and windows (0 = +Z, 1 = +X, 2 = -Z, 3 = -X).
+func house(center: Vector3, size: Vector2, turn: float, roof: float, lit: bool = true, peak: float = 0.0, seen: Array[int] = [0, 1, 2, 3]) -> void:
 	deck(Vector3(center.x, roof, center.z), size, turn, roof - center.y + 0.6)
 	s.begin(center, turn)
 	var high := roof - center.y
 	if peak > 0.0:
 		Props.gable_roof(s, Vector3(0, high, 0), Vector3(size.x + 0.8, peak, size.y + 0.8), Color(0.24, 0.28, 0.32), false)
-	for f in 4:
+	for f in seen:
 		var wide := size.x if f % 2 == 0 else size.y
 		var deep := size.y if f % 2 == 0 else size.x
 		s.begin(Vector3.ZERO, f * 90.0)
@@ -273,20 +274,20 @@ func waterfall(at: Vector3, wide: float, high: float, facing: Vector3) -> void:
 
 
 ## Open sea with a round hole in it, for the sunken city. `pit` is one more hole, seen from above (x, z).
-func sea_round(center: Vector3, hole: float, reach: float, ripple: float = 1.6, pit: Rect2 = Rect2()) -> void:
+func sea_round(center: Vector3, hole: float, reach: float, ripple: float = 1.6, pit: Rect2 = Rect2(), pit_two: Rect2 = Rect2()) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rings: Array[float] = [hole, lerpf(hole, reach, 0.03), lerpf(hole, reach, 0.1), lerpf(hole, reach, 0.3), reach]
 	var parts := 96
 	if pit.has_area():
-		rings = [hole, 128.0, 145.0, 152.0, 161.0, 180.0, 300.0, reach]
+		rings = [hole, hole + 7.0, hole + 24.0, hole + 31.0, hole + 40.0, hole + 59.0, hole + 179.0, reach]
 		parts = 240
 	for k in rings.size() - 1:
 		for i in parts:
 			var a := TAU * i / parts
 			var b := TAU * (i + 1) / parts
 			var mid := Vector2(cos((a + b) * 0.5), sin((a + b) * 0.5)) * (rings[k] + rings[k + 1]) * 0.5
-			if pit.grow(2.0).has_point(mid):
+			if pit.grow(2.0).has_point(mid) or (pit_two.has_area() and pit_two.has_point(mid)):
 				continue
 			var q: Array[Vector3] = [Vector3(cos(a), 0, sin(a)) * rings[k], Vector3(cos(b), 0, sin(b)) * rings[k], Vector3(cos(b), 0, sin(b)) * rings[k + 1], Vector3(cos(a), 0, sin(a)) * rings[k + 1]]
 			for j: int in [0, 2, 1, 0, 3, 2]:

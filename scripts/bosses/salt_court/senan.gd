@@ -142,8 +142,7 @@ func _pull_the_plug() -> void:
 
 func _drain() -> void:
 	_glow_grate(false)
-	if model != null:
-		pose_tell(&"cancel")
+	pose_tell(&"plug")
 	var caught: Array[Player] = []
 	for m in party():
 		var h := half_at(m.global_position)
@@ -185,7 +184,7 @@ func _grate_near(place: Vector3) -> Vector3:
 
 func _glow_grate(on: bool) -> void:
 	if grate != null:
-		grate.emission_energy_multiplier = 4.0 if on else 0.0
+		grate.emission_energy_multiplier = 1.6 if on else 0.0
 
 
 ## NB17: at 35% health the gates give way.

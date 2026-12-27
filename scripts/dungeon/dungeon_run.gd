@@ -296,6 +296,10 @@ func _wipe() -> void:
 	for b in bosses:
 		if b.is_engaged and not b.is_dead:
 			b.reset_boss()
+	_send_packs_home()
+
+
+func _send_packs_home() -> void:
 	for s in sections:
 		for pk: Pack in s["packs"]:
 			if not pk.is_cleared:
@@ -519,6 +523,7 @@ func _leave_fights() -> void:
 	for b in bosses:
 		if b.is_engaged and not b.is_dead:
 			b.reset_boss()
+	_send_packs_home()
 
 
 # ---------------------------------------------------------------- online co-op (spec N23)

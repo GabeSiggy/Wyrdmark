@@ -35,10 +35,11 @@ extends Resource
 ## Share of full health lost each second in deep water (the Salt Court after the flood).
 @export var deep_water_share: float = 0.04
 @export var causeway_wave_interval: float = 12.0
-## Social aggro: an idle pack joins a fight it can see. A fight counts when an enemy from another
-## pack is in combat within this many metres and inside the idle pack's view cone (total angle). [Guess]
-@export var social_aggro_radius: float = 12.0
-@export var social_aggro_cone_degrees: float = 90.0
+## An idle pack joins a fight that is close: an enemy from another pack in combat within this many
+## metres, in any direction, with nothing solid in between (D58). [Guess]
+@export var join_radius: float = 10.0
+## A fight further above or below than this is on another floor and doesn't count (D58).
+@export var join_height: float = 4.0
 ## Stonecircle: this many wrong stones ends the event for the run with no Seer's Blessing.
 @export var stonecircle_max_mistakes: int = 2
 
