@@ -12,14 +12,14 @@ So it is quieter than Skyrim's: no frame, one line on a soft shadow that fades o
 
 ## Requirements
 
-- **TC1 The strip.** GIVEN you are in Hawmoor, THEN a thin compass sits at the top middle of the screen with N, E, S and W, and turns with the camera. The Portal Circle is north.
+- **TC1 The strip.** GIVEN you are in Hawmoor, THEN a thin compass sits at the top middle of the screen with N, E, S and W, and turns with the camera. The Crossings are north.
 - **TC2 Places.** THEN every shop and place you can use has its own icon, in the direction it lies. It fades in at the edges of the strip.
 - **TC3 One name.** WHEN you look nearly straight at an icon, THEN its name and the distance in metres show under the strip. If two are that close together, the nearer one is named.
 - **TC4 Not too much.** GIVEN places that stand close together (the portals), WHILE you are far away, THEN they share one icon, and split up when you come near. WHEN two icons would still overlap, THEN the nearer one is drawn on top and the other is dimmed.
 - **TC5 Friends.** GIVEN a party online, THEN each friend shows on the strip in their class colour.
 - **TC6 Out of the way.** WHILE the compass shows, THEN the target frame sits below it. The compass never catches a click.
 - **TC7 Switch.** GIVEN Settings, General, "Show the compass in town", THEN it can be turned off. It is on at first.
-- **TC8 Fewer floating words.** WHILE the compass is switched on, THEN the big floating names of whole areas (Portal Circle, Market Row and so on) are hidden. Names on things you use stay, and so does the signpost. Switching the compass off brings them back, so nobody is left without directions. \[Guess\]
+- **TC8 Fewer floating words.** WHILE the compass is switched on, THEN the big floating names of whole areas (The Crossings, Market Row and so on) are hidden. Names on things you use stay, and so does the signpost. Switching the compass off brings them back, so nobody is left without directions. \[Guess\]
 - **TC9 Only in town.** GIVEN a dungeon, THEN no compass shows, because Gabriel wants players to be able to get lost there. \[Guess\] A place gets a compass by having markers, so Cairnmoor can get one later.
 
 ## Design

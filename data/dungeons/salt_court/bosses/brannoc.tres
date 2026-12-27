@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/bosses/boss_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"brannoc"
+display_name = "Brannoc the Wreck-Warden"
+max_health = 120000.0
+body_color = Color(0.42, 0.36, 0.28, 1)
+body_height = 6.2
+body_radius = 1.9
+hidden_warnings = Array[StringName]([&"hullsmash"])
+values = {
+"chain_can_be_cut": 0,
+"first_haul": [8.0, 13.0],
+"first_hook": [28.0, 38.0],
+"first_hullsmash": [6.0, 10.0],
+"first_tide": [32.0, 42.0],
+"first_volley": [18.0, 25.0],
+"haul_cast": 3.0,
+"haul_damage": 2800.0,
+"haul_gap": [18.0, 25.0],
+"haul_push": 9.0,
+"haul_ships": 1,
+"haul_slide": 1.1,
+"haul_width": 5.0,
+"hook_cast": 1.5,
+"hook_damage": 3000.0,
+"hook_fling": 9.0,
+"hook_fling_seconds": 0.6,
+"hook_gap": [36.0, 48.0],
+"hook_pull_speed": 2.6,
+"hook_seconds": 10.0,
+"hook_stun": 2.0,
+"hook_targets": 1,
+"hullsmash_angle": 100.0,
+"hullsmash_cast": 1.8,
+"hullsmash_damage": 3500.0,
+"hullsmash_gap": [12.0, 18.0],
+"hullsmash_range": 10.0,
+"melee_damage": 350.0,
+"melee_interval": 2.0,
+"move_speed": 3.2,
+"reach": 5.0,
+"storm_at": 0.3,
+"storm_haul_gap": [11.0, 15.0],
+"tide_gap": [40.0, 52.0],
+"tide_high": -0.7,
+"tide_low": -1.6,
+"tide_pull_speed": 1.6,
+"tide_rise": 6.0,
+"tide_stays": 18.0,
+"tide_storm": -0.45,
+"tide_warning": 4.0,
+"volley_cast": 3.0,
+"volley_damage": 4000.0,
+"volley_gap": [32.0, 42.0],
+"volley_wave_gap": 2.0,
+"volley_waves": 1,
+"wreck_floats_at": 0.5
+}
+variants = {
+2: {
+"hook_pull_speed": 3.0
+},
+3: {
+"chain_can_be_cut": 1,
+"hook_pull_speed": 3.0,
+"volley_waves": 2
+},
+4: {
+"chain_can_be_cut": 1,
+"haul_ships": 2,
+"hook_pull_speed": 3.0,
+"hook_targets": 2,
+"volley_waves": 2
+},
+5: {
+"chain_can_be_cut": 1,
+"haul_ships": 2,
+"hook_pull_speed": 3.0,
+"hook_targets": 2,
+"volley_waves": 2
+}
+}
