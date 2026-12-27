@@ -43,16 +43,12 @@ GitHub still shows an old branch, `claude/project-thread-bs7b8b`, as the default
 
 **The baseline is the version with the sunken city** (the Salt Court), the owner said on 2026-12-27. It is in `main`. Build on it, and don't go back to an older layout. Old Saltgrave Barrow stays until the city has loot for every boss and difficulty Marks of its own.
 
-## Open pull requests, all waiting for the owner
+## Newest additions, and what is still open
 
-| | What it is | Advice |
-| --- | --- | --- |
-| [86](https://github.com/GabeSiggy/Wyrdmark/pull/86) | The balance-scale Barrow Knight, a trial you switch on in the Training Yard. The owner says the Knight is "in a good spot" and asked only for a better feel when building and spending, which is in it | Merge. The normal Knight doesn't change |
-| [93](https://github.com/GabeSiggy/Wyrdmark/pull/93) | Health bars over enemies, your own health in the middle. The owner asked for both | Merge |
-| [92](https://github.com/GabeSiggy/Wyrdmark/pull/92) | An update of the art list | Its changes are also in the hand-over pull request, so it closes by itself when that one is merged |
-| [94](https://github.com/GabeSiggy/Wyrdmark/pull/94) | ChatGPT's draft of the Last Ferry entrance | Not finished. See below |
+Merged on 2026-12-27 together with this page: the balance-scale Barrow Knight (86), health bars over enemies and your own health in the middle (93), and an update of the art list (92).
 
-Check the list on GitHub first: it may have changed since.
+- **The new Knight is a trial.** Switch it on at the Balance Stone in the Training Yard. The normal Knight hasn't changed. The owner says it is "in a good spot". Spec: `specs/balance-knight/spec.md`.
+- **Still open:** [pull request 94](https://github.com/GabeSiggy/Wyrdmark/pull/94), ChatGPT's draft of the Last Ferry entrance. See below. Check GitHub's list first: it may have changed.
 
 ## What to do next
 

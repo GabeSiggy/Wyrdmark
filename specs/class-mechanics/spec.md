@@ -12,7 +12,7 @@
 - **[Owner]** A minimum number of builders before you may spend is part of what made it clunky.
 - **[Owner]** Many testers said water spells felt useless.
 - Measured in the game on 2026-12-27: Call the Thunderhead with 3 Spark on a wet target deals 6,240 to that target and 22,080 to the whole pack. So the kit pays for packs, not for single enemies. Static only fills when lightning reaches a second enemy.
-- The Knight is separate and further along: `specs/balance-knight/spec.md` on pull request 86. The owner says the Knight is "in a good spot".
+- The Knight is separate and further along: `specs/balance-knight/spec.md`. The owner says the Knight is "in a good spot".
 
 ---
 
@@ -126,7 +126,7 @@ Charges circle above the enemy: round drops for water, crackling balls for light
 
 1. Write the second draft with the owner. Settle the open questions.
 2. Give the requirements IDs and put the numbers in data files.
-3. Build it as a trial that you switch on in the Training Yard, like the balance-scale Knight. The normal class stays as it is. Pull request 86 is the example to copy.
+3. Build it as a trial that you switch on in the Training Yard, like the balance-scale Knight. The normal class stays as it is. `specs/balance-knight/spec.md` is the example to copy.
 4. Compare it with today's class against one enemy, three enemies and a boss: `--autotest=spenders --class=stormcaller --compare` shows how.
 5. Making it permanent also touches the tutorial, starting builds, build codes, party bots, class identity cards, and dungeon objects that hand out a free vow.
 

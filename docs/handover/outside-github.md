@@ -20,7 +20,7 @@ Claude compared the file lists and dates of the backups with `main` on 2026-12-2
 | --- | --- |
 | Boss and ability rundown | [`boss-rundown.md`](boss-rundown.md) |
 | Combat that feels good alone and in small groups | `specs/class-mechanics/spec.md` |
-| The balance-scale Knight | `specs/balance-knight/spec.md` in pull request 86, which is newer |
+| The balance-scale Knight | `specs/balance-knight/spec.md`, which is newer |
 | Proposal board | The picks: `art/proposals/picks.md`. The proposals: [`files/proposals-2026-12-26.json`](files/proposals-2026-12-26.json) |
 | The Hollow Courts | `specs/hollow-courts/spec.md` |
 | Vision, classes, gearing, dungeon, spec guide | `docs/vision.md`, `specs/`, `docs/sdd-guide.md` |

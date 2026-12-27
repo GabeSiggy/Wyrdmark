@@ -62,6 +62,6 @@ Useful extras after the `--`: `--class=stormcaller` (or `barrow_knight`, `ogham_
 - **New ability:** a `.tres` in `data/abilities/<class>/`, its effect in the class's combat script, its id at the end of `pool` in `data/classes/<class>.tres`, a line in `data/ui/ability_art.tres`, a picture in `assets/ui/abilities/`. Unit tests tell you what you forgot.
 - **New enemy:** a `.tres` in `data/enemies/`, a model, a place in a pack.
 - **New boss move:** copy a move of the same kind in that boss's script. Numbers go in the boss `.tres`. It must also work for friends: see rule 10 in `specs/online-coop/spec.md`.
-- **New trial of a class idea:** copy how the balance-scale Knight is switched on in pull request 86.
+- **New trial of a class idea:** copy how the balance-scale Knight is switched on (`scripts/combat/balance_knight_combat.gd` and the Balance Stone in the Training Yard).
 - **New guess:** add a row with the next free number in `docs/ASSUMPTIONS.md`. A unit test fails on doubles.
 - **New test:** see the end of `.claude/skills/verify-wyrdmark/SKILL.md`.
