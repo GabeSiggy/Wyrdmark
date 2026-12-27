@@ -110,12 +110,13 @@ func _build_portals() -> void:
 	add_child(stone)
 	stone.position = Vector3(12.5, 0, 22)
 	# Test room for dungeon 2's bog rules (Wispmire spec WT1).
-	var bog := Portal.new()
-	bog.destination = &"bog_yard"
-	bog.title = "Bog Yard (Wispmire test)"
-	bog.color = Color(0.55, 0.8, 0.45)
-	add_child(bog)
-	bog.position = Vector3(22, 0, 18)
+	if ResourceLoader.exists(Game.BOG_YARD):
+		var bog := Portal.new()
+		bog.destination = &"bog_yard"
+		bog.title = "Bog Yard (Wispmire test)"
+		bog.color = Color(0.55, 0.8, 0.45)
+		add_child(bog)
+		bog.position = Vector3(22, 0, 18)
 	var court := Portal.new()
 	court.destination = &"salt_court"
 	court.title = "The Salt Court (test)"
