@@ -8,7 +8,7 @@ const FLOOD_SECONDS := 40.0
 const U := LayoutMixes.UPPER
 const LOW := LayoutMixes.LOWER
 ## Where the four new rooms stand, and how they are turned.
-const SLUICE := Vector3(141.4, LayoutMixes.UPPER, -21)
+const SLUICE := Vector3(141.4 + GROW, LayoutMixes.UPPER, -21)
 const CHOIR_HALL := Vector3(78, CHOIR, 0)
 const HARBOUR := Vector3(-76, STREET, 0)
 const LARDER := Vector3(-80.5, LayoutMixes.LOWER, -24.5)
@@ -23,8 +23,8 @@ const CREWS := {
 	"": [[&"ebbwalker_raider", &"ebbwalker_harpooner"], [&"ebbwalker_raider", &"ebbwalker_tidecaller"], [&"runeward_sentinel", &"ebbwalker_harpooner"]],
 }
 const MORE: Array[StringName] = [&"ebbwalker_raider", &"barrow_skeleton", &"ebbwalker_tidecaller", &"barrow_wight"]
-## The old starts were built for a beach that ends at z = 4. Here it ends at z = 172.
-const WAY_IN := Vector3(0, 0, 168)
+## The old starts were built for a beach that ends at z = 4. Here it ends at z = 172 + GROW.
+const WAY_IN := Vector3(0, 0, 168 + GROW)
 
 var run: SaltCourtRun
 var hud: Hud
@@ -81,6 +81,7 @@ func _beach_edge(z0: float, z1: float) -> void:
 
 func _start_play() -> void:
 	run.area_of = area_at
+	run.wall_at = rim
 	run.sea_height = func() -> float: return _sea.position.y
 	run.raise_sea = _raise_sea
 	run.lower_sea = _lower_sea
@@ -233,16 +234,16 @@ func _packs() -> void:
 			by_area[area] = []
 		by_area[area].append(pack)
 	var saves: Dictionary[String, Vector3] = {
-		"Wreckers' Cove": Vector3(0, 0, 166) if starts.id != &"cave" else Vector3(17, 0, 133),
-		"The Drains": LayoutMixes.spot(Vector2i(1, 15), U), "The Lower Drains": LayoutMixes.spot(Vector2i(-7, 5), LOW),
-		"The King's Well": Vector3.INF, "The Streets": Vector3(0, STREET, 44), "The Sea Wall": Vector3(0, WALL, 117)}
+		"Wreckers' Cove": Vector3(0, 0, 166 + grown) if starts.id != &"cave" else Vector3(17, 0, 133 + grown),
+		"The Drains": LayoutMixes.spot(Vector2i(1, 21), U), "The Lower Drains": LayoutMixes.spot(Vector2i(-7, 5), LOW),
+		"The King's Well": Vector3.INF, "The Streets": Vector3(0, STREET, 44), "The Sea Wall": Vector3(0, WALL, 117 + grown)}
 	for area: String in ["Wreckers' Cove", "The Sea Wall", "The Drains", "The Great Cistern", "The Lower Drains", "The King's Well", "The Streets", "The Rooftops", "The King's Island"]:
 		run.add_area(area, by_area.get(area, []), saves.get(area, Vector3.INF) + Vector3(0, 0.3, 0))
 
 
 ## The name of the part of the dungeon this place is in.
 func area_at(at: Vector3) -> String:
-	if at.y > -3.0 and (at.z > 172.0 or (at.x > 20.5 and at.z > 122.0)):
+	if at.y > -3.0 and (at.z > 172.0 + grown or (at.x > 20.5 and at.z > 122.0 + grown)):
 		for s in run.sections:
 			var z := at.z - WAY_IN.z
 			if s.get("way_in", false) and z <= s["z_start"] and z > s["z_end"] and at.x > s["x_from"]:
@@ -262,9 +263,9 @@ func area_at(at: Vector3) -> String:
 		return "The Great Cistern"
 	if at.y < LOW + 5.0:
 		return "The Lower Drains"
-	if at.y < -16.0 or (at.z > 114.0 and at.y < -1.5):
+	if at.y < -16.0 or (at.z > rim and at.y < -1.5):
 		return "The Drains"
-	if at.z > 124.0:
+	if at.z > 124.0 + grown:
 		return "Wreckers' Cove"
 	if at.y > -1.0:
 		return "The Sea Wall"
@@ -291,7 +292,7 @@ func _raise_sea(at_once: bool) -> void:
 	if not _falls.is_empty():
 		return
 	for a: float in [200.0, 70.0]:
-		kit.waterfall(LayoutKit.on_ring(O, RIM, a, WALL + 1.0), 24.0, 14.0, -LayoutKit.on_ring(O, 1.0, a, 0))
+		kit.waterfall(LayoutKit.on_ring(O, rim, a, WALL + 1.0), 24.0, 14.0, -LayoutKit.on_ring(O, 1.0, a, 0))
 		_falls.append(kit.root.get_child(-1))
 
 

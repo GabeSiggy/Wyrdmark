@@ -27,6 +27,8 @@ var area_of: Callable
 ## Set by the level: the water's height over the streets, and where you stand up once they are gone.
 var sea_height: Callable
 var high_ground: Vector3
+## How far the sea wall is from the middle of the city.
+var wall_at: float = 114.0
 var _saved_at: StringName = &""
 var _skipped_to: int = -1
 var _drown: float = 0.0
@@ -105,7 +107,7 @@ func _join_the_fight() -> void:
 func _deep_water(delta: float) -> void:
 	var at := player.global_position
 	var r := Vector2(at.x, at.z).length()
-	if player.is_dead or at.y > float(sea_height.call()) - 1.2 or at.y < -20.0 or r < 26.0 or r > 114.0:
+	if player.is_dead or at.y > float(sea_height.call()) - 1.2 or at.y < -20.0 or r < 26.0 or r > wall_at:
 		_drown = 0.0
 		return
 	_drown += delta

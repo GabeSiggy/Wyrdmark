@@ -4,14 +4,13 @@ extends RefCounted
 ## arches round it, the two kings at the market gate, the crown round the king's well, the bell tower's
 ## belfry and the wreck over the harbour. You never climb them. Each has an art slot (art-slots.md).
 
-const RIM := 114.0
 const STREET := -14.0
 ## Where the piers of the sea arches stand (degrees round the city). None in front of the beach (90).
-const PIERS: Array[float] = [124.0, 147.0, 170.0, 193.0, 216.0, 239.0, 262.0, 285.0, 308.0, 331.0, 354.0, 377.0, 400.0, 416.0]
-const PIER_RING := 134.0
-const PIER_HIGH := 62.0
+const PIERS: Array[float] = [124.0, 141.0, 158.0, 175.0, 192.0, 209.0, 226.0, 243.0, 260.0, 277.0, 294.0, 311.0, 328.0, 345.0, 362.0, 379.0, 396.0, 413.0]
+const PIER_RING := 178.0
+const PIER_HIGH := 72.0
 const ARCH_FOOT := 30.0
-const KING_HIGH := 34.0
+const KING_HIGH := 44.0
 const CROWN: Array[float] = [35.0, 55.0, 125.0, 145.0, 215.0, 235.0, 305.0, 325.0]
 const BELL := Vector3(38, 0, -80)
 
@@ -23,9 +22,9 @@ func build(p_kit: LayoutKit) -> void:
 	_sea_arches()
 	for side: float in [-1.0, 1.0]:
 		# Hooded kings with their backs to the sea wall, looking down over the market into the city.
-		_giant("colossus", Vector3(side * 29.0, STREET, 99.0), 180.0 + side * 16.0, func(at: Node3D) -> void:
+		_giant("colossus", Vector3(side * 30.0, STREET, 143.0), 180.0 + side * 16.0, func(at: Node3D) -> void:
 			_made(at, func(s: Sculpt) -> void: Props.statue(s, Vector3.ZERO, 180.0, KING_HIGH, LayoutKit.STONE.lightened(0.04))))
-		Scenery.block_round(kit.root, 5.5, KING_HIGH, Vector3(side * 29.0, STREET, 99.0))
+		Scenery.block_round(kit.root, 5.5, KING_HIGH, Vector3(side * 30.0, STREET, 143.0))
 	for a in CROWN:
 		var at := LayoutKit.on_ring(Vector3.ZERO, 27.6, a, STREET)
 		var broken := int(a) % 3 == 1
@@ -35,7 +34,7 @@ func build(p_kit: LayoutKit) -> void:
 	_giant("belfry", BELL + Vector3(0, STREET, 0), 0.0, func(n: Node3D) -> void: _made(n, _belfry))
 	for a: float in [45.0, 135.0, 225.0, 315.0]:
 		Scenery.block_round(kit.root, 1.5, 44.0, LayoutKit.on_ring(BELL, 11.4, a, STREET))
-	_giant("harbour_wreck", LayoutKit.on_ring(Vector3.ZERO, 101.0, 206.0, STREET), 64.0, func(n: Node3D) -> void:
+	_giant("harbour_wreck", LayoutKit.on_ring(Vector3.ZERO, 150.0, 187.0, STREET), 83.0, func(n: Node3D) -> void:
 		_made(n, func(s: Sculpt) -> void: CourtProps.round_boat(s, Vector3(0, 3.0, 0), 0.0, 34.0, Color(0, 0, 0, 0), true, Vector2(8, 24))))
 
 
