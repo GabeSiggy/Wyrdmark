@@ -60,10 +60,12 @@ static func near_street(x: float, z: float) -> float:
 	return best
 
 
+static var _pond: Rect2 = GateSizes.of(&"wispmire").way_in
+
 ## How far a spot is from the ferry's pond. Below zero is in the water.
 static func _pond_edge(x: float, z: float) -> float:
-	var middle := GateProps.POND.get_center()
-	var p := Vector2((x - FERRY.x - middle.x) / (GateProps.POND.size.x * 0.5), (z - FERRY.z - middle.y) / (GateProps.POND.size.y * 0.5))
+	var middle := _pond.get_center()
+	var p := Vector2((x - FERRY.x - middle.x) / (_pond.size.x * 0.5), (z - FERRY.z - middle.y) / (_pond.size.y * 0.5))
 	return (p.length() - 1.0) * 5.5
 
 
@@ -98,7 +100,7 @@ func _land() -> void:
 	s = Sculpt.new(11)
 	s.floor_dark = 0.0
 	# The town's floor is flat (it matches the collision); hills start outside the wall.
-	var stairs := GateProps.STAIRS
+	var stairs := GateSizes.of(&"salt_court").way_in
 	stairs.position += Vector2(BELL.x, BELL.z)
 	s.ground(TOWN, 1.5, town_height, _ground_color, stairs)
 	s.commit(root)
