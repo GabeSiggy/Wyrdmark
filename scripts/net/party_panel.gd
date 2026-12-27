@@ -77,6 +77,7 @@ func _build_window() -> void:
 	help.text = "Play with up to %d friends. One of you hosts and the others join while the host is in town." % (Net.MAX_PLAYERS - 1)
 	help.add_theme_font_size_override("font_size", 13)
 	box.add_child(help)
+	_heading(box, "Game version: %s. Everyone needs the same one." % Net.VERSION, 13)
 	_name_edit = _row(box, "Your name", Net.player_name)
 	_heading(box, "THROUGH STEAM")
 	_steam_line = _heading(box, "", 13)

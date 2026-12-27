@@ -50,6 +50,8 @@ Steam carries the messages between the players. One player still hosts, and ever
 
 ### Moving together
 
+- **N37 Nobody is left behind.** GIVEN the leader skips ahead or goes to a boss from the admin panel THEN the whole party stands there, also a friend who was still loading. GIVEN a boss fight starts while a friend is far away THEN that friend is brought to the room's door, inside. The Party window shows the game version, so two players can compare it.
+
 - **N8 Leader moves the party.** GIVEN the host enters a dungeon portal (or any scene change) THEN every client loads the same scene and difficulty and appears at their own spawn point. A client walking into a dungeon portal sees "Only the party leader can open the dungeon".
 - **N9 See friends.** GIVEN friends in the same scene THEN each friend's character shows in their class colours with their name above, moves smoothly (about 100 ms behind, interpolated), turns, jumps, and shows when they cast and when they are dead.
 - **N10 Party frames.** GIVEN a party THEN a small panel at the left of the screen lists every member with name, class and a health bar, and marks the dead.
