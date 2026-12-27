@@ -1,0 +1,655 @@
+﻿extends Node3D
+## Standalone art tool. The scenery is rebuilt for display, never instantiated as a playable hub.
+const Town = preload("res://scripts/levels/runewick.gd")
+const Layout = preload("layout.gd")
+const GOLD := Color("edc68e")
+const TEAL := Color("94e2cd")
+const RED := Color("ff967e")
+const DIR := "user://creative/"
+var layout := Layout.new()
+var cam := Camera3D.new()
+var library: Dictionary = {}
+var icons: Dictionary = {}
+var catalog := ItemList.new()
+var filter := LineEdit.new()
+var msg := Label.new()
+var info := Label.new()
+var status := Label.new()
+var ui := CanvasLayer.new()
+var zones := Node3D.new()
+var actors: Array[MeshInstance3D] = []
+var ghost: MeshInstance3D
+var asset := ""
+var moving := -1
+var spin := 0.0
+var lift := 0.0
+var size_factor := 1.0
+var snap := true
+var looking := false
+var allowed := false
+var dirty := false
+var last_revision := ""
+var folder := DIR
+var autosave := DIR+"current.cfg"
+var testing := "--verify-builder" in OS.get_cmdline_user_args()
+var preview_only := false
+var area_version := ""
+var until_check := 0.0
+var original_pointer := Vector2.ZERO
+var file_list := OptionButton.new()
+var copy_name := LineEdit.new()
+
+func _ready() -> void:
+	get_tree().auto_accept_quit = false
+	print("Workshop home ",OS.get_user_data_dir())
+	if not SaveFile.is_test_run() or ProjectSettings.get_setting("application/config/name") != "WyrdmarkWorkshop":
+		push_error("Use the dedicated Workshop launcher and profile.")
+		get_tree().quit(2)
+		return
+	if testing:
+		folder = DIR + "checks/" + stamp() + "/"
+		autosave = folder+"current.cfg"
+	DirAccess.make_dir_recursive_absolute(folder)
+	Game.set_process_unhandled_input(false)
+	RunewickScenery.new().build(self,Town.HOUSES)
+	for id in [&"salt_court",&"wispmire"]:
+		var gate := DungeonGate.new()
+		gate.dungeon_id = id
+		gate.destination = id
+		gate.place = "Wispmire" if id==&"wispmire" else Portal.CITY
+		gate.title = ""
+		gate.position = RunewickScenery.FERRY if id==&"wispmire" else RunewickScenery.BELL
+		add_child(gate)
+	add_child(cam)
+	cam.current = true
+	cam.far = 1500
+	home()
+	add_child(zones)
+	refresh_zones()
+	for set_name in DirAccess.get_directories_at("res://assets/scans/models"):
+		if not ResourceLoader.exists("res://data/scenery/models/"+set_name+".tres"):
+			continue
+		var meshes := Sculpt.parts(set_name)
+		for i in meshes.size():
+			var key := set_name.capitalize()
+			if meshes.size()>1:
+				key += " %02d" % (i+1)
+			library[key] = [set_name,meshes[i]]
+	build_ui()
+	make_icons()
+	if "--verify-builder" in OS.get_cmdline_user_args():
+		verify()
+		return
+	if FileAccess.file_exists(autosave) or FileAccess.file_exists(autosave+".bak"):
+		if not layout.load_items(autosave,library):
+			autosave = folder+"copy_recovered_"+stamp()+".cfg"
+			notify("Couldn't load current draft. Saving separately.",RED)
+	last_revision = revision()
+	redraw()
+
+func refresh_zones() -> void:
+	var path := folder+"work-areas.json"
+	var source := FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else "{}"
+	if source==area_version and zones.get_child_count()>0:
+		return
+	area_version=source
+	if not layout.set_work_areas(source):
+		notify("Check work-areas.json  /  Placement paused",RED)
+		return
+	for old in zones.get_children():
+		old.queue_free()
+	for key: String in layout.zones:
+		var r: Rect2 = layout.zones[key]
+		var mid := r.get_center()
+		var color := Color("f5ac55") if key != "Quay arrival" else Color("6ac3dc")
+		if not Layout.ZONES.has(key):
+			color = Color("ed887b")
+		for edge in [r.position.x,r.end.x]:
+			fence(Vector3(edge,.95,mid.y), Vector3(.05,1.9,r.size.y), color)
+		for edge in [r.position.y,r.end.y]:
+			fence(Vector3(mid.x,.95,edge), Vector3(r.size.x,1.9,.05), color)
+		var title := Label3D.new()
+		title.text = key.to_upper()+("  /  RESERVED" if Layout.ZONES.has(key) else "  /  ACTIVE")
+		title.position = Vector3(mid.x,2.9,r.end.y)
+		title.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		title.modulate = color
+		title.font_size = 48
+		title.pixel_size = .009
+		title.no_depth_test = true
+		title.outline_size = 10
+		zones.add_child(title)
+
+func home() -> void:
+	cam.position = Vector3(7,5.4,10)
+	cam.look_at(Vector3(6,.5,0))
+
+func fence(at: Vector3, dims: Vector3, tint: Color) -> void:
+	for top in [false,true]:
+		var wall := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(dims.x,.065,dims.z) if top else dims
+		wall.mesh = box
+		wall.position = at+Vector3.UP*.95 if top else at
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.albedo_color = Color(tint,.95 if top else .22)
+		wall.material_override = mat
+		wall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		zones.add_child(wall)
+
+func label(parent: Node, value: String, tint: Color, px: int) -> Label:
+	var l := Label.new()
+	l.text = value
+	l.add_theme_color_override("font_color",tint)
+	l.add_theme_font_size_override("font_size",px)
+	parent.add_child(l)
+	return l
+
+func button(parent: Node, text: String, action: Callable) -> void:
+	var b := Button.new()
+	b.text = text
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(action)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(b)
+
+func build_ui() -> void:
+	add_child(ui)
+	var plate := ColorRect.new()
+	plate.color = Color("0d1a20f7")
+	plate.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+	plate.offset_right = 322
+	ui.add_child(plate)
+	var col := VBoxContainer.new()
+	plate.add_child(col)
+	col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT,Control.PRESET_MODE_MINSIZE,18)
+	col.add_theme_constant_override("separation",9)
+	label(col,"W Y R D M A R K    /    ART TOOLS",GOLD,14)
+	label(col,"Hawmoor",Color.WHITE,32)
+	label(col,"PRIVATE DRAFT    •    Scenery locked",TEAL,14)
+	filter.clear_button_enabled = true
+	filter.placeholder_text = "Search  ·  %d pieces" % library.size()
+	col.add_child(filter)
+	filter.text_changed.connect(populate)
+	filter.text_submitted.connect(func(_s: String): filter.release_focus())
+	catalog.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	catalog.max_columns = 2
+	catalog.fixed_column_width = 124
+	catalog.same_column_width = true
+	catalog.icon_mode = ItemList.ICON_MODE_TOP
+	catalog.fixed_icon_size = Vector2i(105,75)
+	catalog.add_theme_font_size_override("font_size",15)
+	catalog.focus_mode = Control.FOCUS_NONE
+	catalog.add_theme_constant_override("v_separation",7)
+	catalog.item_selected.connect(func(i: int): choose(catalog.get_item_text(i)))
+	col.add_child(catalog)
+	populate("")
+	col.add_child(info)
+	info.add_theme_color_override("font_color",GOLD)
+	var actions := HBoxContainer.new()
+	col.add_child(actions)
+	button(actions,"Undo",history.bind(true))
+	button(actions,"Redo",history.bind(false))
+	button(actions,"Save copy",snapshot)
+	copy_name.placeholder_text = "Optional name for next copy"
+	copy_name.max_length = 30
+	copy_name.text_submitted.connect(func(_s: String): snapshot())
+	col.add_child(copy_name)
+	label(col,"SAVED COPIES",GOLD,13)
+	file_list.fit_to_longest_item = false
+	file_list.clip_text = true
+	file_list.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	file_list.custom_minimum_size.x = 220
+	file_list.focus_mode = Control.FOCUS_NONE
+	col.add_child(file_list)
+	refresh()
+	var files := HBoxContainer.new()
+	col.add_child(files)
+	button(files,"Restore",restore)
+	button(files,"Open folder",func(): OS.shell_open(ProjectSettings.globalize_path(folder)))
+	label(col,"RMB + mouse   Look    •    WASD   Fly\nQ / E   Down / up    •    Shift   Fast\nR   Rotate    •    Wheel   Scale\nF / V   Raise / lower    •    G   Snap\nEsc   Select mode    •    H   Preview\nHome   Reset view    •    T   Gates",Color("bfccd1"),16)
+	col.add_child(status)
+	status.add_theme_color_override("font_color",TEAL)
+	var ribbon := PanelContainer.new()
+	ui.add_child(ribbon)
+	ribbon.position = Vector2(345,24)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("0d1a20ed")
+	style.set_content_margin_all(12)
+	ribbon.add_theme_stylebox_override("panel",style)
+	ribbon.add_child(msg)
+	notify("Pick a piece, or click a placed prop to move it.",TEAL)
+
+func make_icons() -> void:
+	# Render one library item per frame, using the same material as the placement tool.
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(168,120)
+	viewport.own_world_3d = true
+	viewport.transparent_bg = true
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(viewport)
+	var lens := Camera3D.new()
+	viewport.add_child(lens)
+	lens.projection = Camera3D.PROJECTION_ORTHOGONAL
+	lens.environment = Environment.new()
+	lens.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	lens.environment.ambient_light_color = Color.WHITE
+	lens.environment.ambient_light_energy = .8
+	var sun := DirectionalLight3D.new()
+	viewport.add_child(sun)
+	sun.rotation_degrees = Vector3(-45,-25,0)
+	sun.light_energy = 1.6
+	var obj := MeshInstance3D.new()
+	viewport.add_child(obj)
+	for key: String in library:
+		obj.mesh = library[key][1]
+		obj.material_override = Sculpt.model_material(library[key][0],.05)
+		var box := obj.get_aabb()
+		obj.position = -box.get_center()
+		var span := maxf(.01,box.size.length())
+		lens.size = span*1.05
+		lens.position = Vector3(.7,.52,1)*(span+1)
+		lens.look_at(Vector3.ZERO)
+		await RenderingServer.frame_post_draw
+		if not is_inside_tree():
+			return
+		var tex := ImageTexture.create_from_image(viewport.get_texture().get_image())
+		icons[key] = tex
+		for i in catalog.item_count:
+			if catalog.get_item_text(i)==key:
+				catalog.set_item_icon(i,tex)
+	viewport.queue_free()
+
+func populate(query: String) -> void:
+	catalog.clear()
+	for key: String in library:
+		if query.is_empty() or key.containsn(query):
+			catalog.add_item(key,icons.get(key))
+
+func notify(text: String, color: Color) -> void:
+	msg.text = text
+	msg.add_theme_color_override("font_color",color)
+
+func make(key: String) -> MeshInstance3D:
+	var obj := MeshInstance3D.new()
+	obj.mesh = library[key][1]
+	obj.material_override = Sculpt.model_material(library[key][0],.05)
+	add_child(obj)
+	return obj
+
+func redraw() -> void:
+	for obj in actors:
+		obj.queue_free()
+	actors.clear()
+	for row: Array in layout.items:
+		var obj := make(row[0])
+		obj.transform = row[1]
+		actors.append(obj)
+	status.text = "%d props    •    %s" % [actors.size(),"Unsaved" if dirty else "Local draft"]
+
+func cancel() -> void:
+	if ghost:
+		ghost.queue_free()
+		ghost = null
+	if moving >= 0:
+		actors[moving].show()
+	moving = -1
+	asset = ""
+	catalog.deselect_all()
+	notify("Click a prop to move it  /  Pick a piece to place",TEAL)
+
+func choose(key: String) -> void:
+	filter.release_focus()
+	copy_name.release_focus()
+	cancel()
+	asset = key
+	ghost = make(asset)
+	ghost.transparency = .26
+	ghost.hide()
+	size_factor = 1.0
+	lift = 0.0
+	spin = 0.0
+
+func aim() -> void:
+	if not ghost:
+		return
+	allowed = false
+	ghost.hide()
+	var cursor := Vector2(990,530) if testing else get_viewport().get_mouse_position()
+	if looking or preview_only or cursor.x < 324:
+		return
+	var point: Variant = Plane(Vector3.UP,0).intersects_ray(cam.global_position,cam.project_ray_normal(cursor))
+	if point == null:
+		notify("Aim at the ground",GOLD)
+		return
+	var center: Vector3 = point
+	if snap:
+		center = center.snapped(Vector3(.5,.5,.5))
+	var basis3 := Basis(Vector3.UP,spin).scaled(Vector3.ONE*size_factor)
+	var bounds := Transform3D(basis3,Vector3.ZERO)*ghost.get_aabb()
+	ghost.transform = Transform3D(basis3,center+Vector3(0,lift-bounds.position.y,0)-Vector3(bounds.get_center().x,0,bounds.get_center().z))
+	ghost.show()
+	var issue := layout.conflict(ghost.transform*ghost.get_aabb())
+	allowed = issue.is_empty()
+	if allowed:
+		notify("Click to confirm   /   C duplicate   /   Del remove   /   Esc cancel" if moving>=0 else "Click to place   /   Esc to select", TEAL)
+	else:
+		notify("Blocked   /   "+issue,RED)
+	ghost.transparency = .22 if allowed else .78
+
+func _process(dt: float) -> void:
+	until_check -= dt
+	if until_check<=0:
+		refresh_zones()
+		until_check=1.0
+	if not filter.has_focus() and not copy_name.has_focus() and not Input.is_key_pressed(KEY_CTRL):
+		var move := Vector3(float(Input.is_key_pressed(KEY_D))-float(Input.is_key_pressed(KEY_A)),0,float(Input.is_key_pressed(KEY_S))-float(Input.is_key_pressed(KEY_W)))
+		move = cam.basis*move
+		move.y += float(Input.is_key_pressed(KEY_E))-float(Input.is_key_pressed(KEY_Q))
+		cam.position += move.limit_length(1.0)*dt*(20 if Input.is_key_pressed(KEY_SHIFT) else 6)
+		cam.position = cam.position.clamp(Vector3(-60,.5,-54),Vector3(60,55,45))
+	aim()
+	info.text = "%s  •  %s\nScale %.2f   Height %.2f m" % [asset if ghost else "Select mode","0.5 m" if snap else "Free",size_factor,lift]
+
+func pick() -> void:
+	var origin := cam.global_position
+	var ray := cam.project_ray_normal(get_viewport().get_mouse_position())
+	var nearest := INF
+	var idx := -1
+	for i in actors.size():
+		var obj := actors[i]
+		var hit: Variant = obj.get_aabb().intersects_ray(obj.to_local(origin),obj.global_basis.inverse()*ray)
+		if hit != null:
+			var distance := origin.distance_to(obj.to_global(hit))
+			if distance<nearest:
+				idx = i
+				nearest = distance
+	if idx<0:
+		return
+	choose(layout.items[idx][0])
+	moving = idx
+	var selected := actors[idx]
+	selected.hide()
+	size_factor = selected.basis.get_scale().x
+	spin = selected.basis.get_euler().y
+	lift = (selected.transform*selected.get_aabb()).position.y
+
+func commit_edit(remove: bool=false) -> void:
+	refresh_zones()
+	aim()
+	if not ghost or (remove and moving<0) or (not remove and not allowed):
+		return
+	var rows := layout.items.duplicate()
+	if remove:
+		rows.remove_at(moving)
+	elif moving>=0:
+		rows[moving]=[asset,ghost.transform]
+	else:
+		rows.append([asset,ghost.transform])
+	if moving>=0:
+		cancel()
+	layout.change(rows)
+	persist()
+
+func revision() -> String:
+	return FileAccess.get_sha256(autosave) if FileAccess.file_exists(autosave) else ""
+
+func persist() -> void:
+	# Preserve both drafts if a second window or an external edit changed this file.
+	if revision()!=last_revision:
+		autosave = folder+"copy_conflict_"+stamp()+".cfg"
+	dirty = not layout.write(autosave)
+	if not dirty:
+		last_revision = revision()
+		if autosave.contains("_conflict_"):
+			refresh()
+	redraw()
+	if dirty:
+		status.text = "SAVE FAILED  •  Try Ctrl+S"
+		status.add_theme_color_override("font_color",RED)
+	else:
+		status.text = "%d props    •    Saved locally" % actors.size()
+		status.add_theme_color_override("font_color",TEAL)
+		if autosave.contains("_recovered_"):
+			status.text = "Saved to a recovery copy"
+		if autosave.contains("_conflict_"):
+			status.text = "Other edit detected • Saved apart"
+			status.add_theme_color_override("font_color",GOLD)
+
+func history(back: bool) -> void:
+	cancel()
+	if layout.step(back):
+		persist()
+
+func stamp() -> String:
+	return Time.get_datetime_string_from_system().replace(":","-")+"_"+str(Time.get_ticks_msec())
+
+func refresh() -> void:
+	file_list.clear()
+	var files := DirAccess.get_files_at(folder)
+	files.sort()
+	files.reverse()
+	for f in files:
+		if f.begins_with("copy_") and f.ends_with(".cfg"):
+			var caption := f.get_basename().trim_prefix("copy_")
+			if caption.length()>=19 and caption[4]=="-":
+				var note := caption.split("_",true,2)
+				var clock := caption.substr(5,5)+" "+caption.substr(11,8).replace("-",":")
+				caption = (note[2]+"  /  " if note.size()>2 else "")+clock
+			file_list.add_item(caption)
+			file_list.set_item_metadata(file_list.item_count-1,f)
+			file_list.set_item_tooltip(file_list.item_count-1,f)
+
+func snapshot() -> void:
+	cancel()
+	copy_name.release_focus()
+	var slug := ""
+	for ch in copy_name.text.strip_edges():
+		if ch.to_lower() in "abcdefghijklmnopqrstuvwxyz0123456789-_":
+			slug += ch
+		elif ch == " ":
+			slug += "-"
+	var path := folder+"copy_"+stamp()+("_"+slug if not slug.is_empty() else "")+".cfg"
+	if not FileAccess.file_exists(path) and layout.write(path):
+		refresh()
+		copy_name.clear()
+		notify("Saved a separate copy  /  "+path.get_file(),TEAL)
+	else:
+		notify("Could not save copy",RED)
+
+func restore() -> void:
+	if file_list.selected<0:
+		notify("Save a copy first",GOLD)
+		return
+	var doc := Layout.new()
+	if not doc.load_items(folder+str(file_list.get_item_metadata(file_list.selected)),library):
+		notify("Invalid or missing copy",RED)
+		return
+	cancel()
+	layout.change(doc.items)
+	persist()
+	notify("Restored copy  /  Undo to go back",TEAL)
+
+func release_mouse() -> void:
+	if looking:
+		looking = false
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		get_viewport().warp_mouse(original_pointer)
+
+func _notification(what: int) -> void:
+	if what==NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		release_mouse()
+	if what==NOTIFICATION_WM_CLOSE_REQUEST:
+		if dirty:
+			persist()
+		if not dirty:
+			get_tree().quit()
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_RIGHT and not event.pressed:
+		release_mouse()
+	if event is InputEventMouseMotion and looking:
+		cam.rotation.y -= event.relative.x*.003
+		cam.rotation.x = clampf(cam.rotation.x-event.relative.y*.003,-1.54,1.54)
+	if event is InputEventKey and event.keycode==KEY_ESCAPE and event.pressed:
+		filter.release_focus()
+		copy_name.release_focus()
+		release_mouse()
+		cancel()
+		preview_only=false
+		ui.show()
+		zones.show()
+		get_viewport().set_input_as_handled()
+	if event is InputEventMouseButton and event.pressed and event.position.x>324:
+		copy_name.release_focus()
+		filter.release_focus()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and (preview_only or event.position.x>324):
+		if event.button_index==MOUSE_BUTTON_RIGHT:
+			looking = true
+			original_pointer = event.position
+			Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
+		if looking or preview_only:
+			return
+		if event.button_index==MOUSE_BUTTON_LEFT:
+			if ghost:
+				commit_edit()
+			else:
+				pick()
+		elif ghost and event.button_index in [MOUSE_BUTTON_WHEEL_DOWN,MOUSE_BUTTON_WHEEL_UP]:
+			size_factor=clampf(size_factor*(1.1 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 1/1.1),.08,8)
+	if not event is InputEventKey or not event.pressed or event.echo or filter.has_focus() or copy_name.has_focus():
+		return
+	if event.keycode==KEY_H:
+		preview_only=not preview_only
+		ui.visible=not preview_only
+		zones.visible=not preview_only
+		if moving>=0:
+			actors[moving].visible=preview_only
+	if preview_only:
+		return
+	match event.keycode:
+		KEY_HOME: home()
+		KEY_T:
+			cam.position=Vector3(1,12,-7)
+			cam.look_at(Vector3(1,1,-27))
+		KEY_R: spin+=deg_to_rad(-15 if event.shift_pressed else 15)
+		KEY_F: lift=minf(20,lift+.1)
+		KEY_V: lift=maxf(-2,lift-.1)
+		KEY_G: snap=not snap
+		KEY_DELETE: commit_edit(true)
+		KEY_C:
+			if moving>=0:
+				actors[moving].show()
+				moving=-1
+		KEY_Z:
+			if event.ctrl_pressed: history(not event.shift_pressed)
+		KEY_Y:
+			if event.ctrl_pressed: history(false)
+		KEY_S:
+			if event.ctrl_pressed: snapshot()
+
+func verify() -> void:
+	autosave=folder+"current.cfg"
+	var blocked := AABB(Vector3(4,5,-24),Vector3(3,1,2))
+	if layout.conflict(blocked)=="" or layout.conflict(AABB(Vector3(7,0,3),Vector3.ONE))!="":
+		get_tree().quit(11)
+		return
+	var area_check := Layout.new()
+	var safe_box := AABB(Vector3(7,0,3),Vector3.ONE)
+	if not area_check.set_work_areas('{"Art":[6,2,4,4]}') or area_check.conflict(safe_box)=="":
+		get_tree().quit(21)
+		return
+	if area_check.set_work_areas('{"Bogus":[1]}') or area_check.conflict(safe_box)=="":
+		get_tree().quit(22)
+		return
+	if not area_check.set_work_areas("{}") or area_check.conflict(safe_box)!="":
+		get_tree().quit(23)
+		return
+	for key: String in library:
+		var obj := make(key)
+		if not obj.mesh or not obj.material_override:
+			get_tree().quit(12)
+			return
+		obj.queue_free()
+	if library.is_empty():
+		get_tree().quit(24)
+		return
+	while icons.size()<library.size():
+		await get_tree().process_frame
+	var sample: String = library.keys()[0]
+	for key: String in library:
+		if key.begins_with("Barrel"):
+			sample=key
+			break
+	choose(sample)
+	await get_tree().process_frame
+	commit_edit()
+	if actors.size()!=1:
+		print("PLACEMENT FAILED ",msg.text," ",get_viewport().get_mouse_position())
+		get_tree().quit(13)
+		return
+	cancel()
+	history(true)
+	if actors.size()!=0:
+		get_tree().quit(14)
+		return
+	history(false)
+	var loaded := Layout.new()
+	if not loaded.load_items(autosave,library) or loaded.items.size()!=1:
+		get_tree().quit(15)
+		return
+	var first_pose := actors[0].transform
+	choose(sample)
+	moving=0
+	actors[0].hide()
+	commit_edit(true)
+	if not actors.is_empty():
+		get_tree().quit(16)
+		return
+	history(true)
+	if actors.size()!=1 or not first_pose.is_equal_approx(actors[0].transform):
+		get_tree().quit(17)
+		return
+	copy_name.text = "Market Row"
+	snapshot()
+	if file_list.item_count!=1 or not str(file_list.get_item_metadata(0)).ends_with("_Market-Row.cfg"):
+		get_tree().quit(18)
+		return
+	layout.change([])
+	persist()
+	restore()
+	if actors.size()!=1:
+		get_tree().quit(19)
+		return
+	var another := Layout.new()
+	another.write(autosave)
+	persist()
+	var untouched := Layout.new()
+	if not autosave.contains("copy_conflict_") or not untouched.load_items(folder+"current.cfg",library) or not untouched.items.is_empty():
+		get_tree().quit(20)
+		return
+	autosave = folder+"example.cfg"
+	last_revision = ""
+	persist()
+	refresh()
+	notify("Click a prop to move it  /  Pick a piece to place",TEAL)
+	print("PASS: extra areas, delete, undo, placement, protected edge, history, reload, restore, conflict, ",library.size()," meshes")
+	for view in ["start","zones","active"]:
+		if view=="active":
+			var f := FileAccess.open(folder+"work-areas.json", FileAccess.WRITE)
+			f.store_string('{"North lane":[-5,-19,10,4]}')
+			f.close()
+			refresh_zones()
+			if layout.conflict(AABB(Vector3(1,0,-18),Vector3.ONE))=="":
+				get_tree().quit(25)
+				return
+		if view=="zones":
+			cam.position=Vector3(1,12,-7)
+			cam.look_at(Vector3(1,1,-27))
+		for j in 18:await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_jpg(DIR+"workshop-"+view+".jpg",.95)
+	get_tree().quit()

@@ -1,0 +1,71 @@
+﻿# Hawmoor Workshop
+
+A local, offline set-dressing tool for Godot 4.8. This checkout has its own view of town. Your changes are prop placements stored under the Workshop profile. They do not change a game scene, a character save, collision, or anyone else's draft.
+
+## First five minutes
+
+1. Double-click **Launch Hawmoor Workshop.cmd** at the top of the dedicated checkout. Keep just one window open.
+2. Hold the right mouse button over the world and move the mouse to look. Fly with WASD. Q lowers you, E raises you and Shift speeds you up. Home returns to the square.
+3. Search for **barrel**. Click its thumbnail, then move the mouse over open ground. A ghost follows your pointer. Left-click to place one. Click again for another, or press Esc to finish.
+4. With nothing in hand, click a placed prop to pick it up. Press R to turn it, then click the new location. Esc cancels without changing the saved position.
+5. Type a short label such as **Market Row** below **Save copy**, press Enter, then **Open folder**. Keep the timestamped copy whose name appears at the top of the screen. Tell the art team its filename and where to look. A screenshot from the intended play angle helps.
+
+![Workshop with a test barrel](start.jpg)
+
+## Controls
+
+| Action | Input |
+| --- | --- |
+| Fly, look, speed up | WASD, hold right mouse, Shift |
+| Fly vertically | Q / E |
+| Return to square or view the gates | Home / T |
+| Leave the search box | Enter or Esc |
+| Select, place or confirm | Left-click |
+| Cancel a held piece or leave preview | Esc |
+| Turn 15 degrees | R, or Shift+R for reverse |
+| Scale a held piece | Mouse wheel over the world |
+| Raise or lower the piece by 10 cm | F / V |
+| Toggle 50 cm horizontal grid | G |
+| Copy an existing piece | Pick it up, press C, click to place |
+| Remove your own piece | Pick it up, press Delete |
+| Undo or redo | Ctrl+Z / Ctrl+Y, or the buttons |
+| Keep a timestamped copy of confirmed placements | Ctrl+S or Save copy |
+| Hide or show the interface and fences | H |
+
+Save copy cancels unconfirmed moves. Preview disables editing. You can fly while previewing. Picking uses bounding boxes, so approach from another angle if two objects overlap.
+
+## Sharing the work
+
+![Reserved areas](zones.jpg)
+
+- Amber marks the three current crossings. Blue marks the arrival area. The camera can cross. A prop's transformed bounding box cannot touch a reservation, even if its centre is outside. The zones extend vertically. Press T to see the gates.
+- These are fixed reservations recorded in **layout.gd**. Coral fences labeled **ACTIVE** are extra work areas. The workshop reads updates every second and before confirming a placement. They indicate a reserved task, not whether another person is online. Existing objects stay in your draft if the area changes. The art team updates them when a work area moves. Only geometry already in this checkout appears. Unmerged work from another branch will not show up automatically.
+- Start small, for example a basket and barrel beside a stall. Leave streets, house doors, NPCs and sightlines clear. The tool projects to a flat ground plane. Check from the side for floating, buried or intersecting pieces. F and V adjust the height. There are no terrain edits, collision checks against ordinary scenery, gameplay triggers or live multiplayer edits.
+- All confirmed changes autosave to **%APPDATA%/WyrdmarkWorkshop/creative/current.cfg**. The last good copy uses the .bak suffix. The most recent 100 changes can be undone during the session. A fresh version of the app reloads the last draft, not the undo history.
+- The **Saved copies** menu lists timestamped snapshots. Select one and press **Restore** to replace the current draft. Undo can reverse a restore. Keep a separate copy before major edits. For an off-PC backup, copy the snapshot outside this folder.
+- If the current file changes in another window before you save, this window saves separately to **copy_conflict_...cfg**. Take a snapshot and compare both before restoring. This is a file-change check, not a network lock. Avoid simultaneous windows. Never edit a draft text file while it is open.
+- To hand off a design, send the exact snapshot name, area and reference screenshot. Keep working on your own draft. The art team reviews the snapshot and integrates approved placements on a separate branch. The game does not load your drafts. Do not edit project files, merge branches or use the Godot scene editor to save over shared scenes.
+
+![Example only, the north lane is reserved temporarily for this test](active.jpg)
+
+## Adding a temporary reservation
+
+The art team can maintain **work-areas.json** in the directory shown by **Open folder** on the owner's PC. The file is optional. Only the reservations are shared, never the user's current.cfg. Each entry is a label and a rectangle in world metres in the order minimum X, minimum Z, width, depth. Here is an example.
+
+```json
+{"North lane":[-5,-19,10,4]}
+```
+
+Use a unique label per job, keep other entries and remove your entry when finished. An empty object clears the extra reservations. Invalid data pauses placement. Refreshing the list never moves props or updates gameplay. There is no remote sync. Drafts restored from earlier snapshots can overlap subsequently reserved space, so recheck them before handoff.
+
+## Setup for another developer
+
+Use a dedicated checkout, separate from the playable game. Copy **workshop-profile.example** from this folder to **override.cfg** at the project root in that checkout only. Keep that local profile out of version control. This changes the user directory of that entire checkout. Import once with Godot 4.8 using `godot --headless --path . --import`. The Windows launcher uses the owner's Godot download path. Elsewhere run the following from the checkout root.
+
+```
+godot --path . --windowed --resolution 1440x810 res://tools/creative/workshop.tscn -- --autotest=workshop
+```
+
+Append `--verify-builder` after `--autotest=workshop` for a rendered smoke test. It uses separate check files, writes three review images and prints PASS on success. The developer hook suppresses character creation and normal saves. Never put override.cfg into a game release.
+
+The catalog reads the existing scan folders with matching scenery materials. New assets need the same structure and a Godot import. Keep mesh names and ordering stable across versions because the initial draft format uses the catalog label and part number.
