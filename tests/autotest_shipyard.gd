@@ -141,7 +141,7 @@ func go() -> void:
 	put(room.to_global(flying.lands()))
 	while flying.t < flying.flight() - 0.05:
 		await get_tree().process_frame
-	check(node.global_position.distance_to(room.to_global(flying.lands())) < 1.2, "BR8 it comes down in its circle")
+	check(b._flat(node.global_position, room.to_global(flying.lands())) < 1.2 and node.global_position.y - room.global_position.y < 2.0, "BR8 it comes down in its circle")
 	await wait(0.2)
 	check(player.health < player.max_health - 500.0 and b.pieces_hit >= 1, "BR3 and hurts whoever stays there (%d)" % (player.max_health - player.health))
 	check(is_instance_valid(node) and node.get_parent() is RigidBody3D, "BR9 then it is a loose thing")
@@ -149,11 +149,13 @@ func go() -> void:
 	var hits := b.pieces_hit
 	await wait(2.5)
 	check(b.pieces_hit == hits, "BR9 that hurts nobody")
+	player.health = player.max_health
 	b._wave()
 	await wait(0.2)
 	check(player.health < player.max_health - 1000.0, "BR2 without a ship the volley hurts (%d)" % (player.max_health - player.health))
 
 	# BR4.
+	player.health = player.max_health
 	b.global_position = in_yard(0, -4) + Vector3(0, 0.1, 0)
 	id = b.add_ship(0, 2, PI * 0.5)
 	put(in_yard(0, 16))

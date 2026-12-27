@@ -357,7 +357,7 @@ func nearest_party_member() -> Node3D:
 
 
 ## Who to swing at and walk toward: the threat table's pick (G3 to G6). An enemy with an empty
-## table (pulled by walking close, or by social aggro) takes the nearest party member (G4).
+## table (pulled by walking close, or a fight close by) takes the nearest party member (G4).
 func attack_target() -> Node3D:
 	var t := threat.pick(_is_valid_target) as Node3D
 	if t == null and in_combat:
@@ -526,6 +526,22 @@ func face_toward(point: Vector3) -> void:
 
 func forward() -> Vector3:
 	return -global_basis.z
+
+
+## How far above someone's middle their head is.
+const HEAD_UP := 0.7
+
+
+## True when no wall, floor, stone or tree hides them (D59): it looks from its eyes at their middle
+## and their head, so a low crate hides nobody.
+func sees(who: Node3D) -> bool:
+	var eyes := global_position + Vector3(0, body_height * 0.9, 0)
+	var middle: Vector3 = who.call(&"center")
+	var space := get_world_3d().direct_space_state
+	for at: Vector3 in [middle + Vector3(0, HEAD_UP, 0), middle]:
+		if space.intersect_ray(PhysicsRayQueryParameters3D.create(eyes, at, LAYER_WORLD)).is_empty():
+			return true
+	return false
 
 
 @onready var _unstick := Unstick.new(_tuning().unstick_patience)

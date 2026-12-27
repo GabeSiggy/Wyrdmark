@@ -13,6 +13,8 @@ const LIP := 0.2
 const STEEPEST := 38.0
 ## How finely heights are measured.
 const GRAIN := 0.1
+## A way that ends this close to someone reaches them: they may be in the air or on a crate.
+const NEAR_ENOUGH := 3.0
 
 
 ## The height of the deepest floor. Anything well below it has fallen out of the level.
@@ -48,6 +50,17 @@ static func make(level: Node3D) -> WalkMap:
 ## The level's map, or null.
 static func of(node: Node) -> WalkMap:
 	return node.get_tree().get_first_node_in_group(GROUP) as WalkMap
+
+
+## Can someone walk from `from` to `goal` in at most `longest` metres? True while the map isn't read yet.
+func can_walk(from: Vector3, goal: Vector3, longest: float) -> bool:
+	var way := path(from, goal)
+	if way.is_empty():
+		return true
+	var metres := 0.0
+	for i in range(1, way.size()):
+		metres += way[i - 1].distance_to(way[i])
+	return metres <= longest and way[-1].distance_to(goal) <= NEAR_ENOUGH
 
 
 ## The corners to walk past to get to `goal`. Empty until the engine has read the map.

@@ -58,6 +58,7 @@ group-seer|$YARD|--autotest=group --class=ogham_seer
 mana|$YARD|--autotest=mana
 queue|$YARD|--autotest=queue
 paths|$YARD|--autotest=paths
+notice|$YARD|--autotest=notice
 settings|$YARD|--autotest=settings
 tutorial|$YARD|--autotest=tutorial
 weekly|$YARD|--autotest=weekly
