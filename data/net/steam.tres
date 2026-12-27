@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="SteamTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/net/steam_tuning.gd" id="1_steam"]
+
+[resource]
+script = ExtResource("1_steam")
+app_id = 480
+game_tag = "wyrdmark"
+join_timeout = 30.0
+friends_refresh = 3.0

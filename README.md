@@ -163,7 +163,9 @@ One of you **hosts**; up to four friends **join**. Everyone needs the same versi
 3. **Go in together:** the host walks into a dungeon portal and everyone goes in. Only the host (the party leader) can open a dungeon, skip with F11, or take the party home.
 4. **Leave:** press **O** and click **Leave**. If the host leaves, everyone goes back to Hawmoor.
 
-**On the same home network** the address in the host's panel just works. **Over the internet** the host's router must forward **UDP port 24680** to the host's PC, or all of you can install a free virtual LAN such as Tailscale or ZeroTier and use the address it gives the host. (Steam lobbies, which need none of this, come later.) If Windows asks whether Godot may use the network, click **Allow**.
+**On the same home network** the address in the host's panel just works. **Over the internet** the host's router must forward **UDP port 24680** to the host's PC, or all of you can install a free virtual LAN such as Tailscale or ZeroTier and use the address it gives the host. Steam needs none of this, see below. If Windows asks whether Godot may use the network, click **Allow**.
+
+**Through Steam:** everyone opens Steam, signs in, then starts the game. The host presses **O** and clicks **Host with Steam**. Friends press **O** and click **Join** next to the host's name, or the host clicks **Invite**. You have to be Steam friends. If you start the game from Godot, run `bash tools/get_steam_addon.sh` once first (on Windows, in Git Bash). Until Wyrdmark has its own Steam page, Steam shows it as "Spacewar", which is Valve's sample game.
 
 **Try it alone on one PC:** start two copies from a terminal in the repo folder:
 

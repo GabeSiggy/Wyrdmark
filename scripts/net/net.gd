@@ -15,7 +15,7 @@ signal roster_changed
 signal status_changed(text: String)
 
 ## Bump this whenever the messages below or the abilities change, so mismatched builds refuse to join (N6).
-const VERSION := "wyrdmark-coop-15"
+const VERSION := "wyrdmark-coop-16"
 const DEFAULT_PORT := 24680
 const MAX_PLAYERS := 5
 const SEND_INTERVAL := 0.05
@@ -41,7 +41,11 @@ var registry := NetRegistry.new()
 ## The host's other world objects: runes, graves, water (N27). A child node, so its path matches everywhere.
 var things := NetThings.new()
 
-var _peer: ENetMultiplayerPeer = null
+## Finds and connects friends through Steam (N31 to N36). A typed address works without it.
+var steam := SteamParty.new()
+
+## An ENet peer for a typed address, a Steam peer for a Steam party.
+var _peer: MultiplayerPeer = null
 var _registry_level: Node = null
 var _level: Node3D = null
 var _local_player: Player = null
@@ -81,6 +85,8 @@ func _ready() -> void:
 	multiplayer.server_disconnected.connect(_on_server_disconnected)
 	things.name = "Things"
 	add_child(things)
+	steam.name = "Steam"
+	add_child(steam)
 	_panel = PartyPanel.new()
 	_panel.name = "PartyPanel"
 	add_child(_panel)
@@ -168,16 +174,21 @@ func host() -> bool:
 	# One more slot than the party holds, so a 4th player can be told why they can't join.
 	var err := p.create_server(port, MAX_PLAYERS)
 	if err != OK:
-		_set_status("Couldn't host on port %d (error %d). Is another copy already hosting?" % [port, err])
+		set_status("Couldn't host on port %d (error %d). Is another copy already hosting?" % [port, err])
 		return false
+	start_hosting(p, "Hosting on port %d. Friends join with your address: %s" % [port, ", ".join(_my_addresses())])
+	return true
+
+
+## The party begins on a connection that is open for friends, by address or through Steam.
+func start_hosting(p: MultiplayerPeer, status: String) -> void:
 	_peer = p
 	multiplayer.multiplayer_peer = p
 	roster = {1: _my_info()}
 	_roster_updated()
-	_set_status("Hosting on port %d. Friends join with your address: %s" % [port, ", ".join(_my_addresses())])
+	set_status(status)
 	Game.announce("You are hosting a party. Friends can join with O.", Color(0.6, 1.0, 0.7))
 	_sync_remote_players()
-	return true
 
 
 func join(address: String) -> bool:
@@ -185,12 +196,21 @@ func join(address: String) -> bool:
 	var p := ENetMultiplayerPeer.new()
 	var err := p.create_client(address.strip_edges(), port)
 	if err != OK:
-		_set_status("Couldn't start joining %s (error %d)." % [address, err])
+		set_status("Couldn't start joining %s (error %d)." % [address, err])
 		return false
+	start_joining(p, "Joining %s ..." % address)
+	return true
+
+
+## Waits for the host to answer. ENet gives up by itself; Steam gets a time limit in seconds.
+func start_joining(p: MultiplayerPeer, status: String, give_up_after: float = 0.0) -> void:
 	_peer = p
 	multiplayer.multiplayer_peer = p
-	_set_status("Joining %s ..." % address)
-	return true
+	set_status(status)
+	if give_up_after > 0.0:
+		get_tree().create_timer(give_up_after).timeout.connect(func() -> void:
+			if _peer == p and p.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTING:
+				_on_connection_failed())
 
 
 ## Leaves the party. Clients go back to town solo.
@@ -198,13 +218,14 @@ func leave(go_home: bool = true) -> void:
 	var was_client := is_client()
 	if _peer != null:
 		_peer.close()
-	_peer = null
-	multiplayer.multiplayer_peer = null
+		_peer = null
+		multiplayer.multiplayer_peer = null
+	steam.leave_lobby()
 	roster.clear()
 	_peer_levels.clear()
 	_clear_remote_players()
 	Game.party_size = 1
-	_set_status("Offline")
+	set_status("Offline")
 	roster_changed.emit()
 	if was_client and go_home:
 		Game.go_to_hub()
@@ -277,20 +298,23 @@ func _my_addresses() -> Array[String]:
 	return out
 
 
-func _set_status(text: String) -> void:
+func set_status(text: String) -> void:
 	status_text = text
 	status_changed.emit(text)
 	print("[net] ", text)
 
 
 func _on_connected_to_server() -> void:
-	_set_status("Connected. Saying hello ...")
+	set_status("Connected. Saying hello ...")
 	_rpc_hello.rpc_id(1, VERSION, _my_info())
 
 
 func _on_connection_failed() -> void:
-	_set_status("Couldn't reach the host. Check the address, that they pressed Host, and their firewall (UDP port %d)." % port)
+	var why := "Couldn't reach the host. Check the address, that they pressed Host, and their firewall (UDP port %d)." % port
+	if steam.lobby_id != 0:
+		why = "Steam couldn't reach the host. Check that they are still hosting, then try again."
 	leave(false)
+	set_status(why)
 
 
 func _on_server_disconnected() -> void:
@@ -314,8 +338,10 @@ func _notification(what: int) -> void:
 
 ## Friends only have a line to the host (id 1), so there is nothing to set for each other.
 func _on_peer_connected(id: int) -> void:
-	if id == 1 or is_host():
-		_peer.get_peer(id).set_timeout(SILENCE_TRIES, SILENCE_MIN, SILENCE_MAX)
+	# Steam keeps its own line alive while a game loads, so this is only for a typed address.
+	var enet := _peer as ENetMultiplayerPeer
+	if enet != null and (id == 1 or is_host()):
+		enet.get_peer(id).set_timeout(SILENCE_TRIES, SILENCE_MIN, SILENCE_MAX)
 
 
 func _on_peer_disconnected(id: int) -> void:
@@ -354,13 +380,13 @@ func _rpc_hello(version: String, info: Dictionary) -> void:
 func _rpc_refused(reason: String) -> void:
 	Game.announce("Couldn't join: " + reason, Color(1.0, 0.5, 0.4))
 	leave(false)
-	_set_status("Refused: " + reason)
+	set_status("Refused: " + reason)
 
 
 @rpc("authority", "call_remote", "reliable")
 func _rpc_roster(r: Dictionary) -> void:
 	roster = r
-	_set_status("In a party of %d." % roster.size())
+	set_status("In a party of %d." % roster.size())
 	_roster_updated()
 
 
@@ -409,6 +435,7 @@ func setup_level(level: Node3D, player: Player, spawn_points: Array[Vector3] = [
 		player.global_position = at
 		player.respawn_point = at
 	if not is_online():
+		steam.join_pending.call_deferred()
 		return
 	if is_host():
 		roster[1] = _my_info()

@@ -13,6 +13,13 @@ var _join: Button
 var _leave: Button
 var _status: Label
 var _members: Label
+var _steam_line: Label
+var _steam_host: Button
+var _friends: VBoxContainer
+var _friends_scroll: ScrollContainer
+## The friends on screen now, so the buttons are only rebuilt when something changed.
+var _shown: Array = []
+var _refresh_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -22,7 +29,18 @@ func _ready() -> void:
 	Net.status_changed.connect(func(_t: String) -> void: _refresh_buttons())
 	Net.roster_changed.connect(_refresh_members)
 	Settings.device_changed.connect(func(_pad: bool) -> void: _refresh_buttons())
+	Net.steam.changed.connect(_refresh_steam)
+	Net.roster_changed.connect(_refresh_steam)
 	_window.visible = false
+
+
+func _process(delta: float) -> void:
+	if not _window.visible:
+		return
+	_refresh_timer -= delta
+	if _refresh_timer <= 0.0:
+		_refresh_timer = Net.steam.tuning.friends_refresh
+		_refresh_steam()
 
 
 func toggle() -> void:
@@ -32,6 +50,8 @@ func toggle() -> void:
 		_name_edit.text = Net.player_name
 		_refresh_members()
 		_refresh_buttons()
+		Net.steam.start()
+		_refresh_timer = 0.0
 		MousePointer.show(get_viewport())
 
 
@@ -54,11 +74,26 @@ func _build_window() -> void:
 	_title.add_theme_font_size_override("font_size", 22)
 	box.add_child(_title)
 	var help := Label.new()
-	help.text = ("Play with up to %d friends. One of you presses Host. The others type the host's\naddress and press Join while the host is in town. Over the internet the host must\nforward UDP port %d, or you all join the same VPN network."
-		% [Net.MAX_PLAYERS - 1, Net.DEFAULT_PORT])
+	help.text = "Play with up to %d friends. One of you hosts and the others join while the host is in town." % (Net.MAX_PLAYERS - 1)
 	help.add_theme_font_size_override("font_size", 13)
 	box.add_child(help)
 	_name_edit = _row(box, "Your name", Net.player_name)
+	_heading(box, "THROUGH STEAM")
+	_steam_line = _heading(box, "", 13)
+	var steam_buttons := HBoxContainer.new()
+	box.add_child(steam_buttons)
+	_steam_host = _button(steam_buttons, "Host with Steam", func() -> void:
+		Net.player_name = _name_edit.text.strip_edges()
+		Net.steam.host())
+	_friends_scroll = ScrollContainer.new()
+	_friends_scroll.custom_minimum_size = Vector2(460, 150)
+	_friends_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box.add_child(_friends_scroll)
+	_friends = VBoxContainer.new()
+	_friends.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_friends_scroll.add_child(_friends)
+	_heading(box, "BY ADDRESS")
+	_heading(box, "The host forwards UDP port %d, or you all join the same VPN network." % Net.DEFAULT_PORT, 13)
 	_address_edit = _row(box, "Host address", "127.0.0.1")
 	var buttons := HBoxContainer.new()
 	box.add_child(buttons)
@@ -76,6 +111,16 @@ func _build_window() -> void:
 	box.add_child(_status)
 	_members = Label.new()
 	box.add_child(_members)
+
+
+func _heading(box: VBoxContainer, text: String, size: int = 16) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(460, 0)
+	box.add_child(l)
+	return l
 
 
 func _row(box: VBoxContainer, label: String, value: String) -> LineEdit:
@@ -109,8 +154,53 @@ func _button(row: HBoxContainer, text: String, on_press: Callable) -> Button:
 func _refresh_buttons() -> void:
 	for b: Button in [_host, _join, _leave]:
 		b.focus_mode = Control.FOCUS_ALL if Settings.using_pad else Control.FOCUS_NONE
+	_steam_host.focus_mode = _host.focus_mode
+	_steam_host.disabled = Net.is_online() or not Net.steam.is_ready()
 	_host.disabled = Net.is_online()
 	_join.disabled = Net.is_online()
+
+
+## The Steam line and one row for each friend who is online: Join if they are in a party, Invite if you
+## are in one yourself (N33).
+func _refresh_steam() -> void:
+	if not _window.visible:
+		return
+	_steam_line.text = Net.steam.describe()
+	_refresh_buttons()
+	var rows := Net.steam.friends()
+	_friends_scroll.visible = Net.steam.is_ready()
+	var now: Array = [rows, Net.steam.lobby_id, Net.is_online(), Settings.using_pad]
+	if now == _shown:
+		return
+	_shown = now
+	for old in _friends.get_children():
+		old.queue_free()
+	if rows.is_empty():
+		_heading(_friends, "None of your Steam friends are online.", 13)
+	for friend in rows:
+		_friend_row(friend)
+
+
+func _friend_row(friend: Dictionary) -> void:
+	var row := HBoxContainer.new()
+	_friends.add_child(row)
+	var who := Label.new()
+	who.text = friend["name"]
+	who.clip_text = true
+	who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(who)
+	var b: Button = null
+	if friend["lobby"] > 0 and not Net.is_online():
+		b = _button(row, "Join", func() -> void:
+			Net.player_name = _name_edit.text.strip_edges()
+			Net.steam.join(friend["lobby"]))
+	elif Net.steam.lobby_id != 0 and friend["lobby"] != Net.steam.lobby_id:
+		b = _button(row, "Invite", func() -> void:
+			var sent := Net.steam.invite(friend["id"])
+			_status.text = ("Invited %s. They need the game open, then press Join in the Steam chat."
+				if sent else "Steam couldn't send the invite to %s.") % friend["name"])
+	if b != null:
+		b.focus_mode = _host.focus_mode
 
 
 func _refresh_members() -> void:
