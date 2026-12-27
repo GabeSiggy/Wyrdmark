@@ -189,8 +189,8 @@ func build_way_in(p_root: Node3D, start_id: StringName) -> void:
 			var moor := func(x: float, z: float) -> float: return (6.5 + 4.0 * smoothstep(22.0, 60.0, x) + 5.0 * smoothstep(far, far + 24.0, z)) * smoothstep(115.0, 85.0, x) * smoothstep(far + 80.0, far + 50.0, z) - 0.5
 			o.ground(Rect2(25.5, 6, 90, far + 74.0), 8.0, moor, tint)
 			o.ground(Rect2(-60, far + 3.0, 86, 74), 8.0, func(x: float, z: float) -> float: return moor.call(x, z) * smoothstep(-44.0, -26.0, x) - 1.0, tint)
-			if start == &"headland":
-				o.ground(Rect2(21.0, 26, 4.6, 54), 4.6, func(_x: float, _z: float) -> float: return 6.2, tint)
+			# From the clifftop's edge to the heath, all the way down to the beach.
+			o.ground(Rect2(20.5, 6, 6.0, far - 4.0), 3.0, func(_x: float, z: float) -> float: return lerpf(5.4, 5.9, smoothstep(6.0, 26.0, z)), tint)
 			for side: float in [-1.0, 1.0]:
 				Props.cliff(s, Vector3(minf(side * 6.8, side * 21), 0, 4.2), Vector3(maxf(side * 6.8, side * 21), 0, 4.2), 9.6, Vector3(0, 0, -1), CLIFF, HEATH, 2.0, 2.4)
 	s.commit(root, 0.35)

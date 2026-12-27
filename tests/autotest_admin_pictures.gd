@@ -15,10 +15,10 @@ func _ready() -> void:
 	var id := Game.forced_start
 	var me := Net.local_player()
 	Game.debug_god_mode = true
-	if not only.has("--windows"):
+	if not only.has("--windows") and not only.has("--above"):
 		await _shot("%s/%s-arrive.png" % [out, id])
 	me.flying = true
-	me.global_position = Vector3(26, 34, 205) if id != &"cave" else Vector3(62, 26, 160)
+	me.global_position = Vector3(30, 30, 205) if id != &"cave" else Vector3(62, 26, 160)
 	me.camera_pitch = -0.75
 	me.camera_yaw = 0.5 if id != &"cave" else 0.9
 	if not only.has("--windows"):

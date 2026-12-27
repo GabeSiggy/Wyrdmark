@@ -183,7 +183,7 @@ func _beach(z0: float, z1: float) -> void:
 			kit.deck(Vector3(p[0], 0, p[1]), Vector2(p[2], p[3]), 0.0, 3.0, LayoutKit.SAND)
 	else:
 		kit.deck(Vector3(0, 0.0, (z0 + z1) * 0.5), Vector2(40, z1 - z0), 0.0, 3.0, LayoutKit.SAND)
-	for t: Array in [[-46, 6, 26, 3.4], [-60, -14, 34, 3.8], [-38, -24, 15, 3.2], [58, -4, 24, 3.4]]:
+	for t: Array in [[-46, 6, 26, 3.4], [-60, -14, 34, 3.8], [-38, -24, 15, 3.2], [76, -4, 24, 3.4]]:
 		CourtProps.round_tower(s, Vector3(t[0], -1, (z0 + z1) * 0.5 + t[1]), t[2], t[3], LayoutKit.LAMP, Vector2.ZERO, t[2] < 20)
 	for i in 3:
 		CourtProps.court_arch(s, Vector3(-26, -0.5, z1 - 10.0 - i * 14.0), 90, 6.5, i != 1)
