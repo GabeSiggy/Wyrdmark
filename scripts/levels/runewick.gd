@@ -147,8 +147,8 @@ func _build_portal_circle() -> void:
 		Scenery.block_round(self, 0.6, 3.2, c + Vector3(cos(a) * 12, 0, sin(a) * 6 - 1))
 	_area_name("PORTAL CIRCLE", c + Vector3(0, 7.5, -4), 64)
 	# H5: the open portals. H6: a portal whose scene is missing stays dark.
-	_portal(&"saltgrave_normal", "Saltgrave Barrow (Normal)", Color(0.4, 0.8, 1.0), c + Vector3(-9, 0, 0))
-	var marked := _portal(&"saltgrave_mark", "Saltgrave Barrow (Mark %d)" % Game.picked_mark, Color(0.9, 0.35, 0.3), c + Vector3(-3, 0, -2))
+	_portal(&"salt_court", Portal.CITY, Portal.CITY_COLOR, c + Vector3(-9, 0, 0))
+	var marked := _portal(&"saltgrave_mark", Portal.OLD_BARROW + " (Mark %d)" % Game.picked_mark, Color(0.9, 0.35, 0.3), c + Vector3(-3, 0, -2))
 	# The Mark Stone picks which Mark the red portal opens (mark ladder spec L1).
 	var stone := MarkStone.new()
 	stone.portal = marked
@@ -156,7 +156,7 @@ func _build_portal_circle() -> void:
 	stone.position = c + Vector3(-6, 0, 3.5)
 	_portal(&"wispmire", "Wispmire Hollow (Normal)", Color(0.6, 0.9, 0.5), c + Vector3(3, 0, -2), "res://scenes/wispmire_hollow.tscn", "not open yet: it's still being built")
 	_portal(&"cairnmoor", "Cairnmoor", Color(0.75, 0.7, 0.45), c + Vector3(9, 0, 0), "res://scenes/cairnmoor.tscn", "not open yet")
-	_portal(&"salt_court", "The Salt Court (test)", Color(0.35, 0.9, 0.8), Vector3(13, 0, -20))
+	_portal(&"saltgrave_normal", Portal.OLD_BARROW, Color(0.4, 0.8, 1.0), Vector3(13, 0, -20))
 	_portal(&"training_yard", "Training Yard", Color(0.85, 0.85, 0.6), Vector3(-14, 0, -12))
 
 

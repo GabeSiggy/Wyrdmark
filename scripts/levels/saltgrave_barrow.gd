@@ -46,7 +46,7 @@ func _ready() -> void:
 		for a in Game.active_affixes:
 			Game.log_text("%s: %s" % [Game.ladder.affix_name(a), Game.ladder.affix_text(a)])
 	else:
-		Game.announce("%s. %s (H shows controls)" % [run.start["name"], run.start["line"]], Color(0.8, 0.9, 1.0))
+		Game.announce("%s. %s (H shows controls)\nThis is the old, straight barrow. The drowned city has its own portal, on the left of Hawmoor's Portal Circle." % [run.start["name"], run.start["line"]], Color(0.8, 0.9, 1.0))
 
 
 # ---------------------------------------------------------------- helpers
