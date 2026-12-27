@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Makes finished .glb files use the shared pictures in assets/scans instead of their own copies.
+"""Makes finished .glb files use the shared pictures in assets/scans and assets/pbr
+instead of their own copies.
 
     python3 tools/share_scans.py                          every model in assets/salt_court
     python3 tools/share_scans.py path/to/model.glb ...    only these
 
 A model that carries its own copy of a scan makes the game store that picture again. This looks for
-pictures inside the model that are exactly the same file as one in assets/scans, takes them out, and
+pictures inside the model that are exactly the same file as one in those folders, takes them out, and
 writes down where the shared one is. Nothing you can see changes. Running it twice does no harm.
 """
 import hashlib
@@ -16,6 +17,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+SHARED = ["assets/scans", "assets/pbr"]
 JSON_CHUNK, BIN_CHUNK = 0x4E4F534A, 0x004E4942
 
 
@@ -94,7 +96,7 @@ def share(path: Path, scans: dict[str, Path]) -> int:
 
 
 def main() -> None:
-    scans = {hashlib.md5(p.read_bytes()).hexdigest(): p for p in sorted((ROOT / "assets/scans").rglob("*.jpg"))}
+    scans = {hashlib.md5(p.read_bytes()).hexdigest(): p for folder in SHARED for p in sorted((ROOT / folder).rglob("*.jpg"))}
     paths = [Path(p) for p in sys.argv[1:]] or sorted((ROOT / "assets/salt_court").rglob("*.glb"))
     for path in paths:
         before = path.stat().st_size
