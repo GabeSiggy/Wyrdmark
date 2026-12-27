@@ -3,6 +3,7 @@
 **Status: direction, not a finished spec. Nothing here is built.** The owner reviewed the first draft on 2026-12-27 and asked for the changes below. Do not write game code for it until the owner agrees with a second draft.
 
 - First draft the owner commented on: [first-draft.md](first-draft.md). Where it disagrees with this page, this page wins.
+- Ideas for every ability in both pools, waiting for the owner's comments: [ability-ideas.md](ability-ideas.md).
 - **[Owner]** = the owner's own wish, from their comments. **[Guess]** = a suggestion by Claude that nobody has agreed to.
 - Class identity rules this touches: I1, I2 and I10 (`specs/class-identity/spec.md`). The identity cards need an update when a kit is agreed.
 
@@ -71,7 +72,7 @@ Charges circle above the enemy: round drops for water, crackling balls for light
 - Is the limit 6 in total, or 6 of each? (Claude's pick: 6 in total, so mixing is a choice.)
 - Does Storm Mantle take charges from enemies near you, or from the whole fight? The owner asked. (Claude's pick: enemies within 15 m, so position matters.)
 - Move speed or mana from water charges? (Claude's pick: mana on a boss is stronger, so try move speed first.)
-- Which of the pool's other abilities build, spend or do neither.
+- Which of the pool's other abilities build, spend or do neither. Suggestions: [ability-ideas.md](ability-ideas.md).
 
 ---
 
@@ -91,7 +92,8 @@ Charges circle above the enemy: round drops for water, crackling balls for light
 6. **[Owner] Order matters.** The game shows the order in which saplings grew. Spenders use the most mature ones first, up to a limit per spender, and the effect depends on the kinds used.
 7. **[Owner] Always some with you.** You always have 3, one of each. Others last about 15 seconds. If you spend them all, they return one at a time in a random order, like a Demonology Warlock's imps in WoW.
 8. **[Owner] Oathtree** (the owner loves this one): 5 saplings become a treant that fights beside you. It heals the ally with the lowest health, makes the enemy with the lowest health bleed, and interrupts an enemy that is casting. One interrupt every 3 seconds.
-9. **[Owner]** Enemies can't target saplings, and saplings follow you from pull to pull.
+9. **[Owner]** Enemies can't target saplings. Saplings walk with you and follow you from pull to pull.
+10. **[Owner]** You can have 5 saplings. Growing a sixth replaces the oldest one.
 
 ### A first set of abilities [Guess]
 
@@ -176,3 +178,9 @@ From 2026-12-27, about [first-draft.md](first-draft.md).
 **Build-up from playing well:** "yes! can we try to style the red AoEs a little bit so they dont look like out of place as giant red glowing boxes? can we styleize them a little?"
 
 **Between pulls** (first draft: 30 seconds instead of 10): "this will be class dependent. saplings stay X seconds, charges come back to caster max of 3 etc.."
+
+**What the other abilities do with charges or saplings:** "need to brain storm this!"
+
+**A sixth sapling replaces the oldest:** "replacing the oldest yeah."
+
+**Saplings walk with you, or stay where you plant them:** "walk with"
