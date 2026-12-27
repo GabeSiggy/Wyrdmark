@@ -16,6 +16,11 @@ var _life_left: float = 0.0
 var _glyph: MeshInstance3D = null
 var _ward_cooldown: float = 0.0
 var _active_telegraph: Telegraph = null
+var _look_timer: float = randf() * 0.2
+## Whether it saw its target at the last look. Without that it doesn't attack, it walks closer (D60).
+var _in_sight: bool = true
+## Above 0: the chase is over and it walks home, unhurt and unseeing (D61).
+var _home_left: float = 0.0
 
 
 ## `is_trash` = part of a trash pack, so the dungeon's trash health multiplier applies.
@@ -98,14 +103,38 @@ func can_take_arcs() -> bool:
 
 
 func engage() -> void:
-	if in_combat or is_dead or data.inert:
+	if in_combat or is_dead or data.inert or is_going_home():
 		return
 	in_combat = true
+	_in_sight = false
+	_look_timer = 0.0
 	aggroed.emit()
+
+
+## D59: close enough, on this floor, in sight, and somewhere it can walk to.
+func notices(who: Node3D) -> bool:
+	if who.get(&"flying") == true or not Closeness.is_close(global_position, who.global_position, data.aggro_radius, _tuning().notice_height) or not sees(who):
+		return false
+	var map := WalkMap.of(self)
+	return map == null or map.can_walk(global_position, who.global_position, data.aggro_radius * _tuning().notice_walk)
+
+
+## D61: stop fighting and walk back to where it stood. Its pack decides when.
+func go_home() -> void:
+	var at := global_position
+	reset_enemy()
+	global_position = at
+	_home_left = _tuning().go_home_seconds
+
+
+func is_going_home() -> bool:
+	return _home_left > 0.0
 
 
 ## The shield-bearer's shield: aimed abilities from in front do nothing (dungeon spec D56).
 func incoming_damage_multiplier(hit: HitInfo) -> float:
+	if is_going_home():
+		return 0.0
 	var from := hit.source as Node3D
 	if data.blocks_aimed_front and hit.is_aimed and from != null and ShieldMath.is_in_front(forward(), from.global_position - global_position):
 		if from is Player and not (from is RemotePlayer):
@@ -126,6 +155,8 @@ func pull_toward(point: Vector3, seconds: float) -> void:
 
 func _on_damaged(hit: HitInfo) -> void:
 	engage()
+	if pack is Pack:
+		(pack as Pack).was_hit()
 	# Aimed damage abilities break a Runeward Sentinel's Ward Glyph. Every v1 class has one
 	# (Tidal Surge, Barrow Cleave, Pebble Shot); a later class without one would need CC or interrupts here.
 	if hit.breaks_ward() and _glyph != null:
@@ -143,12 +174,22 @@ func _process(delta: float) -> void:
 			return
 	if data.inert:
 		return
+	if is_going_home():
+		_home_left -= delta
+		if _home_left <= 0.0 or Closeness.is_close(global_position, spawn_position, 0.8, _tuning().notice_height):
+			reset_enemy()
+		else:
+			face_toward(global_position + velocity)
+		return
+	_look_timer -= delta
 	if not in_combat:
-		# Walking into aggro range pulls it (any party member, group roles spec G4).
-		for m in party_members():
-			if m.get(&"flying") != true and global_position.distance_to(m.global_position) <= data.aggro_radius:
-				engage()
-				break
+		# Walking up to it pulls it (any party member, group roles spec G4).
+		if _look_timer <= 0.0:
+			_look_timer = _tuning().notice_seconds
+			for m in party_members():
+				if notices(m):
+					engage()
+					break
 		return
 	# Who to attack comes from the threat table (group roles spec G3); solo that is the player.
 	var p := attack_target()
@@ -158,22 +199,25 @@ func _process(delta: float) -> void:
 		return
 	if not is_casting():
 		face_toward(p.global_position)
+	if _look_timer <= 0.0:
+		_look_timer = _tuning().notice_seconds
+		_in_sight = sees(p)
 	var dist := global_position.distance_to(p.global_position)
 	_attack_timer -= delta
-	if _attack_timer <= 0.0 and dist <= data.attack_range + 0.8 and not is_casting():
+	if _attack_timer <= 0.0 and _in_sight and dist <= data.attack_range + 0.8 and not is_casting():
 		_attack_timer = data.attack_interval
 		if is_frenzied():
 			_attack_timer /= 1.0 + _tuning().frenzy_attack_speed_bonus
 		_auto_attack(p)
 	_special_timer -= delta
 	_ward_cooldown -= delta
-	if _special_timer <= 0.0 and not is_casting() and not auras.has(&"locked_out"):
+	if _special_timer <= 0.0 and _in_sight and not is_casting() and not auras.has(&"locked_out"):
 		_special_timer = data.special_interval
 		_do_special(p)
 	# D30: Drowning Hush (interruptible silence).
 	if data.silence_interval > 0.0:
 		_silence_timer -= delta
-		if _silence_timer <= 0.0 and not is_casting() and not auras.has(&"locked_out"):
+		if _silence_timer <= 0.0 and _in_sight and not is_casting() and not auras.has(&"locked_out"):
 			_silence_timer = data.silence_interval
 			start_cast(data.silence_name, _slowed(data.silence_cast_time), true, _silence_done)
 	# D29: show Frenzy on the target frame.
@@ -183,20 +227,35 @@ func _process(delta: float) -> void:
 
 
 func desired_velocity() -> Vector3:
+	if is_going_home():
+		return _straight_to(way_to(spawn_position)) * data.move_speed * _tuning().go_home_speed
 	if not in_combat or is_dead or is_casting() or auras.has(&"stunned"):
 		return Vector3.ZERO
 	var p := attack_target()
 	if p == null:
 		return Vector3.ZERO
 	var want := data.attack_range * 0.85
-	if _gap_to(p.global_position) > want:
+	if _gap_to(p.global_position) > want or not _in_sight:
 		var goal := way_to(p.global_position)
 		if pack != null and goal == p.global_position:
 			goal = pack.way_to(global_position, goal)
-		var to := goal - global_position
-		to.y = 0.0
-		return to.normalized() * data.move_speed
+		return _straight_to(goal) * data.move_speed
 	return Vector3.ZERO
+
+
+func _straight_to(goal: Vector3) -> Vector3:
+	var to := goal - global_position
+	to.y = 0.0
+	return to.normalized()
+
+
+## A spell that just finished: its target, or null when they got behind something (D60).
+func _target_in_sight() -> Node3D:
+	var p := attack_target()
+	if p != null and not sees(p):
+		Fx.floating_text(get_parent(), center() + Vector3(0, 1.2, 0), "Out of sight", Color(0.8, 0.85, 1.0))
+		return null
+	return p
 
 
 func _auto_attack(p: Node3D) -> void:
@@ -214,11 +273,12 @@ func _auto_attack(p: Node3D) -> void:
 			pa.apply(&"grave_chill", 6.0, stacks)
 
 
-## Party members standing inside a telegraph when it lands (everyone, not just the target).
+## Party members standing inside a telegraph when it lands (everyone, not just the target), unless
+## something solid is between them and this enemy (D60).
 func _party_in(t: Telegraph) -> Array[Node3D]:
 	var list: Array[Node3D] = []
 	for m in party_members():
-		if t.contains(m.global_position):
+		if t.contains(m.global_position) and sees(m):
 			list.append(m)
 	return list
 
@@ -296,7 +356,7 @@ func _harpoon_hit(t: Telegraph) -> void:
 
 func _brine_bolt_done() -> void:
 	_release()
-	var p := attack_target()
+	var p := _target_in_sight()
 	if p == null:
 		return
 	Fx.lightning(get_parent(), center() + Vector3(0, 0.5, 0), p.call(&"center"), Fx.LIGHTNING_COLOR, 0.12)
@@ -307,14 +367,14 @@ func _keen_done() -> void:
 	_release()
 	Fx.burst(get_parent(), center(), Color(0.6, 0.3, 0.9), data.special_radius, 0.6)
 	for m in party_members():
-		if global_position.distance_to(m.global_position) <= data.special_radius:
+		if global_position.distance_to(m.global_position) <= data.special_radius and sees(m):
 			_cc(m, &"stun", 2.0, "Feared")
 
 
 func _strangle_done() -> void:
 	_release()
 	for m in party_members():
-		if WaterZone.any_contains(get_tree(), m.global_position):
+		if WaterZone.any_contains(get_tree(), m.global_position) and global_position.distance_to(m.global_position) <= data.special_radius and sees(m):
 			if _cc(m, &"root", 3.0, "Strangled"):
 				(m.get(&"auras") as AuraSet).apply(&"strangled", 3.0)
 			m.call(&"take_damage", dmg(data.special_damage), &"physical", "%s's %s" % [display_name, data.special_name])
@@ -370,7 +430,7 @@ func _allies() -> Array[EnemyBase]:
 
 
 func _silence_done() -> void:
-	var p := attack_target()
+	var p := _target_in_sight()
 	if p == null:
 		return
 	Fx.burst(get_parent(), p.call(&"center"), Fx.WATER_COLOR, 1.5, 0.5)
@@ -410,6 +470,7 @@ func _fade() -> void:
 
 
 func reset_enemy() -> void:
+	_home_left = 0.0
 	if _glyph != null:
 		_break_glyph()
 	if _active_telegraph != null and is_instance_valid(_active_telegraph):

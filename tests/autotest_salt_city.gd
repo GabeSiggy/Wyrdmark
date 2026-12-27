@@ -17,6 +17,7 @@ func _ready() -> void:
 	Game.debug_god_mode = true
 	_check(run.current_section >= 0 and run.sections[run.current_section]["name"] == "Wreckers' Cove", "you start in the cove")
 	_check(run.by_id.size() == 7, "seven bosses")
+	await _floors()
 	for id in SaltCourtRun.ORDER:
 		run.skip_section()
 		await _wait(0.6)
@@ -45,6 +46,28 @@ func _ready() -> void:
 	_check(me.health < before, "deep water hurts (%.0f to %.0f)" % [before, me.health])
 	print("%d failed" % bad)
 	get_tree().quit(1 if bad > 0 else 0)
+
+
+## D59: stand in the drains right under packs in the streets, close enough for their old senses.
+## Nobody on another floor may join in.
+func _floors() -> void:
+	var start := me.global_position
+	var map := WalkMap.of(level).get_navigation_map()
+	var spots: Dictionary[Pack, Vector3] = {}
+	for p: Pack in get_tree().get_nodes_in_group(&"packs"):
+		for down: float in [8.0, 10.0, 12.0, 14.0]:
+			var under := NavigationServer3D.map_get_closest_point(map, p.global_position + Vector3(0, -down, 0))
+			if p.global_position.y - under.y > 6.0 and under.distance_to(p.global_position) < 13.0:
+				spots[p] = under
+				break
+	_check(spots.size() >= 2, "%d packs have a floor below them" % spots.size())
+	for p in spots:
+		me.global_position = spots[p] + Vector3(0, 0.3, 0)
+		await _wait(3.0)
+		_check(not p.is_engaged(), "D59 %s doesn't notice you %.0f m below it" % [p.pack_name, p.global_position.y - spots[p].y])
+	run._send_packs_home()
+	me.global_position = start
+	await _wait(0.5)
 
 
 func _fighting() -> Array[StringName]:

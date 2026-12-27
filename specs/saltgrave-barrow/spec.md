@@ -165,7 +165,7 @@ Added 2026-12-17, picked by Gabriel. Big pulls must be earned. Pulling a whole a
 - **Rolled packs:** each trash member has a 35% chance to swap for another enemy of its family: Raider ↔ Harpooner, Barrow Wight ↔ Barrow Skeleton, Skerry Crab ↔ Kelp Strangler. Casters and elites stay, so each pack keeps its job but a melee pack can turn ranged.
 - **Spawn wiggle:** each trash enemy spawns up to 2m from its usual spot and turned up to 45 degrees.
 - **Enemy crits:** trash hits crit 5% of the time for 1.5x damage, like players.
-- **Patrols:** each area has one patrol of 2 enemies walking a loop at 2m/s, starting at a random point. Social aggro makes it join any fight it walks past, so big pulls also mean timing the patrol. Patrols don't block an area's gate. Cove: Raider and Harpooner across the beach. Stair: Skeleton and Wight up and down the right side. Hall: Skeleton and Keener across the hall. Causeway: two Skerry Crabs along the causeway.
+- **Patrols:** each area has one patrol of 2 enemies walking a loop at 2m/s, starting at a random point. It joins any fight it walks close to (D58), so big pulls also mean timing the patrol. Patrols don't block an area's gate. Cove: Raider and Harpooner across the beach. Stair: Skeleton and Wight up and down the right side. Hall: Skeleton and Keener across the hall. Causeway: two Skerry Crabs along the causeway.
 
 **What "earned" means (test targets with the bot at best gear, solo)**
 
@@ -385,7 +385,7 @@ Each requirement is a testable GIVEN / WHEN / THEN statement. IDs start with D t
 - **D34 Rolled packs.** GIVEN a trash pack spawning, WHEN each member rolls under `member_swap_chance` and has a swap list, THEN it becomes one of the enemies on that list; otherwise it stays as written.
 - **D35 Spawn wiggle.** GIVEN a trash enemy spawning, THEN its position is within `spawn_jitter_metres` of its usual spot on each axis and it faces within `spawn_jitter_degrees` of the usual way.
 - **D36 Enemy crits.** GIVEN a trash enemy dealing damage, THEN it has `enemy_crit_chance` (5%) to deal `enemy_crit_multiplier` (1.5x).
-- **D37 Patrols.** GIVEN an idle patrol pack, THEN it walks its loop from a random starting point. WHEN it sees a fight within social aggro range, THEN it joins. GIVEN it resets, THEN it goes back to where it was on its path.
+- **D37 Patrols.** GIVEN an idle patrol pack, THEN it walks its loop from a random starting point. WHEN it walks close to a fight (D58), THEN it joins. GIVEN it resets, THEN it goes back to where it was on its path.
 - **D6 Enemy lightning on Soaked players.** GIVEN two Soaked players within 10m, WHEN enemy lightning hits one, THEN it chains to the other. A player's own lightning never chains to allies.
 - **D7 Tide stages.** GIVEN a Rising area, WHEN a pack in it dies, THEN the water rises one step.
 
@@ -413,6 +413,11 @@ Each requirement is a testable GIVEN / WHEN / THEN statement. IDs start with D t
 - **D55 The last two names.** GIVEN a party of 3 or more with two Name Runes left, WHEN two players carve on opposite faces of the stone at the same time, THEN both runes are carved together. WHILE only one player carves, THEN the carving waits for the second.
 - **D56 Shield-bearer.** GIVEN a party of 3 or more, WHEN the huscarls rise, THEN one is a shield-bearer. WHEN an aimed ability hits it from the front, THEN it does no damage. Tab-target abilities, and aimed ones from the side or behind, hit as usual.
 - **D57 Enemies find their way.** GIVEN a level with a walk map (a drawing of where enemies can walk, made from its floors and walls), WHEN an enemy or boss chases a player who is round a corner, up a stair or on another floor, THEN it takes a way that leads there and reaches the player. GIVEN a level without one, THEN it walks as before (D49). Today's Saltgrave has none; the bigger one needs it, whichever layout Gabriel picks. Class identity rules touched: none.
+- **D58 Only a fight close by calls a pack.** GIVEN an idle pack or patrol, WHEN an enemy from another pack is fighting within `join_radius` of any of its members, on the same floor (`join_height`) and with nothing solid in between, THEN the whole pack joins, whichever way it looks. GIVEN a fight further off, THEN it stays out, even in plain sight. WHEN the leader jumps the party to a boss with the admin window, THEN packs that were chasing them go home. Gabriel, 2026-12-27. **[Guess: 10 m, 4 m]**
+- **D59 Enemies need to see you to notice you.** GIVEN an idle enemy, WHEN a player comes within its `aggro_radius`, THEN it notices them only if no wall, floor, stone or tree hides them, they are at most `notice_height` above or below it, and in a level with a walk map the walk to them is at most `notice_walk` times that radius. A low crate hides nobody. Being hit always starts the fight. Gabriel, 2026-12-27. **[Guess: 4 m, 3 times]**
+- **D60 Nothing goes through walls.** GIVEN a fighting trash enemy that can't see its target, THEN it doesn't hit, shoot or start a cast, and walks to where it can. GIVEN a spell or area that ends while something solid is between the enemy and a player, THEN that player isn't hit. Bosses keep their own rules.
+- **D61 Packs give up.** GIVEN a fighting pack, WHEN nobody in it has seen its target or been hit for `lose_sight_seconds`, or a member is more than `leash_metres` from where it stood, THEN the whole pack stops, walks home, is healed, and can't be hurt or pulled on the way. At home it notices players again. **[Guess: 10 s, 50 m]**
+- Class identity rules touched by D58 to D61: none.
 
 **Feats and loot**
 

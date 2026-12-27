@@ -137,7 +137,9 @@ func _fight() -> void:
 			SmartBot.step(player, target)
 	print("hurt by: ", hurt)
 	print("FIGHT %s %s: %s in %ds, deaths %d, lowest health %d%%" % [player.combat.class_id, boss.display_name, "won" if boss.is_dead else "lost", t, tries, low * 100.0])
+	# quit() waits for the end of the frame, so nothing after the fight may run.
 	get_tree().quit()
+	await get_tree().create_timer(60.0).timeout
 
 
 ## Moments worth a picture: name -> what to do first. Rooms add their own.
@@ -161,7 +163,14 @@ func _shots(dir: String) -> void:
 	list["fight"] = func() -> void: pass
 	# Frames nobody looks at are not drawn, so this needs --fixed-fps 60. Take the switch out if the
 	# game ever uses GPU particles.
+	# --moments=a,b takes only those, so slow computers can split the work.
+	var only := PackedStringArray()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--moments="):
+			only = a.trim_prefix("--moments=").split(",")
 	for id: String in list:
+		if not only.is_empty() and not only.has(id):
+			continue
 		RenderingServer.render_loop_enabled = false
 		await (list[id] as Callable).call()
 		RenderingServer.render_loop_enabled = true

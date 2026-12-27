@@ -27,6 +27,8 @@ var area_of: Callable
 ## Set by the level: the water's height over the streets, and where you stand up once they are gone.
 var sea_height: Callable
 var high_ground: Vector3
+## How far the sea wall is from the middle of the city.
+var wall_at: float = 114.0
 var _saved_at: StringName = &""
 var _skipped_to: int = -1
 var _drown: float = 0.0
@@ -105,7 +107,7 @@ func _join_the_fight() -> void:
 func _deep_water(delta: float) -> void:
 	var at := player.global_position
 	var r := Vector2(at.x, at.z).length()
-	if player.is_dead or at.y > float(sea_height.call()) - 1.2 or at.y < -20.0 or r < 26.0 or r > 114.0:
+	if player.is_dead or at.y > float(sea_height.call()) - 1.2 or at.y < -20.0 or r < 26.0 or r > wall_at:
 		_drown = 0.0
 		return
 	_drown += delta
@@ -130,6 +132,7 @@ func flood(at_once: bool) -> void:
 	if checkpoint.y < -11.0 and checkpoint.y > -16.0:
 		_saved_at = &""
 		set_checkpoint(high_ground)
+	Net.send_run_change(self)
 
 
 ## Admin panel: the sea goes out again. With all three street bosses beaten it would come straight back,
@@ -142,6 +145,7 @@ func drain() -> void:
 	if STREET_BOSSES.all(func(id: StringName) -> bool: return by_id[id].is_dead):
 		for id in STREET_BOSSES:
 			by_id[id].rise_again()
+	Net.send_run_change(self)
 
 
 ## A street boss who comes back needs dry streets.

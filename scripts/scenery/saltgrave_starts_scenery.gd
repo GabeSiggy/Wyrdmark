@@ -17,6 +17,7 @@ const DECK := SaltgraveStarts.DECK
 
 var root: Node3D
 var s: Sculpt
+var has_tunnel: bool = false
 
 
 func build(p_root: Node3D, id: StringName) -> void:
@@ -65,7 +66,11 @@ func _cave() -> void:
 	var far := 6.0
 	Props.cliff(s, Vector3(41, 0, -4), Vector3(59, 0, -4), 10.0, Vector3(0, 0, -1), stone, SaltgraveScenery.HEATH, 2.4, far)
 	Props.cliff(s, Vector3(58.5, 0, -46), Vector3(58.5, 0, -3), 11.0, Vector3(-1, 0, 0), stone, SaltgraveScenery.HEATH, 2.6, far)
-	Props.cliff(s, Vector3(29, 0, -45.6), Vector3(59, 0, -45.6), 11.0, Vector3(0, 0, 1), stone, SaltgraveScenery.HEATH, 2.6, far)
+	var back: Array[Vector2] = [Vector2(29, 59)]
+	if has_tunnel:
+		back = [Vector2(29, SaltgraveStarts.TUNNEL_X.x), Vector2(SaltgraveStarts.TUNNEL_X.y, 59)]
+	for part in back:
+		Props.cliff(s, Vector3(part.x, 0, -45.6), Vector3(part.y, 0, -45.6), 11.0, Vector3(0, 0, 1), stone, SaltgraveScenery.HEATH, 2.6 if not has_tunnel else 1.4, far)
 	Props.cliff(s, Vector3(42, 0, -20), Vector3(42, 0, -3.5), 9.0, Vector3(1, 0, 0), stone, SaltgraveScenery.HEATH, 2.2, far)
 	Props.cliff(s, Vector3(29, 0, -19.8), Vector3(42.5, 0, -19.8), 9.5, Vector3(0, 0, -1), stone, SaltgraveScenery.HEATH, 2.2, far)
 	Props.cliff(s, Vector3(30, 0, -31), Vector3(30, 0, -19), 9.0, Vector3(1, 0, 0), stone, SaltgraveScenery.HEATH, 1.8, 3.0)

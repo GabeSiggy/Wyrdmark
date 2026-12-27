@@ -59,6 +59,7 @@ group-seer|$YARD|--autotest=group --class=ogham_seer
 mana|$YARD|--autotest=mana
 queue|$YARD|--autotest=queue
 paths|$YARD|--autotest=paths
+notice|$YARD|--autotest=notice
 settings|$YARD|--autotest=settings
 tutorial|$YARD|--autotest=tutorial
 weekly|$YARD|--autotest=weekly
@@ -98,6 +99,8 @@ salt-walk-2|res://scenes/salt_court.tscn|--autotest=salt_walk --part=2/3
 salt-walk-3|res://scenes/salt_court.tscn|--autotest=salt_walk --part=3/3
 salt-senan|res://tests/boss_room.tscn|--autotest=senan
 salt-senan-three|res://tests/boss_room.tscn|--autotest=senan --party=3
+salt-shipyard|res://tests/boss_room.tscn|--autotest=shipyard
+salt-shipyard-four|res://tests/boss_room.tscn|--autotest=shipyard --party=4
 salt-nine|res://tests/boss_room.tscn|--autotest=nine
 salt-nine-five|res://tests/boss_room.tscn|--autotest=nine --party=5
 salt-oran|res://scenes/salt_court_trial.tscn|--autotest=salt_boss --room=oran --rules

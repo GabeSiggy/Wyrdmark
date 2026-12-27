@@ -8,22 +8,24 @@ const FLOOD_SECONDS := 40.0
 const U := LayoutMixes.UPPER
 const LOW := LayoutMixes.LOWER
 ## Where the four new rooms stand, and how they are turned.
-const SLUICE := Vector3(141.4, LayoutMixes.UPPER, -21)
+const SLUICE := Vector3(141.4 + GROW, LayoutMixes.UPPER, -21)
 const CHOIR_HALL := Vector3(78, CHOIR, 0)
-const HARBOUR := Vector3(-76, STREET, 0)
+## Brannoc's shipyard, between the harbour square and the sea wall in the west.
+const SHIPYARD := Vector3(-121.5, STREET, 0)
 const LARDER := Vector3(-80.5, LayoutMixes.LOWER, -24.5)
 const BELL_YARD := Vector3(0, BELLS + 0.02, -80)
 const TOLL_TURN := 135.0
 ## Two enemies always, and one more for each extra player.
 const CREWS := {
 	"The Drains": [[&"barrow_wight", &"kelp_strangler"], [&"barrow_skeleton", &"wight_keener"], [&"skerry_crab", &"skerry_crab"]],
+	"The Great Cistern": [[&"kelp_strangler", &"barrow_wight"], [&"runeward_sentinel", &"wight_keener"]],
 	"The Lower Drains": [[&"barrow_wight", &"wight_keener"], [&"runeward_sentinel", &"barrow_skeleton"]],
 	"The King's Well": [[&"runeward_sentinel", &"barrow_wight"], [&"wight_keener", &"barrow_skeleton"]],
 	"": [[&"ebbwalker_raider", &"ebbwalker_harpooner"], [&"ebbwalker_raider", &"ebbwalker_tidecaller"], [&"runeward_sentinel", &"ebbwalker_harpooner"]],
 }
 const MORE: Array[StringName] = [&"ebbwalker_raider", &"barrow_skeleton", &"ebbwalker_tidecaller", &"barrow_wight"]
-## The old starts were built for a beach that ends at z = 4. Here it ends at z = 172.
-const WAY_IN := Vector3(0, 0, 168)
+## The old starts were built for a beach that ends at z = 4. Here it ends at z = 172 + GROW.
+const WAY_IN := Vector3(0, 0, 168 + GROW)
 
 var run: SaltCourtRun
 var hud: Hud
@@ -61,6 +63,7 @@ func _beach_edge(z0: float, z1: float) -> void:
 	_way_in.position = WAY_IN
 	add_child(_way_in)
 	starts = SaltgraveStarts.new(_way_in, run)
+	mixes.tunnel = starts.has_tunnel
 	var k := kit.root
 	Scenery.block(k, Vector3(1, 4, z1 - z0), Vector3(-20.5, 2, (z0 + z1) * 0.5))
 	var mouth := SaltgraveStarts.CAVE_MOUTH_Z + Vector2.ONE * WAY_IN.z
@@ -79,12 +82,13 @@ func _beach_edge(z0: float, z1: float) -> void:
 
 func _start_play() -> void:
 	run.area_of = area_at
+	run.wall_at = rim
 	run.sea_height = func() -> float: return _sea.position.y
 	run.raise_sea = _raise_sea
 	run.lower_sea = _lower_sea
 	run.high_ground = Vector3(-44, -8.8, 14)
 	starts.build()
-	SaltgraveScenery.new().build_way_in(_way_in, starts.id)
+	SaltgraveScenery.new().build_way_in(_way_in, starts.id, starts.has_tunnel)
 	for s in run.sections:
 		s["way_in"] = true
 		if s.has("checkpoint"):
@@ -92,6 +96,7 @@ func _start_play() -> void:
 	_rooms()
 	_walk_map()
 	_old_bosses()
+	_sea.visible = false
 	_packs()
 	player = Player.new()
 	player.name = "Player"
@@ -127,6 +132,7 @@ func _rooms() -> void:
 	Game.set_meta(&"raftman_saved", true)
 	_room(&"senan", SenanRoom.new(), SLUICE, -90.0, "The Great Sluice")
 	_room(&"oran", OranRoom.new(), LayoutMixes.TOLL_YARD + Vector3(0, 0.02, 0), TOLL_TURN, "The Toll Yard")
+	_room(&"brannoc", BrannocRoom.new(), SHIPYARD, 90.0, "The Drowned Shipyard")
 	_room(&"nine", NineRoom.new(), CHOIR_HALL, -90.0, "The Choir")
 	_room(&"dahan", DahanRoom.new(), LayoutMixes.HALL_ROOF, 0.0, "The Four Roofs")
 	(rooms[&"dahan"] as DahanRoom).sea_is_in = false
@@ -153,12 +159,6 @@ func _old_bosses() -> void:
 	m.door_centers = [LARDER + Vector3(14, 0, 3.5)] as Array[Vector3]
 	m.door_widths = [7.0] as Array[float]
 	m.door_turns = [90.0] as Array[float]
-	var b := Brannoc.new()
-	WaterZone.place(self, HARBOUR + Vector3(-4, 0, 0), Vector3(24, 0, 38), 0.3)
-	b.water = WaterZone.place(self, HARBOUR, Vector3(40, 0, 40), -0.6)
-	_boss(b, "brannoc", HARBOUR, Vector3(-7, 0.2, 0), 19.0, HARBOUR + Vector3(18, 0.2, 0), "The Drowned Harbour")
-	b.ring_seal = 20.0
-	b.place_start_piles([HARBOUR + Vector3(7, 0, -7), HARBOUR + Vector3(7, 0, 7)] as Array[Vector3])
 	_corran()
 
 
@@ -231,16 +231,16 @@ func _packs() -> void:
 			by_area[area] = []
 		by_area[area].append(pack)
 	var saves: Dictionary[String, Vector3] = {
-		"Wreckers' Cove": Vector3(0, 0, 166) if starts.id != &"cave" else Vector3(17, 0, 133),
-		"The Drains": LayoutMixes.spot(Vector2i(1, 15), U), "The Lower Drains": LayoutMixes.spot(Vector2i(-7, 5), LOW),
-		"The King's Well": Vector3.INF, "The Streets": Vector3(0, STREET, 44), "The Sea Wall": Vector3(0, WALL, 117)}
-	for area: String in ["Wreckers' Cove", "The Sea Wall", "The Drains", "The Lower Drains", "The King's Well", "The Streets", "The Rooftops", "The King's Island"]:
+		"Wreckers' Cove": Vector3(0, 0, 166 + grown) if starts.id != &"cave" else Vector3(17, 0, 133 + grown),
+		"The Drains": LayoutMixes.spot(Vector2i(1, 21), U), "The Lower Drains": LayoutMixes.spot(Vector2i(-7, 5), LOW),
+		"The King's Well": Vector3.INF, "The Streets": Vector3(0, STREET, 44), "The Sea Wall": Vector3(0, WALL, 117 + grown)}
+	for area: String in ["Wreckers' Cove", "The Sea Wall", "The Drains", "The Great Cistern", "The Lower Drains", "The King's Well", "The Streets", "The Rooftops", "The King's Island"]:
 		run.add_area(area, by_area.get(area, []), saves.get(area, Vector3.INF) + Vector3(0, 0.3, 0))
 
 
 ## The name of the part of the dungeon this place is in.
 func area_at(at: Vector3) -> String:
-	if at.y > -3.0 and (at.z > 172.0 or (at.x > 20.5 and at.z > 122.0)):
+	if at.y > -3.0 and (at.z > 172.0 + grown or (at.x > 20.5 and at.z > 122.0 + grown)):
 		for s in run.sections:
 			var z := at.z - WAY_IN.z
 			if s.get("way_in", false) and z <= s["z_start"] and z > s["z_end"] and at.x > s["x_from"]:
@@ -248,7 +248,7 @@ func area_at(at: Vector3) -> String:
 	for boss_id in rooms:
 		if rooms[boss_id].holds(at) and (boss_id != &"dahan" or at.y > -9.0):
 			return _room_name(boss_id)
-	for b: Array in [[&"morrigh", 14.0], [&"brannoc", 20.0], [&"hrafnkel", 19.0]]:
+	for b: Array in [[&"morrigh", 14.0], [&"hrafnkel", 19.0]]:
 		if run.by_id.has(b[0]):
 			var c := run.by_id[b[0]].arena_center
 			if absf(at.y - c.y) < 6.0 and Vector2(at.x - c.x, at.z - c.z).length() < b[1]:
@@ -256,11 +256,13 @@ func area_at(at: Vector3) -> String:
 	var r := Vector2(at.x, at.z).length()
 	if r < 27.0:
 		return "The King's Island" if at.y > ISLAND - 1.0 else "The King's Well"
+	if at.y < -15.0 and at.x > -45.5 and at.x < 3.5 and at.z > 52.5 and at.z < 87.5:
+		return "The Great Cistern"
 	if at.y < LOW + 5.0:
 		return "The Lower Drains"
-	if at.y < -16.0 or (at.z > 114.0 and at.y < -1.5):
+	if at.y < -16.0 or (at.z > rim and at.y < -1.5):
 		return "The Drains"
-	if at.z > 124.0:
+	if at.z > 124.0 + grown:
 		return "Wreckers' Cove"
 	if at.y > -1.0:
 		return "The Sea Wall"
@@ -278,6 +280,7 @@ func _room_name(boss_id: StringName) -> String:
 
 func _raise_sea(at_once: bool) -> void:
 	flooding = true
+	_sea.visible = true
 	var seconds := 1.0 if at_once else FLOOD_SECONDS
 	if _rise != null:
 		_rise.kill()
@@ -287,12 +290,14 @@ func _raise_sea(at_once: bool) -> void:
 	if not _falls.is_empty():
 		return
 	for a: float in [200.0, 70.0]:
-		kit.waterfall(LayoutKit.on_ring(O, RIM, a, WALL + 1.0), 24.0, 14.0, -LayoutKit.on_ring(O, 1.0, a, 0))
+		kit.waterfall(LayoutKit.on_ring(O, rim, a, WALL + 1.0), 24.0, 14.0, -LayoutKit.on_ring(O, 1.0, a, 0))
 		_falls.append(kit.root.get_child(-1))
 
 
 func _lower_sea() -> void:
 	flooding = false
+	# It would show in the shipyard's dry dock, which lies lower than the streets.
+	_sea.visible = false
 	_rise.kill()
 	_sea.position.y = STREET - 0.6
 	(rooms[&"dahan"] as DahanRoom).sea_is_in = false

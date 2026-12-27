@@ -37,7 +37,7 @@ func go() -> void:
 	check(await wait_until(func() -> bool: return Party.members(get_tree()).size() == SIZE, 90.0), "N9 sees all five")
 	print("start: ", _run().start["id"])
 	print_packs()
-	check(_near(_run().player.global_position, Vector3(0, 3, 302), 8.0), "arrived on the ship")
+	check(_near(_run().player.global_position, Vector3(0, 3, 302 + 42), 8.0), "arrived on the ship")
 	if Net.is_host():
 		check(await wait_until(_all_here, 60.0), "N29 everyone has loaded")
 		await wait(3.0)
@@ -91,7 +91,12 @@ func _lead(id: StringName) -> void:
 	await wait(6.0)
 	run.player.global_position = b.arena_center.lerp(run.entries[id], 0.5) + Vector3(0, 0.3, 0)
 	b.engage()
+	if id == &"brannoc":
+		b.timers[&"shoulder"] = 0.5
+		b.timers[&"haul"] = 3.5
+	var began := Time.get_ticks_msec()
 	await wait(_fight(id))
+	print("  %s: %.0f s of fight took %.1f s, %d enemies awake" % [id, _fight(id), (Time.get_ticks_msec() - began) / 1000.0, get_tree().get_nodes_in_group(&"enemies").filter(func(e: Node) -> bool: return e.get(&"in_combat") == true).size()])
 	check(b.is_engaged, "%s: still fighting" % id)
 	check(_friends().all(func(m: Player) -> bool: return run.area_of.call(m.global_position) == run.area_of.call(run.player.global_position) or id == &"dahan"), "%s: everyone is in the room" % id)
 	check(b.health < b.max_health, "%s: the friends' hits count (%d%%)" % [id, int(100.0 * b.health / b.max_health)])
@@ -114,7 +119,7 @@ func _follow(id: StringName) -> void:
 	# Run off, as somebody always does.
 	await wait(3.5)
 	if _role == "Friend1":
-		me.global_position = Vector3(0, 0.3, 150)
+		me.global_position = Vector3(0, 0.3, 150 + 42)
 	check(await wait_until(func() -> bool: return b.is_engaged, 20.0), "%s: the fight starts here too" % id)
 	# Stay in the fight until the leader ends it, however long that takes on this computer.
 	var until := Time.get_ticks_msec() + int(PATIENCE * 1000.0)
@@ -134,6 +139,8 @@ func _follow(id: StringName) -> void:
 	if id == &"senan":
 		check(seen.has("wet") and seen.has("dry"), "senan: one half is wet and one is dry %s" % [seen.keys()])
 		check(seen.has("turned"), "senan: two friends turn a wheel together, and everyone sees it")
+	if id == &"brannoc":
+		check(seen.get("ships", 0) >= 8 and seen.has("hauled") and seen.has("pieces"), "brannoc: sees his ships, one on its way and pieces in the air %s" % [seen])
 	if id == &"nine":
 		check(seen.has("song"), "nine: hears a song")
 		check(seen.has("sung to"), "nine: and the song works on them")
@@ -162,6 +169,13 @@ func _hit_something(b: BossBase, me: Player) -> void:
 
 
 func _look(id: StringName, b: BossBase, seen: Dictionary) -> void:
+	if b is HarbourBrannoc:
+		var him := b as HarbourBrannoc
+		seen["ships"] = maxi(seen.get("ships", 0), him.room._ships.size())
+		if not him.hauls.is_empty():
+			seen["hauled"] = true
+		if not him.room._pieces.is_empty():
+			seen["pieces"] = true
 	if id == &"senan":
 		for h in (b as Senan).halves:
 			seen["wet" if h.is_wet else "dry"] = true

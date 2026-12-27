@@ -15,7 +15,7 @@ signal roster_changed
 signal status_changed(text: String)
 
 ## Bump this whenever the messages below or the abilities change, so mismatched builds refuse to join (N6).
-const VERSION := "wyrdmark-coop-19"
+const VERSION := "wyrdmark-coop-21"
 const DEFAULT_PORT := 24680
 const MAX_PLAYERS := 5
 const SEND_INTERVAL := 0.05
@@ -1124,6 +1124,19 @@ func _rpc_run_state(path: String, state: Dictionary) -> void:
 	var run := get_tree().get_first_node_in_group(&"dungeon_run") as DungeonRun
 	if run != null:
 		run.apply_net_state(state)
+
+
+## Host: the level itself changed, such as the sea coming in. The once-a-second state can get lost or
+## come late on a busy computer, so this one is sent at once and always arrives (N39).
+func send_run_change(run: DungeonRun) -> void:
+	if is_host():
+		for peer in _peers_here(visit()):
+			_rpc_run_change.rpc_id(peer, visit(), run.net_state())
+
+
+@rpc("authority", "call_remote", "reliable")
+func _rpc_run_change(path: String, state: Dictionary) -> void:
+	_rpc_run_state(path, state)
 
 
 ## The open zone's weather and running events, so friends see the same banner (zone spec Z9).

@@ -357,7 +357,7 @@ func nearest_party_member() -> Node3D:
 
 
 ## Who to swing at and walk toward: the threat table's pick (G3 to G6). An enemy with an empty
-## table (pulled by walking close, or by social aggro) takes the nearest party member (G4).
+## table (pulled by walking close, or a fight close by) takes the nearest party member (G4).
 func attack_target() -> Node3D:
 	var t := threat.pick(_is_valid_target) as Node3D
 	if t == null and in_combat:
@@ -528,9 +528,30 @@ func forward() -> Vector3:
 	return -global_basis.z
 
 
+## How far above someone's middle their head is.
+const HEAD_UP := 0.7
+
+
+## True when no wall, floor, stone or tree hides them (D59): it looks from its eyes at their middle
+## and their head, so a low crate hides nobody.
+func sees(who: Node3D) -> bool:
+	var eyes := global_position + Vector3(0, body_height * 0.9, 0)
+	var middle: Vector3 = who.call(&"center")
+	var space := get_world_3d().direct_space_state
+	for at: Vector3 in [middle + Vector3(0, HEAD_UP, 0), middle]:
+		if space.intersect_ray(PhysicsRayQueryParameters3D.create(eyes, at, LAYER_WORLD)).is_empty():
+			return true
+	return false
+
+
 @onready var _unstick := Unstick.new(_tuning().unstick_patience)
 
 
+## Physics steps between two checks of an idle enemy's footing (half a second).
+const REST_TICKS := 30
+var _rest_ticks: int = randi() % REST_TICKS
+var _stood_at := Vector3.INF
+var _rested: float = 0.0
 @onready var _walk_path := WalkPath.new(_tuning().repath_seconds, _tuning().repath_metres)
 
 
@@ -587,6 +608,9 @@ func _physics_process(delta: float) -> void:
 		v *= 1.0 - clampf(auras.value(&"slowed"), 0.0, 0.9)
 	if _unstick.is_pinned(global_position, v, delta):
 		global_position.y += _tuning().unstick_lift
+	if _is_resting(v):
+		_rested += delta
+		return
 	velocity.x = v.x + external_velocity.x
 	velocity.z = v.z + external_velocity.z
 	if not is_on_floor():
@@ -600,13 +624,25 @@ func _physics_process(delta: float) -> void:
 	external_velocity.z = move_toward(external_velocity.z, 0.0, 20.0 * delta)
 	move_and_slide()
 	if WaterZone.any_contains(get_tree(), global_position):
-		water_seconds += delta
+		water_seconds += delta + _rested
 		if water_seconds >= _tuning().water_seconds_to_soak:
 			apply_soaked(_tuning().soaked_duration)
 	else:
 		water_seconds = 0.0
 	if global_position.y < _rescue_below():
 		global_position = spawn_position
+	_stood_at = global_position
+	_rested = 0.0
+
+
+## An idle enemy that stands where it stood has nothing to move, so 260 of them cost almost nothing.
+## Now and then it checks its footing anyway, in case the floor has gone.
+func _is_resting(v: Vector3) -> bool:
+	_rest_ticks += 1
+	if in_combat or not is_on_floor() or v != Vector3.ZERO or external_velocity != Vector3.ZERO or global_position != _stood_at or _rest_ticks >= REST_TICKS:
+		_rest_ticks = 0
+		return false
+	return true
 
 
 func _process(delta: float) -> void:

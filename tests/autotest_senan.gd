@@ -13,6 +13,10 @@ func think() -> bool:
 	var here := b.half_at(player.global_position)
 	var other: SluiceHalf = b.halves[0] if here == b.halves[1] else b.halves[1]
 	var leave := here != null and ((here.air > b.f("air_safe_seconds") and here.locked > 3.0) or (here.is_wet and b.cast_name == "Pull the Plug"))
+	# The grate itself is hit too, so a player in the middle steps into the dry half.
+	if here == null and b.cast_name == "Pull the Plug":
+		leave = true
+		other = b.halves[1] if b.halves[0].is_wet else b.halves[0]
 	if leave:
 		player.global_position += (other.global_position - player.global_position).slide(Vector3.UP).normalized() * Player.SPEED * player.slow_multiplier() / 60.0
 		return true

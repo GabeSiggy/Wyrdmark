@@ -109,7 +109,7 @@ func desired_velocity() -> Vector3:
 		to.y = 0.0
 		return to.normalized() * data.move_speed if to.length() > data.attack_range else Vector3.ZERO
 	# A will-o'-wisp that just touched someone drifts off before it tries again.
-	if data.special == &"false_light" and in_combat and _attack_timer > data.attack_interval * 0.5:
+	if data.special == &"false_light" and in_combat and _in_sight and _attack_timer > data.attack_interval * 0.5:
 		var p := attack_target()
 		if p != null:
 			var away := global_position - p.global_position
@@ -187,7 +187,7 @@ func _special_body(p: Node3D) -> void:
 
 func _hit_members(t: Telegraph) -> Array[Player]:
 	_release()
-	var hit := Party.in_telegraph(get_tree(), t)
+	var hit := Party.in_telegraph(get_tree(), t).filter(sees)
 	for m in hit:
 		m.take_damage(dmg(data.special_damage), &"physical", "%s's %s" % [display_name, data.special_name])
 	return hit
@@ -214,7 +214,7 @@ func _free_held() -> void:
 func _wail_done() -> void:
 	_release()
 	Fx.ring(get_parent(), global_position + Vector3(0, 0.4, 0), Color(0.5, 0.75, 0.85), data.special_radius, 0.7)
-	for m in Party.within(get_tree(), global_position, data.special_radius):
+	for m in Party.within(get_tree(), global_position, data.special_radius).filter(sees):
 		m.take_damage(dmg(data.special_damage), &"shadow", "%s's %s" % [display_name, data.special_name])
 		_bog().pull_to_pool(m, data.special_distance, global_position)
 

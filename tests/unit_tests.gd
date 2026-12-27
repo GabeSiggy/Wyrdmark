@@ -151,13 +151,12 @@ func test_loot_recipe_luck() -> void:
 	check("\n".join(owned["lines"]).contains("5.00%"), "an owned recipe drops back to the 5% base")
 
 
-func test_social_aggro_view() -> void:
-	var cone := cos(deg_to_rad(45.0))
-	var look := Vector3(0, 0, 1)
-	check(SocialAggro.can_see(Vector3.ZERO, look, Vector3(0, 0, 15), 18.0, cone), "a pack sees a fight 15m in front of it")
-	check(not SocialAggro.can_see(Vector3.ZERO, look, Vector3(0, 0, -10), 18.0, cone), "a pack doesn't see a fight behind it")
-	check(not SocialAggro.can_see(Vector3.ZERO, look, Vector3(0, 0, 25), 18.0, cone), "a pack doesn't see a fight 25m away")
-	check(not SocialAggro.can_see(Vector3.ZERO, look, Vector3(15, 0, 5), 18.0, cone), "a pack doesn't see a fight off to its side")
+func test_closeness() -> void:
+	check(Closeness.is_close(Vector3.ZERO, Vector3(0, 0, 9), 10.0, 4.0), "D58 a pack joins a fight 9m in front of it")
+	check(Closeness.is_close(Vector3.ZERO, Vector3(-9, 0, 0), 10.0, 4.0), "D58 and one 9m to its side or behind it")
+	check(not Closeness.is_close(Vector3.ZERO, Vector3(0, 0, 11), 10.0, 4.0), "D58 but not one 11m away")
+	check(not Closeness.is_close(Vector3.ZERO, Vector3(0, -9.5, 5), 10.0, 4.0), "D58 a pack ignores a fight on the floor below")
+	check(Closeness.is_close(Vector3.ZERO, Vector3(0, 3, 5), 10.0, 4.0), "D58 but not one up a few steps")
 
 
 func test_water_douses_fire() -> void:
