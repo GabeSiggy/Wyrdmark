@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="1_enemy"]
+
+[ext_resource type="PackedScene" path="res://assets/models/wispmire/old_lanthorn.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"false_lantern"
+display_name = "Old Lanthorn the Wisp-Herder"
+family = "Wisps"
+role = &"control"
+max_health = 1000.0
+move_speed = 0.0
+attack_range = 0.0
+attack_damage = 0.0
+attack_interval = 99.0
+aggro_radius = 0.0
+body_color = Color(0.5, 0.48, 0.42, 1)
+body_height = 3.5
+body_radius = 0.8
+rigged_model = ExtResource("2_model")
+weapon_tip = 1.4
+model_height = 3.5
+brain = &"bog"
+special = &"none"
+inert = true

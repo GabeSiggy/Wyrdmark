@@ -33,7 +33,7 @@ Before this spec the game saved one character, so the creation screen only ever 
 - **CH6 Change character.** GIVEN the player is in the world, WHEN they click **Change character** in the menu (Esc), THEN their progress is saved and the select screen opens. In a dungeon or zone it warns first and needs a second click. In a party it asks them to leave the party first.
 - **CH7 Delete.** WHEN the player presses Delete, THEN the screen names the character and needs a second click. The save file is renamed to `.deleted`, not erased, and its number is never used again **[Guess]**.
 - **CH8 Limit.** GIVEN the largest number of characters (`max_characters` in `data/cosmetics/creation.tres`, **[Guess]**), THEN New character is greyed out and says why.
-- **CH9 Class stones in Runewick.** GIVEN the player is in Runewick, WHEN they press E at a class stone, THEN their current character becomes that class and Runewick reloads. The Training Yard has no class stones any more.
+- **CH9 Class stones in Runewick.** GIVEN the player is in Runewick, WHEN they press E at a class stone, THEN their current character becomes that class and Runewick reloads. The Training Yard has no class stones any more. The prompt says "an Ogham Seer" but "a Stormcaller".
 
 CH9 bends the "one class per character" decision on purpose: the stones are for testing.
 

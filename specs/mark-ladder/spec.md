@@ -56,7 +56,7 @@ The par timer starts when the run starts, like the clear timer. Each death adds 
 | Under par (25:00) | +1 |
 | Over par | +0, no change \[Guess: Mythic+ lowers the key by 1; we don't, so friends never lose progress\] |
 
-Testing keys (F9 god mode, F10 damage, F11 skip) make a run **untimed**: it can't upgrade, same as Low Tide.
+The admin panel (`specs/admin-panel`: god mode, damage, skipping and more) makes a run **untimed**: it can't upgrade, same as Low Tide.
 
 ### Affixes
 

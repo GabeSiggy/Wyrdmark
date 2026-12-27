@@ -35,7 +35,7 @@ void fragment() {
 	float depth = 1.0;
 	float floor_y = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).y;
 	weather(c, rough, depth, grain, world_pos, up, 0.9, slow, wet * 0.8, damp, moss, floor_y);
-	float cloud = smoothstep(0.42, 0.62, texture(grain, drift(world_pos.xz, 2.2, TIME) * 0.007).g);
+	float cloud = smoothstep(0.42, 0.62, texture(grain, drift(world_pos.xz, 2.2, scenery_time) * 0.007).g);
 	c *= 1.0 - 0.42 * cloud * scenery_clouds;
 	ALBEDO = c;
 	ROUGHNESS = rough;

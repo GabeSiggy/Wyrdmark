@@ -32,6 +32,7 @@ A rule that nothing checks gets broken sooner or later. When the same mistake ha
 | --- | --- |
 | Tests must pass before merging | GitHub check **Checks** (it can't block a merge until you turn on branch protection, see below) |
 | A script error fails the test, even if the test finishes | `tests/check.sh` and `tests/run_tests.gd` |
+| A picture, model or sound that is missing fails the test | `tests/check.sh` ("Resource file not found") |
 | Every unit test runs | Found by name in `tests/unit_tests.gd`, no list to forget |
 | Boss numbers live in data files | Unit test: scripts and boss files must match. It can't spot a new number typed into a script, so look for those in review |
 | Facts about a class live in its data file | One owner: `ClassData` |

@@ -21,3 +21,39 @@ extends Resource
 @export var mire_grip_free_distance: float = 3.0
 ## How fast the visible fog thickens or thins when you walk between areas (metres per second).
 @export var fog_blend_speed: float = 12.0
+
+@export_group("Dazzle, light and glamour")
+## Dazzled: you see this far, even in a clear patch.
+@export var dazzled_sight: float = 5.0
+@export var dazzle_seconds: float = 3.0
+## Lanternlight (the Lost Wake's reward) adds this many metres of sight.
+@export var lanternlight_sight: float = 5.0
+## Clear air around whoever carries a wisp lantern, and how long one burns.
+@export var lantern_radius: float = 8.0
+@export var lantern_seconds: float = 20.0
+## A glamoured or shape-shifted enemy that gets hit shows its true self for this long.
+@export var flicker_seconds: float = 1.5
+
+@export_group("False wisps (W7)")
+@export var wisp_touch_radius: float = 1.5
+@export var wisp_pull_metres: float = 8.0
+@export var wisp_damage: float = 250.0
+## A touched wisp goes dark for this long. A true wisp drifts on once you are this close.
+@export var wisp_dark_seconds: float = 6.0
+@export var wisp_lead_distance: float = 9.0
+@export var wisp_speed: float = 5.0
+
+@export_group("The Lost Wake (W16)")
+@export var wake_seconds: float = 30.0
+@export var wake_follow_radius: float = 6.0
+@export var wake_max_mistakes: int = 2
+@export var wake_wisp_speed: float = 3.2
+## By party size, 1 to 5.
+@export var wake_true_wisps: Array[int] = [1, 2, 2, 2, 3]
+@export var wake_false_wisps: Array[int] = [2, 3, 4, 4, 5]
+@export var wake_bog_dead: Array[int] = [1, 1, 2, 2, 3]
+@export var wake_bearers: Array[int] = [0, 0, 1, 1, 1]
+## Seconds between two groups of bog dead.
+@export var wake_wave_interval: float = 10.0
+@export var wake_bearer_hits: int = 3
+@export var wake_bearer_hit_interval: float = 3.0

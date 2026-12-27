@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/bosses/boss_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"dahan"
+display_name = "Dahan, Who Opened the Gates"
+max_health = 130000.0
+body_color = Color(0.3, 0.36, 0.44, 1)
+body_height = 5.0
+body_radius = 1.1
+hidden_warnings = Array[StringName]([&"chain"])
+values = {
+"calm_fall_share": 0.1,
+"chain_cast": 2.0,
+"chain_damage": 3000.0,
+"chain_from": 5.0,
+"chain_gap": [15.0, 22.0],
+"chain_to": 10.0,
+"cut_after": [9.0, 16.0],
+"cut_cast": 6.0,
+"fall_share": 0.35,
+"first_chain": [11.0, 17.0],
+"first_hook": [7.0, 12.0],
+"first_shut": [6.0, 10.0],
+"first_swell": [10.0, 16.0],
+"hook_cast": 1.5,
+"hook_damage": 1200.0,
+"hook_gap": [12.0, 18.0],
+"hook_length": 24.0,
+"hook_width": 2.0,
+"leap_at_1": 0.8,
+"leap_at_2": 0.55,
+"leap_at_3": 0.3,
+"leap_height": 5.0,
+"leap_seconds": 1.1,
+"leap_takes": 0,
+"least_on_roof": 8.0,
+"melee_damage": 300.0,
+"melee_interval": 1.8,
+"move_speed": 6.0,
+"open_damage_taken": 2.0,
+"open_seconds": 6.0,
+"reach": 4.0,
+"rope_health": 0.5,
+"rope_seconds": 2.0,
+"ropes": 1,
+"shut_cast": 14.0,
+"shut_damage": 4500.0,
+"shut_gap": [30.0, 40.0],
+"sink_seconds": 20.0,
+"swell_damage": 500.0,
+"swell_gap": [20.0, 30.0],
+"swell_metres": 8.0,
+"swell_seconds": 0.9,
+"swell_warning": 3.0,
+"wall_damage_taken": 0.1
+}
+variants = {
+2: {
+"ropes": 2,
+"sink_seconds": 15.0,
+"cut_cast": 4.0,
+"leap_takes": 0
+},
+3: {
+"ropes": 2,
+"sink_seconds": 15.0,
+"cut_cast": 4.0,
+"leap_takes": 1
+},
+4: {
+"ropes": 3,
+"sink_seconds": 15.0,
+"cut_cast": 4.0,
+"leap_takes": 1
+},
+5: {
+"ropes": 3,
+"sink_seconds": 15.0,
+"cut_cast": 4.0,
+"leap_takes": 1
+}
+}

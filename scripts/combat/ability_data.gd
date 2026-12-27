@@ -73,6 +73,8 @@ func is_spender() -> bool:
 @export_group("Effect")
 ## "lightning", "water", "physical", "shadow", "nature" or "none". Lightning gets the Soaked bonus and arcs.
 @export var school: StringName = &"none"
+## What it looks like when that isn't its school: "stone", "healing" and so on (combat look spec CL6, CL22).
+@export var magic: StringName = &""
 @export var damage: float = 0.0
 ## Healing done to an ally (or you), in health points.
 @export var heal: float = 0.0

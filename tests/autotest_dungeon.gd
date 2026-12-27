@@ -93,16 +93,14 @@ func run() -> void:
 	var d := dungeon()
 	await shot("dungeon_start")
 	# Cove trash
-	p.global_position = Vector3(0, 0.5, -8)
-	await wait(0.5)
-	await clear_enemies_near(Vector3(0, 0, -30), 30.0, 60.0)
+	await clear_cove()
 	check(d.sections[0]["packs"].all(func(pk: Pack) -> bool: return pk.is_cleared), "every pack in the cove is cleared")
 	await shot("cove_after")
 	# Brannoc
 	await boss_fight(d.bosses[0], Vector3(0, 0.5, -62), "brannoc")
 	# Stair
 	await clear_enemies_near(Vector3(0, 0, -125), 30.0, 80.0)
-	print("stair water level ", d.stair_water.level)
+	print("stair water level ", (d as SaltgraveRun).stair_water.level)
 	await shot("stair_after")
 	# Hall + stone circle
 	p.global_position = Vector3(-10, 0.5, -170)
@@ -135,6 +133,17 @@ func run() -> void:
 	check(d.hud.summary_visible(), "the end-of-run summary shows")
 	print(d.summary_text())
 	await shot("cleared")
+	await finish_run()
+
+
+func clear_cove() -> void:
+	player().global_position = Vector3(0, 0.5, -8)
+	await wait(0.5)
+	await clear_enemies_near(Vector3(0, 0, -30), 30.0, 60.0)
+
+
+## What happens when the run is over. The co-op run (autotest_coop_run.gd) ends in its own way.
+func finish_run() -> void:
 	print("AUTOTEST DONE: %d failed" % failures)
 	get_tree().quit(1 if failures > 0 else 0)
 

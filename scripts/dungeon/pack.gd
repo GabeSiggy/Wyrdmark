@@ -13,6 +13,8 @@ signal cleared(pack: Pack)
 
 ## The way the pack stands in a line. Along the route on a narrow deck, across it everywhere else.
 @export var line_axis: Vector3 = Vector3.RIGHT
+## Metres between two members in the line.
+@export var line_gap: float = 3.0
 ## Bigger packs than this stand in two lines.
 const LINE_LENGTH := 5
 
@@ -34,12 +36,13 @@ var _cone_cos: float = 0.7071
 
 
 ## Puts a pack in the level.
-static func place(parent: Node, p_name: String, at: Vector3, p_core: Array[StringName], p_extras: Array[StringName] = [], axis: Vector3 = Vector3.RIGHT) -> Pack:
+static func place(parent: Node, p_name: String, at: Vector3, p_core: Array[StringName], p_extras: Array[StringName] = [], axis: Vector3 = Vector3.RIGHT, gap: float = 3.0) -> Pack:
 	var p := Pack.new()
 	p.pack_name = p_name
 	p.core = p_core
 	p.extras = p_extras
 	p.line_axis = axis
+	p.line_gap = gap
 	p.position = at
 	parent.add_child(p)
 	return p
@@ -49,14 +52,19 @@ static func place(parent: Node, p_name: String, at: Vector3, p_core: Array[Strin
 ## part of an area's clear (gates don't wait for them).
 static func place_patrol(parent: Node, p_name: String, points: Array[Vector3], members_: Array[StringName]) -> Pack:
 	var p := place(parent, p_name, points[0], members_)
-	p.patrol_points = points
+	# Points are seen from the parent, like every other place in a level.
+	for i in points.size():
+		p.patrol_points.append(_seen_from(parent, points[i]))
 	p.start_patrol_at_random_point()
 	return p
 
 
 func _ready() -> void:
 	add_to_group(&"packs")
-	var dd := load("res://data/dungeons/saltgrave/dungeon.tres") as DungeonData
+	var dd := Game.dungeon_data()
+	if dd == null:
+		# An open zone has no dungeon data of its own: its packs behave like Saltgrave's.
+		dd = load("res://data/dungeons/saltgrave/dungeon.tres") as DungeonData
 	if dd != null:
 		_radius = dd.social_aggro_radius
 		_cone_cos = cos(deg_to_rad(dd.social_aggro_cone_degrees * 0.5))
@@ -64,7 +72,7 @@ func _ready() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([Game.level_seed, get_tree().get_nodes_in_group(&"packs").size()])
 	var base: Array[StringName] = core.duplicate()
-	for i in clampi(Game.party_size - 1, 0, extras.size()):
+	for i in clampi(Game.group_size() - 1, 0, extras.size()):
 		base.append(extras[i])
 	# D34: members may swap for another enemy of their family, so pulls differ run to run.
 	var ids := base
@@ -85,7 +93,7 @@ func _ready() -> void:
 		e.pack = self
 		var in_line := mini(n, LINE_LENGTH) if i < LINE_LENGTH else n - LINE_LENGTH
 		var back := line_axis.cross(Vector3.UP).abs()
-		var offset := line_axis * ((i % LINE_LENGTH - (in_line - 1) * 0.5) * 3.0) + back * ((i % 2) * 2.0 - (i / LINE_LENGTH) * 3.0)
+		var offset := line_axis * ((i % LINE_LENGTH - (in_line - 1) * 0.5) * line_gap) + back * ((i % 2) * 2.0 - (i / LINE_LENGTH) * 3.0)
 		# D35: a small random nudge and turn.
 		offset += Vector3(rng.randf_range(-jitter, jitter), 0, rng.randf_range(-jitter, jitter))
 		add_child(e)
@@ -111,8 +119,16 @@ func _process(delta: float) -> void:
 
 
 func live_in(p_room: Rect2, p_doorways: Array[Vector3]) -> void:
-	room = p_room
-	doorways = p_doorways
+	var shift := _seen_from(get_parent(), Vector3.ZERO)
+	room = Rect2(p_room.position + Vector2(shift.x, shift.z), p_room.size)
+	doorways.clear()
+	for door in p_doorways:
+		doorways.append(door + shift)
+
+
+## A place given from the parent's middle, in the world. Parents are moved, never turned.
+static func _seen_from(parent: Node, at: Vector3) -> Vector3:
+	return at + (parent as Node3D).global_position if parent is Node3D else at
 
 
 ## Where a member at `from` should walk to reach `goal`: the best doorway if the room's wall is
@@ -219,6 +235,13 @@ func _on_member_died(_e: EnemyBase) -> void:
 func reset_pack() -> void:
 	for m in _members:
 		m.reset_enemy()
+
+
+## Everyone who fell stands up again, at home (admin panel).
+func bring_back() -> void:
+	is_cleared = false
+	for m in _members:
+		m.rise_again()
 
 
 ## Developer skip: remove the pack without a fight.

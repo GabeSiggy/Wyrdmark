@@ -109,8 +109,36 @@ func print_packs() -> void:
 	print("packs: ", hash(names), " (", names.size(), " enemies)")
 
 
+## N1: a real click on Host and then Space (jump), with the Party window open, must not end the party.
+func press_host_and_jump() -> void:
+	Net._panel.call(&"toggle")
+	await wait(0.2)
+	var at: Vector2 = Net._panel._host.get_global_rect().get_center()
+	for down: bool in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = down
+		click.position = at
+		get_viewport().push_input(click, true)
+	for down: bool in [true, false]:
+		var space := InputEventKey.new()
+		space.keycode = KEY_SPACE
+		space.physical_keycode = KEY_SPACE
+		space.pressed = down
+		get_viewport().push_input(space, true)
+	await wait(0.5)
+	check(Net.is_host() and Net.roster.size() == 2, "N1 Host and then Space with the Party window open keeps the party together")
+	var esc := InputEventKey.new()
+	esc.keycode = KEY_ESCAPE
+	esc.physical_keycode = KEY_ESCAPE
+	esc.pressed = true
+	get_viewport().push_input(esc, true)
+	check(not Net._panel._window.visible and not Settings.is_menu_open(), "N1 Esc closes the Party window, not opens the menu")
+
+
 func run_host() -> void:
 	check(await wait_until(func() -> bool: return Net.roster.size() >= 2, 20.0), "N2 a friend joined")
+	await press_host_and_jump()
 	check(Game.party_size == 2, "N3 party size is 2 on the host")
 	await wait(1.0)
 	Game.go_to_dungeon(0)

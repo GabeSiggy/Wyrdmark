@@ -5,6 +5,8 @@ extends Node3D
 
 @export var size: Vector3 = Vector3(10, 0, 10)
 @export var level: float = 0.3
+## How far down it reaches. In a level with floors above each other, the floor below stays dry.
+@export var depth: float = 12.0
 @export var soak_seconds: float = 2.0
 @export var soak_duration: float = 15.0
 ## Looks only (environment-art spec E4): the water's two colours.
@@ -60,8 +62,8 @@ func _update_mesh() -> void:
 
 
 func contains(p: Vector3) -> bool:
-	var local := p - global_position
-	return absf(local.x) <= size.x * 0.5 and absf(local.z) <= size.z * 0.5 and local.y < level - 0.05
+	var local := to_local(p)
+	return absf(local.x) <= size.x * 0.5 and absf(local.z) <= size.z * 0.5 and local.y < level - 0.05 and local.y > level - depth
 
 
 func _process(_delta: float) -> void:

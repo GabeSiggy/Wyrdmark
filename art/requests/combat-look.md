@@ -18,7 +18,7 @@ Then make the textures in `assets/fx/hits/`, PNG with a see-through background. 
 | `<kind>_trace.png` | What version B leaves in the air at the hit | 512 x 512 |
 | `<kind>_piece.png` | One loose piece that version C moves around: one leaf, one drop, one bone fleck | 256 x 256 |
 
-Claude's own drawings are at the same paths first, as stand-ins. Replace them. Claude builds both versions with a switch, so the owner can try them in the training yard. Damage and timing don't change.
+Claude's own drawings are at the same paths now, as stand-ins. Replace them. [Version B](combat-look-reference/hits-b.jpg) and [version C](combat-look-reference/hits-c.jpg) show them in the game: each row is one kind, left to right in time. Say what you would change in how they move, too. Claude builds both versions with a switch, so the owner can try them in the training yard. Damage and timing don't change.
 
 ## 2. Ground effects: every ability has its own
 
@@ -27,7 +27,7 @@ Claude's own drawings are at the same paths first, as stand-ins. Replace them. C
 - Draw the ground shape for each class's area abilities. The names are in `data/abilities/`. A circle of roots should look like roots, not like a green disc.
 - Start from the ring of leaves the owner picked: thin edge, clear middle, small signs that point inward.
 - **Friend and enemy must differ in shape, not only in colour,** because some players can't tell red from green. Enemy edges stay solid and unbroken.
-- Files: `assets/fx/ground/<ability_id>.png`, 1024 x 1024, seen from above, in white and greys, clear middle. The outer edge of the ring touches the edge of the picture exactly, because that is where the effect ends. Without a file, the game shows one simple sign per kind of magic.
+- Files: `assets/fx/ground/<ability_id>.png`, 1024 x 1024, seen from above, in white and greys, clear middle. The outer edge of the ring touches the edge of the picture exactly, because that is where the effect ends. Without a file, the game shows one simple sign per kind of magic, as in [this picture](combat-look-reference/ground.jpg). The last one is the cracked ground that a boss attack without a red shape leaves behind.
 - First a sheet with four per class. Draw nothing for boss attacks yet: a list of which boss attacks keep their warning goes to the owner first. Then stop, so Claude can test them on the ground.
 
 ## 3. Gear with choices

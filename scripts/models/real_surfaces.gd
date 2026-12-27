@@ -48,7 +48,7 @@ static var _made: Dictionary = {}
 
 
 ## kind: color, normal (the bumps) or orm (shade, roughness and metal in one picture).
-static func _picture(scan: String, kind: String) -> Texture2D:
+static func scan_picture(scan: String, kind: String) -> Texture2D:
 	return load("%s%s/%s.jpg" % [FOLDER if scan in OWN else SCANS, scan, kind])
 
 
@@ -70,15 +70,15 @@ static func dress(name: String, tint: Color, masked: bool) -> ShaderMaterial:
 		_made[key] = m
 		return m
 	m.shader = FUR if name in THIN else SHADER
-	m.set_shader_parameter("picture", _picture(w[0], "color"))
-	m.set_shader_parameter("bumps", _picture(w[0], "normal"))
-	m.set_shader_parameter("orm", _picture(w[0], "orm"))
-	m.set_shader_parameter("grime", _picture("rust", "orm"))
+	m.set_shader_parameter("picture", scan_picture(w[0], "color"))
+	m.set_shader_parameter("bumps", scan_picture(w[0], "normal"))
+	m.set_shader_parameter("orm", scan_picture(w[0], "orm"))
+	m.set_shader_parameter("grime", scan_picture("rust", "orm"))
 	if name == "Fur":  # deer brown, never pink in firelight
 		tint = Color(tint.r * 0.92, tint.g, tint.b * 0.64)
 	var a: Color = AVERAGE[w[0]].srgb_to_linear()
 	m.set_shader_parameter("average", Vector3(a.r, a.g, a.b))
-	m.set_shader_parameter("dents", _picture("rock", "normal"))
+	m.set_shader_parameter("dents", scan_picture("rock", "normal"))
 	m.set_shader_parameter("dented", 0.22 if w[0] == "steel" else 0.0)
 	m.set_shader_parameter("tint", Color(tint.r * float(w[9]), tint.g * float(w[9]), tint.b * float(w[9])))
 	m.set_shader_parameter("tile", w[1])

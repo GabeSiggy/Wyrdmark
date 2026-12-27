@@ -21,7 +21,7 @@ var _active_telegraph: Telegraph = null
 ## `is_trash` = part of a trash pack, so the dungeon's trash health multiplier applies.
 ## Boss adds pass false.
 static func from_data(d: EnemyData, is_trash: bool = false) -> Enemy:
-	var e := Enemy.new()
+	var e := _for_brain(d.brain)
 	e.data = d
 	e.display_name = d.display_name
 	e.max_health = d.max_health * (Game.trash_health_scale() if is_trash else Game.enemy_health_scale()) * Game.affix_scale(&"trash_health")
@@ -30,6 +30,19 @@ static func from_data(d: EnemyData, is_trash: bool = false) -> Enemy:
 	e.body_height = d.body_height
 	e.body_radius = d.body_radius
 	return e
+
+
+static func _for_brain(brain: StringName) -> Enemy:
+	match brain:
+		&"bog":
+			return BogEnemy.new()
+		&"changeling":
+			return Changeling.new()
+		&"townsfolk":
+			return Townsfolk.new()
+		&"collector":
+			return Collector.new()
+	return Enemy.new()
 
 
 func _ready() -> void:
@@ -133,7 +146,7 @@ func _process(delta: float) -> void:
 	if not in_combat:
 		# Walking into aggro range pulls it (any party member, group roles spec G4).
 		for m in party_members():
-			if global_position.distance_to(m.global_position) <= data.aggro_radius:
+			if m.get(&"flying") != true and global_position.distance_to(m.global_position) <= data.aggro_radius:
 				engage()
 				break
 		return
@@ -175,13 +188,13 @@ func desired_velocity() -> Vector3:
 	var p := attack_target()
 	if p == null:
 		return Vector3.ZERO
-	var to := p.global_position - global_position
-	to.y = 0.0
 	var want := data.attack_range * 0.85
-	if to.length() > want:
-		if pack != null:
-			to = pack.way_to(global_position, p.global_position) - global_position
-			to.y = 0.0
+	if _gap_to(p.global_position) > want:
+		var goal := way_to(p.global_position)
+		if pack != null and goal == p.global_position:
+			goal = pack.way_to(global_position, goal)
+		var to := goal - global_position
+		to.y = 0.0
 		return to.normalized() * data.move_speed
 	return Vector3.ZERO
 

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="GraphicsLevel" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/graphics_level.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "Low"
+render_scale = 0.7
+msaa = 0
+smooth_edges_cheaply = true
+detail_pixels = 3.0
+corner_shade = false
+bounced_light = false
+mirrors = false
+thick_air = false
+sun_shadow_pixels = 2048
+lamp_shadow_pixels = 2048
+sun_shadow_metres = 55.0
+sun_shadow_steps = 2
+blend_steps = false

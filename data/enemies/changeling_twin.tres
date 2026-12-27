@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="1_enemy"]
+
+[ext_resource type="PackedScene" path="res://assets/models/wispmire/changeling.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"changeling_twin"
+display_name = "Changeling"
+family = "Hollow Court"
+role = &"melee"
+max_health = 9000.0
+move_speed = 4.8
+attack_range = 2.6
+attack_damage = 240.0
+attack_interval = 2.0
+aggro_radius = 40.0
+body_color = Color(0.62, 0.58, 0.56, 1)
+body_height = 2.01
+body_radius = 0.5
+rigged_model = ExtResource("2_model")
+weapon_tip = 0.4
+model_height = 2.01
+brain = &"changeling"
+special = &"mimic"
+special_name = "Mimic"
+special_interval = 5.0
+special_cast_time = 1.8
+special_damage = 750.0
+special_radius = 14.0
+special_angle = 0.0
+special_interruptible = false
+special_seconds = 4.0
+mimic_moves = 4
+mend_share = 0.12

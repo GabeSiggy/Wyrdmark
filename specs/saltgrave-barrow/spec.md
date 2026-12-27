@@ -185,7 +185,7 @@ A giant stitched together from shipwrecks, barnacles and rope, guarding the cove
 
 | Ability | Timing | What it does | Counter |
 | --- | --- | --- | --- |
-| Hullsmash | Every 15s \[Guess\] | Heavy frontal hit on his target | Tank defensives (Bone runes, Death's Toll); solo, sidestep the telegraphed swing |
+| Hullsmash | Every 15s \[Guess\] | Heavy frontal hit on his target | Tank defensives (Bone runes, Death's Toll); solo, watch the anchor go up and sidestep the swing (no red shape, `specs/combat-look/spec.md` CL10) |
 | Wreck Toss | Every 25s | Hurls a hull plank at a spot; the impact hurts, then leaves a Wreckage pile | Move out of the circle |
 | Harpoon Volley | Every 30s, 3s cast | A spray of harpoons across the whole cove | Stand behind a Wreckage pile; each pile blocks one volley, then breaks |
 | Undertow | Every 40s | Drags every player 10m toward him through the water and Soaks them | Movement abilities to get back out; avoid standing between him and the water |
@@ -412,6 +412,7 @@ Each requirement is a testable GIVEN / WHEN / THEN statement. IDs start with D t
 - **D54 A dropped rune is never lost.** GIVEN a carrier dies or leaves the game, THEN the rune lies where they fell and anyone can pick it up. GIVEN a Name Rune goes missing any other way, THEN a new one appears by the runestone. GIVEN the boss clears the Hunt Rune away as phase 3 starts, THEN nobody can pick it up any more, not even in that same moment.
 - **D55 The last two names.** GIVEN a party of 3 or more with two Name Runes left, WHEN two players carve on opposite faces of the stone at the same time, THEN both runes are carved together. WHILE only one player carves, THEN the carving waits for the second.
 - **D56 Shield-bearer.** GIVEN a party of 3 or more, WHEN the huscarls rise, THEN one is a shield-bearer. WHEN an aimed ability hits it from the front, THEN it does no damage. Tab-target abilities, and aimed ones from the side or behind, hit as usual.
+- **D57 Enemies find their way.** GIVEN a level with a walk map (a drawing of where enemies can walk, made from its floors and walls), WHEN an enemy or boss chases a player who is round a corner, up a stair or on another floor, THEN it takes a way that leads there and reaches the player. GIVEN a level without one, THEN it walks as before (D49). Today's Saltgrave has none; the bigger one needs it, whichever layout Gabriel picks. Class identity rules touched: none.
 
 **Feats and loot**
 

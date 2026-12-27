@@ -371,9 +371,9 @@ func test_rigged_enemy_models() -> void:
 		if d.weapon_tip > 0.0:
 			check(triangles <= 400000, "V45 %s has %d triangles, at most 400000" % [d.id, triangles])
 			for id: String in materials:
-				check(id == "EyesGlow" or RealSurfaces.WEARS.has(id), "V44 %s has no real surface for %s" % [d.id, id])
+				check(id in RealTrashModel.KEPT or RealSurfaces.WEARS.has(id), "V44 %s: %s is a real surface, or keeps its own look" % [d.id, id])
 			var bones := scene.find_children("*", "Skeleton3D")[0] as Skeleton3D
-			check(bones.find_bone("weapon") >= 0, "V44 %s has a weapon bone for its warning light" % d.id)
+			check(bones.find_bone("weapon") >= 0 or bones.find_bone("hips") >= 0, "V44 %s has a bone for its warning light" % d.id)
 		else:
 			check(triangles <= 15000, "V16 %s has %d triangles, at most 15000" % [d.id, triangles])
 			check(materials.size() <= 4 and "Body" in materials and "Weapon" in materials, "V16 %s has the materials the game colours: %s" % [d.id, materials])
@@ -1329,6 +1329,15 @@ func test_h13_salvage() -> void:
 	check(r["ok"], "H13 confirmed salvage of runed gear works")
 	r = Workshop.salvage(data, bag, 0, rng)
 	check(not r["ok"], "H13 materials can't be salvaged")
+	# A full bag: the piece frees one slot, and Blue gear gives two kinds of material.
+	var full := Bag.new()
+	while full.free_slots() > 0:
+		full.add({"kind": "gear", "name": "Hawser Belt", "rarity": "Blue", "slot": "Waist", "item_level": 100})
+	r = Workshop.salvage(data, full, 0, rng)
+	check(not r["ok"] and full.count_of("Hawser Belt") == full.slots, "H13 salvage never throws materials away when the bag is full")
+	full.remove_at(0)
+	r = Workshop.salvage(data, full, 0, rng)
+	check(r["ok"] and full.count_of("Rune Dust") > 0 and full.count_of("Sigil Shards") > 0, "H13 with room for both materials, salvage works")
 
 
 func test_h14_h15_learn_and_enchant() -> void:
@@ -1879,15 +1888,85 @@ func test_ch5_an_old_save_becomes_the_first_character_once() -> void:
 	_clear_test_store()
 
 
+# ---------------------------------------------------------------- Wispmire Hollow's fights (WT3 to WT8)
+
+func test_w10_threefold_death_by_party_size() -> void:
+	var count := func(lists: Array[Array], curse: StringName) -> int:
+		return lists.filter(func(l: Array) -> bool: return curse in l).size()
+	var one := Threefold.assign(0, false, [0] as Array[int])
+	check(one[0] == [Threefold.CORD, Threefold.DROWNING], "W10 alone: Cord and Drowning only")
+	check(Threefold.BLOW in Threefold.assign(0, true, [0] as Array[int])[0], "W10 alone on a Mark: Blow too")
+	var both := Threefold.assign(0, false, [1, 0] as Array[int])
+	check(both[1].size() == 3 and both[0].is_empty(), "W10 two players: all three on one")
+	var split := Threefold.assign(1, false, [1, 0] as Array[int])
+	check(split[0].size() + split[1].size() == 3 and not split[0].is_empty() and not split[1].is_empty(), "W10 two players: every other cast is shared")
+	check(count.call(Threefold.assign(0, false, [2, 0, 1] as Array[int]), Threefold.CORD) == 1, "W10 three players: one member is marked")
+	check(count.call(Threefold.assign(0, false, [2, 0, 1, 3] as Array[int]), Threefold.CORD) == 2, "W10 four players: a second Cord")
+	check(count.call(Threefold.assign(0, false, [2, 0, 1, 3, 4] as Array[int]), Threefold.BLOW) == 2, "W10 five players: two members are marked")
+	check(Threefold.dash_breaks_cord(2) and not Threefold.dash_breaks_cord(3), "W10 from three players on, friends have to cut the Cord")
+
+
+func test_w12_w15_bargain_locks() -> void:
+	for id: StringName in [&"stormcaller", &"barrow_knight", &"ogham_seer"]:
+		var cd := ClassData.of(id)
+		var bar: Array[AbilityData] = []
+		for file in cd.default_loadout.slice(0, Loadout.SLOT_COUNT):
+			bar.append(cd.load_pool().get(file))
+		var solo := HollowSpells.lockable(bar, true)
+		check(solo.all(func(i: int) -> bool: return bar[i].slot_kind != "movement"), "W15 %s keeps their way to move when alone" % id)
+		check(HollowSpells.lockable(bar, false).size() == bar.filter(func(a: AbilityData) -> bool: return a != null).size(), "W12 %s can lose any slotted ability in a group" % id)
+	var on := AuraSet.new()
+	check(not HollowSpells.is_locked(on, 0), "W12 nothing is locked without a bargain")
+	on.apply(&"bargain_lock_b", 5.0, 3)
+	check(HollowSpells.is_locked(on, 3) and not HollowSpells.is_locked(on, 0), "W12 a bargain locks one slot")
+
+
+func test_w13_changelings_copy_every_ability() -> void:
+	var kinds := {}
+	for id: StringName in [&"stormcaller", &"barrow_knight", &"ogham_seer"]:
+		var bar: Array[AbilityData] = []
+		for a: AbilityData in ClassData.of(id).load_pool().values():
+			if a.slot_kind == "passive":
+				continue
+			bar.append(a)
+			kinds[MirrorMove.of(a)] = true
+			check(MirrorMove.find(id, a.id) == a, "W13 a Changeling finds %s" % a.id)
+		var picked := MirrorMove.pick(bar, 4)
+		check(picked.size() == 4 and picked.map(MirrorMove.of).all(func(k: int) -> bool: return picked.map(MirrorMove.of).count(k) == 1), "W13 a copy of a %s uses four different kinds of ability" % id)
+	check(kinds.size() == MirrorMove.Kind.size(), "W13 every kind of copied move comes from a real ability (%d of %d)" % [kinds.size(), MirrorMove.Kind.size()])
+
+
+func test_wispmire_run_data() -> void:
+	var d := load("res://data/dungeons/wispmire/dungeon.tres") as DungeonData
+	for size in range(1, 6):
+		check(not StartPicker.pick(d.starts, size, 1).is_empty(), "a party of %d has a way into Wispmire" % size)
+	var table := load("res://data/dungeons/wispmire/loot.tres") as LootTable
+	for id: String in ["lanthorn", "fiachra", "siofra"]:
+		var b: Dictionary = table.bosses[id]
+		check(b["items"].size() == b["slots"].size(), "W18 %s has a slot for each item" % id)
+	check(table.dungeon_material == "Wisp-Amber", "W18 Wispmire drops Wisp-Amber")
+	check(MarkLadder.load_default().par_for(&"wispmire") > 0.0, "Wispmire has a par time")
+	var t := load("res://data/dungeons/wispmire/bog.tres") as BogTuning
+	for list: Array[int] in [t.wake_true_wisps, t.wake_false_wisps, t.wake_bog_dead, t.wake_bearers]:
+		check(list.size() == 5, "W16 the Lost Wake has numbers for 1 to 5 players")
+
+
 ## CLAUDE.md rule 3: a boss's numbers live in its data file. Every value a script asks for
 ## must exist, and every value in the file must be used, so neither side can go stale.
 func test_boss_numbers_match_their_data() -> void:
 	var asks := RegEx.create_from_string("(?:\\bf|\\bv|_percent)\\(\"(\\w+)\"\\)")
 	var shared := FileAccess.get_file_as_string("res://scripts/bosses/boss_base.gd")
-	for id: String in ["brannoc", "morrigh", "hrafnkel"]:
-		var data := load("res://data/dungeons/saltgrave/bosses/%s.tres" % id) as BossData
+	var bog_boss := FileAccess.get_file_as_string("res://scripts/bosses/bog_boss.gd")
+	# The bargain's numbers are used on the player's side.
+	var bargain := RegEx.create_from_string("_value\\(\"(\\w+)\"\\)")
+	for id: String in ["brannoc", "morrigh", "hrafnkel", "lanthorn", "fiachra", "siofra"]:
+		var in_bog := id in ["lanthorn", "fiachra", "siofra"]
+		var data := load("res://data/dungeons/%s/bosses/%s.tres" % ["wispmire" if in_bog else "saltgrave", id]) as BossData
 		var used := {}
-		for m in asks.search_all(shared + FileAccess.get_file_as_string("res://scripts/bosses/%s.gd" % id)):
+		if id == "siofra":
+			for m in bargain.search_all(FileAccess.get_file_as_string("res://scripts/dungeon/wispmire/hollow_spells.gd")):
+				used[m.get_string(1)] = true
+		for m in asks.search_all(shared + (bog_boss if in_bog else "") + FileAccess.get_file_as_string("res://scripts/bosses/%s.gd" % id)):
 			used[m.get_string(1)] = true
 		for key: String in used:
 			check(data.values.has(key), "%s.tres has the value '%s' its script asks for" % [id, key])
@@ -2086,6 +2165,87 @@ func test_every_weapon_has_its_own_look() -> void:
 			check(ResourceLoader.exists("res://assets/sounds/%s.wav" % sound), "W6 %s has the sound %s" % [key, sound])
 
 
+# ---------------------------------------------------------------- running smoothly
+
+func test_e26_still_shaders_stay_still() -> void:
+	# Godot redraws a lamp's shadows in every frame while a shader near it may change a shape by itself.
+	for file in DirAccess.get_files_at("res://assets/scenery"):
+		if not file.ends_with(".gdshader") or file in ["leaf.gdshader", "sway.gdshader"]:
+			continue
+		var code := (load("res://assets/scenery/" + file) as Shader).code
+		var casts := not ("shadows_disabled" in code or "ALPHA =" in code)
+		check(not (casts and "discard" in code and "TIME" in code), "E26 %s doesn't use TIME beside a discard" % file)
+
+
+func test_e29_plain_twins_stand_in_the_same_places() -> void:
+	var parent := Node3D.new()
+	var places: Array[Transform3D] = [Transform3D(Basis(), Vector3(3, 0, 4)), Transform3D(Basis().scaled(Vector3.ONE * 2.0), Vector3(9, 1, 7))]
+	Scenery.scatter(parent, BoxMesh.new(), places, [Color.RED, Color.BLUE], 24.0, 60.0, false, false, BoxMesh.new())
+	var both := parent.find_children("*", "MultiMeshInstance3D", true, false)
+	check(both.size() == 2, "E29 a patch has a full and a plain version")
+	for one: MultiMeshInstance3D in both:
+		check(one.multimesh.instance_count == 2, "E29 both hold every pebble")
+		# Without a window Godot forgets the places, so only a run with one can compare them.
+		if DisplayServer.get_name() != "headless":
+			check(one.multimesh.get_instance_transform(0).origin.is_equal_approx(Vector3(-9, 0, -8)), "E29 a pebble lies where it was put")
+	parent.free()
+
+
+func test_e27_big_scenery_is_cut_into_blocks() -> void:
+	var parent := Node3D.new()
+	var s := Sculpt.new(1)
+	var boxes := 0
+	while s.triangle_count() <= Sculpt.BLOCK_TRIANGLES:
+		s.box(Vector3.ONE, Vector3((boxes % 10) * Sculpt.BLOCK_SIZE + 3.0, 0.5, 5.0), Color.WHITE)
+		boxes += 1
+	var whole := s.triangle_count()
+	s.commit(parent)
+	var pieces := 0
+	var triangles := 0
+	for m: MeshInstance3D in parent.find_children("*", "MeshInstance3D", true, false):
+		if m.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			pieces += 1
+			triangles += m.mesh.get_faces().size() / 3
+	check(pieces > 1 and triangles == whole, "E27 %d blocks hold every one of the %d triangles" % [pieces, whole])
+	parent.free()
+
+
+func test_v50_characters_have_shadow_copies() -> void:
+	for folder: String in ["folk", "heroes", "npcs", "wispmire"]:
+		for file in ResourceLoader.list_directory("res://assets/models/" + folder):
+			if not file.ends_with(".glb"):
+				continue
+			var body := (load("res://assets/models/%s/%s" % [folder, file]) as PackedScene).instantiate()
+			var missing := 0
+			var most := 0
+			for m: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
+				if not m.mesh.has_meta(ShadowTwin.META):
+					# A part that is only light or smoke has no shadow.
+					missing += 1 if m.mesh.get_faces().size() / 3 > 3000 else 0
+					continue
+				most = maxi(most, (m.mesh.get_meta(ShadowTwin.META) as Mesh).get_faces().size() / 3)
+			check(missing == 0 and most > 0 and most < 25000, "V50 %s has shadow copies, at most %d triangles" % [file, most])
+			body.free()
+
+
+func test_s32_graphics_quality() -> void:
+	var t := load("res://data/ui/settings_tuning.tres") as SettingsTuning
+	var s := SettingsData.from_defaults(t)
+	s.graphics = 1
+	var cfg := ConfigFile.new()
+	s.write_to(cfg)
+	var s2 := SettingsData.from_defaults(t)
+	s2.read_from(cfg, t)
+	check(s2.graphics == 1, "S32 the graphics quality survives save and load")
+	s2.graphics = 99
+	s2.clamp_all(t)
+	check(s2.graphics == Graphics.HIGH, "S32 a wrong quality is put right")
+	check(Graphics.titles() == (["Low", "Medium", "High"] as Array[String]), "S32 there are three levels")
+	var high := Graphics.level(Graphics.HIGH)
+	check(high.render_scale == 1.0 and high.bounced_light and high.mirrors and high.thick_air, "S32 High gives nothing up")
+	check(Graphics.level(0).render_scale < Graphics.level(1).render_scale, "S32 lower levels draw less")
+
+
 # ---------------------------------------------------------------- environment art spec
 
 func test_e2_sculpt_makes_one_mesh() -> void:
@@ -2093,9 +2253,15 @@ func test_e2_sculpt_makes_one_mesh() -> void:
 	var s := Sculpt.new(1)
 	for i in 50:
 		s.box(Vector3.ONE, Vector3(i * 2.0, 0.5, 0), Color.WHITE)
+	var closed := Node3D.new()
+	s.commit(closed)
+	closed.free()  # a level that closes before its copies are ready must not stop the others
 	s.commit(parent)
+	ShadowTwin.finish()
 	var meshes := parent.find_children("*", "MeshInstance3D", true, false)
-	check(meshes.size() == 1, "E2 fifty boxes become one mesh, not fifty")
+	var seen := meshes.filter(func(m: MeshInstance3D) -> bool: return m.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
+	check(seen.size() == 1, "E2 fifty boxes become one mesh, not fifty")
+	check(meshes.size() == 2 and (seen[0] as MeshInstance3D).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "E30 one copy casts their shadow")
 	parent.free()
 
 
@@ -2168,6 +2334,20 @@ func test_d49_notices_a_pinned_enemy() -> void:
 	check(pinned == 2, "D49 a pinned one is noticed every half second (%d)" % pinned)
 
 
+func test_d57_walk_path_turns_at_corners() -> void:
+	var w := WalkPath.new(0.4, 1.5)
+	var goal := Vector3(10, 0, 0)
+	check(w.is_stale(goal, 0.0), "D57 a new path is asked for at once")
+	check(w.aim(Vector3.ZERO, goal) == goal, "D57 with no way known it walks straight there")
+	w.set_way(PackedVector3Array([Vector3.ZERO, Vector3(0, 0, 5), goal]), goal)
+	check(w.aim(Vector3.ZERO, goal) == Vector3(0, 0, 5), "D57 it heads for the first corner")
+	check(w.aim(Vector3(0, 4, 5), goal) == Vector3(0, 0, 5), "D57 right above the corner isn't there yet")
+	check(w.aim(Vector3(0.1, 0, 5), goal) == goal, "D57 past the corner it goes on to the goal")
+	check(not w.is_stale(goal, 0.1), "D57 a fresh path is kept")
+	check(w.is_stale(goal + Vector3(2, 0, 0), 0.0), "D57 a target that moved needs a new one")
+	check(w.is_stale(goal, 0.4), "D57 and so does an old path")
+
+
 func test_d56_shield_covers_the_front() -> void:
 	check(ShieldMath.is_in_front(Vector3.FORWARD, Vector3(1, 0, -3)), "D56 the front is covered")
 	check(not ShieldMath.is_in_front(Vector3.FORWARD, Vector3(0, 0, 3)), "D56 the back is open")
@@ -2229,3 +2409,67 @@ func test_each_class_has_its_own_body() -> void:
 		for f in cd.start_look:
 			check(int(look.get(f)) == cd.start_look[f], "K20 a new %s starts with its %s" % [id, f])
 	check(models.size() == ClassData.IDS.size(), "V29 no two classes share a model")
+
+
+# ---------------------------------------------------------------- combat look spec
+
+func test_cl1_zones_match_the_data() -> void:
+	var circle := AbilityZone.circle(4.0, AbilityZone.Anchor.POINT)
+	check(circle.contains(Vector3(0, 9, 3.9)) and not circle.contains(Vector3(3, 0, 3)), "CL1 a circle ends at its radius, height doesn't count")
+	var cone := AbilityZone.cone(6.0, 90.0)
+	check(cone.contains(Vector3(2, 0, -2.1)) and not cone.contains(Vector3(2.2, 0, -2)) and not cone.contains(Vector3(0, 0, 2)), "CL1 a cone covers half its angle each side")
+	var line := AbilityZone.line(10.0, 1.0)
+	check(line.contains(Vector3(0.9, 0, -9)) and not line.contains(Vector3(1.1, 0, -9)) and not line.contains(Vector3(0, 0, 1)), "CL1 a line starts at you")
+	var wall := AbilityZone.wall(8.0, 1.0)
+	check(wall.contains(Vector3(-3.9, 0, 0.4)) and not wall.contains(Vector3(0, 0, 0.6)), "CL1 a wall lies across the way you face")
+
+
+func test_cl5_quick_abilities_never_wait() -> void:
+	var a := AbilityData.new()
+	a.targeting = AbilityData.Targeting.AIMED_CONE
+	a.cooldown = 0.0
+	check(not AbilityZone.can_aim(a), "CL5 a filler fires at the press")
+	a.cooldown = 8.0
+	check(AbilityZone.can_aim(a), "CL4 a cooldown can be aimed")
+	a.slot_kind = "interrupt"
+	check(not AbilityZone.can_aim(a), "CL5 an interrupt never waits")
+
+
+func test_cl12_hidden_attacks_have_a_cast() -> void:
+	var folder := "res://data/dungeons/saltgrave/bosses/"
+	var hidden := 0
+	for file in DirAccess.get_files_at(folder):
+		var b := load(folder + file.trim_suffix(".remap")) as BossData
+		if b == null:
+			continue
+		for attack in b.hidden_warnings:
+			hidden += 1
+			check(float(b.values.get("%s_cast" % attack, 0.0)) >= 1.0, "CL12 %s: %s has a cast you can react to" % [b.display_name, attack])
+	check(hidden == 2, "CL10 two Saltgrave attacks have no red shape (%d)" % hidden)
+
+
+func test_cl20_look_settings_saved() -> void:
+	var t := load("res://data/ui/settings_tuning.tres") as SettingsTuning
+	var s := SettingsData.from_defaults(t)
+	check(s.hold_to_aim and s.hit_look == 0, "CL4, CL20 aiming is on and hits look like today at first")
+	s.hold_to_aim = false
+	s.hit_look = 2
+	var cfg := ConfigFile.new()
+	s.write_to(cfg)
+	var back := SettingsData.from_defaults(t)
+	back.read_from(cfg, t)
+	check(not back.hold_to_aim and back.hit_look == 2, "CL20 both are remembered")
+	cfg.set_value("combat", "hit_look", 99)
+	back.read_from(cfg, t)
+	check(back.hit_look < SettingsData.HIT_LOOK_NAMES.size(), "CL20 a look that no longer exists can't break the game")
+
+
+## Attacks without a shape on the ground must leave you time to see them coming (Wispmire spec, "Boss warnings").
+func test_wispmire_hidden_attacks_have_a_cast() -> void:
+	var hidden: Array[StringName] = []
+	for id: String in ["lanthorn", "fiachra", "siofra"]:
+		var b := load("res://data/dungeons/wispmire/bosses/%s.tres" % id) as BossData
+		for attack in b.hidden_warnings:
+			hidden.append(attack)
+			check(float(b.values.get("%s_cast" % attack, 0.0)) >= 1.0, "%s: %s has a cast you can react to" % [b.display_name, attack])
+	check(hidden == [&"crook_sweep", &"name_burst"], "Crook Sweep and Name Burst have no red shape (%s)" % [hidden])

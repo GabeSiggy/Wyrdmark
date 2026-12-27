@@ -87,7 +87,7 @@ func run_host() -> void:
 	h.health = h.max_health * 0.3
 	await wait(0.3)
 	hold(h)
-	check(await wait_until(func() -> bool: return h.names_carved >= 1, 12.0), "D12 the friend carved a Name Rune")
+	check(await wait_until(func() -> bool: return h.names_carved >= 1, 12.0), "D12 the friend carved a Name Rune (now: carrying '%s', moving %s, %.1fm from the stone, dead %s)" % [pal.carrying, pal.is_moving, h.runestone.flat_distance(pal.global_position), pal.is_dead])
 	await wait(1.5)
 	h.health = 1.0
 	Net.local_player().combat.deal_damage(h, 5000.0, &"lightning", null, "Coop test finisher")

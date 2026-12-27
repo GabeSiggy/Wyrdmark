@@ -13,6 +13,7 @@ ammo_cost = 1
 targeting = 4
 max_range = 30.0
 school = &"physical"
+magic = &"stone"
 slot_kind = "flex"
 range_style = "ranged"
 pairs_with = Array[StringName]([&"raise_ogham_stone"])

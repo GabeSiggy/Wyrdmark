@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/bosses/boss_data.gd" id="1_boss"]
+
+[resource]
+script = ExtResource("1_boss")
+id = &"lanthorn"
+display_name = "Old Lanthorn the Wisp-Herder"
+max_health = 140000.0
+body_color = Color(0.5, 0.48, 0.42, 1)
+body_height = 3.5
+body_radius = 0.8
+values = {
+"burst_damage": 0.0,
+"burst_radius": 9.0,
+"dazzle_radius": 8.0,
+"false_lights": 3,
+"first_herd": 10.0,
+"first_snuff": 18.0,
+"first_sweep": 6.0,
+"footstep_interval": 0.5,
+"herd_interval": 25.0,
+"herd_start": 17.0,
+"herd_width": 24.0,
+"herd_wisps": 4,
+"leash_damage": 300.0,
+"leash_grace": 2.0,
+"leash_metres": 6.0,
+"leash_seconds": 0.0,
+"light_ring": 10.0,
+"lights_seconds": 10.0,
+"mire_ring_interval": 10.0,
+"mire_ring_threshold": 0.3,
+"model": "res://assets/models/wispmire/old_lanthorn.glb",
+"model_height": 3.5,
+"move_speed": 3.4,
+"reach": 3.6,
+"snuff_cast": 1.5,
+"snuff_interval": 30.0,
+"snuff_seconds": 6.0,
+"snuff_sight": 5.0,
+"snuff_speed": 3.6,
+"sweep_angle": 120.0,
+"crook_sweep_cast": 1.6,
+"sweep_damage": 1100.0,
+"sweep_interval": 12.0,
+"sweep_push": 7.0,
+"sweep_radius": 7.0,
+"swing_damage": 420.0,
+"swing_interval": 2.2,
+"weapon_tip": 1.4
+}
+variants = {
+2: {
+"leash_seconds": 6.0
+},
+3: {
+"burst_damage": 900.0,
+"false_lights": 4,
+"leash_seconds": 6.0,
+"lights_seconds": 6.0
+},
+4: {
+"burst_damage": 900.0,
+"false_lights": 5,
+"herd_wisps": 5,
+"leash_metres": 7.0,
+"leash_seconds": 6.0,
+"lights_seconds": 6.0
+},
+5: {
+"burst_damage": 1000.0,
+"false_lights": 5,
+"herd_wisps": 6,
+"leash_metres": 8.0,
+"leash_seconds": 6.0,
+"lights_seconds": 6.0
+}
+}
+hidden_warnings = Array[StringName]([&"crook_sweep"])

@@ -5,7 +5,8 @@
 #   bash tests/check.sh dungeon hub  only the self-playing tests with these names
 # Set GODOT=/path/to/godot if it isn't on your PATH, and JOBS=2 to run fewer at once.
 #
-# A test fails if it exits with an error, runs out of time, or prints a script error. Godot
+# A test fails if it exits with an error, runs out of time, prints a script error or asks for a
+# missing file. Godot
 # keeps going after a script error, so the exit code alone can't be trusted.
 # Every test gets its own empty save folder, so nothing here can touch your real save.
 cd "$(dirname "$0")/.." || exit 1
@@ -16,12 +17,19 @@ rm -rf "$LOGS" && mkdir -p "$LOGS"
 
 BARROW=res://scenes/saltgrave_barrow.tscn
 YARD=res://scenes/training_yard.tscn
+HOLLOW=res://scenes/wispmire_hollow.tscn
 # name | scene | test and its settings
 TESTS="
 dungeon|$BARROW|--autotest=dungeon
 dungeon-knight|$BARROW|--autotest=dungeon --class=barrow_knight
 dungeon-seer|$BARROW|--autotest=dungeon --class=ogham_seer
 dungeon-five|$BARROW|--autotest=dungeon --party=5
+hollow|$HOLLOW|--autotest=wispmire
+hollow-knight|$HOLLOW|--autotest=wispmire --class=barrow_knight
+hollow-seer|$HOLLOW|--autotest=wispmire --class=ogham_seer
+hollow-five|$HOLLOW|--autotest=wispmire --party=5
+bog-moves|$HOLLOW|--autotest=bog_moves
+bog-moves-three|$HOLLOW|--autotest=bog_moves --party=3
 group-moves|$BARROW|--autotest=group_moves --party=3
 fixes|$BARROW|--autotest=fixes
 marks|$BARROW|--autotest=marks --mark=7 --affixes=hardened,rallying,runeburst,wyrdfall,downpour
@@ -46,6 +54,7 @@ group-knight|$YARD|--autotest=group --class=barrow_knight
 group-seer|$YARD|--autotest=group --class=ogham_seer
 mana|$YARD|--autotest=mana
 queue|$YARD|--autotest=queue
+paths|$YARD|--autotest=paths
 settings|$YARD|--autotest=settings
 tutorial|$YARD|--autotest=tutorial
 weekly|$YARD|--autotest=weekly
@@ -55,6 +64,9 @@ heroes-knight|$YARD|--autotest=heroes --class=barrow_knight
 heroes-seer|$YARD|--autotest=heroes --class=ogham_seer
 hub|res://scenes/runewick.tscn|--autotest=hub
 scenery-runewick|res://scenes/runewick.tscn|--autotest=scenery
+combat-look|$YARD|--autotest=combat_look
+combat-look-knight|$YARD|--autotest=combat_look --class=barrow_knight
+combat-look-seer|$YARD|--autotest=combat_look --class=ogham_seer
 scenery-yard|$YARD|--autotest=scenery
 scenery-barrow|$BARROW|--autotest=scenery
 sleeper|res://assets/sleeper/preview.tscn|--autotest=sleeper --check
@@ -66,12 +78,37 @@ start-camp|$BARROW|--autotest=starts --start=camp --party=5
 start-shingle|$BARROW|--autotest=starts --start=shingle
 scenery-ship|$BARROW|--autotest=scenery --start=ship
 scenery-camp|$BARROW|--autotest=scenery --start=camp
+salt-art|res://scenes/salt_court_trial.tscn|--autotest=art_slots
+salt-city|res://scenes/salt_court.tscn|--autotest=salt_city
+salt-start-shingle|res://scenes/salt_court.tscn|--autotest=salt_starts --start=shingle
+salt-start-cave|res://scenes/salt_court.tscn|--autotest=salt_starts --start=cave
+salt-start-reef|res://scenes/salt_court.tscn|--autotest=salt_starts --start=reef
+salt-start-headland|res://scenes/salt_court.tscn|--autotest=salt_starts --start=headland
+salt-start-ship|res://scenes/salt_court.tscn|--autotest=salt_starts --start=ship
+salt-start-camp|res://scenes/salt_court.tscn|--autotest=salt_starts --start=camp
+admin-1|res://scenes/salt_court.tscn|--autotest=admin --part=1/3
+admin-2|res://scenes/salt_court.tscn|--autotest=admin --part=2/3
+admin-3|res://scenes/salt_court.tscn|--autotest=admin --part=3/3
+salt-walk-1|res://scenes/salt_court.tscn|--autotest=salt_walk --part=1/3
+salt-walk-2|res://scenes/salt_court.tscn|--autotest=salt_walk --part=2/3
+salt-walk-3|res://scenes/salt_court.tscn|--autotest=salt_walk --part=3/3
+salt-senan|res://tests/boss_room.tscn|--autotest=senan
+salt-senan-three|res://tests/boss_room.tscn|--autotest=senan --party=3
+salt-nine|res://tests/boss_room.tscn|--autotest=nine
+salt-nine-five|res://tests/boss_room.tscn|--autotest=nine --party=5
+salt-oran|res://scenes/salt_court_trial.tscn|--autotest=salt_boss --room=oran --rules
+salt-oran-five|res://scenes/salt_court_trial.tscn|--autotest=salt_boss --room=oran --rules --party=5
+salt-dahan|res://scenes/salt_court_trial.tscn|--autotest=salt_boss --room=dahan --rules
+salt-dahan-five|res://scenes/salt_court_trial.tscn|--autotest=salt_boss --room=dahan --rules --party=5
 scenery-bog|res://scenes/bog_yard.tscn|--autotest=scenery
-scenery-hollow|res://scenes/wispmire_hollow.tscn|--autotest=scenery
+scenery-hollow|$HOLLOW|--autotest=scenery
 moor|res://scenes/cairnmoor.tscn|--autotest=moor
 cosmetics|res://scenes/character_creation.tscn|--autotest=cosmetics
 characters|res://scenes/character_select.tscn|--autotest=characters
 "
+
+# Words in the log that fail a test. The last one means copies of a mesh lost their places.
+export BAD="SCRIPT ERROR|Parse Error|Cannot set a buffer on a Multimesh"
 
 # Runs one command with its own save folder and reports ok or FAIL.
 run_one() {
@@ -79,12 +116,12 @@ run_one() {
   shift
   XDG_DATA_HOME="$LOGS/$name.saves" timeout "${LIMIT:-600}" "$@" > "$LOGS/$name.log" 2>&1
   code=$?
-  if [ $code -eq 0 ] && ! grep -qE "SCRIPT ERROR|Parse Error" "$LOGS/$name.log"; then
+  if [ $code -eq 0 ] && ! grep -qE "$BAD" "$LOGS/$name.log"; then
     echo "ok    $name ($((SECONDS - start))s)"
     return 0
   fi
   echo "FAIL  $name (exit code $code, $((SECONDS - start))s, log $LOGS/$name.log)"
-  grep -E "FAIL|SCRIPT ERROR|Parse Error|timed out" -A 2 "$LOGS/$name.log" | head -20 | sed 's/^/        /'
+  grep -E "FAIL|$BAD|timed out" -A 2 "$LOGS/$name.log" | head -20 | sed 's/^/        /'
   touch "$LOGS/failed"
 }
 export -f run_one
@@ -100,7 +137,7 @@ while IFS='|' read -r name scene args; do
 done <<< "$TESTS" | xargs -0 -r -P "$JOBS" -I{} bash -c '{}'
 
 # These start several copies of the game that talk to each other in real time, so they run alone.
-for mode in duo full boss moor exit; do
+for mode in duo full boss bog moor exit oran dahan slow salt salt2; do
   want "coop-$mode" && run_one "coop-$mode" bash tests/coop_test.sh $mode
 done
 

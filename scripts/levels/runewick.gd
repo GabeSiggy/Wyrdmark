@@ -117,8 +117,9 @@ func _build_portal_circle() -> void:
 	stone.portal = marked
 	add_child(stone)
 	stone.position = c + Vector3(-6, 0, 3.5)
-	_portal(&"wispmire", "Wispmire Hollow (look around, no enemies yet)", Color(0.6, 0.9, 0.5), c + Vector3(3, 0, -2), "res://scenes/wispmire_hollow.tscn", "not open yet: it's still being built")
+	_portal(&"wispmire", "Wispmire Hollow (Normal)", Color(0.6, 0.9, 0.5), c + Vector3(3, 0, -2), "res://scenes/wispmire_hollow.tscn", "not open yet: it's still being built")
 	_portal(&"cairnmoor", "Cairnmoor", Color(0.75, 0.7, 0.45), c + Vector3(9, 0, 0), "res://scenes/cairnmoor.tscn", "not open yet")
+	_portal(&"salt_court", "The Salt Court (test)", Color(0.35, 0.9, 0.8), Vector3(14, 0, -14))
 	_portal(&"training_yard", "Training Yard", Color(0.85, 0.85, 0.6), Vector3(-14, 0, -12))
 
 

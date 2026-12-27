@@ -368,6 +368,7 @@ Fourteen features were built side by side, and some overlapped. These are the ch
 | A206 | Number guesses for the new abilities: Ball Lightning 220 a zap, Brine Lance 700, Thorn Sling 300 plus 180 a second, Hawthorn Hedge 150 a second, Shroud gives 0.02 Grit per point soaked, Walk the line heals 600. | `data/abilities/*/`, `data/tuning/loadout_tuning.tres` | New |
 | A320 | The Hollow Courts: the story details, every new word and name except Hawmoor, the shapes of the vow marks and each place's landmark. The words, the letters and Hawmoor are in the game. So is Saltgrave's cove. Wispmire's ferry landing isn't yet. Also a guess: the Oathtree is 17 metres tall and carries flowers and berries at once, a cracked bronze bell six metres wide lies in the cove under the broken tower it fell from, an island shaped like a sleeping whale lies in the sea to the west, three fairy hills with lit doors stand behind the town, and crooked trees replace the pines around it. | `specs/hollow-courts/spec.md`, `data/names.tres`, `scripts/scenery/court_props.gd` | New |
 | A321 | Townsfolk may have up to 300,000 triangles, make a gesture every 9 to 18 seconds, and turn their head to a player within 6.5 metres. Which gestures each one makes is made up too. Nobody has measured the frame rate on a real graphics card yet. | `tools/blender/npc_moves.py`, `scripts/models/npc_model.gd` (H24, H25) | New |
+| A340 | In a level with a walk map, a chasing enemy looks for its way again every 0.4 seconds, or when its target has moved 1.5 metres. It fits through gaps 1 metre wide. | `scripts/combat/combat_tuning.gd` `repath_*`, `scripts/core/walk_map.gd` (D57) | New |
 
 ## Character select (2026-12-25)
 
@@ -458,3 +459,44 @@ These replace the slot parts of A160 and A169.
 | A237 | Menhir Shot heals if it hits an ally and hurts if it hits an enemy. | `ogham_seer_combat.gd` | New |
 | A238 | A Slate with a pattern always gives its bonus. A Knight or Seer mix with no pattern still does each rune's effect. | `rune_slate.gd` `pattern` | New |
 | A239 | All new spenders are open from the start. None has to be earned. | `data/classes/*.tres` `pool` | New |
+
+## How fights look (2026-12-26, `specs/combat-look/spec.md`)
+
+| ID | Guess | Where | Status |
+| --- | --- | --- | --- |
+| A332 | Hold a key to see an ability's zone, let go to use it. On from the start, can be turned off. | `scripts/combat/ability_aim.gd` | New |
+| A333 | Interrupts, movement, guards and abilities without a cooldown never wait for the key to come up. | `scripts/combat/ability_zone.gd` `can_aim` | New |
+| A334 | Only Hullsmash and Unsworn Blade lose their red shape. Attacks on a random player, from the sky, by smaller enemies or by the level keep theirs. | `hidden_warnings` in `data/dungeons/saltgrave/bosses/*.tres` | Confirmed 2026-12-26 |
+| A335 | An attack without a red shape cracks the ground where it landed. | `scripts/core/telegraph.gd` | New |
+| A336 | Friends see your zones, a little fainter. | `scripts/combat/zone_mark.gd` | New |
+| A337 | At most 24 hit effects at once, and one per enemy every 0.12 seconds. | `data/tuning/combat_look.tres` | New |
+
+## Wispmire's enemies and bosses (added 2026-12-26, `specs/wispmire-hollow/spec.md`)
+
+| # | Assumption | Where | Status |
+| --- | --- | --- | --- |
+| A350 | Every health, damage and timing number in Wispmire is a guess. Only self-playing bots have tested them, never a person. | `data/enemies/`, `data/dungeons/wispmire/` | New |
+| A351 | A boss attack from the boss's own body has no shape on the ground. One that lands somewhere else keeps it. | `hidden_warnings` in each boss `.tres` | Confirmed by Gabriel, 2026-12-26 |
+| A352 | Four and five players get the trio's boss rules with a little more of everything, and Fiachra marks a second player. | boss `.tres` `variants`, `threefold.gd` | New |
+| A353 | With one or two players you can dash out of Fiachra's Cord yourself. With three or more a friend cuts it. | `threefold.gd` | New |
+| A354 | Changelings turn your abilities into enemy moves. They don't cast your real spells. | `mirror_move.gd` | New |
+| A355 | The interact key accepts Síofra's bargain and the rest key refuses it. Ignoring it refuses it. | `hollow_spells.gd` | New |
+| A356 | Wispmire has one recipe per boss for now, and no Orange or Cyan item. | `data/dungeons/wispmire/loot.tres` | New |
+| A357 | A Wispmire run at a Mark has 25 minutes on the clock. | `data/difficulty/marks.tres` | New |
+
+## Running smoothly (2026-12-26)
+
+| ID | Assumption | Where | Kind |
+| --- | --- | --- | --- |
+| A358 | Enemies further than 85 metres from the camera aren't drawn or moved, and their shadows end at 45 metres. | `scripts/models/rigged_trash_model.gd` | New |
+| A359 | What Low and Medium give up, and that a new player starts on High unless the graphics are part of the processor. Never tried on a real graphics card. | `data/graphics/*.tres`, `scripts/core/graphics.gd` | New |
+| A360 | Lamps cast no shadows of cloth and leaves; the sun does. | `scripts/scenery/scenery.gd` | New |
+| A361 | The limits on separate scenery meshes went up (Hawmoor 220 to 240, yard 60 to 90, Saltgrave 900 to 950), because big scenery is now cut into blocks. | `tests/scenery_shots.json` | Changed |
+
+## The Salt Court and the admin panel (2026-12-27)
+
+| ID | Assumption | Where | Kind |
+| --- | --- | --- | --- |
+| A362 | Playing alone with bigger enemy groups changes only how many enemies there are. Their health and damage, and the bosses, stay those of one player. | `Game.pretend_party`, `scripts/dungeon/pack.gd` | New |
+| A363 | F1 opens the admin panel, the old testing keys are gone, and enemies don't notice you while you fly. | `scripts/ui/admin_panel.gd`, `specs/admin-panel/spec.md` | New |
+| A364 | An enemy killed from the panel counts as a real win: loot, weekly goals and gates. | `EnemyBase.kill()` | New |

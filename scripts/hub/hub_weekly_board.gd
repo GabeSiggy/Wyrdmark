@@ -37,8 +37,12 @@ func refresh() -> void:
 	for g in Game.weekly.goals():
 		var mark := "[color=#8f8]DONE[/color]" if g["done"] else "%d / %d" % [g["progress"], g["target"]]
 		window.row("%s   %s\n   [color=#fd6]Reward: %s[/color]" % [g["title"], mark, g["reward"]])
-	window.heading("Weekly cache: pick one")
-	for o in Game.weekly.vault_options():
+	var options := Game.weekly.vault_options()
+	window.heading("Weekly cache" + (": pick one" if not options.is_empty() else ""))
+	if options.is_empty():
+		window.row("[color=#9aa]%s[/color]" % ("You opened this week's cache. " if Game.weekly.cache.get("claimed", false) else "Nothing in it yet. ")
+			+ "[color=#9aa]Clear Saltgrave this week (%d so far) and next week you can pick a piece of gear here.[/color]" % Game.weekly.clears_this_week())
+	for o in options:
 		var item: Dictionary = o["item"]
 		var text := item_text(item) if o["unlocked"] else "[color=#9aa]%s[/color]" % o["needs"]
 		window.row(text, "Claim", _claim.bind(o["index"]), o["unlocked"])
@@ -48,7 +52,7 @@ func _claim(index: int) -> void:
 	var got := Game.weekly.claim_vault(index)
 	refresh()
 	if got.is_empty():
-		window.show_result({"ok": false, "message": "Nothing to claim there."})
+		window.show_result({"ok": false, "message": "Your bag is full. Sell or salvage something first."})
 	else:
 		Game.save_progress()
 		window.show_result({"ok": true, "message": "Claimed %s." % ShownNames.of_item(got)})

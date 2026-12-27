@@ -165,6 +165,38 @@ func _outer_land() -> void:
 	Scenery.birds(root, Vector3(-34, 15, -28), 14.0, 7, Color(0.8, 0.82, 0.85), 22.0)
 
 
+## Only the way in, for the Salt Court: the start itself and the land round it, down to the edge of the
+## beach (z = 4). `p_root` stands where the cove's own middle line would be.
+func build_way_in(p_root: Node3D, start_id: StringName) -> void:
+	root = p_root
+	start = start_id
+	SaltgraveStartsScenery.new().build(root, start)
+	var o := Sculpt.new(51)
+	o.floor_dark = 0.0
+	var tint := func(x: float, z: float) -> Color: return HEATH.lerp(CLIFF, Scenery.blotch(x, z, 9.0) * 0.8)
+	var rise := func(x: float, z: float) -> float: return 9.5 + 3.0 * sin(x * 0.06 + z * 0.04) + 2.0 * sin(z * 0.09)
+	s = Sculpt.new(53)
+	match start:
+		&"cave":
+			var mouth := SaltgraveStarts.CAVE_MOUTH_Z
+			Props.cliff(s, Vector3(20.2, 0, 4.5), Vector3(20.2, 0, mouth.x + 0.4), 11.0, Vector3(-1, 0, 0), CLIFF, HEATH, 3.0, 4.5)
+			Props.cliff(s, Vector3(20.2, 0, mouth.y - 0.4), Vector3(20.2, 0, -46.0), 11.0, Vector3(-1, 0, 0), CLIFF, HEATH, 3.0, 4.5)
+			o.ground(Rect2(25.5, -46, 90, 76), 6.0, func(x: float, z: float) -> float: return rise.call(x, z) * smoothstep(115.0, 85.0, x) * smoothstep(30.0, 14.0, z) - 1.5, tint, Rect2(25.5, -51, 38, 52))
+		&"reef", &"ship":
+			o.ground(Rect2(25.5, 4, 90, 100), 7.0, func(x: float, z: float) -> float: return rise.call(x, z) * smoothstep(100.0, 78.0, z) * smoothstep(115.0, 85.0, x) * smoothstep(4.0, 12.0, z) - 1.5, tint)
+		&"headland", &"camp":
+			var far := 134.0 if start == &"camp" else 78.0
+			var moor := func(x: float, z: float) -> float: return (6.5 + 4.0 * smoothstep(22.0, 60.0, x) + 5.0 * smoothstep(far, far + 24.0, z)) * smoothstep(115.0, 85.0, x) * smoothstep(far + 80.0, far + 50.0, z) - 0.5
+			o.ground(Rect2(25.5, 6, 90, far + 74.0), 8.0, moor, tint)
+			o.ground(Rect2(-60, far + 3.0, 86, 74), 8.0, func(x: float, z: float) -> float: return moor.call(x, z) * smoothstep(-44.0, -26.0, x) - 1.0, tint)
+			# From the clifftop's edge to the heath, all the way down to the beach.
+			o.ground(Rect2(20.5, 6, 6.0, far - 4.0), 3.0, func(_x: float, z: float) -> float: return lerpf(5.4, 5.9, smoothstep(6.0, 26.0, z)), tint)
+			for side: float in [-1.0, 1.0]:
+				Props.cliff(s, Vector3(minf(side * 6.8, side * 21), 0, 4.2), Vector3(maxf(side * 6.8, side * 21), 0, 4.2), 9.6, Vector3(0, 0, -1), CLIFF, HEATH, 2.0, 2.4)
+	s.commit(root, 0.35)
+	o.commit(root, 0.3, 1.8, false)
+
+
 # ------------------------------------------------------------ 1. Wreckers' Cove
 
 func _sand(area: Rect2, waterline: float) -> void:
@@ -200,6 +232,11 @@ func _landmarks() -> void:
 	bell.position = BELL + Vector3(0, 2.2, 0) - bell.basis.y * 1.9
 	(both.get_node("Whale") as Node3D).position = ISLAND
 	root.add_child(both)
+	for piece: MeshInstance3D in bell.find_children("*", "MeshInstance3D", true, false):
+		ShadowTwin.simplify(piece, piece.mesh.get_faces())
+	# The island is further out than the sun's shadows reach.
+	for piece: MeshInstance3D in both.get_node("Whale").find_children("*", "MeshInstance3D", true, false):
+		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _cove() -> void:

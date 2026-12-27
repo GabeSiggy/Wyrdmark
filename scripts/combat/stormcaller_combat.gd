@@ -97,6 +97,23 @@ func slot_highlighted(a: AbilityData) -> bool:
 		or (a.id == &"thunderbird_form" and player.auras.has(&"thunderbird_form"))
 
 
+## What the spenders cover depends on the vows on the Slate, so the mark never promises more (CL2).
+func zone_of(a: AbilityData) -> AbilityZone:
+	var on_target := AbilityZone.Anchor.TARGET
+	match a.id:
+		&"hammerfall":
+			return AbilityZone.circle(a.radius, on_target) if RuneSlate.is_triad_of(slate.runes, &"spark") else null
+		&"hanging_storm":
+			return AbilityZone.circle(a.radius, on_target) if RuneSlate.is_triad_of(slate.runes, &"tide") else null
+		&"call_the_thunderhead":
+			if RuneSlate.is_triad_of(slate.runes, &"spark"):
+				return AbilityZone.circle(tuning.thunderstorm_radius, on_target)
+			if RuneSlate.is_triad_of(slate.runes, &"tide"):
+				return AbilityZone.circle(tuning.whirlpool_radius, on_target)
+			return AbilityZone.circle(tuning.tide_spread_radius, on_target) if slate.runes.has(&"tide") else null
+	return super(a)
+
+
 func _check_use(a: AbilityData, _target: EnemyBase) -> String:
 	# A miss would waste the whole Slate, so the spear waits for something to hit (SP5).
 	if a.id == &"skyspear" and enemies_on_line(player.global_position, player.facing(), a.max_range, a.radius).is_empty():
@@ -227,13 +244,13 @@ func _execute_ability(a: AbilityData, target: EnemyBase) -> void:
 			_hit(target, a.damage, &"water", a)
 			target.apply_soaked(tuning.soaked_duration)
 			Fx.lightning(player.get_parent(), player.hand_position(), target.center(), Fx.WATER_COLOR, 0.15)
-			Fx.burst(player.get_parent(), target.center(), Fx.WATER_COLOR, 1.2)
+			impact(target.center(), Fx.WATER_COLOR, 1.2)
 		&"lightning_bolt":
 			var hits := 1
 			if static_full():
 				static_stacks = 0
 				hits = lt.overload_hits
-				Fx.burst(player.get_parent(), target.center(), Fx.LIGHTNING_COLOR, 1.8, 0.4)
+				impact(target.center(), Fx.LIGHTNING_COLOR, 1.8)
 				Game.log_text("Overload!")
 				# Eye of the storm: under Maelstrom an Overloaded Bolt makes every chain hit twice.
 				if has_maelstrom():
@@ -268,7 +285,7 @@ func _execute_ability(a: AbilityData, target: EnemyBase) -> void:
 		&"downpour":
 			_downpour(a)
 		&"thunder_fist":
-			Fx.burst(player.get_parent(), target.center(), Fx.LIGHTNING_COLOR, 0.8, 0.25)
+			impact(target.center(), Fx.LIGHTNING_COLOR, 0.8, 0.25)
 			lightning_hit(target, a.damage, a.chain_targets, a, player.hand_position())
 		&"breaker":
 			_breaker(a)
@@ -378,7 +395,7 @@ func _tidal_surge(a: AbilityData) -> void:
 			continue
 		deal_damage(e, a.damage, &"water", a, "", true)
 		e.apply_soaked(tuning.soaked_duration)
-		Fx.burst(player.get_parent(), e.center(), Fx.WATER_COLOR, 1.0)
+		impact(e.center(), Fx.WATER_COLOR, 1.0)
 
 
 func _riptide(a: AbilityData) -> void:
@@ -415,7 +432,7 @@ func _call_the_thunderhead(a: AbilityData, target: EnemyBase) -> void:
 		if r == &"spark":
 			lightning_hit(target, tuning.spark_strike_damage, tuning.spark_strike_chains, a, sky, "Thunderhead strike")
 		elif r == &"tide":
-			Fx.burst(player.get_parent(), target.center(), Fx.WATER_COLOR, tuning.tide_spread_radius, 0.6)
+			impact(target.center(), Fx.WATER_COLOR, tuning.tide_spread_radius, 0.6)
 			for e in player.targeting.alive_enemies():
 				if e.global_position.distance_to(target.global_position) <= tuning.tide_spread_radius:
 					e.apply_soaked(tuning.soaked_duration)
@@ -474,12 +491,14 @@ func _downpour(a: AbilityData) -> void:
 	zone.duration = a.buff_duration
 	zone.pulse_seconds = a.tick_seconds
 	zone.color = Fx.WATER_COLOR
+	zone.look = &"rain"
 	zone.on_pulse = func(z: GroundZone) -> void:
 		for e in enemies_within(z.global_position, z.radius):
 			e.apply_soaked(tuning.soaked_duration)
-		Fx.burst(player.get_parent(), z.global_position + Vector3(0, 3.0, 0), Fx.WATER_COLOR, z.radius * 0.6, 0.4)
-	player.get_parent().add_child(zone)
-	zone.global_position = cast_point
+		for i in 3:
+			var off := Vector2.from_angle(randf() * TAU) * z.radius * sqrt(randf())
+			Fx.spray(player.get_parent(), z.global_position + Vector3(off.x, 0.1, off.y), Fx.WATER_COLOR, 8, 3.0, false, 0.4)
+	place_zone(zone, a, cast_point)
 	for i in range(downpours.size() - 1, -1, -1):
 		if not is_instance_valid(downpours[i]) or downpours[i].is_queued_for_deletion():
 			downpours.remove_at(i)
@@ -508,7 +527,8 @@ func _squall_step(a: AbilityData, target: EnemyBase) -> void:
 	Fx.lightning(player.get_parent(), player.center(), land + Vector3(0, 1.0, 0), Fx.LIGHTNING_COLOR, 0.2)
 	player.global_position = land
 	player.camera_yaw = atan2(-to.x, -to.z)
-	Fx.burst(player.get_parent(), land + Vector3(0, 0.5, 0), Fx.LIGHTNING_COLOR, lt.squall_radius, 0.4)
+	impact(land + Vector3(0, 0.5, 0), Fx.LIGHTNING_COLOR, lt.squall_radius)
+	ZoneMark.stamp(player.get_parent(), AbilityZone.circle(lt.squall_radius, AbilityZone.Anchor.SELF), &"lightning", zone_color(a), a.id, land, player.facing(), ZoneMark.tuning().cast_mark_seconds)
 	for e in enemies_within(land, lt.squall_radius):
 		deal_damage(e, a.damage, &"lightning", a)
 
@@ -528,6 +548,8 @@ func _ball_lightning(a: AbilityData, target: EnemyBase) -> void:
 	orb.duration = a.buff_duration
 	player.get_parent().add_child(orb)
 	orb.global_position = player.hand_position() + player.facing() * 1.5
+	orb.floor_y = player.global_position.y
+	_zone_drawn = true
 
 
 ## Brine Lance: hit, strip one buff from a data list, Soak.
@@ -780,7 +802,8 @@ func _hanging_storm(a: AbilityData, target: EnemyBase) -> void:
 	var on_lost := Callable()
 	if spent["pattern"] == &"weave":
 		on_lost = func() -> Node3D: return _roam_to_next(a)
-	start_follow_zone(a, target, a.radius, a.buff_duration, pulse, &"cloud", on_lost)
+	# Only a Triad of Tide rains on everyone around the target.
+	start_follow_zone(a, target, a.radius, a.buff_duration, pulse, &"cloud", on_lost, spent["triad"] == &"tide")
 	Fx.sound(player.get_parent(), "thunder", target.global_position, -6.0)
 
 

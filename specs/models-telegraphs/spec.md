@@ -58,14 +58,14 @@ Every tell starts when the ability's cast or red telegraph starts, and its relea
 - **V4 Alive at rest.** GIVEN a model, WHEN its owner stands still, THEN it sways slightly; WHEN its owner walks, THEN its legs and arms swing; floating models (Morrigh) bob up and down.
 - **V5 Tells match timing.** GIVEN a boss ability with a tell, WHEN the cast or telegraph starts, THEN the wind-up starts; WHEN the damage lands, THEN the release plays. Tells never change damage, timing, hit areas or targets.
 - **V6 Harpoon Volley tell.** GIVEN Brannoc starts Harpoon Volley, WHEN the cast runs, THEN he raises the harpoon behind his head, points it at the target, the barbs glow and an aim line to the target brightens; WHEN it fires, THEN harpoons fly to the target (or the blocking Wreckage pile) and around them.
-- **V7 Brannoc's other tells.** Hullsmash lifts the anchor overhead then slams; Wreck Toss lobs a visible piece of hull that lands when the circle fills; Undertow drags his arms back through the water.
+- **V7 Brannoc's other tells.** Hullsmash lifts the anchor overhead then slams, with no red shape (combat look CL10); Wreck Toss lobs a visible piece of hull that lands when the circle fills; Undertow drags his arms back through the water.
 - **V8 Devour tell.** GIVEN Morrigh starts Devour, WHEN the cast runs, THEN her arms open, her jaw gapes and streaks and runes are pulled from across the arena into her mouth while rings shrink toward her; WHEN it ends, THEN her jaw snaps shut, and the throw-back thrusts her claws at the target. During the cast players are also dragged slowly toward her (`devour_pull_speed`, 1.5m per second \[Guess\], stopping `devour_pull_stop_distance` 3m from her, in `morrigh.tres`). You can walk against it. The pull never interrupts a cast and does not count as moving, so casts that need you to stand still keep going (Gabriel, 2026-12-20).
 - **V9 Hrafnkel's tells.** Unwritten Blade raises then sweeps the sword; Stormbrand raises a crackling hand; Judgment points the blade at the judged; Tidal Crown raises both arms as the crown blazes.
 - **V10 Clean stop.** GIVEN a tell is playing, WHEN the boss resets (wipe) or dies, THEN the wind-up, aim line and Devour effect stop at once.
 - **V11 Screenshot check.** GIVEN `--autotest=models` runs with a window, THEN it saves a screenshot of every boss at rest and mid-tell; under `--headless` it plays every tell once to catch script errors.
 - **V12 Trash models.** GIVEN a trash enemy spawns, THEN it uses a model for its family (Ebbwalkers, Barrow dead, Tide beasts, Rune constructs, the Wild Hunt), with tells for its special (axe raised for Boarding Axe, harpoon drawn back for Harpoon, and so on).
 - **V13 Class models.** GIVEN the player picks a class, THEN they see a model for it (Barrow Knight, Ogham Seer, Stormcaller) that poses when abilities are cast.
-- **V14 Future tells.** GIVEN a new boss ability is built (Chained Harpoon, Feast, Wispmire's bosses), THEN it comes with a tell in this style.
+- **V14 Future tells.** GIVEN a new boss ability is built (Chained Harpoon, Feast, Wispmire's bosses), THEN it comes with a tell in this style. Whether it also gets a red shape on the ground is decided by `specs/combat-look/spec.md` CL10.
 
 - **V15 Models made in Blender.** GIVEN an enemy's `.tres` names a `rigged_model`, WHEN it spawns, THEN it uses that Blender model with the same collision shape, target rings, Soaked tint, weapon glow and tells as before. Leaving the field empty brings the shapes-in-code model back. Enemies change over one at a time.
 - **V16 Laptop budget for Blender models.** GIVEN a rigged trash model, THEN it is one mesh with at most 4 materials, 15,000 triangles and no picture files. \[Guess\] This replaces V3 for these models.
@@ -107,6 +107,8 @@ Every tell starts when the ability's cast or red telegraph starts, and its relea
 - **V47 Eyes on something.** GIVEN a hero has a target, THEN head, neck and a little of the chest turn towards it, up to 60 degrees. GIVEN no target, THEN they glance around by themselves.
 - **V48 Small gestures.** GIVEN a hero is left alone with no target, THEN every 9 to 18 seconds \[Guess\] they make one of their class's small gestures, never the same one twice in a row. WHEN they move, cast, attack or pick a target, THEN the gesture fades out at once.
 - **V49 Soft arrivals.** WHEN a hero stops running or ends an attack, THEN they settle into the stance over about a third of a second. Two heroes of the same class never breathe in step. A light breeze moves cape, hair and beard.
+- **V50 Light shadows.** GIVEN a character model in `folk`, `heroes`, `npcs` or `wispmire`, WHEN Godot imports it, THEN every part gets a copy with at most about 21,000 triangles, and in the game only the copy casts a shadow. A new model needs `import_script/path="res://tools/shadow_twins.gd"` in its `.import` file (in Godot: select the model, *Import* tab, *Import Script*). A unit test fails when it is missing.
+- **V51 Far enemies rest.** GIVEN an enemy with a Blender model more than 85 metres from the camera, THEN it isn't drawn or moved, and beyond 45 metres it casts no shadow. \[Guess\]
 
 ## Design (Godot)
 
@@ -153,7 +155,7 @@ Tell sizes and angles are look-only values, so they live in the model scripts, n
 7. **VT7** Brannoc, Morrigh and Hrafnkel in Blender, with every tell. (V23 to V26) *Built.*
 8. **VT9** Surfaces, worn edges and stains for the bosses and the classes. (V27, V28) *Built.*
 9. **VT10** A body of its own for each class. (V29 to V32, cosmetics K20) *Built.*
-10. **VT11** Idle stances, gestures and glances for the three classes. (V46 to V49) *Built.*
+I. **VT12** Light shadows and resting far enemies. (V50, V51) *Built.*
 11. **VT8** The other trash enemies in Blender.
 
 ## How to change how a class stands

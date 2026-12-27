@@ -10,6 +10,9 @@ const RUNE_COLORS := {
 	&"blood": Color(0.8, 0.15, 0.2, 0.95),
 }
 
+## Metres either side of the Grave Javelin's line.
+const JAVELIN_WIDTH := 1.2
+
 var kt: BarrowKnightTuning
 var grit: float = 0.0
 ## Recent damage taken: [time, amount] pairs, for Death's Toll.
@@ -206,6 +209,27 @@ func rune_carved_by(a: AbilityData) -> StringName:
 	return a.carves_rune
 
 
+## Would spending the Slate now give this Triad? Counts the Crown, like spend_slate().
+func _would_be_triad(rune: StringName) -> bool:
+	if player.auras.has(&"barrow_crown") and not slate.is_empty():
+		return pattern() == &"weave" or slate.most_common() == rune
+	return RuneSlate.is_triad_of(slate.runes, rune)
+
+
+## What the spenders cover depends on the vows on the Slate, so the mark never promises more (CL2).
+func zone_of(a: AbilityData) -> AbilityZone:
+	match a.id:
+		&"grave_javelin":
+			return AbilityZone.line(a.max_range, JAVELIN_WIDTH)
+		&"barrow_verdict":
+			return AbilityZone.cone(kt.triad_grave_range, kt.triad_grave_angle) if _would_be_triad(&"grave") else null
+		&"bonewhirl":
+			return AbilityZone.circle(sp.wide_swing_radius if _would_be_triad(&"grave") else a.radius, AbilityZone.Anchor.SELF)
+		&"grave_volley":
+			return super(a) if _would_be_triad(&"grave") or _would_be_triad(&"blood") or pattern() == &"weave" else null
+	return super(a)
+
+
 func _check_use(a: AbilityData, _target: EnemyBase) -> String:
 	if a.id == &"unquiet_rest":
 		return "Unquiet Rest works by itself when you would die"
@@ -298,7 +322,7 @@ func _execute_ability(a: AbilityData, target: EnemyBase) -> void:
 			deal_damage(target, a.damage, a.school, a)
 			target.apply_dot(&"marrow_rend", self, a, a.tick_damage, a.tick_seconds, a.buff_duration, a.school)
 			target.auras.apply(&"rended", a.buff_duration, kt.rend_vulnerability)
-			Fx.burst(parent, target.center(), Fx.BLOOD_COLOR, 0.8)
+			impact(target.center(), Fx.BLOOD_COLOR, 0.8)
 		&"leeching_strike":
 			var hit := deal_damage(target, a.damage, a.school, a)
 			Fx.streak(parent, target.center(), player.center(), Fx.BLOOD_COLOR, 0.1, 0.35)
@@ -338,7 +362,7 @@ func _execute_ability(a: AbilityData, target: EnemyBase) -> void:
 					slate.carve(&"bone")
 			elif target.is_casting():
 				error.emit("That cast can't be interrupted")
-			Fx.burst(parent, target.center(), Fx.STONE_COLOR, 0.8)
+			impact(target.center(), Fx.STONE_COLOR, 0.8)
 		&"barrow_chains":
 			_barrow_chains(a, target)
 			# Combo with Grave Javelin: Chains on a target the Javelin hit in the last 4s refunds once.
@@ -402,8 +426,7 @@ func _rot_field(a: AbilityData) -> void:
 			deal_damage(e, a.tick_damage, a.school, a)
 			# Combo with Barrow Lantern: an enemy in both gives double Grit.
 			gain_grit(kt.rot_field_grit_per_enemy * (2.0 if _in_lantern(e) else 1.0))
-	player.get_parent().add_child(zone)
-	zone.global_position = cast_point
+	place_zone(zone, a, cast_point)
 	for i in range(_rot_fields.size() - 1, -1, -1):
 		if not is_instance_valid(_rot_fields[i]) or _rot_fields[i].is_queued_for_deletion():
 			_rot_fields.remove_at(i)
@@ -509,7 +532,7 @@ func _barrow_chains(_a: AbilityData, target: EnemyBase, leap: bool = false) -> v
 
 ## Grave Javelin: a spear at the first enemy where you face.
 func _grave_javelin(a: AbilityData) -> void:
-	var hit := player.targeting.first_on_line(a.max_range, 1.2, false, true) as EnemyBase
+	var hit := player.targeting.first_on_line(a.max_range, JAVELIN_WIDTH, false, true) as EnemyBase
 	var end := hit.center() if hit != null else player.hand_position() + player.facing() * a.max_range
 	Fx.streak(player.get_parent(), player.hand_position(), end, Fx.GRAVE_COLOR, 0.08, 0.4)
 	if hit == null:
@@ -533,8 +556,7 @@ func _barrow_lantern(a: AbilityData) -> void:
 			var hit := deal_damage(e, a.tick_damage, a.school, a, "Barrow Lantern")
 			if hit != null:
 				heal_unit(player, hit.amount, false, false)
-	player.get_parent().add_child(zone)
-	zone.global_position = cast_point
+	place_zone(zone, a, cast_point)
 	var flame := MeshInstance3D.new()
 	var sphere := SphereMesh.new()
 	sphere.radius = 0.35

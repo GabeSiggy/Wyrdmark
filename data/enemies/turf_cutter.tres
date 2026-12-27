@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="1_enemy"]
+
+[ext_resource type="PackedScene" path="res://assets/models/wispmire/turf_cutter.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"turf_cutter"
+display_name = "Turf-Cutter"
+family = "Bog dead"
+role = &"elite"
+max_health = 28000.0
+move_speed = 3.8
+attack_range = 2.8
+attack_damage = 400.0
+attack_interval = 2.2
+aggro_radius = 14.0
+body_color = Color(0.42, 0.34, 0.24, 1)
+body_height = 2.4
+body_radius = 0.6
+rigged_model = ExtResource("2_model")
+weapon_tip = 0.9
+model_height = 2.18
+brain = &"bog"
+special = &"slean_swing"
+special_name = "Slean Swing"
+special_interval = 12.0
+special_cast_time = 1.6
+special_damage = 1300.0
+special_radius = 9.0
+special_angle = 0.0
+special_interruptible = false
+special_seconds = 20.0
+on_hit_threat = &"rot"
+threat_name = "Bog Rot"

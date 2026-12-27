@@ -29,7 +29,7 @@ Play Wyrdmark with up to 4 friends over the internet. One friend **hosts** (thei
 
 ### Connecting
 
-- **N1 Host.** GIVEN a player in the Training Yard (or the hub) WHEN they open the Party panel (O) and press Host THEN their game listens on port 24680 \[Guess\], shows "Hosting" and their address, and they become party leader.
+- **N1 Host.** GIVEN a player in the Training Yard (or the hub) WHEN they open the Party panel (O) and press Host THEN their game listens on port 24680 \[Guess\], shows "Hosting" and their address, and they become party leader. While in a party, Host and Join are switched off, and Space never presses a button in this panel (it jumps).
 - **N2 Join.** GIVEN a host is listening WHEN a friend types the host's address in the Party panel and presses Join THEN within 5s both see each other in the party list with name and class, and the friend's game loads the scene the host is in.
 - **N3 Party size.** GIVEN 1 to 5 players are connected THEN `Game.party_size` on every machine equals that number, so enemy health, damage, pack sizes and boss variants scale exactly as the dungeon spec says.
 - **N4 Five max** (3 until 2026-12-25)**.** GIVEN 5 players are connected WHEN a 6th tries to join THEN they are refused with "The party is full (5 players)".
@@ -56,6 +56,7 @@ Play Wyrdmark with up to 4 friends over the internet. One friend **hosts** (thei
 - **N27 Shared dungeon objects.** GIVEN the host makes or changes a dungeon object (runes on the floor, Hungry Glyphs, wreckage, graves, the runestone, Ogham stones, the water level) THEN every screen shows it within a moment, and any living member can pick it up or use it.
 - **N28 Boss calls.** GIVEN a boss calls out a move, strikes a pose or changes its status line THEN every screen shows it, and "press the key" hints use each player's own key.
 - **N29 Slow loading screens.** GIVEN a friend's PC takes seconds longer to load a level WHEN they arrive THEN hits, heals, effects and red warnings reach them within a second, as if they had loaded quickly. Nobody sends the 20-a-second updates to a game that hasn't said it has loaded the level.
+- **N30 Nobody is dropped for loading.** GIVEN anyone's game, the host's too, is silent for up to 90 seconds because a level is loading WHEN they arrive THEN the party is still together. If a game crashes, the others see it leave after 90 to 120 seconds \[Guess\]. Closing the game normally is still noticed at once.
 
 ### Deaths and wipes
 

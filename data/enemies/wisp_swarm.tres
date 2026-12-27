@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="1_enemy"]
+
+[ext_resource type="PackedScene" path="res://assets/models/wispmire/wisp_swarm.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"wisp_swarm"
+display_name = "Wisp Swarm"
+family = "Wisps"
+role = &"swarm"
+max_health = 6000.0
+move_speed = 4.2
+attack_range = 2.4
+attack_damage = 140.0
+attack_interval = 1.6
+aggro_radius = 14.0
+body_color = Color(0.7, 1, 0.8, 1)
+body_height = 1.99
+body_radius = 0.6
+rigged_model = ExtResource("2_model")
+weapon_tip = 0.3
+model_height = 1.99
+brain = &"bog"
+special = &"dazzle"
+special_name = "Dazzle"
+special_interval = 10.0
+special_cast_time = 1.5
+special_damage = 150.0
+special_radius = 8.0
+special_angle = 90.0
+special_interruptible = false
+special_seconds = 3.0
