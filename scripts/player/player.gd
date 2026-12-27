@@ -397,7 +397,7 @@ func _on_ability_used(a: AbilityData) -> void:
 
 
 func can_act() -> bool:
-	return not is_dead and not auras.has(&"stunned")
+	return not is_dead and not auras.has(&"stunned") and not auras.has(&"charmed")
 
 
 func can_move() -> bool:
@@ -429,6 +429,10 @@ func _physics_process(delta: float) -> void:
 		v = to.normalized() * 14.0 if to.length() > 1.0 else Vector3.ZERO
 	if _drift_remaining > 0.0:
 		_drift_remaining -= delta
+		if auras.has(&"charmed"):
+			# A siren's song (salt-court NB31): you look at her while you walk.
+			var her := _drift_point - global_position
+			camera_yaw = lerp_angle(camera_yaw, atan2(-her.x, -her.z), minf(1.0, 4.0 * delta))
 		var dr := _drift_point - global_position
 		dr.y = 0.0
 		if dr.length() > _drift_stop:
@@ -492,6 +496,10 @@ func slow_multiplier() -> float:
 	if auras.has(&"fog_bank"):
 		# Fog Bank stores its speed multiplier as the aura's value (loadout tuning).
 		m *= auras.value(&"fog_bank") if auras.value(&"fog_bank") > 0.0 else 1.3
+	# A lullaby in the choir (salt-court NB30): sleepier and slower while you stand still.
+	m *= 1.0 - auras.value(&"sleepy")
+	# Wading in the drained city's deep water (salt-court NB11).
+	m *= 1.0 - auras.value(&"wading")
 	# Wildwood Stride (the Seer's Walking Grove).
 	m *= 1.0 + auras.value(&"wildwood_stride")
 	# Waystone Stride (zone spec Z18): faster out of combat in Cairnmoor.

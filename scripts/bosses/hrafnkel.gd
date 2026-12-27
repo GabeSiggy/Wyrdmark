@@ -278,7 +278,7 @@ func _tidal_crown() -> void:
 func _on_stone(pos: Vector3) -> bool:
 	for s in stones:
 		var local := pos - s.global_position
-		if absf(local.x) <= 2.4 and absf(local.z) <= 2.4 and pos.y >= 0.4:
+		if absf(local.x) <= 2.4 and absf(local.z) <= 2.4 and local.y >= 0.1:
 			return true
 	return false
 
@@ -415,7 +415,7 @@ func _drop_hunt_rune(at: Vector3 = Vector3.INF) -> void:
 	_rune_pickup.kind = &"hunt_rune"
 	get_parent().add_child(_rune_pickup)
 	var a := randf() * TAU
-	_rune_pickup.global_position = arena_center + Vector3(cos(a) * 6.0, 0.0, sin(a) * 6.0) if at == Vector3.INF else Vector3(at.x, 0.0, at.z)
+	_rune_pickup.global_position = arena_center + Vector3(cos(a) * 6.0, 0.0, sin(a) * 6.0) if at == Vector3.INF else Vector3(at.x, arena_center.y, at.z)
 	_rune_pickup.picked.connect(on_rune_picked)
 	track(_rune_pickup)
 	_rune_in_play = true
@@ -516,7 +516,7 @@ func _add_name_rune(at: Vector3) -> void:
 	var r := RunePickup.new()
 	r.kind = &"name_rune"
 	get_parent().add_child(r)
-	r.global_position = Vector3(at.x, 0.0, at.z)
+	r.global_position = Vector3(at.x, arena_center.y, at.z)
 	track(r)
 	_name_pickups.append(r)
 

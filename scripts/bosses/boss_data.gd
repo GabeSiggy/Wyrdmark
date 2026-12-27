@@ -21,6 +21,15 @@ func shows_warning(attack: StringName) -> bool:
 	return not hidden_warnings.has(attack)
 
 
+## A number that may change every pull (salt-court NB2): [12.0, 18.0] in the file gives a random number
+## between the two, a plain number gives itself.
+func roll(key: String, party_size: int) -> float:
+	var value: Variant = v(key, party_size)
+	if value is Array:
+		return randf_range(float(value[0]), float(value[1]))
+	return float(value)
+
+
 func v(key: String, party_size: int) -> Variant:
 	var over: Dictionary = variants.get(party_size, {})
 	if over.has(key):

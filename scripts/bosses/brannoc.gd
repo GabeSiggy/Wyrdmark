@@ -44,7 +44,7 @@ func _spawn_start_piles() -> void:
 func _spawn_pile(at: Vector3) -> Wreckage:
 	var w := Wreckage.new()
 	get_parent().add_child(w)
-	w.global_position = Vector3(at.x, 0.0, at.z)
+	w.global_position = Vector3(at.x, arena_center.y, at.z)
 	w.rotation_degrees.y = randf_range(-30, 30)
 	track(w)
 	return w
