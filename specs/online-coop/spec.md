@@ -4,7 +4,7 @@ Dec 20, 2026 · Gabriel Sigman
 
 ## Overview
 
-Play Wyrdmark with up to 4 friends over the internet. One friend **hosts** (their game runs the world), and up to 4 friends **join** by typing the host's address. This uses Godot's built-in networking (ENet, a fast game protocol over UDP). Steam lobbies (join through your Steam friends list, no addresses) come later and only replace the "how you find each other" part.
+Play Wyrdmark with up to 4 friends over the internet. One friend **hosts** (their game runs the world), and up to 4 friends **join** by typing the host's address. This uses Godot's built-in networking (ENet, a fast game protocol over UDP). Friends can also find each other through Steam (N31 to N36), with no address, VPN or open port. Steam only replaces the "how you find each other" part.
 
 \[Guess\] marks a call made without Gabriel. Assumptions are logged as A100 to A109 in `docs/ASSUMPTIONS.md`.
 
@@ -15,7 +15,7 @@ Play Wyrdmark with up to 4 friends over the internet. One friend **hosts** (thei
 - Every system built later (hub, open zone, group roles, new dungeons) can plug in by following a short list of conventions (see "Conventions for other features").
 - Solo play is unchanged and needs no network.
 
-**Out of scope for now:** Steam lobbies and the Steam friends list, a dedicated server, joining a dungeon already in progress, voice or text chat, anti-cheat, more than 5 players.
+**Out of scope for now:** a dedicated server, joining a dungeon already in progress, voice or text chat, anti-cheat, more than 5 players.
 
 ## Words used here
 
@@ -37,7 +37,21 @@ Play Wyrdmark with up to 4 friends over the internet. One friend **hosts** (thei
 - **N6 Version check.** GIVEN a friend runs a different game version WHEN they join THEN they are refused with a message naming both versions.
 - **N7 Leaving.** GIVEN a party WHEN a client leaves or drops THEN everyone else sees "<name> left the party", their character disappears and `party_size` drops (enemies already spawned keep their health) \[Guess\]. WHEN the host leaves, closes the game or drops, also in a dungeon, THEN clients see "The host closed the party" and go back to Hawmoor solo.
 
+### Through Steam
+
+Steam carries the messages between the players. One player still hosts, and everything after connecting works the same as with a typed address.
+
+- **N31 Steam is optional.** GIVEN Steam isn't running, or the copy has no Steam add-on WHEN the game starts THEN everything else works, and the Party panel says why Steam can't be used. Opening the panel again tries once more.
+- **N32 Host with Steam.** GIVEN a player signed in to Steam WHEN they press Host with Steam THEN a lobby (Steam's list of who is in a party) opens that only their Steam friends can see, for up to 5 players. If Steam answers after they left or chose something else, that lobby is left again.
+- **N33 Friends list.** GIVEN the Party panel is open THEN it lists the Steam friends who are online, those in a Wyrdmark party first. Each of those has a Join button. While you host, the others have an Invite button, which sends a Steam chat message.
+- **N34 Join from Steam.** GIVEN a friend presses Join in Steam while the game runs THEN they join at once, or as soon as they have picked a character. If the game was closed, Steam starts it and they join the same way. *(Starting it needs our own app id: with 480, Steam starts Spacewar.)*
+- **N35 Same rules.** GIVEN a friend joins through Steam THEN N3 to N8 and N29 hold: party size, five max, no joining mid-dungeon, the version check and leaving.
+- **N36 Test app id.** GIVEN the game has no app id of its own THEN it uses 480, Valve's sample game Spacewar, so Steam shows "Spacewar" to friends. Lobbies carry our own mark, so another developer's test is never joined. The number is in `data/net/steam.tres`.
+
 ### Moving together
+
+- **N37 Nobody is left behind.** GIVEN the leader skips ahead or goes to a boss from the admin panel THEN the whole party stands there, also a friend who was still loading. GIVEN a boss fight starts while a friend is far away THEN that friend is brought to the room's door, inside. The Party window shows the game version, so two players can compare it.
+- **N38 A dungeon started again is a new dungeon.** GIVEN the party is in a dungeon WHEN the leader loads it again or picks another start THEN every friend gets the real bosses and enemies, with their bodies, attacks and warnings. Every message about a level says which loading of the level it belongs to, and late messages about the last one are ignored. (Before this, the friend's game deleted its new enemies and stood plain capsules in for the bosses.)
 
 - **N8 Leader moves the party.** GIVEN the host enters a dungeon portal (or any scene change) THEN every client loads the same scene and difficulty and appears at their own spawn point. A client walking into a dungeon portal sees "Only the party leader can open the dungeon".
 - **N9 See friends.** GIVEN friends in the same scene THEN each friend's character shows in their class colours with their name above, moves smoothly (about 100 ms behind, interpolated), turns, jumps, and shows when they cast and when they are dead.
@@ -157,7 +171,8 @@ A game that is loading reads no messages. If the 20-a-second updates keep coming
 
 - Ground zones a player places (Electrified Puddle, Seer stones) are not drawn on friends' screens yet. Task N-T9.
 - Group recipe rolls (N24). Task N-T10.
-- Steam lobbies. Task N-T11.
+- Steam (N31 to N36) has unit tests with a stand-in for Steam. Two people on two PCs connected through it on 2026-12-27.
+- Steam doesn't drop a silent game the way N30 describes. It keeps its own connection alive while a level loads.
 
 ## Tasks
 
@@ -174,5 +189,5 @@ A game that is loading reads no messages. If the 20-a-second updates keep coming
 | N-T13 Hold back the frequent updates while a friend loads; `coop-duo` plays with a slow friend | N29 | Done |
 | N-T9 Mirror player-made ground zones and stones | N17 | Next |
 | N-T10 Group recipe rolls | N24 | Later |
-| N-T11 Steam lobbies (GodotSteam, Steam friends invite) | (new reqs) | Later |
+| N-T11 Steam lobbies, friends list and invites | N31 to N36 | Done, connected on two real PCs 2026-12-27 |
 | N-T12 `--autotest=coop` two-process test | N26 | This PR |

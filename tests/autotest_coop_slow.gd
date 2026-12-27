@@ -27,8 +27,17 @@ func go() -> void:
 	if Net.is_host():
 		Game.go_to_dungeon(0)
 	check(await wait_until(func() -> bool: return Net.current_scene_path() == Game.SALTGRAVE and Net.local_player() != null, 60.0), "N8 in the dungeon")
+	var run := get_tree().get_first_node_in_group(&"dungeon_run") as DungeonRun
+	var boss := run.bosses[1]
+	if Net.is_host():
+		# The leader doesn't wait for the slow friend (N37).
+		run.go_to_boss(boss)
 	await wait_until(func() -> bool: return Net.roster.size() < 2 or _sees_the_other(), 60.0)
 	check(Net.roster.size() == 2 and _sees_the_other(), "N30 still together after slow loading screens")
+	var door: Vector3 = run.sections.filter(func(s: Dictionary) -> bool: return s["boss"] == boss)[0]["entry"]
+	await wait_until(func() -> bool: return run.player.global_position.distance_to(door) < 4.0, 5.0)
+	check(run.player.global_position.distance_to(door) < 4.0, "N37 with the party at the boss's door, not at the start (%s, door %s)" % [run.player.global_position, door])
+	check(boss.is_visible_in_tree(), "N37 and the boss is there")
 	await wait(3.0)
 	await finish()
 

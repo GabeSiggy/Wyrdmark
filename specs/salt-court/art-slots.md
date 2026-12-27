@@ -11,6 +11,7 @@ The code is in `scripts/scenery/art_slot.gd` and `scripts/models/art_model.gd`.
 - Units are metres. Export at real size, with scale applied. Up is +Y and the front looks along **-Z** in Godot, so check it there.
 - Models and props stand on y = 0 with the origin in the middle of the feet or base, unless the table says otherwise.
 - `.glb`, with textures inside the file. At most 2048 x 2048 a picture (4096 for Senan). Color, normal and roughness.
+- Last step: run `python3 tools/share_scans.py`. Pictures that are also in `assets/scans` are taken out of the file and shared, so the game stores each one once.
 - One skeleton a model. At most 400,000 triangles for a boss, 60,000 for a singer, 30,000 for a townsperson, because up to 16 stand there at once.
 - The way a player gets hit is decided by the code. A shape may never look bigger or smaller than its warning on the floor.
 - Celtic and drowned. Nothing Viking, no Norse letters, no snakes for hair, nobody turned to stone.
