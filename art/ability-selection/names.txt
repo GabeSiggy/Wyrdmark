@@ -1,0 +1,95 @@
+stormcaller|ball_lightning|Ball Lightning
+stormcaller|breaker|Breaker
+stormcaller|brine_lance|Brine Lance
+stormcaller|call_the_thunderhead|Call the Thunderhead
+stormcaller|conductor|Conductor
+stormcaller|downpour|Downpour
+stormcaller|drench|Drench
+stormcaller|fog_bank|Fog Bank
+stormcaller|gale_runner|Gale Runner
+stormcaller|hammerfall|Hammerfall
+stormcaller|hanging_storm|Hanging Storm
+stormcaller|lightning_bolt|Lightning Bolt
+stormcaller|maelstrom|Maelstrom
+stormcaller|rain_ward|Rain Ward
+stormcaller|riptide|Riptide
+stormcaller|skyspear|Skyspear
+stormcaller|squall_hex|Squall Hex
+stormcaller|squall_step|Squall Step
+stormcaller|static|Static
+stormcaller|static_arc|Static Arc
+stormcaller|stormborn|Stormborn
+stormcaller|stormcharged_skin|Stormcharged Skin
+stormcaller|storm_mantle|Storm Mantle
+stormcaller|thunderbird_form|Thunderbird Form
+stormcaller|thunderclap|Thunderclap
+stormcaller|thunder_fist|Thunder Fist
+stormcaller|tidal_surge|Tidal Surge
+stormcaller|tidecaller|Tidecaller
+stormcaller|tide_barrier|Tide Barrier
+stormcaller|undertow|Undertow
+stormcaller|waterspout|Waterspout
+barrow_knight|barrow_chains|Barrow Chains
+barrow_knight|barrow_cleave|Barrow Cleave
+barrow_knight|barrow_lantern|Barrow Lantern
+barrow_knight|barrow_verdict|Barrow Verdict
+barrow_knight|bloodsworn|Bloodsworn
+barrow_knight|bonewhirl|Bonewhirl
+barrow_knight|bone_armor|Bone Armor
+barrow_knight|bone_wall|Bone Wall
+barrow_knight|cairn_slam|Cairn Slam
+barrow_knight|chill_of_the_mound|Chill of the Mound
+barrow_knight|cold_iron|Cold Iron
+barrow_knight|crown_of_the_barrow_king|Crown of the Barrow King
+barrow_knight|curse_of_the_grave|Curse of the Grave
+barrow_knight|deathless_charge|Deathless Charge
+barrow_knight|deaths_toll|Death's Toll
+barrow_knight|gravebound|Gravebound
+barrow_knight|grave_bargain|Grave Bargain
+barrow_knight|grave_call|Grave Call
+barrow_knight|grave_javelin|Grave Javelin
+barrow_knight|grave_volley|Grave Volley
+barrow_knight|grave_warcry|Grave Warcry
+barrow_knight|headsmans_due|Headsman's Due
+barrow_knight|hollow_bash|Hollow Bash
+barrow_knight|hungering_blade|Hungering Blade
+barrow_knight|leeching_strike|Leeching Strike
+barrow_knight|long_shackle|Long Shackle
+barrow_knight|marrow_rend|Marrow Rend
+barrow_knight|raise_thrall|Raise Thrall
+barrow_knight|rot_field|Rot Field
+barrow_knight|shroud_of_the_barrow|Shroud of the Barrow
+barrow_knight|unquiet_rest|Unquiet Rest
+barrow_knight|wights_grasp|Wight's Grasp
+ogham_seer|barkskin_ward|Barkskin Ward
+ogham_seer|birch_blessing|Birch Blessing
+ogham_seer|blackthorn_staff|Blackthorn Staff
+ogham_seer|cairn_burst|Cairn Burst
+ogham_seer|deep_pouch|Deep Pouch
+ogham_seer|dust_scatter|Dust Scatter
+ogham_seer|elder_grove|Elder Grove
+ogham_seer|gravel_storm|Gravel Storm
+ogham_seer|grind|Grind
+ogham_seer|grove_circle|Grove Circle
+ogham_seer|hawthorn_hedge|Hawthorn Hedge
+ogham_seer|hawthorn_hex|Hawthorn Hex
+ogham_seer|ley_line|Ley Line
+ogham_seer|menhir_shot|Menhir Shot
+ogham_seer|pebble_shot|Pebble Shot
+ogham_seer|raise_ogham_stone|Raise Ogham Stone
+ogham_seer|return_from_the_mound|Return from the Mound
+ogham_seer|rootbind|Rootbind
+ogham_seer|root_sweep|Root Sweep
+ogham_seer|rowans_shelter|Rowan's Shelter
+ogham_seer|rowan_ward|Rowan Ward
+ogham_seer|sacred_grove|Sacred Grove
+ogham_seer|sap_blessing|Sap Blessing
+ogham_seer|seed_pebble|Seed Pebble
+ogham_seer|stonehide|Stonehide
+ogham_seer|stones_silence|Stone's Silence
+ogham_seer|swift_sling|Swift Sling
+ogham_seer|thornquake|Thornquake
+ogham_seer|thorn_sling|Thorn Sling
+ogham_seer|walking_grove|Walking Grove
+ogham_seer|wayfinder_stone|Wayfinder Stone
+ogham_seer|willow_step|Willow Step

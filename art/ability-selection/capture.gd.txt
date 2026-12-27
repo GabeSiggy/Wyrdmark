@@ -1,0 +1,45 @@
+extends Node
+## Local comparison run. Uses the normal AbilityIcon renderer and an in-memory texture cache.
+const ROOT := "res://art/ability-selection/"
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	call_deferred("run")
+
+func run() -> void:
+	await get_tree().create_timer(1.0).timeout
+	var hud := get_tree().get_first_node_in_group(&"hud") as Hud
+	hud._help.visible = false
+	var names := FileAccess.get_file_as_string(ROOT + "names.txt").split("\n", false)
+	var plates := {}
+	var art := AbilityArt.shared()
+	for view in ["bar", "abilities"]:
+		if view == "abilities":
+			hud.loadout_screen.open_on(0)
+			await get_tree().process_frame
+		for column in 3:
+			var count := 0
+			for index in names.size():
+				var parts := names[index].strip_edges().split("|")
+				if parts[0] != String(Game.player_class):
+					continue
+				var number := floori(index / 5.0)
+				if not plates.has(number):
+					plates[number] = Image.load_from_file(ROOT + "plates/%02d.jpg" % number)
+				var plate: Image = plates[number]
+				var cell := Vector2i(roundi(plate.get_width() / 3.0), roundi(plate.get_height() / 5.0))
+				var rect := Rect2i(Vector2i(column, index % 5) * cell, cell).grow(-4)
+				var icon := plate.get_region(rect)
+				icon.resize(512, 512, Image.INTERPOLATE_LANCZOS)
+				icon.generate_mipmaps()
+				art._pictures[StringName(parts[1])] = ImageTexture.create_from_image(icon)
+				count += 1
+			for node in hud.find_children("*", "Control", true, false):
+				if node is AbilityIcon:
+					node.queue_redraw()
+			await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			var file := "%singame/%s-%s-%s.jpg" % [ROOT, Game.player_class, view, "ABC"[column]]
+			var error := get_viewport().get_texture().get_image().save_jpg(file, .95)
+			print("PREVIEW ", file, " textures ", count, " result ", error)
+	get_tree().quit()
