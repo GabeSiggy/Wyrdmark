@@ -1,10 +1,12 @@
 # Request: the art for the big drowned city
 
-**Kind:** make (models and textures). Paintings first are welcome. **Status:** owner. Don't start yet: the owner still has to say yes to the layout.
+**Kind:** make (models and textures). Paintings first are welcome. **Status:** open since December 27, when the owner said yes to the layout. It comes after [the two entrances](hawmoor-entrances.md).
+
+**Keep files small.** The copy for friends is 518 MB, and the limit is 524 MB. Use the shared scans in `assets/scans` and `assets/pbr` first, run `python3 tools/share_scans.py` last, and write the size of your new files in the pull request.
 
 The city is now 312 m across and can be walked from end to end. The layout and the fights are ours, and they stay as they are while you work. How it looks is yours. Everything you see in the pictures is a rough stand-in.
 
-**Read first**, on branch `claude/project-thread-wgbgg9` (in main once that is merged):
+**Read first:**
 
 1. `specs/salt-court/layout.md`: every room, its size, its height and what happens there, with two maps.
 2. `specs/salt-court/art-slots.md`: the name, size and rules of every piece. A file with the right name in `assets/salt_court/props/` appears in the game by itself.
