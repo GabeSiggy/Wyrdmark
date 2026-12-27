@@ -491,7 +491,7 @@ func _roof_lines() -> Array[Array]:
 	var east: Array[Vector3] = [Vector3(74, -8, -17), Vector3(66, -7.5, -34), Vector3(50, -6.5, -48), Vector3(35, -5, -62)]
 	if _mega:
 		# To Dahan's first roof, over the four of them, and on from the last.
-		east = [Vector3(68.8, -8, -22.2), HALL_ROOF + Vector3(10, 0, 18.3), HALL_ROOF + Vector3(14, 0, 11), HALL_ROOF + Vector3(14, 0, -11), HALL_ROOF + Vector3(-14, 0, -11), HALL_ROOF + Vector3(-14, 0, 11), HALL_ROOF + Vector3(-23.6, 0, 11), Vector3(17.5, -4, -74)]
+		east = [Vector3(68.8, -8, -22.2), HALL_ROOF + Vector3(10, 0, 18.3), HALL_ROOF + Vector3(18.5, 0, 11), HALL_ROOF + Vector3(18.5, 0, -15.5), HALL_ROOF + Vector3(-18.5, 0, -15.5), HALL_ROOF + Vector3(-18.5, 0, 11), HALL_ROOF + Vector3(-23.6, 0, 11), Vector3(17.5, -4, -74)]
 	return [west, east]
 
 

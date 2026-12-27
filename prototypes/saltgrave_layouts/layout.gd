@@ -817,7 +817,7 @@ func _mega_routes() -> void:
 	var toll := LayoutMixes.TOLL_YARD
 	_route("2 Alleys to the toll yard", true, mixes.way_through(LayoutKit.on_ring(O, 48, 118, STREET), toll))
 	_route("2 Toll yard to the harbour", true, mixes.way_through(toll, Vector3(-66, STREET, 18)))
-	_route("2 Ring street, harbour to choir", true, [Vector3(-70, STREET, 0), Vector3(-44, STREET, 0), LayoutKit.on_ring(O, 42, 215, STREET), LayoutKit.on_ring(O, 42, 250, STREET), LayoutKit.on_ring(O, 42, 290, STREET), LayoutKit.on_ring(O, 42, 325, STREET), Vector3(42, STREET, 0), Vector3(61, CHOIR, 0), Vector3(72, CHOIR, 0)] as Array[Vector3])
+	_route("2 Ring street, harbour to choir", true, [Vector3(-70, STREET, 0), Vector3(-44, STREET, 0), LayoutKit.on_ring(O, 42, 215, STREET), LayoutKit.on_ring(O, 42, 250, STREET), LayoutKit.on_ring(O, 42, 290, STREET), LayoutKit.on_ring(O, 42, 325, STREET), Vector3(42, STREET, 0), Vector3(60, CHOIR, 0), Vector3(65, CHOIR, 5)] as Array[Vector3])
 	_route("2 Harbour to the chapel", false, mixes.way_through(Vector3(-66, STREET, -18), LayoutKit.on_ring(O, 46, 222, STREET)))
 	# Part 3: up from the streets, then roof to roof.
 	kit.stairs(Vector3(-64, STREET, 11), Vector3(-49, -9, 14), 4.0, 0.4, LayoutKit.WOOD)

@@ -17,7 +17,7 @@ func build() -> void:
 	k.deck(Vector3.ZERO, Vector2(4, 36), 0, 1.0, SluiceHalf.IRON)
 	_walls(k)
 	var b := Senan.new()
-	add_boss(b, load("res://data/dungeons/salt_court/bosses/senan.tres"), Vector3(0, 0.1, -9), 24.0)
+	add_boss(b, load("res://data/dungeons/salt_court/bosses/senan.tres"), Vector3(0, 0.1, -9), 19.0)
 	seal_door(Vector3(0, 0, 18), DOOR)
 	b.grate = _grate()
 	for side: float in [-1.0, 1.0]:

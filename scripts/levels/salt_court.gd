@@ -218,15 +218,19 @@ func _room_name(boss_id: StringName) -> String:
 func _raise_sea(at_once: bool) -> void:
 	flooding = true
 	var seconds := 1.0 if at_once else FLOOD_SECONDS
-	create_tween().tween_property(_sea, "position:y", LayoutMixes.HIGH_WATER, seconds)
+	var rise := create_tween()
+	rise.tween_property(_sea, "position:y", LayoutMixes.HIGH_WATER, seconds)
+	rise.tween_callback(func() -> void: (rooms[&"dahan"] as DahanRoom).sea_is_in = true)
 	for a: float in [200.0, 70.0]:
 		kit.waterfall(LayoutKit.on_ring(O, RIM, a, WALL + 1.0), 24.0, 14.0, -LayoutKit.on_ring(O, 1.0, a, 0))
-	(rooms[&"dahan"] as DahanRoom).sea_is_in = true
 
 
 # ---------------------------------------------------------------- walking test
 
 func _walk_all() -> void:
+	run.flooded = true  # All bosses gone would break the dam.
+	for b in run.bosses:
+		b.skip_boss()
 	for n in get_tree().get_nodes_in_group(&"enemies"):
 		(n as Node3D).process_mode = Node.PROCESS_MODE_DISABLED
 		(n as EnemyBase).collision_layer = 0

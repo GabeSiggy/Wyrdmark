@@ -119,6 +119,14 @@ func _roll_loot(boss: BossBase) -> void:
 		hud.show_loot("[b]%s is beaten![/b]\nNo loot yet: the new bosses get theirs in a later build." % boss.display_name)
 
 
+## The name of the boss room F11 took you to last.
+func _skipped_name() -> String:
+	for s in sections:
+		if s["boss"] == by_id[ORDER[_skipped_to]]:
+			return s["name"]
+	return ""
+
+
 ## F11 goes round the bosses in order and takes the whole party along. Nobody is removed, so you can go
 ## round again.
 func skip_section() -> void:
