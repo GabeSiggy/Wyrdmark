@@ -1,6 +1,6 @@
 # Ability icons
 
-**Kind:** make. **Status:** open. The three first icons are approved by Claude, so go on with the class sets. The owner has not picked them for the game yet.
+**Kind:** make. **Status:** answered. The owner approved the mixed treatments in #75. The three class branches include 95 production PNGs and Godot captures under art/icons-<class>/. The owner decides when to merge.
 
 **What and why:** the owner wants your pictures on the ability bar. Three are on GitHub (Lightning Bolt, Raise Ogham Stone, Tidal Surge). There are about 32 abilities per class, and the bar shows them side by side, so the set only works when it is whole. If you have more on your computer, push those first.
 
