@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"water_wall"
+display_name = "Wall of Water"
+family = "Dahan"
+max_health = 8000.0
+move_speed = 0.0
+attack_range = 0.0
+attack_damage = 0.0
+attack_interval = 99.0
+aggro_radius = 0.0
+body_color = Color(0.3, 0.6, 0.7, 1)
+body_height = 5.0
+body_radius = 1.6
+inert = true
+special = &"none"
+special_interval = 999.0

@@ -595,7 +595,8 @@ func _rpc_player_call(method: StringName, args: Array) -> void:
 
 const PLAYER_CALLS: Array[StringName] = [&"take_damage", &"receive_heal", &"knockback", &"pull_toward",
 	&"stun", &"root", &"apply_soaked", &"aura_apply", &"aura_remove", &"trash_cc", &"add_threat_stack",
-	&"add_death_throes", &"drift_toward", &"stop_drift", &"cancel_pull", &"carry", &"gain_rune", &"tell", &"revive"]
+	&"add_death_throes", &"drift_toward", &"stop_drift", &"cancel_pull", &"carry", &"gain_rune", &"tell", &"revive",
+	&"haul", &"sweep", &"lose_health"]
 
 
 func _do_player_call(method: StringName, args: Array) -> void:

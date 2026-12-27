@@ -38,6 +38,10 @@ static func _for_brain(brain: StringName) -> Enemy:
 			return BogEnemy.new()
 		&"changeling":
 			return Changeling.new()
+		&"townsfolk":
+			return Townsfolk.new()
+		&"collector":
+			return Collector.new()
 	return Enemy.new()
 
 

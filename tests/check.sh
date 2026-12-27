@@ -77,6 +77,10 @@ start-camp|$BARROW|--autotest=starts --start=camp --party=5
 start-shingle|$BARROW|--autotest=starts --start=shingle
 scenery-ship|$BARROW|--autotest=scenery --start=ship
 scenery-camp|$BARROW|--autotest=scenery --start=camp
+salt-oran|res://scenes/salt_court_trial.tscn|--autotest=salt_boss --room=oran --rules
+salt-oran-five|res://scenes/salt_court_trial.tscn|--autotest=salt_boss --room=oran --rules --party=5
+salt-dahan|res://scenes/salt_court_trial.tscn|--autotest=salt_boss --room=dahan --rules
+salt-dahan-five|res://scenes/salt_court_trial.tscn|--autotest=salt_boss --room=dahan --rules --party=5
 scenery-bog|res://scenes/bog_yard.tscn|--autotest=scenery
 scenery-hollow|$HOLLOW|--autotest=scenery
 moor|res://scenes/cairnmoor.tscn|--autotest=moor

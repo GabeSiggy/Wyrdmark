@@ -17,6 +17,8 @@ func build(d: EnemyData) -> BarrowPropModel:
 			_urn(d.body_color)
 		&"grave_hands":
 			_hands(d.body_color)
+		&"water_wall":
+			_water_wall(d)
 		_:
 			_chain_knot(d.body_color)
 	return self
@@ -40,6 +42,14 @@ func _urn(color: Color) -> void:
 	g.tube([Vector3(0, 1.3, 0), Vector3(0.1, 1.48, 0.05), Vector3(0, 1.7, 0)], 0.1, 0.18, SPIRIT.darkened(0.2), 6)
 	g.commit(ghost, 0.0, 1.4, false)
 	_moving.append(ghost)
+
+
+## Dahan's wall of water: a curved sheet, wider than it is tall.
+func _water_wall(d: EnemyData) -> void:
+	var m := CharacterModel.see_through(d.body_color, 0.55, 0.5)
+	for i in 5:
+		var a := deg_to_rad((i - 2) * 26.0)
+		part(null, CharacterModel.ball(1.5, d.body_height, 16), Vector3(sin(a) * 3.4, d.body_height * 0.5, 3.2 - cos(a) * 3.4), m, Vector3(0, -rad_to_deg(a), 0), Vector3(1, 1, 0.35))
 
 
 func _hands(color: Color) -> void:

@@ -4,6 +4,10 @@ extends RefCounted
 ## (online co-op spec N14, N15, N19, N20). Offline the party is just you.
 
 
+## On a drowned player while the Raftman's rope is on its way: they will be back, so it isn't a wipe.
+const ROPE_COMING := &"rope_coming"
+
+
 static func members(tree: SceneTree) -> Array[Player]:
 	var out: Array[Player] = []
 	if tree == null:
@@ -34,7 +38,7 @@ static func all_dead(list: Array[Player]) -> bool:
 	if list.is_empty():
 		return false
 	for p in list:
-		if not p.is_dead:
+		if not p.is_dead or p.auras.has(ROPE_COMING):
 			return false
 	return true
 

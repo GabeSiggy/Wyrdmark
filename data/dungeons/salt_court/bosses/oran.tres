@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/bosses/boss_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"oran"
+display_name = "Oran the Tollman"
+max_health = 90000.0
+body_color = Color(0.5, 0.42, 0.24, 1)
+body_height = 3.0
+body_radius = 0.8
+hidden_warnings = Array[StringName]([&"slam"])
+values = {
+"bell_cast": 2.5,
+"bell_gap": [40.0, 55.0],
+"down_seconds": 20.0,
+"first_bell": [20.0, 30.0],
+"first_guard": [34.0, 46.0],
+"first_slam": [7.0, 11.0],
+"first_toll": [14.0, 22.0],
+"first_walk": [26.0, 36.0],
+"guard_count": 3,
+"guard_damage_taken": 0.5,
+"guard_distance": 3.2,
+"guard_gap": [35.0, 50.0],
+"guard_seconds": 12.0,
+"melee_damage": 300.0,
+"melee_interval": 2.0,
+"move_speed": 2.5,
+"plate_radius": 1.7,
+"reach": 3.5,
+"slam_angle": 110.0,
+"slam_cast": 1.8,
+"slam_damage": 3000.0,
+"slam_gap": [10.0, 16.0],
+"slam_range": 7.0,
+"toll_gap": [28.0, 38.0],
+"toll_seconds": 8.0,
+"toll_share": 0.25,
+"townsfolk": 8,
+"turned_least": 2,
+"turned_most_share": 0.5,
+"turned_seconds": 20.0,
+"walk_gap": [30.0, 40.0],
+"weight_damage": 0.05,
+"weight_most": 12.0
+}
+variants = {
+2: {
+"townsfolk": 10,
+"turned_least": 3
+},
+3: {
+"townsfolk": 12,
+"turned_least": 4
+},
+4: {
+"townsfolk": 14,
+"turned_least": 5
+},
+5: {
+"townsfolk": 16,
+"turned_least": 6
+}
+}

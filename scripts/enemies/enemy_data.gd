@@ -40,7 +40,8 @@ extends Resource
 @export var special_warned: bool = true
 
 @export_group("Bog specials (Wispmire spec, trash table)")
-## Which script drives it: "" = Enemy, bog = BogEnemy, changeling = Changeling.
+## Which script drives it: "" = Enemy, bog = BogEnemy, changeling = Changeling,
+## townsfolk = Townsfolk, collector = Collector.
 @export var brain: StringName = &""
 ## How long the special's effect lasts, in seconds (a root, a glamour, a ward, a pool).
 @export var special_seconds: float = 0.0

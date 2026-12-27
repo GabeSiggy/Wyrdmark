@@ -120,6 +120,8 @@ func tab_target() -> void:
 	var candidates: Array[EnemyBase] = []
 	var fwd := player.facing()
 	for e in alive_enemies():
+		if not e.can_tab_to():
+			continue
 		var to := e.global_position - player.global_position
 		to.y = 0.0
 		if to.length() > MAX_RANGE or not can_see(e):
