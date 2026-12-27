@@ -21,10 +21,10 @@ const HOUSES: Array = [
 	[Vector3(22, 0, -28), 0.0],
 ]
 
-## From this many metres the portals are one icon on the compass, closer they are five.
+## From this many metres the portals are one icon on the compass, closer each has its own.
 const PORTALS_SPLIT_AT := 20.0
 const PORTAL_ICONS := {&"saltgrave_normal": &"saltgrave", &"saltgrave_mark": &"saltgrave", &"wispmire": &"wispmire",
-	&"cairnmoor": &"cairnmoor", &"training_yard": &"training_yard"}
+	&"salt_court": &"salt_court", &"cairnmoor": &"cairnmoor", &"training_yard": &"training_yard"}
 
 
 func _ready() -> void:
