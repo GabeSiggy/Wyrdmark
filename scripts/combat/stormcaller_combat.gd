@@ -212,7 +212,7 @@ func _on_dealt_damage(hit: HitInfo, _target: EnemyBase) -> void:
 
 func _class_damage_multiplier(target: EnemyBase, school: StringName) -> float:
 	if school == &"lightning" and target.is_soaked():
-		return 1.0 + tuning.soaked_lightning_bonus
+		return 1.0 + tuning.soaked_lightning_bonus + player.gear.mastery()
 	return 1.0
 
 

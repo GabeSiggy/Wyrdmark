@@ -13,14 +13,14 @@ Today the game has loot, but nothing you wear: your power comes from the F7 test
 
 **Terms**
 
-- **Item level**: a number on every gear piece. Higher is stronger. Starter gear is 95, Normal drops 100, Hard drops 105.
+- **Item level**: a number on every gear piece. Higher is stronger. Starter gear is 95. Drops go from 95 (White) to 115 (Cyan) by rarity, and Marks add more (gearing spec R17).
 - **Gear score**: the average item level of your 8 worn slots (7 armour slots plus the weapon).
 - **Weekly reset**: the moment a new week starts. Same moment for everyone.
 - **Wyrd**: the luck system from the gearing spec (R15). It builds with clears and feats and favours your weakest slot.
 
 **In scope:** worn gear and equipping from the bag, gear score and the power it gives, a starter set, the weekly reset, weekly goals, the Wyrd Cache, a Weekly Board to see it all, and a gear track that tells you what to do next.
 
-**Out of scope:** enchants, runes on gear and salvage (enchanting workshop, hub town thread), Mark tiers (difficulty ladder thread), currency, multiplayer rules for the cache (each player has their own anyway), a character sheet with stats.
+**Out of scope:** enchants, vows and stats on gear (gearing spec) and salvage (enchanting workshop, hub town thread), Mark tiers (difficulty ladder thread), currency, multiplayer rules for the cache (each player has their own anyway), a character sheet with stats.
 
 ## Requirements
 
@@ -33,21 +33,21 @@ Today the game has loot, but nothing you wear: your power comes from the F7 test
 **WG2 Equip from the bag.** As a player, I want to put on gear I looted.
 
 - WG2.1 GIVEN the bag is open (B), WHEN I click a gear piece, THEN I wear it, and what I wore in that slot goes into the bag in its place.
-- WG2.2 GIVEN the piece I take off is starter gear, WHEN I swap, THEN it is thrown away instead of taking a bag slot. **[Guess]**
+- WG2.2 GIVEN the piece I take off is starter gear with no enchant or vows, WHEN I swap, THEN it is thrown away instead of taking a bag slot. **[Guess]**
 - WG2.3 GIVEN a gear piece in my bag or in a loot window has a higher item level than what I wear in its slot, WHEN I look at it, THEN it is marked as an upgrade with the difference (for example "▲ +5").
 - WG2.4 GIVEN I equip something, WHEN I log out and back in, THEN I still wear it.
 - WG2.5 GIVEN the bag is open, WHEN it holds more than fits on the screen, THEN it stays on the screen and scrolls with the mouse wheel. Esc closes it, like every other window.
-- WG2.6 GIVEN a loot window or the end-of-run screen is up, THEN it stays above the Tally and the action bar and covers neither. A longer end-of-run screen scrolls with the mouse wheel, and Esc closes it.
+- WG2.6 GIVEN a loot window is up, THEN it stays above the Tally and the action bar and covers neither. The end-of-run screen is its own window now (`specs/results-screen/spec.md`, RS11 and RS12).
 
 **WG3 Gear score.** As a player, I want one number that says how strong my gear is.
 
 - WG3.1 GIVEN I wear gear, WHEN I open the bag or look at the HUD, THEN I see my gear score (average item level of the 8 slots, one decimal).
-- WG3.2 GIVEN my gear score changes, WHEN I am in the world, THEN my health and damage change right away. Power follows a curve in data: 95 = 50%, 100 = 60%, 105 = 75%, 110 = 90%, 115 = 100%, straight lines in between. **[Guess]** The old F7 tiers used the same numbers, so balance does not move.
-- WG3.3 Item level alone stops at 90% power (item level 110). The last 10% is for enchants and runes when they exist. **[Guess]**
+- WG3.2 GIVEN my gear score changes, WHEN I am in the world, THEN my health and damage change right away. Power follows a curve in data: 95 = 50%, 100 = 60%, 105 = 75%, 110 = 90%, 115 = 100%, 130 = 115%, straight lines in between. **[Guess]** The old F7 tiers used the same numbers, so balance does not move.
+- WG3.3 On Normal, item level alone stops near 90% power (item level 110). Stats, enchants and vows add the rest (gearing spec R18 to R21). Marks go higher. **[Guess]**
 
 **WG4 Testing keys still work.** As the developer, I want F7 to keep forcing a gear level.
 
-- WG4.1 GIVEN I press F7, WHEN it cycles, THEN it goes Worn gear, White, Green, Blue, Purple, Best in slot, then back to Worn gear. Worn gear is the default. **[Guess]** Autotests start at Best in slot, as before.
+- WG4.1 GIVEN I press F7, WHEN it cycles, THEN it goes Worn gear, White, Green, Blue, Purple, Best in slot, then back to Worn gear. Worn gear is the default. A forced level ignores worn stats, enchants and vows (gearing spec R18.5). **[Guess]** Autotests start at Best in slot, as before.
 
 ### The week
 

@@ -594,16 +594,21 @@ func _refresh_bag() -> void:
 	for slot in Game.progression.slots:
 		var w := eq.item_in(slot)
 		lines.append("  [color=#9aa]%s:[/color] [color=%s]%s[/color] %d" % [slot, LootRoller.RARITY_COLORS.get(w.get("rarity", "White"), "#fff"), ShownNames.of(w.get("name", "-")), int(w.get("item_level", 0))])
+		for text: String in [GearItem.rolls_text(w), GearItem.extras_text(w)]:
+			if text != "":
+				lines.append("      " + text)
+	for text in Game.equipment.stats(Game.player_class).summary():
+		lines.append("  " + text)
 	lines.append("")
 	lines.append("[b]Bag[/b]  %d / %d slots   (%s closes, click gear to wear it)" % [b.used(), b.slots, Settings.key_for(&"toggle_bag")])
 	if b.items.is_empty():
 		lines.append("[color=#9aa]Empty. Kill bosses in Saltgrave Barrow to fill it.[/color]")
-	var fusion := RuneFusion.new()
 	for i in b.items.size():
 		var it := b.items[i]
 		if it.get("kind") == "gear":
-			var runes := fusion.describe(it)
-			lines.append("[url=equip:%d]%s[/url]%s%s" % [i, LootRoller.describe(it), Game.upgrade_tag(it), "  [color=#7fd3ff](%s)[/color]" % runes if runes != "" else ""])
+			var extras := GearItem.extras_text(it)
+			lines.append("[url=equip:%d]%s[/url]%s%s" % [i, LootRoller.describe(it), Game.upgrade_tag(it), "  " + extras if extras != "" else ""])
+			lines.append("      [color=#9aa]If you wear it:[/color] " + Game.compare_text(it))
 		else:
 			lines.append(LootRoller.describe(it))
 	_bag_text.text = "\n".join(lines)
@@ -773,8 +778,8 @@ func _aura_text(auras: AuraSet, names: Dictionary) -> String:
 			var label: String = names[id]
 			if id in Player.ABSORB_AURAS:
 				label += " %d" % int(auras.value(id))
-			if id == &"grave_chill":
-				label += " x%d" % int(auras.value(id))
+			if id == &"grave_chill" or id == VowEffects.BURNING:
+				label += " x%d" % ceili(auras.value(id))
 			parts.append("%s %ds" % [label, int(ceil(left))] if not is_inf(left) else label)
 	return "  ".join(parts)
 
@@ -792,6 +797,8 @@ const PLAYER_AURAS := {
 	&"lantern_leash": "YOU CARRY THE LIGHT", &"wisp_lantern": "Wisp lantern", &"name_stolen": "Name stolen (no targeted heals)",
 	&"curse_cord": "CORD (dash, or let friends cut it!)", &"curse_blow": "BLOW (shield or defensive!)",
 	&"curse_drowning": "DROWNING (leave the pool!)", &"fair_bargain": "Fair Bargain", &"walking_grove": "Walking Grove", &"wildwood_stride": "Wildwood Stride",
+	VowEffects.BURNING: "BURNING (move or get wet!)", VowEffects.EMBER: "Phoenix ember",
+	VowEffects.WINDOW: "The Phoenix stirs", VowEffects.REBORN: "Reborn",
 }
 const ENEMY_AURAS := {
 	&"soaked": "Soaked", &"warded": "Warded", &"shelled": "Shell Up", &"locked_out": "Locked out", &"named": "NAMED",

@@ -15,7 +15,7 @@ par_seconds = {
 }
 death_penalty_seconds = 10.0
 upgrade_thresholds = Array[float]([0.6, 0.8, 1.0])
-mark1_item_levels = 5
+mark1_item_levels = 0
 item_levels_per_mark = 2
 focus_affix_mark = 2
 rotating_affix_marks = Array[int]([4, 7])

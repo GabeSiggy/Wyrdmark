@@ -68,7 +68,7 @@ func _process(delta: float) -> void:
 		return
 	var c := p.combat
 	board.class_title = c.class_title
-	board.gear_name = c.tuning.gear_tier_names[Game.gear_tier]
+	board.gear_name = c.tuning.gear_tier_names[Game.gear_tier] if Game.gear_tier >= 0 else "Worn"
 	# The class meter resets itself between fights; feed the board only what's new.
 	var d := c.meter_total - _last_damage if c.meter_total >= _last_damage else c.meter_total
 	var h := c.meter_heal_total - _last_heal if c.meter_heal_total >= _last_heal else c.meter_heal_total

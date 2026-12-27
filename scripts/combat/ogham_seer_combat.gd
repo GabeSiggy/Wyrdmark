@@ -221,6 +221,11 @@ func lone_path_damage_bonus() -> float:
 	return Party.by_size(st.lone_path_damage_bonus, Game.party_size)
 
 
+## Mastery: the more hurt a friend is, the stronger your heals on them.
+func mastery_heal_bonus(unit: Node3D) -> float:
+	return player.gear.mastery() * (1.0 - clampf(unit_health_fraction(unit), 0.0, 1.0))
+
+
 func damage_taken_multiplier() -> float:
 	var m := 1.0
 	if player.auras.has(&"barkskin_ward"):

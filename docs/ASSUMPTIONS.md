@@ -500,3 +500,18 @@ These replace the slot parts of A160 and A169.
 | A362 | Playing alone with bigger enemy groups changes only how many enemies there are. Their health and damage, and the bosses, stay those of one player. | `Game.pretend_party`, `scripts/dungeon/pack.gd` | New |
 | A363 | F1 opens the admin panel, the old testing keys are gone, and enemies don't notice you while you fly. | `scripts/ui/admin_panel.gd`, `specs/admin-panel/spec.md` | New |
 | A364 | An enemy killed from the panel counts as a real win: loot, weekly goals and gates. | `EnemyBase.kill()` | New |
+
+## Gear stats in fights (added 2026-12-26, `specs/gearing/spec.md` R17 to R24)
+
+| # | Assumption | Where | Status |
+| --- | --- | --- | --- |
+| A370 | Every rarity has its own item level (White 95 to Cyan 115), and a Mark adds +2 per level above Mark 1 instead of +5 and then +2. | `gear_stats.tres`, `marks.tres` | New |
+| A371 | How strong 100 points of each stat are, and what Mastery does for each class. Finished Blue gear ends about 20% above the old Best in slot. | `gear_stats.tres` | New |
+| A372 | Heals can crit, but only by the Crit your gear gives. | `class_combat.gd` `heal_unit` | New |
+| A373 | Element vows are 1.2% to 2.4% (was 2% to 4%), and give half on hits of another element so every class can use them. | `rune_table.tres`, `gear_stats.tres` | New |
+| A374 | Water weakens Fire vows to a quarter on Soaked enemies and helps Frost and Storm. Peat helps Earth and Fire. | `gear_stats.tres` | New |
+| A375 | The three boss enchants that said "not designed yet" have stand-in stats until the new boss loot is designed. | `data/hub/runewick.tres` | New |
+| A376 | Phoenix: any ability on the global cooldown adds Burning, not only fire ones. Blessed gives +0.6% Fire a crit, up to +3%. Rebirth gives +25% crit damage and works once every 15 minutes. | `gear_stats.tres`, `vow_effects.gd` | New |
+| A377 | You can enchant and swear vows on gear you wear. | `workshop_bench.gd`, `carving_panel.gd` | New |
+| A378 | Old saves: item levels rise to the rarity's level, and element vows shrink by 40% to match the new range. | `gear_item.gd` `bring_up_to_date` | New |
+| A379 | Gear power keeps growing past item level 115, up to 115% at 130, so high Marks still reward you. | `progression_tuning.gd` | New |

@@ -341,7 +341,7 @@ The Stormcaller soaks enemies with water, then strikes them with lightning that 
 - **Class resource:** Mana. Lightning costs Mana; water spells are cheap and restore a little.
 - **Key debuff, Soaked:** lasts 15s. Lightning deals +20% damage to a Soaked target \[Guess\]. Lightning on any target can arc to Soaked enemies next to it (within 6m) that are already fighting (C8).
 - **Slate runes:** Tide (water) and Spark (lightning). Only two types, so the order and mix carry the choice.
-- **Values:** Haste (more casts, more chains), then Crit, then Mastery that boosts chain damage \[Guess\].
+- **Values:** Haste (more casts, more chains), then Crit, then Mastery that boosts lightning on Soaked enemies, which is where chains go \[Guess\].
 
 | Ability | Type | Cost / cooldown | Effect |
 | --- | --- | --- | --- |

@@ -22,8 +22,8 @@ const FIRST_TUESDAY := 432000
 ## Finish under these shares of par for +3, +2 and +1.
 @export var upgrade_thresholds: Array[float] = [0.6, 0.8, 1.0]
 
-## Item level: +mark1_item_levels at Mark 1, then +item_levels_per_mark for each Mark above 1.
-@export var mark1_item_levels: int = 5
+## Item level, on top of the rarity's own (a Mark also raises rarity one step): +mark1_item_levels at Mark 1, then +item_levels_per_mark for each Mark above 1.
+@export var mark1_item_levels: int = 0
 @export var item_levels_per_mark: int = 2
 
 ## The Mark at which the focus affix, the first rotating and the second rotating affix turn on.

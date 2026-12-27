@@ -24,6 +24,11 @@ var max_health: float = 10000.0
 var health: float = 10000.0
 var auras := AuraSet.new()
 var is_dead: bool = false
+## What worn gear, enchants and vows add up to (gearing spec R18). A friend's copy keeps an empty
+## one: their own machine does their sums.
+var gear := GearStats.new()
+## The Phoenix bargain's Burning, ember and Rebirth. Null on a friend's copy.
+var vows: VowEffects
 var water_seconds: float = 0.0
 ## What the player is holding: &"", &"hunt_rune" or &"name_rune".
 var carrying: StringName = &""
@@ -115,6 +120,9 @@ func _ready() -> void:
 	combat.name = "Combat"
 	add_child(combat)
 	combat.ability_used.connect(_on_ability_used)
+	vows = VowEffects.new(self)
+	combat.ability_used.connect(vows.on_cast)
+	combat.dealt_damage.connect(func(hit: HitInfo, _target: EnemyBase) -> void: vows.on_hit(hit))
 	Feel.attach(self)
 	_build_body()
 	add_child(Nameplate.new())
@@ -557,6 +565,8 @@ func _process(delta: float) -> void:
 	if _party_check <= 0.0:
 		_party_check = 0.5
 		_refresh_party_buffs()
+		if gear.waves.has("Stamina"):
+			_apply_gear()
 	if is_dead:
 		return
 	var expired := auras.tick(delta)
@@ -566,6 +576,12 @@ func _process(delta: float) -> void:
 	var regen := party_buff("regen_per_second")
 	if regen > 0.0 and in_combat() and health < max_health:
 		health = minf(max_health, health + max_health * regen * receive_heal_multiplier() * delta)
+	vows.tick(delta)
+	if is_dead:
+		return
+	# Tidebound, 4 pieces (dungeon spec, "enchant set").
+	if water_seconds > 0.0 and gear.effect("water_heal") > 0.0:
+		receive_heal(max_health * gear.effect("water_heal") * delta, false)
 	# Slow out-of-combat regen; Rest (C) is the fast way back to full.
 	if not in_combat() and health < max_health:
 		health = minf(max_health, health + max_health * tuning.out_of_combat_heal_per_second * delta)
@@ -684,7 +700,8 @@ func gear_power() -> float:
 
 func _apply_gear() -> void:
 	var frac := health / max_health if max_health > 0.0 else 1.0
-	max_health = tuning.max_health * (0.5 + 0.5 * gear_power()) * (combat.max_health_multiplier() if combat != null else 1.0)
+	gear = Game.gear_stats(class_id)
+	max_health = tuning.max_health * (0.5 + 0.5 * gear_power()) * (1.0 + gear.health_bonus()) * (combat.max_health_multiplier() if combat != null else 1.0)
 	health = max_health * frac
 
 
@@ -767,6 +784,7 @@ func take_damage(amount: float, school: StringName, source_name: String, show_te
 	if school == &"lightning" and is_soaked():
 		amount *= 1.0 + tuning.soaked_lightning_bonus
 	amount *= 1.0 - lone_path_damage_reduction()
+	amount *= 1.0 - gear.damage_reduction()
 	if auras.has(&"sunder"):
 		amount *= ThreatMath.sunder_damage_multiplier(auras.value(&"sunder"), tuning.sunder_per_stack)
 	if combat != null:
@@ -796,9 +814,11 @@ func take_damage(amount: float, school: StringName, source_name: String, show_te
 	if combat != null and amount > 0.0:
 		combat.on_damage_taken(amount)
 	if health <= 0.0:
-		# A cheat death (Unquiet Rest, later rune procs) keeps you up instead (classes spec C11).
+		# A cheat death (Unquiet Rest, Rebirth) keeps you up instead (classes spec C11).
 		if combat != null and combat.prevent_death():
 			health = 1.0
+		elif vows != null and vows.prevent_death():
+			pass
 		else:
 			health = 0.0
 			die(source_name)

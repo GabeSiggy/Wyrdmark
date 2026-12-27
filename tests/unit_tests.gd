@@ -729,7 +729,7 @@ func test_fusion_table_is_complete() -> void:
 
 
 func _gear() -> Dictionary:
-	return {"kind": "gear", "name": "Test Bracers", "rarity": "Green", "slot": "Wrists", "item_level": 100, "stats": {}}
+	return {"kind": "gear", "name": "Test Bracers", "rarity": "Green", "slot": "Wrists", "item_level": 100, "rolls": {}}
 
 
 func test_b13_single_carve() -> void:
@@ -974,6 +974,143 @@ func test_net_aura_snapshot_keeps_pending() -> void:
 	check(NetAuraSet.to_snapshot(a).is_empty(), "auras expire on the copy too")
 
 
+# ---------------------------------------------------------------- stats in fights (gearing spec R17 to R23)
+
+func _statted(slot: String, rolls: Dictionary, extra: Dictionary = {}) -> Dictionary:
+	var d := {"kind": "gear", "name": "Test Piece", "rarity": "Blue", "slot": slot, "item_level": 105, "rolls": rolls}
+	d.merge(extra)
+	return d
+
+
+func test_r17_r18_new_gear() -> void:
+	var t := GearTuning.get_default()
+	var table := load("res://data/dungeons/saltgrave/loot.tres") as LootTable
+	check(t.level_of("Green") < t.level_of("Blue") and t.level_of("Blue") < t.level_of("Purple"), "R17.1 a rarer piece has a higher item level")
+	for rarity in table.rarity_order:
+		check(t.rarity_item_level.has(rarity) and t.rolled_stats.has(rarity), "R17.1 %s has an item level and a number of stats" % rarity)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	var in_range := true
+	var middle := t.middle_roll(110)
+	for n in 300:
+		var g := GearItem.create("X", "Head", "Purple", 110, table.stat_weights, rng)
+		in_range = in_range and (g["rolls"] as Dictionary).size() == 2
+		for v: float in (g["rolls"] as Dictionary).values():
+			in_range = in_range and v >= floorf(middle * t.roll_low) and v <= ceilf(middle * t.roll_high)
+	check(in_range, "R18.1 two different stats, each 80% to 120% of the middle roll")
+	check((GearItem.create("X", "Head", "White", 95, table.stat_weights, rng)["rolls"] as Dictionary).size() == 1, "R18.1 White rolls one stat")
+	check(t.middle_roll(110) > t.middle_roll(100), "R18.1 higher item levels roll more points")
+	check(GearItem.rolls_text(_statted("Head", {"Crit": t.middle_roll(105) * 1.15})).contains(GearItem.WELL_ROLLED_COLOR) \
+		and not GearItem.rolls_text(_statted("Head", {"Crit": t.middle_roll(105)})).contains(GearItem.WELL_ROLLED_COLOR), "R18.2 only a good roll is gold")
+
+
+func test_r18_stats_add_up() -> void:
+	var t := GearTuning.get_default()
+	var none := GearStats.new()
+	check(none.power_bonus() == 0.0 and none.crit_chance() == 0.0 and none.haste() == 0.0 and none.element_bonus(&"lightning", true, false) == 0.0 and none.summary().is_empty(), "R18.5 no gear stats change nothing")
+	var g := GearStats.of([_statted("Head", {"Crit": 60.0}), _statted("Feet", {"Crit": 40.0, "Mastery": 50.0}),
+		_statted("Hands", {}, {"enchant": "Enchant Hands: Tidebound", "runes": [{"rune": "Crit", "value": 60.0}]})], &"stormcaller")
+	check(is_equal_approx(g.stat("Crit"), 200.0) and is_equal_approx(g.crit_chance(), 2.0 * t.crit_per_100), "R13.1 random stats, an enchant and a vow on the same stat add up")
+	check(is_equal_approx(g.mastery(), 0.5 * t.mastery_per_100[&"stormcaller"]), "R18.3 Mastery uses the class's own number")
+	for c in ClassData.IDS:
+		check(t.mastery_per_100.has(c) and t.mastery_text.has(c), "R18.3 Mastery does something for %s" % c)
+	var tough := GearStats.of([_statted("Head", {"Versatility": 1000000.0})])
+	check(is_equal_approx(tough.damage_reduction(), t.max_damage_reduction), "R18.3 Versatility's damage reduction has a cap")
+
+
+func test_r19_element_vows() -> void:
+	var t := GearTuning.get_default()
+	var storm := GearStats.of([_statted("Head", {}, {"runes": [{"rune": "Storm", "value": 2.0}]})])
+	var on_own := storm.element_bonus(&"lightning", false, false)
+	check(is_equal_approx(on_own, 0.02), "R19.1 a 2% Storm vow adds 2% to lightning")
+	check(is_equal_approx(storm.element_bonus(&"physical", false, false), 0.02 * t.off_school_share), "R19.1 and half of that to any other hit")
+	check(storm.element_bonus(&"lightning", true, false) > on_own, "R19.2 Storm is stronger on Soaked enemies")
+	var fire := GearStats.of([_statted("Head", {}, {"runes": [{"rune": "Fire", "value": 2.0}]})])
+	check(fire.element_bonus(&"physical", true, false) < fire.element_bonus(&"physical", false, false), "R19.2 water weakens Fire")
+	check(fire.element_bonus(&"physical", false, false, 3.0) > fire.element_bonus(&"physical", false, false), "R21.2 the ember adds Fire")
+	for r in RuneFusion.new().table.runes:
+		check((r["kind"] == "element") == t.element_schools.has(r["name"]) and (r["kind"] == "element" or r["name"] in GearStats.STATS), "every vow does something: %s" % r["name"])
+
+
+func test_r20_enchants_and_sets() -> void:
+	var hub := load("res://data/hub/runewick.tres") as HubData
+	var worn: Array = []
+	for slot in ["Hands", "Feet", "Chest", "Legs"]:
+		worn.append(_statted(slot, {}, {"enchant": "Enchant %s: Tidebound" % slot}))
+		var g := GearStats.of(worn)
+		check((g.effect("soaked_power") > 0.0) == (worn.size() >= 2) and (g.effect("water_heal") > 0.0) == (worn.size() >= 4), "R7.1 Tidebound with %d pieces" % worn.size())
+	for recipe: String in hub.enchant_recipes:
+		var r: Dictionary = hub.enchant_recipes[recipe]
+		check(_known_bonus(r) and (r.has("stats") or r.has("effects")), "R20.1 %s gives something real" % recipe)
+		check(not Workshop.recipe_effect(hub, recipe).contains("not designed"), "R20.2 %s says what it gives" % recipe)
+		check(not r.has("set") or hub.enchant_sets.has(r["set"]), "R7.1 the set of %s exists" % recipe)
+	for set_name: String in hub.enchant_sets:
+		for n: int in hub.enchant_sets[set_name]:
+			check(_known_bonus(hub.enchant_sets[set_name][n]) and hub.enchant_sets[set_name][n].has("text"), "R7.1 %s %d pieces is a real bonus with a text" % [set_name, n])
+
+
+## True when every stat and effect named here is one the game knows.
+func _known_bonus(b: Dictionary) -> bool:
+	return b.get("stats", {}).keys().all(func(k: String) -> bool: return k in GearStats.STATS) \
+		and b.get("effects", {}).keys().all(func(k: String) -> bool: return k in GearStats.EFFECTS)
+
+
+func test_r21_bargains() -> void:
+	var f := RuneFusion.new()
+	var phoenix := func(tier: String) -> GearStats:
+		return GearStats.of([_statted("Head", {}, {"fused": {"a": "Fire", "b": "Haste", "tier": tier, "values": [2.0, 80.0]}})])
+	var plain: GearStats = phoenix.call("plain")
+	check(is_equal_approx(plain.element("Fire"), 2.0) and is_equal_approx(plain.stat("Haste"), 80.0) and plain.twists.is_empty(), "R21 a Plain bargain gives both vows")
+	check((phoenix.call("twisted") as GearStats).twist(&"burning") == 1 and (phoenix.call("blessed") as GearStats).twist(&"ember") == 1 and (phoenix.call("mythic") as GearStats).twist(&"rebirth") == 1, "R21 each Phoenix tier has its twist")
+	var wave := GearStats.of([_statted("Head", {}, {"fused": {"a": "Crit", "b": "Crit", "tier": "pure_fluctuating", "values": [150.0]}})])
+	check(is_equal_approx(wave.wave_points(0.0), 10.0) and is_equal_approx(wave.wave_points(20.0), 30.0) and is_equal_approx(wave.wave_points(35.0), 15.0), "R21.4 +10 to +30 and back, 1 a second")
+	check(wave.stat("Crit") >= 160.0, "R21.4 a fluctuating Pure vow adds its wave")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2
+	var found := false
+	for n in 60:
+		var g := _gear()
+		f.carve(g, "Crit", RecipeBook.new(), rng)
+		f.carve(g, "Crit", RecipeBook.new(), rng)
+		if g["fused"]["tier"] != "pure_drained":
+			continue
+		found = true
+		var stat: String = g["fused"]["drains"]
+		check(stat != "Crit" and stat in GearStats.SECONDARIES, "R21.4 a drain never hits its own stat")
+		var with_other := GearStats.of([g, _statted("Feet", {stat: 100.0})])
+		check(is_equal_approx(with_other.stat(stat), 100.0 * (1.0 - f.table.pure_drain_fraction)), "R21.4 a drained Pure vow takes 5% of the other stat")
+		break
+	check(found, "R21.4 found a drained Pure vow to test")
+
+
+func test_r22_comparing() -> void:
+	var a := _statted("Head", {"Crit": 41.0})
+	var b := _statted("Head", {"Haste": 39.0}, {"runes": [{"rune": "Storm", "value": 1.5}]})
+	var text := GearStats.difference_text(a, b)
+	check(text.contains("+41 Crit") and text.contains("-39 Haste") and text.contains("-1.5% Storm"), "R22.2 swapping shows what you win and lose, vows too: " + text)
+	check(GearStats.difference_text(a, a) == "", "R22.2 the same piece changes nothing")
+
+
+func test_r23_old_gear() -> void:
+	var bag := Bag.new()
+	bag.load_from([{"kind": "gear", "name": "Hawser Belt", "rarity": "Blue", "slot": "Waist", "item_level": 100, "stats": "+40 Crit, +36 Haste", "runes": [{"rune": "Storm", "value": 4.0}]},
+		{"kind": "gear", "name": "Old Mark Belt", "rarity": "Purple", "slot": "Waist", "item_level": 123, "stats": ""}])
+	var g := bag.items[0]
+	check(int(g["item_level"]) == 105 and g["rolls"].keys() == ["Crit", "Haste"] and float(g["rolls"]["Crit"]) == 44.0, "R23.1 an old piece keeps its stats, at its rarity's item level %s" % g)
+	check(is_equal_approx(float(g["runes"][0]["value"]), 2.4), "R23.1 an old element vow comes down to today's range")
+	check(int(bag.items[1]["item_level"]) == 123, "R23.1 no item level ever goes down")
+	var again := Bag.new()
+	again.load_from(bag.to_save())
+	check(again.items[0] == g, "R23.1 loading twice changes nothing more")
+	var eq := Equipment.new(_prog())
+	eq.fill_starter()
+	eq.item_in("Head")["enchant"] = "Enchant Head: Stormbrand Crown"
+	var b2 := Bag.new()
+	b2.add(_statted("Head", {}))
+	eq.equip_from_bag(b2, 0)
+	check(b2.used() == 1, "WG2.2 starter gear with an enchant isn't thrown away")
+
+
 # ---------------------------------------------------------------- weekly goals and gear progression
 
 func _prog() -> ProgressionTuning:
@@ -981,7 +1118,7 @@ func _prog() -> ProgressionTuning:
 
 
 func _worn_piece(slot: String, ilvl: int, gear_name: String = "Test Piece") -> Dictionary:
-	return {"kind": "gear", "name": gear_name, "rarity": "Blue", "slot": slot, "item_level": ilvl, "stats": ""}
+	return {"kind": "gear", "name": gear_name, "rarity": "Blue", "slot": slot, "item_level": ilvl, "rolls": {}}
 
 
 func test_wg1_wg3_gear_score_and_power() -> void:
@@ -995,7 +1132,7 @@ func test_wg1_wg3_gear_score_and_power() -> void:
 		eq.wear(_worn_piece(s, 100))
 	check(is_equal_approx(eq.power(), 0.6), "WG3.2 score 100 gives 60% power")
 	check(is_equal_approx(Equipment.power_for_score(t, 107.5), 0.825), "WG3.2 power is a straight line between points")
-	check(is_equal_approx(Equipment.power_for_score(t, 130.0), 1.0), "WG3.2 power is flat past the top")
+	check(is_equal_approx(Equipment.power_for_score(t, 115.0), 1.0) and is_equal_approx(Equipment.power_for_score(t, 200.0), Equipment.power_for_score(t, 130.0)), "WG3.2 score 115 gives 100% power, and power is flat past the top")
 	eq.wear(_worn_piece("Chest", 110))
 	check(is_equal_approx(eq.gear_score(), 101.25), "WG3.1 one 110 chest raises the score to 101.25")
 	check(eq.lowest_slot() == "Head", "Wyrd's pick finds the lowest slot (first in order on a tie)")
@@ -1161,16 +1298,16 @@ func test_mark_ladder() -> void:
 	check(is_equal_approx(l.affix_scale(crowned, &"boss_health"), 1.3) and is_equal_approx(l.affix_scale(crowned, &"trash_damage"), 1.0), "L10 Crowned toughens bosses, not trash")
 	for id in [&"hardened", &"crowned", &"rallying", &"runeburst", &"wyrdfall", &"downpour"]:
 		check(l.affix_name(id) != "" and l.affix_text(id) != "", "L9 affix %s has a name and text" % id)
-	check(l.item_level_bonus(0) == 0 and l.item_level_bonus(1) == 5 and l.item_level_bonus(10) == 23, "L15 item level +5 at Mark 1, +2 per Mark after")
+	check(l.item_level_bonus(0) == 0 and l.item_level_bonus(1) == 0 and l.item_level_bonus(10) == 18, "L15 +2 item levels per Mark above Mark 1")
 	var table := load("res://data/dungeons/saltgrave/loot.tres") as LootTable
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
-	var gear_ilvl := -1
+	var levels_right := true
 	for n in 40:
 		for it: Dictionary in LootRoller.roll(table, "brannoc", 4, 0, 0, [], rng)["items"]:
 			if it["kind"] == "gear":
-				gear_ilvl = int(it["item_level"])
-	check(gear_ilvl == table.base_item_level + 11, "L15 Mark 4 gear is base item level + 11")
+				levels_right = levels_right and it["rarity"] in ["Blue", "Purple"] and int(it["item_level"]) == GearTuning.get_default().level_of(it["rarity"], 6)
+	check(levels_right, "L15 Mark 4 gear is one rarity up, at that rarity's item level + 6")
 	check(MarkLadder.next_mark(1, 3) == 2 and MarkLadder.next_mark(3, 3) == 1 and MarkLadder.next_mark(1, 1) == 1, "L1 the Mark Stone steps up and wraps to Mark 1")
 
 
@@ -1298,7 +1435,7 @@ func test_h9_h10_shop() -> void:
 	r = Shop.buy(bag, 500, data.vendors["recipes"]["items"][0])
 	check(not r["ok"] and r["gold"] == 500, "H10 a full bag refuses the purchase and keeps the gold")
 	bag.slots = 30
-	bag.add({"kind": "gear", "name": "Hawser Belt", "rarity": "Blue", "slot": "Waist", "item_level": 100, "stats": ""})
+	bag.add({"kind": "gear", "name": "Hawser Belt", "rarity": "Blue", "slot": "Waist", "item_level": 100, "rolls": {}})
 	r = Shop.sell(data, bag, 0, 0)
 	check(not r["ok"], "H9 vendors don't buy materials")
 	r = Shop.sell(data, bag, 0, 1)

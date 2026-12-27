@@ -219,9 +219,9 @@ func run() -> void:
 	var window := get_tree().get_first_node_in_group(&"hub_window") as HubWindow
 	# Market: give some gold and a spare gear piece, buy dust and a recipe, sell the piece.
 	Game.gold = 200
-	Game.bag.add({"kind": "gear", "name": "Hawser Belt", "rarity": "Blue", "slot": "Waist", "item_level": 100, "stats": "+40 Crit"})
-	Game.bag.add({"kind": "gear", "name": "Barrow King's Hauberk", "rarity": "Purple", "slot": "Chest", "item_level": 100, "stats": "+40 Haste"})
-	Game.bag.add({"kind": "gear", "name": "Wreckwalker Boots", "rarity": "Green", "slot": "Feet", "item_level": 100, "stats": "+40 Mastery"})
+	Game.bag.add({"kind": "gear", "name": "Hawser Belt", "rarity": "Blue", "slot": "Waist", "item_level": 100, "rolls": {"Crit": 40.0}})
+	Game.bag.add({"kind": "gear", "name": "Barrow King's Hauberk", "rarity": "Purple", "slot": "Chest", "item_level": 100, "rolls": {"Haste": 40.0}})
+	Game.bag.add({"kind": "gear", "name": "Wreckwalker Boots", "rarity": "Green", "slot": "Feet", "item_level": 100, "rolls": {"Mastery": 40.0}})
 	var stalls := find("VendorStall")
 	check(stalls.size() == 2, "H11 H12 two vendors on Market Row")
 	var mats: VendorStall = stalls[0] if stalls[0].vendor_id == "materials" else stalls[1]

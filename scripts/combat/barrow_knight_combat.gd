@@ -175,6 +175,11 @@ func _class_damage_multiplier(target: EnemyBase, _school: StringName) -> float:
 	return 1.0 + lt.grave_mark_bonus if target.auras.has(&"grave_mark") else 1.0
 
 
+## Mastery: the Knight heals himself for more (classes spec, "Values").
+func mastery_heal_bonus(unit: Node3D) -> float:
+	return player.gear.mastery() if unit == player else 0.0
+
+
 func _blood_multiplier() -> float:
 	var m := lt.bloodsworn_blood_multiplier if has_passive(&"bloodsworn") else 1.0
 	# Hungering Blade: Blood runes heal double while it lasts.
@@ -507,7 +512,7 @@ func _barrow_verdict(a: AbilityData, target: EnemyBase) -> void:
 	if &"bone" in triads:
 		player.auras.apply(&"bone_ward", kt.triad_bone_seconds)
 	if &"blood" in triads:
-		player.auras.apply(&"blood_mend", kt.triad_blood_seconds, player.max_health * kt.triad_blood_heal_fraction * _blood_multiplier() / kt.triad_blood_seconds)
+		player.auras.apply(&"blood_mend", kt.triad_blood_seconds, player.max_health * kt.triad_blood_heal_fraction * _blood_multiplier() * (1.0 + mastery_heal_bonus(player)) / kt.triad_blood_seconds)
 	if pat == &"weave":
 		Game.log_text("Weave: Grit refunded.")
 		gain_grit(kt.weave_grit_refund)

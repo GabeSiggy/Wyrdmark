@@ -1,12 +1,14 @@
 class_name CarvingPanel
 extends GameWindow
 ## The carving bench window: build-discovery B12 to B19, gearing spec R8 to R11.
-## Pick a gear piece from your bag, pick a rune stone, read the preview, then carve.
+## Pick a gear piece you wear or carry, pick a rune stone, read the preview, then carve.
 ## A second rune fuses the two; results you haven't found yet stay "???".
 
 var fusion := RuneFusion.new()
 var rng := RandomNumberGenerator.new()
 var selected_gear: int = -1
+## Slot of a worn piece picked instead of one in the bag, or "".
+var selected_worn: String = ""
 var selected_rune: String = ""
 
 var _gear_box: VBoxContainer
@@ -87,7 +89,11 @@ func _gear_indices() -> Array[int]:
 func _refresh() -> void:
 	var gear := _gear_indices()
 	if not gear.has(selected_gear):
-		selected_gear = gear[0] if not gear.is_empty() else -1
+		selected_gear = -1
+		if selected_worn == "" and not gear.is_empty():
+			selected_gear = gear[0]
+		elif selected_worn == "":
+			selected_worn = Game.progression.slots[0]
 	var stones := RuneFusion.stones_in(Game.bag)
 	if not stones.has(selected_rune):
 		selected_rune = ""
@@ -95,17 +101,10 @@ func _refresh() -> void:
 		c.queue_free()
 	for c in _stone_box.get_children():
 		c.queue_free()
-	if gear.is_empty():
-		_gear_box.add_child(GameWindow.label("No gear in your bag.\nBoss loot lands here (F4 gives test items).", 14, Color(0.7, 0.7, 0.75)))
 	for i in gear:
-		var it := Game.bag.items[i]
-		var runes := fusion.describe(it)
-		var text := "%s%s" % [ShownNames.of_item(it), ("\n   " + runes) if runes != "" else ""]
-		var idx := i
-		var b := GameWindow.button(text, func() -> void: _pick_gear(idx))
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.modulate = Color(1.0, 0.9, 0.5) if i == selected_gear else Color.WHITE
-		_gear_box.add_child(b)
+		_add_piece(Game.bag.items[i], "", i == selected_gear, _pick_gear.bind(i))
+	for slot in Game.progression.slots:
+		_add_piece(Game.equipment.item_in(slot), "Worn: ", slot == selected_worn, _pick_worn.bind(slot))
 	if stones.is_empty():
 		_stone_box.add_child(GameWindow.label("No vow stones.\nBosses drop them.", 14, Color(0.7, 0.7, 0.75)))
 	var names: Array = stones.keys()
@@ -117,6 +116,16 @@ func _refresh() -> void:
 		b.modulate = Color(1.0, 0.9, 0.5) if n == selected_rune else Color.WHITE
 		_stone_box.add_child(b)
 	_draw_preview()
+
+
+func _add_piece(it: Dictionary, before: String, chosen: bool, pick: Callable) -> void:
+	var held := fusion.describe(it)
+	var b := GameWindow.button("%s%s%s" % [before, ShownNames.of_item(it), ("\n   " + held) if held != "" else ""], pick)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	# A bargain's numbers can be longer than the column.
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.modulate = Color(1.0, 0.9, 0.5) if chosen else Color.WHITE
+	_gear_box.add_child(b)
 
 
 func _draw_preview() -> void:
@@ -162,6 +171,8 @@ func _reselect(gear: Dictionary) -> void:
 
 
 func _gear() -> Dictionary:
+	if selected_worn != "":
+		return Game.equipment.item_in(selected_worn)
 	if selected_gear < 0 or selected_gear >= Game.bag.items.size():
 		return {}
 	return Game.bag.items[selected_gear]
@@ -171,6 +182,13 @@ func _gear() -> Dictionary:
 
 func _pick_gear(i: int) -> void:
 	selected_gear = i
+	selected_worn = ""
+	_refresh()
+
+
+func _pick_worn(slot: String) -> void:
+	selected_gear = -1
+	selected_worn = slot
 	_refresh()
 
 
@@ -197,7 +215,7 @@ func _carve() -> void:
 		var f: Dictionary = gear["fused"]
 		Game.announce("New bargain discovered: %s (%s)! It's in your recipe book (J)." % [f["family"], f["tier_name"]], Color(1.0, 0.85, 0.3))
 		_flash()
-	Game.save_progress()
+	Game.gear_changed_by_hand()
 	_refresh()
 
 
@@ -211,7 +229,7 @@ func _polish() -> void:
 	RuneFusion.polish(gear)
 	_reselect(gear)
 	_status.text = "The vows are broken, and the piece can hold new ones."
-	Game.save_progress()
+	Game.gear_changed_by_hand()
 	_refresh()
 
 

@@ -43,6 +43,9 @@ pool-knight|$YARD|--autotest=pool --class=barrow_knight
 pool-seer|$YARD|--autotest=pool --class=ogham_seer
 bog|$YARD|--autotest=bog
 builds|$YARD|--autotest=builds
+gear-stormcaller|$YARD|--autotest=gear --class=stormcaller
+gear-knight|$YARD|--autotest=gear --class=barrow_knight
+gear-seer|$YARD|--autotest=gear --class=ogham_seer
 combos-stormcaller|$YARD|--autotest=bt10 --class=stormcaller
 combos-knight|$YARD|--autotest=bt10 --class=barrow_knight
 combos-seer|$YARD|--autotest=bt10 --class=ogham_seer

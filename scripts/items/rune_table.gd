@@ -18,6 +18,9 @@ extends Resource
 @export var families: Dictionary = {}
 ## Designed twists: pair key -> {tier id: text}. Pairs not listed use `default_twists`.
 @export var twists: Dictionary = {}
+## What a designed twist does in a fight: pair key -> {tier id: [effect ids]}. GearStats counts them
+## and VowEffects runs them.
+@export var twist_effects: Dictionary = {}
 ## Tier id -> twist text for pairs whose twist is not designed yet.
 @export var default_twists: Dictionary = {}
 ## Pair key -> class id, for class-specific fusions (none in v1). They are hidden from other classes.

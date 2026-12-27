@@ -141,7 +141,11 @@ func recently_attacked() -> bool:
 
 
 func gcd_length() -> float:
-	return CooldownTracker.gcd_length(tuning.base_gcd, tuning.haste, tuning.gcd_floor)
+	return CooldownTracker.gcd_length(tuning.base_gcd, haste(), tuning.gcd_floor)
+
+
+func haste() -> float:
+	return tuning.haste + player.gear.haste()
 
 
 # ---------------------------------------------------------------- things each class fills in
@@ -174,6 +178,10 @@ func resource_color() -> Color:
 
 func _set_resource(_v: float) -> void:
 	pass
+
+
+func fill_resource() -> void:
+	_set_resource(resource_max())
 
 
 ## A second line under the resource bar (the Seer's Stone Pouch). Empty for none.
@@ -557,7 +565,7 @@ func try_use(index: int) -> bool:
 			error.emit("Can't cast while moving")
 			return false
 		casting = a
-		cast_total = cast_time / (1.0 + tuning.haste)
+		cast_total = cast_time / (1.0 + haste())
 		cast_remaining = cast_total
 		cast_target = target
 		if a.on_gcd:
@@ -664,12 +672,31 @@ func _forces_crit(_target: EnemyBase, _school: StringName) -> bool:
 	return false
 
 
+## What Mastery adds to a heal, as a share (gearing spec R18.3). The Knight and the Seer use it here.
+func mastery_heal_bonus(_unit: Node3D) -> float:
+	return 0.0
+
+
+## Everything worn gear adds to one hit, except crits (gearing spec R18, R19).
+func _gear_multiplier(target: EnemyBase, school: StringName) -> float:
+	var g := player.gear
+	var soaked := target.is_soaked()
+	var bog := BogController.active(get_tree())
+	var on_peat := bog != null and bog.is_grounded(target.global_position)
+	var m := 1.0 + g.power_bonus()
+	m *= 1.0 + g.element_bonus(school, soaked, on_peat, player.auras.value(VowEffects.EMBER))
+	if soaked:
+		m *= 1.0 + g.effect("soaked_power")
+	return m
+
+
 ## Deals damage from the player to an enemy, adding gear, Lone Path, class bonuses and crits.
 ## Aimed abilities mark the hit as aimed (it breaks Ward Glyphs).
 func deal_damage(target: EnemyBase, base: float, school: StringName, a: AbilityData, ability_name: String = "", is_aimed: bool = false) -> HitInfo:
 	if target == null or target.is_dead:
 		return null
 	var amount := base * Game.debug_damage_multiplier * player.gear_power() * (1.0 + lone_path_damage_bonus())
+	amount *= _gear_multiplier(target, school)
 	amount *= _class_damage_multiplier(target, school)
 	# Síofra's Fair Bargain (Wispmire spec W12).
 	amount *= 1.0 + player.auras.value(&"fair_bargain")
@@ -677,9 +704,9 @@ func deal_damage(target: EnemyBase, base: float, school: StringName, a: AbilityD
 	if school == &"physical":
 		amount *= player.party_buff("physical_damage")
 	var hit := HitInfo.new()
-	hit.is_crit = _forces_crit(target, school) or randf() < tuning.crit_chance
+	hit.is_crit = _forces_crit(target, school) or randf() < tuning.crit_chance + player.gear.crit_chance()
 	if hit.is_crit:
-		amount *= tuning.crit_multiplier
+		amount *= tuning.crit_multiplier + player.auras.value(VowEffects.REBORN)
 	hit.amount = amount
 	hit.school = school
 	hit.source = player
@@ -714,7 +741,15 @@ func interrupt_target(target: EnemyBase) -> bool:
 func heal_unit(unit: Node3D, base: float, show_text: bool = true, scale_with_gear: bool = true) -> float:
 	if unit == null or not is_instance_valid(unit):
 		return 0.0
-	var amount := base * (player.gear_power() if scale_with_gear else 1.0)
+	var amount := base * (1.0 + mastery_heal_bonus(unit))
+	if scale_with_gear:
+		amount *= player.gear_power() * (1.0 + player.gear.power_bonus())
+		# Heals have no critical chance of their own, only what gear gives (R18.4).
+		if randf() < player.gear.crit_chance():
+			amount *= tuning.crit_multiplier
+	var on := unit.get(&"auras") as AuraSet
+	if on != null and on.has(&"soaked"):
+		amount *= 1.0 + player.gear.effect("soaked_power")
 	if unit == player:
 		amount *= 1.0 + lone_path_heal_bonus()
 	var done := 0.0

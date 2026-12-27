@@ -146,10 +146,14 @@ func _results_page(r: RunResults) -> void:
 	_page.add_child(tiles)
 	_tile(tiles, "Time", r.time)
 	_tile(tiles, "Deaths", str(r.deaths), GOOD if r.deaths == 0 else PALE)
-	_tile(tiles, "Feats", "%d of %d" % [r.feats_done, r.feats.size()], GOLD if r.feats_done > 0 else PALE)
-	_tile(tiles, "Recipe luck from feats", "+%.2f%%" % r.luck)
+	if not r.feats.is_empty():
+		_tile(tiles, "Feats", "%d of %d" % [r.feats_done, r.feats.size()], GOLD if r.feats_done > 0 else PALE)
+		_tile(tiles, "Recipe luck from feats", "+%.2f%%" % r.luck)
 	for text in r.mark_lines:
 		_page.add_child(_line(text, 20))
+	# Some dungeons have no feats yet.
+	if r.feats.is_empty():
+		return
 	_page.add_child(label("Feats", 23, GOLD))
 	var grid := GridContainer.new()
 	grid.columns = 2

@@ -29,6 +29,15 @@ func rune_info(rune_name: String) -> Dictionary:
 	return {}
 
 
+func is_element(rune_name: String) -> bool:
+	return rune_info(rune_name).get("kind") == "element"
+
+
+## What a designed twist does in a fight (R21). Empty while a twist has no design.
+func twist_effects(a: String, b: String, tier_id: String) -> Array:
+	return table.twist_effects.get(pair_key(a, b), {}).get(tier_id, [])
+
+
 func family(a: String, b: String) -> String:
 	return String(table.families.get(pair_key(a, b), "Unknown"))
 
@@ -66,11 +75,17 @@ static func has_runes(gear: Dictionary) -> bool:
 	return is_maxed(gear) or not runes_on(gear).is_empty()
 
 
-## A short line for tooltips and the bag: "Fire 3.1%" or "Phoenix (Twisted)".
+## A short line for tooltips and the bag: "Fire 1.9%" or "Phoenix (Twisted): Fire 1.8%, Haste +72".
 func describe(gear: Dictionary) -> String:
 	if is_maxed(gear):
 		var f: Dictionary = gear["fused"]
-		return "%s (%s)" % [f.get("family", "?"), f.get("tier_name", "?")]
+		var names := [String(f.get("a", "")), String(f.get("b", ""))]
+		var values: Array = f.get("values", [])
+		var gives: Array[String] = []
+		for i in values.size():
+			gives.append(format_value(names[i], float(values[i])))
+		var drain := ", drains %s" % f["drains"] if f.has("drains") else ""
+		return "%s (%s): %s%s" % [f.get("family", "?"), f.get("tier_name", "?"), ", ".join(gives), drain]
 	var parts: Array[String] = []
 	for r: Dictionary in runes_on(gear):
 		parts.append(format_value(String(r["rune"]), float(r["value"])))
@@ -141,6 +156,9 @@ func carve(gear: Dictionary, rune_name: String, book: RecipeBook, rng: RandomNum
 	gear["runes"] = []
 	gear["fused"] = {"pair": key, "family": family(first, rune_name), "tier": tier["id"], "tier_name": tier["name"],
 		"a": first, "b": rune_name, "values": values}
+	if tier["id"] == "pure_drained":
+		var others := GearStats.SECONDARIES.filter(func(s: String) -> bool: return s != first)
+		gear["fused"]["drains"] = others[rng.randi_range(0, others.size() - 1)]
 	var is_new := book.record(key, String(tier["id"]), owner)
 	var msg := "%s + %s became the bargain %s (%s)" % [first, rune_name, family(first, rune_name), tier["name"]]
 	return {"ok": true, "message": msg, "new_tier": is_new, "tier": String(tier["id"])}

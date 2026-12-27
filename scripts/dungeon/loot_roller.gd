@@ -53,7 +53,7 @@ static func drop_count(table: LootTable, party_size: int, rng: RandomNumberGener
 static func describe(it: Dictionary) -> String:
 	match it.get("kind"):
 		"gear":
-			return "[color=%s]%s[/color] (%s %s, item level %d)  %s" % [RARITY_COLORS.get(it["rarity"], "#fff"), ShownNames.of_item(it), it["rarity"], it["slot"], int(it["item_level"]), it["stats"]]
+			return "[color=%s]%s[/color] (%s %s, item level %d)  %s" % [RARITY_COLORS.get(it["rarity"], "#fff"), ShownNames.of_item(it), it["rarity"], it["slot"], int(it["item_level"]), GearItem.rolls_text(it)]
 		"material":
 			var color := "#7fd3ff" if String(it["name"]).begins_with(RuneFusion.STONE_PREFIX) else "#ddd"
 			return "[color=%s]%s[/color] x%d" % [color, ShownNames.of_item(it), int(it["count"])]
@@ -82,11 +82,11 @@ static func _gear(table: LootTable, b: Dictionary, mark: int, rng: RandomNumberG
 		item = b["cyan"]
 		slot = "Weapon"
 		rarity = "Cyan"
-	return {"kind": "gear", "name": item, "rarity": rarity, "slot": slot,
-		"item_level": table.base_item_level + item_level_bonus(mark), "stats": roll_stats(table, rng)}
+	var level := GearTuning.get_default().level_of(rarity, item_level_bonus(mark))
+	return GearItem.create(item, slot, rarity, level, table.stat_weights, rng)
 
 
-## Extra item levels for a Mark: +5 at Mark 1, +2 per Mark above (numbers in data/difficulty/marks.tres).
+## Extra item levels for a Mark, on top of its higher rarity: +2 per Mark above Mark 1 (numbers in data/difficulty/marks.tres).
 static func item_level_bonus(mark: int) -> int:
 	var ladder := MarkLadder.load_default()
 	return ladder.item_level_bonus(mark) if ladder != null else 0
@@ -102,28 +102,6 @@ static func _pick_rarity(odds: Dictionary, rng: RandomNumberGenerator) -> String
 		if r < acc:
 			return k
 	return last
-
-
-## Two random secondary stats from the table's weighted pool, as text.
-static func roll_stats(table: LootTable, rng: RandomNumberGenerator) -> String:
-	var pool: Dictionary = table.stat_weights.duplicate()
-	var parts: Array[String] = []
-	for n in 2:
-		var total := 0.0
-		for k in pool:
-			total += float(pool[k])
-		var r := rng.randf() * total
-		var pick := ""
-		for k: String in pool.keys():
-			r -= float(pool[k])
-			if r <= 0.0:
-				pick = k
-				break
-		if pick == "":
-			pick = pool.keys()[0]
-		pool.erase(pick)
-		parts.append("+%d %s" % [int(40.0 * rng.randf_range(0.8, 1.2)), pick])
-	return ", ".join(parts)
 
 
 static func _mats(table: LootTable, b: Dictionary, rng: RandomNumberGenerator) -> Array[Dictionary]:
