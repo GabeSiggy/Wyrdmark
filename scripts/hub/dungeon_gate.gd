@@ -1,11 +1,14 @@
 class_name DungeonGate
 extends HubPortal
 ## A dungeon's own entrance in Hawmoor (hub-town H26 to H29). It has four looks, and each one adds
-## something to the one before: Normal, then three steps up as the chosen Mark rises.
+## something to the one before: Normal, then three steps up as the chosen Mark rises. It shows the
+## finished model (GateArt) once there is one, and plain stand-ins (GateProps) until then.
 
 const LOOKS := 4
-## How far the bell swings or the boat rocks in each look, in degrees.
-const SWING: Array[float] = [0.35, 1.3, 2.8, 5.0]
+## A lamp in a finished model. The reach is just under where lamps start to cast shadows, because the
+## town already has its eight.
+const LAMP_ENERGY := 3.0
+const LAMP_REACH := 7.8
 const BOB_SPEED := 0.9
 const CALM: Dictionary = {&"salt_court": Color(1.0, 0.68, 0.34), &"wispmire": Color(1.0, 0.72, 0.36)}
 const HARD: Dictionary = {&"salt_court": Color(1.0, 0.2, 0.12), &"wispmire": Color(0.45, 1.0, 0.4)}
@@ -18,9 +21,13 @@ var place: String = ""
 var has_marks: bool = true
 var look: int = 0
 
+var sizes: GateSizes
+## The finished model, or null while the stand-ins are there.
+var art: GateArt
+
 var _extras: Array[Node3D] = []
 var _swinging: Node3D
-var _lamp: OmniLight3D
+var _lamps: Array[OmniLight3D] = []
 var _glow: StandardMaterial3D
 var _clock: float = 0.0
 
@@ -34,17 +41,27 @@ func _ready() -> void:
 
 ## Portal calls this to build what stands here.
 func _build_arch() -> void:
+	sizes = GateSizes.of(dungeon_id)
+	art = GateArt.open(dungeon_id, LOOKS - 1)
+	if art != null:
+		add_child(art)
+		for spot in art.light_spots:
+			_lamps.append(Scenery.lamp(spot, Vector3.ZERO, CALM[dungeon_id], LAMP_ENERGY, LAMP_REACH))
 	if dungeon_id == &"wispmire":
-		_build_ferry()
+		if art == null:
+			_stand_in_ferry()
+		_around_ferry()
 	else:
-		_build_bell()
+		if art == null:
+			_stand_in_bell()
+		_around_bell()
 
 
 func _label_height() -> float:
-	return 4.6 if dungeon_id == &"wispmire" else 9.6
+	return sizes.label_height
 
 
-func _build_bell() -> void:
+func _stand_in_bell() -> void:
 	var s := Sculpt.new(301)
 	GateProps.bell_gate(s)
 	s.commit(self, 0.5)
@@ -52,50 +69,66 @@ func _build_bell() -> void:
 	add_child(_swinging)
 	_swinging.position = GateProps.BELL_TOP
 	_swinging.add_child(GateProps.bell())
-	var stairs := GateProps.STAIRS
-	_glow_pane(Vector2(2.0, 2.4), Vector3(0, -2.0, stairs.position.y - 0.72))
-	_lamp = Scenery.lamp(self, Vector3(0, -1.2, stairs.position.y + 1.2), CALM[dungeon_id], 4.0, 7.9)
-	Scenery.lamp(self, Vector3(0, 2.6, 3.2), Color(0.6, 0.8, 1.0), 0.8, 7.0, 0.0)
-	Scenery.drips(self, Vector3(0, 2.4, 0.3), Vector3(3.0, 0.2, 1.4), 10)
-	Scenery.mist(self, Vector3(0, 0.0, 0), Vector3(3.0, 0.4, 5.0), 5, Color(0.6, 0.75, 0.8, 0.09), Vector2(1.5, 3))
 	for i in range(1, LOOKS):
 		s = Sculpt.new(310 + i)
 		GateProps.bell_extra(s, i)
 		_extras.append(s.commit(self, 0.4))
+
+
+## Light, water and what stops you. The same for the stand-in and the finished bell.
+func _around_bell() -> void:
+	var stairs := sizes.way_in
+	var middle := stairs.get_center().x
+	var foot := stairs.position.y
+	_glow_pane(Vector2(stairs.size.x - 1.0, 2.4), Vector3(middle, 1.0 - sizes.depth, foot - 0.72))
+	if _lamps.is_empty():
+		_lamps.append(Scenery.lamp(self, Vector3(middle, 1.8 - sizes.depth, foot + 1.2), CALM[dungeon_id], 4.0, 7.9))
+	Scenery.lamp(self, Vector3(middle, 2.6, stairs.end.y + 0.7), Color(0.6, 0.8, 1.0), 0.8, 7.0, 0.0)
+	Scenery.drips(self, Vector3(middle, 2.4, 0.3), Vector3(stairs.size.x, 0.2, 1.4), 10)
+	Scenery.mist(self, Vector3(middle, 0.0, 0), Vector3(stairs.size.x, 0.4, 5.0), 5, Color(0.6, 0.75, 0.8, 0.09), Vector2(1.5, 3))
 	# Nobody falls down the steps: the way stops at the first one.
-	Scenery.block(self, Vector3(4.6, 3.0, stairs.size.y + 1.0), Vector3(0, 1.5, stairs.get_center().y - 0.6))
-	for side: float in [-1.0, 1.0]:
-		Scenery.block(self, Vector3(2.4, 7.0, 2.6), Vector3(side * 3.4, 3.5, -0.6))
+	Scenery.block(self, Vector3(stairs.size.x + 1.6, 3.0, stairs.size.y + 1.0), Vector3(middle, 1.5, stairs.get_center().y - 0.6))
+	for box in sizes.solid:
+		Scenery.block(self, box.size, box.get_center())
 
 
-func _build_ferry() -> void:
+func _stand_in_ferry() -> void:
 	var s := Sculpt.new(302)
 	GateProps.ferry_gate(s)
 	s.commit(self, 0.3)
+	var berth := Node3D.new()
+	add_child(berth)
+	berth.position = GateProps.BOAT
+	berth.rotation_degrees.y = GateProps.BOAT_TURN
 	_swinging = Node3D.new()
-	add_child(_swinging)
-	_swinging.position = GateProps.BOAT
-	_swinging.rotation_degrees.y = GateProps.BOAT_TURN
-	var hull := Node3D.new()
-	_swinging.add_child(hull)
+	berth.add_child(_swinging)
 	s = Sculpt.new(303)
 	GateProps.ferry_boat(s)
-	s.commit(hull, 0.3)
+	s.commit(_swinging, 0.3)
 	for i in range(1, LOOKS):
 		s = Sculpt.new(320 + i)
 		GateProps.ferry_extra(s, i)
-		_extras.append(s.commit(hull, 0.2))
-	_swinging = hull
-	var pond := GateProps.POND
-	Scenery.sea(self, Vector3(pond.get_center().x, -0.12, pond.get_center().y), pond.size + Vector2(1.6, 1.6), Color(0.02, 0.035, 0.035), Color(0.05, 0.075, 0.06), false)
+		_extras.append(s.commit(_swinging, 0.2))
 	var lamp_at := GateProps.BOAT + Vector3(0.4, 2.9, 5.0).rotated(Vector3.UP, deg_to_rad(GateProps.BOAT_TURN))
-	_lamp = Scenery.lamp(self, lamp_at, CALM[dungeon_id], 2.6, 7.8)
-	Scenery.mist(self, Vector3(0, 0.3, -1.0), Vector3(9, 0.4, 11), 10, Color(0.62, 0.74, 0.72, 0.1), Vector2(2.5, 4.5))
+	_lamps.append(Scenery.lamp(self, lamp_at, CALM[dungeon_id], 2.6, 7.8))
+
+
+## Water, mist and what stops you. The same for the stand-in and the finished ferry.
+func _around_ferry() -> void:
+	var pond := sizes.way_in
+	var middle := pond.get_center()
+	if _lamps.is_empty():
+		_lamps.append(Scenery.lamp(self, Vector3(middle.x, 2.6, middle.y), CALM[dungeon_id], 2.6, 7.8))
+	Scenery.sea(self, Vector3(middle.x, -0.12, middle.y), pond.size + Vector2(1.6, 1.6), Color(0.02, 0.035, 0.035), Color(0.05, 0.075, 0.06), false)
+	Scenery.mist(self, Vector3(middle.x, 0.3, middle.y - 0.75), Vector3(pond.size.x - 1.0, 0.4, pond.size.y - 2.5), 10, Color(0.62, 0.74, 0.72, 0.1), Vector2(2.5, 4.5))
 	# The water stops you everywhere but on the boards, and the boards stop at the boat.
-	var walk_end := pond.end.y + 0.3 - GateProps.BOARDWALK
+	var walk_end := pond.end.y + 0.3 - sizes.boards.y
+	var beside := (pond.size.x - sizes.boards.x) * 0.5
 	for side: float in [-1.0, 1.0]:
-		Scenery.block(self, Vector3(pond.size.x * 0.5 - 1.3, 3.0, pond.end.y - walk_end), Vector3(side * (pond.size.x * 0.25 + 0.65), 1.5, (pond.end.y + walk_end) * 0.5))
-	Scenery.block(self, Vector3(pond.size.x, 3.0, walk_end - pond.position.y), Vector3(pond.get_center().x, 1.5, (walk_end + pond.position.y) * 0.5))
+		Scenery.block(self, Vector3(beside, 3.0, pond.end.y - walk_end), Vector3(middle.x + side * (sizes.boards.x + beside) * 0.5, 1.5, (pond.end.y + walk_end) * 0.5))
+	Scenery.block(self, Vector3(pond.size.x, 3.0, walk_end - pond.position.y), Vector3(middle.x, 1.5, (walk_end + pond.position.y) * 0.5))
+	for box in sizes.solid:
+		Scenery.block(self, box.size, box.get_center())
 
 
 ## A soft pane of light at the end of the way in.
@@ -125,10 +158,13 @@ func _glow_pane(size: Vector2, at: Vector3) -> void:
 ## Show the entrance for a run at this Mark (0 is Normal).
 func show_mark(p_mark: int) -> void:
 	look = Game.ladder.gate_look(p_mark) if has_marks else 0
+	if art != null:
+		art.show_look(look)
 	for i in _extras.size():
 		_extras[i].visible = look > i
 	var c := (CALM[dungeon_id] as Color).lerp(HARD[dungeon_id], look / float(LOOKS - 1))
-	_lamp.light_color = c
+	for lamp in _lamps:
+		lamp.light_color = c
 	if _glow != null:
 		_glow.albedo_color = c.darkened(0.25)
 	if has_marks:
@@ -138,9 +174,15 @@ func show_mark(p_mark: int) -> void:
 func _process(delta: float) -> void:
 	super._process(delta)
 	_clock += delta * BOB_SPEED
-	var far := SWING[look]
+	var far := sizes.swing[look]
+	var turn := Vector3(sin(_clock * 1.3) * far, 0, sin(_clock * 0.9) * far * 0.3)
+	var lift := 0.0
 	if dungeon_id == &"wispmire":
-		_swinging.rotation_degrees = Vector3(sin(_clock * 0.8) * far * 0.35, 0, sin(_clock) * far * 0.8 + 0.6)
-		_swinging.position.y = sin(_clock * 0.7) * 0.03 * (1.0 + look)
-	else:
-		_swinging.rotation_degrees = Vector3(sin(_clock * 1.3) * far, 0, sin(_clock * 0.9) * far * 0.3)
+		turn = Vector3(sin(_clock * 0.8) * far * 0.35, 0, sin(_clock) * far * 0.8 + 0.6)
+		lift = sin(_clock * 0.7) * 0.03 * (1.0 + look)
+	if art != null:
+		art.move(turn, lift, _clock)
+		return
+	_swinging.rotation_degrees = turn
+	if dungeon_id == &"wispmire":
+		_swinging.position.y = lift

@@ -60,6 +60,8 @@ Gabriel picked these two on December 26 (`art/proposals/picks.md`, picks 3 and 4
 - **H28 The entrance looks as hard as it is.** GIVEN a chosen difficulty, THEN the entrance has one of four looks: Normal, Mark 1 to 3, Mark 4 to 6, Mark 7 to 10 (data, [Guess]). Each look adds to the one before. Shape and movement change, not only colour, so colour-blind players see it too. The bell and the ferry both have these looks, but stay on Normal until the Salt Court and Wispmire have Marks. Then the Mark Stone moves to the bell.
 - **H29 The party sees the same.** GIVEN a party in town, WHEN the leader changes the difficulty, THEN the portal's name changes for every friend too, also for a friend who arrives later. A friend who presses E at the stone is told that the leader picks.
 
+- **H31 Finished entrances drop in.** GIVEN `gate_saltgrave.glb` or `gate_wispmire.glb` in `assets/models/hawmoor`, THEN the game shows it in place of the stand-in, with its own moving parts, lights and harder looks. Without the file the stand-in stays. A harder look without a file adds nothing. The hole in the ground, the pond, the boardwalk and the walls come from `data/hub/gates`, so a new size needs no code. File and part names: `art/requests/hawmoor-entrances.md`.
+
 ### Vendors and gold
 
 - **H8 Gold.** GIVEN a player, WHEN the game saves, THEN their gold is saved with the rest of their progress. A new character starts with 0 gold.
@@ -101,7 +103,7 @@ The workshop is the station the gearing spec's salvage and enchant rules (R5, R6
 - **Data:** `data/hub/runewick.tres` (`HubData`): vendor stock and prices, sell prices by rarity, salvage yields by rarity, enchant recipes (slot, effect, cost), trial length, recent fights kept.
 - **Pure logic, unit tested (no scene nodes):** `Shop` (buy and sell against the bag and gold), `Workshop` (salvage, learn, enchant), `MeterBoard` (fight and trial tracking from damage events and the clock).
 - **Scene pieces:** `HubStation` (an `Interactable` that opens a window), `HubWindow` (a CanvasLayer with buttons; Esc or walking away closes it), `MeterBoardSign` (the 3D board).
-- **Entrances:** `DungeonGate` (a `HubPortal`) puts up the model and shows the look. `GateProps` draws the plain stand-ins until ChatGPT's `gate_*.glb` files arrive (art request `hawmoor`, step 3). `MarkLadder.gate_look()` turns a Mark into a look. `Net.send_picked_mark()` tells the party.
+- **Entrances:** `DungeonGate` (a `HubPortal`) puts up the model and shows the look. `GateArt` loads the finished `gate_*.glb` files (H31). `GateProps` draws the plain stand-ins until they arrive. `GateSizes` (`data/hub/gates/*.tres`) holds what the town keeps clear and what stops you. `MarkLadder.gate_look()` turns a Mark into a look. `Net.send_picked_mark()` tells the party.
 - **Game:** `Game.gold`, saved; `Game.RUNEWICK` and `Game.go_to_hub()`; `Game.known_recipes` reuses `won_recipes`. The dungeon exit portal and the Training Yard return to Hawmoor.
 
 ## Tasks
@@ -115,6 +117,7 @@ The workshop is the station the gearing spec's salvage and enchant rules (R5, R6
 7. **HT7** `--autotest=hub` walks the town, uses each station and takes screenshots.
 8. **HT8** Models of the townsfolk: `tools/blender/npcs.py` (bodies and clothes), `tools/blender/npc_moves.py` (movement), `NpcModel`. (H22 to H25)
 9. **HT9** The Crossings: both entrances in four looks, the Mark Stone with Normal, and the party sees it. (H5, H26 to H29) *Built with plain stand-ins.*
+10. **HT10** The finished entrance models load by themselves, and their sizes are data. (H31)
 
 ## Open questions
 

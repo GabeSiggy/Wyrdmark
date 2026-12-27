@@ -365,6 +365,32 @@ func run() -> void:
 		Input.action_release(&"move_forward")
 		check(p.global_position.y > -0.3 and p.global_position.z > g.global_position.z - 1.0, "H26 the way into %s stops you at the edge" % g.place)
 		check(g.flat_distance(p.global_position) <= g.use_radius, "H5 you can use %s from where you stop" % g.place)
+	# A finished model takes the stand-in's place as soon as its file is there.
+	var trial := Node3D.new()
+	for part: String in ["move_boat", "light_prow"]:
+		var n := Node3D.new()
+		n.name = part
+		trial.add_child(n)
+		n.owner = trial
+		n.position = Vector3(0, 2, -3)
+	var packed := PackedScene.new()
+	packed.pack(trial)
+	trial.free()
+	var home := GateArt.home
+	GateArt.home = "user://trial_gate/"
+	DirAccess.make_dir_recursive_absolute(GateArt.home)
+	ResourceSaver.save(packed, GateArt.home + "gate_wispmire.tscn")
+	var finished := DungeonGate.new()
+	finished.dungeon_id = &"wispmire"
+	finished.destination = &"wispmire"
+	scene.add_child(finished)
+	GateArt.home = home
+	finished.global_position = Vector3(0, 0, 400)
+	await wait(0.3)
+	finished.show_mark(10)
+	check(finished.art != null and finished.look == 3 and not finished.find_children("*", "OmniLight3D", true, false).is_empty(), "H31 a finished entrance replaces the stand-in, with its lights and looks")
+	check(ferry.art == null or ResourceLoader.exists(GateArt.home + "gate_wispmire.glb"), "H31 the ferry in town is untouched")
+	finished.queue_free()
 	var closed := HubPortal.new()
 	closed.title = "Nowhere"
 	closed.needs_scene = "res://scenes/not_built_yet.tscn"
