@@ -102,8 +102,6 @@ Tide Barrier, Rain Ward, Gale Runner and Stormcharged Skin stay as they are. The
 | Dust Scatter | **Petal cone.** Heals friends in front of you | Rowan, on the friend with the lowest health |
 | Thorn Sling | **Thorn cone.** Thorns burst from the ground | Hawthorn, on the first enemy hit |
 | Pebble Shot | **Root Lash.** A short line you aim, your basic attack. It heals friends and hurts enemies | Every third hit: Birch or Hawthorn, whichever you have fewer of |
-| Blackthorn Staff | The melee basic attack. It makes your youngest sapling grow up faster | Nothing |
-| Root Sweep | Hits everyone around you | Willow, on the nearest enemy |
 | Rowan Ward | A shield on a friend | Rowan, on that friend |
 
 ## Spends
@@ -112,8 +110,39 @@ Tide Barrier, Rain Ward, Gale Runner and Stormcharged Skin stay as they are. The
 | --- | --- |
 | Cairn Burst | **Shatter.** Break one thing you raised. Every sapling in its area acts |
 | Menhir Shot | A huge stone you aim. The 2 oldest saplings ride on it and act where it lands |
-| Thornquake | Slam the ground. Up to 3 saplings near you act, oldest first |
 | Walking Grove | **Oathtree.** 5 saplings become a treant that heals, bleeds and interrupts |
+
+## Up close: hooves and antlers
+
+**Gabriel's idea:** the Seer is a deer, so every melee ability is either a **stomp** or a **rush** (running at someone, antlers first). Stomps grow plants and work with the things you raised.
+I say "rush" because "charge" already means the Stormcaller's charges.
+
+**One rule for all stomps:** a stomp sends a shake through the ground. When it reaches something you raised, that thing answers.
+**One rule for all rushes:** running through something you raised gives the rush a bonus.
+
+| What the shake or rush reaches | A stomp makes it... | A rush through it gives you... |
+| --- | --- | --- |
+| Flower circle | Send out one extra heal | Petals that trail behind you and heal friends you pass |
+| Stone pillar | Shake and hurt enemies next to it. It doesn't break | Stone on your antlers: the hit stuns small enemies, and the pillar breaks |
+| Forest wall | Grow a little longer | Thorns on your antlers: the hit makes them bleed |
+
+| Ability | Kind | Idea |
+| --- | --- | --- |
+| Blackthorn Staff | Stomp | **Hoofbeat.** The melee basic attack. A left, right, then both: the third stomp is bigger and grows a Hawthorn on the nearest enemy |
+| Root Sweep | Stomp | **Spring Stomp.** Plants shoot up in a ring around you. They heal friends, slow enemies and grow a Willow |
+| Thornquake | Stomp, spends | **Thornquake.** Rear up and come down hard. Up to 3 saplings near you act, oldest first, and everything you raised nearby answers at once |
+| Willow Step | Rush | **Bound.** A short leap that gets you out of danger. Grass grows where you land, and the next thing you raise there is instant |
+| **Antler Rush** (new) | Rush | Run up to 15 m in a line you aim. You push the first enemy ahead of you. If they hit a pillar or wall, they are stunned and the sapling on them acts |
+| **Stampede** (new, ultimate) | Rush | For 8 seconds you run with a herd of spirit deer. Plants grow behind you, and enemies you run through get a Hawthorn |
+| Stonehide | Passive | Within 5 m of an enemy you take less damage, and every third stomp makes your youngest sapling grow up faster |
+
+**How it plays:** raise a stone pillar behind the pack. Antler Rush pushes one enemy into it: stunned. Spring Stomp slows the rest. Thornquake sets it all off.
+
+**To decide:**
+- Does a stomp ever break what you raised? (Claude's pick: no. Only Shatter and rushing a pillar break things, so you never lose your garden by accident.)
+- Bosses can't be pushed. Then Antler Rush could hit harder instead.
+- Does the Seer still carry a staff? She could keep it for casting and use hooves and antlers up close.
+- The new moves need their own animations: rear up and stomp, lower the head and run, leap.
 
 ## Moves and controls
 
@@ -122,7 +151,6 @@ Tide Barrier, Rain Ward, Gale Runner and Stormcharged Skin stay as they are. The
 | Stone's Silence | The interrupt always works. With your Willow on the enemy, it is silenced for 3 seconds as well |
 | Rootbind | Roots one enemy. With your Hawthorn on it, it bleeds too |
 | Wayfinder Stone | Step to anything you raised. Your saplings come along |
-| Willow Step | A short dash. The next thing you raise is instant |
 
 ## Ultimate
 
@@ -130,7 +158,7 @@ Tide Barrier, Rain Ward, Gale Runner and Stormcharged Skin stay as they are. The
 
 ## Alone
 
-Barkskin Ward, Return from the Mound, Stonehide, Birch Blessing, Sap Blessing and Hawthorn Hex stay almost as they are. Only the part of Stonehide that regrows Pebbles goes.
+Barkskin Ward, Return from the Mound, Birch Blessing, Sap Blessing and Hawthorn Hex stay as they are.
 
 ## Pebble abilities that need a new job
 
@@ -149,11 +177,12 @@ Barkskin Ward, Return from the Mound, Stonehide, Birch Blessing, Sap Blessing an
 | Ley Line | A line joins two things you raised. Breaking one breaks both | Combos |
 | Rowan's Shelter | Rowan eats 1 more attack from someone low on health | Saving friends |
 
-## Three builds this gives you
+## Four builds this gives you
 
 - **Gardener (heals):** Flower circle, Petal cone, Ley Line, Shatter. Raise, let it work, break it when people are low.
-- **Thorn Seer (damage, solo):** Thorn cone, Root Sweep, Rootbind, Thornquake. Cover the pack in Hawthorn, then make it all bleed.
-- **Treant Seer:** Blackthorn Staff, Graft, Oathtree. Grow fast, and get the treant out as often as you can.
+- **Thorn Seer (damage, solo):** Thorn cone, Rootbind, Menhir Shot, Shatter. Cover the pack in Hawthorn, then make it all bleed.
+- **Wild Stag (up close):** Hoofbeat, Antler Rush, Spring Stomp, Thornquake. Raise a pillar, push them into it, shake the ground.
+- **Treant Seer:** Petal cone, Graft, Oathtree. Grow fast, and get the treant out as often as you can.
 
 ---
 
@@ -168,4 +197,4 @@ Barkskin Ward, Return from the Mound, Stonehide, Birch Blessing, Sap Blessing an
 
 1. Is "a water charge means Soaked" right?
 2. Which ideas do you love, and which should go?
-3. Should the Seer keep a melee side (Blackthorn Staff, Root Sweep, Thornquake), or be a pure summoner?
+3. Do the stomps and rushes feel right for a deer, and which would you keep?

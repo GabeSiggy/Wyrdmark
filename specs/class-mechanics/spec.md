@@ -95,6 +95,7 @@ Charges circle above the enemy: round drops for water, crackling balls for light
 8. **[Owner] Oathtree** (the owner loves this one): 5 saplings become a treant that fights beside you. It heals the ally with the lowest health, makes the enemy with the lowest health bleed, and interrupts an enemy that is casting. One interrupt every 3 seconds.
 9. **[Owner]** Enemies can't target saplings. Saplings walk with you and follow you from pull to pull.
 10. **[Owner]** You can have 5 saplings. Growing a sixth replaces the oldest one.
+11. **[Owner] Up close, she is a deer.** Every melee ability is a stomp or a rush (the owner says "charge"; this page keeps that word for the Stormcaller). Stomps grow plants and work with the things you built. Ideas: [ability-ideas.md](ability-ideas.md).
 
 ### A first set of abilities [Guess]
 
@@ -187,3 +188,5 @@ From 2026-12-27, about [first-draft.md](first-draft.md).
 **Saplings walk with you, or stay where you plant them:** "walk with"
 
 **Do friends see a Stormcaller's charges:** "yeah they can see them as debuffs on their health bar"
+
+**Should the Seer keep a melee side:** "seer could have some melee but im thinking all melee abilitiies should be either Stomps, or charges, since she is a deer. and the stomp should grow plants or something and interact with the buildables etc."
