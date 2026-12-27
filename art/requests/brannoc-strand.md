@@ -1,6 +1,6 @@
 # Brannoc and his beach
 
-**Kind:** review now. Paintings and models later. **Status:** open for part 1 only. Wait with parts 2 and 3 until the owner has said yes to the new fight.
+**Kind:** review. **Status:** on hold. Please skip it. On December 27 the owner changed the design: the beach and the tide go away, and it becomes a shipyard where Brannoc drags in whole ships and tears them apart. A new request follows when that design is written. What is below is the old idea.
 
 The owner didn't like Brannoc's flat harbour, and asked for an inlet with a beach and a refresh of his first boss. The new room and fight can be played with rough shapes. The mechanics are ours, the look is yours.
 

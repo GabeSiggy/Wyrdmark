@@ -25,7 +25,7 @@ The owner picked from the proposals on December 26, so there is a lot to do. Wor
 | 13 | [Wispmire's ferry landing](wispmire-ferry.md): one concept picture | make | **open** | ChatGPT |
 | 14 | [The balance-scale Barrow Knight](knight-balance-scale.md): does the design hold up? | review | **open** | ChatGPT |
 | 15 | [The Knight's spine](knight-scale-look.md): the owner picked it. Three pictures and one icon | make | **open** | ChatGPT |
-| 16 | [Brannoc and his beach](brannoc-strand.md): your opinion now. Paintings and models wait for the owner | review | **open** | ChatGPT |
+| 16 | [Brannoc and his harbour](brannoc-strand.md): **on hold**, the owner is changing the design | review | on hold | Claude, to write the new design |
 | 17 | [The big drowned city](salt-court-city.md): houses, sea arches, the four landmarks, the wreck. **Don't start yet** | make | owner | The owner, to say yes to the layout. Then it moves to the top |
 | | [The four new bosses of the Salt Court](salt-court-bosses.md), painted to the new fights: [Claude's review](../feedback/salt-court-claude.md) | make | done | |
 | | [The Salt Court: Saltgrave as a mega dungeon](salt-court.md): answered in pull request 71 | review | answered | Claude, in the dungeon plan |

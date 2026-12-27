@@ -21,7 +21,7 @@ Pictures of the places as they are now are in `salt-court-city-reference/`. Star
 | 1 | `tenement_4`, `tenement_6`, `tenement_8` | About 200 houses. They are the city |
 | 2 | `sea_pier`, `sea_pier_broken`, `sea_arch` | On the skyline from nearly everywhere |
 | 3 | `colossus`, `belfry`, `crown_pillar`, `crown_pillar_broken` | The four landmarks people find their way by |
-| 4 | `harbour_wreck` and `strand_hull` (see [brannoc-strand.md](brannoc-strand.md)), then the boss room props already in the list | The rooms where you stand still and look |
+| 4 | The boss room props already in the list. Leave out `harbour_wreck` and `strand_hull`: Brannoc's harbour is being designed again | The rooms where you stand still and look |
 
 No slot exists yet for the street floor, the sea wall, the market arches, the drains, lamps and stairs. They are built from the shared photo textures. If you want to replace one, tell us which, and we make a slot with a size.
 
