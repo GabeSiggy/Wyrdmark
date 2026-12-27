@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="1"]
+
+[ext_resource type="PackedScene" path="res://assets/models/folk/barrow_wight.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"toll_bailiff"
+display_name = "Toll Bailiff"
+family = "Oran's men"
+max_health = 4500.0
+move_speed = 5.0
+attack_range = 2.5
+attack_damage = 200.0
+attack_interval = 1.8
+rigged_model = ExtResource("2")
+weapon_tip = 0.9
+model_height = 2.22
+body_color = Color(0.42, 0.36, 0.24, 1)
+body_height = 1.9
+body_radius = 0.5
+aggro_radius = 0.0
+special = &"none"
+special_interval = 999.0

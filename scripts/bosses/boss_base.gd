@@ -9,11 +9,18 @@ signal defeated(boss: BossBase)
 signal event(name: StringName, info: Dictionary)
 
 var data: BossData
+## Metres up or down that still count as the same room.
+const SAME_FLOOR := 5.0
+
 var arena_center: Vector3
 var arena_radius: float = 20.0
 ## Doorways sealed by rune walls when the fight starts: centre of each gap and its width.
 var door_centers: Array[Vector3] = []
 var door_widths: Array[float] = []
+## How far each doorway is turned, in degrees. Empty: every doorway runs along x.
+var door_turns: Array[float] = []
+## Above 0: a round arena without doorways. The fight raises a round wall this far from the middle.
+var ring_seal: float = 0.0
 ## The room's extent along the route (z of entrance and back), used to keep the player inside.
 var arena_z_range: Vector2 = Vector2.ZERO
 var is_engaged: bool = false
@@ -61,6 +68,11 @@ func v(key: String) -> Variant:
 
 func f(key: String) -> float:
 	return float(v(key))
+
+
+## A number that may be different every time, such as the gap until the next cast (NB2).
+func roll(key: String) -> float:
+	return data.roll(key, Game.party_size)
 
 
 func dmg(amount: float) -> float:
@@ -155,29 +167,39 @@ func _raise_wall() -> void:
 		return
 	for i in door_centers.size():
 		var width: float = door_widths[i] if i < door_widths.size() else 10.0
-		var size := Vector3(width + 1.0, 5.0, 0.6)
-		var body := StaticBody3D.new()
-		body.collision_layer = LAYER_WORLD
-		body.collision_mask = 0
-		var shape := CollisionShape3D.new()
-		var bs := BoxShape3D.new()
-		bs.size = size
-		shape.shape = bs
-		body.add_child(shape)
-		var mesh := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = size
-		mesh.mesh = bm
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color(0.45, 0.85, 1.0, 0.3)
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-		mesh.material_override = mat
-		body.add_child(mesh)
-		get_parent().add_child(body)
-		body.global_position = Vector3(door_centers[i].x, global_position.y + 2.5, door_centers[i].z)
-		_walls.append(body)
+		_wall_piece(door_centers[i], width + 1.0, deg_to_rad(door_turns[i]) if i < door_turns.size() else 0.0)
+	if ring_seal > 0.0:
+		const PIECES := 24
+		for i in PIECES:
+			var a := TAU * i / PIECES
+			_wall_piece(arena_center + Vector3(sin(a), 0, cos(a)) * ring_seal, 2.0 * ring_seal * tan(PI / PIECES) + 0.4, a)
+
+
+func _wall_piece(at: Vector3, width: float, turn: float) -> void:
+	var size := Vector3(width, 5.0, 0.6)
+	var body := StaticBody3D.new()
+	body.collision_layer = LAYER_WORLD
+	body.collision_mask = 0
+	var shape := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = size
+	shape.shape = bs
+	body.add_child(shape)
+	var mesh := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mesh.mesh = bm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.45, 0.85, 1.0, 0.3)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mesh.material_override = mat
+	body.add_child(mesh)
+	get_parent().add_child(body)
+	body.global_position = Vector3(at.x, global_position.y + 2.5, at.z)
+	body.global_rotation.y = turn
+	_walls.append(body)
 
 
 func _lower_wall() -> void:
@@ -190,6 +212,12 @@ func _lower_wall() -> void:
 ## Keep the player inside the sealed room. The doorway walls block walking out; this catches
 ## a player who was outside the room when the fight began, or who dashed through a wall.
 func _hold_in_arena(p: Player) -> void:
+	if p.flying:
+		return
+	if ring_seal > 0.0 and absf(p.global_position.y - arena_center.y) < SAME_FLOOR * 2.0 and _flat(p.global_position, arena_center) > ring_seal - 0.8:
+		var in_ring := (p.global_position - arena_center).slide(Vector3.UP).normalized() * (ring_seal - 1.0)
+		p.global_position.x = arena_center.x + in_ring.x
+		p.global_position.z = arena_center.z + in_ring.z
 	if arena_z_range == Vector2.ZERO:
 		return
 	var lo := minf(arena_z_range.x, arena_z_range.y) + 1.0
@@ -252,7 +280,8 @@ func _process(delta: float) -> void:
 		return
 	if not is_engaged:
 		for m in Party.alive(get_tree()):
-			if _flat(m.global_position, arena_center) <= arena_radius * 0.75:
+			# Not someone on a floor above or below (the Salt Court has five).
+			if not m.flying and absf(m.global_position.y - arena_center.y) < SAME_FLOOR and _flat(m.global_position, arena_center) <= arena_radius * 0.75:
 				engage()
 				break
 		return
@@ -300,9 +329,9 @@ func desired_velocity() -> Vector3:
 	var p := attack_target()
 	if p == null:
 		return Vector3.ZERO
-	var to := p.global_position - global_position
-	to.y = 0.0
-	if to.length() > reach * 0.9:
+	if _gap_to(p.global_position) > reach * 0.9:
+		var to := way_to(p.global_position) - global_position
+		to.y = 0.0
 		return to.normalized() * move_speed
 	return Vector3.ZERO
 
@@ -349,6 +378,12 @@ func reset_boss() -> void:
 
 func _on_reset() -> void:
 	pass
+
+
+## Also brings back a boss that was beaten or skipped (admin panel, AP5).
+func rise_again() -> void:
+	super.rise_again()
+	reset_boss()
 
 
 func _die() -> void:

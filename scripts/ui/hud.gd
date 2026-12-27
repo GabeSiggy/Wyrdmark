@@ -9,6 +9,10 @@ const SMALL_SLOT_SIZE := 40
 ## Action bar rows, bottom first: the 1-6 rotation row, then the cooldown row (Q R T F G).
 const BAR_ROWS: Array = [[0, 1, 2, 3, 4, 5], [6, 7, 9, 10, 11]]
 const MOVEMENT_SLOT := 8
+## Screen height the bag leaves free: 120 below it, and its border and a little air above.
+const BAG_MARGIN := 160.0
+## Height of the Tally and the action bars under it. Loot and the end-of-run screen stay above.
+const BARS_HEIGHT := 290.0
 
 ## The player hovered a bar slot and its tooltip showed (the tutorial listens).
 signal tooltip_shown
@@ -49,8 +53,6 @@ var _slate_letters: Array[Label] = []
 var _slate_hint: Label
 var _slots: Array[Dictionary] = []
 var _reticle: Label
-var _summary: PanelContainer
-var _summary_text: RichTextLabel
 var _announce: Label
 var _announce_time: float = 0.0
 var _error: Label
@@ -68,7 +70,9 @@ var _loot_text: RichTextLabel
 var _tooltip: PanelContainer
 var _tooltip_text: RichTextLabel
 var _bag: PanelContainer
+var _bag_scroll: ScrollContainer
 var _bag_text: RichTextLabel
+var _loot_until: float = 0.0
 
 
 func _ready() -> void:
@@ -87,7 +91,8 @@ func _ready() -> void:
 	_build_death()
 	_build_loot()
 	_build_bag()
-	_build_summary()
+	compass = TownCompass.new()
+	_root.add_child(compass)
 	add_child(WardrobePanel.new())
 	Game.announced.connect(_on_announce)
 	Game.log_line.connect(_on_log)
@@ -96,6 +101,7 @@ func _ready() -> void:
 func bind(p: Player, show_help: bool = true) -> void:
 	_help.visible = show_help and Settings.data.show_help_on_start
 	player = p
+	compass.player = p
 	combat = p.combat
 	combat.error.connect(_on_error)
 	_build_action_bar()
@@ -156,15 +162,43 @@ func _place(c: Control, anchor: int, offset: Vector2) -> void:
 
 func _layout() -> void:
 	var vp := get_viewport().get_visible_rect().size
+	_fit_scroll(_bag_scroll, _bag_text, vp.y - BAG_MARGIN)
 	for entry in _placed:
 		var c: Control = entry[0]
 		var a: Vector2 = entry[1]
 		var off: Vector2 = entry[2]
+		if c is PanelContainer:
+			# Panels only grow by themselves. Without this a long bag or log leaves an empty box behind.
+			c.reset_size()
 		var pos := vp * a + off
 		# Keep bottom-anchored panels growing upward.
 		if a.y >= 1.0 and c is PanelContainer:
 			pos.y = vp.y + off.y - c.size.y + 0.0
+		# The town compass has the top middle to itself (town-compass spec TC6).
+		if c == _target_panel and compass.visible:
+			pos.y += compass.tuning.target_frame_shift
 		c.position = pos
+
+
+## Puts a long text in a panel with a scroll box, so it can't grow past the screen.
+func _scroll_box(panel: PanelContainer, text: RichTextLabel) -> ScrollContainer:
+	text.scroll_active = false
+	# PASS, so the mouse wheel reaches the scroll box around it.
+	text.mouse_filter = Control.MOUSE_FILTER_PASS
+	# At the end of the list the wheel stops here instead of zooming the camera behind it.
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	panel.mouse_force_pass_scroll_events = false
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(scroll)
+	scroll.add_child(text)
+	return scroll
+
+
+## As tall as its text, up to max_height. The 16 is room for the scroll bar.
+func _fit_scroll(scroll: ScrollContainer, text: RichTextLabel, max_height: float) -> void:
+	var wanted := text.get_combined_minimum_size()
+	scroll.custom_minimum_size = Vector2(wanted.x + 16, minf(wanted.y, max_height))
 
 
 func _bar(color: Color, height: float = 18.0) -> ProgressBar:
@@ -471,7 +505,7 @@ func help_bbcode() -> String:
 	t += _help_table([
 		[k.call(&"toggle_loadout"), "Abilities"], [k.call(&"toggle_bag"), "Bag"],
 		[k.call(&"toggle_recipe_book"), "Recipes"], [k.call(&"toggle_wardrobe"), "Wardrobe"],
-		[k.call(&"toggle_party"), "Party"],
+		[k.call(&"toggle_party"), "Party"], [k.call(&"toggle_results"), "Last results"],
 	])
 	t += "\n[color=#ffd770][b]%s[/b][/color]\n" % combat.class_title.to_upper()
 	var passives: Array[String] = []
@@ -483,7 +517,7 @@ func help_bbcode() -> String:
 		t += "[color=#8a93a6]Passives[/color]  %s\n" % ", ".join(passives)
 	for line in combat.help_notes().split("\n", false):
 		t += "• %s\n" % line
-	t += "\n[color=#8a93a6]Testing: F5 next start (Saltgrave), F7 gear, F8 week, F9 god,\nF10 damage, F11 skip[/color]"
+	t += "\n[color=#8a93a6]%s opens the admin panel (testing)[/color]" % k.call(&"admin_panel")
 	return t
 
 
@@ -521,7 +555,7 @@ func _build_death() -> void:
 
 
 func _build_loot() -> void:
-	_loot = _panel(Vector2(-260, -200), Vector2(520, 0), Control.PRESET_CENTER_BOTTOM)
+	_loot = _panel(Vector2(-260, -BARS_HEIGHT), Vector2(520, 0), Control.PRESET_CENTER_BOTTOM)
 	_loot_text = RichTextLabel.new()
 	_loot_text.bbcode_enabled = true
 	_loot_text.fit_content = true
@@ -531,37 +565,14 @@ func _build_loot() -> void:
 	_loot.visible = false
 
 
-func _build_summary() -> void:
-	_summary = _panel(Vector2(-300, -260), Vector2(600, 0), Control.PRESET_CENTER)
-	_summary_text = RichTextLabel.new()
-	_summary_text.bbcode_enabled = true
-	_summary_text.fit_content = true
-	_summary_text.custom_minimum_size = Vector2(580, 0)
-	_summary_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_summary.add_child(_summary_text)
-	_summary.visible = false
-
-
-## End-of-run screen. Stays up until Esc.
-func show_summary(bbcode: String) -> void:
-	_summary_text.text = bbcode
-	_summary.visible = true
-	_loot.visible = false
-
-
-func summary_visible() -> bool:
-	return _summary.visible
-
-
 func _build_bag() -> void:
 	_bag = _panel(Vector2(-476, -120), Vector2(460, 0), Control.PRESET_BOTTOM_RIGHT)
 	_bag_text = RichTextLabel.new()
 	_bag_text.bbcode_enabled = true
 	_bag_text.fit_content = true
 	_bag_text.custom_minimum_size = Vector2(440, 0)
-	_bag_text.mouse_filter = Control.MOUSE_FILTER_STOP
 	_bag_text.meta_clicked.connect(_on_bag_clicked)
-	_bag.add_child(_bag_text)
+	_bag_scroll = _scroll_box(_bag, _bag_text)
 	_bag.visible = false
 	Game.gear_changed.connect(func() -> void:
 		if _bag.visible:
@@ -583,16 +594,21 @@ func _refresh_bag() -> void:
 	for slot in Game.progression.slots:
 		var w := eq.item_in(slot)
 		lines.append("  [color=#9aa]%s:[/color] [color=%s]%s[/color] %d" % [slot, LootRoller.RARITY_COLORS.get(w.get("rarity", "White"), "#fff"), ShownNames.of(w.get("name", "-")), int(w.get("item_level", 0))])
+		for text: String in [GearItem.rolls_text(w), GearItem.extras_text(w)]:
+			if text != "":
+				lines.append("      " + text)
+	for text in Game.equipment.stats(Game.player_class).summary():
+		lines.append("  " + text)
 	lines.append("")
-	lines.append("[b]Bag[/b]  %d / %d slots   (B closes, click gear to wear it)" % [b.used(), b.slots])
+	lines.append("[b]Bag[/b]  %d / %d slots   (%s closes, click gear to wear it)" % [b.used(), b.slots, Settings.key_for(&"toggle_bag")])
 	if b.items.is_empty():
 		lines.append("[color=#9aa]Empty. Kill bosses in Saltgrave Barrow to fill it.[/color]")
-	var fusion := RuneFusion.new()
 	for i in b.items.size():
 		var it := b.items[i]
 		if it.get("kind") == "gear":
-			var runes := fusion.describe(it)
-			lines.append("[url=equip:%d]%s[/url]%s%s" % [i, LootRoller.describe(it), Game.upgrade_tag(it), "  [color=#7fd3ff](%s)[/color]" % runes if runes != "" else ""])
+			var extras := GearItem.extras_text(it)
+			lines.append("[url=equip:%d]%s[/url]%s%s" % [i, LootRoller.describe(it), Game.upgrade_tag(it), "  " + extras if extras != "" else ""])
+			lines.append("      [color=#9aa]If you wear it:[/color] " + Game.compare_text(it))
 		else:
 			lines.append(LootRoller.describe(it))
 	_bag_text.text = "\n".join(lines)
@@ -603,7 +619,11 @@ func show_loot(bbcode: String, seconds: float = 14.0) -> void:
 	_loot.visible = true
 	if _bag.visible:
 		_refresh_bag()
-	get_tree().create_timer(seconds).timeout.connect(func() -> void: _loot.visible = false)
+	_loot_until = Game.time + seconds
+	get_tree().create_timer(seconds).timeout.connect(func() -> void:
+		# Newer loot restarted the clock: its own timer hides the panel.
+		if Game.time >= _loot_until - 0.05:
+			_loot.visible = false)
 
 
 # ---------------------------------------------------------------- events
@@ -629,9 +649,14 @@ func _on_log(text: String) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"toggle_help"):
 		_help.visible = not _help.visible
-	elif event.is_action_pressed(&"clear_target") and _summary.visible:
-		_summary.visible = false
+	elif event.is_action_pressed(&"clear_target") and _bag.visible:
+		_bag.visible = false
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"toggle_results"):
+		if results_screen.visible:
+			results_screen.close()
+		else:
+			results_screen.show_last()
 	elif event.is_action_pressed(&"toggle_bag"):
 		_bag.visible = not _bag.visible
 		if _bag.visible:
@@ -643,6 +668,8 @@ func _unhandled_input(event: InputEvent) -> void:
 var loadout_screen: LoadoutScreen
 var carving_panel: CarvingPanel
 var recipe_book_panel: RecipeBookPanel
+var results_screen: ResultsScreen
+var compass: TownCompass
 
 
 func _build_windows() -> void:
@@ -669,6 +696,13 @@ func _build_windows() -> void:
 	recipe_book_panel = RecipeBookPanel.new()
 	_root.add_child(recipe_book_panel)
 	recipe_book_panel.setup()
+	results_screen = ResultsScreen.new()
+	_root.add_child(results_screen)
+	results_screen.setup()
+	results_screen.visibility_changed.connect(func() -> void:
+		dim.visible = results_screen.visible
+		if results_screen.visible:
+			_loot.visible = false)
 
 
 func open_carving_bench() -> void:
@@ -744,8 +778,8 @@ func _aura_text(auras: AuraSet, names: Dictionary) -> String:
 			var label: String = names[id]
 			if id in Player.ABSORB_AURAS:
 				label += " %d" % int(auras.value(id))
-			if id == &"grave_chill":
-				label += " x%d" % int(auras.value(id))
+			if id == &"grave_chill" or id == VowEffects.BURNING:
+				label += " x%d" % ceili(auras.value(id))
 			parts.append("%s %ds" % [label, int(ceil(left))] if not is_inf(left) else label)
 	return "  ".join(parts)
 
@@ -759,13 +793,19 @@ const PLAYER_AURAS := {
 	&"unquiet_rest": "SHADE (get healed!)", &"barkskin_ward": "Barkskin Ward", &"rowan_ward": "Rowan Ward",
 	&"bleed": "Bleed", &"rot": "Rot (less healing)", &"sunder": "Sunder (more damage taken)", &"cc_immune": "CC immune",
 	&"rune_shield": "Vow shield", &"storm_mantle": "Storm Mantle", &"bonewhirl": "Bonewhirl",
-	&"walking_grove": "Walking Grove", &"wildwood_stride": "Wildwood Stride",
+	&"dragged_under": "DRAGGED UNDER (a friend can hit the thrall)", &"dazzled": "Dazzled", &"lanternlight": "Lanternlight",
+	&"lantern_leash": "YOU CARRY THE LIGHT", &"wisp_lantern": "Wisp lantern", &"name_stolen": "Name stolen (no targeted heals)",
+	&"curse_cord": "CORD (dash, or let friends cut it!)", &"curse_blow": "BLOW (shield or defensive!)",
+	&"curse_drowning": "DROWNING (leave the pool!)", &"fair_bargain": "Fair Bargain", &"walking_grove": "Walking Grove", &"wildwood_stride": "Wildwood Stride",
+	VowEffects.BURNING: "BURNING (move or get wet!)", VowEffects.EMBER: "Phoenix ember",
+	VowEffects.WINDOW: "The Phoenix stirs", VowEffects.REBORN: "Reborn",
 }
 const ENEMY_AURAS := {
 	&"soaked": "Soaked", &"warded": "Warded", &"shelled": "Shell Up", &"locked_out": "Locked out", &"named": "NAMED",
 	&"rooted": "Rooted", &"taunted": "Taunted", &"frenzy": "FRENZY", &"rended": "Rended",
 	&"curse_of_the_grave": "Curse of the Grave", &"hawthorn_hex": "Hawthorn Hex", &"squall_hex": "Squall Hex",
 	&"weakened": "Weakened", &"slowed": "Slowed", &"grave_mark": "Marked",
+	&"briar_ward": "BRIAR WARD (hit it up close)", &"flickering": "Flickering",
 }
 
 
@@ -878,7 +918,12 @@ func _update_bar() -> void:
 		shade.position = Vector2(0, sz * (1.0 - frac))
 		(s["cd"] as Label).text = text
 		var sb := s["style"] as StyleBoxFlat
-		var usable := combat.can_afford(a)
+		var taken := HollowSpells.is_locked(player.auras, i)
+		if taken:
+			shade.size = Vector2(sz, sz)
+			shade.position = Vector2.ZERO
+			(s["cd"] as Label).text = "X"
+		var usable := combat.can_afford(a) and not taken
 		if a.is_spender() and combat.slate.is_empty():
 			usable = false
 		sb.border_color = AbilityIcon.tint(a) if usable else Color(0.3, 0.3, 0.35)
@@ -909,7 +954,7 @@ func _update_meter() -> void:
 	lines.append("Damage: %d   DPS: %d" % [int(combat.meter_total), int(combat.meter_dps())])
 	lines.append_array(combat.meter_lines())
 	lines.append("Targeting: " + player.targeting.mode_name())
-	lines.append("Gear (F7): " + Game.gear_label(combat.tuning))
+	lines.append("Gear: " + Game.gear_label(combat.tuning))
 	lines.append("Gear score: %.1f" % Game.gear_score())
 	var flags: Array[String] = []
 	if Game.debug_god_mode:
@@ -918,6 +963,10 @@ func _update_meter() -> void:
 		flags.append("DAMAGE x%d" % int(Game.debug_damage_multiplier))
 	if Game.debug_one_shot:
 		flags.append("ONE-SHOT")
+	if Game.debug_no_cooldowns:
+		flags.append("NO COOLDOWNS")
+	if player.flying:
+		flags.append("FLYING")
 	if not flags.is_empty():
 		lines.append(" ".join(flags))
 	_meter.text = "\n".join(lines)

@@ -70,6 +70,17 @@ The old flat-coloured low-poly look is gone.
 - **E23 No flat glow.** Fires, coals and candles use the fire shader and a warm light. Coloured magic glow is kept for runes, class effects and warnings.
 - **E24 Judge it in the real renderer.** Pictures for review come from Forward+ (Godot's full renderer), never from the simple one.
 
+### Running smoothly
+
+Added 2026-12-26, after measuring what a frame draws. A **triangle** is the smallest piece of a 3D shape. A **draw call** is one order from the processor to the graphics card. Fewer of both is faster. Nothing here should be visible.
+
+- **E25 Costs can be measured.** GIVEN any level, WHEN the `perf` test runs (see *How it is checked*), THEN it prints the triangles, draw calls and memory at the spots in `tests/perf_spots.json`, and can say what one part costs.
+- **E26 Lamps rest.** GIVEN a lamp with nothing moving in its light, THEN its shadows are drawn once and kept. So a scenery shader never uses `TIME` in the same file as `discard` (Godot then thinks the shape moves), and cloth and leaves cast shadows from the sun only.
+- **E27 Blocks.** GIVEN a Sculpt with more than 6,000 triangles that casts shadows, THEN it is cut into blocks of 22 metres, so the camera and each shadow only draw the blocks they reach.
+- **E28 Walls hide.** GIVEN a scanned wall higher than 3.5 metres, THEN what stands behind it isn't drawn. The broken top of a wall doesn't count, because you can see past it.
+- **E29 Plain far away.** GIVEN a scanned wall or pebbles further than 26 metres from the camera, THEN a version with fewer triangles is shown.
+- **E30 Simple shadows.** GIVEN scenery made in code with more than 400 triangles, THEN one plain copy without materials casts its shadow, at most 4 cm off. The copies are made on other processor cores after the level opens, so they add almost nothing to loading; until one is ready, the scenery casts its own shadow. Loose coins cast none.
+
 ### Places
 
 - **E10 Hawmoor.** GIVEN a player arrives, THEN they can see the harbour, the Oathtree and the Portal Circle's glow from the quay, and every shop and bench is a different shape you can recognise.
@@ -78,8 +89,10 @@ The old flat-coloured low-poly look is gone.
 - **E13 Saltgrave Barrow.** GIVEN the seven areas, THEN each has its own colours and landmark, so a player can say where they are from one look.
 - **E18 Six ways in** (2026-12-25). GIVEN any of the barrow's six starting spots, THEN it has its own landmark and light, and only that spot's areas are built, so the other five cost nothing.
 - **E19 Mountains** (Gabriel, 2026-12-25: "more detail"). GIVEN a far mountain, THEN it is a range and not a cone: jagged crests, shoulders, gullies and ridges, dark rock on steep faces, snow by height and slope, and woods at its foot where the land is green.
+- **E25 Cairnmoor.** GIVEN a player arrives on the Hubward Road, THEN they see the Vow Stone on its hill in the north, the Shieling ahead, the sea in the east and the hills in the west. Each of the five spots can be told apart from one look. A ring of white stones shows how far a cairn's shelter reaches.
+- **E26 The moor's weather shows.** GIVEN a squall starts or ends, THEN sky, light and air blend to the storm or back within a few seconds. GIVEN the Shieling is lost, THEN its roof is burnt rafters and fire until the next raid begins.
 - **E14 Readable bog ground.** GIVEN a bog, THEN peat is dark brown, pools are dark water with reeds, and stone is pale flagstones.
-- **E15 Wispmire walk-through.** GIVEN the Wispmire portal in Runewick, WHEN a player walks in, THEN they can walk the whole route, from the Mirefoot to the Court Under the Hill, with bog ground and fog working and no enemies. A portal at each end leads home. \[Guess: sizes are a first try and may change when the fights are built.\]
+- **E15 Wispmire walk-through.** GIVEN the Wispmire portal in Runewick, WHEN a player walks in, THEN they can walk the whole route, from the Mirefoot to the Court Under the Hill, with bog ground and fog working. Its enemies and bosses are in since 2026-12-26 (Wispmire spec, WT3 to WT8). A portal at each end leads home. \[Guess: sizes are a first try and may change when the fights are built.\]
 
 ## Quality bar
 
@@ -94,6 +107,8 @@ Gabriel, Dec 25, 2026: aim for a "Triple I" game (a top-end indie) with "polishe
 ## How it is checked
 
 - `bash tests/check.sh scenery-runewick scenery-yard scenery-barrow scenery-bog scenery-hollow` checks E1 to E4, E6 and E9 in each level.
+- `unit` checks E26, E27 and E30.
+- What a place costs (E25), on a computer with a graphics card or with `xvfb-run -a` in front: `godot --path . --rendering-driver vulkan res://scenes/runewick.tscn -- --autotest=perf`. Add `--compare` to see what the sun, lamps, people and scenery each cost, `--party=5` for a full party, `--quality=0` for Low.
 - By eye: every boss room and the busiest floors with one warning of each colour on them.
 - `unit` checks that the setting saves and that the pen draws what it says.
 - Looks are checked by eye: `verify-wyrdmark` explains how to take the pictures and how to draw test warnings on the floors.
@@ -119,8 +134,9 @@ Dec 25, 2026. Checked against the design review and level design checklists of [
 - **ET4** Saltgrave Barrow. (E4, E5, E13) *Built.*
 - **ET5** Bog Yard and Wispmire walk-through. (E14, E15) *Built.*
 - **ET9** Every place redone with photo scans. (E2, E9, E17, E20 to E24) *Built.*
+- **ET10** Running smoothly. (E25 to E30) *Built.*
 - **ET6** Gabriel's tweaks after the first look.
-- **ET7** Cairnmoor.
+- **ET7** Cairnmoor. (E25, E26) *Built with plain stand-ins; art request `cairnmoor`.*
 - **ET8** Sounds of each place: gulls, waves, wind, drips.
 
 ## Open questions for Gabriel
@@ -129,6 +145,6 @@ Dec 25, 2026. Checked against the design review and level design checklists of [
 - [ ] Runewick is always dusk with northern lights. Keep it, or should it be daytime?
 - [ ] The barrow is open to the sky, so the camera never bumps into a roof. Would you rather have a closed, darker barrow with a camera that zooms in?
 - [x] Is the low-poly look right? **Gabriel, 2026-12-25: no, semi-realistic.** Built with free scans.
-- [ ] Wispmire Hollow is open to walk through. Keep it open, or close it until its fights exist?
+- [x] Wispmire Hollow is open to walk through. Keep it open, or close it until its fights exist? **Its fights exist since 2026-12-26, so it stays open.**
 - [ ] Is Cairnmoor next, or sounds, or more detail in one place you like?
 - [ ] How does it run on your gaming PC? It was only tested without a real graphics card.

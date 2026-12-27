@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/bosses/boss_data.gd" id="1_boss"]
+
+[resource]
+script = ExtResource("1_boss")
+id = &"senan"
+display_name = "Senan the Drainwarden"
+max_health = 170000.0
+body_color = Color(0.33, 0.39, 0.36, 1)
+body_height = 9.0
+body_radius = 2.6
+hidden_warnings = Array[StringName]([&"key"])
+values = {
+"air_damage": 60.0,
+"air_growth": 30.0,
+"air_ignite_damage": 2600.0,
+"air_safe_seconds": 30.0,
+"both_gates_at": 0.35,
+"both_gates_hold": 15.0,
+"both_gates_rise": 6.0,
+"both_gates_sides": 1,
+"dwellers": 0,
+"first_key": [6.0, 10.0],
+"first_plug": [18.0, 28.0],
+"high_water": 0.75,
+"key_angle": 120.0,
+"key_cast": 2.2,
+"key_damage": 3600.0,
+"key_every": [12.0, 18.0],
+"key_range": 12.0,
+"melee_damage": 480.0,
+"melee_interval": 2.6,
+"move_speed": 2.5,
+"plate_radius": 1.5,
+"plate_stays_down": 8.0,
+"plug_cast": 4.0,
+"plug_damage": 3600.0,
+"plug_every": [30.0, 42.0],
+"plug_pull_speed": 11.0,
+"plug_pull_seconds": 1.6,
+"plug_stun": 5.0,
+"reach": 6.0,
+"refill_seconds": 4.0,
+"stunned_damage_bonus": 0.3,
+"water_slow": 0.2,
+"water_swap_seconds": 5.0,
+"wheel_lockout": 20.0,
+"wheel_seconds": 2.0
+}
+variants = {
+2: {
+"air_safe_seconds": 20.0,
+"both_gates_sides": 2,
+"plate_stays_down": 0.4
+},
+3: {
+"air_safe_seconds": 20.0,
+"both_gates_sides": 2,
+"dwellers": 2,
+"plate_stays_down": 0.4
+},
+4: {
+"air_safe_seconds": 20.0,
+"both_gates_sides": 2,
+"dwellers": 3,
+"plate_stays_down": 0.4
+},
+5: {
+"air_safe_seconds": 20.0,
+"both_gates_sides": 2,
+"dwellers": 4,
+"plate_stays_down": 0.4
+}
+}

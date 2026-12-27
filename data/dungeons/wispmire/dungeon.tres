@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DungeonData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dungeon/dungeon_data.gd" id="1_dungeon"]
+
+[resource]
+script = ExtResource("1_dungeon")
+display_name = "Wispmire Hollow"
+trash_health_multiplier = 1.4
+starts = Array[Dictionary]([{
+"id": &"mirefoot",
+"name": "The Mirefoot",
+"line": "Fog closes behind you. One warm light waits on the causeway.",
+"min_party": 1,
+"max_party": 5,
+"extra_seconds": 0.0
+}])
+member_swaps = {
+"wisp_swarm": ["will_o_wisp"],
+"will_o_wisp": ["wisp_swarm"]
+}
+spawn_jitter_metres = 0.8

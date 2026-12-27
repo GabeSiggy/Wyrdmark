@@ -29,7 +29,7 @@ var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	_rng.randomize()
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	MousePointer.show(get_viewport())
 	options = Cosmetics.options
 	if Cosmetics.edit_mode:
 		look = CharacterLook.from_save(Cosmetics.look.to_save())

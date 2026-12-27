@@ -261,9 +261,9 @@ func _cache_item(slot: String, tier: int, rng: RandomNumberGenerator) -> Diction
 				if String(slots[k]) == slot:
 					names.append(String(items[k]))
 	var item_name := ("Wyrd-touched " + slot) if names.is_empty() else names[rng.randi_range(0, names.size() - 1)]
-	var stats := LootRoller.roll_stats(loot_table, rng) if loot_table != null else ""
-	return {"kind": "gear", "name": item_name, "rarity": tuning.cache_rarity_by_tier[mini(tier, tuning.cache_rarity_by_tier.size() - 1)],
-		"slot": slot, "item_level": tuning.cache_item_level_by_tier[tier], "stats": stats}
+	var rarity := tuning.cache_rarity_by_tier[mini(tier, tuning.cache_rarity_by_tier.size() - 1)]
+	var weights: Dictionary = loot_table.stat_weights if loot_table != null else {}
+	return GearItem.create(item_name, slot, rarity, tuning.cache_item_level_by_tier[tier], weights, rng)
 
 
 # ---------------------------------------------------------------- saving
@@ -284,4 +284,6 @@ func load_from(d: Dictionary) -> void:
 		paid.append(String(p))
 	wyrd_points = float(d.get("wyrd_points", 0.0))
 	cache = d.get("cache", {})
+	for option: Variant in cache.get("options", []):
+		GearItem.bring_up_to_date(option)
 	debug_week_offset = int(d.get("debug_week_offset", 0))

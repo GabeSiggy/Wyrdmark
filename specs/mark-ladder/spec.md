@@ -56,7 +56,7 @@ The par timer starts when the run starts, like the clear timer. Each death adds 
 | Under par (25:00) | +1 |
 | Over par | +0, no change \[Guess: Mythic+ lowers the key by 1; we don't, so friends never lose progress\] |
 
-Testing keys (F9 god mode, F10 damage, F11 skip) make a run **untimed**: it can't upgrade, same as Low Tide.
+The admin panel (`specs/admin-panel`: god mode, damage, skipping and more) makes a run **untimed**: it can't upgrade, same as Low Tide.
 
 ### Affixes
 
@@ -95,12 +95,12 @@ Everything that was "Hard only" now means "Mark 1 or higher".
 
 | Loot rule | Normal | Mark 1 | Each Mark above 1 |
 | --- | --- | --- | --- |
-| Item level | base (100) | +5 | +2 more \[Guess\] |
+| Item level, on top of the rarity's own (gearing spec R17) | +0 | +0, but rarity is a step up | +2 more \[Guess\] |
 | Rarity odds | as listed | one step up (as Hard did) | same as Mark 1 |
 | Cyan weapon | no | 0.1% of Hrafnkel's gear drops | same \[Guess\] |
 | Clear streak (gearing spec R15.1) | no | counts | counts |
 
-So Mark 10 drops item level 123.
+So a Purple is item level 110 at Mark 1 and 128 at Mark 10.
 
 ### Hard mode's boss extras
 
@@ -122,7 +122,7 @@ The Saltgrave spec lists "Hard extras" per boss (Brannoc's Undertow pulls piles,
 - **L12 Runeburst.** GIVEN Runeburst, WHEN a trash enemy dies, THEN a circle telegraph appears at its feet and damages any player inside when it bursts. Summoned adds never set it off [Guess].
 - **L13 Wyrdfall.** GIVEN Wyrdfall and a player in combat, WHEN the interval passes, THEN a circle telegraph appears under that player and damages them if they are still inside when it strikes.
 - **L14 Downpour.** GIVEN Downpour and a player in combat, WHEN the interval passes, THEN every living enemy near the player and the player are Soaked.
-- **L15 Loot by Mark.** GIVEN a boss dies at Mark N ≥ 1, WHEN gear rolls, THEN the item level is base + 5 + 2 × (N − 1), rarity moves one step up, and Hrafnkel can drop the Cyan weapon. GIVEN Normal, THEN none of that applies.
+- **L15 Loot by Mark.** GIVEN a boss dies at Mark N ≥ 1, WHEN gear rolls, THEN the item level is the rarity's level + 2 × (N − 1), rarity moves one step up, and Hrafnkel can drop the Cyan weapon. GIVEN Normal, THEN none of that applies.
 - **L16 Result hooks.** GIVEN a run ends, WHEN the result is known, THEN `Game.run_finished(dungeon_id, mark, timed, upgrade)` fires, a Mark 1+ clear counts toward the clear streak, and the best timed Mark is saved per dungeon.
 - **L17 End screen.** GIVEN a Mark run ends, WHEN the end-of-run screen shows, THEN it lists the Mark, the affixes, the time against par, and the upgrade (or "over time").
 

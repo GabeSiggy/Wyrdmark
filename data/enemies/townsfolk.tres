@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"townsfolk"
+display_name = "Townsfolk"
+family = "Townsfolk"
+brain = &"townsfolk"
+max_health = 9000.0
+move_speed = 4.2
+attack_range = 2.2
+attack_damage = 80.0
+attack_interval = 2.2
+aggro_radius = 0.0
+body_color = Color(0.34, 0.4, 0.44, 1)
+body_height = 1.8
+body_radius = 0.4
+special = &"none"
+special_interval = 999.0

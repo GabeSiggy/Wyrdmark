@@ -17,6 +17,13 @@ extends Resource
 @export var gear_tier_names: Array[String] = ["White", "Green", "Blue", "Purple", "Best in slot"]
 @export var gear_tier_power: Array[float] = [0.5, 0.6, 0.75, 0.9, 1.0]
 
+@export_group("Admin panel")
+## Free fly: metres a second at speed x1, and what the speed buttons multiply it by.
+@export var fly_speed: float = 14.0
+@export var fly_speeds: Array[float] = [1.0, 3.0, 8.0]
+## How far "Kill everything near me" and "Bring back enemies near me" reach, in metres.
+@export var admin_reach: float = 40.0
+
 @export_group("Stormcaller")
 @export var max_health: float = 10000.0
 @export var max_mana: float = 200.0
@@ -39,6 +46,10 @@ extends Resource
 ## An enemy that walks but gets nowhere for this many seconds is lifted this many metres, to free it.
 @export var unstick_patience: float = 0.5
 @export var unstick_lift: float = 0.1
+## In a level with a walk map, a chasing enemy looks for its way again after this many seconds, or
+## when its target has moved this many metres. [Guess]
+@export var repath_seconds: float = 0.4
+@export var repath_metres: float = 1.5
 ## Arcs reach Soaked enemies this close to the target ("next to it"). [Guess]
 @export var chain_radius: float = 6.0
 ## How lightning spreads. Arc to Soaked: any lightning hit may arc TO Soaked enemies near the target.
@@ -50,8 +61,8 @@ extends Resource
 @export var maelstrom_max_arcs: int = 4
 @export var water_seconds_to_soak: float = 2.0
 ## Water douses fire (dungeon spec D25): becoming Soaked removes these auras, and they can't be
-## applied while Soaked. Burning is the Phoenix rune's stack; future fire debuffs go here too.
-@export var fire_auras: Array[StringName] = [&"burning"]
+## applied while Soaked. Both come from the Phoenix bargain; future fire debuffs go here too.
+@export var fire_auras: Array[StringName] = [&"burning", &"phoenix_ember"]
 
 @export_group("Call the Thunderhead (Slate spender)")
 @export var spark_strike_damage: float = 1200.0

@@ -11,8 +11,10 @@ const TRAINING_YARD := "res://scenes/training_yard.tscn"
 const SALTGRAVE := "res://scenes/saltgrave_barrow.tscn"
 ## Test room for Wispmire Hollow's bog rules (WT1).
 const BOG_YARD := "res://scenes/bog_yard.tscn"
-## Wispmire Hollow's route to walk through, no enemies yet (environment-art spec E15).
+## Dungeon 2, Wispmire Hollow (specs/wispmire-hollow).
 const WISPMIRE := "res://scenes/wispmire_hollow.tscn"
+## Saltgrave as a mega dungeon (specs/salt-court), first playable version.
+const SALT_COURT := "res://scenes/salt_court.tscn"
 ## The hub town (specs/hub-town): every session starts here and every run ends here.
 const RUNEWICK := "res://scenes/runewick.tscn"
 const CAIRNMOOR := "res://scenes/cairnmoor.tscn"
@@ -26,6 +28,8 @@ var player_class: StringName = &"stormcaller"
 
 ## 1 to 3. Solo it stays 1; online, Net sets it to the number of players (spec N3).
 var party_size: int = 1
+## Playtesting alone: enemy groups come as big as for this many players (0 = as many as you are).
+var pretend_party: int = 0
 ## The Mark of this run (mark ladder spec): 0 = Normal, 1 to 10 = Mark 1 to Mark 10. Replaces Hard mode.
 var mark: int = 0
 ## The Mark picked at the Training Yard's Mark Stone (saved).
@@ -38,6 +42,8 @@ var debug_god_mode: bool = false
 var debug_damage_multiplier: float = 1.0
 ## Testing switch (F10, third press): any hit from the player kills the enemy or boss outright.
 var debug_one_shot: bool = false
+## Testing switch: abilities are ready again at once (the global cooldown stays).
+var debug_no_cooldowns: bool = false
 ## F7 testing switch. -1 = Worn gear (your real gear score, the default); 0 and up = an index into
 ## CombatTuning.gear_tier_names (White ... Best in slot). Autotests start at Best in slot.
 const WORN_GEAR := -1
@@ -137,7 +143,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--autotest="):
 			# Most autotests play in the Training Yard, so they start there unless they name a scene.
-			if not arg.trim_prefix("--autotest=") in ["hub", "characters", "scenery"]:
+			if not arg.trim_prefix("--autotest=") in ["hub", "characters", "scenery", "perf"]:
 				_autotest_in_yard.call_deferred()
 			var script := load("res://tests/autotest_%s.gd" % arg.trim_prefix("--autotest=")) as GDScript
 			if script == null or not script.can_instantiate():
@@ -160,7 +166,9 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"debug_gear"):
+	if event.is_action_pressed(&"admin_panel"):
+		AdminPanel.show_in(get_tree())
+	elif event.is_action_pressed(&"debug_gear"):
 		var t := load("res://data/tuning/combat_tuning.tres") as CombatTuning
 		gear_tier += 1
 		if gear_tier >= t.gear_tier_names.size():
@@ -183,6 +191,12 @@ func gear_power(t: CombatTuning) -> float:
 	if gear_tier < 0:
 		return equipment.power()
 	return t.gear_tier_power[clampi(gear_tier, 0, t.gear_tier_power.size() - 1)]
+
+
+## Stats, enchants and vows of worn gear. The F7 testing tiers stand for finished gear, so they add
+## nothing on top (gearing spec R18.5).
+func gear_stats(for_class: StringName) -> GearStats:
+	return equipment.stats(for_class) if gear_tier < 0 else GearStats.new()
 
 
 func gear_label(t: CombatTuning) -> String:
@@ -211,6 +225,17 @@ func equip_from_bag(index: int) -> bool:
 func upgrade_tag(item: Dictionary) -> String:
 	var up := equipment.upgrade_amount(item)
 	return " [color=#6f6]▲ +%d[/color]" % up if up > 0 else ""
+
+
+## R22.2: how a piece compares with what you wear in its slot, or "".
+func compare_text(item: Dictionary) -> String:
+	return GearStats.difference_text(item, equipment.item_in(String(item.get("slot", ""))))
+
+
+## Call after an enchant or vow changed: saves, and updates fights if the piece is worn.
+func gear_changed_by_hand() -> void:
+	save_progress()
+	gear_changed.emit()
 
 
 ## WG6.2: a boss died this run.
@@ -278,7 +303,7 @@ func switch_class(c: StringName) -> void:
 		return
 	player_class = c
 	save_progress()
-	change_level(Net.current_scene_path(), 0)
+	change_level(Net.current_scene_path(), 0, forced_start)
 
 
 ## F10 cycles: normal damage, then x5, then one-shot (every hit kills), then back to normal.
@@ -420,9 +445,18 @@ func go_to_wispmire() -> void:
 	change_level(WISPMIRE, 0)
 
 
+func go_to_salt_court() -> void:
+	change_level(SALT_COURT, 0)
+
+
 ## p_mark 0 = Normal, 1+ = that Mark. Picks this week's affixes for the Mark.
 func go_to_dungeon(p_mark: int) -> void:
 	change_level(SALTGRAVE, clampi(p_mark, 0, ladder.max_mark))
+
+
+## How many players the enemy groups are made for. Health and damage always follow the real party.
+func group_size() -> int:
+	return pretend_party if pretend_party > 0 and not Net.is_online() else party_size
 
 
 ## The one way to change scene (online co-op spec N8). Offline it just loads the scene. On the
@@ -441,6 +475,8 @@ func change_level(path: String, p_mark: int = -1, start: StringName = &"") -> bo
 	if p_mark >= 0:
 		mark = p_mark
 		active_affixes = _forced_affixes.duplicate() if not _forced_affixes.is_empty() else ladder.affixes_for(mark, current_week())
+	if path != SALT_COURT:
+		pretend_party = 0
 	level_seed = randi()
 	forced_start = start if start != &"" else _command_line_start
 	Net.broadcast_level(path)
@@ -605,7 +641,7 @@ func give_test_rune_kit() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	var table := load("res://data/runes/rune_table.tres") as RuneTable
-	var piece := {"kind": "gear", "name": "Test Vow Bracers", "rarity": "Green", "slot": "Wrists", "item_level": 100, "stats": ""}
+	var piece := {"kind": "gear", "name": "Test Vow Bracers", "rarity": "Green", "slot": "Wrists", "item_level": 100, "rolls": {}}
 	var ok := bag.add(piece)
 	for i in 4:
 		var r: String = table.runes[rng.randi_range(0, table.runes.size() - 1)]["name"]

@@ -103,6 +103,12 @@ func _build(kind: StringName, info: Dictionary) -> Node3D:
 			return g
 		&"wreckage":
 			return Wreckage.new()
+		&"bog_patch":
+			return BogPatch.from_info(info)
+		&"wisp_lantern":
+			return WispLantern.new()
+		&"lantern_bearer":
+			return LanternBearer.new()
 	return null
 
 

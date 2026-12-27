@@ -28,12 +28,15 @@ Run the tests for what you changed while you work, and everything once before th
 | Hub, shops, weekly goals | `hub weekly` |
 | Character select, or what gets saved | `unit characters cosmetics` |
 | Loadouts, runes, recipes | `builds` |
-| Cairnmoor or Wispmire | `moor`, `bog` |
+| Gear stats, enchants, vows | `unit gear-stormcaller gear-knight gear-seer hub weekly` |
+| Cairnmoor | `moor` |
+| Wispmire's rules, enemies or bosses | `bog bog-moves bog-moves-three hollow hollow-five` and `coop-bog` |
 | How a place looks (`scripts/scenery/`, `data/scenery/`) | `scenery-runewick scenery-yard scenery-barrow scenery-bog scenery-hollow`, then take pictures |
+| Anything that could make the game slower | `--autotest=perf` before and after (environment-art E25) |
 | Settings, controls, tutorial, character looks | `settings controls tutorial cosmetics` |
 | Boss models, `tools/blender/{brannoc,morrigh,hrafnkel}.py` | `bosses models dungeon coop-duo` |
 | Player models, `tools/blender/heroes.py`, `*_body.py`, `weapons.py`, `figure.py`, `data/weapons/` | `heroes-knight heroes-seer heroes-stormcaller cosmetics models` |
-| Anything in `scripts/net/`, or anything friends should see | `coop-duo coop-full coop-boss coop-moor coop-exit` |
+| Anything in `scripts/net/`, or anything friends should see | `coop-duo coop-full coop-boss coop-moor coop-exit coop-slow` |
 | A boss move that only exists in groups | `group-moves coop-boss` |
 
 ## Look at it

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="LootTable" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dungeon/loot_table.gd" id="1_loot"]
+
+[resource]
+script = ExtResource("1_loot")
+dungeon_material = "Wisp-Amber"
+bosses = {
+"fiachra": {
+"favored_runes": ["Earth", "Stamina"],
+"items": ["Torc-Bound Girdle", "Peat-Tanned Leggings", "Bog King's Staff"],
+"rarity": {"Blue": 0.7, "Purple": 0.3},
+"recipe": "Enchant Weapon: Unearthed Spark",
+"slots": ["Waist", "Legs", "Weapon"]
+},
+"lanthorn": {
+"favored_runes": ["Haste", "Crit"],
+"items": ["Wisplight Mantle", "Lanthorn Grips", "Mirestrider Boots"],
+"rarity": {"Blue": 0.5, "Green": 0.5},
+"recipe": "Enchant Hands: Wispcatcher",
+"slots": ["Shoulders", "Hands", "Feet"]
+},
+"siofra": {
+"favored_runes": ["Mastery", "Fire"],
+"items": ["Glamour-Veil Circlet", "Hollow Court Hauberk", "Queen's Bargain"],
+"rarity": {"Blue": 0.5, "Purple": 0.5},
+"recipe": "Enchant Chest: Moonbreak",
+"slots": ["Head", "Chest", "Weapon"]
+}
+}

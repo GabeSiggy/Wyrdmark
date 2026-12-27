@@ -18,6 +18,12 @@ func _ready() -> void:
 	bench.position = Vector3(12, 0, 14)
 	bench.rotation.y = -PI / 2.0
 	_build_weekly_board()
+	# Compare the hit looks (combat look spec CL23).
+	var trial := HitTrial.new()
+	trial.name = "HitTrial"
+	add_child(trial)
+	trial.position = Vector3(23.5, 0, 2)
+	trial.rotation.y = -PI * 0.5
 	player = Player.new()
 	player.name = "Player"
 	add_child(player)
@@ -104,12 +110,19 @@ func _build_portals() -> void:
 	add_child(stone)
 	stone.position = Vector3(12.5, 0, 22)
 	# Test room for dungeon 2's bog rules (Wispmire spec WT1).
-	var bog := Portal.new()
-	bog.destination = &"bog_yard"
-	bog.title = "Bog Yard (Wispmire test)"
-	bog.color = Color(0.55, 0.8, 0.45)
-	add_child(bog)
-	bog.position = Vector3(22, 0, 18)
+	if ResourceLoader.exists(Game.BOG_YARD):
+		var bog := Portal.new()
+		bog.destination = &"bog_yard"
+		bog.title = "Bog Yard (Wispmire test)"
+		bog.color = Color(0.55, 0.8, 0.45)
+		add_child(bog)
+		bog.position = Vector3(22, 0, 18)
+	var court := Portal.new()
+	court.destination = &"salt_court"
+	court.title = "The Salt Court (test)"
+	court.color = Color(0.35, 0.9, 0.8)
+	add_child(court)
+	court.position = Vector3(-22, 0, 18)
 	var home := Portal.new()
 	home.destination = &"runewick"
 	home.title = "Return to Hawmoor"

@@ -109,8 +109,36 @@ func print_packs() -> void:
 	print("packs: ", hash(names), " (", names.size(), " enemies)")
 
 
+## N1: a real click on Host and then Space (jump), with the Party window open, must not end the party.
+func press_host_and_jump() -> void:
+	Net._panel.call(&"toggle")
+	await wait(0.2)
+	var at: Vector2 = Net._panel._host.get_global_rect().get_center()
+	for down: bool in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = down
+		click.position = at
+		get_viewport().push_input(click, true)
+	for down: bool in [true, false]:
+		var space := InputEventKey.new()
+		space.keycode = KEY_SPACE
+		space.physical_keycode = KEY_SPACE
+		space.pressed = down
+		get_viewport().push_input(space, true)
+	await wait(0.5)
+	check(Net.is_host() and Net.roster.size() == 2, "N1 Host and then Space with the Party window open keeps the party together")
+	var esc := InputEventKey.new()
+	esc.keycode = KEY_ESCAPE
+	esc.physical_keycode = KEY_ESCAPE
+	esc.pressed = true
+	get_viewport().push_input(esc, true)
+	check(not Net._panel._window.visible and not Settings.is_menu_open(), "N1 Esc closes the Party window, not opens the menu")
+
+
 func run_host() -> void:
 	check(await wait_until(func() -> bool: return Net.roster.size() >= 2, 20.0), "N2 a friend joined")
+	await press_host_and_jump()
 	check(Game.party_size == 2, "N3 party size is 2 on the host")
 	await wait(1.0)
 	Game.go_to_dungeon(0)
@@ -126,6 +154,9 @@ func run_host() -> void:
 	check(await wait_until(rp_ready, 15.0), "N9 the friend's character appears and moves on the host")
 	send_clock()
 	var rp := Net.remote_player(friend_peer)
+	# R24.1: the friend wears Stamina and Might. Their own game does the sums, and the host sees the result.
+	check(await wait_until(func() -> bool: return rp.max_health > rp.tuning.max_health * 1.2, 15.0), "R24.1 the host sees the friend's health from worn gear (%d)" % rp.max_health)
+	check(rp.gear.points.is_empty(), "R24.1 the host adds no gear of its own to the friend")
 	# N17: the friend's character makes the motion of the ability they used.
 	check(await wait_until(func() -> bool: return rp.model.current_pose == &"slam", 15.0), "N17 the friend's strike shows on the host")
 	# N12: the friend hits enemy 1; the real enemy loses health here.
@@ -183,6 +214,10 @@ func run_friend() -> void:
 	_arrived_at = Time.get_unix_time_from_system()
 	print_packs()
 	var p := Net.local_player()
+	for slot in Game.progression.slots:
+		Game.equipment.wear({"kind": "gear", "name": "Test", "rarity": "Cyan", "slot": slot, "item_level": 115, "rolls": {"Stamina": 125.0, "Might": 125.0}})
+	Game.gear_tier = Game.WORN_GEAR
+	Game.gear_changed.emit()
 	var run := get_tree().get_first_node_in_group(&"dungeon_run") as DungeonRun
 	var bag_before := Game.bag.used()
 	var loot_before := run.run_loot.size()
@@ -197,6 +232,7 @@ func run_friend() -> void:
 	strike.targeting = AbilityData.Targeting.GROUND
 	p.model.use_ability(strike)
 	var before := e.max_health
+	check(p.gear.stat("Stamina") >= 1000.0 and p.gear.power_bonus() > 0.15, "R24.1 the friend's worn gear counts on their machine")
 	p.combat.deal_damage(e, 1000.0, &"lightning", null, "Coop test bolt")
 	# The host's snapshot must confirm the hit (copy health comes from the host).
 	await wait(1.5)

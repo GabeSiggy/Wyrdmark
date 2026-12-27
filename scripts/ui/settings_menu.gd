@@ -24,6 +24,7 @@ var _hub_button: Button
 var _hub_confirming: bool = false
 var _character_button: Button
 var _abilities_button: Button
+var _admin_button: Button
 var _character_confirming: bool = false
 
 
@@ -107,6 +108,8 @@ func _build() -> void:
 	buttons.add_child(_abilities_button)
 	_character_button = _button("Change character", _on_character_pressed)
 	buttons.add_child(_character_button)
+	_admin_button = _button("Admin panel", _on_admin_pressed)
+	buttons.add_child(_admin_button)
 	var quit := _button("Quit game", Net.quit_game)
 	buttons.add_child(quit)
 
@@ -119,11 +122,17 @@ func _refresh_hub_button() -> void:
 	_hub_button.visible = has_player and Net.current_scene_path() != Game.RUNEWICK
 	_character_button.visible = has_player
 	_abilities_button.visible = has_player
+	_admin_button.visible = has_player
 	_character_button.text = "Click again to leave" if _character_confirming else "Change character"
 	if _hub_confirming:
 		_hub_button.text = "Click again to leave"
 	else:
 		_hub_button.text = "Leave party, exit to hub" if Net.is_client() else "Exit to hub"
+
+
+func _on_admin_pressed() -> void:
+	Settings.close_menu()
+	AdminPanel.show_in(get_tree())
 
 
 ## The way in for a controller, which has no button of its own for the ability screen.
@@ -274,9 +283,13 @@ func _build_general() -> void:
 	_check(page, "Invert mouse up and down", func() -> bool: return d.invert_mouse_y, func(on: bool) -> void: d.invert_mouse_y = on)
 	_check(page, "Fullscreen", func() -> bool: return d.fullscreen, func(on: bool) -> void: d.fullscreen = on)
 	_check(page, "V-Sync (smoother, caps frame rate to the screen)", func() -> bool: return d.vsync, func(on: bool) -> void: d.vsync = on)
+	_options(page, "Graphics quality (lower is faster)", Graphics.titles(), func() -> int: return d.graphics, func(i: int) -> void: d.graphics = i)
 	_check(page, "Extra scenery: grass, mist, light beams and soft shading (turn off on a slow laptop)", func() -> bool: return d.extra_scenery, func(on: bool) -> void: d.extra_scenery = on)
 	_check(page, "Show frame rate (FPS) in the corner", func() -> bool: return d.show_fps, func(on: bool) -> void: d.show_fps = on)
+	_check(page, "Show the compass in town", func() -> bool: return d.show_compass, func(on: bool) -> void: d.show_compass = on)
 	_check(page, "Show the controls panel (%s) when a level starts" % Settings.key_for(&"toggle_help"), func() -> bool: return d.show_help_on_start, func(on: bool) -> void: d.show_help_on_start = on)
+	_check(page, "Hold an ability's key to see its zone, let go to use it", func() -> bool: return d.hold_to_aim, func(on: bool) -> void: d.hold_to_aim = on)
+	_options(page, "Spell hits", SettingsData.HIT_LOOK_NAMES, func() -> int: return d.hit_look, func(i: int) -> void: d.hit_look = i)
 
 
 func _build_camera() -> void:

@@ -32,6 +32,8 @@ extends Resource
 @export var blowhole_soak_seconds: float = 15.0
 ## Causeway wave: damage before party-size and Hard scaling, and seconds between waves.
 @export var causeway_wave_damage: float = 400.0
+## Share of full health lost each second in deep water (the Salt Court after the flood).
+@export var deep_water_share: float = 0.04
 @export var causeway_wave_interval: float = 12.0
 ## Social aggro: an idle pack joins a fight it can see. A fight counts when an enemy from another
 ## pack is in combat within this many metres and inside the idle pack's view cone (total angle). [Guess]

@@ -98,7 +98,7 @@ Pack size and boss variant lock in when combat starts. If someone leaves mid-run
 | --- | --- |
 | Enemy health | +40% on top of party-size scaling \[Guess\] |
 | Enemy damage | +25% \[Guess\] |
-| Item level | +5, and rarity odds move one step up (see Loot table) |
+| Item level | rarity odds move one step up, and a better rarity has a higher item level (see Loot table) |
 | Cyan | 0.1% of Hrafnkel's gear drops, class-specific |
 | Clear streak | Hard clears count toward the gearing spec's lowest-slot streak |
 | Brannoc extra | Wreckage piles take 2 harpoon volleys to break, but Undertow also pulls piles toward him \[Guess\] |
@@ -185,7 +185,7 @@ A giant stitched together from shipwrecks, barnacles and rope, guarding the cove
 
 | Ability | Timing | What it does | Counter |
 | --- | --- | --- | --- |
-| Hullsmash | Every 15s \[Guess\] | Heavy frontal hit on his target | Tank defensives (Bone runes, Death's Toll); solo, sidestep the telegraphed swing |
+| Hullsmash | Every 15s \[Guess\] | Heavy frontal hit on his target | Tank defensives (Bone runes, Death's Toll); solo, watch the anchor go up and sidestep the swing (no red shape, `specs/combat-look/spec.md` CL10) |
 | Wreck Toss | Every 25s | Hurls a hull plank at a spot; the impact hurts, then leaves a Wreckage pile | Move out of the circle |
 | Harpoon Volley | Every 30s, 3s cast | A spray of harpoons across the whole cove | Stand behind a Wreckage pile; each pile blocks one volley, then breaks |
 | Undertow | Every 40s | Drags every player 10m toward him through the water and Soaks them | Movement abilities to get back out; avoid standing between him and the water |
@@ -319,7 +319,7 @@ Each boss drops 3 of the 8 slots, so one full clear can fill any slot, and the g
 | Hrafnkel | Head, Chest, Weapon | Drowned Jarl's Helm, Barrow King's Hauberk, Unwritten Weapon | Blue 50%, Purple 48%, Orange 2% (the chase item) |
 | Trash | Any slot | Unnamed Ebbwalker and barrow gear | White 70%, Green 30%; 5% chance per pack \[Guess\] |
 
-Mark 1 and higher raise item level (+5 at Mark 1, +2 per Mark after, mark ladder spec L15) and move every rarity odds row one step up (Green becomes Blue, Blue becomes Purple) \[Guess\].
+Mark 1 and higher move every rarity odds row one step up (Green becomes Blue, Blue becomes Purple), and each Mark above 1 adds +2 item levels (mark ladder spec L15) \[Guess\].
 
 **Chase item (Orange): Crown of the Unwritten.** Head slot, from Hrafnkel only, 2% of his gear drops. Unique effect: when your Slate spender reads a Triad, an echo of it fires again 1s later at 50% power. 20s internal cooldown \[Guess\]. It suits all three classes because all three use the Slate.
 
@@ -371,7 +371,7 @@ Each requirement is a testable GIVEN / WHEN / THEN statement. IDs start with D t
 **Tide**
 
 - **D5 Soaked from water.** GIVEN any player or enemy stands in water for 2s, WHEN the check runs, THEN it gains Soaked for 15s, refreshed while it stays in water. Enemies standing in the rising tide count as Soaked for lightning arcs.
-- **D25 Water douses fire** (Gabriel, 2026-12-17). GIVEN a player or enemy with Burning or other fire stacks, WHEN it becomes Soaked, THEN all of them are removed. So lightning classes shine in watery dungeons and fire builds (such as the Phoenix rune) struggle there. Not testable in play until a fire class or the Phoenix rune exists.
+- **D25 Water douses fire** (Gabriel, 2026-12-17). GIVEN a player or enemy with Burning or other fire stacks, WHEN it becomes Soaked, THEN all of them are removed. So lightning classes shine in watery dungeons and fire builds (such as the Phoenix rune) struggle there. In play since the Phoenix bargain works (gearing spec R21.1).
 - **D38 Doorway walls** (Gabriel, 2026-12-20). GIVEN a boss engages, THEN see-through rune walls seal only the room's doorways (entrance and exit; Hrafnkel's tomb has only an entrance), not a ring around the boss. WHEN the boss dies or the party wipes, THEN the walls come down. A player outside the room when the fight starts is moved just inside.
 - **D39 Developer skip past a boss.** GIVEN the F11 testing skip is used in a boss room, WHEN the player is moved to the next section, THEN that boss leaves the run with no kill and no loot: its walls, adds and pulls stop, and nothing drags the player back.
 - **D26 Trash health.** GIVEN a trash pack enemy with base health H, WHEN it spawns, THEN its health is H × party-size scale × Hard bonus × `trash_health_multiplier` (1.4). GIVEN a boss or a boss add, THEN the trash multiplier does not apply.
@@ -412,6 +412,7 @@ Each requirement is a testable GIVEN / WHEN / THEN statement. IDs start with D t
 - **D54 A dropped rune is never lost.** GIVEN a carrier dies or leaves the game, THEN the rune lies where they fell and anyone can pick it up. GIVEN a Name Rune goes missing any other way, THEN a new one appears by the runestone. GIVEN the boss clears the Hunt Rune away as phase 3 starts, THEN nobody can pick it up any more, not even in that same moment.
 - **D55 The last two names.** GIVEN a party of 3 or more with two Name Runes left, WHEN two players carve on opposite faces of the stone at the same time, THEN both runes are carved together. WHILE only one player carves, THEN the carving waits for the second.
 - **D56 Shield-bearer.** GIVEN a party of 3 or more, WHEN the huscarls rise, THEN one is a shield-bearer. WHEN an aimed ability hits it from the front, THEN it does no damage. Tab-target abilities, and aimed ones from the side or behind, hit as usual.
+- **D57 Enemies find their way.** GIVEN a level with a walk map (a drawing of where enemies can walk, made from its floors and walls), WHEN an enemy or boss chases a player who is round a corner, up a stair or on another floor, THEN it takes a way that leads there and reaches the player. GIVEN a level without one, THEN it walks as before (D49). Today's Saltgrave has none; the bigger one needs it, whichever layout Gabriel picks. Class identity rules touched: none.
 
 **Feats and loot**
 

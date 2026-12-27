@@ -371,9 +371,9 @@ func test_rigged_enemy_models() -> void:
 		if d.weapon_tip > 0.0:
 			check(triangles <= 400000, "V45 %s has %d triangles, at most 400000" % [d.id, triangles])
 			for id: String in materials:
-				check(id == "EyesGlow" or RealSurfaces.WEARS.has(id), "V44 %s has no real surface for %s" % [d.id, id])
+				check(id in RealTrashModel.KEPT or RealSurfaces.WEARS.has(id), "V44 %s: %s is a real surface, or keeps its own look" % [d.id, id])
 			var bones := scene.find_children("*", "Skeleton3D")[0] as Skeleton3D
-			check(bones.find_bone("weapon") >= 0, "V44 %s has a weapon bone for its warning light" % d.id)
+			check(bones.find_bone("weapon") >= 0 or bones.find_bone("hips") >= 0, "V44 %s has a bone for its warning light" % d.id)
 		else:
 			check(triangles <= 15000, "V16 %s has %d triangles, at most 15000" % [d.id, triangles])
 			check(materials.size() <= 4 and "Body" in materials and "Weapon" in materials, "V16 %s has the materials the game colours: %s" % [d.id, materials])
@@ -729,7 +729,7 @@ func test_fusion_table_is_complete() -> void:
 
 
 func _gear() -> Dictionary:
-	return {"kind": "gear", "name": "Test Bracers", "rarity": "Green", "slot": "Wrists", "item_level": 100, "stats": {}}
+	return {"kind": "gear", "name": "Test Bracers", "rarity": "Green", "slot": "Wrists", "item_level": 100, "rolls": {}}
 
 
 func test_b13_single_carve() -> void:
@@ -974,6 +974,143 @@ func test_net_aura_snapshot_keeps_pending() -> void:
 	check(NetAuraSet.to_snapshot(a).is_empty(), "auras expire on the copy too")
 
 
+# ---------------------------------------------------------------- stats in fights (gearing spec R17 to R23)
+
+func _statted(slot: String, rolls: Dictionary, extra: Dictionary = {}) -> Dictionary:
+	var d := {"kind": "gear", "name": "Test Piece", "rarity": "Blue", "slot": slot, "item_level": 105, "rolls": rolls}
+	d.merge(extra)
+	return d
+
+
+func test_r17_r18_new_gear() -> void:
+	var t := GearTuning.get_default()
+	var table := load("res://data/dungeons/saltgrave/loot.tres") as LootTable
+	check(t.level_of("Green") < t.level_of("Blue") and t.level_of("Blue") < t.level_of("Purple"), "R17.1 a rarer piece has a higher item level")
+	for rarity in table.rarity_order:
+		check(t.rarity_item_level.has(rarity) and t.rolled_stats.has(rarity), "R17.1 %s has an item level and a number of stats" % rarity)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	var in_range := true
+	var middle := t.middle_roll(110)
+	for n in 300:
+		var g := GearItem.create("X", "Head", "Purple", 110, table.stat_weights, rng)
+		in_range = in_range and (g["rolls"] as Dictionary).size() == 2
+		for v: float in (g["rolls"] as Dictionary).values():
+			in_range = in_range and v >= floorf(middle * t.roll_low) and v <= ceilf(middle * t.roll_high)
+	check(in_range, "R18.1 two different stats, each 80% to 120% of the middle roll")
+	check((GearItem.create("X", "Head", "White", 95, table.stat_weights, rng)["rolls"] as Dictionary).size() == 1, "R18.1 White rolls one stat")
+	check(t.middle_roll(110) > t.middle_roll(100), "R18.1 higher item levels roll more points")
+	check(GearItem.rolls_text(_statted("Head", {"Crit": t.middle_roll(105) * 1.15})).contains(GearItem.WELL_ROLLED_COLOR) \
+		and not GearItem.rolls_text(_statted("Head", {"Crit": t.middle_roll(105)})).contains(GearItem.WELL_ROLLED_COLOR), "R18.2 only a good roll is gold")
+
+
+func test_r18_stats_add_up() -> void:
+	var t := GearTuning.get_default()
+	var none := GearStats.new()
+	check(none.power_bonus() == 0.0 and none.crit_chance() == 0.0 and none.haste() == 0.0 and none.element_bonus(&"lightning", true, false) == 0.0 and none.summary().is_empty(), "R18.5 no gear stats change nothing")
+	var g := GearStats.of([_statted("Head", {"Crit": 60.0}), _statted("Feet", {"Crit": 40.0, "Mastery": 50.0}),
+		_statted("Hands", {}, {"enchant": "Enchant Hands: Tidebound", "runes": [{"rune": "Crit", "value": 60.0}]})], &"stormcaller")
+	check(is_equal_approx(g.stat("Crit"), 200.0) and is_equal_approx(g.crit_chance(), 2.0 * t.crit_per_100), "R13.1 random stats, an enchant and a vow on the same stat add up")
+	check(is_equal_approx(g.mastery(), 0.5 * t.mastery_per_100[&"stormcaller"]), "R18.3 Mastery uses the class's own number")
+	for c in ClassData.IDS:
+		check(t.mastery_per_100.has(c) and t.mastery_text.has(c), "R18.3 Mastery does something for %s" % c)
+	var tough := GearStats.of([_statted("Head", {"Versatility": 1000000.0})])
+	check(is_equal_approx(tough.damage_reduction(), t.max_damage_reduction), "R18.3 Versatility's damage reduction has a cap")
+
+
+func test_r19_element_vows() -> void:
+	var t := GearTuning.get_default()
+	var storm := GearStats.of([_statted("Head", {}, {"runes": [{"rune": "Storm", "value": 2.0}]})])
+	var on_own := storm.element_bonus(&"lightning", false, false)
+	check(is_equal_approx(on_own, 0.02), "R19.1 a 2% Storm vow adds 2% to lightning")
+	check(is_equal_approx(storm.element_bonus(&"physical", false, false), 0.02 * t.off_school_share), "R19.1 and half of that to any other hit")
+	check(storm.element_bonus(&"lightning", true, false) > on_own, "R19.2 Storm is stronger on Soaked enemies")
+	var fire := GearStats.of([_statted("Head", {}, {"runes": [{"rune": "Fire", "value": 2.0}]})])
+	check(fire.element_bonus(&"physical", true, false) < fire.element_bonus(&"physical", false, false), "R19.2 water weakens Fire")
+	check(fire.element_bonus(&"physical", false, false, 3.0) > fire.element_bonus(&"physical", false, false), "R21.2 the ember adds Fire")
+	for r in RuneFusion.new().table.runes:
+		check((r["kind"] == "element") == t.element_schools.has(r["name"]) and (r["kind"] == "element" or r["name"] in GearStats.STATS), "every vow does something: %s" % r["name"])
+
+
+func test_r20_enchants_and_sets() -> void:
+	var hub := load("res://data/hub/runewick.tres") as HubData
+	var worn: Array = []
+	for slot in ["Hands", "Feet", "Chest", "Legs"]:
+		worn.append(_statted(slot, {}, {"enchant": "Enchant %s: Tidebound" % slot}))
+		var g := GearStats.of(worn)
+		check((g.effect("soaked_power") > 0.0) == (worn.size() >= 2) and (g.effect("water_heal") > 0.0) == (worn.size() >= 4), "R7.1 Tidebound with %d pieces" % worn.size())
+	for recipe: String in hub.enchant_recipes:
+		var r: Dictionary = hub.enchant_recipes[recipe]
+		check(_known_bonus(r) and (r.has("stats") or r.has("effects")), "R20.1 %s gives something real" % recipe)
+		check(not Workshop.recipe_effect(hub, recipe).contains("not designed"), "R20.2 %s says what it gives" % recipe)
+		check(not r.has("set") or hub.enchant_sets.has(r["set"]), "R7.1 the set of %s exists" % recipe)
+	for set_name: String in hub.enchant_sets:
+		for n: int in hub.enchant_sets[set_name]:
+			check(_known_bonus(hub.enchant_sets[set_name][n]) and hub.enchant_sets[set_name][n].has("text"), "R7.1 %s %d pieces is a real bonus with a text" % [set_name, n])
+
+
+## True when every stat and effect named here is one the game knows.
+func _known_bonus(b: Dictionary) -> bool:
+	return b.get("stats", {}).keys().all(func(k: String) -> bool: return k in GearStats.STATS) \
+		and b.get("effects", {}).keys().all(func(k: String) -> bool: return k in GearStats.EFFECTS)
+
+
+func test_r21_bargains() -> void:
+	var f := RuneFusion.new()
+	var phoenix := func(tier: String) -> GearStats:
+		return GearStats.of([_statted("Head", {}, {"fused": {"a": "Fire", "b": "Haste", "tier": tier, "values": [2.0, 80.0]}})])
+	var plain: GearStats = phoenix.call("plain")
+	check(is_equal_approx(plain.element("Fire"), 2.0) and is_equal_approx(plain.stat("Haste"), 80.0) and plain.twists.is_empty(), "R21 a Plain bargain gives both vows")
+	check((phoenix.call("twisted") as GearStats).twist(&"burning") == 1 and (phoenix.call("blessed") as GearStats).twist(&"ember") == 1 and (phoenix.call("mythic") as GearStats).twist(&"rebirth") == 1, "R21 each Phoenix tier has its twist")
+	var wave := GearStats.of([_statted("Head", {}, {"fused": {"a": "Crit", "b": "Crit", "tier": "pure_fluctuating", "values": [150.0]}})])
+	check(is_equal_approx(wave.wave_points(0.0), 10.0) and is_equal_approx(wave.wave_points(20.0), 30.0) and is_equal_approx(wave.wave_points(35.0), 15.0), "R21.4 +10 to +30 and back, 1 a second")
+	check(wave.stat("Crit") >= 160.0, "R21.4 a fluctuating Pure vow adds its wave")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2
+	var found := false
+	for n in 60:
+		var g := _gear()
+		f.carve(g, "Crit", RecipeBook.new(), rng)
+		f.carve(g, "Crit", RecipeBook.new(), rng)
+		if g["fused"]["tier"] != "pure_drained":
+			continue
+		found = true
+		var stat: String = g["fused"]["drains"]
+		check(stat != "Crit" and stat in GearStats.SECONDARIES, "R21.4 a drain never hits its own stat")
+		var with_other := GearStats.of([g, _statted("Feet", {stat: 100.0})])
+		check(is_equal_approx(with_other.stat(stat), 100.0 * (1.0 - f.table.pure_drain_fraction)), "R21.4 a drained Pure vow takes 5% of the other stat")
+		break
+	check(found, "R21.4 found a drained Pure vow to test")
+
+
+func test_r22_comparing() -> void:
+	var a := _statted("Head", {"Crit": 41.0})
+	var b := _statted("Head", {"Haste": 39.0}, {"runes": [{"rune": "Storm", "value": 1.5}]})
+	var text := GearStats.difference_text(a, b)
+	check(text.contains("+41 Crit") and text.contains("-39 Haste") and text.contains("-1.5% Storm"), "R22.2 swapping shows what you win and lose, vows too: " + text)
+	check(GearStats.difference_text(a, a) == "", "R22.2 the same piece changes nothing")
+
+
+func test_r23_old_gear() -> void:
+	var bag := Bag.new()
+	bag.load_from([{"kind": "gear", "name": "Hawser Belt", "rarity": "Blue", "slot": "Waist", "item_level": 100, "stats": "+40 Crit, +36 Haste", "runes": [{"rune": "Storm", "value": 4.0}]},
+		{"kind": "gear", "name": "Old Mark Belt", "rarity": "Purple", "slot": "Waist", "item_level": 123, "stats": ""}])
+	var g := bag.items[0]
+	check(int(g["item_level"]) == 105 and g["rolls"].keys() == ["Crit", "Haste"] and float(g["rolls"]["Crit"]) == 44.0, "R23.1 an old piece keeps its stats, at its rarity's item level %s" % g)
+	check(is_equal_approx(float(g["runes"][0]["value"]), 2.4), "R23.1 an old element vow comes down to today's range")
+	check(int(bag.items[1]["item_level"]) == 123, "R23.1 no item level ever goes down")
+	var again := Bag.new()
+	again.load_from(bag.to_save())
+	check(again.items[0] == g, "R23.1 loading twice changes nothing more")
+	var eq := Equipment.new(_prog())
+	eq.fill_starter()
+	eq.item_in("Head")["enchant"] = "Enchant Head: Stormbrand Crown"
+	var b2 := Bag.new()
+	b2.add(_statted("Head", {}))
+	eq.equip_from_bag(b2, 0)
+	check(b2.used() == 1, "WG2.2 starter gear with an enchant isn't thrown away")
+
+
 # ---------------------------------------------------------------- weekly goals and gear progression
 
 func _prog() -> ProgressionTuning:
@@ -981,7 +1118,7 @@ func _prog() -> ProgressionTuning:
 
 
 func _worn_piece(slot: String, ilvl: int, gear_name: String = "Test Piece") -> Dictionary:
-	return {"kind": "gear", "name": gear_name, "rarity": "Blue", "slot": slot, "item_level": ilvl, "stats": ""}
+	return {"kind": "gear", "name": gear_name, "rarity": "Blue", "slot": slot, "item_level": ilvl, "rolls": {}}
 
 
 func test_wg1_wg3_gear_score_and_power() -> void:
@@ -995,7 +1132,7 @@ func test_wg1_wg3_gear_score_and_power() -> void:
 		eq.wear(_worn_piece(s, 100))
 	check(is_equal_approx(eq.power(), 0.6), "WG3.2 score 100 gives 60% power")
 	check(is_equal_approx(Equipment.power_for_score(t, 107.5), 0.825), "WG3.2 power is a straight line between points")
-	check(is_equal_approx(Equipment.power_for_score(t, 130.0), 1.0), "WG3.2 power is flat past the top")
+	check(is_equal_approx(Equipment.power_for_score(t, 115.0), 1.0) and is_equal_approx(Equipment.power_for_score(t, 200.0), Equipment.power_for_score(t, 130.0)), "WG3.2 score 115 gives 100% power, and power is flat past the top")
 	eq.wear(_worn_piece("Chest", 110))
 	check(is_equal_approx(eq.gear_score(), 101.25), "WG3.1 one 110 chest raises the score to 101.25")
 	check(eq.lowest_slot() == "Head", "Wyrd's pick finds the lowest slot (first in order on a tie)")
@@ -1161,16 +1298,16 @@ func test_mark_ladder() -> void:
 	check(is_equal_approx(l.affix_scale(crowned, &"boss_health"), 1.3) and is_equal_approx(l.affix_scale(crowned, &"trash_damage"), 1.0), "L10 Crowned toughens bosses, not trash")
 	for id in [&"hardened", &"crowned", &"rallying", &"runeburst", &"wyrdfall", &"downpour"]:
 		check(l.affix_name(id) != "" and l.affix_text(id) != "", "L9 affix %s has a name and text" % id)
-	check(l.item_level_bonus(0) == 0 and l.item_level_bonus(1) == 5 and l.item_level_bonus(10) == 23, "L15 item level +5 at Mark 1, +2 per Mark after")
+	check(l.item_level_bonus(0) == 0 and l.item_level_bonus(1) == 0 and l.item_level_bonus(10) == 18, "L15 +2 item levels per Mark above Mark 1")
 	var table := load("res://data/dungeons/saltgrave/loot.tres") as LootTable
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
-	var gear_ilvl := -1
+	var levels_right := true
 	for n in 40:
 		for it: Dictionary in LootRoller.roll(table, "brannoc", 4, 0, 0, [], rng)["items"]:
 			if it["kind"] == "gear":
-				gear_ilvl = int(it["item_level"])
-	check(gear_ilvl == table.base_item_level + 11, "L15 Mark 4 gear is base item level + 11")
+				levels_right = levels_right and it["rarity"] in ["Blue", "Purple"] and int(it["item_level"]) == GearTuning.get_default().level_of(it["rarity"], 6)
+	check(levels_right, "L15 Mark 4 gear is one rarity up, at that rarity's item level + 6")
 	check(MarkLadder.next_mark(1, 3) == 2 and MarkLadder.next_mark(3, 3) == 1 and MarkLadder.next_mark(1, 1) == 1, "L1 the Mark Stone steps up and wraps to Mark 1")
 
 
@@ -1298,7 +1435,7 @@ func test_h9_h10_shop() -> void:
 	r = Shop.buy(bag, 500, data.vendors["recipes"]["items"][0])
 	check(not r["ok"] and r["gold"] == 500, "H10 a full bag refuses the purchase and keeps the gold")
 	bag.slots = 30
-	bag.add({"kind": "gear", "name": "Hawser Belt", "rarity": "Blue", "slot": "Waist", "item_level": 100, "stats": ""})
+	bag.add({"kind": "gear", "name": "Hawser Belt", "rarity": "Blue", "slot": "Waist", "item_level": 100, "rolls": {}})
 	r = Shop.sell(data, bag, 0, 0)
 	check(not r["ok"], "H9 vendors don't buy materials")
 	r = Shop.sell(data, bag, 0, 1)
@@ -1329,6 +1466,15 @@ func test_h13_salvage() -> void:
 	check(r["ok"], "H13 confirmed salvage of runed gear works")
 	r = Workshop.salvage(data, bag, 0, rng)
 	check(not r["ok"], "H13 materials can't be salvaged")
+	# A full bag: the piece frees one slot, and Blue gear gives two kinds of material.
+	var full := Bag.new()
+	while full.free_slots() > 0:
+		full.add({"kind": "gear", "name": "Hawser Belt", "rarity": "Blue", "slot": "Waist", "item_level": 100})
+	r = Workshop.salvage(data, full, 0, rng)
+	check(not r["ok"] and full.count_of("Hawser Belt") == full.slots, "H13 salvage never throws materials away when the bag is full")
+	full.remove_at(0)
+	r = Workshop.salvage(data, full, 0, rng)
+	check(r["ok"] and full.count_of("Rune Dust") > 0 and full.count_of("Sigil Shards") > 0, "H13 with room for both materials, salvage works")
 
 
 func test_h14_h15_learn_and_enchant() -> void:
@@ -1455,6 +1601,7 @@ func test_s2_s3_settings_saved_and_clamped() -> void:
 	s.telegraph_palette = 1
 	s.extra_scenery = false
 	s.show_fps = true
+	s.show_compass = false
 	s.tutorial_state = &"skipped"
 	InputSetup.bind_key(s.bindings, &"rest", KEY_Z)
 	var cfg := ConfigFile.new()
@@ -1468,6 +1615,7 @@ func test_s2_s3_settings_saved_and_clamped() -> void:
 	check(is_equal_approx(s2.ui_scale, 1.25) and is_equal_approx(s2.mouse_sensitivity, 1.7) and s2.invert_pad_y, "S2 settings survive save and load")
 	check(s2.telegraph_palette == 1 and s2.tutorial_state == &"skipped" and s2.bindings[&"rest"]["keys"] == [KEY_Z], "S2 palette, tutorial and keys survive save and load")
 	check(s.extra_scenery != SettingsData.from_defaults(t).extra_scenery and s2.extra_scenery == false, "E6 the Extra scenery switch survives save and load")
+	check(not s2.show_compass and SettingsData.from_defaults(t).show_compass, "TC7 the compass switch survives save and load, and starts on")
 	check(s2.show_fps, "S29 the frame rate switch survives save and load")
 	var frames: Array[Vector2] = [Vector2(0.01, 0), Vector2(0.01, 0), Vector2(0.02, 0)]
 	check(FrameRateLabel.summary(frames) == "75 FPS, slowest 50", "S29 the frame rate is the average, with the slowest frame beside it")
@@ -1879,15 +2027,85 @@ func test_ch5_an_old_save_becomes_the_first_character_once() -> void:
 	_clear_test_store()
 
 
+# ---------------------------------------------------------------- Wispmire Hollow's fights (WT3 to WT8)
+
+func test_w10_threefold_death_by_party_size() -> void:
+	var count := func(lists: Array[Array], curse: StringName) -> int:
+		return lists.filter(func(l: Array) -> bool: return curse in l).size()
+	var one := Threefold.assign(0, false, [0] as Array[int])
+	check(one[0] == [Threefold.CORD, Threefold.DROWNING], "W10 alone: Cord and Drowning only")
+	check(Threefold.BLOW in Threefold.assign(0, true, [0] as Array[int])[0], "W10 alone on a Mark: Blow too")
+	var both := Threefold.assign(0, false, [1, 0] as Array[int])
+	check(both[1].size() == 3 and both[0].is_empty(), "W10 two players: all three on one")
+	var split := Threefold.assign(1, false, [1, 0] as Array[int])
+	check(split[0].size() + split[1].size() == 3 and not split[0].is_empty() and not split[1].is_empty(), "W10 two players: every other cast is shared")
+	check(count.call(Threefold.assign(0, false, [2, 0, 1] as Array[int]), Threefold.CORD) == 1, "W10 three players: one member is marked")
+	check(count.call(Threefold.assign(0, false, [2, 0, 1, 3] as Array[int]), Threefold.CORD) == 2, "W10 four players: a second Cord")
+	check(count.call(Threefold.assign(0, false, [2, 0, 1, 3, 4] as Array[int]), Threefold.BLOW) == 2, "W10 five players: two members are marked")
+	check(Threefold.dash_breaks_cord(2) and not Threefold.dash_breaks_cord(3), "W10 from three players on, friends have to cut the Cord")
+
+
+func test_w12_w15_bargain_locks() -> void:
+	for id: StringName in [&"stormcaller", &"barrow_knight", &"ogham_seer"]:
+		var cd := ClassData.of(id)
+		var bar: Array[AbilityData] = []
+		for file in cd.default_loadout.slice(0, Loadout.SLOT_COUNT):
+			bar.append(cd.load_pool().get(file))
+		var solo := HollowSpells.lockable(bar, true)
+		check(solo.all(func(i: int) -> bool: return bar[i].slot_kind != "movement"), "W15 %s keeps their way to move when alone" % id)
+		check(HollowSpells.lockable(bar, false).size() == bar.filter(func(a: AbilityData) -> bool: return a != null).size(), "W12 %s can lose any slotted ability in a group" % id)
+	var on := AuraSet.new()
+	check(not HollowSpells.is_locked(on, 0), "W12 nothing is locked without a bargain")
+	on.apply(&"bargain_lock_b", 5.0, 3)
+	check(HollowSpells.is_locked(on, 3) and not HollowSpells.is_locked(on, 0), "W12 a bargain locks one slot")
+
+
+func test_w13_changelings_copy_every_ability() -> void:
+	var kinds := {}
+	for id: StringName in [&"stormcaller", &"barrow_knight", &"ogham_seer"]:
+		var bar: Array[AbilityData] = []
+		for a: AbilityData in ClassData.of(id).load_pool().values():
+			if a.slot_kind == "passive":
+				continue
+			bar.append(a)
+			kinds[MirrorMove.of(a)] = true
+			check(MirrorMove.find(id, a.id) == a, "W13 a Changeling finds %s" % a.id)
+		var picked := MirrorMove.pick(bar, 4)
+		check(picked.size() == 4 and picked.map(MirrorMove.of).all(func(k: int) -> bool: return picked.map(MirrorMove.of).count(k) == 1), "W13 a copy of a %s uses four different kinds of ability" % id)
+	check(kinds.size() == MirrorMove.Kind.size(), "W13 every kind of copied move comes from a real ability (%d of %d)" % [kinds.size(), MirrorMove.Kind.size()])
+
+
+func test_wispmire_run_data() -> void:
+	var d := load("res://data/dungeons/wispmire/dungeon.tres") as DungeonData
+	for size in range(1, 6):
+		check(not StartPicker.pick(d.starts, size, 1).is_empty(), "a party of %d has a way into Wispmire" % size)
+	var table := load("res://data/dungeons/wispmire/loot.tres") as LootTable
+	for id: String in ["lanthorn", "fiachra", "siofra"]:
+		var b: Dictionary = table.bosses[id]
+		check(b["items"].size() == b["slots"].size(), "W18 %s has a slot for each item" % id)
+	check(table.dungeon_material == "Wisp-Amber", "W18 Wispmire drops Wisp-Amber")
+	check(MarkLadder.load_default().par_for(&"wispmire") > 0.0, "Wispmire has a par time")
+	var t := load("res://data/dungeons/wispmire/bog.tres") as BogTuning
+	for list: Array[int] in [t.wake_true_wisps, t.wake_false_wisps, t.wake_bog_dead, t.wake_bearers]:
+		check(list.size() == 5, "W16 the Lost Wake has numbers for 1 to 5 players")
+
+
 ## CLAUDE.md rule 3: a boss's numbers live in its data file. Every value a script asks for
 ## must exist, and every value in the file must be used, so neither side can go stale.
 func test_boss_numbers_match_their_data() -> void:
 	var asks := RegEx.create_from_string("(?:\\bf|\\bv|_percent)\\(\"(\\w+)\"\\)")
 	var shared := FileAccess.get_file_as_string("res://scripts/bosses/boss_base.gd")
-	for id: String in ["brannoc", "morrigh", "hrafnkel"]:
-		var data := load("res://data/dungeons/saltgrave/bosses/%s.tres" % id) as BossData
+	var bog_boss := FileAccess.get_file_as_string("res://scripts/bosses/bog_boss.gd")
+	# The bargain's numbers are used on the player's side.
+	var bargain := RegEx.create_from_string("_value\\(\"(\\w+)\"\\)")
+	for id: String in ["brannoc", "morrigh", "hrafnkel", "lanthorn", "fiachra", "siofra"]:
+		var in_bog := id in ["lanthorn", "fiachra", "siofra"]
+		var data := load("res://data/dungeons/%s/bosses/%s.tres" % ["wispmire" if in_bog else "saltgrave", id]) as BossData
 		var used := {}
-		for m in asks.search_all(shared + FileAccess.get_file_as_string("res://scripts/bosses/%s.gd" % id)):
+		if id == "siofra":
+			for m in bargain.search_all(FileAccess.get_file_as_string("res://scripts/dungeon/wispmire/hollow_spells.gd")):
+				used[m.get_string(1)] = true
+		for m in asks.search_all(shared + (bog_boss if in_bog else "") + FileAccess.get_file_as_string("res://scripts/bosses/%s.gd" % id)):
 			used[m.get_string(1)] = true
 		for key: String in used:
 			check(data.values.has(key), "%s.tres has the value '%s' its script asks for" % [id, key])
@@ -1962,9 +2180,9 @@ func test_hc3_old_saves_keep_their_items() -> void:
 
 
 func test_hc8_no_viking_shapes() -> void:
-	var files: Array[String] = ["res://scripts/scenery/runewick_scenery.gd", "res://scripts/scenery/yard_scenery.gd", "res://scripts/scenery/court_props.gd",
+	var files: Array[String] = ["res://scripts/scenery/runewick_scenery.gd", "res://scripts/scenery/yard_scenery.gd", "res://scripts/scenery/court_props.gd", "res://scripts/scenery/hawthorn_gate.gd",
 		"res://scripts/levels/runewick.gd", "res://scripts/levels/training_yard.gd", "res://scripts/levels/mirror.gd", "res://scripts/levels/class_stone.gd", "res://scripts/levels/group_drill.gd",
-		"res://scripts/scenery/saltgrave_scenery.gd", "res://scripts/dungeon/wreckage.gd"]
+		"res://scripts/scenery/saltgrave_scenery.gd", "res://scripts/dungeon/wreckage.gd", "res://scripts/scenery/wispmire_scenery.gd", "res://scripts/scenery/cairnmoor_scenery.gd", "res://scripts/levels/cairnmoor.gd"]
 	for file in DirAccess.get_files_at("res://scripts/hub"):
 		if file.ends_with(".gd"):
 			files.append("res://scripts/hub/" + file)
@@ -2086,6 +2304,87 @@ func test_every_weapon_has_its_own_look() -> void:
 			check(ResourceLoader.exists("res://assets/sounds/%s.wav" % sound), "W6 %s has the sound %s" % [key, sound])
 
 
+# ---------------------------------------------------------------- running smoothly
+
+func test_e26_still_shaders_stay_still() -> void:
+	# Godot redraws a lamp's shadows in every frame while a shader near it may change a shape by itself.
+	for file in DirAccess.get_files_at("res://assets/scenery"):
+		if not file.ends_with(".gdshader") or file in ["leaf.gdshader", "sway.gdshader"]:
+			continue
+		var code := (load("res://assets/scenery/" + file) as Shader).code
+		var casts := not ("shadows_disabled" in code or "ALPHA =" in code)
+		check(not (casts and "discard" in code and "TIME" in code), "E26 %s doesn't use TIME beside a discard" % file)
+
+
+func test_e29_plain_twins_stand_in_the_same_places() -> void:
+	var parent := Node3D.new()
+	var places: Array[Transform3D] = [Transform3D(Basis(), Vector3(3, 0, 4)), Transform3D(Basis().scaled(Vector3.ONE * 2.0), Vector3(9, 1, 7))]
+	Scenery.scatter(parent, BoxMesh.new(), places, [Color.RED, Color.BLUE], 24.0, 60.0, false, false, BoxMesh.new())
+	var both := parent.find_children("*", "MultiMeshInstance3D", true, false)
+	check(both.size() == 2, "E29 a patch has a full and a plain version")
+	for one: MultiMeshInstance3D in both:
+		check(one.multimesh.instance_count == 2, "E29 both hold every pebble")
+		# Without a window Godot forgets the places, so only a run with one can compare them.
+		if DisplayServer.get_name() != "headless":
+			check(one.multimesh.get_instance_transform(0).origin.is_equal_approx(Vector3(-9, 0, -8)), "E29 a pebble lies where it was put")
+	parent.free()
+
+
+func test_e27_big_scenery_is_cut_into_blocks() -> void:
+	var parent := Node3D.new()
+	var s := Sculpt.new(1)
+	var boxes := 0
+	while s.triangle_count() <= Sculpt.BLOCK_TRIANGLES:
+		s.box(Vector3.ONE, Vector3((boxes % 10) * Sculpt.BLOCK_SIZE + 3.0, 0.5, 5.0), Color.WHITE)
+		boxes += 1
+	var whole := s.triangle_count()
+	s.commit(parent)
+	var pieces := 0
+	var triangles := 0
+	for m: MeshInstance3D in parent.find_children("*", "MeshInstance3D", true, false):
+		if m.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			pieces += 1
+			triangles += m.mesh.get_faces().size() / 3
+	check(pieces > 1 and triangles == whole, "E27 %d blocks hold every one of the %d triangles" % [pieces, whole])
+	parent.free()
+
+
+func test_v50_characters_have_shadow_copies() -> void:
+	for folder: String in ["folk", "heroes", "npcs", "wispmire"]:
+		for file in ResourceLoader.list_directory("res://assets/models/" + folder):
+			if not file.ends_with(".glb"):
+				continue
+			var body := (load("res://assets/models/%s/%s" % [folder, file]) as PackedScene).instantiate()
+			var missing := 0
+			var most := 0
+			for m: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
+				if not m.mesh.has_meta(ShadowTwin.META):
+					# A part that is only light or smoke has no shadow.
+					missing += 1 if m.mesh.get_faces().size() / 3 > 3000 else 0
+					continue
+				most = maxi(most, (m.mesh.get_meta(ShadowTwin.META) as Mesh).get_faces().size() / 3)
+			check(missing == 0 and most > 0 and most < 25000, "V50 %s has shadow copies, at most %d triangles" % [file, most])
+			body.free()
+
+
+func test_s32_graphics_quality() -> void:
+	var t := load("res://data/ui/settings_tuning.tres") as SettingsTuning
+	var s := SettingsData.from_defaults(t)
+	s.graphics = 1
+	var cfg := ConfigFile.new()
+	s.write_to(cfg)
+	var s2 := SettingsData.from_defaults(t)
+	s2.read_from(cfg, t)
+	check(s2.graphics == 1, "S32 the graphics quality survives save and load")
+	s2.graphics = 99
+	s2.clamp_all(t)
+	check(s2.graphics == Graphics.HIGH, "S32 a wrong quality is put right")
+	check(Graphics.titles() == (["Low", "Medium", "High"] as Array[String]), "S32 there are three levels")
+	var high := Graphics.level(Graphics.HIGH)
+	check(high.render_scale == 1.0 and high.bounced_light and high.mirrors and high.thick_air, "S32 High gives nothing up")
+	check(Graphics.level(0).render_scale < Graphics.level(1).render_scale, "S32 lower levels draw less")
+
+
 # ---------------------------------------------------------------- environment art spec
 
 func test_e2_sculpt_makes_one_mesh() -> void:
@@ -2093,9 +2392,15 @@ func test_e2_sculpt_makes_one_mesh() -> void:
 	var s := Sculpt.new(1)
 	for i in 50:
 		s.box(Vector3.ONE, Vector3(i * 2.0, 0.5, 0), Color.WHITE)
+	var closed := Node3D.new()
+	s.commit(closed)
+	closed.free()  # a level that closes before its copies are ready must not stop the others
 	s.commit(parent)
+	ShadowTwin.finish()
 	var meshes := parent.find_children("*", "MeshInstance3D", true, false)
-	check(meshes.size() == 1, "E2 fifty boxes become one mesh, not fifty")
+	var seen := meshes.filter(func(m: MeshInstance3D) -> bool: return m.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
+	check(seen.size() == 1, "E2 fifty boxes become one mesh, not fifty")
+	check(meshes.size() == 2 and (seen[0] as MeshInstance3D).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "E30 one copy casts their shadow")
 	parent.free()
 
 
@@ -2168,6 +2473,20 @@ func test_d49_notices_a_pinned_enemy() -> void:
 	check(pinned == 2, "D49 a pinned one is noticed every half second (%d)" % pinned)
 
 
+func test_d57_walk_path_turns_at_corners() -> void:
+	var w := WalkPath.new(0.4, 1.5)
+	var goal := Vector3(10, 0, 0)
+	check(w.is_stale(goal, 0.0), "D57 a new path is asked for at once")
+	check(w.aim(Vector3.ZERO, goal) == goal, "D57 with no way known it walks straight there")
+	w.set_way(PackedVector3Array([Vector3.ZERO, Vector3(0, 0, 5), goal]), goal)
+	check(w.aim(Vector3.ZERO, goal) == Vector3(0, 0, 5), "D57 it heads for the first corner")
+	check(w.aim(Vector3(0, 4, 5), goal) == Vector3(0, 0, 5), "D57 right above the corner isn't there yet")
+	check(w.aim(Vector3(0.1, 0, 5), goal) == goal, "D57 past the corner it goes on to the goal")
+	check(not w.is_stale(goal, 0.1), "D57 a fresh path is kept")
+	check(w.is_stale(goal + Vector3(2, 0, 0), 0.0), "D57 a target that moved needs a new one")
+	check(w.is_stale(goal, 0.4), "D57 and so does an old path")
+
+
 func test_d56_shield_covers_the_front() -> void:
 	check(ShieldMath.is_in_front(Vector3.FORWARD, Vector3(1, 0, -3)), "D56 the front is covered")
 	check(not ShieldMath.is_in_front(Vector3.FORWARD, Vector3(0, 0, 3)), "D56 the back is open")
@@ -2229,3 +2548,161 @@ func test_each_class_has_its_own_body() -> void:
 		for f in cd.start_look:
 			check(int(look.get(f)) == cd.start_look[f], "K20 a new %s starts with its %s" % [id, f])
 	check(models.size() == ClassData.IDS.size(), "V29 no two classes share a model")
+
+
+# ---------------------------------------------------------------- combat look spec
+
+func test_cl1_zones_match_the_data() -> void:
+	var circle := AbilityZone.circle(4.0, AbilityZone.Anchor.POINT)
+	check(circle.contains(Vector3(0, 9, 3.9)) and not circle.contains(Vector3(3, 0, 3)), "CL1 a circle ends at its radius, height doesn't count")
+	var cone := AbilityZone.cone(6.0, 90.0)
+	check(cone.contains(Vector3(2, 0, -2.1)) and not cone.contains(Vector3(2.2, 0, -2)) and not cone.contains(Vector3(0, 0, 2)), "CL1 a cone covers half its angle each side")
+	var line := AbilityZone.line(10.0, 1.0)
+	check(line.contains(Vector3(0.9, 0, -9)) and not line.contains(Vector3(1.1, 0, -9)) and not line.contains(Vector3(0, 0, 1)), "CL1 a line starts at you")
+	var wall := AbilityZone.wall(8.0, 1.0)
+	check(wall.contains(Vector3(-3.9, 0, 0.4)) and not wall.contains(Vector3(0, 0, 0.6)), "CL1 a wall lies across the way you face")
+
+
+func test_cl5_quick_abilities_never_wait() -> void:
+	var a := AbilityData.new()
+	a.targeting = AbilityData.Targeting.AIMED_CONE
+	a.cooldown = 0.0
+	check(not AbilityZone.can_aim(a), "CL5 a filler fires at the press")
+	a.cooldown = 8.0
+	check(AbilityZone.can_aim(a), "CL4 a cooldown can be aimed")
+	a.slot_kind = "interrupt"
+	check(not AbilityZone.can_aim(a), "CL5 an interrupt never waits")
+
+
+func test_cl12_hidden_attacks_have_a_cast() -> void:
+	var folder := "res://data/dungeons/saltgrave/bosses/"
+	var hidden := 0
+	for file in DirAccess.get_files_at(folder):
+		var b := load(folder + file.trim_suffix(".remap")) as BossData
+		if b == null:
+			continue
+		for attack in b.hidden_warnings:
+			hidden += 1
+			check(float(b.values.get("%s_cast" % attack, 0.0)) >= 1.0, "CL12 %s: %s has a cast you can react to" % [b.display_name, attack])
+	check(hidden == 2, "CL10 two Saltgrave attacks have no red shape (%d)" % hidden)
+
+
+func test_cl20_look_settings_saved() -> void:
+	var t := load("res://data/ui/settings_tuning.tres") as SettingsTuning
+	var s := SettingsData.from_defaults(t)
+	check(s.hold_to_aim and s.hit_look == 0, "CL4, CL20 aiming is on and hits look like today at first")
+	s.hold_to_aim = false
+	s.hit_look = 2
+	var cfg := ConfigFile.new()
+	s.write_to(cfg)
+	var back := SettingsData.from_defaults(t)
+	back.read_from(cfg, t)
+	check(not back.hold_to_aim and back.hit_look == 2, "CL20 both are remembered")
+	cfg.set_value("combat", "hit_look", 99)
+	back.read_from(cfg, t)
+	check(back.hit_look < SettingsData.HIT_LOOK_NAMES.size(), "CL20 a look that no longer exists can't break the game")
+
+
+## Attacks without a shape on the ground must leave you time to see them coming (Wispmire spec, "Boss warnings").
+func test_wispmire_hidden_attacks_have_a_cast() -> void:
+	var hidden: Array[StringName] = []
+	for id: String in ["lanthorn", "fiachra", "siofra"]:
+		var b := load("res://data/dungeons/wispmire/bosses/%s.tres" % id) as BossData
+		for attack in b.hidden_warnings:
+			hidden.append(attack)
+			check(float(b.values.get("%s_cast" % attack, 0.0)) >= 1.0, "%s: %s has a cast you can react to" % [b.display_name, attack])
+	check(hidden == [&"crook_sweep", &"name_burst"], "Crook Sweep and Name Burst have no red shape (%s)" % [hidden])
+
+
+# ---------------------------------------------------------------- results screen (specs/results-screen)
+
+func _run_stats(numbers: Dictionary) -> RunStats:
+	var s := RunStats.new()
+	for key: StringName in numbers:
+		s.values[key] = float(numbers[key])
+	return s
+
+
+func _award_ids(list: Array) -> Array:
+	return list.map(func(a: Dictionary) -> StringName: return a["id"])
+
+
+func test_rs4_awards_go_to_the_best_number() -> void:
+	var a := _run_stats({&"best_hit": 5000, &"damage": 90000, &"taken": 8000, &"jumps": 3})
+	var b := _run_stats({&"best_hit": 2000, &"damage": 40000, &"taken": 500, &"jumps": 41})
+	var given := PartyAwards.shared().give([a, b])
+	check(_award_ids(given[0]) == [&"best_hit", &"damage", &"most_taken"], "RS4 the hard hitter's awards %s" % [_award_ids(given[0])])
+	check(_award_ids(given[1]) == [&"least_taken", &"jumps"], "RS4 the jumper's awards %s" % [_award_ids(given[1])])
+	check(String(given[1][1]["text"]).begins_with("41 jumps"), "RS4 an award shows its number")
+	var few := PartyAwards.shared().give([_run_stats({&"jumps": 3}), _run_stats({&"jumps": 1})])
+	check(not &"jumps" in _award_ids(few[0]), "RS4 three jumps are below the award's minimum")
+	var tie: Dictionary = {"stat": &"jumps", "best": "most", "at_least": 1.0}
+	check(PartyAwards.winners(tie, [_run_stats({&"jumps": 9}), _run_stats({&"jumps": 9}), _run_stats({&"jumps": 1})]) == [0, 1], "RS4 a tie shares the award")
+	check(PartyAwards.winners(tie, [_run_stats({&"jumps": 9}), _run_stats({&"jumps": 9})]).is_empty(), "RS4 nobody wins when all are equal")
+	for award in PartyAwards.shared().awards:
+		check(award["stat"] in RunStats.KEYS and award["best"] in ["most", "least"], "RS4 the award %s reads a number that is counted" % award["id"])
+		check(UiIconSet.shared().has(award["id"]), "RS4 the award %s has a picture" % award["id"])
+	check(UiIconSet.shared().has(&"so_close"), "RS5 So Close has a picture")
+
+
+func test_rs5_nobody_leaves_empty_handed() -> void:
+	var a := _run_stats({&"best_hit": 5000, &"damage": 90000, &"taken": 100, &"jumps": 40})
+	var b := _run_stats({&"best_hit": 100, &"damage": 1000, &"taken": 9000, &"jumps": 36})
+	var c := _run_stats({&"best_hit": 90, &"damage": 900, &"taken": 5000, &"jumps": 38})
+	var given := PartyAwards.shared().give([a, b, c])
+	check(_award_ids(given[2]) == [&"so_close"] and String(given[2][0]["text"]).contains("38 jumps"), "RS5 the third player nearly won with jumps %s" % [given[2]])
+	var idle := PartyAwards.shared().give([_run_stats({&"best_hit": 5000}), _run_stats({&"taken": 0})])
+	check(idle[1].size() == 1 and idle[1][0]["text"] == PartyAwards.shared().nothing_text, "RS5 even an idle player gets a line")
+	check(PartyAwards.shared().give([a])[0].is_empty(), "RS6 no awards alone")
+
+
+func test_rs7_counting() -> void:
+	var s := RunStats.new()
+	s.hit(100.0, "Bolt")
+	s.hit(900.0, "Tidal Lance")
+	s.hit(300.0, "Bolt")
+	s.took(999999.0, 10000.0)
+	check(s.of(&"damage") == 1300.0 and s.of(&"best_hit") == 900.0 and s.best_hit_name == "Tidal Lance", "RS7 damage adds up and the biggest hit keeps its name")
+	check(s.of(&"taken") == 10000.0, "RS7 a silly killing blow counts as full health")
+	check(PartyAwards.number(&"damage", 1234567.0) == "1,234,567" and PartyAwards.number(&"jumps", 12.0) == "12", "RS3 long numbers have commas")
+	check(PartyAwards.number(&"metres", 2340.0) == "2.3 km" and PartyAwards.number(&"wet_seconds", 65.0) == "1:05", "RS3 distances and times read well")
+
+
+func test_rs8_numbers_from_friends() -> void:
+	var s := RunStats.new()
+	s.hit(900.0, "Tidal Lance")
+	s.add(&"jumps", 7)
+	var back := RunStats.from_net(s.to_net())
+	check(back.values == s.values and back.best_hit_name == "Tidal Lance", "RS8 the numbers survive the trip")
+	var bad := RunStats.from_net({"damage": INF, "jumps": -5, "deaths": "many", "taken": NAN, "hack": 1, "best_hit_name": "x".repeat(500)})
+	check(bad.of(&"damage") == 0.0 and bad.of(&"jumps") == 0.0 and bad.of(&"deaths") == 0.0 and bad.of(&"taken") == 0.0, "RS8 broken numbers become 0")
+	check(not bad.values.has(&"hack") and bad.best_hit_name.length() == RunStats.NAME_LIMIT, "RS8 unknown numbers and endless names are cut")
+	RunResults.last = null
+	RunResults.receive(7, 42, s)
+	RunResults.receive(9, 41, s)
+	var r := RunResults.new()
+	r.run_seed = 42
+	r.add_player(1, "Host", &"stormcaller", _run_stats({&"jumps": 1}))
+	r.add_player(7, "Friend", &"ogham_seer")
+	r.add_player(9, "Late", &"barrow_knight")
+	r.publish()
+	check(r.players[1]["stats"] == s, "RS8 numbers that came early are kept for the right run")
+	check(r.players[2]["stats"] == null and r.waiting() and r.awards()[0].is_empty(), "RS8 numbers from another run are ignored, and awards wait")
+	r.keep_only([1, 7])
+	check(r.players.size() == 2 and not r.waiting() and not r.awards()[1].is_empty(), "RS8 someone who left no longer holds up the awards")
+	RunResults.last = null
+
+
+# ---------------------------------------------------------------- town compass (specs/town-compass)
+
+func test_tc1_directions() -> void:
+	check(is_equal_approx(CompassMath.heading(Vector3(0, 0, -1)), 0.0) and is_equal_approx(CompassMath.heading(Vector3(1, 0, 0)), 90.0), "TC1 north is -Z and east is +X")
+	check(is_equal_approx(CompassMath.offset(0.0, Vector3.ZERO, Vector3(5, 0, 0)), 90.0), "TC2 facing north, east is to the right")
+	check(is_equal_approx(CompassMath.offset(170.0, Vector3.ZERO, Vector3(-0.0, 0, 5)), 10.0) and is_equal_approx(CompassMath.turn(-170.0, 170.0), -20.0), "TC1 it wraps past south")
+	check(CompassMath.alpha(0.0, 75.0, 0.25) == 1.0 and CompassMath.alpha(75.0, 75.0, 0.25) == 0.0 and CompassMath.alpha(-70.0, 75.0, 0.25) < 0.5, "TC2 icons fade at the ends")
+
+
+func test_tc4_not_too_much() -> void:
+	check(CompassMath.in_range(30.0, 20.0, 0.0) and not CompassMath.in_range(10.0, 20.0, 0.0), "TC4 the shared icon shows from afar")
+	check(CompassMath.in_range(10.0, 0.0, 20.0) and not CompassMath.in_range(20.0, 0.0, 20.0), "TC4 its places show close by")
+	check(CompassMath.covered([100.0, 110.0, 130.0], 24.0) == [false, true, false], "TC4 a nearer icon covers a farther one, and a covered one covers nothing")

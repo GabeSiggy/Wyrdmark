@@ -80,6 +80,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"toggle_wardrobe"):
 		toggle()
 		get_viewport().set_input_as_handled()
+	elif is_open() and event.is_action_pressed(&"clear_target"):
+		toggle()
+		get_viewport().set_input_as_handled()
 
 
 ## Items a slot can list for the current class, in catalog order.

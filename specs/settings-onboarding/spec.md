@@ -20,7 +20,7 @@ Draft, 2026-12-20. Part of the lead-designer top-10 list Gabriel asked the team 
 - Text you need to read (tooltips, menus) is big enough on a laptop screen.
 - Nothing here changes combat numbers or difficulty.
 
-**Out of scope for now:** separate volumes per kind of sound, graphics quality presets, gamepad on-screen tooltips for every UI element, a full button-prompt icon set (we show text like "A" or "RB"), multiplayer pause rules beyond "solo pauses".
+**Out of scope for now:** separate volumes per kind of sound, gamepad on-screen tooltips for every UI element, a full button-prompt icon set (we show text like "A" or "RB"), multiplayer pause rules beyond "solo pauses".
 
 ## How it works for the player
 
@@ -43,7 +43,8 @@ Draft, 2026-12-20. Part of the lead-designer top-10 list Gabriel asked the team 
 - Each action has one keyboard key and one controller input. \[Guess\]
 - If the key you press is already used by another action, the two **swap**, and the menu says so ("Space now jumps; Dash moved to Shift"). Nothing is ever left silently unbound. \[Guess\]
 - **Esc** can't be rebound (it always clears target and opens the menu), so you can never lock yourself out.
-- Testing keys (F7, F9, F10, F11) are not in the list.
+- **S33 Typing is only typing.** GIVEN a text box has the cursor (a party code, the ability search), WHEN the player types, THEN the character neither walks nor jumps.
+- The admin panel key (F1) and the other F-keys kept for testing are not in the list.
 - The action bar, tooltips, the controls panel (H), the interact prompt and other key hints always show the key you bound, not the default. 3D signs in the world pick up a new key the next time the level loads.
 - The controls panel is short sections (Controls, Windows, your class, Testing) with keys in gold, two per row (Gabriel, 2026-12-24: the old wall of text was hard to read).
 
@@ -117,7 +118,7 @@ Every telegraph has a **kind**, and the kind decides colour and symbol:
 - **S3 Settings are clamped.** GIVEN a settings file with a value outside its allowed range, WHEN it loads, THEN the value is clamped to the range in `data/ui/settings_tuning.tres`.
 - **S4 Rebind.** GIVEN the Controls tab, WHEN the player clicks an action and presses a key (or controller button), THEN that action uses it from now on, and the action bar and tutorial show it.
 - **S5 No silent conflicts.** GIVEN the pressed key already runs another action, WHEN it is bound, THEN the two actions swap, and the menu names both.
-- **S6 Reserved keys.** GIVEN the player tries to bind Esc or a testing key (F7, F9, F10, F11), THEN it is refused with a message.
+- **S6 Reserved keys.** GIVEN the player tries to bind Esc or an F-key kept for testing (F1, F4, F5, F7 to F12), THEN it is refused with a message.
 - **S7 Reset controls.** WHEN the player clicks Reset controls, THEN every binding goes back to the defaults in `scripts/core/input_setup.gd`.
 - **S8 UI scale.** GIVEN UI scale is set between 75% and 130%, THEN every HUD element and menu scales by it, stays inside the screen, and the 3D view is unchanged. 100% is drawn at a base size of 80% (`ui_base_scale` in `data/ui/settings_tuning.tres`), because the old 100% was too big (Gabriel, 2026-12-24).
 - **S9 Controller play.** GIVEN a connected controller, THEN the player can move, look, jump, target, use every bar slot except Role, interact, rest and open the menu with the default layout above, and navigate the menu with the d-pad and A.
@@ -140,12 +141,15 @@ Every telegraph has a **kind**, and the kind decides colour and symbol:
 - **Change character** sits next to Exit to hub. Its rules are in `specs/character-select` (CH6).
 - **S26 Exit to hub in a party.** GIVEN the party leader exits to hub, THEN the whole party goes to Runewick. GIVEN a friend does it, THEN they leave the party and go to Runewick alone, and the others play on.
 - **S28 Extra scenery.** GIVEN the General tab, WHEN the player turns Extra scenery off, THEN grass, smoke, mist and birds are hidden, to help slow laptops (environment-art E6).
-- **S29 Frame rate.** GIVEN the General tab, WHEN the player turns Show frame rate on, THEN the bottom right corner shows frames per second, the slowest moment of the last 5 seconds, the picture size and the graphics card. It is off by default and the choice is saved.
+- **S29 Frame rate.** GIVEN the General tab, WHEN the player turns Show frame rate on, THEN the bottom right corner shows frames per second, the slowest moment of the last 5 seconds, the milliseconds the graphics card and the processor need for a frame, the picture size, the graphics quality and the graphics card. It is off by default and the choice is saved.
+- **S32 Graphics quality.** GIVEN the General tab, WHEN the player picks Low, Medium or High, THEN the picture changes at once and the choice is saved. High is the full look. Medium drops bounced light and floor mirrors and draws the 3D world a little smaller. Low also drops soft shade, thick air and far shadows. Text and menus stay sharp. What each level holds is in `data/graphics/*.tres`. A new player starts on High, or on Low when the graphics are part of the processor. \[Guess\]
 - **S27 Sound volume.** GIVEN the General tab, WHEN the player moves Sound volume, THEN every sound gets quieter or louder at once, 0% is silent, and the choice is saved.
 - **S28 Free look.** GIVEN the left mouse button is held and the right one isn't, WHEN the mouse moves, THEN the camera turns around the character, and the character keeps facing and walking the way it was. (In action camera the mouse already steers, so left only targets there.)
 - **S29 A left click still targets.** GIVEN the player left-clicks an enemy, THEN it becomes the target at once, even if the mouse moves a little and the camera with it. After a longer drag the pointer comes back to where the button was pressed.
 - **S30 Slow drift back.** GIVEN a free look has ended, THEN the camera stays where it is while the character stands still, and slowly drifts back behind the character while it walks. An aimed ability brings it back quickly. WHEN the right button is pressed, THEN the character turns to face where the camera looks. Turning with the right stick or switching on the action camera does the same.
+- **S32 Aiming and hits.** GIVEN the General tab, THEN "Hold a key to aim" and "Spell hits" can be changed there, and both are saved (`specs/combat-look/spec.md` CL4, CL20).
 - **S31 Drift is your choice.** GIVEN the Camera tab, THEN the player can turn the drift off, so the camera stays where they left it, and set its speed. Both are saved.
+- **S32 The pointer stays put.** GIVEN the mouse pointer is hidden to turn the camera (right button, both buttons, a long left drag, the action camera or an aimed ability), WHEN it shows again for any reason, THEN it is where it was before, not in the middle of the screen.
 
 ## Design (Godot)
 
@@ -174,6 +178,7 @@ Every telegraph has a **kind**, and the kind decides colour and symbol:
 - **ST9** Exit to hub in the menu (S24 to S26).
 - **ST10** Sound volume slider (S27).
 - **ST11** Free look with the left mouse button, and its settings (S28 to S31).
+- **ST12** One owner for hiding and showing the pointer (S32).
 
 ## Open questions for Gabriel
 

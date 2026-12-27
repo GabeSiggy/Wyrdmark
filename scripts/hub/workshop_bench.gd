@@ -1,11 +1,13 @@
 class_name WorkshopBench
 extends HubStation
 ## The Carver's Workshop in Runewick (hub spec H13 to H16): salvage gear, learn recipes from
-## the bag, and enchant gear in the bag with known recipes.
+## the bag, and enchant gear, worn or in the bag, with known recipes.
 
 var _rng := RandomNumberGenerator.new()
 ## Bag index of the gear piece picked for enchanting, or -1.
 var _picked: int = -1
+## Slot of the worn piece picked for enchanting instead, or "".
+var _picked_worn: String = ""
 var smith: NpcModel
 
 
@@ -54,6 +56,7 @@ func refresh() -> void:
 	var bag := Game.bag
 	if _picked >= bag.items.size() or (_picked >= 0 and bag.items[_picked].get("kind") != "gear"):
 		_picked = -1
+	var piece := _piece()
 	# Enchant book (H16)
 	window.heading("Enchant book (%d known)" % Game.won_recipes.size())
 	if Game.won_recipes.is_empty():
@@ -63,10 +66,14 @@ func refresh() -> void:
 		var afford := Workshop.can_afford(bag, cost)
 		var slot := Workshop.recipe_slot(data, r)
 		var line := "[color=#7fe0ff]%s[/color] [color=#9aa](%s)[/color]\n   %s  [color=%s]Cost: %s[/color]" % [ShownNames.of(r), slot, Workshop.recipe_effect(data, r), "#ddd" if afford else "#866", Workshop.cost_text(cost)]
-		var can := afford and _picked >= 0 and String(bag.items[_picked].get("slot", "")) == slot
+		var can := afford and String(piece.get("slot", "")) == slot
 		window.row(line, "Enchant", _enchant.bind(r, false), can)
+	window.heading("Worn gear")
+	for slot in Game.progression.slots:
+		var chosen := slot == _picked_worn
+		window.row(("[color=#8f8]> [/color]" if chosen else "") + item_text(Game.equipment.item_in(slot)), "Picked" if chosen else "Pick", _pick_worn.bind(slot), not chosen)
 	# Gear to salvage or pick (H13, H15)
-	window.heading("Your gear")
+	window.heading("Gear in your bag")
 	var any := false
 	for i in bag.items.size():
 		var it := bag.items[i]
@@ -96,15 +103,29 @@ func refresh() -> void:
 		if it.get("kind") == "material":
 			mats.append("%s x%d" % [ShownNames.of_item(it), int(it.get("count", 1))])
 	window.row(", ".join(mats) if not mats.is_empty() else "[color=#9aa]None[/color]")
-	if _picked >= 0:
-		window.status("Picked: %s. Enchants for its slot light up." % item_text(bag.items[_picked]))
+	if not piece.is_empty():
+		window.status("Picked: %s. Enchants for its slot light up." % item_text(piece))
 	else:
 		window.status("[color=#9aa]Pick a gear piece, then press Enchant on a recipe for its slot.[/color]")
 
 
 func _pick(i: int) -> void:
 	_picked = i
+	_picked_worn = ""
 	refresh()
+
+
+func _pick_worn(slot: String) -> void:
+	_picked = -1
+	_picked_worn = slot
+	refresh()
+
+
+## The piece picked for enchanting, or {}.
+func _piece() -> Dictionary:
+	if _picked_worn != "":
+		return Game.equipment.item_in(_picked_worn)
+	return Game.bag.items[_picked] if _picked >= 0 else {}
 
 
 func _salvage(i: int, confirmed: bool) -> void:
@@ -124,10 +145,13 @@ func _learn(i: int) -> void:
 
 
 func _enchant(recipe: String, confirmed: bool) -> void:
-	var item := Game.bag.items[_picked] if _picked >= 0 else {}
-	var r := Workshop.enchant(data, Game.bag, Game.won_recipes, _picked, recipe, confirmed)
+	var item := _piece()
+	if item.is_empty():
+		return
+	var r := Workshop.enchant_item(data, Game.bag, Game.won_recipes, item, recipe, confirmed)
 	# Spending materials can remove emptied stacks and shift bag slots: find the piece again.
-	_picked = Game.bag.items.find(item) if not item.is_empty() else -1
+	if _picked >= 0:
+		_picked = Game.bag.items.find_custom(func(it: Dictionary) -> bool: return is_same(it, item))
 	_after(r)
 	if r.get("confirm", false):
 		window.row("[color=#fd6]Confirm: replace the old enchant?[/color]", "Yes, replace", _enchant.bind(recipe, true))
@@ -135,6 +159,6 @@ func _enchant(recipe: String, confirmed: bool) -> void:
 
 func _after(r: Dictionary) -> void:
 	if r.get("ok", false):
-		Game.save_progress()
+		Game.gear_changed_by_hand()
 	refresh()
 	window.show_result(r)

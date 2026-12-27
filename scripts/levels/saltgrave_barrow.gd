@@ -6,7 +6,7 @@ extends Node3D
 
 var player: Player
 var hud: Hud
-var run: DungeonRun
+var run: SaltgraveRun
 ## The way in that this run picked (dungeon spec D40).
 var starts: SaltgraveStarts
 
@@ -17,7 +17,7 @@ const SIDE_ROOM_Z := -187.0
 
 
 func _ready() -> void:
-	run = DungeonRun.new()
+	run = SaltgraveRun.new()
 	run.name = "DungeonRun"
 	add_child(run)
 	starts = SaltgraveStarts.new(self, run)

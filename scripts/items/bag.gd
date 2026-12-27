@@ -2,7 +2,7 @@ class_name Bag
 extends RefCounted
 ## A simple bag: gear and recipes take one slot each; materials stack in one slot per type.
 ## Pure data so it can be unit tested and saved. Items are Dictionaries:
-##   gear:     {"kind": "gear", "name", "rarity", "slot", "item_level", "stats"}
+##   gear:     {"kind": "gear", "name", "rarity", "slot", "item_level", "rolls"} (see GearItem)
 ##   material: {"kind": "material", "name", "count"}
 ##   recipe:   {"kind": "recipe", "name"}
 
@@ -54,4 +54,5 @@ func load_from(data: Array) -> void:
 	items.clear()
 	for it in data:
 		if it is Dictionary:
+			GearItem.bring_up_to_date(it)
 			items.append(it)

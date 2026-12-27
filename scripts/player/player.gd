@@ -7,9 +7,12 @@ extends CharacterBody3D
 signal died
 signal respawned
 signal damaged(amount: float)
+signal jumped
 
 const SPEED := 6.5
 const JUMP_VELOCITY := 6.0
+## Metres per second while something pulls you.
+const PULL_SPEED := 14.0
 
 ## Which class this character is. Your own Player takes Game.player_class; a friend's copy
 ## (RemotePlayer) is told theirs.
@@ -21,6 +24,11 @@ var max_health: float = 10000.0
 var health: float = 10000.0
 var auras := AuraSet.new()
 var is_dead: bool = false
+## What worn gear, enchants and vows add up to (gearing spec R18). A friend's copy keeps an empty
+## one: their own machine does their sums.
+var gear := GearStats.new()
+## The Phoenix bargain's Burning, ember and Rebirth. Null on a friend's copy.
+var vows: VowEffects
 var water_seconds: float = 0.0
 ## What the player is holding: &"", &"hunt_rune" or &"name_rune".
 var carrying: StringName = &""
@@ -41,6 +49,9 @@ var nearby_interactable: Interactable = null
 var camera_yaw: float = 0.0
 var camera_pitch: float = -0.3
 var zoom: float = 8.0
+## Admin panel: flying through walls, unseen by enemies that aren't fighting yet (AP2).
+var flying: bool = false
+var fly_speed: float = 1.0
 var mouselook: bool = false
 ## Left mouse was pressed on the world (not on a window) and is still down. With the right button
 ## also held, the character runs forward (settings spec S21).
@@ -67,8 +78,12 @@ var camera: Camera3D
 var combat: ClassCombat
 var targeting: TargetSelector
 var _gravity: float = 20.0
+## Fall lower than this and you are put back. A deep place sets it lower.
+var rescue_below: float = -15.0
 var _pull_point: Vector3
 var _pull_remaining: float = 0.0
+## While a hook carries you through the air: the height it holds you at. INF = nothing does.
+var _haul_height: float = INF
 ## A slow drift (Morrigh's Devour). Unlike pull_toward it never interrupts casting
 ## and does not count as moving, so casts keep going.
 var _drift_point: Vector3
@@ -105,6 +120,9 @@ func _ready() -> void:
 	combat.name = "Combat"
 	add_child(combat)
 	combat.ability_used.connect(_on_ability_used)
+	vows = VowEffects.new(self)
+	combat.ability_used.connect(vows.on_cast)
+	combat.dealt_damage.connect(func(hit: HitInfo, _target: EnemyBase) -> void: vows.on_hit(hit))
 	Feel.attach(self)
 	_build_body()
 	add_child(Nameplate.new())
@@ -217,7 +235,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var mm := event as InputEventMouseMotion
 		camera_yaw -= mm.relative.x * Settings.mouse_turn_per_pixel()
 		_pitch_by_mouse(mm)
-	elif event.is_action_pressed(&"rest"):
+	elif event.is_action_pressed(&"rest") and not flying:
 		start_rest()
 	elif event.is_action_pressed(&"interact"):
 		if nearby_interactable != null and is_instance_valid(nearby_interactable) and not is_dead:
@@ -255,11 +273,8 @@ func _zoom_by(metres: float) -> void:
 func _left_button(mb: InputEventMouseButton) -> void:
 	left_mouse_held = mb.pressed
 	if not mb.pressed:
-		var put_back := _pointer_hidden_by_free_look()
 		free_looking = false
 		_update_mouse_mode()
-		if put_back and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
-			get_viewport().warp_mouse(_left_press_at)
 		return
 	_left_press_at = mb.position
 	_left_travel = 0.0
@@ -350,11 +365,15 @@ func mouse_running() -> bool:
 ## Which way the player wants to go, from keys, stick and mouse together: x is right, y is back.
 ## Movement and dashes both read this.
 func move_input() -> Vector2:
-	# Typing in a text box (the ability search, a party code) mustn't walk you around.
-	# A controller steers the open window instead of the character.
-	if get_viewport().gui_get_focus_owner() is LineEdit or _pad_in_window():
+	if _keys_are_taken():
 		return Vector2.ZERO
 	return combine_move(Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back"), mouse_running())
+
+
+## Typing in a text box (the ability search, a party code) mustn't walk you around or make you jump.
+## A controller steers the open window instead of the character.
+func _keys_are_taken() -> bool:
+	return get_viewport().gui_get_focus_owner() is LineEdit or _pad_in_window()
 
 
 func _pad_in_window() -> bool:
@@ -371,7 +390,11 @@ static func combine_move(keys: Vector2, run_forward: bool) -> Vector2:
 func _update_mouse_mode() -> void:
 	_drop_released_buttons()
 	var wants := mouselook or _pointer_hidden_by_free_look() or ((action_camera or aim_camera_active()) and GameWindow.open_count == 0)
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if wants else Input.MOUSE_MODE_VISIBLE
+	if wants:
+		# A free look starts a few pixels after the press, so it names the spot itself.
+		MousePointer.hide(_left_press_at if _pointer_hidden_by_free_look() else get_viewport().get_mouse_position())
+	else:
+		MousePointer.show(get_viewport())
 
 
 ## True while an aimed ability is casting or just fired: the action camera is forced on
@@ -391,7 +414,7 @@ func _on_ability_used(a: AbilityData) -> void:
 
 
 func can_act() -> bool:
-	return not is_dead and not auras.has(&"stunned")
+	return not is_dead and not auras.has(&"stunned") and not auras.has(&"charmed")
 
 
 func can_move() -> bool:
@@ -400,7 +423,29 @@ func can_move() -> bool:
 
 # ---------------------------------------------------------------- movement
 
+## Admin panel, free fly (AP2): through walls, toward where the camera looks. Jump goes up, rest goes down.
+func _fly(delta: float) -> void:
+	rotation.y = camera_yaw
+	velocity = Vector3.ZERO
+	external_velocity = Vector3.ZERO
+	_air_lock = Vector3.ZERO
+	_dash_remaining = 0.0
+	_haul_height = INF
+	cancel_pull()
+	stop_drift()
+	var input := move_input() if not is_dead else Vector2.ZERO
+	var dir := Basis.from_euler(Vector3(camera_pitch, camera_yaw, 0.0)) * Vector3(input.x, 0.0, input.y)
+	if not _keys_are_taken() and not is_dead:
+		dir.y += Input.get_axis(&"rest", &"jump")
+	global_position += dir.limit_length(1.0) * tuning.fly_speed * fly_speed * delta
+	is_moving = false
+	water_seconds = 0.0
+
+
 func _physics_process(delta: float) -> void:
+	if flying:
+		_fly(delta)
+		return
 	# Turn the character to face where the camera looks (action-MMO style, A/D strafe).
 	rotation.y = camera_yaw
 	var input := Vector2.ZERO
@@ -420,9 +465,13 @@ func _physics_process(delta: float) -> void:
 		_pull_remaining -= delta
 		var to := _pull_point - global_position
 		to.y = 0.0
-		v = to.normalized() * 14.0 if to.length() > 1.0 else Vector3.ZERO
+		v = to.normalized() * PULL_SPEED if to.length() > 1.0 else Vector3.ZERO
 	if _drift_remaining > 0.0:
 		_drift_remaining -= delta
+		if auras.has(&"charmed"):
+			# A siren's song (salt-court NB31): you look at her while you walk.
+			var her := _drift_point - global_position
+			camera_yaw = lerp_angle(camera_yaw, atan2(-her.x, -her.z), minf(1.0, 4.0 * delta))
 		var dr := _drift_point - global_position
 		dr.y = 0.0
 		if dr.length() > _drift_stop:
@@ -435,13 +484,18 @@ func _physics_process(delta: float) -> void:
 		velocity.x = _dash_velocity.x
 		velocity.z = _dash_velocity.z
 	if is_on_floor():
-		if Input.is_action_just_pressed(&"jump") and can_move() and not _pad_in_window():
+		if Input.is_action_just_pressed(&"jump") and can_move() and not _keys_are_taken():
 			velocity.y = JUMP_VELOCITY
+			jumped.emit()
 	else:
 		velocity.y -= _gravity * delta
 	if external_velocity.y > 0.0:
 		velocity.y = external_velocity.y
 		external_velocity.y = 0.0
+	if _haul_height < INF:
+		velocity.y = clampf((_haul_height - global_position.y) * 6.0, -12.0, 12.0)
+		if _pull_remaining <= 0.0:
+			_haul_height = INF
 	external_velocity.x = move_toward(external_velocity.x, 0.0, 18.0 * delta)
 	external_velocity.z = move_toward(external_velocity.z, 0.0, 18.0 * delta)
 	move_and_slide()
@@ -454,7 +508,7 @@ func _physics_process(delta: float) -> void:
 			apply_soaked(tuning.soaked_duration)
 	else:
 		water_seconds = 0.0
-	if global_position.y < -15.0:
+	if global_position.y < rescue_below:
 		global_position = respawn_point
 		velocity = Vector3.ZERO
 
@@ -486,6 +540,10 @@ func slow_multiplier() -> float:
 	if auras.has(&"fog_bank"):
 		# Fog Bank stores its speed multiplier as the aura's value (loadout tuning).
 		m *= auras.value(&"fog_bank") if auras.value(&"fog_bank") > 0.0 else 1.3
+	# A lullaby in the choir (salt-court NB30): sleepier and slower while you stand still.
+	m *= 1.0 - auras.value(&"sleepy")
+	# Wading in the drained city's deep water (salt-court NB11).
+	m *= 1.0 - auras.value(&"wading")
 	# Wildwood Stride (the Seer's Walking Grove).
 	m *= 1.0 + auras.value(&"wildwood_stride")
 	# Waystone Stride (zone spec Z18): faster out of combat in Cairnmoor.
@@ -507,6 +565,8 @@ func _process(delta: float) -> void:
 	if _party_check <= 0.0:
 		_party_check = 0.5
 		_refresh_party_buffs()
+		if gear.waves.has("Stamina"):
+			_apply_gear()
 	if is_dead:
 		return
 	var expired := auras.tick(delta)
@@ -516,6 +576,12 @@ func _process(delta: float) -> void:
 	var regen := party_buff("regen_per_second")
 	if regen > 0.0 and in_combat() and health < max_health:
 		health = minf(max_health, health + max_health * regen * receive_heal_multiplier() * delta)
+	vows.tick(delta)
+	if is_dead:
+		return
+	# Tidebound, 4 pieces (dungeon spec, "enchant set").
+	if water_seconds > 0.0 and gear.effect("water_heal") > 0.0:
+		receive_heal(max_health * gear.effect("water_heal") * delta, false)
 	# Slow out-of-combat regen; Rest (C) is the fast way back to full.
 	if not in_combat() and health < max_health:
 		health = minf(max_health, health + max_health * tuning.out_of_combat_heal_per_second * delta)
@@ -634,7 +700,8 @@ func gear_power() -> float:
 
 func _apply_gear() -> void:
 	var frac := health / max_health if max_health > 0.0 else 1.0
-	max_health = tuning.max_health * (0.5 + 0.5 * gear_power()) * (combat.max_health_multiplier() if combat != null else 1.0)
+	gear = Game.gear_stats(class_id)
+	max_health = tuning.max_health * (0.5 + 0.5 * gear_power()) * (1.0 + gear.health_bonus()) * (combat.max_health_multiplier() if combat != null else 1.0)
 	health = max_health * frac
 
 
@@ -717,6 +784,7 @@ func take_damage(amount: float, school: StringName, source_name: String, show_te
 	if school == &"lightning" and is_soaked():
 		amount *= 1.0 + tuning.soaked_lightning_bonus
 	amount *= 1.0 - lone_path_damage_reduction()
+	amount *= 1.0 - gear.damage_reduction()
 	if auras.has(&"sunder"):
 		amount *= ThreatMath.sunder_damage_multiplier(auras.value(&"sunder"), tuning.sunder_per_stack)
 	if combat != null:
@@ -746,9 +814,11 @@ func take_damage(amount: float, school: StringName, source_name: String, show_te
 	if combat != null and amount > 0.0:
 		combat.on_damage_taken(amount)
 	if health <= 0.0:
-		# A cheat death (Unquiet Rest, later rune procs) keeps you up instead (classes spec C11).
+		# A cheat death (Unquiet Rest, Rebirth) keeps you up instead (classes spec C11).
 		if combat != null and combat.prevent_death():
 			health = 1.0
+		elif vows != null and vows.prevent_death():
+			pass
 		else:
 			health = 0.0
 			die(source_name)
@@ -839,6 +909,7 @@ func _stand_up(health_share: float) -> void:
 	auras.clear()
 	water_seconds = 0.0
 	external_velocity = Vector3.ZERO
+	_haul_height = INF
 	_dash_remaining = 0.0
 	_pull_remaining = 0.0
 	_drift_remaining = 0.0
@@ -856,6 +927,41 @@ func pull_toward(point: Vector3, seconds: float) -> void:
 		combat.interrupt_own_cast("pulled")
 
 
+## Dragged through the air to a point, over any gap on the way (Dahan's hook). It arrives when it arrives.
+func haul(point: Vector3) -> void:
+	var way := Vector2(point.x - global_position.x, point.z - global_position.z).length()
+	pull_toward(point, way / PULL_SPEED + 0.1)
+	_haul_height = point.y + 0.5
+
+
+## Rushing water carries you this far (Dahan's Swell). A dash of your own still gets you out of it.
+func sweep(dir: Vector3, distance: float, seconds: float) -> void:
+	if is_dead or (combat != null and combat.ignores_knockback()):
+		return
+	cancel_pull()
+	if combat:
+		combat.interrupt_own_cast("swept away")
+	dash(dir, distance, seconds)
+
+
+## Health that no shield or defensive can save: the cold sea, a toll. A life-saving proc still works.
+func lose_health(amount: float, source_name: String) -> void:
+	if is_dead or amount <= 0.0 or Game.debug_god_mode:
+		return
+	last_damage_time = Game.time
+	health -= amount
+	stop_rest()
+	Fx.floating_text(get_parent(), center() + Vector3(0, 1.4, 0), "-" + str(int(amount)), Color(1.0, 0.35, 0.3))
+	Game.log_text("%s costs you %d health." % [source_name, int(amount)])
+	damaged.emit(amount)
+	if health <= 0.0:
+		if combat != null and combat.prevent_death():
+			health = 1.0
+		else:
+			health = 0.0
+			die(source_name)
+
+
 ## Dash `distance` metres along `dir` over `seconds`, then stop. Pulls and knockbacks are separate.
 func dash(dir: Vector3, distance: float, seconds: float) -> void:
 	var flat := Vector3(dir.x, 0.0, dir.z)
@@ -868,6 +974,7 @@ func dash(dir: Vector3, distance: float, seconds: float) -> void:
 
 ## Stop any pull in progress (used when a boss is skipped).
 func cancel_pull() -> void:
+	_haul_height = INF
 	_pull_remaining = 0.0
 	_drift_remaining = 0.0
 

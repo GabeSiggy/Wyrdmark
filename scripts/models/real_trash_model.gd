@@ -5,6 +5,8 @@ extends RiggedTrashModel
 ## differently: a hot light at the business end of the weapon, and a tint over the whole body when Soaked.
 
 const EYES := Color(0.12, 0.9, 0.7)
+## Materials that keep the colour and glow they got in Blender, instead of a scanned surface.
+const KEPT: Array[String] = ["EyesGlow", "Eyes", "Detail", "Horn", "Name"]
 const HOT := Color(1.0, 0.42, 0.16)
 
 static var _glow_picture: GradientTexture2D = null
@@ -27,6 +29,7 @@ func _own_materials(mesh: MeshInstance3D, d: EnemyData) -> void:
 		var worn: Material = _eyes() if id == "EyesGlow" else RealSurfaces.dress(id, Color.WHITE, mesh.mesh.surface_get_format(i) & Mesh.ARRAY_FORMAT_TEX_UV2 != 0)
 		if worn != null:
 			mesh.set_surface_override_material(i, worn)
+	ShadowTwin.give(mesh.get_parent())
 	_hang_warning(mesh.get_parent() as Skeleton3D, d.weapon_tip)
 
 
@@ -36,10 +39,11 @@ static func _eyes() -> StandardMaterial3D:
 	return m
 
 
-## The light that warns of a special. It rides on the weapon and is dark until a cast starts.
+## The light that warns of a special. It rides on the weapon (on the body of a wisp, which has none) and
+## is dark until a cast starts.
 func _hang_warning(bones: Skeleton3D, tip: float) -> void:
 	var hold := BoneAttachment3D.new()
-	hold.bone_name = "weapon"
+	hold.bone_name = "weapon" if bones.find_bone("weapon") >= 0 else "hips"
 	bones.add_child(hold)
 	_lamp = OmniLight3D.new()
 	_lamp.position.y = tip

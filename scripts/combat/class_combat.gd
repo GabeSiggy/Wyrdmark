@@ -9,6 +9,10 @@ signal error(text: String)
 signal ability_used(ability: AbilityData)
 ## Fired for every hit the player lands (damage meter, feats).
 signal dealt_damage(hit: HitInfo, target: EnemyBase)
+## Healing this player really did, on anyone.
+signal healed(amount: float)
+## This player stopped an enemy's cast.
+signal interrupted
 
 ## Keys for the 12 bar slots, in Loadout order (see scripts/core/input_setup.gd).
 const SLOT_ACTIONS: Array[StringName] = Loadout.SLOT_ACTIONS
@@ -51,6 +55,12 @@ var _last_attack_time: float = -100.0
 ## Bar slot waiting to fire when the current cast or GCD ends (-1 = none).
 var queued_index: int = -1
 var _rune_fade_timer: float = 0.0
+## Holding a key shows where the ability will land (combat look spec CL4).
+var aim := AbilityAim.new()
+## Set when the ability going off drew its own zone, so _execute() doesn't stamp a second one.
+var _zone_drawn: bool = false
+## When each enemy last showed a hit (CL24): instance id -> time.
+var _hit_shown: Dictionary = {}
 
 # Damage and healing meter
 var meter_total: float = 0.0
@@ -72,6 +82,9 @@ func _ready() -> void:
 		assert(a != null, "Missing ability file " + file)
 		pool[file] = a
 	apply_loadout(Game.loadout_book(class_id).current())
+	aim.name = "Aim"
+	aim.combat = self
+	add_child(aim)
 	_class_ready()
 
 
@@ -128,7 +141,11 @@ func recently_attacked() -> bool:
 
 
 func gcd_length() -> float:
-	return CooldownTracker.gcd_length(tuning.base_gcd, tuning.haste, tuning.gcd_floor)
+	return CooldownTracker.gcd_length(tuning.base_gcd, haste(), tuning.gcd_floor)
+
+
+func haste() -> float:
+	return tuning.haste + player.gear.haste()
 
 
 # ---------------------------------------------------------------- things each class fills in
@@ -161,6 +178,10 @@ func resource_color() -> Color:
 
 func _set_resource(_v: float) -> void:
 	pass
+
+
+func fill_resource() -> void:
+	_set_resource(resource_max())
 
 
 ## A second line under the resource bar (the Seer's Stone Pouch). Empty for none.
@@ -398,9 +419,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	for i in mini(SLOT_ACTIONS.size(), abilities.size()):
 		if abilities[i] != null and event.is_action_pressed(SLOT_ACTIONS[i]):
-			try_use(i)
+			if not aim.press(i):
+				try_use(i)
 			get_viewport().set_input_as_handled()
 			return
+		if event.is_action_released(SLOT_ACTIONS[i]):
+			aim.release(i)
+	if aim.slot >= 0 and event.is_action_pressed(&"clear_target"):
+		aim.cancel()
+		get_viewport().set_input_as_handled()
 
 
 func _process(delta: float) -> void:
@@ -467,6 +494,7 @@ func interrupt_own_cast(reason: String) -> void:
 
 
 func on_player_died() -> void:
+	aim.cancel()
 	casting = null
 	for id: StringName in _follow_zones.keys():
 		end_follow_zone(id)
@@ -489,6 +517,9 @@ func try_use(index: int) -> bool:
 	var a := abilities[index]
 	if not player.can_act():
 		error.emit("You can't do that right now")
+		return false
+	if HollowSpells.is_locked(player.auras, index):
+		error.emit("Síofra holds that ability")
 		return false
 	if player.auras.has(&"silenced") and not a.usable_while_silenced:
 		error.emit("Silenced")
@@ -534,7 +565,7 @@ func try_use(index: int) -> bool:
 			error.emit("Can't cast while moving")
 			return false
 		casting = a
-		cast_total = cast_time / (1.0 + tuning.haste)
+		cast_total = cast_time / (1.0 + haste())
 		cast_remaining = cast_total
 		cast_target = target
 		if a.on_gcd:
@@ -557,11 +588,71 @@ func _execute(a: AbilityData, target: EnemyBase) -> void:
 		error.emit("Not enough " + _cost_word(a))
 		return
 	_pay(a)
-	cooldowns.start(a.id, a.cooldown)
+	if not Game.debug_no_cooldowns:
+		cooldowns.start(a.id, a.cooldown)
 	_last_attack_time = now()
+	var zone := zone_of(a)
+	var at := player.global_position
+	if zone != null and zone.anchor == AbilityZone.Anchor.POINT:
+		at = cast_point
+	elif zone != null and zone.anchor == AbilityZone.Anchor.TARGET and target != null:
+		at = target.global_position
+	if zone != null and zone.shape == AbilityZone.Shape.LINE:
+		zone.reach = clear_length(at, player.facing(), zone.reach)
+	var forward := player.facing()
+	_zone_drawn = false
 	_execute_ability(a, target)
+	if zone != null and not _zone_drawn:
+		ZoneMark.stamp(player.get_parent(), zone, magic_of(a), zone_color(a), a.id, at, forward, ZoneMark.tuning().cast_mark_seconds)
 	slate.carve(rune_carved_by(a))
 	ability_used.emit(a)
+
+
+# ---------------------------------------------------------------- zones on the ground (combat look spec)
+
+## The ground this ability would cover right now, or null (CL2). Classes override it where a class
+## number or the Slate decides the size.
+func zone_of(a: AbilityData) -> AbilityZone:
+	return AbilityZone.from_data(a)
+
+
+## The kind of magic an ability shows: its signs on the ground and the mark its hits leave.
+func magic_of(a: AbilityData) -> StringName:
+	return a.magic if a.magic != &"" else HitLook.kind_of(a.school)
+
+
+func zone_color(a: AbilityData) -> Color:
+	return a.color.lightened(0.15)
+
+
+## Puts a lasting zone on the ground, with the ability's mark around it (CL1).
+func place_zone(zone: GroundZone, a: AbilityData, at: Vector3) -> void:
+	zone.magic = magic_of(a)
+	zone.ability_id = a.id
+	_zone_drawn = true
+	player.get_parent().add_child(zone)
+	zone.global_position = at
+
+
+## Shows a hit in the look the player chose (CL20). One per enemy at a time, so poison and
+## fast spells never cover anyone.
+func _show_hit(target: EnemyBase, hit: HitInfo, a: AbilityData) -> void:
+	var id := target.get_instance_id()
+	if now() - float(_hit_shown.get(id, -10.0)) < ZoneMark.tuning().hit_seconds_apart:
+		return
+	if _hit_shown.size() > 60:
+		_hit_shown.clear()
+	_hit_shown[id] = now()
+	var kind := HitLook.kind_of(hit.school)
+	if a != null and a.magic != &"" and hit.school == a.school:
+		kind = a.magic
+	HitLook.show_hit(player.get_parent(), kind, target.center(), target.global_position.y, player.hand_position(), not hit.is_small, hit.is_crit)
+
+
+## The old ball of light on someone hit. The new looks draw the hit themselves.
+func impact(at: Vector3, color: Color, radius: float, seconds: float = 0.4) -> void:
+	if HitLook.style() == HitLook.Style.TODAY:
+		Fx.burst(player.get_parent(), at, color, radius, seconds)
 
 
 # ---------------------------------------------------------------- damage and healing
@@ -581,20 +672,41 @@ func _forces_crit(_target: EnemyBase, _school: StringName) -> bool:
 	return false
 
 
+## What Mastery adds to a heal, as a share (gearing spec R18.3). The Knight and the Seer use it here.
+func mastery_heal_bonus(_unit: Node3D) -> float:
+	return 0.0
+
+
+## Everything worn gear adds to one hit, except crits (gearing spec R18, R19).
+func _gear_multiplier(target: EnemyBase, school: StringName) -> float:
+	var g := player.gear
+	var soaked := target.is_soaked()
+	var bog := BogController.active(get_tree())
+	var on_peat := bog != null and bog.is_grounded(target.global_position)
+	var m := 1.0 + g.power_bonus()
+	m *= 1.0 + g.element_bonus(school, soaked, on_peat, player.auras.value(VowEffects.EMBER))
+	if soaked:
+		m *= 1.0 + g.effect("soaked_power")
+	return m
+
+
 ## Deals damage from the player to an enemy, adding gear, Lone Path, class bonuses and crits.
 ## Aimed abilities mark the hit as aimed (it breaks Ward Glyphs).
 func deal_damage(target: EnemyBase, base: float, school: StringName, a: AbilityData, ability_name: String = "", is_aimed: bool = false) -> HitInfo:
 	if target == null or target.is_dead:
 		return null
 	var amount := base * Game.debug_damage_multiplier * player.gear_power() * (1.0 + lone_path_damage_bonus())
+	amount *= _gear_multiplier(target, school)
 	amount *= _class_damage_multiplier(target, school)
+	# Síofra's Fair Bargain (Wispmire spec W12).
+	amount *= 1.0 + player.auras.value(&"fair_bargain")
 	# Grave Warcry (G15): only physical hits get stronger.
 	if school == &"physical":
 		amount *= player.party_buff("physical_damage")
 	var hit := HitInfo.new()
-	hit.is_crit = _forces_crit(target, school) or randf() < tuning.crit_chance
+	hit.is_crit = _forces_crit(target, school) or randf() < tuning.crit_chance + player.gear.crit_chance()
 	if hit.is_crit:
-		amount *= tuning.crit_multiplier
+		amount *= tuning.crit_multiplier + player.auras.value(VowEffects.REBORN)
 	hit.amount = amount
 	hit.school = school
 	hit.source = player
@@ -609,9 +721,18 @@ func deal_damage(target: EnemyBase, base: float, school: StringName, a: AbilityD
 	target.take_hit(hit)
 	_record_meter(hit.amount, 0.0)
 	_last_attack_time = now()
+	_show_hit(target, hit, a)
 	dealt_damage.emit(hit, target)
 	_on_dealt_damage(hit, target)
 	return hit
+
+
+## Stops the target's cast if it can be stopped. Every class ability that interrupts goes through here.
+func interrupt_target(target: EnemyBase) -> bool:
+	if not target.interrupt():
+		return false
+	interrupted.emit()
+	return true
 
 
 ## Heals the player (or a training ally). Flat heals scale with gear like damage does; heals that
@@ -620,7 +741,15 @@ func deal_damage(target: EnemyBase, base: float, school: StringName, a: AbilityD
 func heal_unit(unit: Node3D, base: float, show_text: bool = true, scale_with_gear: bool = true) -> float:
 	if unit == null or not is_instance_valid(unit):
 		return 0.0
-	var amount := base * (player.gear_power() if scale_with_gear else 1.0)
+	var amount := base * (1.0 + mastery_heal_bonus(unit))
+	if scale_with_gear:
+		amount *= player.gear_power() * (1.0 + player.gear.power_bonus())
+		# Heals have no critical chance of their own, only what gear gives (R18.4).
+		if randf() < player.gear.crit_chance():
+			amount *= tuning.crit_multiplier
+	var on := unit.get(&"auras") as AuraSet
+	if on != null and on.has(&"soaked"):
+		amount *= 1.0 + player.gear.effect("soaked_power")
 	if unit == player:
 		amount *= 1.0 + lone_path_heal_bonus()
 	var done := 0.0
@@ -630,6 +759,9 @@ func heal_unit(unit: Node3D, base: float, show_text: bool = true, scale_with_gea
 	# Healing makes a little threat on every enemy in the fight (group roles spec G2).
 	Net.report_heal(player, done)
 	if done > 0.0:
+		if show_text:
+			HitLook.show_hit(player.get_parent(), &"healing", unit_center(unit), unit.global_position.y, unit_center(unit), false, false)
+		healed.emit(done)
 		break_seal(unit)
 	return done
 
@@ -672,7 +804,8 @@ func lowest_health_friend() -> Node3D:
 	var best: Node3D = player
 	var best_frac := 2.0
 	for u in friendly_units():
-		if unit_is_dead(u):
+		# Without a name, a friend can't be found by a targeted heal (Wispmire spec, Name Thief).
+		if unit_is_dead(u) or (u != player and (u.get(&"auras") as AuraSet).has(&"name_stolen")):
 			continue
 		var f := unit_health_fraction(u)
 		if f < best_frac:
@@ -742,7 +875,7 @@ var _follow_zones: Dictionary = {}
 
 ## A zone that moves with `who` and calls `pulse` every `a.tick_seconds`. A new one replaces the old.
 ## Your own zones also show as a buff with the ability's id, so the HUD counts them down.
-func start_follow_zone(a: AbilityData, who: Node3D, radius_m: float, seconds: float, pulse: Callable, look: StringName, on_lost: Callable = Callable()) -> GroundZone:
+func start_follow_zone(a: AbilityData, who: Node3D, radius_m: float, seconds: float, pulse: Callable, look: StringName, on_lost: Callable = Callable(), outlined: bool = true) -> GroundZone:
 	end_follow_zone(a.id)
 	var zone := GroundZone.new()
 	zone.follow = who
@@ -755,12 +888,13 @@ func start_follow_zone(a: AbilityData, who: Node3D, radius_m: float, seconds: fl
 	zone.pulse_seconds = a.tick_seconds
 	zone.color = a.color
 	zone.on_pulse = pulse
-	player.get_parent().add_child(zone)
-	zone.global_position = who.global_position
+	# Some only cover ground with the right vows (Hanging Storm): then there is nothing to outline.
+	zone.outlined = radius_m > 0.0 and outlined
+	place_zone(zone, a, who.global_position)
 	_follow_zones[a.id] = zone
-	Net.mirror_zone_look(a.id, look, who, radius_m, a.color, seconds)
+	Net.mirror_zone_look(a.id, look, who, radius_m if outlined else 0.0, a.color, seconds)
 	zone.moved.connect(func(z: GroundZone) -> void:
-		Net.mirror_zone_look(a.id, look, z.follow, radius_m, a.color, z.time_left))
+		Net.mirror_zone_look(a.id, look, z.follow, radius_m if outlined else 0.0, a.color, z.time_left))
 	if who == player:
 		player.auras.apply(a.id, seconds)
 	return zone

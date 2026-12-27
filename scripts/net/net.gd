@@ -15,15 +15,20 @@ signal roster_changed
 signal status_changed(text: String)
 
 ## Bump this whenever the messages below or the abilities change, so mismatched builds refuse to join (N6).
-const VERSION := "wyrdmark-coop-12"
+const VERSION := "wyrdmark-coop-15"
 const DEFAULT_PORT := 24680
 const MAX_PLAYERS := 5
 const SEND_INTERVAL := 0.05
 ## Every enemy is re-sent at least this often, even if nothing changed.
 const FULL_SNAPSHOT_INTERVAL := 1.0
 const RUN_STATE_INTERVAL := 1.0
+## Milliseconds a silent player is waited for before they are dropped (N30). A game says nothing while it
+## loads a level, and Godot's own setting can drop a friend on a quick line after only 5 seconds of that.
+const SILENCE_MIN := 90000
+const SILENCE_MAX := 120000
+const SILENCE_TRIES := 32
 ## Enemies per snapshot message, so each stays under one network packet (about 1,400 bytes).
-const ENEMIES_PER_MESSAGE := 6
+const ENEMIES_PER_MESSAGE := 4
 ## Scenes where friends may join (N5). The hub thread adds its town here.
 const TOWN_SCENES: Array[String] = ["res://scenes/training_yard.tscn", "res://scenes/runewick.tscn"]
 
@@ -205,6 +210,40 @@ func leave(go_home: bool = true) -> void:
 		Game.go_to_hub()
 
 
+# ---------------------------------------------------------------- what is on each player's bar
+
+## Network id -> ability files on that player's bar. Wispmire's Changelings copy them (W13), and only the
+## host needs to know.
+var _bars: Dictionary = {}
+
+
+func send_bar(files: Array[String]) -> void:
+	_bars[local_peer_id()] = files
+	if is_client():
+		_rpc_bar.rpc_id(1, files)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_bar(files: Array) -> void:
+	if is_host():
+		_bars[multiplayer.get_remote_sender_id()] = files
+
+
+## The abilities on this player's bar. Until their machine has said, their class's starting bar.
+func bar_of(p: Player) -> Array[AbilityData]:
+	var cd := ClassData.of(p.party_class_id())
+	var pool := cd.load_pool()
+	var out: Array[AbilityData] = []
+	for file: Variant in _bars.get(p.peer_id, []):
+		if pool.has(file):
+			out.append(pool[file])
+	if out.is_empty():
+		for file in cd.default_loadout:
+			if pool.has(file) and (pool[file] as AbilityData).slot_kind != "passive":
+				out.append(pool[file])
+	return out
+
+
 func _my_info() -> Dictionary:
 	return {"name": player_name, "class": String(Game.player_class), "look": Cosmetics.look.to_save()}
 
@@ -273,8 +312,10 @@ func _notification(what: int) -> void:
 		leave(false)
 
 
-func _on_peer_connected(_id: int) -> void:
-	pass
+## Friends only have a line to the host (id 1), so there is nothing to set for each other.
+func _on_peer_connected(id: int) -> void:
+	if id == 1 or is_host():
+		_peer.get_peer(id).set_timeout(SILENCE_TRIES, SILENCE_MIN, SILENCE_MAX)
 
 
 func _on_peer_disconnected(id: int) -> void:
@@ -561,7 +602,8 @@ func _rpc_player_call(method: StringName, args: Array) -> void:
 
 const PLAYER_CALLS: Array[StringName] = [&"take_damage", &"receive_heal", &"knockback", &"pull_toward",
 	&"stun", &"root", &"apply_soaked", &"aura_apply", &"aura_remove", &"trash_cc", &"add_threat_stack",
-	&"add_death_throes", &"drift_toward", &"stop_drift", &"cancel_pull", &"carry", &"gain_rune", &"tell", &"revive"]
+	&"add_death_throes", &"drift_toward", &"stop_drift", &"cancel_pull", &"carry", &"gain_rune", &"tell", &"revive",
+	&"haul", &"sweep", &"lose_health"]
 
 
 func _do_player_call(method: StringName, args: Array) -> void:
@@ -731,6 +773,8 @@ func _apply_enemy_state(e: EnemyBase, s: Dictionary) -> void:
 		elif not s["engaged"] and b.is_engaged and not b.is_dead and not s["dead"]:
 			b.reset_boss()
 			e.global_position = e.net_target_pos
+	if Time.get_ticks_msec() < int(e.get_meta(&"risen_until", 0)) and s["dead"]:
+		return  # Sent before it came back.
 	if s["hidden"] and e.visible and s["dead"]:
 		# Skipped by the host's F11: gone without a death animation.
 		e.is_dead = true
@@ -881,6 +925,14 @@ func mirror_fx(kind: StringName, args: Array) -> void:
 	_rpc_fx.rpc(current_scene_path(), kind, args)
 
 
+## Runs something whose effects stay on this screen.
+func quietly(what: Callable) -> void:
+	var was := _replaying
+	_replaying = true
+	what.call()
+	_replaying = was
+
+
 @rpc("any_peer", "call_remote", "reliable")
 func _rpc_fx(path: String, kind: StringName, a: Array) -> void:
 	var scene := get_tree().current_scene
@@ -888,6 +940,8 @@ func _rpc_fx(path: String, kind: StringName, a: Array) -> void:
 		return
 	_replaying = true
 	match kind:
+		&"slot":
+			ArtSlot.effect(scene, a[0], a[1], a[2], a[3])
 		&"action":
 			var friend := remote_player(multiplayer.get_remote_sender_id())
 			if friend != null:
@@ -930,6 +984,10 @@ func _rpc_fx(path: String, kind: StringName, a: Array) -> void:
 			Fx.wave(scene, a[0], a[1], a[2], a[3], a[4])
 		&"sound":
 			Fx.sound(scene, a[0], a[1], a[2])
+		&"zone":
+			ZoneMark.from_friend(scene, multiplayer.get_remote_sender_id(), a)
+		&"hit":
+			HitLook.land(scene, a[0], a[1], a[2], a[3], a[4], a[5])
 	_replaying = false
 
 
@@ -1042,18 +1100,46 @@ func _rpc_boss_defeated(path: String, id: int, state: Dictionary) -> void:
 		_applying_remote -= 1
 
 
+## Host: a beaten enemy or boss is back (admin panel AP5, AP8).
+func send_rise(e: EnemyBase) -> void:
+	if is_host() and e.net_id > 0:
+		_rpc_rise.rpc(current_scene_path(), e.net_id)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _rpc_rise(path: String, id: int) -> void:
+	var e := registry.get_obj(id) as EnemyBase if path == current_scene_path() else null
+	if e == null:
+		return
+	_applying_remote += 1
+	e.set_meta(&"risen_until", Time.get_ticks_msec() + 1000)
+	e.rise_again()
+	_applying_remote -= 1
+
+
+## Everyone, once, when their run is cleared: my own numbers for the awards (results-screen spec RS8).
+func send_run_stats(run_seed: int, stats: RunStats) -> void:
+	if is_online():
+		_rpc_run_stats.rpc(run_seed, stats.to_net())
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_run_stats(run_seed: int, data: Dictionary) -> void:
+	RunResults.receive(multiplayer.get_remote_sender_id(), run_seed, RunStats.from_net(data))
+
+
 ## Host: stand a party member back up at the checkpoint (N19, N20).
-func send_respawn(peer: int, point: Vector3, blessing: bool) -> void:
+func send_respawn(peer: int, point: Vector3, blessing: StringName) -> void:
 	if is_host() and peer != 1:
 		_rpc_respawn.rpc_id(peer, point, blessing)
 
 
 @rpc("authority", "call_remote", "reliable")
-func _rpc_respawn(point: Vector3, blessing: bool) -> void:
+func _rpc_respawn(point: Vector3, blessing: StringName) -> void:
 	respawn_local(point, blessing)
 
 
-func respawn_local(point: Vector3, blessing: bool) -> void:
+func respawn_local(point: Vector3, blessing: StringName) -> void:
 	var p := local_player()
 	if p == null:
 		return
@@ -1061,5 +1147,5 @@ func respawn_local(point: Vector3, blessing: bool) -> void:
 	p.respawn()
 	if p.combat != null:
 		p.combat.reset_for_respawn()
-	if blessing:
-		p.auras.apply(&"seers_blessing", INF)
+	if blessing != &"":
+		p.auras.apply(blessing, INF)

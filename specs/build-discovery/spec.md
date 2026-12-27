@@ -48,7 +48,7 @@ The classes spec rules C16 to C24 apply as written. These add what the build nee
 
 Gearing spec R8 (carve), R9 (fuse, with ??? previews), R10 (recipe book), R11 (polish) and R12 (runes persist) apply. These add how v1 shows them.
 
-- **B12 Carving bench.** GIVEN the player is in the Training Yard, WHEN they press E at the carving bench, THEN a window lists the gear in their bag, the rune stones they hold, and the selected piece's runes.
+- **B12 Carving bench.** GIVEN the player is in the Training Yard, WHEN they press E at the carving bench, THEN a window lists the gear they wear and the gear in their bag, the rune stones they hold, and the selected piece's runes.
 - **B13 One rune.** GIVEN a piece with no runes, WHEN the player carves a rune stone into it, THEN the rune's value rolls inside its range, the stone is used up, and the piece shows the rune.
 - **B14 Preview before fusing.** GIVEN a piece with one rune and a second stone selected, WHEN the preview shows, THEN an undiscovered pair reads "???", a discovered pair shows its family name, each found tier with its chance, every unfound tier as "???", and "X of Y found".
 - **B15 Fuse.** GIVEN the player confirms the second carve, WHEN it resolves, THEN a tier is rolled by the pair's chances, the two runes become one fused rune with that tier, the piece is maxed, and a first-time tier gets a discovery flourish and enters the recipe book.

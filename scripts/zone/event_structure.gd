@@ -10,7 +10,9 @@ signal destroyed
 var max_health: float = 10000.0
 var health: float = 10000.0
 var _label: Label3D
-var _roof_mat: StandardMaterial3D
+## What it looks like whole, and burnt down.
+var _whole: Node3D
+var _burnt: Node3D
 
 
 func _ready() -> void:
@@ -25,16 +27,22 @@ func _ready() -> void:
 	_update_label()
 
 
-func set_roof_material(m: StandardMaterial3D) -> void:
-	_roof_mat = m
+func set_roofs(whole: Node3D, burnt: Node3D) -> void:
+	_whole = whole
+	_burnt = burnt
+	_show_burnt(false)
+
+
+func _show_burnt(on: bool) -> void:
+	if _whole != null:
+		_whole.visible = not on
+		_burnt.visible = on
 
 
 func reset_health(amount: float) -> void:
 	max_health = maxf(amount, 1.0)
 	health = max_health
-	if _roof_mat != null:
-		_roof_mat.albedo_color = Color(0.35, 0.45, 0.22)
-		_roof_mat.emission_enabled = false
+	_show_burnt(false)
 	_update_label()
 
 
@@ -50,10 +58,7 @@ func take_damage(amount: float) -> void:
 	health = maxf(health - amount, 0.0)
 	Fx.floating_text(get_parent(), global_position + Vector3(0, 3.5, 0), str(int(amount)), Color(1.0, 0.55, 0.3))
 	if health <= 0.0:
-		if _roof_mat != null:
-			_roof_mat.albedo_color = Color(0.15, 0.1, 0.08)
-			_roof_mat.emission_enabled = true
-			_roof_mat.emission = Color(1.0, 0.35, 0.1)
+		_show_burnt(true)
 		destroyed.emit()
 	_update_label()
 

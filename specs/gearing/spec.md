@@ -121,6 +121,57 @@ These say what the player experiences, never how it is coded. Each story has acc
 - R14.1 GIVEN I am solo and a life-saving proc (such as Phoenix Rebirth) reverses my death, WHEN the encounter checks for failure, THEN it does not fail. It only fails if I stay dead.
   - R14.2 GIVEN I am in a group, WHEN players die, THEN the encounter fails only when every party member is dead and nobody has a way to resurrect.
 
+### Stats in fights
+
+Added 2026-12-26. Until then only item level counted, and stats, enchants and vows were text. Every number below is a first guess **\[Guess\]** and lives in `data/progression/gear_stats.tres` unless it says otherwise.
+
+**R17 Item level by rarity.** As a player, I want a Blue to beat a Green, so a better colour is worth farming.
+
+- R17.1 GIVEN a gear piece drops, WHEN it is created, THEN its item level is its rarity's level from the "Slots and rarity" table plus the Mark's bonus.
+- R17.2 GIVEN a Mark run, WHEN gear drops, THEN the bonus is +0 at Mark 1 and +2 for each Mark above it, because a Mark also raises rarity one step (`data/difficulty/marks.tres`). A Purple at Mark 10 is item level 128.
+
+**R18 Random stats count.** As a player, I want the stats on my gear to change how I fight.
+
+- R18.1 GIVEN a piece drops, WHEN its stats roll, THEN each is 80% to 120% of the middle roll: 40 points at item level 100, and 2% more or less for each item level above or below it. White rolls 1 stat, everything else 2.
+- R18.2 GIVEN a stat rolled 110% or more of the middle, WHEN I look at the piece, THEN that stat is shown in gold.
+- R18.3 GIVEN I wear gear, WHEN I fight, THEN my points add up and do what the "What 100 points give" table says.
+- R18.4 GIVEN I have Crit from gear, WHEN I heal, THEN the heal can crit by that chance. Without gear Crit, heals never crit, as before.
+- R18.5 GIVEN a gear level is forced with F7, WHEN I fight, THEN worn stats, enchants and vows add nothing. Those levels stand for finished gear.
+
+**R19 Element vows.** As a player, I want an element vow to suit some builds and some places better than others.
+
+- R19.1 GIVEN I wear a Fire, Frost, Storm or Earth vow, WHEN I hit with a matching school, THEN I do its full percent more damage. Fire matches fire, Frost matches water and frost, Storm matches lightning, Earth matches nature and stone.
+- R19.2 GIVEN the same vow, WHEN I hit with any other school, THEN I get half of it, so no class is locked out of an element.
+- R19.3 GIVEN the target is Soaked, WHEN I hit it, THEN Fire vows keep only a quarter, Frost gives 1.1 times and Storm 1.2 times as much. GIVEN it stands on peat, THEN Earth and Fire give 1.25 times as much.
+
+**R20 Enchants hold numbers.** As a player, I want an enchant to do what its text says.
+
+- R20.1 GIVEN I wear an enchanted piece, WHEN I fight, THEN its stats add to mine and its effects are on.
+- R20.2 GIVEN I read an enchant, WHEN the game shows what it does, THEN the text is made from the numbers, so the two can't disagree.
+- R20.3 An enchant is data in `data/hub/runewick.tres`: `stats`, `effects`, `text` and `set`, all optional. A new kind of effect, such as an extra slot in the Tally, needs a name in `GearStats.EFFECTS` and code that reads it. A test fails on a name the game doesn't know.
+
+**R21 Designed bargains.** As a player, I want Phoenix and Pure vows to do what they promise.
+
+- R21.1 GIVEN I wear a Twisted or Overcharged Phoenix, WHEN I use an ability on the global cooldown, THEN I gain 1 Burning, up to 20. Each stack costs 0.5% of my max health a second. Stacks fade 1 a second while I move and 0.5 while I stand still. Getting Soaked puts it out, and it can't start while I am Soaked (dungeon spec D25).
+- R21.2 GIVEN I wear a Blessed Phoenix, WHEN I crit, THEN my Fire vows give +0.6% more, up to +3%, for 8 seconds. Water puts this out too.
+- R21.3 GIVEN I wear a Mythic Phoenix, WHEN I use an ability on the global cooldown, THEN there is a 2% chance to open a 20 second window in which my casts set me Burning. If I would die while Burning in it, I rise at full health and mana with +25% crit damage for 10 seconds. This happens at most once every 15 minutes.
+- R21.4 GIVEN I wear a drained Pure vow, WHEN my stats add up, THEN one other random secondary stat loses 5%. The piece names it. GIVEN a fluctuating Pure vow, THEN its stat climbs from +10 to +30 and back, 1 point a second.
+- R21.5 The other 54 pairs give their stats, and their twist still says "not designed yet". That waits for the rare proc brainstorm.
+
+**R22 See what gear does.** As a player, I want to read what a piece does before I wear it.
+
+- R22.1 GIVEN the bag is open, WHEN I read it, THEN I see the stats, enchant and vows on each piece, my totals, what they do in a fight, and how far each enchant set is.
+- R22.2 GIVEN a piece in the bag, WHEN I read it, THEN "If you wear it" lists every stat I would gain or lose.
+- R22.3 GIVEN I am at the workshop or the oath bench, WHEN I pick a piece, THEN I can pick one I wear as well as one in my bag, and the change counts at once.
+
+**R23 Old saves.** As a player, I want gear from before this change to keep its worth.
+
+- R23.1 GIVEN a save from before this change, WHEN it loads, THEN each piece's written stats become real ones, its item level rises to its rarity's level but never drops, and its element vows shrink to today's range (times 0.6).
+
+**R24 Together.** As a party, we want everyone's gear to count.
+
+- R24.1 GIVEN a co-op party, WHEN a friend hits, heals or gets hit, THEN their own game does the sums with their own gear and sends the result, so nobody's gear is counted twice or left out.
+
 ## Design
 
 The server owns every item, roll and recipe; the client only displays them and sends requests. \[Guess: server-authoritative, as in the party system example\] Every random roll happens on the server so nobody can reroll by reconnecting.
@@ -149,7 +200,7 @@ The server owns every item, roll and recipe; the client only displays them and s
 
 - Every piece has a stat budget set by its item level and slot. Base stats (Stamina plus the class's main stat) take a fixed share; the rest goes to 2 secondary stats.
 - Secondaries are drawn without repeats from the slot's weighted pool, then each rolls between 80% and 120% of its share. \[Guess: range\]
-- A roll at 110% or more shows a small "well rolled" mark, so good copies stand out. \[Guess\]
+- A roll at 110% or more is shown in gold, so good copies stand out. \[Guess\]
 - The chase item uses the same budget plus its unique effect, so it is exciting without breaking balance.
 
 ### Loot
@@ -222,6 +273,29 @@ These become data files in the game (for example `data/gearing/*.json`), so tuni
 
 Stat names are placeholders until classes are designed. Main stats are shared by families of classes (for example physical and spell \[Guess\]), so a main-stat enchant, rune or buff can be useless to some classes (class identity spec, I8). Secondary roll range: 80% to 120% of its share of the budget. \[Guess\]
 
+### What 100 points give
+
+| Stat | 100 points give |
+| --- | --- |
+| Crit | +3.5% chance to crit |
+| Haste | casts and the global cooldown are 2.2% faster |
+| Might (the main stat) | +1.8% damage and healing |
+| Versatility | +1.4% damage and healing, and 0.7% less damage taken (never more than 30% less) |
+| Stamina | +2.5% health |
+| Mastery, Stormcaller | +3% lightning damage to Soaked enemies |
+| Mastery, Barrow Knight | +6% healing on yourself |
+| Mastery, Ogham Seer | +8% healing, growing as the friend gets more hurt (full only near death) |
+
+A new class needs its own Mastery line (`mastery_per_100` and `mastery_text`).
+
+How much that comes to for a Stormcaller on Soaked enemies, worked out on paper (100% is the old "Best in slot"):
+
+| Every piece is | Item level only | With its random stats | Plus all enchants | Plus a Storm and Haste bargain on all 8 |
+| --- | --- | --- | --- | --- |
+| Green 100 | 60% | 68% | 79% | 97% |
+| Blue 105 | 75% | 87% | 101% | 122% |
+| Purple 110 | 90% | 105% | 122% | 149% |
+
 ### Loot
 
 | Roll | Chance |
@@ -268,12 +342,21 @@ Material names should read easily without knowing Norse myth.
 
 Enchant set bonus in v1: one set, bonus at 2 and 4 matching enchants. \[Guess\]
 
+| Enchant today | Gives \[Guess\] |
+| --- | --- |
+| Tidebound: Hands, Feet, Legs, Chest | +40 Crit, Haste, Mastery, Versatility, in that order |
+| Undertow Coil (Waist) | +70 Mastery, +40 Haste |
+| Rune-Eater's Hunger (Weapon) | +70 Might, +40 Crit |
+| Stormbrand Crown (Head) | +70 Haste, +40 Crit |
+
+The last three are stand-ins until the new boss loot replaces them.
+
 ### Runes in v1
 
 | Rune | Family | Single-rune roll |
 | --- | --- | --- |
 | Stamina, Main stat, Crit, Haste, Mastery, Versatility | Stat | 50 to 100 of that stat \[Guess\] |
-| Fire, Frost, Storm, Earth | Element | 2% to 4% bonus damage of that element \[Guess\] |
+| Fire, Frost, Storm, Earth | Element | 1.2% to 2.4% bonus damage of that element, half on other hits (R19) \[Guess\] |
 
 10 runes make 55 unordered pairs, counting same-rune pairs. Each pair needs an entry in the fusion table, so the default template below covers any pair not yet designed.
 
@@ -287,9 +370,9 @@ The Fire + Haste (Phoenix) family is the worked example; the percentages are con
 | Twisted | 30% | 60% to 100% of each rune | A drawback tied to the pair | Phoenix: each cast adds a Burning stack on you; decays 1 per second moving, 0.5 standing still |
 | Overcharged | 6% | Max of each rune | The same drawback | Max stats plus Burning |
 | Blessed | 3% | Max of each rune | A buff, no drawback | Max stats plus a stacking fire buff on crit |
-| Mythic | 1% | Max of each rune | A unique proc, often life-saving | Rebirth: random proc opens a 20 s window; dying to fire in it revives you at full health and mana with a 10 s crit damage buff. 15 min cooldown. |
+| Mythic | 1% | Max of each rune | A unique proc, often life-saving | Rebirth: random proc opens a 20 s window; dying while Burning in it revives you at full health and mana with a 10 s crit damage buff. 15 min cooldown. |
 
-Phoenix starting numbers, to tune in playtests: Burning caps at 20 stacks, each stack deals 0.5% of max health per second, and Rebirth has a 2% chance per fire spell cast.
+Phoenix numbers, to tune in playtests, are in R21. Rebirth has a 2% chance per ability of any element, not only fire, so every class can use it. \[Guess\]
 
 ### Same-rune fusion (Pure)
 
@@ -312,22 +395,26 @@ Open: the boost size for Pure and the size of the drain. \[Guess: Pure = 150% of
 
 Each task is small enough to build and test on its own, in this order. The R numbers say which acceptance criteria it must pass. The engine is not chosen yet, so tasks stay engine-neutral.
 
-- [ ] T1 Load the data tables from data files and validate them (every rune pair has a fusion entry, tier chances sum to 100%). Covers all tables.
-- [ ] T2 ItemTemplate and ItemInstance with secondary stat rolls and a tooltip with comparison. R2
+- [x] T1 Load the data tables from data files and validate them (every rune pair has a fusion entry, tier chances sum to 100%). Covers all tables.
+- [x] T2 ItemTemplate and ItemInstance with secondary stat rolls and a tooltip with comparison. R2
 - [ ] T3 Personal loot roll per player on boss death, with the 70/20/10 split, class filtering, completion streak, feats and hidden slot weighting. R1, R3, R15
 - [ ] T4 Bags, bank and equip slots that keep every ItemInstance field intact. R12
 - [ ] T5 Salvage with warnings and rarity-based yields. R5
-- [ ] T6 Enchant book: learn recipes, apply and replace enchants, pay materials. R6
-- [ ] T7 Enchant set bonuses counted from worn gear. R7
+- [x] T6 Enchant book: learn recipes, apply and replace enchants, pay materials. R6
+- [x] T7 Enchant set bonuses counted from worn gear. R7
 - [ ] T8 Group Main Spec / Off Spec / Greed roll window for rare recipes, including solo auto-win and ties. R4
-- [ ] T9 Single rune carving with rune stones. R8
-- [ ] T10 Fusion: preview with "???", tier roll, fused rune, maxed piece. R9
-- [ ] T11 Recipe book that records discovered pairs and tiers. R10
-- [ ] T12 Polish item, material merchant, and polish drops. R11
-- [ ] T13 Stat totals that add enchants and runes on the same stat. R13
-- [ ] T14 Phoenix family twists (Burning, crit buff, Rebirth) and the solo life-saving rule. R14
+- [x] T9 Single rune carving with rune stones. R8
+- [x] T10 Fusion: preview with "???", tier roll, fused rune, maxed piece. R9
+- [x] T11 Recipe book that records discovered pairs and tiers. R10
+- [x] T12 Polish item, material merchant, and polish drops. R11
+- [x] T13 Stat totals that add enchants and runes on the same stat. R13
+- [x] T14 Phoenix family twists (Burning, crit buff, Rebirth) and the solo life-saving rule. R14
 - [ ] T15 A loot simulator that runs 10,000 boss kills and prints drop rates, to check the tables before playtesting. \[Guess: worth it early\]
+- [x] T16 Stats, enchants, sets and vows in fights, shown in the bag and at both benches, with old saves brought up to date. R17 to R24
+- [ ] T17 The other 54 bargains' twists, after the rare proc brainstorm. R21.5
 
 ## Open questions
 
-None right now. The v1 feats are listed in the Saltgrave Barrow dungeon spec.
+- Are the sizes in "What 100 points give" right? They need a playtest.
+
+The v1 feats are listed in the Saltgrave Barrow dungeon spec.

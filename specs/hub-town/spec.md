@@ -69,9 +69,9 @@ The Training Yard stays as a separate practice scene (tide pool, sparring partne
 
 The workshop is the station the gearing spec's salvage and enchant rules (R5, R6) need. Rune carving and polishing come later.
 
-- **H13 Salvage.** GIVEN a gear piece in the bag, WHEN the player salvages it at the workshop and confirms, THEN it is destroyed and they get materials by its rarity from the gearing spec's yield table (R5.1). A piece with runes or an enchant needs a second confirm (R5.2).
+- **H13 Salvage.** GIVEN a gear piece in the bag, WHEN the player salvages it at the workshop and confirms, THEN it is destroyed and they get materials by its rarity from the gearing spec's yield table (R5.1). A piece with runes or an enchant needs a second confirm (R5.2). WHEN the bag has no room for the materials, THEN nothing is salvaged and the window says so, so materials are never lost.
 - **H14 Learn.** GIVEN a recipe item in the bag, WHEN the player learns it at the workshop, THEN it moves into their enchant book for good and the item is used up (R6.1). A recipe already known says so and stays in the bag (sell it instead).
-- **H15 Enchant.** GIVEN a known recipe and a gear piece in the bag whose slot matches, WHEN the player has the materials and confirms, THEN the materials are spent and the piece gets that enchant (R6.2). A piece that already has one asks to replace it (R6.3).
+- **H15 Enchant.** GIVEN a known recipe and a gear piece, worn or in the bag, whose slot matches, WHEN the player has the materials and confirms, THEN the materials are spent and the piece gets that enchant (R6.2). A piece that already has one asks to replace it (R6.3).
 - **H16 Enchant book.** GIVEN the workshop window, WHEN it opens, THEN it lists every known recipe with its slot, effect and cost, and greys out the ones the player can't pay for.
 
 ### Dummy Yard and meter
@@ -83,7 +83,7 @@ The workshop is the station the gearing spec's salvage and enchant rules (R5, R6
 
 ### Weekly board
 
-- **H21 Weekly goals.** GIVEN the Weekly Board, WHEN a player presses E, THEN a window shows this week's goals with progress, rewards and done marks, and the weekly cache, using the weekly goals system (`Game.weekly`).
+- **H21 Weekly goals.** GIVEN the Weekly Board, WHEN a player presses E, THEN a window shows this week's goals with progress, rewards and done marks, and the weekly cache, using the weekly goals system (`Game.weekly`). With no cache to open, it says how to get one.
 
 ## Design (Godot)
 
@@ -108,5 +108,5 @@ The workshop is the station the gearing spec's salvage and enchant rules (R5, R6
 
 - [ ] Is Runewick a good name, or do you want another?
 - [ ] Gold comes only from selling to vendors for now. Should bosses drop gold too?
-- [ ] Enchants are stored on the gear but don't change combat numbers yet, because combat still uses the F7 test gear level. Wire them in when gear stats drive combat?
+- [x] Enchants change combat numbers since 2026-12-26 (gearing spec R20).
 - [x] Should the Training Yard's class stones move into Runewick? Yes (Gabriel, 2026-12-25).

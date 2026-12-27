@@ -61,7 +61,8 @@ The owner wants Claude and ChatGPT to check each other's work. When you are aske
 1. Get the newest `main`. GitHub may show another branch first, so always name `main`. Then look at the open pull requests whose title starts with "Art loop": Claude's newest requests and answers wait there until the owner merges them. Read them too.
 2. Read `art/feedback/`: Claude's reviews of your own work are there too. If one asks for changes to an open pull request of yours, do those first.
 3. Follow "ChatGPT's turn" in `art/requests/README.md`.
-4. Finish with a few lines for the owner: what you did, the branch or pull request, and anything the owner has to pick.
+4. Read `art/proposals/picks.md`: what the owner has picked. When you want the owner to choose between looks, add a proposal the way `art/proposals/README.md` says.
+5. Finish with a few lines for the owner: what you did, the branch or pull request, and anything the owner has to pick.
 
 ## How to hand work back
 

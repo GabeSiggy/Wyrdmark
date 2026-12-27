@@ -108,6 +108,8 @@ func _process(delta: float) -> void:
 	elif cast_name != "":
 		text += "\n" + cast_name
 	_label.text = text
+	# Síofra stole it (Wispmire spec, Name Thief).
+	_label.visible = not auras.has(&"name_stolen")
 	_carry_orb.visible = carrying != &""
 	if carrying == &"hunt_rune":
 		_carry_mat.albedo_color = Color(0.4, 1.0, 0.5)
@@ -149,6 +151,18 @@ func knockback(from: Vector3, strength: float) -> void:
 
 func pull_toward(point: Vector3, seconds: float) -> void:
 	Net.send_player_call(peer_id, &"pull_toward", [point, seconds])
+
+
+func haul(point: Vector3) -> void:
+	Net.send_player_call(peer_id, &"haul", [point])
+
+
+func sweep(dir: Vector3, distance: float, seconds: float) -> void:
+	Net.send_player_call(peer_id, &"sweep", [dir, distance, seconds])
+
+
+func lose_health(amount: float, source_name: String) -> void:
+	Net.send_player_call(peer_id, &"lose_health", [amount, source_name])
 
 
 func stun(seconds: float, label: String = "Stunned") -> void:

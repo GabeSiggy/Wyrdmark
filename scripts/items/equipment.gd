@@ -21,7 +21,7 @@ func fill_starter() -> void:
 
 func starter_item(slot: String) -> Dictionary:
 	return {"kind": "gear", "name": String(tuning.starter_names.get(slot, "Wanderer's " + slot)), "rarity": tuning.starter_rarity,
-		"slot": slot, "item_level": tuning.starter_item_level, "stats": "", "starter": true}
+		"slot": slot, "item_level": tuning.starter_item_level, "rolls": {}, "starter": true}
 
 
 func item_in(slot: String) -> Dictionary:
@@ -81,7 +81,7 @@ func upgrade_amount(item: Dictionary) -> int:
 
 
 ## WG2.1, WG2.2: wears the gear at bag index i. What you wore goes into the bag in its place,
-## or is thrown away if it was starter gear. Returns false if it isn't wearable gear.
+## or is thrown away if it was plain starter gear. Returns false if it isn't wearable gear.
 func equip_from_bag(bag: Bag, i: int) -> bool:
 	if i < 0 or i >= bag.items.size():
 		return false
@@ -91,11 +91,16 @@ func equip_from_bag(bag: Bag, i: int) -> bool:
 		return false
 	var old := item_in(slot)
 	slots[slot] = item
-	if old.is_empty() or old.get("starter", false):
+	if old.is_empty() or (old.get("starter", false) and not Shop.needs_confirm(old)):
 		bag.remove_at(i)
 	else:
 		bag.items[i] = old
 	return true
+
+
+## Everything you wear added up for fights (gearing spec R18).
+func stats(for_class: StringName) -> GearStats:
+	return GearStats.of(slots.values(), for_class)
 
 
 ## Puts a piece straight on (used by tests and rewards that go to an empty slot).
@@ -111,5 +116,6 @@ func load_from(data: Dictionary) -> void:
 	slots.clear()
 	for s in data:
 		if tuning.slots.has(String(s)) and data[s] is Dictionary:
+			GearItem.bring_up_to_date(data[s])
 			slots[String(s)] = data[s]
 	fill_starter()
