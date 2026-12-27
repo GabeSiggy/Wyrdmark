@@ -177,3 +177,17 @@ Part 1 can be played by friends before parts 2 and 3 exist.
 
 - [ ] Should one player's unlock let the whole party skip a part?
 - [x] Do the four new bosses sound right? Yes (Gabriel, 2026-12-26). Their abilities are waiting for Gabriel's view.
+
+## First playable version (what is in, what is guessed)
+
+`scenes/salt_court.tscn` has all seven bosses in one city, for playtests. Reach it by the green portal in Hawmoor or the Training Yard. Loot for the new bosses, tokens, leaving early, the fence, merchants and films are not in it. The Raftman always helps.
+
+All **[Guess]**, in `scripts/levels/salt_court.gd` and `scripts/dungeon/salt_court/salt_court_run.gd`:
+
+- You save at the first step into each part and at every boss's door.
+- Senan's sluice lies outside the sea wall, under the sea, at the end of a long drain.
+- The sea comes in 40s after the last of Oran, Brannoc and the Nine dies, wherever you are. The enemies in the streets are washed away. Deep water Soaks, slows and takes 4% of full health a second (`deep_water_share`).
+- Dahan and the Raftman are only there once the sea is in.
+- Corran fights among the bells and can only be reached over the roofs.
+- The testing key F11 goes round the bosses in order and takes the party along. Skipping to Dahan lets the sea in at once.
+
