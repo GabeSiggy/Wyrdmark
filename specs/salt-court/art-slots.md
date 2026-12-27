@@ -22,7 +22,7 @@ Every model can have `idle` (loops), `walk` (loops), `swing` (its normal hit), `
 
 | Name | Height | Attacks | What must read |
 | --- | --- | --- | --- |
-| `senan` | 9 m, hunched | `key` (2.2 s, a sweep of 12 m in front of him), `plug` (4 s, he pulls a chain out of the grate) | Players see mostly his legs and the key. The wind-up must read from those alone |
+| `senan` | 9 m, hunched | `key` (2.2 s, a sweep of 12 m in front of him), `plug` (5 s, he pulls a chain out of the grate) | Players see mostly his legs and the key. The wind-up must read from those alone |
 | `singer_low` | 2.4 m, wide, bent | `sing` (10 s) | Walks. Lullaby, heavy and slow |
 | `singer_middle` | 2.2 m | `sing` (6 s) | Glides, one hand held out |
 | `singer_high` | 3 m, thin | `sing` (8 s) | Floats up to 1.5 m, the game lifts her. A shape key called `scream`: 0 is calm, 1 is eyes huge and hair in a 2 m ring |

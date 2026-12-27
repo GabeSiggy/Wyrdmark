@@ -34,7 +34,7 @@ values = {
 "move_speed": 2.5,
 "plate_radius": 1.5,
 "plate_stays_down": 8.0,
-"plug_cast": 4.0,
+"plug_cast": 5.0,
 "plug_damage": 3600.0,
 "plug_every": [30.0, 42.0],
 "plug_pull_speed": 11.0,

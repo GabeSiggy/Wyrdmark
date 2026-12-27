@@ -76,7 +76,11 @@ func play_tell(id: StringName, info: Dictionary = {}) -> bool:
 		&"sweep_key":
 			sweep_key()
 		&"plug":
-			plug(info["seconds"])
+			# No seconds: the plug is out, and he straightens up.
+			if info.has("seconds"):
+				plug(info["seconds"])
+			else:
+				relax(0.5)
 		&"dragged":
 			dragged(info["seconds"])
 		_:

@@ -137,7 +137,9 @@ func _fight() -> void:
 			SmartBot.step(player, target)
 	print("hurt by: ", hurt)
 	print("FIGHT %s %s: %s in %ds, deaths %d, lowest health %d%%" % [player.combat.class_id, boss.display_name, "won" if boss.is_dead else "lost", t, tries, low * 100.0])
+	# quit() waits for the end of the frame, so nothing after the fight may run.
 	get_tree().quit()
+	await get_tree().create_timer(60.0).timeout
 
 
 ## Moments worth a picture: name -> what to do first. Rooms add their own.
