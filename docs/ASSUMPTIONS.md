@@ -288,7 +288,7 @@ Numbers are in `data/dungeons/wispmire/bog.tres`. Code is in `scripts/dungeon/bo
 20. A11: confirmed. Tab picks the nearest enemy in front of you and cycles by distance.
 21. A20: confirmed. Call the Thunderhead reads runes in carve order, so the order you carve matters.
 22. A22: confirmed. Thunderclap knocks back trash, not bosses.
-23. A41: **changed.** A pack still pulls together. New **social aggro**: an idle pack joins when an enemy from a fight is within 12m and in front of it (90° view cone). Both numbers are **[Guess]** in `dungeon.tres`. Pull fights back the way you came to take packs one at a time, or drag a fight toward the next pack to chain-pull on purpose. At 15m or more the Drowning Stair packs (16m apart) always pulled each other, so 12m was chosen.
+23. A41: **changed.** A pack still pulls together. (Replaced 2026-12-27 by closeness, D58.) New **social aggro**: an idle pack joins when an enemy from a fight is within 12m and in front of it (90° view cone). Both numbers are **[Guess]** in `dungeon.tres`. Pull fights back the way you came to take packs one at a time, or drag a fight toward the next pack to chain-pull on purpose. At 15m or more the Drowning Stair packs (16m apart) always pulled each other, so 12m was chosen.
 24. A34: **changed.** Boss arenas lock: when a boss engages, see-through rune walls seal the arena until the boss dies or you die. (2026-12-20: walls now block only the entrance and exit doorways, D38.) The old "run 30m away to reset" is gone.
 25. A33: confirmed. A wipe keeps the Stonecircle done and you keep Seer's Blessing.
 26. A35: confirmed. Testing keys turn off Low Tide. They won't exist in a real release.
@@ -526,3 +526,11 @@ These replace the slot parts of A160 and A169.
 | A390 | Until the game has its own Steam app id it uses 480, Valve's sample game, for small tests with friends. Steam shows "Spacewar". | `data/net/steam.tres` | New |
 | A391 | Only Steam friends can see and join a party. There is no public list. | `scripts/net/steam_party.gd` `host` | New |
 | A392 | The game signs in to Steam as soon as it starts, so an invite can reach you anywhere in the game. | `scripts/net/steam_party.gd` `_ready` | New |
+| A395 | The Salt Court is 312 m across inside its wall, with houses of 14 to 29 m and alleys 5.6 m wide. Gabriel asked for massive, not for these numbers. | `prototypes/saltgrave_layouts/layout.gd` `GROW`, `layout_mixes.gd` | New |
+| A396 | A pack joins a fight within 10 m on its own floor (4 m up or down) with nothing solid in between. Gabriel asked for the rule, not the numbers. | `scripts/dungeon/dungeon_data.gd` `join_radius`, `join_height` (D58) | New |
+| A397 | Senan's Pull the Plug takes 5 s, not 4, so a slowed player at the far wall (24 m) can still get out on foot. | `data/dungeons/salt_court/bosses/senan.tres` `plug_cast` | New |
+| A398 | Brannoc in the Salt Court: whole ships, no tide, he tears them apart and the pieces fall by physics (Gabriel). How often, how many pieces, how hard, Over the Shoulder's timing and the 30% phase are ours. | `specs/salt-court/brannoc.md`, `scripts/bosses/harbour_brannoc.gd` | New |
+| A399 | His vow: every ship comes home. | `specs/salt-court/brannoc.md` | New |
+| A400 | He is 6.2 m tall there, up from 4.6 m, because he pulls ships by hand. | `data/dungeons/salt_court/bosses/brannoc.tres` | New |
+| A401 | An enemy notices you if it can see you, you are at most 4 m above or below it, and the walk to you is at most three times its range. | `scripts/combat/combat_tuning.gd` `notice_*` (D59) | New |
+| A402 | A pack gives up after 10 s without seeing you or being hit, or 50 m from home. It walks home healed and can't be hurt on the way. | `scripts/combat/combat_tuning.gd` `lose_sight_seconds`, `leash_metres`, `go_home_*` (D61) | New |

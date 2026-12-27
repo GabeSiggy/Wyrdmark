@@ -40,7 +40,7 @@ What the art must leave room for:
 | **Foul Air** | Always, in the dry half | Drain gas builds up. After 20s it hurts more every second. Lightning sets it off: one hit to everyone in that half, and the air is clean | Flood it out, or set it off on purpose while nobody is there | A green haze that thickens |
 | **The wheels** | You, 2s to turn, then 20s until it turns again | The water changes sides in 5s. Iron teeth lift on the side it is about to fill (ChatGPT) | One turns while another holds the plate, see below | The iron teeth |
 | **Sluice Key** | Every 12 to 18s | He swings the great iron key in front of him | Step behind him, or use a defensive | Wind-up and cast bar |
-| **Pull the Plug** | Every 30 to 42s, 4s cast | The flooded half drains at once and drags everyone in it to the grate for a heavy hit | Leave the water. Or change the water during the cast while he stands in it: he is the one it drags, and he is stunned for 5s | The grate glows |
+| **Pull the Plug** | Every 30 to 42s, 5s cast | The flooded half drains at once and drags everyone in it to the grate for a heavy hit | Leave the water. Or change the water during the cast while he stands in it: he is the one it drags, and he is stunned for 5s | The grate glows |
 | **Both Gates** | At 35% health | Both halves start to fill. Each wheel turned holds one back for 15s | Keep turning wheels while you finish him | Water rises on both sides |
 
 **The pressure plate (Gabriel).** A wheel only turns while its plate is held down. One player stands on the plate, another turns. The plate is not pointed out: a wheel without it moves a hand's width, clanks and slips back. Players should work it out over their first runs.

@@ -50,6 +50,21 @@ extends Resource
 ## when its target has moved this many metres. [Guess]
 @export var repath_seconds: float = 0.4
 @export var repath_metres: float = 1.5
+
+@export_group("Noticing and chasing")
+## An enemy notices you within its own `aggro_radius`, if it can see you, you are at most this far
+## above or below it, and the walk to you is at most this many times that radius (D59). [Guess]
+@export var notice_height: float = 4.0
+@export var notice_walk: float = 3.0
+## Seconds between two looks around.
+@export var notice_seconds: float = 0.2
+## A pack that can't see anyone, and isn't being hit, for this long gives up and goes home (D61). [Guess]
+@export var lose_sight_seconds: float = 10.0
+## A pack also gives up when it has chased this many metres from home (D61). [Guess]
+@export var leash_metres: float = 50.0
+## Going home: this much faster than chasing, and at most this many seconds. [Guess]
+@export var go_home_speed: float = 1.8
+@export var go_home_seconds: float = 20.0
 ## Arcs reach Soaked enemies this close to the target ("next to it"). [Guess]
 @export var chain_radius: float = 6.0
 ## How lightning spreads. Arc to Soaked: any lightning hit may arc TO Soaked enemies near the target.

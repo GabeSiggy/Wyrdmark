@@ -167,10 +167,12 @@ func _outer_land() -> void:
 
 ## Only the way in, for the Salt Court: the start itself and the land round it, down to the edge of the
 ## beach (z = 4). `p_root` stands where the cove's own middle line would be.
-func build_way_in(p_root: Node3D, start_id: StringName) -> void:
+func build_way_in(p_root: Node3D, start_id: StringName, has_tunnel: bool = false) -> void:
 	root = p_root
 	start = start_id
-	SaltgraveStartsScenery.new().build(root, start)
+	var ways := SaltgraveStartsScenery.new()
+	ways.has_tunnel = has_tunnel
+	ways.build(root, start)
 	var o := Sculpt.new(51)
 	o.floor_dark = 0.0
 	var tint := func(x: float, z: float) -> Color: return HEATH.lerp(CLIFF, Scenery.blotch(x, z, 9.0) * 0.8)

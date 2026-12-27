@@ -25,8 +25,13 @@ const CHOIR := -8.0
 const BELLS := -4.0
 const ISLAND := -10.0
 const RIM := 114.0
+## The mega dungeon's city is this much wider all round (layout LY6), so its alleys have room to lose you.
+const GROW := 42.0
 
 var id: String = "both"
+## The sea wall's inner edge, and how far it and everything outside it moved out.
+var rim := RIM
+var grown := 0.0
 ## The real dungeon (scripts/levels/salt_court.gd) builds on this shape and puts its own bosses and packs in.
 var playable: bool = false
 var kit: LayoutKit
@@ -66,9 +71,13 @@ func _ready() -> void:
 	has_drains = id in ["under", "mega"]
 	has_alleys = id in ["crooked", "mega"]
 	has_roofs = id in ["tide", "mega"]
+	if id == "mega":
+		grown = GROW
+		rim = RIM + GROW
 	kit = LayoutKit.new(self)
 	kit.real = playable
 	mixes = LayoutMixes.new(kit)
+	mixes.grown = grown
 	var we := Scenery.stage(kit.root, Scenery.mood("saltgrave_cove"))
 	_env = we.environment
 	_sun = kit.root.get_node("Sun")
@@ -180,7 +189,7 @@ func _beach(z0: float, z1: float) -> void:
 	if id == "mega":
 		# Round the hole where the old drain comes up.
 		for p: Array in [[-8.5, 149, 23, 46], [15.5, 149, 9, 46], [7, 136.5, 8, 21], [7, 166, 8, 12]]:
-			kit.deck(Vector3(p[0], 0, p[1]), Vector2(p[2], p[3]), 0.0, 3.0, LayoutKit.SAND)
+			kit.deck(Vector3(p[0], 0, p[1] + grown), Vector2(p[2], p[3]), 0.0, 3.0, LayoutKit.SAND)
 	else:
 		kit.deck(Vector3(0, 0.0, (z0 + z1) * 0.5), Vector2(40, z1 - z0), 0.0, 3.0, LayoutKit.SAND)
 	for t: Array in [[-46, 6, 26, 3.4], [-60, -14, 34, 3.8], [-38, -24, 15, 3.2], [76, -4, 24, 3.4]]:
@@ -425,12 +434,13 @@ func _city(deep: bool) -> void:
 	_moods = [[8.0, Scenery.mood("saltgrave_cove")], [-6.0, SceneryMood.blend(Scenery.mood("saltgrave_cove"), Scenery.mood("saltgrave_stair"), 0.55)]]
 	if deep:
 		_moods.append_array([[-20.0, Scenery.mood("saltgrave_hall")], [-38.0, Scenery.mood("saltgrave_tomb")]])
-	kit.sea_round(Vector3(0, -0.5, 0), RIM + 7.0, 660.0, 1.6, Rect2(3, 144, 8, 17) if id == "mega" else Rect2())
-	_beach(126.0, 172.0)
+	_beach(126.0 + grown, 172.0 + grown)
+	# No sea in the drain's mouth on the beach, nor where the smugglers' tunnel starts.
+	kit.sea_round(Vector3(0, -0.5, 0), rim + 7.0, 660.0, 1.6, Rect2(3, 144 + grown, 8, 17) if id == "mega" else Rect2(), LayoutMixes.TUNNEL_MOUTH if mixes.tunnel else Rect2())
 	if id == "mega":
 		mixes.way_in_from_the_beach()
-	kit.stairs(Vector3(0, 0, 132), Vector3(0, WALL, 120), 14.0, 3.0)
-	_pack(Vector3(-6, 0, 146))
+	kit.stairs(Vector3(0, 0, 132 + grown), Vector3(0, WALL, 120 + grown), 14.0, 3.0)
+	_pack(Vector3(-6, 0, 146 + grown))
 	if has_drains:
 		mixes.plan_undercity(id == "mega")
 	_sea_wall()
@@ -444,39 +454,43 @@ func _city(deep: bool) -> void:
 		_island_with_well()
 	else:
 		_island_with_king()
+	if id == "mega":
+		SaltCourtGiants.new().build(kit)
 	_city_routes(deep)
 
 
 func _sea_wall() -> void:
 	var s := kit.s
 	# The walk on top. One stretch has fallen in.
-	kit.ring(O, RIM, RIM + 7.0, -46, 304, WALL, WALL, 1.4)
-	kit.ring_wall(O, RIM, 0, 360, -16.5, WALL - 0.1, true, 9.0)
-	kit.ring_wall(O, RIM + 7.0, 98, 442, -4, WALL + 1.1, false, 5.0)
+	kit.ring(O, rim, rim + 7.0, -46, 304, WALL, WALL, 1.4)
+	kit.ring_wall(O, rim, 0, 360, -19.5 if id == "mega" else -16.5, WALL - 0.1, true, 9.0)
+	kit.ring_wall(O, rim + 7.0, 98, 442, -4, WALL + 1.1, false, 5.0)
 	for gap: Array in [[98, 128], [168, 260], [280, 304], [-46, 12], [58, 82]]:
-		kit.ring_rail(O, RIM + 0.4, gap[0], gap[1], WALL, WALL)
+		kit.ring_rail(O, rim + 0.4, gap[0], gap[1], WALL, WALL)
 	for a: float in [96.5, 83.5, 140.0, 200.0, 246.0, 30.0, -20.0]:
-		CourtProps.round_tower(s, LayoutKit.on_ring(O, RIM + 9.0, a, -2), 20.0 + absf(fmod(a, 9.0)) * 1.6, 3.6, LayoutKit.LAMP, Vector2.ZERO, int(a) % 3 == 0)
-	kit.arch(Vector3(0, WALL, 119), 0, 9.0, 5.0, 2.0)
+		CourtProps.round_tower(s, LayoutKit.on_ring(O, rim + 9.0, a, -2), 20.0 + absf(fmod(a, 9.0)) * 1.6, 3.6, LayoutKit.LAMP, Vector2.ZERO, int(a) % 3 == 0)
+	kit.arch(Vector3(0, WALL, 119 + grown), 0, 9.0, 5.0, 2.0)
 	for a: float in [148.0, 215.0, 308.0, 338.0, 48.0]:
-		kit.waterfall(LayoutKit.on_ring(O, RIM, a, WALL - 0.2), 9.0 if a != 308.0 else 16.0, 16.6, -LayoutKit.on_ring(O, 1.0, a, 0))
+		kit.waterfall(LayoutKit.on_ring(O, rim, a, WALL - 0.2), 9.0 if a != 308.0 else 16.0, 16.6, -LayoutKit.on_ring(O, 1.0, a, 0))
 	# Balconies south and north.
-	kit.ring(O, 106.0, RIM + 0.1, 80, 100, WALL, WALL, 1.4)
-	kit.ring(O, 106.0, RIM + 0.1, 262, 278, WALL, WALL, 1.4)
+	kit.ring(O, rim - 8.0, rim + 0.1, 80, 100, WALL, WALL, 1.4)
+	kit.ring(O, rim - 8.0, rim + 0.1, 262, 278, WALL, WALL, 1.4)
 	# Long stairs along the wall: to the harbour in the west, to the choir in the east.
-	kit.ring(O, 107.0, RIM, 128, 164, WALL, STREET, 1.4)
-	kit.ring_rail(O, 107.2, 128, 164, WALL, STREET)
-	kit.ring(O, 107.0, RIM, 58, 22, WALL, CHOIR, 1.4)
-	kit.ring_rail(O, 107.2, 22, 58, CHOIR, WALL)
-	_pack(LayoutKit.on_ring(O, RIM + 3.5, 120, WALL))
-	_pack(LayoutKit.on_ring(O, RIM + 3.5, -30, WALL))
-	_pack(LayoutKit.on_ring(O, RIM + 3.5, 225, WALL))
-	_spot("Sea Wall", LayoutKit.on_ring(O, RIM + 3, 205, WALL))
-	_spot("Sea Wall", LayoutKit.on_ring(O, RIM + 3, -15, WALL))
+	kit.ring(O, rim - 7.0, rim, 128, 164, WALL, STREET, 1.4)
+	kit.ring_rail(O, rim - 6.8, 128, 164, WALL, STREET)
+	kit.ring(O, rim - 7.0, rim, 58, 22, WALL, CHOIR, 1.4)
+	kit.ring_rail(O, rim - 6.8, 22, 58, CHOIR, WALL)
+	_pack(LayoutKit.on_ring(O, rim + 3.5, 120, WALL))
+	_pack(LayoutKit.on_ring(O, rim + 3.5, -30, WALL))
+	_pack(LayoutKit.on_ring(O, rim + 3.5, 225, WALL))
+	_spot("Sea Wall", LayoutKit.on_ring(O, rim + 3, 205, WALL))
+	_spot("Sea Wall", LayoutKit.on_ring(O, rim + 3, -15, WALL))
 
 
 func _market() -> void:
-	kit.stairs(Vector3(0, WALL, 107.0), Vector3(0, MARKET, 86), 11.0, 2.0)
+	kit.stairs(Vector3(0, WALL, 107.0 + grown), Vector3(0, MARKET, 86 + grown), 11.0, 2.0)
+	if grown > 0.0:
+		_long_market()
 	kit.deck(Vector3(0, MARKET, 77), Vector2(36, 18.4), 0, 9.0)
 	kit.stairs(Vector3(0, MARKET, 68), Vector3(0, STREET, 47), 11.0, 2.0)
 	kit.stairs(Vector3(-17.5, MARKET, 77), Vector3(-36, STREET, 70), 6.0, 2.0)
@@ -491,18 +505,36 @@ func _market() -> void:
 	_spot("Fishmarket Steps", Vector3(0, MARKET, 77))
 
 
+## The first sight of the city from the wall: a terrace 36 by 60 metres between rows of arches (LY6).
+func _long_market() -> void:
+	kit.deck(Vector3(0, MARKET, 86 + grown * 0.5), Vector2(36, grown + 0.4), 0, 9.0)
+	for i in 5:
+		var z := 90.0 + i * 9.0
+		for side: float in [-1.0, 1.0]:
+			kit.arch(Vector3(side * 15.6, MARKET, z), 90, 6.2, 9.0, 1.8)
+			kit.rail(Vector3(side * 17.7, MARKET, z - 4.5), Vector3(side * 17.7, MARKET, z + 4.5))
+			if i % 2 == 0:
+				Props.table(kit.s, Vector3(side * 11.5, MARKET, z + 3.0), 90, Vector3(2.6, 0.9, 1.2))
+				Props.basket(kit.s, Vector3(side * 11.5, MARKET, z + 5.0), Color(0.4, 0.3, 0.3))
+			else:
+				kit.lamp(Vector3(side * 12.5, MARKET, z))
+	_pack(Vector3(5, MARKET, 96))
+	_pack(Vector3(-5, MARKET, 116))
+	_spot("The Long Market", Vector3(0, MARKET, 106))
+
+
 func _streets() -> void:
 	var s := kit.s
 	# The canal bed: shallow water you can wade through anywhere.
 	if has_drains:
-		mixes.bed_with_holes(RIM + 1.0, STREET - 0.03 if id == "mega" else LayoutMixes.BED, id != "mega")
+		mixes.bed_with_holes(rim + 1.0, STREET - 0.03 if id == "mega" else LayoutMixes.BED, id != "mega")
 		mixes.build_undercity()
 	elif id == "crooked":
-		kit.ring(O, 26.0, RIM + 1.0, 0, 360, STREET - 0.03, STREET - 0.03, 1.0, LayoutKit.STREET)
+		kit.ring(O, 26.0, rim + 1.0, 0, 360, STREET - 0.03, STREET - 0.03, 1.0, LayoutKit.STREET)
 	else:
-		kit.ring(O, 26.0, RIM + 1.0, 0, 360, STREET - 0.8, STREET - 0.8, 1.0, Color(0.27, 0.27, 0.26, 2.0 + Sculpt.Stuff.PEBBLES))
+		kit.ring(O, 26.0, rim + 1.0, 0, 360, STREET - 0.8, STREET - 0.8, 1.0, Color(0.27, 0.27, 0.26, 2.0 + Sculpt.Stuff.PEBBLES))
 		if not high_tide:
-			kit.sea_round(Vector3(0, STREET - 0.35, 0), 26.0, RIM, 0.7)
+			kit.sea_round(Vector3(0, STREET - 0.35, 0), 26.0, rim, 0.7)
 	kit.ring(O, 36.0, 48.0, 0, 360, STREET, STREET, 0.9, LayoutKit.STREET)
 	for a: float in [20.0, 65.0, 115.0, 160.0, 205.0, 250.0, 295.0, 340.0]:
 		kit.lamp(LayoutKit.on_ring(O, 47.0, a, STREET))
@@ -524,7 +556,10 @@ func _harbour() -> void:
 	var c := Vector3(-76, STREET, 0)
 	kit.disc(c, 21.0, 0.9, LayoutKit.STREET)
 	kit.deck(Vector3(-51, STREET, 0), Vector2(14, 11), 0, 0.9, LayoutKit.STREET)
-	kit.ring(O, 93.0, RIM, 163, 197, STREET, STREET, 0.9, LayoutKit.STREET)
+	if id == "mega":
+		_harbour_square()
+		return
+	kit.ring(O, 93.0, rim, 163, 197, STREET, STREET, 0.9, LayoutKit.STREET)
 	kit.pool(c + Vector3(-4, 0.22, 0), Vector2(24, 40))
 	for t: Array in [[-94, 22, 30], [-92, -24, 150], [-70, -26, 80]]:
 		CourtProps.round_boat(kit.s, Vector3(t[0], STREET - 0.4, t[1]), t[2], 8.0, Color(0, 0, 0, 0), true, Vector2(4, 14))
@@ -535,6 +570,17 @@ func _harbour() -> void:
 	_spot("Drowned Harbour, Brannoc", c)
 
 
+## In the mega dungeon the square opens on Brannoc's shipyard (BrannocRoom, specs/salt-court/brannoc.md).
+## The yard and its dry dock are a hole here, because the dock lies lower than the streets.
+func _harbour_square() -> void:
+	for side: float in [-1.0, 1.0]:
+		_pack(Vector3(-124, STREET, side * 34.5))
+		kit.lamp(Vector3(-88, STREET, side * 14.0))
+		kit.lamp(Vector3(-57, STREET, side * 5.0))
+		Props.woodpile(kit.s, Vector3(-78, STREET, side * 18.0), 90.0, 6, 4)
+	_spot("Drowned Harbour, Brannoc", Vector3(-88, STREET, 0))
+
+
 func _choir() -> void:
 	var c := Vector3(78, CHOIR, 0)
 	# In the mega dungeon the hall itself is a boss room (NineRoom), 48 metres across.
@@ -542,7 +588,15 @@ func _choir() -> void:
 	if not big:
 		kit.disc(c, 19.0, 7.5)
 	kit.stairs(Vector3(43 if big else 47, STREET, 0), Vector3(54.2 if big else 60.0, CHOIR, 0), 9.0, 2.0)
-	kit.ring(O, 94.0, RIM, -21, 22.5, CHOIR - (0.02 if big else 0.0), CHOIR - (0.02 if big else 0.0), 7.5)
+	kit.ring(O, 94.0, 116.0 if big else rim, -21, 22.5, CHOIR - (0.02 if big else 0.0), CHOIR - (0.02 if big else 0.0), 7.5)
+	if big:
+		# The Singers' Bridge from the wall stair to the choir's back court, with alleys on both sides.
+		kit.deck(Vector3(128, CHOIR - 0.03, 0), Vector2(32, 13), 0, 7.5)
+		kit.ring(O, rim - 14.0, rim, -4, 22.5, CHOIR - 0.03, CHOIR - 0.03, 7.5)
+		for i in 4:
+			for side: float in [-1.0, 1.0]:
+				kit.arch(Vector3(118 + i * 7.0, CHOIR, side * 6.2), 0, 4.4, 7.0, 1.4)
+		_pack(Vector3(126, CHOIR, 0))
 	for i in 0 if big else 14:
 		var a := 24.0 + i * 24.0
 		if i in [0, 6, 7, 13]:
@@ -568,7 +622,19 @@ func _bell_quarter() -> void:
 	var s := kit.s
 	kit.stairs(Vector3(0, STREET, -47), Vector3(0, BELLS, -70), 10.0, 2.0)
 	kit.deck(Vector3(0, BELLS, -80), Vector2(36, 20.4), 0, 11.0)
-	kit.stairs(Vector3(0, BELLS, -90), Vector3(0, WALL, -107), 9.0, 2.0)
+	kit.stairs(Vector3(0, BELLS, -90 - grown), Vector3(0, WALL, -107 - grown), 9.0, 2.0)
+	if grown > 0.0:
+		# The Bell Walk: where the court came in procession.
+		kit.deck(Vector3(0, BELLS, -90 - grown * 0.5), Vector2(18, grown + 0.4), 0, 11.0)
+		for i in 4:
+			var z := -96.0 - i * 9.6
+			for side: float in [-1.0, 1.0]:
+				Props.pillar(s, Vector3(side * 7.6, BELLS, z), 13.0 if (i + int(side)) % 3 != 0 else 6.0, 0.9, LayoutKit.STONE)
+				Scenery.block_round(kit.root, 0.9, 6.0, Vector3(side * 7.6, BELLS, z))
+				kit.rail(Vector3(side * 8.8, BELLS, z - 4.8), Vector3(side * 8.8, BELLS, z + 4.8))
+			kit.lamp(Vector3(-5.5, BELLS, z - 4.8))
+		_pack(Vector3(0, BELLS, -112))
+		_spot("The Bell Walk", Vector3(0, BELLS, -112))
 	if id == "mega":
 		kit.disc(Vector3(0, BELLS + 0.02, -80), 20.0, 1.0)
 		kit.boss(Vector3(0, BELLS + 0.02, -80), 17.0, 4.6, CORRAN)
@@ -700,12 +766,12 @@ func _city_routes(deep: bool) -> void:
 	main.append_array(king)
 	_route("Streets first", true, main)
 	var west: Array[Vector3] = [Vector3(0, WALL, 117)]
-	west.append_array(ring.call(94, 126, RIM + 3.5, WALL))
+	west.append_array(ring.call(94, 126, rim + 3.5, WALL))
 	west.append_array(wall_stair.call(129, 164, STREET))
 	west.append_array([LayoutKit.on_ring(O, 104, 174, STREET), Vector3(-84, STREET, 0)] as Array[Vector3])
 	_route("Wall stair to the harbour", false, west)
 	var east: Array[Vector3] = [Vector3(0, WALL, 117)]
-	east.append_array(ring.call(86, 60, RIM + 3.5, WALL))
+	east.append_array(ring.call(86, 60, rim + 3.5, WALL))
 	east.append_array(wall_stair.call(57, 22, CHOIR))
 	east.append_array([LayoutKit.on_ring(O, 104, 8, CHOIR), Vector3(84, CHOIR, 0)] as Array[Vector3])
 	_route("Wall stair to the choir", false, east)
@@ -719,8 +785,8 @@ func _city_routes(deep: bool) -> void:
 		tower.append(LayoutKit.on_ring(Vector3(38, 0, -80), 7.2, 215 + i * 290.0 / 14.0, BELLS + 13.0 * i / 14.0))
 	tower.append(Vector3(38, BELLS + 13.0, -80) + Vector3(-3.8, 0, 2.7))
 	_route("Climb the bell tower", false, tower)
-	var round_wall: Array[Vector3] = [LayoutKit.on_ring(O, RIM + 3.5, 126, WALL)]
-	round_wall.append_array(ring.call(130, 270, RIM + 3.5, WALL))
+	var round_wall: Array[Vector3] = [LayoutKit.on_ring(O, rim + 3.5, 126, WALL)]
+	round_wall.append_array(ring.call(130, 270, rim + 3.5, WALL))
 	_route("Along the sea wall", false, round_wall)
 	match id:
 		"under":
@@ -802,9 +868,9 @@ func _mega_routes() -> void:
 	var l := LayoutMixes.LOWER
 	routes.clear()
 	# Part 1.
-	var one: Array[Vector3] = [Vector3(0, 0, 166), Vector3(7, 0, 163), Vector3(7, u, 117)]
-	one.append_array(c.call([[1, 12], [0, 12], [0, 9], [-1, 9], [-1, 5], [8, 5], [8, -3], [17, -3]], u))
-	one.append(Vector3(128, u, -21))
+	var one: Array[Vector3] = [Vector3(0, 0, 166 + grown), Vector3(7, 0, 163 + grown), Vector3(7, u, 117 + grown)]
+	one.append_array(c.call([[1, 12], [-1, 12], [-1, 5], [8, 5], [8, -3], [23, -3]], u))
+	one.append(Vector3(128 + grown, u, -21))
 	_route("1 Beach to the Drainwarden", true, one)
 	var larder: Array[Vector3] = c.call([[-1, 5], [-3, 5]], u)
 	larder.append_array(c.call([[-7, 5], [-8, 5], [-8, -3], [-11, -3]], l))
@@ -812,6 +878,13 @@ func _mega_routes() -> void:
 	var south: Array[Vector3] = c.call([[11, -3], [8, -3], [8, -6], [-2, -6], [-2, -9], [-7, -9], [-8, -9]], u)
 	south.append_array(c.call([[-8, -5], [-8, -3]], l))
 	_route("1 South drains", false, south)
+	_route("1 Cistern floor to the larder", false, [Vector3(-7, u, 84), Vector3(-30, l, 84), Vector3(-36, l, 82), Vector3(-36, l, 63), Vector3(-56, l, 63), Vector3(-56, l, -21)] as Array[Vector3])
+	if mixes.tunnel:
+		mixes.dig_tunnel()
+		var dug: Array[Vector3] = [Vector3(41, 0, 168)]
+		dug.append_array(LayoutMixes.TUNNEL)
+		dug.append_array([Vector3(-2, l, 63), Vector3(-15, l, 64)] as Array[Vector3])
+		_route("1 Smugglers' tunnel to the cistern", true, dug)
 	var climb: Array[Vector3] = c.call([[-8, 0], [-5, 0]], l)
 	climb.append(Vector3(-21, l, 0))
 	climb.append_array(up.call(5.0, 0.0))
@@ -820,9 +893,26 @@ func _mega_routes() -> void:
 	_route("1 East door to the well", false, [LayoutMixes.spot(Vector2i(8, 0), u), LayoutMixes.spot(Vector2i(5, 0), u), Vector3(21, u, 0)] as Array[Vector3])
 	# Part 2.
 	var toll := LayoutMixes.TOLL_YARD
-	_route("2 Alleys to the toll yard", true, mixes.way_through(LayoutKit.on_ring(O, 48, 118, STREET), toll))
-	_route("2 Toll yard to the harbour", true, mixes.way_through(toll, Vector3(-66, STREET, 18)))
+	_route("2 Alleys to the toll yard", true, mixes.way_through(LayoutKit.on_ring(O, 48, 118, STREET), toll + Vector3(24, 0, 12)))
+	_route("2 Toll yard to the harbour", true, mixes.way_through(toll + Vector3(-16, 0, -26), Vector3(-66, STREET, 18)))
 	_route("2 Ring street, harbour to choir", true, [Vector3(-70, STREET, 0), Vector3(-44, STREET, 0), LayoutKit.on_ring(O, 42, 215, STREET), LayoutKit.on_ring(O, 42, 250, STREET), LayoutKit.on_ring(O, 42, 290, STREET), LayoutKit.on_ring(O, 42, 325, STREET), Vector3(42, STREET, 0), Vector3(60, CHOIR, 0), Vector3(65, CHOIR, 5)] as Array[Vector3])
+	_route("2 Along the long market", true, [Vector3(0, WALL, 117 + grown), Vector3(0, WALL, 108 + grown), Vector3(0, MARKET, 85 + grown), Vector3(0, MARKET, 70), Vector3(0, STREET, 46)] as Array[Vector3])
+	_route("2 Bell walk to the wall", false, [Vector3(6, BELLS, -90), Vector3(5, BELLS, -101), Vector3(0, BELLS, -89 - grown), Vector3(0, WALL, -108 - grown), Vector3(0, WALL, -117 - grown)] as Array[Vector3])
+	_route("2 Round the harbour, south lane", false, [Vector3(-90, STREET, 0), Vector3(-90, STREET, 34.5), Vector3(-146, STREET, 34.5)] as Array[Vector3])
+	_route("2 Round the harbour, north lane", false, [Vector3(-90, STREET, 0), Vector3(-90, STREET, -34.5), Vector3(-146, STREET, -34.5)] as Array[Vector3])
+	_route("2 Wall street to the toll yard", false, mixes.way_through(Vector3(-108, STREET, 96), toll + Vector3(-26, 0, -12)))
+	_route("2 Ring street to the bell alleys", false, mixes.way_through(LayoutKit.on_ring(O, 46, 335, STREET), Vector3(100, STREET, -104)))
+	_route("2 Market alleys, east", false, mixes.way_through(Vector3(26, STREET, 92), Vector3(112, STREET, 92)))
+	var stair: Array[Vector3] = []
+	for i in 9:
+		stair.append(LayoutKit.on_ring(O, rim - 3.5, lerpf(57, 22, i / 8.0), lerpf(WALL, CHOIR, i / 8.0)))
+	stair.append_array([LayoutKit.on_ring(O, rim - 7.0, 8, CHOIR), Vector3(147, CHOIR, 0), Vector3(128, CHOIR, 0), Vector3(106, CHOIR, 0)] as Array[Vector3])
+	_route("2 Wall stair to the choir", false, stair)
+	var quay: Array[Vector3] = []
+	for i in 9:
+		quay.append(LayoutKit.on_ring(O, rim - 3.5, lerpf(129, 164, i / 8.0), lerpf(WALL, STREET, i / 8.0)))
+	quay.append_array([Vector3(-144, STREET, 34.5), Vector3(-90, STREET, 34.5), Vector3(-90, STREET, 6)] as Array[Vector3])
+	_route("2 Wall stair to the harbour", false, quay)
 	_route("2 Harbour to the chapel", false, mixes.way_through(Vector3(-66, STREET, -18), LayoutKit.on_ring(O, 46, 222, STREET)))
 	# Part 3: up from the streets, then roof to roof.
 	kit.stairs(Vector3(-64, STREET, 11), Vector3(-49, -9, 14), 4.0, 0.4, LayoutKit.WOOD)
@@ -834,13 +924,19 @@ func _mega_routes() -> void:
 		_route(names[i], true, ways[i])
 	if not playable:
 		mixes.townsfolk()
-	for p: Array in [[8, 3, u], [2, 5, u], [3, -6, u], [-5, -9, u], [-1, 9, u], [-8, 2, l], [-8, -5, l], [0, 12, u]]:
+	for p: Array in [[8, 3, u], [2, 5, u], [3, -6, u], [-5, -9, u], [-1, 9, u], [-8, 2, l], [-8, -5, l], [-4, 10, l]]:
 		_pack(LayoutMixes.spot(Vector2i(p[0], p[1]), p[2]))
+	for i in mixes.courts.size():
+		# Every other court is empty: a place to breathe, and room for the townsfolk (SC5, SC7).
+		if i % 2 == 0:
+			_pack(mixes.courts[i])
+		_spot("Court", mixes.courts[i])
+	_spot("The Great Cistern", LayoutMixes.spot(Vector2i(-3, 10), l))
 	_spot("Undercity", LayoutMixes.spot(Vector2i(8, 5), u))
 	_sea = mixes.flood(not flooding and not high_tide)
 	if flooding or high_tide:
-		kit.waterfall(LayoutKit.on_ring(O, RIM, 200, WALL + 1.0), 26.0, 14.0, -LayoutKit.on_ring(O, 1.0, 200, 0))
-		kit.waterfall(LayoutKit.on_ring(O, RIM, 70, WALL + 1.0), 22.0, 14.0, -LayoutKit.on_ring(O, 1.0, 70, 0))
+		kit.waterfall(LayoutKit.on_ring(O, rim, 200, WALL + 1.0), 26.0, 14.0, -LayoutKit.on_ring(O, 1.0, 200, 0))
+		kit.waterfall(LayoutKit.on_ring(O, rim, 70, WALL + 1.0), 22.0, 14.0, -LayoutKit.on_ring(O, 1.0, 70, 0))
 
 
 func _tide_routes() -> void:
@@ -899,12 +995,18 @@ func _chase_all() -> void:
 	Engine.max_physics_steps_per_frame = 64
 	var began := Time.get_ticks_msec()
 	WalkMap.make(kit.root)
-	print("walk map made in %d ms" % (Time.get_ticks_msec() - began))
-	for i in 3:
+	print("walk map made in %d ms, %d pieces" % [Time.get_ticks_msec() - began, WalkMap.of(self).navigation_mesh.get_polygon_count()])
+	while NavigationServer3D.map_get_iteration_id(get_world_3d().navigation_map) == 0:
 		await get_tree().physics_frame
 	var bad := 0
 	for r in routes:
-		var pts: Array[Vector3] = r["points"]
+		var pts: Array[Vector3] = r["points"].duplicate()
+		# The boss rooms are only in the game itself: the sluice's floor and Dahan's four roofs.
+		if id == "mega" and r["name"] == "3 Choir to the hall roof and the bells":
+			print("--   %-28s not tried, its roofs belong to Dahan's room" % r["name"])
+			continue
+		if id == "mega" and r["name"] == "1 Beach to the Drainwarden":
+			pts.pop_back()
 		var e := Enemy.from_data(load("res://data/enemies/ebbwalker_raider.tres") as EnemyData)
 		add_child(e)
 		e.global_position = pts[-1] + Vector3(0, 0.2, 0)

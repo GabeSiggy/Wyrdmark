@@ -2,7 +2,7 @@ class_name Pack
 extends Node3D
 ## A trash pack: a fixed core plus extra members for each player beyond the first
 ## (dungeon spec "Pack sizes"). Pulling one member pulls the whole pack. An idle pack also joins
-## when it sees a fight close by in front of it (social aggro), so where you fight matters.
+## a fight close by (D58), so where you fight matters. A pack that loses you goes home (D61).
 
 signal cleared(pack: Pack)
 
@@ -30,9 +30,14 @@ var doorways: Array[Vector3] = []
 var _members: Array[EnemyBase] = []
 var _patrol_index: int = 0
 var is_cleared: bool = false
+## Seconds between two looks at fights nearby, and at whether the chase still makes sense.
+const LOOK_EVERY := 0.25
 var _look_timer: float = 0.0
-var _radius: float = 12.0
-var _cone_cos: float = 0.7071
+var _radius: float = 10.0
+var _height: float = 4.0
+## Seconds since any member saw a player or was hit.
+var _lost_for: float = 0.0
+@onready var _tuning := load("res://data/tuning/combat_tuning.tres") as CombatTuning
 
 
 ## Puts a pack in the level.
@@ -66,8 +71,8 @@ func _ready() -> void:
 		# An open zone has no dungeon data of its own: its packs behave like Saltgrave's.
 		dd = load("res://data/dungeons/saltgrave/dungeon.tres") as DungeonData
 	if dd != null:
-		_radius = dd.social_aggro_radius
-		_cone_cos = cos(deg_to_rad(dd.social_aggro_cone_degrees * 0.5))
+		_radius = dd.join_radius
+		_height = dd.join_height
 	# Same seed on every machine in a party, so friends see the same members as the host.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([Game.level_seed, get_tree().get_nodes_in_group(&"packs").size()])
@@ -108,14 +113,51 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_patrol(delta)
 	_look_timer -= delta
-	# Social aggro is world logic: only the host (or solo) runs it.
-	if not Net.is_authority() or _look_timer > 0.0 or is_cleared or is_engaged():
+	# This is world logic: only the host (or solo) runs it.
+	if not Net.is_authority() or _look_timer > 0.0 or is_cleared:
 		return
-	_look_timer = 0.25
-	if sees_a_fight():
-		Game.log_text("%s sees the fight and joins in!" % pack_name)
-		print("social aggro: %s joins at t=%.1f" % [pack_name, Game.time])
+	_look_timer = LOOK_EVERY
+	if is_engaged():
+		if _gives_up():
+			go_home()
+	elif not is_going_home() and is_near_a_fight():
+		Game.log_text("%s joins the fight!" % pack_name)
+		print("joins: %s at t=%.1f" % [pack_name, Game.time])
 		_on_member_aggro()
+
+
+## D61: nobody in sight and no hits taken for a while, or too far from home.
+func _gives_up() -> bool:
+	_lost_for += LOOK_EVERY
+	for m: Enemy in _members:
+		if m.is_dead or not m.in_combat:
+			continue
+		if m.global_position.distance_to(m.spawn_position) > _tuning.leash_metres:
+			return true
+		var target := m.attack_target()
+		if target != null and m.sees(target):
+			_lost_for = 0.0
+	return _lost_for >= _tuning.lose_sight_seconds
+
+
+## A member was hit: the fight is still on.
+func was_hit() -> void:
+	_lost_for = 0.0
+
+
+## The whole pack stops fighting and walks back to where it stood.
+func go_home() -> void:
+	Game.log_text("%s gives up and goes home." % pack_name)
+	for m: Enemy in _members:
+		if not m.is_dead:
+			m.go_home()
+
+
+func is_going_home() -> bool:
+	for m: Enemy in _members:
+		if not m.is_dead and m.is_going_home():
+			return true
+	return false
 
 
 func live_in(p_room: Rect2, p_doorways: Array[Vector3]) -> void:
@@ -160,7 +202,7 @@ func way_to(from: Vector3, goal: Vector3) -> Vector3:
 ## D37: walk the loop while idle. Members ride along (they are children of the pack), and their
 ## reset point moves with them so a reset puts them back on the path.
 func _patrol(delta: float) -> void:
-	if patrol_points.size() < 2 or is_cleared or is_engaged():
+	if patrol_points.size() < 2 or is_cleared or is_engaged() or is_going_home():
 		return
 	var goal := patrol_points[_patrol_index]
 	var to := goal - global_position
@@ -197,10 +239,10 @@ func is_engaged() -> bool:
 	return false
 
 
-## True when an enemy from another pack is fighting within range and in front of any idle member.
-func sees_a_fight() -> bool:
+## True when an enemy from another pack is fighting close to any member, with nothing solid between (D58).
+func is_near_a_fight() -> bool:
 	for other in get_tree().get_nodes_in_group(&"packs"):
-		if other == self:
+		if other == self or not (other as Pack).is_engaged():
 			continue
 		for e: EnemyBase in (other as Pack).members():
 			if e.is_dead or not e.in_combat:
@@ -208,7 +250,7 @@ func sees_a_fight() -> bool:
 			for m in _members:
 				if m.is_dead:
 					continue
-				if SocialAggro.can_see(m.global_position, m.forward(), e.global_position, _radius, _cone_cos):
+				if Closeness.is_close(m.global_position, e.global_position, _radius, _height) and m.sees(e):
 					return true
 	return false
 
@@ -218,6 +260,7 @@ func members() -> Array[EnemyBase]:
 
 
 func _on_member_aggro() -> void:
+	_lost_for = 0.0
 	for m in _members:
 		if not m.is_dead:
 			(m as Enemy).engage()

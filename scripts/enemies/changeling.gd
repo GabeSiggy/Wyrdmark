@@ -83,7 +83,7 @@ func _show(a: AbilityData) -> void:
 
 func _bolt(a: AbilityData) -> void:
 	_show(a)
-	var p := attack_target()
+	var p := _target_in_sight()
 	if p != null:
 		Fx.streak(get_parent(), center(), p.call(&"center"), a.color, 0.16, 0.25)
 		_hurt(p, a)
@@ -91,7 +91,7 @@ func _bolt(a: AbilityData) -> void:
 
 func _hush(a: AbilityData) -> void:
 	_show(a)
-	var p := attack_target()
+	var p := _target_in_sight()
 	if p != null:
 		Fx.streak(get_parent(), center(), p.call(&"center"), a.color, 0.16, 0.25)
 		_cc(p, &"silence", _tuning().trash_silence_seconds, a.display_name)
@@ -105,7 +105,7 @@ func _mend(a: AbilityData) -> void:
 func _area(t: Telegraph, a: AbilityData) -> void:
 	_show(a)
 	Fx.burst(get_parent(), t.global_position + Vector3(0, 0.6, 0), a.color, 2.0)
-	for m in Party.in_telegraph(get_tree(), t):
+	for m in Party.in_telegraph(get_tree(), t).filter(sees):
 		_hurt(m, a)
 
 

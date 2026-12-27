@@ -3,6 +3,7 @@ extends Node
 ## the groups have the right size, the locks open, and you can walk from the start to the beach.
 ##   godot --headless --fixed-fps 60 --path . res://scenes/salt_court.tscn -- --autotest=salt_starts --start=ship
 
+## The walks as they were before the city grew by GROW metres.
 const TRIPS := {
 	&"shingle": [Vector3(0, 0, 166), Vector3(0, 0, 134)],
 	&"cave": [Vector3(50, 0, 159), Vector3(50, 0, 145), Vector3(40, 0, 133), Vector3(24, 0, 133), Vector3(14, 0, 133)],
@@ -43,7 +44,7 @@ func _walk(id: StringName) -> void:
 	var level := get_tree().current_scene
 	var run := level.get(&"run") as SaltCourtRun
 	var me := Net.local_player()
-	var trip: Array = TRIPS[id]
+	var trip: Array = (TRIPS[id] as Array).map(func(p: Vector3) -> Vector3: return p + Vector3(0, 0, float(level.get(&"grown"))))
 	_check(me.global_position.distance_to(trip[0]) < 5.0, "you arrive at %s" % me.global_position)
 	if id != &"shingle":
 		_check(run.area_of.call(me.global_position) == run.sections[0]["name"], "the place is called %s" % run.area_of.call(me.global_position))
