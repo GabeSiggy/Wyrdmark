@@ -41,6 +41,14 @@ Names, words and rules: `specs/hollow-courts/spec.md`. Letter shapes: `specs/hol
   - The changeling left in a cradle.
   - Rag trees, hung with ribbons for wishes.
 
+## Scale across the game
+
+**[Gabriel]** Aim for the overwhelming height and depth of the [Salt Court paintings](https://github.com/GabeSiggy/Wyrdmark/pull/71) in playable spaces. Give players places they can cross and fight through beneath towering structures. Let a narrow approach open onto a room whose far side they can reach. Familiar doors, stairs and people show how enormous it is.
+
+**Vary boss size deliberately.** Reserve colossal bodies for encounters that benefit from them. A tall human, a grotesquely distorted figure or a group can hold an immense room. A lone Tollman beneath building-sized scales is one way to make the room carry the weight. Treat that as an example, not a settled design.
+
+While Gabriel and Claude work out mechanics, leave final heights, proportions and movement open. The Nine may need floating bodies for their formations. Confirm that with the fight design before rigging. From the normal play camera, check that players can see the cast, reach the target and read the floor even beside the largest creature.
+
 ## The two courts
 
 ### The Salt Court (Saltgrave Barrow)
