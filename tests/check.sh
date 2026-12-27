@@ -77,6 +77,10 @@ start-camp|$BARROW|--autotest=starts --start=camp --party=5
 start-shingle|$BARROW|--autotest=starts --start=shingle
 scenery-ship|$BARROW|--autotest=scenery --start=ship
 scenery-camp|$BARROW|--autotest=scenery --start=camp
+salt-senan|res://tests/boss_room.tscn|--autotest=senan
+salt-senan-three|res://tests/boss_room.tscn|--autotest=senan --party=3
+salt-nine|res://tests/boss_room.tscn|--autotest=nine
+salt-nine-five|res://tests/boss_room.tscn|--autotest=nine --party=5
 salt-oran|res://scenes/salt_court_trial.tscn|--autotest=salt_boss --room=oran --rules
 salt-oran-five|res://scenes/salt_court_trial.tscn|--autotest=salt_boss --room=oran --rules --party=5
 salt-dahan|res://scenes/salt_court_trial.tscn|--autotest=salt_boss --room=dahan --rules

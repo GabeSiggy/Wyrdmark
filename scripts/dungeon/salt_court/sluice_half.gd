@@ -66,6 +66,10 @@ func _build_teeth() -> void:
 	_teeth = Node3D.new()
 	add_child(_teeth)
 	_teeth.position = Vector3(-side * 9.8, -1.6, 0)
+	ArtSlot.prop(_teeth, "sluice_teeth", _rough_teeth)
+
+
+func _rough_teeth() -> void:
 	var s := Sculpt.new(21)
 	for i in 36:
 		s.cyl(0.13, 0.02, 1.5, Vector3(0, 0, -17.5 + i), IRON.lightened(0.08), 5)
@@ -80,6 +84,10 @@ func _build_wheel() -> void:
 	_wheel = Node3D.new()
 	add_child(_wheel)
 	_wheel.position = Vector3(side * 8.9, 2.0, -11.0)
+	ArtSlot.prop(_wheel, "sluice_wheel", _rough_wheel)
+
+
+func _rough_wheel() -> void:
 	var w := Sculpt.new(23)
 	for i in 16:
 		var a := TAU * i / 16.0
@@ -97,9 +105,10 @@ func _build_plate(kit: LayoutKit) -> void:
 	_stone = Node3D.new()
 	add_child(_stone)
 	_stone.position = Vector3(side * 5.0, 0.02, 4.5)
-	var s := Sculpt.new(24)
-	s.box(Vector3(1.9, 0.08, 1.9), Vector3.ZERO, Color(LayoutKit.PAVE.darkened(0.14), 1.0), Vector3(0, 3, 0), Vector2(0.95, 0.95))
-	s.commit(_stone)
+	ArtSlot.prop(_stone, "sluice_plate", func() -> void:
+		var s := Sculpt.new(24)
+		s.box(Vector3(1.9, 0.08, 1.9), Vector3.ZERO, Color(LayoutKit.PAVE.darkened(0.14), 1.0), Vector3(0, 3, 0), Vector2(0.95, 0.95))
+		s.commit(_stone))
 	var g := Sculpt.new(25)
 	for i in 28:
 		var at := Vector3(side * lerpf(5.0, 8.7, i / 27.0), 0.03, lerpf(3.4, -10.4, i / 27.0))

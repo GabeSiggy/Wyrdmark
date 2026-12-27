@@ -43,7 +43,8 @@ func _ready() -> void:
 
 
 func _make_model() -> CharacterModel:
-	return SingerModel.new().build(body_color, voice)
+	var art := ArtSlot.model("singer_" + voice, body_color)
+	return art if art != null else SingerModel.new().build(body_color, voice)
 
 
 func _on_damaged(_hit: HitInfo) -> void:
@@ -104,10 +105,11 @@ func _show_song(delta: float) -> void:
 	_ring_in -= delta
 	if _ring_in <= 0.0:
 		_ring_in = 0.9
-		Net.quietly(func() -> void: Fx.ring(get_parent(), global_position + Vector3(0, 0.1, 0), SingerModel.LIGHTS[voice], 4.5, 0.8))
+		if not ArtSlot.effect(get_parent(), "song_" + voice, global_position):
+			Net.quietly(func() -> void: Fx.ring(get_parent(), global_position + Vector3(0, 0.1, 0), SingerModel.LIGHTS[voice], 4.5, 0.8))
 	if voice == &"high":
 		var me := get_tree().get_first_node_in_group(&"player") as Player
-		(model as SingerModel).scream = me.auras.value(&"shriek") if me != null else 0.0
+		model.set(&"scream", me.auras.value(&"shriek") if me != null else 0.0)
 
 
 func desired_velocity() -> Vector3:
@@ -166,5 +168,5 @@ func rise_again() -> void:
 	_strike_in = randf_range(1.5, 3.5)
 	reset_enemy()
 	if model != null:
-		(model as SingerModel).hush()
+		model.play_tell(&"hush")
 	face_toward(choir.arena_center)

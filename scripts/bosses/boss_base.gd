@@ -195,7 +195,7 @@ func _wall_piece(at: Vector3, width: float, turn: float) -> void:
 	body.add_child(mesh)
 	get_parent().add_child(body)
 	body.global_position = Vector3(at.x, global_position.y + 2.5, at.z)
-	body.rotation.y = turn
+	body.global_rotation.y = turn
 	_walls.append(body)
 
 

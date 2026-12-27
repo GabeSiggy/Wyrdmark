@@ -39,7 +39,3 @@ func v(key: String, party_size: int) -> Variant:
 
 
 ## A number that may differ every time: [least, most] in the file gives a random one between them, a plain
-## number gives itself. For when an attack starts, never for how long its cast takes.
-func roll(key: String, party_size: int) -> float:
-	var x: Variant = v(key, party_size)
-	return randf_range(float(x[0]), float(x[1])) if x is Array else float(x)

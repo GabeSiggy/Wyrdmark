@@ -1,9 +1,11 @@
 extends Node3D
 ## Test room for one Salt Court boss at a time, with the same rooms the dungeon uses.
 ##   godot --path . res://scenes/salt_court_trial.tscn -- --room=oran
-## Rooms: oran, dahan. When everyone is dead the fight resets after 3 seconds and you stand up again.
+## Rooms: senan, nine, oran, dahan. When everyone is dead the fight resets after 3 seconds and you stand up again.
 
 const ROOMS: Dictionary[String, Script] = {
+	"senan": preload("res://scripts/dungeon/salt_court/senan_room.gd"),
+	"nine": preload("res://scripts/dungeon/salt_court/nine_room.gd"),
 	"oran": preload("res://scripts/dungeon/salt_court/oran_room.gd"),
 	"dahan": preload("res://scripts/dungeon/salt_court/dahan_room.gd"),
 }

@@ -24,6 +24,15 @@ func kit() -> LayoutKit:
 	return _kit
 
 
+## A place for a finished prop (see ArtSlot), or the rough one until it is there.
+func slot(id: String, at: Vector3, turn: float, stand_in: Callable) -> void:
+	var spot := Node3D.new()
+	spot.position = at
+	spot.rotation_degrees.y = turn
+	add_child(spot)
+	ArtSlot.prop(spot, id, stand_in)
+
+
 ## Puts the boss in the level at `at` (seen from the room), looking at the entry.
 func add_boss(b: BossBase, data: BossData, at: Vector3, radius: float) -> void:
 	boss = b

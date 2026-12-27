@@ -169,3 +169,12 @@ His raft keeps to the outer side of the roofs, where players can see how many co
 - **Crowd control** now matters with Oran. Each class needs one tool that stops somebody without hurting them. That needs a check before he is built.
 - The rough map has smaller rooms than the table above: the sluice hall, the choir and the rooftops all need to grow (tasks SCT5b, SCT7 and SCT10).
 - Class identity rules touched: I3 and I12.
+
+## As built (first playable version)
+
+Senan is NB10 to NB19 and the Nine are NB30 to NB39 in the code. Finished art goes in through `art-slots.md`. What the design left open, all **[Guess]**:
+
+- **Senan:** foul air also reaches the grate, and Pull the Plug hits anyone standing on it, so the middle is no safe spot. Lightning only sets off air that has passed the safe time. A plate counts within 1.5 m. A wheel turns when you stand next to it, with no key to press.
+- **Senan alone:** in Both Gates the water swaps back 15s after you turn a wheel.
+- **The Nine:** the room closes behind you with a wall of water until the fight ends.
+- All numbers: `data/dungeons/salt_court/bosses/senan.tres` and `nine.tres`.

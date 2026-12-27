@@ -16,12 +16,12 @@ func build() -> void:
 	k.ring(Vector3.ZERO, 20.4, 24.0, 0, 360, 0, 0, 7.5)
 	for i in 6:
 		var at := LayoutKit.on_ring(Vector3.ZERO, 14.0, 60.0 * i + 30.0, 0)
-		Props.pillar(k.s, at, 15.0 if i % 2 == 0 else 7.0, 1.1, LayoutKit.STONE, Color(0, 0, 0, 0), i % 2 == 1)
+		slot("choir_pillar" if i % 2 == 0 else "choir_pillar_broken", at, 60.0 * i, func() -> void: Props.pillar(k.s, at, 15.0 if i % 2 == 0 else 7.0, 1.1, LayoutKit.STONE, Color(0, 0, 0, 0), i % 2 == 1))
 		Scenery.block_round(self, 1.2, 8.0, at)
 	for i in 16:
 		var a := 360.0 * (i + 0.5) / 16.0
 		var at := LayoutKit.on_ring(Vector3.ZERO, 23.4, a, 0)
-		Props.pillar(k.s, at, HIGH, 0.8, LayoutKit.STONE)
+		slot("choir_outer_pillar", at, -a, func() -> void: Props.pillar(k.s, at, HIGH, 0.8, LayoutKit.STONE))
 		Scenery.block_round(self, 0.8, GALLERY, at)
 		var next := LayoutKit.on_ring(Vector3.ZERO, 23.4, a + 22.5, 0)
 		k.s.tube([at + Vector3(0, HIGH - 5, 0), at.lerp(next, 0.5) + Vector3(0, HIGH, 0), next + Vector3(0, HIGH - 5, 0)], 0.5, 0.5, LayoutKit.STONE, 6)

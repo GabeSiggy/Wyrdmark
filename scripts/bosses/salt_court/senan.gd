@@ -21,7 +21,8 @@ var _air_tick: float = 0.0
 
 
 func _make_model() -> CharacterModel:
-	return SenanModel.new().build(body_color)
+	var art := ArtSlot.model("senan", body_color)
+	return art if art != null else SenanModel.new().build(body_color)
 
 
 func _start_timers() -> void:
@@ -124,6 +125,7 @@ func _key_hit(t: Telegraph) -> void:
 	if is_dead or stunned_left > 0.0:
 		return
 	pose_tell(&"sweep_key")
+	ArtSlot.effect(get_parent(), "key_sweep", global_position, global_rotation.y)
 	for m in hit_all_in(t, dmg(f("key_damage")), &"physical", "Sluice Key"):
 		m.knockback(global_position, 7.0)
 
@@ -151,6 +153,7 @@ func _drain() -> void:
 	for i in 2:
 		if halves[i].is_wet:
 			halves[i].water.set_level(-0.6, 0.8)
+			ArtSlot.effect(get_parent(), "plug_pull", halves[i].global_position, global_rotation.y)
 	_refill_in = f("refill_seconds")
 	get_tree().create_timer(f("plug_pull_seconds")).timeout.connect(_grate_hit.bind(caught))
 	for i in int(f("dwellers")):
@@ -311,8 +314,9 @@ func _ignite(h: SluiceHalf) -> void:
 	if h == null or h.is_wet or h.air < f("air_safe_seconds"):
 		return
 	h.air = 0.0
-	Fx.disc(get_parent(), h.global_position + Vector3(0, 0.3, 0), 12.0, Color(0.7, 1.0, 0.3), 0.7)
-	Fx.burst(get_parent(), h.global_position + Vector3(0, 2, 0), Color(0.8, 1.0, 0.35), 9.0, 0.6)
+	if not ArtSlot.effect(get_parent(), "air_burns", h.global_position):
+		Fx.disc(get_parent(), h.global_position + Vector3(0, 0.3, 0), 12.0, Color(0.7, 1.0, 0.3), 0.7)
+		Fx.burst(get_parent(), h.global_position + Vector3(0, 2, 0), Color(0.8, 1.0, 0.35), 9.0, 0.6)
 	call_out("The foul air catches fire!", Color(0.8, 1.0, 0.4))
 	for m in party():
 		if half_at(m.global_position) == h:
