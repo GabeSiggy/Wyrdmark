@@ -24,8 +24,8 @@ The owner picked from the proposals on December 26, so there is a lot to do. Wor
 | 12 | [Cairnmoor](cairnmoor.md): the edge of town, farms and the open moor | make | **open** | ChatGPT |
 | 13 | [Models, round 1](models-round-1.md): two last details | make | **open** | ChatGPT |
 | 14 | [Wispmire's ferry landing](wispmire-ferry.md): one concept picture | make | **open** | ChatGPT |
-| 15 | [The balance-scale Barrow Knight](knight-balance-scale.md): a design idea the owner has not picked. Feedback only, no final art, not urgent | review | **open** | ChatGPT |
-| 16 | [Six looks for the Knight's scale](knight-scale-look.md): the owner has not picked. Feedback and rough sketches only | review | **open** | ChatGPT |
+| 15 | [The balance-scale Barrow Knight](knight-balance-scale.md): does the design hold up? | review | **open** | ChatGPT |
+| 16 | [The Knight's spine](knight-scale-look.md): the owner picked it. Three pictures and one icon | make | **open** | ChatGPT |
 | 17 | [Brannoc and his beach](brannoc-strand.md): your opinion now. Paintings and models wait for the owner | review | **open** | ChatGPT |
 | 18 | [The big drowned city](salt-court-city.md): houses, sea arches, the four landmarks, the wreck. **Don't start yet** | make | owner | The owner, to say yes to the layout. Then it moves to the top |
 | | [The Salt Court: Saltgrave as a mega dungeon](salt-court.md): answered in pull request 71 | review | answered | Claude, in the dungeon plan |

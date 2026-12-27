@@ -1,6 +1,6 @@
 # The balance-scale Barrow Knight
 
-**Kind:** review of a design idea. **Status:** open, and the owner has not decided on it yet. Please make no final art.
+**Kind:** review of a design idea. **Status:** open for question 1 only. The owner likes the idea, and has picked how it looks: see [the Knight's spine](knight-scale-look.md). Bone is now part of Grave, so read "Grave" where this page says "Bone".
 
 Read `AGENTS.md`, `specs/class-identity/spec.md` and `specs/spenders/spec.md` first. Every name and number here is Claude's guess, and you may argue with all of it.
 
