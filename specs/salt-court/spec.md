@@ -180,7 +180,7 @@ Part 1 can be played by friends before parts 2 and 3 exist.
 
 ## First playable version (what is in, what is guessed)
 
-`scenes/salt_court.tscn` has all seven bosses in one city, for playtests. Reach it by the green portal in Hawmoor or the Training Yard. Loot for the new bosses, tokens, leaving early, the fence, merchants and films are not in it. The Raftman always helps.
+`scenes/salt_court.tscn` has all seven bosses in one city, for playtests. Reach it by the great bell at the end of Hawmoor's street, or by its portal in the Training Yard. Loot for the new bosses, tokens, leaving early, the fence, merchants and films are not in it. The Raftman always helps.
 
 All **[Guess]**, in `scripts/levels/salt_court.gd` and `scripts/dungeon/salt_court/salt_court_run.gd`:
 

@@ -7,9 +7,10 @@ Written 2026-12-27 by Claude, who built the game with the owner until now. **Fro
 1. [`AGENTS.md`](../../AGENTS.md): who does what, file rules, tools.
 2. [`CLAUDE.md`](../../CLAUDE.md): the rules of the project. They count for every helper, despite the name. One line is out of date: art is made for a gaming PC, not for a weak laptop.
 3. This page: where things stand and what comes next.
-4. [`lessons.md`](lessons.md): traps we already fell into. Read the part you are about to work on.
-5. [`docs/decisions.md`](../decisions.md): what the owner has decided. Don't argue these again.
-6. The spec of the thing you change, in `specs/<feature>/spec.md`.
+4. [`design-intent.md`](design-intent.md): what the owner is going for. [`code-map.md`](code-map.md): where things live and how to start each place.
+5. [`lessons.md`](lessons.md): traps we already fell into. Read the part you are about to work on.
+6. [`docs/decisions.md`](../decisions.md): what the owner has decided. Don't argue these again.
+7. The spec of the thing you change, in `specs/<feature>/spec.md`.
 
 Also useful: [`boss-rundown.md`](boss-rundown.md) (all ten bosses, every ability numbered), [`outside-github.md`](outside-github.md) (files that aren't in this repo), and `docs/ASSUMPTIONS.md` (every guess the owner hasn't confirmed).
 
