@@ -34,7 +34,7 @@ Put them in `assets/models/hawmoor/`, with the build script in `tools/blender/`.
 These numbers are **[Guess]**. Nobody has measured the frame rate on a real graphics card yet, so say so in the pull request if a model needs more.
 
 - **Triangles:** up to 300,000 for each entrance and 50,000 for each harder step. This replaces the 50,000 to 60,000 asked for earlier.
-- **Pictures on the surface:** 4096 x 4096 for the bell, the boat and carved stone that players stand next to. 2048 x 2048 for the rest. Colour, normal, and one for roughness and metal.
+- **Pictures on the surface:** 4096 x 4096 for the bell, the boat and carved stone that players stand next to. 2048 x 2048 for the rest. Colour, normal, and one picture that holds shadow, roughness and metal together. Write the total size of your new files in the pull request, because the copy for friends is close to its size limit.
 - **Bake** fine carving, dents and barnacles into the normal picture. Model what changes the outline.
 - **Use the shared scans** in `assets/scans` where they fit, and run `python3 tools/share_scans.py` last.
 - **File size:** GitHub refuses files over 100 MB. Aim for under 40 MB each.
