@@ -16,8 +16,9 @@ Put them in `assets/models/hawmoor/`, with the build script in `tools/blender/`.
 | `gate_wispmire_mark1.glb`, `_mark2`, `_mark3` | The same for Wispmire |
 
 - **The harder looks add up.** Each file holds only the new parts, with the same origin as the gate. The game shows step 2 on top of step 1. Change the shape every time, not only the colour, so colour-blind players see it too.
-- **Moving parts are separate objects:** `move_bell` and `move_boat`, with the origin where they hang or float. Cloth, chains and weed that sway are named `sway_...`. Extra parts that must move with the bell or the boat are named `on_bell_...` or `on_boat_...`.
-- **Lights:** put an empty named `light_...` where a light belongs. Claude makes the light there, because its colour changes with the Mark.
+- **Moving parts are separate objects:** `move_bell` and `move_boat`, with the origin where they hang or float. Cloth, chains and weed that sway are named `sway_...`. They turn around their origin, so put it where they hang. Extra parts that must move with the bell or the boat are named `on_bell_...` or `on_boat_...`.
+- **The boat rocks along its own length.** The long side of `move_boat` must lie along its own Y axis in Blender (that is Z in the game). To lay it across the pond, turn the object, not the mesh.
+- **Lights:** put an empty (a point without a shape) named `light_...` where a light belongs, at most three for each entrance **[Guess]**, not scaled. The game makes the light there and picks its colour and strength, because they change with the Mark.
 - **Water, mist and drips:** Claude makes these in the game. Show what you want in a picture.
 
 ## Sizes that stand there now
@@ -43,5 +44,7 @@ These numbers are **[Guess]**. Nobody has measured the frame rate on a real grap
 1. **One entrance first,** normal look, with three pictures from the game: from across the square, from the first step, and close up on the best detail. The owner says yes, and that becomes the bar for the second one.
 2. Then the second entrance, then the harder steps of both.
 3. **A short recipe** in `art/hawmoor/quality.md`: how you got the look, in steps. That is what carries the quality to the rest of the game.
+
+Put the `.import` file that Godot makes next to each model in the pull request too. If the stairwell under the bell is no longer 3 x 6 m and 3 m deep, write its new size there, so the hole in the ground matches.
 
 Branch: `chatgpt/hawmoor-entrances`.
