@@ -34,6 +34,19 @@ A local, offline set-dressing tool for Godot 4.8. This checkout has its own view
 
 Save copy cancels unconfirmed moves. Preview disables editing. You can fly while previewing. Picking uses bounding boxes, so approach from another angle if two objects overlap.
 
+## Design tools
+
+Press **P** to open Design Tools, **L** for Light & Air. Hover over a slider for a tip. All changes here stay local. Camera settings are independent of lighting and layout snapshots.
+
+![Camera, scale ruler and fern scatter in a test draft](design.jpg)
+
+- **Frame a shot.** Try 70° at eye level, 45° for a landmark, or 30° to isolate a detail. Eye level puts you 1.7 m above the flat reference plane. It does not walk or follow terrain. Reset view restores the opening camera, flight speed and lens.
+- **Save a camera angle.** Use Save A or Save B (Ctrl+1 or Ctrl+2). Return with View A or View B (1 or 2). Saving again replaces that camera slot. To compare two lighting setups from the same angle, recall A and toggle the original lighting with B on the keyboard.
+- **Check proportions.** Thirds draws a framing grid. The 1.8 m reference has six 30 cm sections. While holding a piece, the guide stands beside it and the readout shows its axis-aligned width, height and depth in metres. Without a piece the guide stands five metres ahead.
+- **Plant a patch.** Select Fern, turn on Scatter and try 5 pieces, 2 m radius and 20% variation. Point at the ground. Press N to shuffle the preview. Click once to commit. Ctrl+Z removes the patch in one step. Afterwards each prop is individually editable. Disable Scatter before placing a single prop again.
+- **Check spacing.** A radius controls how far the outer pieces spread from the centre. They can overlap each other or ordinary scenery. If any footprint touches a protected area the whole patch is refused.
+- **Take a photo.** F8 saves confirmed scenery as a PNG at the current viewport resolution. The UI, fences, guide and unplaced pieces are omitted. Click Open folder to find the file. No photo changes a draft.
+
 ## Light and air
 
 Press **L** or click **Light & Air** at the upper right. Choose Amber hour, Marsh fog or Clear dusk. Drag a slider to change the scene immediately. **B** toggles between your edit and Hawmoor's original lighting, while editing. Press H to hide the UI and H again to return to editing. Reset restores the original values without deleting a slot.
@@ -80,6 +93,6 @@ Use a dedicated checkout, separate from the playable game. Copy **workshop-profi
 godot --path . --windowed --resolution 1440x810 res://tools/creative/workshop.tscn -- --autotest=workshop
 ```
 
-Append `--verify-builder` after `--autotest=workshop` for a rendered smoke test. It uses separate check files, writes five review images and prints PASS on success. The developer hook suppresses character creation and normal saves. Never put override.cfg into a game release.
+Append `--verify-builder` after `--autotest=workshop` for a rendered smoke test. It uses separate check files, writes six review images and a test photo and prints PASS on success. The developer hook suppresses character creation and normal saves. Never put override.cfg into a game release.
 
 The catalog reads the existing scan folders with matching scenery materials. New assets need the same structure and a Godot import. Keep mesh names and ordering stable across versions because the initial draft format uses the catalog label and part number.

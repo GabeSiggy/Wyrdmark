@@ -16,6 +16,7 @@ var msg := Label.new()
 var info := Label.new()
 var status := Label.new()
 var ui := CanvasLayer.new()
+var studio := preload("studio.gd").new()
 var lighting := preload("light_panel.gd").new()
 var zones := Node3D.new()
 var actors: Array[MeshInstance3D] = []
@@ -159,6 +160,9 @@ func build_ui() -> void:
 	add_child(ui)
 	ui.add_child(lighting)
 	lighting.setup(self,folder)
+	ui.add_child(studio)
+	studio.setup(self,cam,folder)
+	lighting.body.visibility_changed.connect(func(): studio.visible=not lighting.body.visible)
 	var plate := ColorRect.new()
 	plate.color = Color("0d1a20f7")
 	plate.set_anchors_preset(Control.PRESET_LEFT_WIDE)
@@ -292,6 +296,7 @@ func redraw() -> void:
 	status.text = "%d props    •    %s" % [actors.size(),"Unsaved" if dirty else "Local draft"]
 
 func cancel() -> void:
+	studio.clear_extras()
 	if ghost:
 		ghost.queue_free()
 		ghost = null
@@ -315,12 +320,13 @@ func choose(key: String) -> void:
 	spin = 0.0
 
 func aim() -> void:
+	studio.hide_extras()
 	if not ghost:
 		return
 	allowed = false
 	ghost.hide()
 	var cursor := Vector2(990,530) if testing else get_viewport().get_mouse_position()
-	if looking or preview_only or cursor.x < 324 or lighting.get_global_rect().has_point(cursor):
+	if looking or preview_only or studio.capturing or cursor.x < 324 or lighting.get_global_rect().has_point(cursor) or (studio.visible and studio.get_global_rect().has_point(cursor)):
 		return
 	var point: Variant = Plane(Vector3.UP,0).intersects_ray(cam.global_position,cam.project_ray_normal(cursor))
 	if point == null:
@@ -334,9 +340,16 @@ func aim() -> void:
 	ghost.transform = Transform3D(basis3,center+Vector3(0,lift-bounds.position.y,0)-Vector3(bounds.get_center().x,0,bounds.get_center().z))
 	ghost.show()
 	var issue := layout.conflict(ghost.transform*ghost.get_aabb())
+	var brush := studio.stamp_mode.button_pressed and moving<0
+	if brush:
+		var blocked := studio.scatter(asset,center,lift,basis3)
+		if not blocked.is_empty(): issue=blocked
 	allowed = issue.is_empty()
 	if allowed:
-		notify("Click to confirm   /   C duplicate   /   Del remove   /   Esc cancel" if moving>=0 else "Click to place   /   Esc to select", TEAL)
+		if brush:
+			notify("Scatter %d   /   N shuffle   /   One undo per patch" % int(studio.count.value),TEAL)
+		else:
+			notify("Click to confirm   /   C duplicate   /   Del remove   /   Esc cancel" if moving>=0 else "Click to place   /   Esc to select", TEAL)
 	else:
 		notify("Blocked   /   "+issue,RED)
 	ghost.transparency = .22 if allowed else .78
@@ -350,9 +363,10 @@ func _process(dt: float) -> void:
 		var move := Vector3(float(Input.is_key_pressed(KEY_D))-float(Input.is_key_pressed(KEY_A)),0,float(Input.is_key_pressed(KEY_S))-float(Input.is_key_pressed(KEY_W)))
 		move = cam.basis*move
 		move.y += float(Input.is_key_pressed(KEY_E))-float(Input.is_key_pressed(KEY_Q))
-		cam.position += move.limit_length(1.0)*dt*(20 if Input.is_key_pressed(KEY_SHIFT) else 6)
+		cam.position += move.limit_length(1.0)*dt*(studio.speed.value*(3 if Input.is_key_pressed(KEY_SHIFT) else 1))
 		cam.position = cam.position.clamp(Vector3(-60,.5,-54),Vector3(60,55,45))
 	aim()
+	studio.update_view(ghost,preview_only)
 	info.text = "%s  •  %s\nScale %.2f   Height %.2f m" % [asset if ghost else "Select mode","0.5 m" if snap else "Free",size_factor,lift]
 
 func pick() -> void:
@@ -390,6 +404,9 @@ func commit_edit(remove: bool=false) -> void:
 		rows[moving]=[asset,ghost.transform]
 	else:
 		rows.append([asset,ghost.transform])
+		for piece in studio.extras:
+			if piece.visible: rows.append([asset,piece.transform])
+		if studio.stamp_mode.button_pressed: studio.shuffle()
 	if moving>=0:
 		cancel()
 	layout.change(rows)
@@ -525,6 +542,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			size_factor=clampf(size_factor*(1.1 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 1/1.1),.08,8)
 	if not event is InputEventKey or not event.pressed or event.echo or filter.has_focus() or copy_name.has_focus():
 		return
+	if event.keycode==KEY_F8:
+		studio.photo()
+		return
 	if event.keycode==KEY_H:
 		preview_only=not preview_only
 		ui.visible=not preview_only
@@ -534,7 +554,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	if preview_only:
 		return
 	match event.keycode:
-		KEY_HOME: home()
+		KEY_HOME: studio.reset_view()
+		KEY_P:
+			if lighting.body.visible:
+				lighting.toggle()
+				if not studio.body.visible: studio.toggle()
+			else:
+				studio.toggle()
+		KEY_N: studio.shuffle()
+		KEY_1: studio.bookmark("A",event.ctrl_pressed)
+		KEY_2: studio.bookmark("B",event.ctrl_pressed)
 		KEY_L: lighting.toggle()
 		KEY_B: lighting.compare.button_pressed = not lighting.compare.button_pressed
 		KEY_T:
@@ -658,6 +687,67 @@ func verify() -> void:
 		get_tree().quit(27)
 		return
 	print("PASS: look, adjust, compare, reset, save and load")
+	# Camera and scatter tests use the disposable test folder.
+	lighting.toggle()
+	lighting.preset("Amber hour")
+	studio.lens.value=49
+	var before_pose:=cam.transform
+	studio.bookmark("A",true)
+	studio.eye()
+	studio.bookmark("A",false)
+	if not cam.transform.is_equal_approx(before_pose) or cam.fov!=49:
+		get_tree().quit(31)
+		return
+	studio.grid.button_pressed=true
+	studio.ruler.button_pressed=true
+	studio.stamp_mode.button_pressed=true
+	for key: String in library:
+		if key.begins_with("Fern"):
+			choose(key)
+			break
+	if not ghost:
+		get_tree().quit(32)
+		return
+	for j in 12: await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_jpg(DIR+"design.jpg",.96)
+	aim()
+	if not allowed or studio.extras.size()!=4:
+		get_tree().quit(33)
+		return
+	var at:Vector3=studio.extras[0].position
+	var lockfile:=FileAccess.open(folder+"work-areas.json",FileAccess.WRITE)
+	lockfile.store_string(JSON.stringify({"Edge":[at.x-.05,at.z-.05,.1,.1]}))
+	lockfile.close()
+	commit_edit()
+	if allowed or actors.size()!=1:
+		get_tree().quit(34)
+		return
+	lockfile=FileAccess.open(folder+"work-areas.json",FileAccess.WRITE)
+	lockfile.store_string("{}")
+	lockfile.close()
+	commit_edit()
+	if actors.size()!=6:
+		get_tree().quit(35)
+		return
+	cancel()
+	await get_tree().process_frame
+	await studio.photo()
+	if not FileAccess.file_exists(studio.last_file) or not ui.visible:
+		get_tree().quit(36)
+		return
+	history(true)
+	if actors.size()!=1:
+		get_tree().quit(37)
+		return
+	studio.stamp_mode.button_pressed=false
+	studio.grid.button_pressed=false
+	studio.ruler.button_pressed=false
+	studio.reset_view()
+	lighting.toggle()
+	lighting.preset("Marsh fog")
+	print("PASS: camera recall, scatter edge rejection, batch placement, photo, undo")
+
 	for view in ["mist","amber","start","zones","active"]:
 		if view=="amber":
 			lighting.preset("Amber hour")
