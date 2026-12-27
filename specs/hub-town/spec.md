@@ -46,7 +46,8 @@ The Training Yard stays as a separate practice scene (tide pool, sparring partne
 
 ### Dungeon portals
 
-- **H5 Portals.** GIVEN a player stands at a portal in the Portal Circle, WHEN they press E, THEN it loads that place: Saltgrave Barrow Normal, Saltgrave Barrow Hard, or the Training Yard.
+- **H5 Portals.** GIVEN a player stands at a portal in the Portal Circle, WHEN they press E, THEN it loads that place: the Salt Court, the old Saltgrave Barrow at the Mark you picked, Wispmire Hollow, Cairnmoor or the Training Yard.
+- **H30 The city first.** GIVEN the Portal Circle, THEN its first portal is "The Salt Court: the drowned city". The old, straight Saltgrave stands outside the circle, is called "Old Saltgrave Barrow" everywhere, and tells you on arrival that the city has its own portal. (Gabriel, 2026-12-27: a playtest ended up in the old dungeon by accident. The old one stays until the city has loot and Marks: [Guess])
 - **H6 Closed portal.** GIVEN a dungeon whose scene doesn't exist yet, WHEN a player presses E at its portal, THEN nothing loads and the prompt says it is not open yet. Wispmire Hollow can be entered to look around since Dec 25, 2026, and its portal says there are no enemies yet (environment-art E15).
 - **H7 Leader picks.** GIVEN a party of 2 or 3, WHEN anyone presses E at a dungeon portal, THEN only the leader's choice takes the party in (D1 in the Saltgrave spec). Until co-op lands, the solo player is the leader. \[Guess\]
 

@@ -62,7 +62,7 @@ A small Godot scene with particles or meshes. It is made at the place of the att
 | Name | When |
 | --- | --- |
 | `key_sweep` | Senan's key passes: 12 m in front of him |
-| `plug_pull` | The water is sucked into the grate: a half of 20 x 36 m |
+| `plug_pull` | The water is sucked into the grate: a half of 20 x 36 m, 20 along x. Origin at the middle of the half, and +X always points at the grate |
 | `air_burns` | Lightning sets off the gas in one half |
 | `song_low`, `song_middle`, `song_high` | A singer finishes her song |
 | `bell_toll` | Oran's bell rings out from him, over 22 m |
