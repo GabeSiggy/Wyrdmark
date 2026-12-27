@@ -32,7 +32,7 @@ func toggle() -> void:
 		_name_edit.text = Net.player_name
 		_refresh_members()
 		_refresh_buttons()
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		MousePointer.show(get_viewport())
 
 
 ## Esc closes this window before it opens the menu, like every other window.
