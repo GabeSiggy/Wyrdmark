@@ -1,0 +1,43 @@
+class_name BalanceKnightTuning
+extends Resource
+## Numbers for the trial balance-scale Knight (data/tuning/balance_knight_tuning.tres). All [Guess].
+
+@export_group("The scale")
+## Steps from level to either end.
+@export var reach: int = 10
+## Steps out before you count as being on a side.
+@export var lean_from: int = 4
+@export var steps_per_vow: int = 2
+## Steps moved by a vow that pulls against the way the scale leans.
+@export var steps_back_per_vow: int = 4
+
+@export_group("What each step does")
+@export var bone_reduction_per_step: float = 0.02
+@export var bone_healing_cut_per_step: float = 0.03
+@export var blood_lifesteal_per_step: float = 0.03
+@export var blood_damage_taken_per_step: float = 0.01
+## Extra damage while the scale is level.
+@export var level_damage_bonus: float = 0.05
+
+@export_group("Spenders")
+@export var spender_grit: float = 40.0
+## Grit every Bone and Blood builder gives (Cleave already gives its own).
+@export var builder_grit: float = 10.0
+## A free Grave vow is worth this much Grit.
+@export var free_grave_grit: float = 10.0
+## What one spender counts as, by side: how many vows of each kind.
+@export var vows_level: Array[StringName] = [&"grave", &"grave"]
+@export var vows_bone: Array[StringName] = [&"grave", &"bone"]
+@export var vows_blood: Array[StringName] = [&"grave", &"blood"]
+@export var vows_crown: Array[StringName] = [&"grave", &"bone", &"blood"]
+
+@export_group("Turn the Scale")
+@export var turn_ability: AbilityData
+## The bar button Turn the Scale replaces, if it is there. Otherwise the last flex button.
+@export var turn_replaces: StringName = &"rot_field"
+## The next spender within this many seconds of a turn gets its bonus.
+@export var turn_bonus_seconds: float = 5.0
+
+@export_group("Words")
+## Ability file name -> tooltip while the trial is on.
+@export var tooltips: Dictionary[String, String] = {}

@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="ClassData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="ClassData" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/combat/class_data.gd" id="1_class"]
 [ext_resource type="Script" path="res://scripts/combat/barrow_knight_combat.gd" id="2_combat"]
+[ext_resource type="Script" path="res://scripts/combat/balance_knight_combat.gd" id="3_trial"]
 
 [resource]
 script = ExtResource("1_class")
@@ -9,6 +10,9 @@ id = &"barrow_knight"
 title = "Barrow Knight"
 code = "BK"
 combat_script = ExtResource("2_combat")
+trial_script = ExtResource("3_trial")
+trial_title = "balance-scale Knight"
+trial_hint = "Marrow Rend {marrow_rend} tips the scale to Bone, Leeching Strike {leeching_strike} to Blood. Your spenders cost Grit and read the scale."
 role = 0
 ability_dir = "barrow_knight"
 pool = Array[String](["barrow_cleave", "marrow_rend", "leeching_strike", "rot_field", "barrow_verdict", "deaths_toll", "hollow_bash", "barrow_chains", "grave_call", "bone_wall", "cairn_slam", "crown_of_the_barrow_king", "unquiet_rest", "bone_armor", "chill_of_the_mound", "grave_javelin", "barrow_lantern", "deathless_charge", "long_shackle", "gravebound", "bloodsworn", "cold_iron", "grave_warcry", "curse_of_the_grave", "wights_grasp", "grave_bargain", "hungering_blade", "shroud_of_the_barrow", "raise_thrall", "grave_volley", "bonewhirl", "headsmans_due"])

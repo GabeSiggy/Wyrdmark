@@ -51,6 +51,7 @@ var _cast_text: Label
 var _slate_boxes: Array[Panel] = []
 var _slate_letters: Array[Label] = []
 var _slate_hint: Label
+var _balance_meter: BalanceMeter
 var _slots: Array[Dictionary] = []
 var _reticle: Label
 var _announce: Label
@@ -413,6 +414,11 @@ func _build_action_bar() -> void:
 	_slate_hint.size = Vector2(400, 20)
 	_slate_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	slate.add_child(_slate_hint)
+	# The trial Knight's scale sits where the slots are (balance-knight spec BK5).
+	_balance_meter = BalanceMeter.new()
+	_balance_meter.position = Vector2(-75, -48)
+	_balance_meter.visible = false
+	slate.add_child(_balance_meter)
 
 
 ## Right-click a button on the bar to choose what goes there (ability-screen spec U15).
@@ -936,6 +942,15 @@ func _update_bar() -> void:
 
 
 func _update_slate() -> void:
+	var trial := combat as BalanceKnightCombat
+	_balance_meter.visible = trial != null
+	if trial != null:
+		_balance_meter.combat = trial
+		for box in _slate_boxes:
+			box.visible = false
+		_slate_hint.position.y = -70
+		_slate_hint.text = "%s    %s" % [trial.scale_title(), trial.pattern_hint()]
+		return
 	var runes := combat.slate.runes
 	for i in RuneSlate.SIZE:
 		var sb := _slate_boxes[i].get_theme_stylebox("panel") as StyleBoxFlat

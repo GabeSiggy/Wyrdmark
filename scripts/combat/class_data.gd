@@ -17,6 +17,11 @@ const ROLES: Array[StringName] = [&"tank", &"healer", &"dps"]
 @export var code: String = ""
 ## The class's combat rules: a script that extends ClassCombat.
 @export var combat_script: Script
+## A trial version of the class that the Training Yard can switch on (null = none), and its name.
+@export var trial_script: Script
+@export var trial_title: String = ""
+## What the Training Yard suggests while the trial is on.
+@export var trial_hint: String = ""
 @export_enum("Tank", "Healer", "DPS") var role: int = 2
 ## Folder under res://data/abilities/ holding this class's ability files.
 @export var ability_dir: String = ""
