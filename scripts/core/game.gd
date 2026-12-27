@@ -477,8 +477,9 @@ func change_level(path: String, p_mark: int = -1, start: StringName = &"") -> bo
 		active_affixes = _forced_affixes.duplicate() if not _forced_affixes.is_empty() else ladder.affixes_for(mark, current_week())
 	if path != SALT_COURT:
 		pretend_party = 0
-	level_seed = randi()
-	forced_start = start if start != &"" else _command_line_start
+	if not Net.is_client():  # A friend who loads the level again must build the leader's level.
+		level_seed = randi()
+		forced_start = start if start != &"" else _command_line_start
 	Net.broadcast_level(path)
 	get_tree().call_deferred(&"change_scene_to_file", path)
 	return true

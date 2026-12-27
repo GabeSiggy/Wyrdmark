@@ -940,6 +940,62 @@ func test_n11_registry_ids_follow_build_order() -> void:
 	check(host.size() == 0 and host.add(a) == 1, "N11 a new level starts again from id 1")
 
 
+func test_n33_steam_friends_list() -> void:
+	var steam := FakeSteam.new()
+	steam.people = {
+		11: {"name": "Zed", "state": 1, "game": {"id": 480, "lobby": 900}},
+		12: {"name": "Abe", "state": 1, "game": {}},
+		13: {"name": "Gone", "state": 0, "game": {}},
+		14: {"name": "Bea", "state": 3, "game": {"id": 570, "lobby": 901}},
+		15: {"name": "Cal", "state": 1, "game": {"id": 480, "lobby": "No valid lobby"}}}
+	var party := SteamParty.new()
+	check(party.friends().is_empty() and not party.is_ready(), "N31 without Steam the list is empty and nothing breaks")
+	party.use(steam)
+	var rows := party.friends()
+	check(rows.map(func(r: Dictionary) -> String: return r["name"]) == ["Zed", "Abe", "Bea", "Cal"], "N33 friends in a party come first, then by name, and nobody offline")
+	check(rows[0]["lobby"] == 900 and rows[2]["lobby"] == 0 and rows[3]["lobby"] == 0, "N33 only a party in this game can be joined")
+	check(not party.invite(12), "N33 no invites before you host")
+	party.lobby_id = 77
+	check(party.invite(12) and steam.asked == [["invite", 77, 12]], "N33 an invite goes to that friend for our lobby")
+	party.free()
+	steam.free()
+
+
+func test_n32_steam_answers_we_no_longer_want() -> void:
+	var steam := FakeSteam.new()
+	var party := SteamParty.new()
+	party.use(steam)
+	steam.lobby_created.emit(1, 50)
+	steam.lobby_joined.emit(51, 0, false, 1)
+	check(steam.asked == [["leave", 50], ["leave", 51]] and party.lobby_id == 0, "N32 a late lobby is left again")
+	steam.asked.clear()
+	party.join(60)
+	steam.lobby_data = {"game": "someone else"}
+	steam.lobby_joined.emit(60, 0, false, 1)
+	check(steam.asked == [["join", 60], ["leave", 60]] and party.lobby_id == 0, "N32 another game's lobby is left again")
+	steam.asked.clear()
+	party.join(61)
+	steam.lobby_joined.emit(61, 0, false, 4)
+	check(party.lobby_id == 0 and Net.status_text.contains("full"), "N32 a full lobby says so")
+	party.free()
+	steam.free()
+
+
+func test_n34_joining_from_steam_waits_for_a_character() -> void:
+	var steam := FakeSteam.new()
+	var party := SteamParty.new()
+	party.use(steam)
+	steam.join_requested.emit(70, 11)
+	check(steam.asked.is_empty(), "N34 no join while no character is in the world")
+	party.join_pending()
+	party.join_pending()
+	check(steam.asked == [["join", 70]], "N34 it joins once when the level is ready")
+	check(SteamParty.lobby_from_args(["+connect_lobby", "109775"]) == 109775, "N34 Steam's start-up number is read")
+	check(SteamParty.lobby_from_args(["+connect_lobby"]) == 0 and SteamParty.lobby_from_args([]) == 0, "N34 no number means no lobby")
+	party.free()
+	steam.free()
+
+
 func test_net_codec_round_trip() -> void:
 	var p := {"pos": Vector3(1, 2, 3), "yaw": 0.5, "health": 7500.0, "max_health": 10000.0, "dead": false,
 		"moving": true, "class_id": &"ogham_seer", "cast_name": "Rowan Ward", "cast_progress": 0.4,
