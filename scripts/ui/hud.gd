@@ -12,7 +12,11 @@ const MOVEMENT_SLOT := 8
 ## Screen height the bag leaves free: 120 below it, and its border and a little air above.
 const BAG_MARGIN := 160.0
 ## Height of the Tally and the action bars under it. Loot and the end-of-run screen stay above.
-const BARS_HEIGHT := 290.0
+const BARS_HEIGHT := 338.0
+## Your health and resource, in one block right above the buttons (health bars spec HB4).
+const VITALS_SIZE := Vector2(414, 43)
+## What sits above them moves up by this much.
+const VITALS_ROOM := 48
 
 ## The player hovered a bar slot and its tooltip showed (the tutorial listens).
 signal tooltip_shown
@@ -27,7 +31,7 @@ var _player_hp_text: Label
 var _player_mana: ProgressBar
 var _player_mana_text: Label
 var _player_title: Label
-var _player_extra: Label
+var _hp_fill: StyleBoxFlat
 var _help_text: RichTextLabel
 var _player_auras: Label
 var _target_panel: PanelContainer
@@ -51,6 +55,7 @@ var _cast_text: Label
 var _slate_boxes: Array[Panel] = []
 var _slate_letters: Array[Label] = []
 var _slate_hint: Label
+var _spine: SpineMeter
 var _slots: Array[Dictionary] = []
 var _reticle: Label
 var _announce: Label
@@ -83,6 +88,7 @@ func _ready() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
 	_build_player_frame()
+	_build_vitals()
 	_build_target_frame()
 	_build_boss_frame()
 	_build_center()
@@ -245,15 +251,6 @@ func _build_player_frame() -> void:
 	p.add_child(v)
 	_player_title = _label("", 17, Color(0.7, 0.85, 1.0))
 	v.add_child(_player_title)
-	_player_hp = _bar(Color(0.2, 0.75, 0.3), 20)
-	_player_hp_text = _overlay_label(_player_hp)
-	v.add_child(_player_hp)
-	_player_mana = _bar(Color(0.25, 0.45, 0.95), 14)
-	_player_mana_text = _overlay_label(_player_mana)
-	_player_mana_text.add_theme_font_size_override("font_size", 11)
-	v.add_child(_player_mana)
-	_player_extra = _label("", 13, Color(0.9, 0.9, 0.8))
-	v.add_child(_player_extra)
 	_player_auras = _label("", 13, Color(0.8, 0.9, 1.0))
 	_player_auras.autowrap_mode = TextServer.AUTOWRAP_WORD
 	_player_auras.custom_minimum_size = Vector2(280, 0)
@@ -274,6 +271,25 @@ func _build_player_frame() -> void:
 		row.add_child(bar)
 		_party_box.add_child(row)
 		_party_rows.append({"row": row, "name": nm_label, "bar": bar, "text": text})
+
+
+## Your health, right above the buttons where you look in a fight, and your resource under it.
+func _build_vitals() -> void:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 3)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_player_hp = _bar(HP_COLOR, 24)
+	_hp_fill = _player_hp.get_theme_stylebox("fill") as StyleBoxFlat
+	_player_hp_text = _overlay_label(_player_hp)
+	_player_hp_text.add_theme_font_size_override("font_size", 16)
+	v.add_child(_player_hp)
+	_player_mana = _bar(Color(0.25, 0.45, 0.95), 16)
+	_player_mana_text = _overlay_label(_player_mana)
+	_player_mana_text.add_theme_font_size_override("font_size", 12)
+	v.add_child(_player_mana)
+	_place(v, Control.PRESET_CENTER_BOTTOM, Vector2(-VITALS_SIZE.x / 2.0 - 3.0, -BAR_ROWS.size() * (SLOT_SIZE + 6) - 14 - VITALS_SIZE.y - 6))
+	v.size = VITALS_SIZE
+	_root.add_child(v)
 
 
 func _build_target_frame() -> void:
@@ -380,13 +396,13 @@ func _build_action_bar() -> void:
 	_build_tooltip()
 	# Cast bar
 	_cast_bar = _bar(Color(1.0, 0.85, 0.3), 18)
-	_place(_cast_bar, Control.PRESET_CENTER_BOTTOM, Vector2(-160, -BAR_ROWS.size() * (SLOT_SIZE + 6) - 50))
+	_place(_cast_bar, Control.PRESET_CENTER_BOTTOM, Vector2(-160, -BAR_ROWS.size() * (SLOT_SIZE + 6) - 50 - VITALS_ROOM))
 	_cast_bar.size = Vector2(320, 18)
 	_cast_text = _overlay_label(_cast_bar)
 	_root.add_child(_cast_bar)
 	# Rune Slate
 	var slate := Control.new()
-	_place(slate, Control.PRESET_CENTER_BOTTOM, Vector2(-75, -BAR_ROWS.size() * (SLOT_SIZE + 6) - 114))
+	_place(slate, Control.PRESET_CENTER_BOTTOM, Vector2(-75, -BAR_ROWS.size() * (SLOT_SIZE + 6) - 114 - VITALS_ROOM))
 	slate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(slate)
 	for i in RuneSlate.SIZE:
@@ -413,6 +429,11 @@ func _build_action_bar() -> void:
 	_slate_hint.size = Vector2(400, 20)
 	_slate_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	slate.add_child(_slate_hint)
+	# The trial Knight's scale sits where the slots are (balance-knight spec BK5).
+	_spine = SpineMeter.new()
+	_spine.position = Vector2(75 - SpineMeter.SIZE.x * 0.5, -34)
+	_spine.visible = false
+	slate.add_child(_spine)
 
 
 ## Right-click a button on the bar to choose what goes there (ability-screen spec U15).
@@ -784,6 +805,9 @@ func _aura_text(auras: AuraSet, names: Dictionary) -> String:
 	return "  ".join(parts)
 
 
+const HP_COLOR := Color(0.2, 0.75, 0.3)
+const HP_LOW_COLOR := Color(0.9, 0.2, 0.15)
+@onready var _feel := load("res://data/tuning/feel_tuning.tres") as FeelTuning
 const PLAYER_AURAS := {
 	&"soaked": "Soaked", &"mire_grip": "Mire Grip", &"tide_barrier": "Tide Barrier", &"rain_ward": "Rain Ward", &"maelstrom": "Maelstrom",
 	&"stunned": "Stunned", &"rooted": "Rooted", &"silenced": "Silenced", &"grave_chill": "Grave Chill",
@@ -811,12 +835,14 @@ const ENEMY_AURAS := {
 
 func _update_player() -> void:
 	_player_hp.value = player.health / player.max_health
+	_hp_fill.bg_color = HP_LOW_COLOR if _player_hp.value < _feel.low_health_share else HP_COLOR
 	var shield := player.shield_total()
 	_player_hp_text.text = "%d / %d%s" % [int(player.health), int(player.max_health), ("  (+%d shield)" % int(shield)) if shield > 0 else ""]
 	_player_mana.value = combat.resource_value() / maxf(combat.resource_max(), 0.01)
 	_player_mana_text.text = "%s %d / %d" % [combat.resource_name().capitalize(), int(combat.resource_value()), int(combat.resource_max())]
-	_player_extra.text = combat.extra_resource_text()
-	_player_extra.visible = _player_extra.text != ""
+	var extra := combat.extra_resource_text()
+	if extra != "":
+		_player_mana_text.text += "     " + extra
 	var t := _aura_text(player.auras, PLAYER_AURAS)
 	if player.carrying == &"hunt_rune":
 		t = "Carrying the HUNT'S VOW  " + t
@@ -936,6 +962,14 @@ func _update_bar() -> void:
 
 
 func _update_slate() -> void:
+	var trial := combat as BalanceKnightCombat
+	_spine.visible = trial != null
+	if trial != null:
+		_spine.combat = trial
+		for box in _slate_boxes:
+			box.visible = false
+		_slate_hint.visible = false
+		return
 	var runes := combat.slate.runes
 	for i in RuneSlate.SIZE:
 		var sb := _slate_boxes[i].get_theme_stylebox("panel") as StyleBoxFlat

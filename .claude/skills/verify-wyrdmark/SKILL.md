@@ -14,7 +14,7 @@ description: How to prove a Wyrdmark change works by running the real game witho
 ```
 bash tests/check.sh unit          # seconds
 bash tests/check.sh dungeon hub   # only these self-playing tests
-bash tests/check.sh               # everything, about 2 to 3 minutes
+bash tests/check.sh               # everything, 15 to 20 minutes
 ```
 
 Run the tests for what you changed while you work, and everything once before the pull request. If some fail, run only those again after each fix. Full logs are in `/tmp/wyrdmark_checks/`.

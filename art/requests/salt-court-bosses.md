@@ -4,7 +4,7 @@
 
 ![The four rooms, to scale](salt-court-bosses-reference/boss-rooms.png)
 
-The mechanics are written now. Read `specs/salt-court/new-bosses.md` on branch `claude/project-thread-wgbgg9`, first the table under "Sizes, for the art". The picture above shows the same rooms. All numbers can still move, so tell us if one makes a worse picture.
+The mechanics are written now. Read `specs/salt-court/new-bosses.md`, first the table under "Sizes, for the art". The picture above shows the same rooms. All numbers can still move, so tell us if one makes a worse picture.
 
 What changes from your sheet `art/salt-court/bosses.png`:
 

@@ -1,0 +1,49 @@
+WYRDMARK, STEAM COPY 5, 27 December (1 to 5 players)
+
+BEFORE YOU START (everyone, all with this same zip)
+1. Right-click the zip and pick "Extract All". Keep all the files together: the two
+   .dll files connect the game to Steam.
+2. Open Steam and sign in. You must be Steam friends with the host, and not set to
+   Offline or Invisible.
+3. Double-click Wyrdmark.exe. If Windows says "Windows protected your PC", click
+   "More info", then "Run anyway".
+4. Make or pick a character and walk into Hawmoor.
+Steam will say you are playing "Spacewar". That is Valve's sample game, which we
+borrow until Wyrdmark has its own place on Steam.
+
+PLAY TOGETHER
+1. Host: press O and click "Host with Steam". Stay in Hawmoor until everyone is in.
+2. Friends: press O. The host is at the top of the list. Click Join.
+   Or the host clicks Invite next to a friend, who presses Join in the Steam chat.
+   The friend's game has to be open already.
+3. When all names are in the Party window, the host goes in and everyone comes.
+
+IF IT DOESN'T WORK
+- "Steam isn't ready": open Steam, sign in, then press O twice.
+- The host isn't in the list: use the Invite button instead.
+- Not sure you have the same copy? The Party window (O) shows "Game version". It must
+  say wyrdmark-coop-21 for everyone.
+- "Refused" shows the reason: another copy of the game, a full party, or the host is
+  not in town.
+- Still stuck: send a photo of the Party window. The line at the bottom says what went
+  wrong. Radmin VPN still works too: everyone joins the same network in it, the host
+  clicks "Host", and friends type the host's 26.x.x.x address under "BY ADDRESS".
+
+WHAT TO TEST: THE BIG CITY AND ITS NEW BOSSES
+- In Hawmoor, walk to the end of the street and go down the wet steps under the cracked
+  bronze bell: "The Salt Court: the drowned city".
+  The host picks a party size and a start.
+- Tell us: which boss attacks felt unfair, where you got lost, and whether anyone saw
+  something different from the others.
+- New in this copy: the boss Brannoc in his shipyard, and the drains under the city,
+  where packs in the streets above should leave you alone.
+- The other entrances still work, but you can skip them this time.
+
+TOO HARD, OR WANT TO SKIP AHEAD?
+Press F1 (or Esc, then "Admin panel"): gear, god mode, no cooldowns, go to a boss.
+Pick the gear "Best in slot" first for the new bosses. Everyone does this on their own
+PC, but only the host can use the boss buttons. "Go to" takes the whole party along.
+The old keys (F7 to F11) do nothing any more.
+
+TOO SLOW?
+Press Esc, open Settings and lower "Graphics quality".

@@ -38,6 +38,17 @@ extends Resource
 @export var hurt_sound_min_fraction: float = 0.03
 
 
+@export_group("Health bars")
+## Your own health bar turns red below this share of your health (health bars spec HB5). [Guess]
+@export var low_health_share: float = 0.35
+## An enemy's bar shows from this many metres away or closer (HB2). [Guess]
+@export var enemy_bar_range: float = 40.0
+## Metres wide: this many times the enemy's radius, within these two limits. [Guess]
+@export var enemy_bar_per_radius: float = 2.8
+@export var enemy_bar_width: Vector2 = Vector2(1.2, 3.2)
+## Further away than this the bar stops looking smaller. [Guess]
+@export var enemy_bar_full_size_until: float = 12.0
+
 ## How much to shake for a hit that took `fraction` of your max health.
 func hurt_shake(fraction: float) -> float:
 	return minf(fraction * 10.0 * hurt_shake_per_10_percent, max_shake)

@@ -1,0 +1,61 @@
+extends SceneTree
+# Host + 4 friends in the exported game: city twice (restart from inside), then every boss.
+const CITY = "res://scenes/salt_court.tscn"
+var net; var game
+func wait(s): await create_timer(s).timeout
+func _initialize(): go()
+func pos(p): return p.global_position.snapped(Vector3.ONE)
+func go():
+	await process_frame
+	net = root.get_node("Net"); game = root.get_node("Game"); var cos = root.get_node("Cosmetics")
+	net.port = 24797
+	cos.finish_creation(cos.look, StringName(OS.get_environment("CLS")))
+	game.go_to_hub()
+	while net.local_player() == null: await wait(0.3)
+	game.debug_god_mode = true
+	var t0 = Time.get_ticks_msec()
+	if OS.get_environment("ROLE") == "host":
+		net.host()
+		while net.roster.size() < 5: await wait(0.3)
+		await wait(5)
+		for i in 2:
+			var t = Time.get_ticks_msec(); var old = current_scene
+			game.change_level(CITY, 0)
+			while net.current_scene_path() != CITY or net.local_player() == null or net._peers_here(net.visit()).size() < 4 or net.visit() == "" : await wait(0.2)
+			await wait(3)
+			print("CITY load ", i + 1, " all five in after ", (Time.get_ticks_msec() - t) / 1000.0 - 3, " s")
+		await wait(8)
+		var run = get_first_node_in_group("dungeon_run")
+		for b in run.bosses:
+			run.go_to_boss(b)
+			await wait(2.5)
+			b.engage()
+			await wait(6)
+			print("HOST ", b.display_name, " engaged ", b.is_engaged, " me ", pos(net.local_player()), " boss ", pos(b))
+			run.reset_boss(b)
+			await wait(1)
+		print("closing party ", net.roster.size()); net.quit_game()
+	else:
+		await wait(3); net.join("127.0.0.1")
+		var last = 0; var seen = {}
+		while Time.get_ticks_msec() - t0 < 200000:
+			await wait(0.4)
+			if net.current_scene_path() == CITY and net._remote_players.size() == 4 and net.local_player() != null:
+				if current_scene.get_instance_id() != last:
+					last = current_scene.get_instance_id(); seen.clear()
+					await wait(4)
+					if current_scene == null or current_scene.get_instance_id() != last: continue
+					var beans = 0; var bosses = 0
+					for e in get_nodes_in_group("enemies"):
+						if e.model == null and not e.is_boss: beans += 1; print("NO MODEL ", e.display_name)
+						if e.is_boss: bosses += 1
+					print("CITY friends 4 enemies ", get_nodes_in_group("enemies").size(), " bosses ", bosses, " beans ", beans)
+				var run = get_first_node_in_group("dungeon_run")
+				if run == null: continue
+				for b in run.bosses:
+					if is_instance_valid(b) and b.is_engaged and not seen.has(b):
+						seen[b] = true
+						await wait(2.5)
+						print("SEES ", b.display_name, " model ", b.model != null, " visible ", b.is_visible_in_tree(), " distance ", snapped(net.local_player().global_position.distance_to(b.global_position), 0.1))
+			elif not seen.is_empty(): break
+		print("done bosses seen ", seen.size()); quit()

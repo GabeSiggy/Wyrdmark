@@ -51,6 +51,7 @@ combos-knight|$YARD|--autotest=bt10 --class=barrow_knight
 combos-seer|$YARD|--autotest=bt10 --class=ogham_seer
 spenders-stormcaller|$YARD|--autotest=spenders --class=stormcaller
 spenders-knight|$YARD|--autotest=spenders --class=barrow_knight
+balance-knight|$YARD|--autotest=balance_knight --class=barrow_knight
 spenders-seer|$YARD|--autotest=spenders --class=ogham_seer
 controls|$YARD|--autotest=controls
 group-knight|$YARD|--autotest=group --class=barrow_knight
@@ -59,6 +60,7 @@ mana|$YARD|--autotest=mana
 queue|$YARD|--autotest=queue
 paths|$YARD|--autotest=paths
 notice|$YARD|--autotest=notice
+health-bars|$YARD|--autotest=health_bars
 settings|$YARD|--autotest=settings
 tutorial|$YARD|--autotest=tutorial
 weekly|$YARD|--autotest=weekly

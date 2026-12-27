@@ -430,15 +430,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## How long what you built stays after a fight.
+func _rune_fade_seconds() -> float:
+	return tuning.rune_fade_seconds
+
+
 func _process(delta: float) -> void:
 	cooldowns.tick(delta)
 	_try_queued()
-	# Runes fade 10s after leaving combat.
+	# Runes fade a while after leaving combat.
 	if player.in_combat():
 		_rune_fade_timer = 0.0
 	else:
 		_rune_fade_timer += delta
-		if _rune_fade_timer >= tuning.rune_fade_seconds and not slate.is_empty():
+		if _rune_fade_timer >= _rune_fade_seconds() and not slate.is_empty():
 			slate.clear()
 	_class_process(delta)
 	if casting != null:

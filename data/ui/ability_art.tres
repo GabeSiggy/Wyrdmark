@@ -17,6 +17,7 @@ abilities = {
 "call_the_thunderhead": {"glyph": "fork", "tint": "lightning"},
 "conductor": {"glyph": "arc_chain", "tint": "lightning"},
 "downpour": {"glyph": "rain", "tint": "water"},
+"turn_the_scale": {"glyph": "wings", "tint": "none"},
 "drench": {"glyph": "drop", "tint": "water"},
 "fog_bank": {"glyph": "fog", "tint": "water"},
 "gale_runner": {"glyph": "boot", "tint": "lightning"},
