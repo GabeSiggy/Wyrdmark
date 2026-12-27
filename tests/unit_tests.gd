@@ -2429,6 +2429,58 @@ func test_e27_big_scenery_is_cut_into_blocks() -> void:
 	parent.free()
 
 
+## A trial part with a mesh on it. `parts`: name -> [place, name of its parent or ""].
+func _save_gate_file(path: String, parts: Dictionary) -> void:
+	var root := Node3D.new()
+	for part: String in parts:
+		var n: Node3D = Node3D.new() if part.begins_with("light_") else MeshInstance3D.new()
+		if n is MeshInstance3D:
+			(n as MeshInstance3D).mesh = BoxMesh.new()
+		n.name = part
+		var under: String = parts[part][1]
+		(root if under == "" else root.find_child(under, true, false)).add_child(n)
+		n.owner = root
+		n.position = parts[part][0]
+	var scene := PackedScene.new()
+	scene.pack(root)
+	ResourceSaver.save(scene, path)
+	root.free()
+
+
+func test_h31_finished_entrances() -> void:
+	var before := GateArt.home
+	GateArt.home = "user://no_gates_here/"
+	check(GateArt.open(&"salt_court", 3) == null, "H31 without a file the stand-in stays")
+	GateArt.home = "user://trial_gates/"
+	DirAccess.make_dir_recursive_absolute(GateArt.home)
+	_save_gate_file(GateArt.home + "gate_saltgrave.tscn", {"tower": [Vector3.ZERO, ""], "move_bell": [Vector3(0, 7, 0), "tower"],
+		"sway_weed": [Vector3(2, 4, 0), "tower"], "light_stairs": [Vector3(0, -1, -2), ""]})
+	_save_gate_file(GateArt.home + "gate_saltgrave_mark1.tscn", {"skulls": [Vector3.ZERO, ""], "on_bell_chain": [Vector3(0, 5, 0), "skulls"]})
+	var art := GateArt.open(&"salt_court", 3)
+	var bell := art.find_child("move_bell", true, false) as MeshInstance3D
+	var chain := art.find_child("on_bell_chain", true, false) as Node3D
+	var skulls := art.find_child("skulls", true, false).get_parent() as Node3D
+	check(art.light_spots.size() == 1 and art.light_spots[0].name == &"light_stairs", "H31 every light_ empty gets a lamp")
+	check(chain.get_parent() == bell and chain.position.is_equal_approx(Vector3(0, -2, 0)), "H31 on_bell_ parts hang on the bell, where they were made")
+	check(bell.layers == Sculpt.MOVING, "H31 the moving bell costs no lamp shadows")
+	art.show_look(0)
+	check(not skulls.visible and not chain.visible, "H31 the calm look shows no extras")
+	art.show_look(3)
+	check(skulls.visible and chain.visible, "H31 harder looks add up, and a file that is missing is skipped")
+	art.move(Vector3(10, 0, 0), 0.0, 1.0)
+	check(bell.position.is_equal_approx(Vector3(0, 7, 0)) and not bell.basis.is_equal_approx(Basis.IDENTITY), "H31 the bell swings around its own origin")
+	var weed := art.find_child("sway_weed", true, false) as Node3D
+	check(weed.position.is_equal_approx(Vector3(2, 4, 0)) and not weed.basis.is_equal_approx(Basis.IDENTITY), "H31 sway_ parts sway where they hang")
+	art.free()
+	GateArt.home = before
+	# The real files, once they are in the project, need the names the game looks for.
+	for id: StringName in GateArt.FILES:
+		var real := GateArt.open(id, 3)
+		if real != null:
+			check(real.find_child("move_" + GateArt.MOVES[id] + "*", true, false) != null, "H31 %s has its moving part" % GateArt.FILES[id])
+			real.free()
+
+
 func test_v50_characters_have_shadow_copies() -> void:
 	for folder: String in ["folk", "heroes", "npcs", "wispmire"]:
 		for file in ResourceLoader.list_directory("res://assets/models/" + folder):

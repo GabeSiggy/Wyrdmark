@@ -1,7 +1,7 @@
 class_name GateProps
 extends RefCounted
 ## The two dungeon entrances in Hawmoor, and what grows on them as the difficulty rises (hub-town
-## H26, H28). Plain stand-ins until ChatGPT's gate models arrive (art request hawmoor, step 3).
+## H26, H28). Plain stand-ins until the finished models arrive (GateArt).
 ## Every entrance stands on the ground with its front to +z.
 
 const LANDMARKS := preload("res://assets/sleeper/landmarks.tscn")
@@ -11,7 +11,8 @@ const DROWNED_SKIN := Color(0.36, 0.4, 0.5, 2.0 + Sculpt.Stuff.BONE)
 const OLD_BONE := Color(0.5, 0.46, 0.36, 2.0 + Sculpt.Stuff.BONE)
 const ANGRY := Color(1.0, 0.24, 0.14)
 
-## The stairwell under the bell, as x,z on the ground. Hawmoor's ground leaves this open.
+## The stairwell under the bell, as x,z on the ground. These are the
+## stand-in's own sizes. What the town keeps clear is in data/hub/gates (GateSizes).
 const STAIRS := Rect2(-1.5, -3.5, 3.0, 6.0)
 const STEPS := 10
 ## The bell hangs from here, so it swings around this point.
