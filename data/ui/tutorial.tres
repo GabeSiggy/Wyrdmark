@@ -68,5 +68,5 @@ steps = Array[Dictionary]([{
 "id": "portal",
 "goal": "reach",
 "marker": Vector3(-8, 0, 22),
-"text": "When you're ready, walk to the Saltgrave Barrow (Normal) portal and press {key:interact} to enter the dungeon."
+"text": "When you're ready, walk to the portal to the Salt Court and press {key:interact} to enter the dungeon."
 }])

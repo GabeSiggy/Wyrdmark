@@ -198,7 +198,7 @@ func _on_finished() -> void:
 	_clear_step_props()
 	_set_visible(false)
 	Settings.finish_tutorial()
-	Game.announce("Tutorial complete! Good luck in Saltgrave Barrow.", Color(0.5, 1.0, 0.7))
+	Game.announce("Tutorial complete! Good luck in the Salt Court.", Color(0.5, 1.0, 0.7))
 
 
 func _clear_step_props() -> void:

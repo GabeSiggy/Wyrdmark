@@ -2,8 +2,8 @@ extends Node3D
 ## Hawmoor, the harbour hub town (specs/hub-town; "runewick" in file names and saves). Every session starts here and every run
 ## ends here. This script owns the layout, the collision and everything you can use. What the
 ## town looks like is in scripts/scenery/runewick_scenery.gd (specs/environment-art).
-## Layout: the quay and harbour to the south (+Z), Oathtree Green in the middle, the Portal
-## Circle to the north (-Z), Market Row east (+X), the Enchanter's Workshop west (-X), and the
+## Layout: the quay and harbour to the south (+Z), Oathtree Green in the middle, the Crossings
+## (one entrance per dungeon) to the north (-Z), Market Row east (+X), the Enchanter's Workshop west (-X), and the
 ## Dummy Yard north-west.
 
 ## Where friends arrive on the quay (H4). The co-op code places remote players here too.
@@ -23,8 +23,11 @@ const HOUSES: Array = [
 
 ## From this many metres the portals are one icon on the compass, closer each has its own.
 const PORTALS_SPLIT_AT := 20.0
-const PORTAL_ICONS := {&"saltgrave_normal": &"saltgrave", &"saltgrave_mark": &"saltgrave", &"wispmire": &"wispmire",
+const PORTAL_ICONS := {&"saltgrave": &"saltgrave", &"wispmire": &"wispmire",
 	&"salt_court": &"salt_court", &"cairnmoor": &"cairnmoor", &"training_yard": &"training_yard"}
+
+## Where the old, straight Saltgrave stands: off the street, so nobody walks in by mistake (H30).
+const OLD_BARROW_AT := Vector3(18.5, 0, -20.5)
 
 
 func _ready() -> void:
@@ -33,7 +36,7 @@ func _ready() -> void:
 	_build_harbour()
 	_build_square()
 	_build_houses()
-	_build_portal_circle()
+	_build_crossings()
 	_build_market()
 	_build_workshop()
 	_build_dummy_yard()
@@ -44,7 +47,7 @@ func _ready() -> void:
 	window.add_to_group(&"hub_window")
 	add_child(window)
 	_spawn_local_player()
-	Game.announce("Hawmoor. Portals north, market east, Enchanter's Workshop west, dummies north-west, class stones north-east, Weekly Board by the Oathtree.", Color(1.0, 0.85, 0.5))
+	Game.announce("Hawmoor. Dungeons north, market east, Enchanter's Workshop west, dummies north-west, class stones north-east, Weekly Board by the Oathtree.", Color(1.0, 0.85, 0.5))
 	if Settings.tutorial_active() and not Net.is_online():
 		Game.announce("New here? Take the Training Yard portal for a short tutorial.", Color(0.5, 0.95, 1.0))
 
@@ -72,7 +75,7 @@ func _area_name(text: String, at: Vector3, font_size: int) -> void:
 ## What the town compass shows (town-compass spec TC2). The portals share one icon from afar (TC4).
 func _build_compass() -> void:
 	var circle := Vector3(0, 0, -27)
-	CompassMarker.add(self, &"portals", "Portal Circle", PORTALS_SPLIT_AT, 0.0, circle)
+	CompassMarker.add(self, &"portals", "The Crossings", PORTALS_SPLIT_AT, 0.0, circle)
 	for n in get_children():
 		if n is HubPortal:
 			var p := n as HubPortal
@@ -117,7 +120,7 @@ func _build_square() -> void:
 	_area_name("OATHTREE GREEN", Vector3(0, 6.6, 3.0), 64)
 	# A signpost naming every place, facing the quay.
 	Scenery.block_round(self, 0.12, 3.2, Vector3(4, 0, 7))
-	Greybox.label(self, "North: Portal Circle\nEast: Market Row\nWest: Enchanter's Workshop\nNorth-west: Dummy Yard\nNorth-east: Class Stones", Vector3(4, 3.9, 7.2), 30)
+	Greybox.label(self, "North: The Crossings\nEast: Market Row\nWest: Enchanter's Workshop\nNorth-west: Dummy Yard\nNorth-east: Class Stones", Vector3(4, 3.9, 7.2), 30)
 	# Benches to rest on (C works anywhere; these just look the part).
 	for p: Vector3 in [Vector3(-6, 0, 6), Vector3(6, 0, -6), Vector3(-6, 0, -6)]:
 		Scenery.block(self, Vector3(2.4, 0.5, 0.7), p + Vector3(0, 0.25, 0))
@@ -139,25 +142,36 @@ func _build_houses() -> void:
 			Scenery.block_round(self, room[1], room[2], (h[0] as Vector3) + (room[0] as Vector3).rotated(Vector3.UP, deg_to_rad(h[1])))
 
 
-func _build_portal_circle() -> void:
-	var c := Vector3(0, 0, -27)
-	# Standing stones in an arc behind the portals.
-	for i in 9:
-		var a := PI + PI * i / 8.0
-		Scenery.block_round(self, 0.6, 3.2, c + Vector3(cos(a) * 12, 0, sin(a) * 6 - 1))
-	_area_name("PORTAL CIRCLE", c + Vector3(0, 7.5, -4), 64)
-	# H5: the open portals. H6: a portal whose scene is missing stays dark.
-	_portal(&"saltgrave_normal", "Saltgrave Barrow (Normal)", Color(0.4, 0.8, 1.0), c + Vector3(-9, 0, 0))
-	var marked := _portal(&"saltgrave_mark", "Saltgrave Barrow (Mark %d)" % Game.picked_mark, Color(0.9, 0.35, 0.3), c + Vector3(-3, 0, -2))
-	# The Mark Stone picks which Mark the red portal opens (mark ladder spec L1).
+## One entrance for each dungeon (H5, H26): the Salt Court's bell ends the street (H30), Wispmire's ferry
+## lies on its pond to the right, and the way to Cairnmoor is on the left.
+func _build_crossings() -> void:
+	_area_name("THE CROSSINGS", Vector3(-6.2, 5.4, -21.5), 48)
+	for p: Vector3 in RunewickScenery.MOOR_STONES:
+		Scenery.block_round(self, 0.6, 3.2, p)
+	# Neither dungeon has Marks yet, so both entrances stay calm (H28).
+	_gate(&"salt_court", Portal.CITY, RunewickScenery.BELL, false)
+	_gate(&"wispmire", "Wispmire Hollow (Normal)", RunewickScenery.FERRY, false)
+	# The old, straight Saltgrave stands off to the side. Its stone picks the difficulty (H27, mark ladder L1).
+	var old := _portal(&"saltgrave", Portal.OLD_BARROW, Color(0.4, 0.8, 1.0), OLD_BARROW_AT)
 	var stone := MarkStone.new()
-	stone.portal = marked
+	stone.portal = old
+	stone.with_normal = true
 	add_child(stone)
-	stone.position = c + Vector3(-6, 0, 3.5)
-	_portal(&"wispmire", "Wispmire Hollow (Normal)", Color(0.6, 0.9, 0.5), c + Vector3(3, 0, -2), "res://scenes/wispmire_hollow.tscn", "not open yet: it's still being built")
-	_portal(&"cairnmoor", "Cairnmoor", Color(0.75, 0.7, 0.45), c + Vector3(9, 0, 0), "res://scenes/cairnmoor.tscn", "not open yet")
-	_portal(&"salt_court", "The Salt Court (test)", Color(0.35, 0.9, 0.8), Vector3(13, 0, -20))
+	stone.position = OLD_BARROW_AT + Vector3(3.2, 0, 4.4)
+	_portal(&"cairnmoor", "Cairnmoor", Color(0.75, 0.7, 0.45), RunewickScenery.MOOR, "res://scenes/cairnmoor.tscn", "not open yet")
 	_portal(&"training_yard", "Training Yard", Color(0.85, 0.85, 0.6), Vector3(-14, 0, -12))
+
+
+func _gate(id: StringName, place: String, at: Vector3, has_marks: bool) -> DungeonGate:
+	var g := DungeonGate.new()
+	g.dungeon_id = id
+	g.destination = id
+	g.place = place
+	g.has_marks = has_marks
+	g.title = place
+	add_child(g)
+	g.position = at
+	return g
 
 
 func _portal(dest: StringName, title: String, color: Color, at: Vector3, needs_scene: String = "", closed: String = "not open yet") -> HubPortal:

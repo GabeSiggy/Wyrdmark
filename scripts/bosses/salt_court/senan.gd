@@ -153,7 +153,9 @@ func _drain() -> void:
 	for i in 2:
 		if halves[i].is_wet:
 			halves[i].water.set_level(-0.6, 0.8)
-			ArtSlot.effect(get_parent(), "plug_pull", halves[i].global_position, global_rotation.y)
+			# Its +X side always points at the grate, whichever half it is and wherever he looks.
+			var turn := halves[i].global_rotation.y + (PI if halves[i].side > 0.0 else 0.0)
+			ArtSlot.effect(get_parent(), "plug_pull", halves[i].global_position, turn)
 	_refill_in = f("refill_seconds")
 	get_tree().create_timer(f("plug_pull_seconds")).timeout.connect(_grate_hit.bind(caught))
 	for i in int(f("dwellers")):

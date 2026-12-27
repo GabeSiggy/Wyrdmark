@@ -10,6 +10,8 @@ signal event(name: StringName, info: Dictionary)
 
 var data: BossData
 ## Metres up or down that still count as the same room.
+## Further out of the room than this and you are fetched to its door, not pushed back in a straight line.
+const LEFT_BEHIND := 10.0
 const SAME_FLOOR := 5.0
 
 var arena_center: Vector3
@@ -222,6 +224,13 @@ func _hold_in_arena(p: Player) -> void:
 		return
 	var lo := minf(arena_z_range.x, arena_z_range.y) + 1.0
 	var hi := maxf(arena_z_range.x, arena_z_range.y) - 1.0
+	if not door_centers.is_empty() and (p.global_position.z < lo - LEFT_BEHIND or p.global_position.z > hi + LEFT_BEHIND):
+		# Still at the start, or in another room: the walls and heights there are different (N37).
+		p.velocity = Vector3.ZERO
+		p.external_velocity = Vector3.ZERO
+		p.global_position = door_centers[0].move_toward(arena_center, 3.0) + Vector3(randf_range(-1.0, 1.0), 0.3, 0)
+		Game.announce("The fight has begun. You are brought in.", Color(0.8, 0.9, 1.0))
+		return
 	if p.global_position.z < lo or p.global_position.z > hi:
 		p.global_position.z = clampf(p.global_position.z, lo, hi)
 		p.external_velocity.x = 0.0

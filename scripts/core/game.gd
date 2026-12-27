@@ -34,8 +34,10 @@ var party_size: int = 1
 var pretend_party: int = 0
 ## The Mark of this run (mark ladder spec): 0 = Normal, 1 to 10 = Mark 1 to Mark 10. Replaces Hard mode.
 var mark: int = 0
-## The Mark picked at the Training Yard's Mark Stone (saved).
+## The last Mark picked at a Mark Stone (saved). It is remembered while the party goes in on Normal.
 var picked_mark: int = 1
+## True while the entrances in Hawmoor lead to Normal (saved, hub-town H27).
+var normal_picked: bool = true
 ## Affixes on for this run, set when the run starts.
 var active_affixes: Array[StringName] = []
 var ladder: MarkLadder = null
@@ -399,6 +401,25 @@ func current_week() -> int:
 
 
 ## Highest Mark you can pick for a dungeon. Mark 1 is always open while testing (like Hard was).
+## The difficulty the party goes in at from Hawmoor: the leader's pick, 0 for Normal (hub-town H29).
+func shown_mark() -> int:
+	if Net.is_client():
+		return Net.party_mark
+	return 0 if normal_picked else clampi(picked_mark, 1, unlocked_mark())
+
+
+## The Mark for the red portals in the yard and on the moor. They have no Normal.
+func portal_mark() -> int:
+	return clampi(picked_mark, 1, unlocked_mark())
+
+
+## Picks the difficulty in Hawmoor. Normal keeps the last Mark for later.
+func pick_difficulty(p_mark: int) -> void:
+	normal_picked = p_mark <= 0
+	if p_mark > 0:
+		picked_mark = p_mark
+
+
 func unlocked_mark(dungeon_id: StringName = &"saltgrave") -> int:
 	return maxi(1, int(unlocked_marks.get(dungeon_id, 1)))
 
@@ -487,8 +508,9 @@ func change_level(path: String, p_mark: int = -1, start: StringName = &"") -> bo
 		active_affixes = _forced_affixes.duplicate() if not _forced_affixes.is_empty() else ladder.affixes_for(mark, current_week())
 	if path != SALT_COURT:
 		pretend_party = 0
-	level_seed = randi()
-	forced_start = start if start != &"" else _command_line_start
+	if not Net.is_client():  # A friend who loads the level again must build the leader's level.
+		level_seed = randi()
+		forced_start = start if start != &"" else _command_line_start
 	Net.broadcast_level(path)
 	get_tree().call_deferred(&"change_scene_to_file", path)
 	return true
@@ -572,6 +594,7 @@ func save_progress() -> void:
 	cfg.set_value("progress", "unlocked_marks", unlocked_marks)
 	cfg.set_value("progress", "best_timed_marks", best_timed_marks)
 	cfg.set_value("progress", "picked_mark", picked_mark)
+	cfg.set_value("progress", "normal_picked", normal_picked)
 	cfg.set_value("progress", "won_recipes", won_recipes)
 	cfg.set_value("progress", "bag", bag.to_save())
 	cfg.set_value("progress", "equipment", equipment.to_save())
@@ -600,6 +623,7 @@ func _read_progress(cfg: ConfigFile) -> void:
 	unlocked_marks = _saved(cfg, "unlocked_marks", {})
 	best_timed_marks = _saved(cfg, "best_timed_marks", {})
 	picked_mark = _saved(cfg, "picked_mark", 1)
+	normal_picked = _saved(cfg, "normal_picked", true)
 	won_recipes = _saved(cfg, "won_recipes", [])
 	bag.load_from(_saved(cfg, "bag", []))
 	equipment.load_from(_saved(cfg, "equipment", {}))

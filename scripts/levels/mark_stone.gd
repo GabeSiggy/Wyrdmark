@@ -1,17 +1,21 @@
 class_name MarkStone
 extends Interactable
 ## The Mark Stone (mark ladder spec L1): press E to pick the Mark for the dungeon portal beside it.
-## Each press goes up by 1, wrapping from the highest unlocked Mark back to Mark 1.
+## Each press goes up by 1, wrapping from the highest unlocked Mark back to Mark 1, or to Normal where
+## the stone offers that too, as in Hawmoor (hub-town H27).
 
 ## The portal this stone sets the Mark for. Its title is rewritten on each pick.
 var portal: Portal = null
+## True where the portal also leads to Normal.
+var with_normal: bool = false
 var dungeon_id: StringName = &"saltgrave"
-var dungeon_title: String = "Saltgrave Barrow"
+var dungeon_title: String = Portal.OLD_BARROW
 var _label: Label3D
 
 
 func _ready() -> void:
 	super._ready()
+	add_to_group(&"mark_stones")
 	use_radius = 3.0
 	touch_radius = 0.0
 	Scenery.block_round(self, 0.8, 2.6, Vector3.ZERO)
@@ -30,17 +34,31 @@ func _ready() -> void:
 	Props.skull(s, Vector3(-0.6, 0, 0.8), 15)
 	s.commit(self)
 	_label = Greybox.label(self, "", Vector3(0, 3.6, 0), 30)
-	_refresh()
+	refresh()
 
 
 func current_prompt(_player: Player) -> String:
-	return "Pick Mark (now Mark %d of %d unlocked)" % [Game.picked_mark, Game.unlocked_mark(dungeon_id)]
+	if not with_normal:
+		return "Pick Mark (now Mark %d of %d unlocked)" % [Game.portal_mark(), Game.unlocked_mark(dungeon_id)]
+	if Net.is_client():
+		return "%s: the party leader picks the difficulty" % MarkLadder.title(Game.shown_mark())
+	return "Pick difficulty (now %s, unlocked up to Mark %d)" % [MarkLadder.title(Game.shown_mark()), Game.unlocked_mark(dungeon_id)]
 
 
 func interact(_player: Player) -> void:
-	Game.picked_mark = MarkLadder.next_mark(Game.picked_mark, Game.unlocked_mark(dungeon_id))
+	if Net.is_client():
+		Game.announce("Only the party leader picks the difficulty.", Color(1.0, 0.6, 0.4))
+		return
+	if with_normal:
+		Game.pick_difficulty(MarkLadder.next_mark(Game.shown_mark(), Game.unlocked_mark(dungeon_id), true))
+	else:
+		Game.picked_mark = MarkLadder.next_mark(Game.portal_mark(), Game.unlocked_mark(dungeon_id))
+	Net.send_picked_mark()
 	Game.save_progress()
-	_refresh()
+	refresh()
+	if with_normal and Game.normal_picked:
+		Game.announce("%s, Normal: the easiest way in." % dungeon_title, Color(0.6, 0.9, 1.0))
+		return
 	var affixes := Game.ladder.affixes_for(Game.picked_mark, Game.current_week())
 	var names: Array[String] = []
 	for a in affixes:
@@ -50,8 +68,10 @@ func interact(_player: Player) -> void:
 		(" Affixes: " + ", ".join(names)) if not names.is_empty() else " No affixes."], Color(1.0, 0.55, 0.45))
 
 
-func _refresh() -> void:
-	Game.picked_mark = clampi(Game.picked_mark, 1, Game.unlocked_mark(dungeon_id))
-	_label.text = "Mark Stone\nMark %d" % Game.picked_mark
-	if portal != null:
-		portal.set_title("%s (Mark %d)" % [dungeon_title, Game.picked_mark])
+func refresh() -> void:
+	var mark := Game.shown_mark() if with_normal else Game.portal_mark()
+	_label.text = "Mark Stone\n%s" % MarkLadder.title(mark)
+	if portal is DungeonGate:
+		(portal as DungeonGate).show_mark(mark)
+	elif portal != null:
+		portal.set_title("%s (%s)" % [dungeon_title, MarkLadder.title(mark)])

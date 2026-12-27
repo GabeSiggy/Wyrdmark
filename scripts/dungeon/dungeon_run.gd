@@ -461,7 +461,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		Game.change_level(level_path, -1, StartPicker.next_id(Game.dungeon_data().starts, StringName(start["id"])))
 
 
-## Clears the current section's trash and moves you to the next section.
+## Clears the current section's trash and moves the whole party to the next section (N37).
 func skip_section() -> void:
 	if player == null or player.is_dead:
 		return
@@ -479,7 +479,9 @@ func skip_section() -> void:
 		var boss: BossBase = sections[i]["boss"]
 		if boss != null:
 			boss.skip_boss()
-		player.global_position = sections[i + 1]["entry"]
+		set_checkpoint(sections[i + 1]["entry"])
+		for m in Party.members(get_tree()):
+			_stand_up(m)
 		Game.announce("Skipped to " + sections[i + 1]["name"], Color.ORANGE)
 
 

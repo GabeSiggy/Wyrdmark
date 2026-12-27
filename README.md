@@ -15,7 +15,7 @@ Right now it contains a playable prototype:
 - **Cairnmoor**, a small open zone where events start on their own and rain squalls Soak anyone in the open.
 - **Saltgrave Barrow**, the whole v1 dungeon, with a first pass of scenery: trash packs, the rising tide, the Stonecircle event, all three bosses (Brannoc, Morrigh, Corran), feats, Wyrd luck and loot rolls. Solo or online co-op, Normal or a Mark (difficulty tiers 1 to 10 with a par timer and weekly affixes; pick one at the Mark Stone next to the red portal).
 
-- **Wispmire Hollow**, the second dungeon, for 1 to 5 players: a foggy bog with nine kinds of enemy, the Lost Wake event and three bosses (Old Lanthorn, Fiachra and Síofra). Use its portal in Hawmoor.
+- **Wispmire Hollow**, the second dungeon, for 1 to 5 players: a foggy bog with nine kinds of enemy, the Lost Wake event and three bosses (Old Lanthorn, Fiachra and Síofra). Use the ferry in Hawmoor.
 
 Places have a first pass of semi-realistic scenery, made with free photo scans (`specs/environment-art/spec.md`). Characters and enemies are still simple shapes; the goal now is to see if the combat and the dungeon feel fun.
 
@@ -28,10 +28,10 @@ You only need to do steps 1 to 3 once.
 1. **Install Godot 4.8.** Go to <https://godotengine.org/download/windows/> and download **Godot Engine 4.8** (the normal version, not the ".NET" one). It is a zip with a single program inside. Unzip it anywhere, for example `C:\Godot`. There is no installer; you just run the `.exe`.
 2. **Get this repo onto your PC.** The easiest way is GitHub Desktop (<https://desktop.github.com/>): sign in, choose *File > Clone repository*, pick `GabeSiggy/Wyrdmark`, and choose a folder. Then switch to the branch of the pull request you want to try (top bar, *Current branch*). Without GitHub Desktop: on the GitHub page click the green **Code** button, then **Download ZIP**, and unzip it.
 3. **Open the project in Godot.** Start Godot. In the Project Manager click **Import**, browse to the repo folder, select the file `project.godot`, and click **Import** (or *Import & Edit*). The first open takes a minute while Godot prepares files.
-4. **Play.** Press **F5** (or the ▶ play button at the top right). The first time, you make a character. After that the game starts on a list of your characters: pick one and press **Play**. You arrive on the quay of **Hawmoor**, the harbour hub town. Walk north (W) through Oathtree Green to the **Portal Circle** and press **E** at a portal to enter Saltgrave Barrow. When you clear it, its exit portal brings you back to Hawmoor. The sandy portal on the right leads to **Cairnmoor**, a small open zone with events that start on their own (spec: `specs/cairnmoor/spec.md`).
+4. **Play.** Press **F5** (or the ▶ play button at the top right). The first time, you make a character. After that the game starts on a list of your characters: pick one and press **Play**. You arrive on the quay of **Hawmoor**, the harbour hub town. Walk north (W) through Oathtree Green to the **Crossings**. The great bell at the end of the street is the way into the **Salt Court**, the drowned city: press **E** at its steps and pick where to start. The older, straight dungeon, **Old Saltgrave Barrow**, has a portal to the right, past the pond. It has the loot and the difficulty levels for now: press **E** at the black stone beside it to pick how hard it is. When you clear the dungeon, its exit portal brings you back to Hawmoor. The boat on the pond leads to **Wispmire Hollow**, and the sandy portal on the left to **Cairnmoor**, a small open zone with events that start on their own (spec: `specs/cairnmoor/spec.md`).
 5. **Look around town.** East is **Market Row** (buy materials and recipes, sell spare gear for gold). West is the **Enchanter's Workshop** (salvage gear, learn recipes, enchant gear). North-west is the **Dummy Yard**: hit the dummies and watch the big meter board; press **E** at the board for a 60 second damage trial. The **Weekly Board** stands by the great stone. Windows close with **Esc** or by walking away.
 6. **Make another character.** Press **Esc**, click **Change character**, then **New character**. Each character has their own name, look, class, gear and gold. To only try a class for a moment, use the three glowing **class stones** north-east of Oathtree Green: walk up to one and press **E**. That changes the class of the character you are playing.
-7. **Practise.** The **Training Yard** portal (left of the Portal Circle) leads to dummies, a sparring partner and the tutorial. Its **Return to Hawmoor** portal takes you back.
+7. **Practise.** The **Training Yard** portal (left of the street, before the Crossings) leads to dummies, a sparring partner and the tutorial. Its **Return to Hawmoor** portal takes you back.
 
 To stop the game, close its window or press **F8** in the editor.
 
@@ -160,10 +160,12 @@ One of you **hosts**; up to four friends **join**. Everyone needs the same versi
 
 1. **Host:** in Hawmoor or the Training Yard press **O** to open the Party panel, type your name, and click **Host**. The panel shows your address (for example `192.168.1.20`).
 2. **Friends:** press **O**, type your name and the host's address in *Host address*, and click **Join**. Within a few seconds you appear next to each other and a small health list of the party shows on the left.
-3. **Go in together:** the host walks into a dungeon portal and everyone goes in. Only the host (the party leader) can open a dungeon, skip with F11, or take the party home.
+3. **Go in together:** the host walks into a dungeon portal and everyone goes in. Only the host (the party leader) can open a dungeon, use the boss buttons in the admin panel, or take the party home.
 4. **Leave:** press **O** and click **Leave**. If the host leaves, everyone goes back to Hawmoor.
 
-**On the same home network** the address in the host's panel just works. **Over the internet** the host's router must forward **UDP port 24680** to the host's PC, or all of you can install a free virtual LAN such as Tailscale or ZeroTier and use the address it gives the host. (Steam lobbies, which need none of this, come later.) If Windows asks whether Godot may use the network, click **Allow**.
+**On the same home network** the address in the host's panel just works. **Over the internet** the host's router must forward **UDP port 24680** to the host's PC, or all of you can install a free virtual LAN such as Tailscale or ZeroTier and use the address it gives the host. Steam needs none of this, see below. If Windows asks whether Godot may use the network, click **Allow**.
+
+**Through Steam:** everyone opens Steam, signs in, then starts the game. The host presses **O** and clicks **Host with Steam**. Friends press **O** and click **Join** next to the host's name, or the host clicks **Invite**. You have to be Steam friends. If you start the game from Godot, run `bash tools/get_steam_addon.sh` once first (on Windows, in Git Bash). Until Wyrdmark has its own Steam page, Steam shows it as "Spacewar", which is Valve's sample game.
 
 **Try it alone on one PC:** start two copies from a terminal in the repo folder:
 

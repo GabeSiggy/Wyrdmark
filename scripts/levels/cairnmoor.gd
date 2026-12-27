@@ -163,15 +163,16 @@ func _build_wreck_point() -> void:
 	Greybox.label(self, "WRECK POINT", c + Vector3(0, 7.5, 0), 56)
 	var site := _site(&"wreck_point", c)
 	site.spawn_points = [c + Vector3(-2, 0, 0)]
-	# The way down to Saltgrave Barrow.
+	# The way down to the drowned city, and to the old barrow.
 	var normal := Portal.new()
-	normal.destination = &"saltgrave_normal"
-	normal.title = "Saltgrave Barrow (Normal)"
+	normal.destination = &"salt_court"
+	normal.title = Portal.CITY
+	normal.color = Portal.CITY_COLOR
 	add_child(normal)
 	normal.position = Vector3(48, 0, 14)
 	var marked := Portal.new()
 	marked.destination = &"saltgrave_mark"
-	marked.title = "Saltgrave Barrow (Mark %d)" % Game.picked_mark
+	marked.title = Portal.OLD_BARROW + " (Mark %d)" % Game.portal_mark()
 	marked.color = Color(0.9, 0.35, 0.3)
 	add_child(marked)
 	marked.position = Vector3(48, 0, 24)
