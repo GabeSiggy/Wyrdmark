@@ -9,6 +9,9 @@ const STREET_BOSSES: Array[StringName] = [&"oran", &"brannoc", &"nine"]
 const HAS_LOOT: Array[StringName] = [&"brannoc", &"morrigh", &"hrafnkel"]
 ## How close to a boss room's way in you must be to save there.
 const SAVE_RANGE := 9.0
+## Seconds into a fight in which a party member left outside is brought in.
+const JOIN_FROM := 1.5
+const JOIN_UNTIL := 6.0
 
 ## Boss id -> where the party stands when it comes in.
 var entries: Dictionary[StringName, Vector3] = {}
@@ -27,6 +30,7 @@ var high_ground: Vector3
 var _saved_at: StringName = &""
 var _skipped_to: int = -1
 var _drown: float = 0.0
+var _rose_at_once: bool = false
 
 
 func _init() -> void:
@@ -75,8 +79,26 @@ func _run_tick(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	super._process(delta)
-	if player != null and flooded:
+	if player == null:
+		return
+	if flooded:
 		_deep_water(delta)
+	_join_the_fight()
+
+
+## The doors shut when the first of you walks in. Whoever is still outside is brought in, on their own
+## machine, wherever they are.
+func _join_the_fight() -> void:
+	if not Net.is_online() or player.is_dead or player.flying:
+		return
+	for b in bosses:
+		if not b.is_engaged or b.is_dead or b.fight_time() < JOIN_FROM or b.fight_time() > JOIN_UNTIL:
+			continue
+		for s in sections:
+			if s["boss"] == b and s["name"] != area_of.call(player.global_position):
+				player.velocity = Vector3.ZERO
+				player.global_position = entries[b.data.id] + Vector3(randf_range(-1.0, 1.0), 0.1, randf_range(-1.0, 1.0))
+				Game.announce("The fight has begun. You are brought in.", Color(0.8, 0.9, 1.0))
 
 
 ## The streets under the sea: slow, wet, and you can't hold your breath for long.
@@ -95,8 +117,10 @@ func _deep_water(delta: float) -> void:
 	player.lose_health(player.max_health * Game.dungeon_data().deep_water_share, "The sea")
 
 
+## Again with `at_once` while the sea is still rising: it is in at once.
 func flood(at_once: bool) -> void:
 	flooded = true
+	_rose_at_once = at_once
 	for s in sections:
 		if s["name"] == "The Streets":
 			for pk: Pack in s["packs"]:
@@ -113,6 +137,8 @@ func flood(at_once: bool) -> void:
 func drain() -> void:
 	flooded = false
 	lower_sea.call()
+	if not Net.is_authority():
+		return
 	if STREET_BOSSES.all(func(id: StringName) -> bool: return by_id[id].is_dead):
 		for id in STREET_BOSSES:
 			by_id[id].rise_again()
@@ -177,7 +203,7 @@ func go_to_boss(boss: BossBase) -> void:
 	_leave_fights()
 	var id := boss.data.id
 	_skipped_to = ORDER.find(id)
-	if id == &"dahan" and not flooded:
+	if id == &"dahan" and not sea_is_up():
 		flood(true)
 	elif id in STREET_BOSSES and flooded:
 		drain()
@@ -188,13 +214,21 @@ func go_to_boss(boss: BossBase) -> void:
 	Game.announce("At %s's door" % boss.display_name, Color.ORANGE)
 
 
+## In, or as good as in.
+func sea_is_up() -> bool:
+	return flooded and (_rose_at_once or float(sea_height.call()) > LayoutMixes.HIGH_WATER - 0.5)
+
+
 func net_state() -> Dictionary:
 	var s := super.net_state()
 	s["flooded"] = flooded
+	s["sea_up"] = sea_is_up()
 	return s
 
 
 func apply_net_state(s: Dictionary) -> void:
 	super.apply_net_state(s)
-	if s.get("flooded", false) and not flooded:
-		flood(false)
+	if s.get("flooded", false) and (not flooded or (s.get("sea_up", false) and not sea_is_up())):
+		flood(s.get("sea_up", false))
+	elif flooded and not s.get("flooded", false):
+		drain()

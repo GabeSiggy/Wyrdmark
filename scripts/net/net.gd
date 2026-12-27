@@ -15,15 +15,20 @@ signal roster_changed
 signal status_changed(text: String)
 
 ## Bump this whenever the messages below or the abilities change, so mismatched builds refuse to join (N6).
-const VERSION := "wyrdmark-coop-salt-2"
+const VERSION := "wyrdmark-coop-salt-3"
 const DEFAULT_PORT := 24680
 const MAX_PLAYERS := 5
 const SEND_INTERVAL := 0.05
 ## Every enemy is re-sent at least this often, even if nothing changed.
 const FULL_SNAPSHOT_INTERVAL := 1.0
 const RUN_STATE_INTERVAL := 1.0
+## Milliseconds a silent player is waited for before they are dropped (N30). A game says nothing while it
+## loads a level, and Godot's own setting can drop a friend on a quick line after only 5 seconds of that.
+const SILENCE_MIN := 90000
+const SILENCE_MAX := 120000
+const SILENCE_TRIES := 32
 ## Enemies per snapshot message, so each stays under one network packet (about 1,400 bytes).
-const ENEMIES_PER_MESSAGE := 6
+const ENEMIES_PER_MESSAGE := 4
 ## Scenes where friends may join (N5). The hub thread adds its town here.
 const TOWN_SCENES: Array[String] = ["res://scenes/training_yard.tscn", "res://scenes/runewick.tscn"]
 
@@ -307,8 +312,10 @@ func _notification(what: int) -> void:
 		leave(false)
 
 
-func _on_peer_connected(_id: int) -> void:
-	pass
+## Friends only have a line to the host (id 1), so there is nothing to set for each other.
+func _on_peer_connected(id: int) -> void:
+	if id == 1 or is_host():
+		_peer.get_peer(id).set_timeout(SILENCE_TRIES, SILENCE_MIN, SILENCE_MAX)
 
 
 func _on_peer_disconnected(id: int) -> void:
@@ -766,6 +773,8 @@ func _apply_enemy_state(e: EnemyBase, s: Dictionary) -> void:
 		elif not s["engaged"] and b.is_engaged and not b.is_dead and not s["dead"]:
 			b.reset_boss()
 			e.global_position = e.net_target_pos
+	if Time.get_ticks_msec() < int(e.get_meta(&"risen_until", 0)) and s["dead"]:
+		return  # Sent before it came back.
 	if s["hidden"] and e.visible and s["dead"]:
 		# Skipped by the host's F11: gone without a death animation.
 		e.is_dead = true
@@ -1089,6 +1098,23 @@ func _rpc_boss_defeated(path: String, id: int, state: Dictionary) -> void:
 		b.health = 0.0
 		b._die()
 		_applying_remote -= 1
+
+
+## Host: a beaten enemy or boss is back (admin panel AP5, AP8).
+func send_rise(e: EnemyBase) -> void:
+	if is_host() and e.net_id > 0:
+		_rpc_rise.rpc(current_scene_path(), e.net_id)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _rpc_rise(path: String, id: int) -> void:
+	var e := registry.get_obj(id) as EnemyBase if path == current_scene_path() else null
+	if e == null:
+		return
+	_applying_remote += 1
+	e.set_meta(&"risen_until", Time.get_ticks_msec() + 1000)
+	e.rise_again()
+	_applying_remote -= 1
 
 
 ## Host: stand a party member back up at the checkpoint (N19, N20).

@@ -426,6 +426,7 @@ func kill() -> void:
 
 ## Back on its feet at full health, at home and calm.
 func rise_again() -> void:
+	Net.send_rise(self)
 	is_dead = false
 	visible = true
 	process_mode = Node.PROCESS_MODE_INHERIT

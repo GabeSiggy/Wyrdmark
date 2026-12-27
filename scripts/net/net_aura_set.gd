@@ -7,10 +7,13 @@ extends AuraSet
 ## PENDING_SECONDS so a reply in flight doesn't flicker them off.
 
 const PENDING_SECONDS := 0.6
+const RETELL_SECONDS := 0.2
 
 ## Called as forward.call(&"apply", [id, seconds, value]) or forward.call(&"remove", [id]).
 var forward: Callable
 var _pending: Dictionary = {}
+## What the owner was last told, by id: [when, seconds, value].
+var _told: Dictionary = {}
 var _quiet: bool = false
 
 
@@ -21,8 +24,19 @@ func _init(p_forward: Callable = Callable()) -> void:
 func apply(id: StringName, seconds: float, value: float = 0.0) -> void:
 	super.apply(id, seconds, value)
 	_pending[id] = Time.get_ticks_msec() / 1000.0
-	if forward.is_valid():
+	if forward.is_valid() and _is_news(id, seconds, value):
 		forward.call(&"apply", [id, seconds, value])
+
+
+## Bosses renew short auras (wading, sleepy) every frame. Sending each one would flood a friend's line,
+## so the same aura again within a moment is only news if it got clearly stronger or weaker.
+func _is_news(id: StringName, seconds: float, value: float) -> bool:
+	var now := Time.get_ticks_msec() / 1000.0
+	var last: Array = _told.get(id, [-INF, 0.0, 0.0])
+	if now - float(last[0]) < minf(seconds * 0.4, RETELL_SECONDS) and last[1] == seconds and absf(float(last[2]) - value) < 0.05:
+		return false
+	_told[id] = [now, seconds, value]
+	return true
 
 
 ## Changes the copy only (the owner is told some other way, for example apply_soaked).
@@ -34,6 +48,7 @@ func apply_local(id: StringName, seconds: float, value: float = 0.0) -> void:
 func remove(id: StringName) -> void:
 	super.remove(id)
 	_pending.erase(id)
+	_told.erase(id)
 	if forward.is_valid() and not _quiet:
 		forward.call(&"remove", [id])
 

@@ -5,7 +5,8 @@
 #   bash tests/check.sh dungeon hub  only the self-playing tests with these names
 # Set GODOT=/path/to/godot if it isn't on your PATH, and JOBS=2 to run fewer at once.
 #
-# A test fails if it exits with an error, runs out of time, or prints a script error. Godot
+# A test fails if it exits with an error, runs out of time, prints a script error or asks for a
+# missing file. Godot
 # keeps going after a script error, so the exit code alone can't be trusted.
 # Every test gets its own empty save folder, so nothing here can touch your real save.
 cd "$(dirname "$0")/.." || exit 1
@@ -136,7 +137,7 @@ while IFS='|' read -r name scene args; do
 done <<< "$TESTS" | xargs -0 -r -P "$JOBS" -I{} bash -c '{}'
 
 # These start several copies of the game that talk to each other in real time, so they run alone.
-for mode in duo full boss bog moor exit oran dahan; do
+for mode in duo full boss bog moor exit oran dahan slow salt salt2; do
   want "coop-$mode" && run_one "coop-$mode" bash tests/coop_test.sh $mode
 done
 

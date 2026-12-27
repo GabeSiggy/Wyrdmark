@@ -214,7 +214,7 @@ func _lower_wall() -> void:
 func _hold_in_arena(p: Player) -> void:
 	if p.flying:
 		return
-	if ring_seal > 0.0 and _flat(p.global_position, arena_center) > ring_seal - 0.8:
+	if ring_seal > 0.0 and absf(p.global_position.y - arena_center.y) < SAME_FLOOR * 2.0 and _flat(p.global_position, arena_center) > ring_seal - 0.8:
 		var in_ring := (p.global_position - arena_center).slide(Vector3.UP).normalized() * (ring_seal - 1.0)
 		p.global_position.x = arena_center.x + in_ring.x
 		p.global_position.z = arena_center.z + in_ring.z

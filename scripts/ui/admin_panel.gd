@@ -173,8 +173,6 @@ func _kill(e: EnemyBase) -> void:
 
 ## Whole packs, so a pack counts as uncleared again.
 func bring_back_near() -> void:
-	if _friends_here():
-		return
 	var at := Net.local_player().global_position
 	for p: Pack in get_tree().get_nodes_in_group(&"packs"):
 		if p.members().any(func(m: EnemyBase) -> bool: return m.spawn_position.distance_to(at) < _tuning.admin_reach):
@@ -182,16 +180,7 @@ func bring_back_near() -> void:
 
 
 func _reset(run: DungeonRun, b: BossBase) -> void:
-	if b.is_dead and _friends_here():
-		return
 	run.reset_boss(b)
-
-
-## Friends' games don't know how to bring back the dead yet.
-func _friends_here() -> bool:
-	if Net.is_online():
-		Game.announce("Bringing back the dead only works when you play alone.", Color.ORANGE)
-	return Net.is_online()
 
 
 func _near() -> Array[EnemyBase]:

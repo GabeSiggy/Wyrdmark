@@ -117,8 +117,8 @@ static func _material(who: String, id: String, masked: bool) -> ShaderMaterial:
 			m.set_shader_parameter("age", EYES[who][1])
 		"Check":
 			m.shader = CHECK
-			m.set_shader_parameter("picture", RealSurfaces._picture("wool", "color"))
-			m.set_shader_parameter("bumps", RealSurfaces._picture("wool", "normal"))
+			m.set_shader_parameter("picture", RealSurfaces.scan_picture("wool", "color"))
+			m.set_shader_parameter("bumps", RealSurfaces.scan_picture("wool", "normal"))
 		"Hair":  # the shared hair, dyed brighter like the clothes
 			m = RealSurfaces.dress(id, HAIR_DYE, masked)
 		_:

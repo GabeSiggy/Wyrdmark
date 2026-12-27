@@ -13,7 +13,7 @@ It touches no class identity rule. It is for testing: any use of it turns the Ma
 - **AP5 Bosses.** GIVEN a dungeon, THEN each boss has a line with its health and three buttons. *Go to* puts the party at its door, which is also the new checkpoint. *Reset* gives it full health and starts it over; a beaten boss comes back. *Kill* beats it.
 - **AP6 The Salt Court's sea.** WHEN you go to Dahan, THEN the sea comes in at once. WHEN you go to or bring back one of the three street bosses, THEN the sea goes out again.
 - **AP7 Go to.** Hawmoor, the Training Yard, Cairnmoor, Saltgrave Barrow, the Salt Court with a picked start and party size (SC14), or this place again.
-- **AP8 With friends.** GIVEN a party, THEN only the leader can kill at once, move the party or touch bosses. Your own switches stay yours. Class changes, and bringing back the dead, only work alone.
+- **AP8 With friends.** GIVEN a party, THEN only the leader can kill at once, move the party or touch bosses. Your own switches stay yours. Class changes only work alone. A beaten boss or pack that comes back does so on every screen, and the sea follows the leader (AP6).
 
 ## Where it lives
 

@@ -279,9 +279,13 @@ func _room_name(boss_id: StringName) -> String:
 func _raise_sea(at_once: bool) -> void:
 	flooding = true
 	var seconds := 1.0 if at_once else FLOOD_SECONDS
+	if _rise != null:
+		_rise.kill()
 	_rise = create_tween()
 	_rise.tween_property(_sea, "position:y", LayoutMixes.HIGH_WATER, seconds)
 	_rise.tween_callback(func() -> void: (rooms[&"dahan"] as DahanRoom).sea_is_in = true)
+	if not _falls.is_empty():
+		return
 	for a: float in [200.0, 70.0]:
 		kit.waterfall(LayoutKit.on_ring(O, RIM, a, WALL + 1.0), 24.0, 14.0, -LayoutKit.on_ring(O, 1.0, a, 0))
 		_falls.append(kit.root.get_child(-1))
