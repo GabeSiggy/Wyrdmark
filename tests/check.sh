@@ -103,6 +103,7 @@ salt-dahan-five|res://scenes/salt_court_trial.tscn|--autotest=salt_boss --room=d
 scenery-bog|res://scenes/bog_yard.tscn|--autotest=scenery
 scenery-hollow|$HOLLOW|--autotest=scenery
 moor|res://scenes/cairnmoor.tscn|--autotest=moor
+scenery-moor|res://scenes/cairnmoor.tscn|--autotest=scenery
 cosmetics|res://scenes/character_creation.tscn|--autotest=cosmetics
 characters|res://scenes/character_select.tscn|--autotest=characters
 "
