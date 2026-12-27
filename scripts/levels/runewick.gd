@@ -21,10 +21,10 @@ const HOUSES: Array = [
 	[Vector3(22, 0, -28), 0.0],
 ]
 
-## From this many metres the portals are one icon on the compass, closer they are five.
+## From this many metres the portals are one icon on the compass, closer each has its own.
 const PORTALS_SPLIT_AT := 20.0
 const PORTAL_ICONS := {&"saltgrave_normal": &"saltgrave", &"saltgrave_mark": &"saltgrave", &"wispmire": &"wispmire",
-	&"cairnmoor": &"cairnmoor", &"training_yard": &"training_yard"}
+	&"salt_court": &"salt_court", &"cairnmoor": &"cairnmoor", &"training_yard": &"training_yard"}
 
 
 func _ready() -> void:
@@ -156,7 +156,7 @@ func _build_portal_circle() -> void:
 	stone.position = c + Vector3(-6, 0, 3.5)
 	_portal(&"wispmire", "Wispmire Hollow (Normal)", Color(0.6, 0.9, 0.5), c + Vector3(3, 0, -2), "res://scenes/wispmire_hollow.tscn", "not open yet: it's still being built")
 	_portal(&"cairnmoor", "Cairnmoor", Color(0.75, 0.7, 0.45), c + Vector3(9, 0, 0), "res://scenes/cairnmoor.tscn", "not open yet")
-	_portal(&"salt_court", "The Salt Court (test)", Color(0.35, 0.9, 0.8), Vector3(14, 0, -14))
+	_portal(&"salt_court", "The Salt Court (test)", Color(0.35, 0.9, 0.8), Vector3(13, 0, -20))
 	_portal(&"training_yard", "Training Yard", Color(0.85, 0.85, 0.6), Vector3(-14, 0, -12))
 
 
