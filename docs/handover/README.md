@@ -64,7 +64,18 @@ For the ferry in pull request 94, Claude's remarks:
 
 **3. Danger zones.** The owner wants the red areas on the ground to look styled, "so they dont look like out of place as giant red glowing boxes". They must stay easy to read. See `specs/combat-look/spec.md`.
 
-**4. Stormcaller and Seer.** Settle the open questions with the owner, then build a trial: [`specs/class-mechanics/spec.md`](../../specs/class-mechanics/spec.md). Nothing is built yet.
+**4. Stormcaller and Seer: a new way to play both.** Nothing is built yet. Two pages:
+
+- [`specs/class-mechanics/spec.md`](../../specs/class-mechanics/spec.md): what the owner wants, with all their comments word for word, and the open questions.
+- [`specs/class-mechanics/ability-ideas.md`](../../specs/class-mechanics/ability-ideas.md): an idea for every ability of both classes. These are Claude's suggestions, and **the owner is still working through them**. Change the page as they comment.
+
+In short:
+
+- **Stormcaller:** water and lightning charges on enemies, 6 at most, and you may spend at any number. Friends see them as debuffs on the enemy's health bar. After a kill, at most 3 come back to you.
+- **Seer:** a deer who summons. Abilities grow saplings that walk with her, 5 at most, and a sixth replaces the oldest. She raises flower circles, stones and walls, then breaks or shakes them to set the saplings off. The pebble gun goes.
+- **The Seer up close:** only stomps and running charges, because she is a deer. Stomps grow plants and work with what she raised. New animations are needed: rear up and stomp, lower the head and run, leap.
+
+Next step: settle the open questions with the owner, write the second draft, then build a trial for the Training Yard.
 
 **5. Later, already agreed or planned**
 
