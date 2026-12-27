@@ -77,7 +77,7 @@ func _follow(b: BossBase, run: DungeonRun, start: Vector3) -> void:
 	check(_in_room(b, run.player.global_position), "N37 %s: I'm brought in (%s)" % [who, run.player.global_position.snapped(Vector3.ONE)])
 	await wait(3.0)
 	check(_in_room(b, run.player.global_position), "N37 %s: and I stay there, on solid ground (%s)" % [who, run.player.global_position.snapped(Vector3.ONE)])
-	check(b.is_visible_in_tree() and not b.find_children("*", "MeshInstance3D", true, false).is_empty(), "N37 %s: I see the boss" % who)
+	check(b.is_visible_in_tree() and b.model != null, "N37 %s: I see the boss" % who)
 	until = Time.get_ticks_msec() + 15000
 	while b.is_engaged and Time.get_ticks_msec() < until:
 		await wait(0.1)

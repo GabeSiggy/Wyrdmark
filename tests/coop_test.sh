@@ -9,13 +9,14 @@
 #   bash tests/coop_test.sh salt   (and salt2) host + 4 friends in the Salt Court: a start, every boss, the sea, bringing bosses back
 #   bash tests/coop_test.sh exit   host + 1 friend: "Exit to hub" as a friend and as the leader
 #   bash tests/coop_test.sh fetch  host + 1 friend: nobody is left at the start when the leader goes to a boss
+#   bash tests/coop_test.sh restart host + 1 friend: the leader starts a dungeon again from inside it, the friend gets real bosses
 #   bash tests/coop_test.sh slow   host + 1 friend: nobody is dropped during a slow loading screen
 #   bash tests/coop_test.sh run    host + 4 friends play all of Saltgrave (several minutes, not in check.sh)
 # Exit code 0 means every copy passed. Set GODOT=/path/to/godot if it isn't on your PATH.
 GODOT="${GODOT:-godot}"
 # Each check has its own port and log folder, so they can run at the same time.
 LOGS=/tmp/wyrdmark_coop_${1:-duo}
-case "$1" in full) PORT=24681 ;; moor) PORT=24682 ;; exit) PORT=24683 ;; boss) PORT=24684 ;; bog) PORT=24685 ;; oran) PORT=24686 ;; dahan) PORT=24687 ;; run) PORT=24688 ;; slow) PORT=24689 ;; salt) PORT=24690 ;; salt2) PORT=24691 ;; fetch) PORT=24692 ;; *) PORT=24680 ;; esac
+case "$1" in full) PORT=24681 ;; moor) PORT=24682 ;; exit) PORT=24683 ;; boss) PORT=24684 ;; bog) PORT=24685 ;; oran) PORT=24686 ;; dahan) PORT=24687 ;; run) PORT=24688 ;; slow) PORT=24689 ;; salt) PORT=24690 ;; salt2) PORT=24691 ;; fetch) PORT=24692 ;; restart) PORT=24693 ;; *) PORT=24680 ;; esac
 mkdir -p $LOGS
 rm -f $LOGS/*.log
 run() { "$GODOT" --headless --path . -- --port=$PORT "$@" > "$LOGS/$NAME.log" 2>&1 & PIDS+=($!); }
@@ -67,6 +68,10 @@ elif [ "$1" = "fetch" ]; then
   NAME=host run --autotest=coop_fetch --host --name=Host
   sleep 2
   NAME=friend run --autotest=coop_fetch --join=127.0.0.1 --name=Friend
+elif [ "$1" = "restart" ]; then
+  NAME=host run --autotest=coop_restart --host --name=Host
+  sleep 2
+  NAME=friend run --autotest=coop_restart --join=127.0.0.1 --name=Friend
 elif [ "$1" = "slow" ]; then
   NAME=host run --autotest=coop_slow --host --name=Host
   sleep 2

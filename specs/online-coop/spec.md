@@ -51,6 +51,7 @@ Steam carries the messages between the players. One player still hosts, and ever
 ### Moving together
 
 - **N37 Nobody is left behind.** GIVEN the leader skips ahead or goes to a boss from the admin panel THEN the whole party stands there, also a friend who was still loading. GIVEN a boss fight starts while a friend is far away THEN that friend is brought to the room's door, inside. The Party window shows the game version, so two players can compare it.
+- **N38 A dungeon started again is a new dungeon.** GIVEN the party is in a dungeon WHEN the leader loads it again or picks another start THEN every friend gets the real bosses and enemies, with their bodies, attacks and warnings. Every message about a level says which loading of the level it belongs to, and late messages about the last one are ignored. (Before this, the friend's game deleted its new enemies and stood plain capsules in for the bosses.)
 
 - **N8 Leader moves the party.** GIVEN the host enters a dungeon portal (or any scene change) THEN every client loads the same scene and difficulty and appears at their own spawn point. A client walking into a dungeon portal sees "Only the party leader can open the dungeon".
 - **N9 See friends.** GIVEN friends in the same scene THEN each friend's character shows in their class colours with their name above, moves smoothly (about 100 ms behind, interpolated), turns, jumps, and shows when they cast and when they are dead.
@@ -170,7 +171,7 @@ A game that is loading reads no messages. If the 20-a-second updates keep coming
 
 - Ground zones a player places (Electrified Puddle, Seer stones) are not drawn on friends' screens yet. Task N-T9.
 - Group recipe rolls (N24). Task N-T10.
-- Steam (N31 to N36) has unit tests with a stand-in for Steam. Two real Steam accounts on two PCs still have to try it.
+- Steam (N31 to N36) has unit tests with a stand-in for Steam. Two people on two PCs connected through it on 2026-12-27.
 - Steam doesn't drop a silent game the way N30 describes. It keeps its own connection alive while a level loads.
 
 ## Tasks
@@ -188,5 +189,5 @@ A game that is loading reads no messages. If the 20-a-second updates keep coming
 | N-T13 Hold back the frequent updates while a friend loads; `coop-duo` plays with a slow friend | N29 | Done |
 | N-T9 Mirror player-made ground zones and stones | N17 | Next |
 | N-T10 Group recipe rolls | N24 | Later |
-| N-T11 Steam lobbies, friends list and invites | N31 to N36 | Built, waiting for a test with two Steam accounts |
+| N-T11 Steam lobbies, friends list and invites | N31 to N36 | Done, connected on two real PCs 2026-12-27 |
 | N-T12 `--autotest=coop` two-process test | N26 | This PR |
