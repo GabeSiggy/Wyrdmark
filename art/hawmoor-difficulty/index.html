@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hawmoor · Choose a crossing</title>
+<style>
+body{color:#f5ebd3;background:radial-gradient(ellipse at top,#1a3037,#090e14 75%);font:16px system-ui;margin:auto;max-width:1320px;min-height:100vh;padding:3vw}header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}small{color:#d6b780;letter-spacing:.18em}h1,h2{font:normal clamp(26px,3vw,48px) Georgia;margin:.35em 0}h2{font-size:28px}article{border:1px solid #736344;background:#0e1a20;position:relative}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(450px,100%),1fr));gap:20px;margin:30px 0}button,select{font:600 16px system-ui;color:inherit;border:1px solid #88734c;background:#101c22;padding:13px;cursor:pointer;border-radius:5px}button[aria-pressed=true]{background:#d6bc8f;color:#122027}body.hard button[aria-pressed=true]{background:#982731;color:white;border-color:#ffab80}button:focus-visible,select:focus-visible{outline:3px solid white}figure{margin:0;aspect-ratio:16/9;background:url(entrances.png) left top/200% 200%}#ferry{background-position-y:bottom}.hard figure{background-position-x:right}section{padding:18px}p{line-height:1.5;color:#b5c7cd}strong{letter-spacing:.08em;color:#9fddf1}.hard strong{color:#ff9789}footer{color:#aeaaa3;font-size:14px}nav{display:flex;gap:6px;flex-wrap:wrap}
+</style><header><div><small>HAWMOOR　 /　 CROSSINGS</small><h1>Choose the difficulty</h1></div>
+<nav><button id="normal" aria-pressed="true">Normal</button><button id="hard" aria-pressed="false">Hard</button><select id="mark" aria-label="Mark"></select></nav></header>
+<p id="state" aria-live="polite"></p>
+<main><article><figure role="img" aria-label="Drowned Bell stair under a bronze bell"></figure><section><small>SALTGRAVE BARROW</small><h2>The Drowned Bell</h2><strong></strong><p id="bellnote"></p></section></article>
+<article><figure id="ferry" role="img" aria-label="Last Ferry with a lantern over water"></figure><section><small>WISPMIRE HOLLOW</small><h2>The Last Ferry</h2><strong></strong><p id="ferrynote"></p></section></article></main>
+<footer>Art preview only · The two paintings show Normal and the fully marked appearance. The notes describe the intermediate tiers. This preview cannot start a run or change a save.</footer>
+<script>
+const el=id=>document.getElementById(id)
+for(let i=1;i<=10;i++)el('mark').add(new Option('Mark '+i,i))
+function setHard(on){
+const mark=Number(el('mark').value),tier=on?(mark<=3?1:mark<=6?2:3):0
+document.body.classList.toggle('hard',on)
+el('normal').setAttribute('aria-pressed',!on)
+el('hard').setAttribute('aria-pressed',on)
+const mode=on?'HARD  /  MARK '+mark+'   '+'◆'.repeat(tier):'NORMAL'
+document.querySelectorAll('strong').forEach(e=>e.textContent=mode)
+el('state').textContent=on?'Red light marks the harder route. Your chosen level is Mark '+mark+'.':'The stair is lit blue and the ferry lantern burns amber.'
+el('bellnote').textContent=['A cool reflection reveals the wet steps.','Red light leaks through the fracture.','Two chains pull taut over the red crack.','Drowned fingers grip the rim above the chains.'][tier]
+el('ferrynote').textContent=['One lamp leans across the empty boat.','The lantern and its reflection turn red.','Bone charms knock against the prow.','A high rib cage rises over the gunwale.'][tier]
+}
+el('hard').onclick=()=>setHard(true)
+el('normal').onclick=()=>setHard(false)
+el('mark').onchange=()=>setHard(true)
+setHard(false)</script></html>
