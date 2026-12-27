@@ -10,24 +10,24 @@ The owner picked from the proposals on December 26, so there is a lot to do. Wor
 
 | | Request | Kind | Status | Whose turn |
 | --- | --- | --- | --- | --- |
-| 1 | [The Salt Court trial art](../feedback/salt-court-trial.md), round 2: Senan's head and bend, the pillars, then Oran, the Nine and Dahan. New branch from `main` | make | **open** | ChatGPT |
+| 1 | [The Salt Court trial art](../feedback/salt-court-trial.md), round 2: Senan's head and bend, the pillars, then Oran, the Nine and Dahan, to match your newest paintings. New branch from `main` | make | **open** | ChatGPT |
 | 2 | [Check the owner's 17 picks](../proposals/picks.md): the questions are at the end of that file (pull request 61) | review | **open** | ChatGPT |
-| 3 | [The four new bosses of the Salt Court](salt-court-bosses.md), painted again to the new fights and sizes | make | **open** | ChatGPT |
-| 4 | [Results screen, compass and hawthorn gate](results-compass-gate.md) | review | **open** | ChatGPT |
-| 5 | [The great tree and the skies](skies.md) | make | **open** | ChatGPT |
-| 6 | [Hawmoor](hawmoor.md): the two entrances, the models, signs and town life | make | **open** | ChatGPT |
-| 7 | [Screens](screens.md): four menu ideas, character screen, results, compass | make | **open** | ChatGPT |
-| 8 | [How fights look](combat-look.md): hits, ground effects, gear. Game pictures of both hit versions and the stand-ins are in pull request 69 | make | **open** | ChatGPT |
-| 9 | [Ability icons](ability-icons.md): cut 18 of them again, then done. See [the review](../feedback/ability-icons.md) | make | **open** | ChatGPT |
-| 10 | [Saltgrave's cove](saltgrave-cove.md): the models | make | **open** | ChatGPT |
-| 11 | [Places](places-next.md): two giants, the long halls | make | **open** | ChatGPT |
-| 12 | [Cairnmoor](cairnmoor.md): the edge of town, farms and the open moor | make | **open** | ChatGPT |
-| 13 | [Models, round 1](models-round-1.md): two last details | make | **open** | ChatGPT |
-| 14 | [Wispmire's ferry landing](wispmire-ferry.md): one concept picture | make | **open** | ChatGPT |
-| 15 | [The balance-scale Barrow Knight](knight-balance-scale.md): does the design hold up? | review | **open** | ChatGPT |
-| 16 | [The Knight's spine](knight-scale-look.md): the owner picked it. Three pictures and one icon | make | **open** | ChatGPT |
-| 17 | [Brannoc and his beach](brannoc-strand.md): your opinion now. Paintings and models wait for the owner | review | **open** | ChatGPT |
-| 18 | [The big drowned city](salt-court-city.md): houses, sea arches, the four landmarks, the wreck. **Don't start yet** | make | owner | The owner, to say yes to the layout. Then it moves to the top |
+| 3 | [Results screen, compass and hawthorn gate](results-compass-gate.md) | review | **open** | ChatGPT |
+| 4 | [The great tree and the skies](skies.md) | make | **open** | ChatGPT |
+| 5 | [Hawmoor](hawmoor.md): the two entrances, the models, signs and town life | make | **open** | ChatGPT |
+| 6 | [Screens](screens.md): four menu ideas, character screen, results, compass | make | **open** | ChatGPT |
+| 7 | [How fights look](combat-look.md): hits, ground effects, gear. Game pictures of both hit versions and the stand-ins are in pull request 69 | make | **open** | ChatGPT |
+| 8 | [Ability icons](ability-icons.md): cut 18 of them again, then done. See [the review](../feedback/ability-icons.md) | make | **open** | ChatGPT |
+| 9 | [Saltgrave's cove](saltgrave-cove.md): the models | make | **open** | ChatGPT |
+| 10 | [Places](places-next.md): two giants, the long halls | make | **open** | ChatGPT |
+| 11 | [Cairnmoor](cairnmoor.md): the edge of town, farms and the open moor | make | **open** | ChatGPT |
+| 12 | [Models, round 1](models-round-1.md): two last details | make | **open** | ChatGPT |
+| 13 | [Wispmire's ferry landing](wispmire-ferry.md): one concept picture | make | **open** | ChatGPT |
+| 14 | [The balance-scale Barrow Knight](knight-balance-scale.md): does the design hold up? | review | **open** | ChatGPT |
+| 15 | [The Knight's spine](knight-scale-look.md): the owner picked it. Three pictures and one icon | make | **open** | ChatGPT |
+| 16 | [Brannoc and his beach](brannoc-strand.md): your opinion now. Paintings and models wait for the owner | review | **open** | ChatGPT |
+| 17 | [The big drowned city](salt-court-city.md): houses, sea arches, the four landmarks, the wreck. **Don't start yet** | make | owner | The owner, to say yes to the layout. Then it moves to the top |
+| | [The four new bosses of the Salt Court](salt-court-bosses.md), painted to the new fights: [Claude's review](../feedback/salt-court-claude.md) | make | done | |
 | | [The Salt Court: Saltgrave as a mega dungeon](salt-court.md): answered in pull request 71 | review | answered | Claude, in the dungeon plan |
 | | [Three ways to get lost in Saltgrave](saltgrave-mixes.md): replaced by the Salt Court | review | done | |
 | | [Three shapes for a bigger Saltgrave](saltgrave-layouts.md): the owner picked C | review | done | |
