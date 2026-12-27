@@ -10,10 +10,12 @@ extends Resource
 @export var steps_per_vow: int = 2
 ## Steps moved by a vow that pulls against the way the scale leans.
 @export var steps_back_per_vow: int = 4
+## Attacks whose vow doesn't move the scale. Barrow Cleave is the attack you press while the rest recovers.
+@export var never_tips: Array[StringName] = [&"barrow_cleave"]
 
 @export_group("What each step does")
-@export var bone_reduction_per_step: float = 0.02
-@export var bone_healing_cut_per_step: float = 0.03
+@export var grave_reduction_per_step: float = 0.02
+@export var grave_healing_cut_per_step: float = 0.03
 @export var blood_lifesteal_per_step: float = 0.03
 @export var blood_damage_taken_per_step: float = 0.01
 ## Extra damage while the scale is level.
@@ -21,13 +23,11 @@ extends Resource
 
 @export_group("Spenders")
 @export var spender_grit: float = 40.0
-## Grit every Bone and Blood builder gives (Cleave already gives its own).
+## Grit Marrow Rend and Leeching Strike give (Cleave already gives its own).
 @export var builder_grit: float = 10.0
-## A free Grave vow is worth this much Grit.
-@export var free_grave_grit: float = 10.0
 ## What one spender counts as, by side: how many vows of each kind.
 @export var vows_level: Array[StringName] = [&"grave", &"grave"]
-@export var vows_bone: Array[StringName] = [&"grave", &"bone"]
+@export var vows_grave: Array[StringName] = [&"grave", &"bone"]
 @export var vows_blood: Array[StringName] = [&"grave", &"blood"]
 @export var vows_crown: Array[StringName] = [&"grave", &"bone", &"blood"]
 

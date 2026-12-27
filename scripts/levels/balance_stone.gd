@@ -18,7 +18,7 @@ func _ready() -> void:
 	var z := 0.5
 	s.quad(Vector3(-0.03, 0.8, z), Vector3(0.03, 0.8, z), Vector3(0.03, 1.95, z - 0.08), Vector3(-0.03, 1.95, z - 0.08), GOLD)
 	s.quad(Vector3(-0.42, 1.72, z - 0.05), Vector3(0.42, 1.92, z - 0.07), Vector3(0.42, 1.98, z - 0.07), Vector3(-0.42, 1.78, z - 0.05), GOLD)
-	s.quad(Vector3(-0.56, 1.3, z), Vector3(-0.28, 1.3, z), Vector3(-0.24, 1.38, z), Vector3(-0.6, 1.38, z), Color(0.85, 0.82, 0.7))
+	s.quad(Vector3(-0.56, 1.3, z), Vector3(-0.28, 1.3, z), Vector3(-0.24, 1.38, z), Vector3(-0.6, 1.38, z), Color(0.35, 0.8, 0.5))
 	s.quad(Vector3(0.28, 1.5, z), Vector3(0.56, 1.5, z), Vector3(0.6, 1.58, z), Vector3(0.24, 1.58, z), Color(0.85, 0.15, 0.2))
 	s.layer = Sculpt.Layer.SOLID
 	Props.candles(s, Vector3(0.6, 0, 0.8), 4)

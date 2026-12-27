@@ -15,7 +15,6 @@ func _init() -> void:
 	bt = load("res://data/tuning/balance_knight_tuning.tres")
 	scale.setup(bt)
 	slate = scale
-	scale.free_grave.connect(func() -> void: gain_grit(bt.free_grave_grit))
 
 
 # ---------------------------------------------------------------- the bar
@@ -57,10 +56,9 @@ func ability(id: StringName) -> AbilityData:
 	return bt.turn_ability if id == bt.turn_ability.id else super.ability(id)
 
 
-## Attacks that swear Grave don't touch the scale (BK2).
+## Barrow Cleave has no cooldown, so it never tips the scale: Blood would be out of reach (BK2).
 func rune_carved_by(a: AbilityData) -> StringName:
-	var rune := super.rune_carved_by(a)
-	return &"" if rune == &"grave" else rune
+	return &"" if a.id in bt.never_tips else super.rune_carved_by(a)
 
 
 # ---------------------------------------------------------------- what the scale does
@@ -70,8 +68,8 @@ func _crowned() -> bool:
 
 
 ## The Crown gives both ends of the scale at once, without either price (BK8).
-func _bone_steps() -> int:
-	return bt.reach if _crowned() else scale.bone_steps()
+func _grave_steps() -> int:
+	return bt.reach if _crowned() else scale.grave_steps()
 
 
 func _blood_steps() -> int:
@@ -79,7 +77,7 @@ func _blood_steps() -> int:
 
 
 func damage_taken_multiplier() -> float:
-	var m := super.damage_taken_multiplier() * (1.0 - bt.bone_reduction_per_step * _bone_steps())
+	var m := super.damage_taken_multiplier() * (1.0 - bt.grave_reduction_per_step * _grave_steps())
 	if not _crowned():
 		m *= 1.0 + bt.blood_damage_taken_per_step * scale.blood_steps()
 	return m
@@ -87,7 +85,7 @@ func damage_taken_multiplier() -> float:
 
 func _class_damage_multiplier(target: EnemyBase, school: StringName) -> float:
 	var m := super._class_damage_multiplier(target, school)
-	return m * (1.0 + bt.level_damage_bonus) if scale.side() == &"grave" else m
+	return m * (1.0 + bt.level_damage_bonus) if scale.side() == &"level" else m
 
 
 func _on_dealt_damage(hit: HitInfo, target: EnemyBase) -> void:
@@ -98,11 +96,16 @@ func _on_dealt_damage(hit: HitInfo, target: EnemyBase) -> void:
 
 func heal_unit(unit: Node3D, base: float, show_text: bool = true, scale_with_gear: bool = true) -> float:
 	if unit == player and not _crowned():
-		base *= 1.0 - bt.bone_healing_cut_per_step * scale.bone_steps()
+		base *= 1.0 - bt.grave_healing_cut_per_step * scale.grave_steps()
 	return super.heal_unit(unit, base, show_text, scale_with_gear)
 
 
 # ---------------------------------------------------------------- spenders
+
+## Which of the normal Knight's "three of a kind" effects a side gives (BK4): the Grave side soaks with
+## the old Bone effects, and level strikes with the old Grave ones.
+const EFFECT := {&"level": &"grave", &"grave": &"bone", &"blood": &"blood"}
+
 
 func _turn_bonus_ready() -> bool:
 	return now() < _turn_bonus_until
@@ -112,12 +115,12 @@ func _turn_bonus_ready() -> bool:
 func spend_slate() -> Dictionary:
 	var side := scale.side()
 	var runes: Array[StringName] = bt.vows_level.duplicate()
-	var triads: Array[StringName] = [side]
+	var triads: Array[StringName] = [EFFECT[side]]
 	if _crowned():
 		runes = bt.vows_crown.duplicate()
 		triads = [&"grave", &"bone", &"blood"]
-	elif side == &"bone":
-		runes = bt.vows_bone.duplicate()
+	elif side == &"grave":
+		runes = bt.vows_grave.duplicate()
 	elif side == &"blood":
 		runes = bt.vows_blood.duplicate()
 	if has_passive(&"bone_armor") and &"bone" in triads:
@@ -128,7 +131,7 @@ func spend_slate() -> Dictionary:
 
 
 func _would_be_triad(rune: StringName) -> bool:
-	return _crowned() or scale.side() == rune
+	return _crowned() or EFFECT[scale.side()] == rune
 
 
 func pattern() -> StringName:
@@ -149,34 +152,32 @@ func _execute_ability(a: AbilityData, target: EnemyBase) -> void:
 		return
 	scale.flip()
 	_turn_bonus_until = now() + bt.turn_bonus_seconds
-	var c := rune_color(&"bone" if scale.position < 0 else &"blood")
+	var c := rune_color(&"grave" if scale.position < 0 else &"blood")
 	Fx.ring(player.get_parent(), player.global_position, c, 2.6, 0.45)
 	Fx.spray(player.get_parent(), player.center(), c, 18, 5.0, scale.position < 0)
 
 
 # ---------------------------------------------------------------- HUD
 
+func _class_ready() -> void:
+	super._class_ready()
+	var circle := VowCircle.new()
+	circle.combat = self
+	player.add_child(circle)
+
+
+## How many steps of each side to show: (Grave, Blood). The Crown lights both.
+func shown_steps() -> Vector2:
+	return Vector2(_grave_steps(), _blood_steps())
+
+
 func scale_title() -> String:
 	if _crowned():
-		return "Crowned: both sides"
+		return "Crowned"
 	var steps := absi(scale.position)
 	if steps == 0:
 		return "Level"
-	return "%s %d" % ["Bone" if scale.position < 0 else "Blood", steps]
-
-
-## What each spender on the bar would do now.
-func pattern_hint() -> String:
-	var out: Array[String] = []
-	for i in abilities.size():
-		if abilities[i] == null or not abilities[i].is_spender():
-			continue
-		var names := abilities[i].pattern_names
-		var text: String = "all three" if _crowned() else names.get(scale.side(), "")
-		if _turn_bonus_ready():
-			text += " + " + String(names.get(&"weave", ""))
-		out.append("%s: %s" % [Settings.key_for(SLOT_ACTIONS[i]), text])
-	return "    ".join(out)
+	return "%s %d" % ["Grave" if scale.position < 0 else "Blood", steps]
 
 
 func slot_highlighted(a: AbilityData) -> bool:
@@ -184,6 +185,6 @@ func slot_highlighted(a: AbilityData) -> bool:
 
 
 func help_notes() -> String:
-	return """TRIAL: Bone soaks, Blood heals, level hits hardest
+	return """TRIAL: Grave soaks, Blood heals, level hits hardest
 Getting hit and building give Grit; spenders cost %d
 Unquiet Rest cheats death (3 min)""" % int(bt.spender_grit)

@@ -4,7 +4,7 @@ extends Node
 ## Add --compare to print how it does against the normal Knight in two made-up fights.
 ## With --compare, --only=blood,turn runs just those ways to play ("today" is the normal Knight), and
 ## --set=blood_lifesteal_per_step:0.04 tries another number.
-## Add --shots to save pictures of the scale (needs a window).
+## Add --shots to only save pictures of the spine and the circle (needs a window; keep --fixed-fps 60).
 
 const ClassBot = preload("res://tests/class_bot.gd")
 const FIGHT_SECONDS := 180.0
@@ -22,6 +22,10 @@ var d: EnemyBase
 
 
 func _ready() -> void:
+	# Nothing is drawn between the pictures. That is several times faster without a graphics card, and
+	# works because --fixed-fps keeps the game's clock steady.
+	if "--shots" in OS.get_cmdline_user_args():
+		RenderingServer.render_loop_enabled = false
 	run.call_deferred()
 
 
@@ -40,6 +44,8 @@ func run() -> void:
 	_find()
 	if "--compare" in OS.get_cmdline_user_args():
 		await _compare()
+	elif "--shots" in OS.get_cmdline_user_args():
+		await _pictures()
 	else:
 		await _rules()
 	print("BALANCE DONE, %d failed" % failures)
@@ -98,16 +104,14 @@ func _rules() -> void:
 	if t == null:
 		return
 	var bt := t.bt
-	await _shot("arrival")
 	check(t.slot_of(&"turn_the_scale") >= 0 and t.slot_of(&"rot_field") < 0, "BK6 Turn the Scale takes Rot Field's button")
 	check(t.loadout.bar().has("rot_field"), "BK6 the saved loadout still has Rot Field")
 	await wait(0.2)
-	await _shot("level")
 
 	_fresh(0)
 	t.grit = 0.0
 	press(&"marrow_rend")
-	check(t.scale.position == -bt.steps_per_vow and is_equal_approx(t.grit, bt.builder_grit), "BK2 Marrow Rend tips toward Bone and gives Grit")
+	check(t.scale.position == -bt.steps_per_vow and is_equal_approx(t.grit, bt.builder_grit), "BK2 Marrow Rend tips toward Grave and gives Grit")
 	press(&"barrow_cleave")
 	check(t.scale.position == -bt.steps_per_vow, "BK2 Cleave doesn't tip the scale")
 	press(&"leeching_strike")
@@ -115,14 +119,15 @@ func _rules() -> void:
 
 	# What each step does.
 	_fresh(-10)
-	check(is_equal_approx(t.damage_taken_multiplier(), 1.0 - 10 * bt.bone_reduction_per_step), "BK3 full Bone soaks damage")
+	check(t.shown_steps() == Vector2(10, 0), "BK5 BK12 the spine and the circle show ten steps of Grave")
+	check(is_equal_approx(t.damage_taken_multiplier(), 1.0 - 10 * bt.grave_reduction_per_step), "BK3 full Grave soaks damage")
 	var before := p.health
 	t.heal_unit(p, 1000.0, false, false)
-	var bone_heal := p.health - before
+	var grave_heal := p.health - before
 	_fresh(0)
 	before = p.health
 	t.heal_unit(p, 1000.0, false, false)
-	check(is_equal_approx(bone_heal, (p.health - before) * (1.0 - 10 * bt.bone_healing_cut_per_step)), "BK3 full Bone weakens your own healing")
+	check(is_equal_approx(grave_heal, (p.health - before) * (1.0 - 10 * bt.grave_healing_cut_per_step)), "BK3 full Grave weakens your own healing")
 	var level_hit := t.deal_damage(d, 1000.0, &"physical", null).amount
 	_fresh(10)
 	check(is_equal_approx(t.damage_taken_multiplier(), 1.0 + 10 * bt.blood_damage_taken_per_step), "BK3 full Blood takes more damage")
@@ -130,7 +135,6 @@ func _rules() -> void:
 	var blood_hit := t.deal_damage(d, 1000.0, &"physical", null).amount
 	check(p.health > before + blood_hit * 0.25, "BK3 full Blood has lifesteal")
 	check(is_equal_approx(level_hit, blood_hit * (1.0 + bt.level_damage_bonus)), "BK3 level hits harder")
-	await _shot("blood")
 
 	# Spenders.
 	_fresh(0)
@@ -139,8 +143,7 @@ func _rules() -> void:
 	_fresh(-6)
 	check(press(&"barrow_verdict") and is_equal_approx(t.grit, 100.0 - bt.spender_grit), "BK4 a spender costs Grit")
 	check(t.scale.position == -6, "BK4 a spender doesn't move the scale")
-	check(p.auras.has(&"bone_shield") and p.auras.has(&"bone_ward") and not p.auras.has(&"blood_mend"), "BK4 Bone side: shield and ward")
-	await _shot("bone")
+	check(p.auras.has(&"bone_shield") and p.auras.has(&"bone_ward") and not p.auras.has(&"blood_mend"), "BK4 Grave side: shield and ward")
 	_fresh(6)
 	press(&"barrow_verdict")
 	check(p.auras.has(&"blood_mend") and not p.auras.has(&"bone_ward"), "BK4 Blood side: heals")
@@ -171,14 +174,20 @@ func _rules() -> void:
 	# The Crown.
 	_fresh(6)
 	t._execute(t.ability(&"crown_of_the_barrow_king"), null)
-	check(is_equal_approx(t.damage_taken_multiplier(), 1.0 - bt.reach * bt.bone_reduction_per_step), "BK8 the Crown soaks like full Bone, without Blood's price")
+	check(is_equal_approx(t.damage_taken_multiplier(), 1.0 - bt.reach * bt.grave_reduction_per_step), "BK8 the Crown soaks like full Grave, without Blood's price")
 	press(&"barrow_verdict")
 	check(p.auras.has(&"bone_ward") and p.auras.has(&"blood_mend"), "BK8 crowned spenders do everything")
 
 	_fresh(5)
-	t.grit = 0.0
 	p.gain_rune(t.rune_types.find(&"grave"))
-	check(t.scale.position == 5 and t.grit == bt.free_grave_grit, "BK9 a free Grave vow is worth Grit")
+	check(t.scale.position == 5 - bt.steps_back_per_vow, "BK9 a free Grave vow tips toward Grave")
+	_fresh(-2)
+	p.gain_rune(t.rune_types.find(&"bone"))
+	check(t.scale.position == -2 - bt.steps_per_vow, "BK9 so does a free Bone vow")
+	check(t.rune_carved_by(t.pool["cairn_slam"]) == &"grave", "BK2 Cairn Slam tips toward Grave")
+	for file: String in t.pool:
+		var text: String = (t.pool[file] as AbilityData).tooltip
+		check(not text.contains("Swears") and not text.contains("Bone side") and not text.contains("toward Bone"), "BK2 %s doesn't talk about swearing or a Bone side" % file)
 	t.reset_for_respawn()
 	check(t.scale.position == 0, "BK5 dying puts the scale back to level")
 	await _use_stone()
@@ -187,20 +196,29 @@ func _rules() -> void:
 	check(c.slot_of(&"rot_field") >= 0, "BK10 Rot Field is back")
 
 
-func _shot(name: String) -> void:
-	if not "--shots" in OS.get_cmdline_user_args():
-		return
-	await wait(0.8)
-	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png("user://balance_%s.png" % name)
-	print("picture ", ProjectSettings.globalize_path("user://balance_%s.png" % name))
+func _pictures() -> void:
+	await _use_stone()
+	for step: int in [0, 7, 10, -7, -10]:
+		_fresh(step)
+		# Long enough for the drops to hang and fall.
+		for i in 5:
+			t.scale.move_to(step)
+			t._rune_fade_timer = 0.0
+			await wait(0.5)
+		RenderingServer.render_loop_enabled = true
+		for i in 4:
+			await RenderingServer.frame_post_draw
+		var path := "user://balance_%d.png" % step
+		get_viewport().get_texture().get_image().save_png(path)
+		RenderingServer.render_loop_enabled = false
+		print("picture ", ProjectSettings.globalize_path(path))
 
 
 # ---------------------------------------------------------------- comparing with the normal Knight
 
 func _compare() -> void:
 	Game.party_size = 3
-	var ways: PackedStringArray = ["today", "level", "bone", "blood", "turn"]
+	var ways: PackedStringArray = ["today", "level", "grave", "blood", "turn"]
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--only="):
 			ways = arg.trim_prefix("--only=").split(",")
@@ -286,18 +304,18 @@ func _play_trial(how: String, at: float) -> void:
 	var to_slam := 15.0 - fposmod(at - 8.0, 15.0)
 	var want := how
 	if how == "turn":
-		# Settle on Blood, turn to Bone just before a slam, and turn back when the button is ready again.
+		# Settle on Blood, turn to Grave just before a slam, and turn back when the button is ready again.
 		if (to_slam < 2.5) != (t.scale.position < 0) and absi(t.scale.position) >= 4:
 			ClassBot.use(c, &"turn_the_scale")
-		want = "bone" if t.scale.position < 0 else "blood"
+		want = "grave" if t.scale.position < 0 else "blood"
 	if c.cooldowns.gcd_remaining > 0.0:
 		return
-	var side: String = {&"grave": "level", &"bone": "bone", &"blood": "blood"}[t.scale.side()]
+	var side: String = String(t.scale.side())
 	if (side == how or (how == "turn" and side != "level")) and ClassBot.use(c, &"barrow_verdict"):
 		return
 	if want == "level":
 		_use([&"leeching_strike", &"marrow_rend", &"barrow_cleave"] if t.scale.position <= 0 else [&"marrow_rend", &"barrow_cleave"])
-	elif want == "bone":
+	elif want == "grave":
 		_use([&"marrow_rend", &"barrow_cleave"])
 	else:
 		_use([&"leeching_strike", &"barrow_cleave"])

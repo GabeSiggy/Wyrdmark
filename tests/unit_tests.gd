@@ -58,10 +58,10 @@ func test_slate_patterns() -> void:
 
 func test_bk2_balance_scale() -> void:
 	var s := BalanceScale.new()
+	s.carve(&"grave")
+	check(s.position == -2 and s.side() == &"level", "BK2 one Grave vow leans but isn't a side yet")
 	s.carve(&"bone")
-	check(s.position == -2 and s.side() == &"grave", "BK2 one Bone vow leans but isn't a side yet")
-	s.carve(&"bone")
-	check(s.side() == &"bone" and s.bone_steps() == 4 and s.blood_steps() == 0, "BK1 four steps count as a side")
+	check(s.side() == &"grave" and s.grave_steps() == 4 and s.blood_steps() == 0, "BK2 a Bone vow counts as Grave, and BK1 four steps count as a side")
 	s.carve(&"blood")
 	check(s.position == 0, "BK2 a vow against the lean moves it further")
 	for i in 9:
@@ -70,7 +70,7 @@ func test_bk2_balance_scale() -> void:
 	s.spend()
 	check(s.position == s.reach, "BK4 reading it doesn't move it")
 	s.flip()
-	check(s.position == -s.reach and s.runes[0] == &"bone", "BK6 a turn mirrors it")
+	check(s.position == -s.reach and s.runes[0] == &"grave", "BK6 a turn mirrors it")
 	s.clear()
 	check(s.position == 0 and s.runes.is_empty() and not s.is_empty(), "BK5 cleared is level, and can still be read")
 

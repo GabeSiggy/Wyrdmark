@@ -1,13 +1,10 @@
 class_name BalanceScale
 extends RuneSlate
 ## The trial Knight's balance scale (specs/balance-knight). It takes the place of the three vow slots:
-## a Bone vow tips it one way, a Blood vow the other. No scene nodes, so it can be unit tested.
+## a Grave vow tips it one way, a Blood vow the other. No scene nodes, so it can be unit tested.
 ## `runes` holds 0 to 3 marks for how far it leans, which is what the sword and friends' screens show.
 
-## A Grave vow has no side. One that didn't come from an attack (a Hungry Glyph) is worth Grit instead (BK9).
-signal free_grave
-
-## Below 0 = Bone, above 0 = Blood.
+## Below 0 = Grave, above 0 = Blood.
 var position: int = 0
 var reach: int = 10
 var lean_from: int = 4
@@ -24,12 +21,11 @@ func setup(t: BalanceKnightTuning) -> void:
 
 func carve(rune: StringName) -> void:
 	match rune:
-		&"bone":
+		# The normal Knight's Bone vows count as Grave here.
+		&"grave", &"bone":
 			_tip(-1)
 		&"blood":
 			_tip(1)
-		&"grave":
-			free_grave.emit()
 
 
 ## A vow against the way the scale leans moves it further (BK2).
@@ -49,7 +45,7 @@ func move_to(step: int) -> void:
 	position = to
 	runes.clear()
 	runes.resize(_marks())
-	runes.fill(&"bone" if position < 0 else &"blood")
+	runes.fill(&"grave" if position < 0 else &"blood")
 	changed.emit()
 
 
@@ -61,7 +57,7 @@ func _marks() -> int:
 	return 3 if steps >= reach else (2 if steps >= lean_from else 1)
 
 
-func bone_steps() -> int:
+func grave_steps() -> int:
 	return maxi(-position, 0)
 
 
@@ -69,11 +65,11 @@ func blood_steps() -> int:
 	return maxi(position, 0)
 
 
-## "bone", "blood", or "grave" for level.
+## "grave", "blood" or "level".
 func side() -> StringName:
 	if absi(position) < lean_from:
-		return &"grave"
-	return &"bone" if position < 0 else &"blood"
+		return &"level"
+	return &"grave" if position < 0 else &"blood"
 
 
 ## A scale can always be read, so a spender is never refused for an empty Tally.
