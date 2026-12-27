@@ -35,6 +35,7 @@
 9. **[Owner] Storm Mantle** takes in charges. Water makes the shield bigger. Lightning answers attackers: with 4 lightning charges, the next 4 attacks that hit you set off lightning on all enemies around you. Both work together, so 2 water and 4 lightning gives a shield of 2 and 4 bursts.
 10. **[Owner] Aiming.** Skyspear, a line you have to aim, is the example to follow.
 11. **[Owner] The model** should flow between water and lightning in some way.
+12. **[Owner] Friends see your charges** as debuffs on the enemy's health bar. Only the Stormcaller sees them circle above the enemy [Guess]. The health bars are in `specs/health-bars/spec.md`.
 
 ### Ways to do the scaling [Guess]
 
@@ -184,3 +185,5 @@ From 2026-12-27, about [first-draft.md](first-draft.md).
 **A sixth sapling replaces the oldest:** "replacing the oldest yeah."
 
 **Saplings walk with you, or stay where you plant them:** "walk with"
+
+**Do friends see a Stormcaller's charges:** "yeah they can see them as debuffs on their health bar"
