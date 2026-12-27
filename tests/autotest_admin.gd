@@ -36,6 +36,10 @@ func _ready() -> void:
 		_check(Net.current_scene_path() == Game.SALT_COURT and Net.local_player().class_id == Game.player_class, "you are a %s now, in the same place" % Game.player_class)
 		_key(KEY_F1)
 		await _wait(0.1)
+	# Beating the last boss opens the results screen as well (results-screen spec RS1).
+	var hud := get_tree().get_first_node_in_group(&"hud") as Hud
+	if hud != null:
+		hud.results_screen.close()
 	_key(KEY_F1)
 	await _wait(0.1)
 	_check(_find_panel() == null and GameWindow.open_count == 0, "F1 closes the panel")
