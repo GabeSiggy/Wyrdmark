@@ -132,6 +132,7 @@ func flood(at_once: bool) -> void:
 	if checkpoint.y < -11.0 and checkpoint.y > -16.0:
 		_saved_at = &""
 		set_checkpoint(high_ground)
+	Net.send_run_change(self)
 
 
 ## Admin panel: the sea goes out again. With all three street bosses beaten it would come straight back,
@@ -144,6 +145,7 @@ func drain() -> void:
 	if STREET_BOSSES.all(func(id: StringName) -> bool: return by_id[id].is_dead):
 		for id in STREET_BOSSES:
 			by_id[id].rise_again()
+	Net.send_run_change(self)
 
 
 ## A street boss who comes back needs dry streets.

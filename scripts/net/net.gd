@@ -1111,6 +1111,19 @@ func _rpc_run_state(path: String, state: Dictionary) -> void:
 		run.apply_net_state(state)
 
 
+## Host: the level itself changed, such as the sea coming in. The once-a-second state can get lost or
+## come late on a busy computer, so this one is sent at once and always arrives (N39).
+func send_run_change(run: DungeonRun) -> void:
+	if is_host():
+		for peer in _peers_here(visit()):
+			_rpc_run_change.rpc_id(peer, visit(), run.net_state())
+
+
+@rpc("authority", "call_remote", "reliable")
+func _rpc_run_change(path: String, state: Dictionary) -> void:
+	_rpc_run_state(path, state)
+
+
 ## The open zone's weather and running events, so friends see the same banner (zone spec Z9).
 @rpc("authority", "call_remote", "unreliable_ordered")
 func _rpc_zone_state(path: String, state: Dictionary) -> void:
