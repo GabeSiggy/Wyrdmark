@@ -515,3 +515,12 @@ These replace the slot parts of A160 and A169.
 | A377 | You can enchant and swear vows on gear you wear. | `workshop_bench.gd`, `carving_panel.gd` | New |
 | A378 | Old saves: item levels rise to the rarity's level, and element vows shrink by 40% to match the new range. | `gear_item.gd` `bring_up_to_date` | New |
 | A379 | Gear power keeps growing past item level 115, up to 115% at 130, so high Marks still reward you. | `progression_tuning.gd` | New |
+| A380 | The old straight Saltgrave stays open beside the drowned city, because only it has loot for every boss and Marks. It is renamed Old Saltgrave Barrow and moved out of the Portal Circle (H30). | `portal.gd`, `runewick.gd` | New |
+
+## Playing through Steam (2026-12-27)
+
+| ID | Assumption | Where | Status |
+| --- | --- | --- | --- |
+| A390 | Until the game has its own Steam app id it uses 480, Valve's sample game, for small tests with friends. Steam shows "Spacewar". | `data/net/steam.tres` | New |
+| A391 | Only Steam friends can see and join a party. There is no public list. | `scripts/net/steam_party.gd` `host` | New |
+| A392 | The game signs in to Steam as soon as it starts, so an invite can reach you anywhere in the game. | `scripts/net/steam_party.gd` `_ready` | New |

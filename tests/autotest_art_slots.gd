@@ -102,7 +102,11 @@ func _run() -> void:
 	Game.debug_god_mode = true
 	Game.set_meta(&"raftman_saved", true)
 	await _wait(0.5)
-	check(not (get_tree().current_scene.get(&"room") as BossRoom).boss.model is ArtModel, "ART2: without files the stand-ins are there")
+	# Real art may be in the game by now, so this looks in a folder without any.
+	ArtSlot.home = "user://no_art_here/"
+	var bare := OranRoom.new()
+	_place(bare, Vector3(0, 0, 400))
+	check(not bare.boss.model is ArtModel, "ART2: without files the stand-ins are there")
 	_make_all()
 	ArtSlot.home = HOME
 	await _oran()

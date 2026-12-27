@@ -15,7 +15,7 @@ signal roster_changed
 signal status_changed(text: String)
 
 ## Bump this whenever the messages below or the abilities change, so mismatched builds refuse to join (N6).
-const VERSION := "wyrdmark-coop-15"
+const VERSION := "wyrdmark-coop-18"
 const DEFAULT_PORT := 24680
 const MAX_PLAYERS := 5
 const SEND_INTERVAL := 0.05
@@ -41,13 +41,21 @@ var registry := NetRegistry.new()
 ## The host's other world objects: runes, graves, water (N27). A child node, so its path matches everywhere.
 var things := NetThings.new()
 
-var _peer: ENetMultiplayerPeer = null
+## Finds and connects friends through Steam (N31 to N36). A typed address works without it.
+var steam := SteamParty.new()
+
+## An ENet peer for a typed address, a Steam peer for a Steam party.
+var _peer: MultiplayerPeer = null
 var _registry_level: Node = null
+## That level has finished building, so any new enemy was made during play.
+var _registry_built: bool = false
+## Counts how often the party changed level. The host's number is everyone's (see visit).
+var _visit: int = 0
 var _level: Node3D = null
 var _local_player: Player = null
 var _spawn_points: Array[Vector3] = []
 var _remote_players: Dictionary = {}
-## peer id -> path of the level that friend has finished loading (N29).
+## peer id -> visit() of the level that friend has finished loading (N29).
 var _peer_levels: Dictionary = {}
 ## True once this game has told the others that its level is ready (N29).
 var said_arrived: bool = false
@@ -81,6 +89,8 @@ func _ready() -> void:
 	multiplayer.server_disconnected.connect(_on_server_disconnected)
 	things.name = "Things"
 	add_child(things)
+	steam.name = "Steam"
+	add_child(steam)
 	_panel = PartyPanel.new()
 	_panel.name = "PartyPanel"
 	add_child(_panel)
@@ -145,6 +155,17 @@ func current_scene_path() -> String:
 	return s.scene_file_path if s != null else ""
 
 
+## The level this game is in, and which loading of it: "path#7". Every message about a level carries this,
+## so what the last loading of a dungeon still had to say never touches the next one (N38).
+func visit() -> String:
+	var s := get_tree().current_scene
+	if s == null:
+		return ""
+	if not s.has_meta(&"visit"):
+		s.set_meta(&"visit", _visit)
+	return "%s#%d" % [s.scene_file_path, s.get_meta(&"visit")]
+
+
 func in_town() -> bool:
 	return current_scene_path() in TOWN_SCENES
 
@@ -168,16 +189,21 @@ func host() -> bool:
 	# One more slot than the party holds, so a 4th player can be told why they can't join.
 	var err := p.create_server(port, MAX_PLAYERS)
 	if err != OK:
-		_set_status("Couldn't host on port %d (error %d). Is another copy already hosting?" % [port, err])
+		set_status("Couldn't host on port %d (error %d). Is another copy already hosting?" % [port, err])
 		return false
+	start_hosting(p, "Hosting on port %d. Friends join with your address: %s" % [port, ", ".join(_my_addresses())])
+	return true
+
+
+## The party begins on a connection that is open for friends, by address or through Steam.
+func start_hosting(p: MultiplayerPeer, status: String) -> void:
 	_peer = p
 	multiplayer.multiplayer_peer = p
 	roster = {1: _my_info()}
 	_roster_updated()
-	_set_status("Hosting on port %d. Friends join with your address: %s" % [port, ", ".join(_my_addresses())])
+	set_status(status)
 	Game.announce("You are hosting a party. Friends can join with O.", Color(0.6, 1.0, 0.7))
 	_sync_remote_players()
-	return true
 
 
 func join(address: String) -> bool:
@@ -185,12 +211,21 @@ func join(address: String) -> bool:
 	var p := ENetMultiplayerPeer.new()
 	var err := p.create_client(address.strip_edges(), port)
 	if err != OK:
-		_set_status("Couldn't start joining %s (error %d)." % [address, err])
+		set_status("Couldn't start joining %s (error %d)." % [address, err])
 		return false
+	start_joining(p, "Joining %s ..." % address)
+	return true
+
+
+## Waits for the host to answer. ENet gives up by itself; Steam gets a time limit in seconds.
+func start_joining(p: MultiplayerPeer, status: String, give_up_after: float = 0.0) -> void:
 	_peer = p
 	multiplayer.multiplayer_peer = p
-	_set_status("Joining %s ..." % address)
-	return true
+	set_status(status)
+	if give_up_after > 0.0:
+		get_tree().create_timer(give_up_after).timeout.connect(func() -> void:
+			if _peer == p and p.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTING:
+				_on_connection_failed())
 
 
 ## Leaves the party. Clients go back to town solo.
@@ -198,13 +233,14 @@ func leave(go_home: bool = true) -> void:
 	var was_client := is_client()
 	if _peer != null:
 		_peer.close()
-	_peer = null
-	multiplayer.multiplayer_peer = null
+		_peer = null
+		multiplayer.multiplayer_peer = null
+	steam.leave_lobby()
 	roster.clear()
 	_peer_levels.clear()
 	_clear_remote_players()
 	Game.party_size = 1
-	_set_status("Offline")
+	set_status("Offline")
 	roster_changed.emit()
 	if was_client and go_home:
 		Game.go_to_hub()
@@ -257,7 +293,7 @@ func _on_look_changed() -> void:
 		_rpc_roster.rpc(roster)
 		roster_changed.emit()
 	else:
-		_rpc_level_ready.rpc_id(1, current_scene_path(), _my_info())
+		_rpc_level_ready.rpc_id(1, visit(), _my_info())
 
 
 ## A friend's party entry with only the keys we use, and a sensible name length.
@@ -277,20 +313,23 @@ func _my_addresses() -> Array[String]:
 	return out
 
 
-func _set_status(text: String) -> void:
+func set_status(text: String) -> void:
 	status_text = text
 	status_changed.emit(text)
 	print("[net] ", text)
 
 
 func _on_connected_to_server() -> void:
-	_set_status("Connected. Saying hello ...")
+	set_status("Connected. Saying hello ...")
 	_rpc_hello.rpc_id(1, VERSION, _my_info())
 
 
 func _on_connection_failed() -> void:
-	_set_status("Couldn't reach the host. Check the address, that they pressed Host, and their firewall (UDP port %d)." % port)
+	var why := "Couldn't reach the host. Check the address, that they pressed Host, and their firewall (UDP port %d)." % port
+	if steam.lobby_id != 0:
+		why = "Steam couldn't reach the host. Check that they are still hosting, then try again."
 	leave(false)
+	set_status(why)
 
 
 func _on_server_disconnected() -> void:
@@ -314,8 +353,10 @@ func _notification(what: int) -> void:
 
 ## Friends only have a line to the host (id 1), so there is nothing to set for each other.
 func _on_peer_connected(id: int) -> void:
-	if id == 1 or is_host():
-		_peer.get_peer(id).set_timeout(SILENCE_TRIES, SILENCE_MIN, SILENCE_MAX)
+	# Steam keeps its own line alive while a game loads, so this is only for a typed address.
+	var enet := _peer as ENetMultiplayerPeer
+	if enet != null and (id == 1 or is_host()):
+		enet.get_peer(id).set_timeout(SILENCE_TRIES, SILENCE_MIN, SILENCE_MAX)
 
 
 func _on_peer_disconnected(id: int) -> void:
@@ -347,20 +388,20 @@ func _rpc_hello(version: String, info: Dictionary) -> void:
 	Game.announce("%s joined the party." % roster[sender]["name"], Color(0.6, 1.0, 0.7))
 	_roster_updated()
 	_rpc_roster.rpc(roster)
-	_rpc_load_scene.rpc_id(sender, current_scene_path(), Game.mark, Game.active_affixes, Game.party_size, Game.level_seed, Game.forced_start)
+	_rpc_load_scene.rpc_id(sender, current_scene_path(), Game.mark, Game.active_affixes, Game.party_size, Game.level_seed, Game.forced_start, _visit)
 
 
 @rpc("authority", "call_remote", "reliable")
 func _rpc_refused(reason: String) -> void:
 	Game.announce("Couldn't join: " + reason, Color(1.0, 0.5, 0.4))
 	leave(false)
-	_set_status("Refused: " + reason)
+	set_status("Refused: " + reason)
 
 
 @rpc("authority", "call_remote", "reliable")
 func _rpc_roster(r: Dictionary) -> void:
 	roster = r
-	_set_status("In a party of %d." % roster.size())
+	set_status("In a party of %d." % roster.size())
 	_roster_updated()
 
 
@@ -378,13 +419,18 @@ func broadcast_level(path: String) -> void:
 	if is_client():
 		# A friend reloads the level they are in (class stones): they aren't here until that is done (N29).
 		_rpc_arrived.rpc("", false)
+		return
+	visit()  # The level we leave keeps its own number.
+	_visit += 1
 	if is_host():
 		_peer_levels.clear()
-		_rpc_load_scene.rpc(path, Game.mark, Game.active_affixes, Game.party_size, Game.level_seed, Game.forced_start)
+		_rpc_load_scene.rpc(path, Game.mark, Game.active_affixes, Game.party_size, Game.level_seed, Game.forced_start, _visit)
 
 
 @rpc("authority", "call_remote", "reliable")
-func _rpc_load_scene(path: String, mark: int, affixes: Array, party_size: int, level_seed: int, start: StringName) -> void:
+func _rpc_load_scene(path: String, mark: int, affixes: Array, party_size: int, level_seed: int, start: StringName, number: int) -> void:
+	visit()
+	_visit = number
 	Game.level_seed = level_seed
 	Game.forced_start = start
 	Game.mark = mark
@@ -409,6 +455,7 @@ func setup_level(level: Node3D, player: Player, spawn_points: Array[Vector3] = [
 		player.global_position = at
 		player.respawn_point = at
 	if not is_online():
+		steam.join_pending.call_deferred()
 		return
 	if is_host():
 		roster[1] = _my_info()
@@ -427,9 +474,9 @@ func _say_arrived(level: Node3D) -> void:
 	if not is_online() or not is_instance_valid(level) or level != _level:
 		return
 	if not is_host():
-		_rpc_level_ready.rpc_id(1, current_scene_path(), _my_info())
+		_rpc_level_ready.rpc_id(1, visit(), _my_info())
 	said_arrived = true
-	_rpc_arrived.rpc(current_scene_path(), true)
+	_rpc_arrived.rpc(visit(), true)
 
 
 ## "I have loaded this level." Everyone else starts sending me their updates (N29). They answer with
@@ -439,7 +486,7 @@ func _rpc_arrived(path: String, wants_answer: bool) -> void:
 	var sender := multiplayer.get_remote_sender_id()
 	_peer_levels[sender] = path
 	if wants_answer:
-		_rpc_arrived.rpc_id(sender, current_scene_path(), false)
+		_rpc_arrived.rpc_id(sender, visit(), false)
 
 
 ## Who gets the updates that go out many times a second: only friends who have loaded this level (N29).
@@ -466,7 +513,7 @@ func _rpc_level_ready(path: String, info: Dictionary) -> void:
 		roster[sender] = clean
 		_roster_updated()
 		_rpc_roster.rpc(roster)
-	if path != current_scene_path():
+	if path != visit():
 		return
 	# Enemies the host spawned after loading (adds) are sent again for the late arrival.
 	for id: int in registry.dynamic_ids:
@@ -521,6 +568,8 @@ func _clear_remote_players() -> void:
 # ---------------------------------------------------------------- the loop
 
 func _physics_process(delta: float) -> void:
+	if get_tree().current_scene != null:
+		get_tree().current_scene.set_meta(&"built", true)  # Never runs in the middle of a level's _ready.
 	if not is_online():
 		return
 	_send_timer -= delta
@@ -529,7 +578,7 @@ func _physics_process(delta: float) -> void:
 	if _send_timer > 0.0:
 		return
 	_send_timer = SEND_INTERVAL
-	var path := current_scene_path()
+	var path := visit()
 	var here := _peers_here(path)
 	if here.is_empty():
 		return
@@ -576,7 +625,7 @@ func _player_state(p: Player) -> Dictionary:
 
 @rpc("any_peer", "call_remote", "unreliable_ordered")
 func _rpc_player_state(path: String, data: Array) -> void:
-	if path != current_scene_path():
+	if path != visit():
 		return
 	var rp := remote_player(multiplayer.get_remote_sender_id())
 	if rp != null:
@@ -630,13 +679,16 @@ func register_enemy(e: EnemyBase) -> void:
 		registry.reset()
 		_last_sent.clear()
 		_registry_level = level
+		# Godot already calls a level "ready" while its _ready runs, so wait for the signal that ends it.
+		_registry_built = level == null or level.has_meta(&"built")
+		if level != null:
+			level.ready.connect(func() -> void: _registry_built = true, CONNECT_ONE_SHOT)
 	if e.net_id > 0:
 		registry.add_with_id(e, e.net_id)
 		return
-	var dynamic := level != null and level.is_node_ready()
-	e.net_id = registry.add(e, dynamic)
-	if dynamic and is_host():
-		_rpc_spawn_enemy.rpc(current_scene_path(), _spawn_info(e))
+	e.net_id = registry.add(e, _registry_built)
+	if _registry_built and is_host():
+		_rpc_spawn_enemy.rpc(visit(), _spawn_info(e))
 	if is_authority():
 		var id := e.net_id
 		e.tree_exiting.connect(func() -> void: _on_enemy_exiting(id, level))
@@ -647,7 +699,7 @@ func _on_enemy_exiting(id: int, level: Node) -> void:
 		return
 	registry.remove(id)
 	if is_host() and level != null and level.is_inside_tree() and not level.is_queued_for_deletion():
-		_rpc_despawn_enemy.rpc(current_scene_path(), id)
+		_rpc_despawn_enemy.rpc(visit(), id)
 
 
 func _level_of(n: Node) -> Node:
@@ -669,7 +721,7 @@ func _spawn_info(e: EnemyBase) -> Dictionary:
 
 @rpc("authority", "call_remote", "reliable")
 func _rpc_spawn_enemy(path: String, info: Dictionary) -> void:
-	if path != current_scene_path() or registry.get_obj(int(info["id"])) != null:
+	if path != visit() or registry.get_obj(int(info["id"])) != null:
 		return
 	var level := get_tree().current_scene
 	if level == null:
@@ -679,6 +731,7 @@ func _rpc_spawn_enemy(path: String, info: Dictionary) -> void:
 	if data_path != "" and ResourceLoader.exists(data_path):
 		e = Enemy.from_data(load(data_path) as EnemyData)
 	else:
+		push_error("No data for %s, so it gets a plain body" % info["name"])
 		e = EnemyBase.new()
 		e.display_name = info["name"]
 		e.body_color = info["color"]
@@ -697,7 +750,7 @@ func _rpc_spawn_enemy(path: String, info: Dictionary) -> void:
 
 @rpc("authority", "call_remote", "reliable")
 func _rpc_despawn_enemy(path: String, id: int) -> void:
-	if path != current_scene_path():
+	if path != visit():
 		return
 	var e := registry.get_obj(id) as EnemyBase
 	registry.remove(id)
@@ -743,7 +796,7 @@ func _send_enemies(to: Array[int], path: String, list: Array) -> void:
 
 @rpc("authority", "call_remote", "unreliable_ordered")
 func _rpc_enemies(path: String, list: Array) -> void:
-	if path != current_scene_path():
+	if path != visit():
 		return
 	_applying_remote += 1
 	for packed: Array in list:
@@ -795,13 +848,13 @@ func _apply_enemy_state(e: EnemyBase, s: Dictionary) -> void:
 func send_hit(e: EnemyBase, hit: HitInfo) -> void:
 	if not is_client() or e.net_id <= 0:
 		return
-	_rpc_hit.rpc_id(1, e.net_id, hit.amount, String(hit.school), hit.is_crit, hit.is_aimed, hit.is_small,
+	_rpc_hit.rpc_id(1, visit(), e.net_id, hit.amount, String(hit.school), hit.is_crit, hit.is_aimed, hit.is_small,
 		String(hit.ability_id), hit.ability_name, Game.debug_one_shot)
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _rpc_hit(id: int, amount: float, school: String, crit: bool, aimed: bool, small: bool, ability_id: String, ability_name: String, one_shot: bool) -> void:
-	if not is_host():
+func _rpc_hit(path: String, id: int, amount: float, school: String, crit: bool, aimed: bool, small: bool, ability_id: String, ability_name: String, one_shot: bool) -> void:
+	if not is_host() or path != visit():
 		return
 	var e := registry.get_obj(id) as EnemyBase
 	if e == null or e.is_dead:
@@ -819,7 +872,7 @@ func _rpc_hit(id: int, amount: float, school: String, crit: bool, aimed: bool, s
 func send_enemy_call(e: EnemyBase, method: StringName, args: Array) -> void:
 	if not is_client() or e.net_id <= 0:
 		return
-	_rpc_enemy_call.rpc_id(1, e.net_id, method, args)
+	_rpc_enemy_call.rpc_id(1, visit(), e.net_id, method, args)
 
 
 const ENEMY_CALLS: Array[StringName] = [&"interrupt", &"knockback", &"pull_toward", &"apply_soaked", &"aura_apply", &"aura_remove",
@@ -827,8 +880,8 @@ const ENEMY_CALLS: Array[StringName] = [&"interrupt", &"knockback", &"pull_towar
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _rpc_enemy_call(id: int, method: StringName, args: Array) -> void:
-	if not is_host() or not (method in ENEMY_CALLS):
+func _rpc_enemy_call(path: String, id: int, method: StringName, args: Array) -> void:
+	if not is_host() or path != visit() or not (method in ENEMY_CALLS):
 		return
 	var e := registry.get_obj(id) as EnemyBase
 	if e == null or e.is_dead:
@@ -854,12 +907,12 @@ func _rpc_enemy_call(id: int, method: StringName, args: Array) -> void:
 func announce_all(text: String, color: Color) -> void:
 	Game.announce(text.format({"interact": Settings.key_for(&"interact")}), color)
 	if is_host():
-		_rpc_announce.rpc(current_scene_path(), text, color)
+		_rpc_announce.rpc(visit(), text, color)
 
 
 @rpc("authority", "call_remote", "reliable")
 func _rpc_announce(path: String, text: String, color: Color) -> void:
-	if path == current_scene_path():
+	if path == visit():
 		Game.announce(text.format({"interact": Settings.key_for(&"interact")}), color)
 
 
@@ -872,12 +925,12 @@ func send_tell(e: EnemyBase, id: StringName, info: Dictionary) -> void:
 	out.erase("target")
 	if target != null:
 		out["peer"] = target.peer_id
-	_rpc_tell.rpc(current_scene_path(), e.net_id, id, out)
+	_rpc_tell.rpc(visit(), e.net_id, id, out)
 
 
 @rpc("authority", "call_remote", "reliable")
 func _rpc_tell(path: String, enemy_id: int, id: StringName, info: Dictionary) -> void:
-	if path != current_scene_path():
+	if path != visit():
 		return
 	var e := registry.get_obj(enemy_id) as EnemyBase
 	if e == null or e.is_dead or e.model == null:
@@ -922,7 +975,7 @@ func mirror_fx(kind: StringName, args: Array) -> void:
 		return
 	if not is_authority() and _applying_remote > 0:
 		return
-	_rpc_fx.rpc(current_scene_path(), kind, args)
+	_rpc_fx.rpc(visit(), kind, args)
 
 
 ## Runs something whose effects stay on this screen.
@@ -936,7 +989,7 @@ func quietly(what: Callable) -> void:
 @rpc("any_peer", "call_remote", "reliable")
 func _rpc_fx(path: String, kind: StringName, a: Array) -> void:
 	var scene := get_tree().current_scene
-	if path != current_scene_path() or scene == null:
+	if path != visit() or scene == null:
 		return
 	_replaying = true
 	match kind:
@@ -997,13 +1050,13 @@ func mirror_zone_look(id: StringName, look: StringName, who: Node3D, radius: flo
 	if not is_online():
 		return
 	var enemy_id: int = (who as EnemyBase).net_id if who is EnemyBase else 0
-	_rpc_zone_look.rpc(current_scene_path(), id, look, enemy_id, radius, color, seconds)
+	_rpc_zone_look.rpc(visit(), id, look, enemy_id, radius, color, seconds)
 
 
 @rpc("any_peer", "call_remote", "reliable")
 func _rpc_zone_look(path: String, id: StringName, look: StringName, enemy_id: int, radius: float, color: Color, seconds: float) -> void:
 	var scene := get_tree().current_scene
-	if path != current_scene_path() or scene == null:
+	if path != visit() or scene == null:
 		return
 	var peer := multiplayer.get_remote_sender_id()
 	var who: Node3D = registry.get_obj(enemy_id) as Node3D if enemy_id > 0 else remote_player(peer) as Node3D
@@ -1027,13 +1080,13 @@ func _rpc_zone_look(path: String, id: StringName, look: StringName, enemy_id: in
 func mirror_telegraph(t: Telegraph) -> void:
 	if not is_host() or t == null or not t.is_inside_tree():
 		return
-	_rpc_telegraph.rpc(current_scene_path(), int(t.shape), t.global_transform, t.radius, t.angle_degrees, t.width, t.duration, int(t.kind))
+	_rpc_telegraph.rpc(visit(), int(t.shape), t.global_transform, t.radius, t.angle_degrees, t.width, t.duration, int(t.kind))
 
 
 @rpc("authority", "call_remote", "reliable")
 func _rpc_telegraph(path: String, shape: int, xform: Transform3D, radius: float, angle: float, width: float, duration: float, kind: int) -> void:
 	var scene := get_tree().current_scene
-	if path != current_scene_path() or scene == null:
+	if path != visit() or scene == null:
 		return
 	var t := Telegraph.new()
 	t.shape = shape as Telegraph.Shape
@@ -1051,7 +1104,7 @@ func _rpc_telegraph(path: String, shape: int, xform: Transform3D, radius: float,
 
 @rpc("authority", "call_remote", "unreliable_ordered")
 func _rpc_run_state(path: String, state: Dictionary) -> void:
-	if path != current_scene_path():
+	if path != visit():
 		return
 	var run := get_tree().get_first_node_in_group(&"dungeon_run") as DungeonRun
 	if run != null:
@@ -1062,32 +1115,32 @@ func _rpc_run_state(path: String, state: Dictionary) -> void:
 @rpc("authority", "call_remote", "unreliable_ordered")
 func _rpc_zone_state(path: String, state: Dictionary) -> void:
 	var zone := get_tree().get_first_node_in_group(&"zone_director") as ZoneDirector
-	if path == current_scene_path() and zone != null:
+	if path == visit() and zone != null:
 		zone.apply_net_state(state)
 
 
 ## Host: a zone event ended. Each friend's own game hands them their reward (zone spec Z16).
 func send_zone_event_ended(site: StringName, event: Dictionary) -> void:
 	if is_host():
-		_rpc_zone_event_ended.rpc(current_scene_path(), site, event)
+		_rpc_zone_event_ended.rpc(visit(), site, event)
 
 
 @rpc("authority", "call_remote", "reliable")
 func _rpc_zone_event_ended(path: String, site: StringName, event: Dictionary) -> void:
 	var zone := get_tree().get_first_node_in_group(&"zone_director") as ZoneDirector
-	if path == current_scene_path() and zone != null:
+	if path == visit() and zone != null:
 		zone.apply_event_ended(site, event)
 
 
 ## Host: a boss died. Clients apply the run state first, so their loot uses the right feats.
 func send_boss_defeated(boss: BossBase, state: Dictionary) -> void:
 	if is_host():
-		_rpc_boss_defeated.rpc(current_scene_path(), boss.net_id, state)
+		_rpc_boss_defeated.rpc(visit(), boss.net_id, state)
 
 
 @rpc("authority", "call_remote", "reliable")
 func _rpc_boss_defeated(path: String, id: int, state: Dictionary) -> void:
-	if path != current_scene_path():
+	if path != visit():
 		return
 	var run := get_tree().get_first_node_in_group(&"dungeon_run") as DungeonRun
 	if run != null:
@@ -1103,12 +1156,12 @@ func _rpc_boss_defeated(path: String, id: int, state: Dictionary) -> void:
 ## Host: a beaten enemy or boss is back (admin panel AP5, AP8).
 func send_rise(e: EnemyBase) -> void:
 	if is_host() and e.net_id > 0:
-		_rpc_rise.rpc(current_scene_path(), e.net_id)
+		_rpc_rise.rpc(visit(), e.net_id)
 
 
 @rpc("authority", "call_remote", "reliable")
 func _rpc_rise(path: String, id: int) -> void:
-	var e := registry.get_obj(id) as EnemyBase if path == current_scene_path() else null
+	var e := registry.get_obj(id) as EnemyBase if path == visit() else null
 	if e == null:
 		return
 	_applying_remote += 1

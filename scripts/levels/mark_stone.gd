@@ -6,7 +6,7 @@ extends Interactable
 ## The portal this stone sets the Mark for. Its title is rewritten on each pick.
 var portal: Portal = null
 var dungeon_id: StringName = &"saltgrave"
-var dungeon_title: String = "Saltgrave Barrow"
+var dungeon_title: String = Portal.OLD_BARROW
 var _label: Label3D
 
 

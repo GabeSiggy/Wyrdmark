@@ -49,7 +49,7 @@ func _gone(id: int, level: Node) -> void:
 	registry.remove(id)
 	_kinds.erase(id)
 	if _sent.erase(id) and Net.is_host() and level.is_inside_tree() and not level.is_queued_for_deletion():
-		_rpc_gone.rpc(Net.current_scene_path(), id)
+		_rpc_gone.rpc(Net.visit(), id)
 
 
 ## Send everything again, for a friend whose level has just loaded.
@@ -72,13 +72,13 @@ func _physics_process(delta: float) -> void:
 		if _sent.get(id) == info:
 			continue
 		_sent[id] = info.duplicate(true)
-		_rpc_thing.rpc(Net.current_scene_path(), id, _kinds[id], thing.global_position, info)
+		_rpc_thing.rpc(Net.visit(), id, _kinds[id], thing.global_position, info)
 
 
 @rpc("authority", "call_remote", "reliable")
 func _rpc_thing(path: String, id: int, kind: StringName, at: Vector3, info: Dictionary) -> void:
 	var level := get_tree().current_scene
-	if path != Net.current_scene_path() or level == null or level != _level:
+	if path != Net.visit() or level == null or level != _level:
 		return
 	var thing := registry.get_obj(id) as Node3D
 	if thing == null:
@@ -114,7 +114,7 @@ func _build(kind: StringName, info: Dictionary) -> Node3D:
 
 @rpc("authority", "call_remote", "reliable")
 func _rpc_gone(path: String, id: int) -> void:
-	if path != Net.current_scene_path():
+	if path != Net.visit():
 		return
 	var thing := registry.get_obj(id) as Node
 	registry.remove(id)
@@ -127,12 +127,12 @@ func _rpc_gone(path: String, id: int) -> void:
 ## A friend pressed the interact key on something the host owns: the host does it for them.
 func send_use(thing: Interactable) -> void:
 	if thing.has_meta(&"net_thing"):
-		_rpc_use.rpc_id(1, Net.current_scene_path(), int(thing.get_meta(&"net_thing")))
+		_rpc_use.rpc_id(1, Net.visit(), int(thing.get_meta(&"net_thing")))
 
 
 @rpc("any_peer", "call_remote", "reliable")
 func _rpc_use(path: String, id: int) -> void:
-	if not Net.is_host() or path != Net.current_scene_path():
+	if not Net.is_host() or path != Net.visit():
 		return
 	var who := Net.remote_player(multiplayer.get_remote_sender_id())
 	var thing := registry.get_obj(id) as Interactable
