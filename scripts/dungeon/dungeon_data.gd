@@ -38,6 +38,8 @@ extends Resource
 ## Social aggro: an idle pack joins a fight it can see. A fight counts when an enemy from another
 ## pack is in combat within this many metres and inside the idle pack's view cone (total angle). [Guess]
 @export var social_aggro_radius: float = 12.0
+## A fight further above or below than this is on another floor and isn't seen (D58).
+@export var social_aggro_height: float = 4.0
 @export var social_aggro_cone_degrees: float = 90.0
 ## Stonecircle: this many wrong stones ends the event for the run with no Seer's Blessing.
 @export var stonecircle_max_mistakes: int = 2

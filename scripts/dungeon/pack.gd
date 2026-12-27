@@ -33,6 +33,7 @@ var is_cleared: bool = false
 var _look_timer: float = 0.0
 var _radius: float = 12.0
 var _cone_cos: float = 0.7071
+var _height: float = 4.0
 
 
 ## Puts a pack in the level.
@@ -67,6 +68,7 @@ func _ready() -> void:
 		dd = load("res://data/dungeons/saltgrave/dungeon.tres") as DungeonData
 	if dd != null:
 		_radius = dd.social_aggro_radius
+		_height = dd.social_aggro_height
 		_cone_cos = cos(deg_to_rad(dd.social_aggro_cone_degrees * 0.5))
 	# Same seed on every machine in a party, so friends see the same members as the host.
 	var rng := RandomNumberGenerator.new()
@@ -200,7 +202,7 @@ func is_engaged() -> bool:
 ## True when an enemy from another pack is fighting within range and in front of any idle member.
 func sees_a_fight() -> bool:
 	for other in get_tree().get_nodes_in_group(&"packs"):
-		if other == self:
+		if other == self or not (other as Pack).is_engaged():
 			continue
 		for e: EnemyBase in (other as Pack).members():
 			if e.is_dead or not e.in_combat:
@@ -208,9 +210,17 @@ func sees_a_fight() -> bool:
 			for m in _members:
 				if m.is_dead:
 					continue
-				if SocialAggro.can_see(m.global_position, m.forward(), e.global_position, _radius, _cone_cos):
+				if SocialAggro.can_see(m.global_position, m.forward(), e.global_position, _radius, _cone_cos, _height) and not _wall_between(m, e):
 					return true
 	return false
+
+
+## In a level with corners and floors, a wall hides a fight (D58).
+func _wall_between(a: EnemyBase, b: EnemyBase) -> bool:
+	if WalkMap.of(self) == null:
+		return false
+	var ray := PhysicsRayQueryParameters3D.create(a.center(), b.center(), EnemyBase.LAYER_WORLD)
+	return not get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 
 func members() -> Array[EnemyBase]:

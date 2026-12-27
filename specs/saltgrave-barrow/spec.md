@@ -413,6 +413,7 @@ Each requirement is a testable GIVEN / WHEN / THEN statement. IDs start with D t
 - **D55 The last two names.** GIVEN a party of 3 or more with two Name Runes left, WHEN two players carve on opposite faces of the stone at the same time, THEN both runes are carved together. WHILE only one player carves, THEN the carving waits for the second.
 - **D56 Shield-bearer.** GIVEN a party of 3 or more, WHEN the huscarls rise, THEN one is a shield-bearer. WHEN an aimed ability hits it from the front, THEN it does no damage. Tab-target abilities, and aimed ones from the side or behind, hit as usual.
 - **D57 Enemies find their way.** GIVEN a level with a walk map (a drawing of where enemies can walk, made from its floors and walls), WHEN an enemy or boss chases a player who is round a corner, up a stair or on another floor, THEN it takes a way that leads there and reaches the player. GIVEN a level without one, THEN it walks as before (D49). Today's Saltgrave has none; the bigger one needs it, whichever layout Gabriel picks. Class identity rules touched: none.
+- **D58 A fight on another floor is not seen.** GIVEN a pack that would join a fight it sees (social aggro), WHEN the fight is more than `social_aggro_height` above or below it, or, in a level with a walk map, a wall is in between, THEN it stays where it is. WHEN the leader jumps the party to a boss with the admin window, THEN packs that were chasing them go home. **[Guess: 4 m]**
 
 **Feats and loot**
 

@@ -139,6 +139,8 @@ func test_social_aggro_view() -> void:
 	check(not SocialAggro.can_see(Vector3.ZERO, look, Vector3(0, 0, -10), 18.0, cone), "a pack doesn't see a fight behind it")
 	check(not SocialAggro.can_see(Vector3.ZERO, look, Vector3(0, 0, 25), 18.0, cone), "a pack doesn't see a fight 25m away")
 	check(not SocialAggro.can_see(Vector3.ZERO, look, Vector3(15, 0, 5), 18.0, cone), "a pack doesn't see a fight off to its side")
+	check(not SocialAggro.can_see(Vector3.ZERO, look, Vector3(0, -9.5, 5), 18.0, cone, 4.0), "D58 a pack doesn't see a fight on the floor below")
+	check(SocialAggro.can_see(Vector3.ZERO, look, Vector3(0, 3, 5), 18.0, cone, 4.0), "D58 but it does see one up a few steps")
 
 
 func test_water_douses_fire() -> void:

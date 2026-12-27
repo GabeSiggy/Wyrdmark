@@ -88,7 +88,9 @@ func _lead(id: StringName) -> void:
 	await wait(6.0)
 	run.player.global_position = b.arena_center.lerp(run.entries[id], 0.5) + Vector3(0, 0.3, 0)
 	b.engage()
+	var began := Time.get_ticks_msec()
 	await wait(_fight(id))
+	print("  %s: %.0f s of fight took %.1f s, %d enemies awake" % [id, _fight(id), (Time.get_ticks_msec() - began) / 1000.0, get_tree().get_nodes_in_group(&"enemies").filter(func(e: Node) -> bool: return e.get(&"in_combat") == true).size()])
 	check(b.is_engaged, "%s: still fighting" % id)
 	check(_friends().all(func(m: Player) -> bool: return run.area_of.call(m.global_position) == run.area_of.call(run.player.global_position) or id == &"dahan"), "%s: everyone is in the room" % id)
 	check(b.health < b.max_health, "%s: the friends' hits count (%d%%)" % [id, int(100.0 * b.health / b.max_health)])
@@ -119,6 +121,8 @@ func _follow(id: StringName) -> void:
 		_hit_something(b, me)
 		_look(id, b, seen)
 		await wait(0.2)
+	if not b.is_engaged:
+		print("  %s: the fight stopped %.1f s early here, dead %s, party %s" % [id, (until - Time.get_ticks_msec()) / 1000.0, b.is_dead, Party.members(get_tree()).map(func(m: Player) -> int: return int(m.health))])
 	check(run.area_of.call(me.global_position) == _room_of(b) or id == &"dahan", "%s: in the room (%s)" % [id, run.area_of.call(me.global_position)])
 	if id == &"dahan":
 		check(b.visible and run.sea_height.call() > -12.5, "dahan: the sea is up (%.1f)" % float(run.sea_height.call()))
@@ -128,7 +132,9 @@ func _follow(id: StringName) -> void:
 	if id == &"nine":
 		check(seen.has("song"), "nine: hears a song")
 		check(seen.has("sung to"), "nine: and the song works on them")
+	var since := Time.get_ticks_msec()
 	check(await wait_until(func() -> bool: return b.is_dead, 20.0), "%s: sees it beaten" % id)
+	print("  %s: after %.1f s" % [id, (Time.get_ticks_msec() - since) / 1000.0])
 	check(await wait_until(func() -> bool: return not b.is_dead and b.visible and b.can_process() and b.health > b.max_health * 0.5, 15.0), "%s: and back again" % id)
 	if id == &"nine":
 		await wait(1.0)
