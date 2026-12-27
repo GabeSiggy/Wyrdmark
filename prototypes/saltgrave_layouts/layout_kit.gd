@@ -15,6 +15,8 @@ const FALL := preload("res://prototypes/saltgrave_layouts/waterfall.gdshader")
 
 var root: Node3D
 var s: Sculpt
+## True in the real dungeon: the grey figures are left out, because real ones stand there.
+var real: bool = false
 ## Every floor's outline, for drawing maps: [x, y, z] corners.
 var floors: Array[Array] = []
 
@@ -306,6 +308,8 @@ func pool(center: Vector3, size: Vector2, shoreline: bool = true) -> void:
 
 ## Grey stand-ins for enemies, for size and place. A pack is a small group; a boss is a giant.
 func foe(at: Vector3, high: float = 1.9, eyes: Color = Color(1.0, 0.45, 0.25)) -> void:
+	if real:
+		return
 	var k := high / 1.9
 	s.begin(at, s.rng.randf() * 360.0, k)
 	var skin := Color(0.2, 0.23, 0.27)
@@ -327,6 +331,8 @@ func pack(at: Vector3, count: int = 3) -> void:
 
 ## A boss and the ring of floor the fight needs.
 func boss(at: Vector3, r: float, high: float, color: Color) -> void:
+	if real:
+		return
 	foe(at, high, color)
 	s.layer = Sculpt.Layer.GLOW
 	for i in 72:

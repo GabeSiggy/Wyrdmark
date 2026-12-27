@@ -14,8 +14,9 @@ const LOWER := -32.5
 const BED := -14.8
 const HIGH_WATER := -11.6
 ## Where Oran the Tollman waits, in the mega dungeon.
-const TOLL_YARD := Vector3(-63, -14, 63)
-const HALL_ROOF := Vector3(52, -6.5, -47)
+const TOLL_YARD := Vector3(-56, -14, 56)
+## The middle of the four roofs where Dahan fights.
+const HALL_ROOF := Vector3(58, -6.5, -50)
 const STEPS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 const VIOLET := Color(0.8, 0.5, 1.0)
 
@@ -74,7 +75,8 @@ func _plan_mega() -> void:
 			[8, -6, -2, -6], [3, -6, 3, -9], [3, -9, 6, -9], [-2, -6, -2, -9], [-2, -9, -8, -9], [9, -3, 9, -3], [-5, -9, -5, -7]]:
 		_carve(l[0], l[1], l[2], l[3], UPPER)
 	_carve_room(-2, 8, 0, 10, UPPER)
-	_hall(10, -6, 13, -3, UPPER, 7.0)
+	# The long way to the Drainwarden, whose hall is out under the sea.
+	_carve(8, -3, 17, -3, UPPER)
 	for l: Array in [[-5, 0, -8, 0], [-8, -5, -8, 5], [-8, 5, -7, 5], [-9, -3, -9, -3], [-5, 3, -8, 3], [-9, 3, -10, 3]]:
 		_carve(l[0], l[1], l[2], l[3], LOWER)
 	_hall(-13, -5, -10, -2, LOWER, 12.0)
@@ -234,7 +236,7 @@ func build_undercity() -> void:
 			var bottom := y
 			if n in _cells:
 				bottom = y + (over if high > over else HALL) - 0.2
-			elif n == Vector2i(1, 17):
+			elif n == Vector2i(1, 17) or n == Vector2i(18, -3):
 				continue
 			elif _is_well_door(c, n):
 				_well_door(c, n, y)
@@ -261,11 +263,6 @@ func build_undercity() -> void:
 
 
 func _dress_halls() -> void:
-	var sluice := Vector3(11.5 * CELL, UPPER, -4.5 * CELL)
-	kit.boss(sluice, 12.5, 4.2, Color(0.4, 0.95, 0.7))
-	for z: float in [-10.0, 0.0, 10.0]:
-		kit.waterfall(sluice + Vector3(13.6, 6.6, z), 4.0, 6.6, Vector3(-1, 0, 0))
-	kit.pool(sluice + Vector3(7.2, 0.2, 0), Vector2(13, 27), false)
 	var larder := Vector3(-11.5 * CELL, LOWER, -3.5 * CELL)
 	kit.boss(larder, 12.5, 3.4, Color(0.8, 0.45, 1.0))
 	for a: float in [45.0, 135.0, 225.0, 315.0]:
@@ -274,8 +271,6 @@ func _dress_halls() -> void:
 		Props.hanging(kit.s, LayoutKit.on_ring(larder, 8.0, i * 45.0, LOWER + 12.0), 5.0, 9, 1.2, LayoutKit.WEED)
 	for p: Vector3 in [larder + Vector3(-11, 0, 9), larder + Vector3(9, 0, -11), larder + Vector3(-11, 0, -9)]:
 		kit.lamp(p, VIOLET, 5.0, 19.0)
-	for p: Vector3 in [sluice + Vector3(-11, 0, 9), sluice + Vector3(-11, 0, -9)]:
-		kit.lamp(p, LayoutKit.LAMP, 5.0, 19.0)
 	kit.pool(spot(Vector2i(-1, 9), UPPER + 0.25), Vector2(21, 21), false)
 
 
@@ -441,12 +436,12 @@ func _taken_here(p: Vector2) -> bool:
 		return true
 	if not _mega:
 		return false
-	if p.distance_to(Vector2(TOLL_YARD.x, TOLL_YARD.z)) < 19.0:
+	if p.distance_to(Vector2(TOLL_YARD.x, TOLL_YARD.z)) < 28.0:
 		return true
-	for q: Vector3 in [Vector3(-34, 78, 9), Vector3(-60, 28, 8), Vector3(-44, 14, 8), Vector3(70, -30, 9), Vector3(-40, 60, 8), Vector3(-44, 38, 8)]:
+	for q: Vector3 in [Vector3(-27, 62, 9), Vector3(-31, 42, 8), Vector3(-44, 14, 8)]:
 		if p.distance_to(Vector2(q.x, q.y)) < q.z:
 			return true
-	return p.distance_to(Vector2(HALL_ROOF.x, HALL_ROOF.z)) < 15.0
+	return absf(p.x - HALL_ROOF.x) < 30.0 and absf(p.y - HALL_ROOF.z) < 24.0
 
 
 ## The height of the lowest plank or bridge over this place, or 99.
@@ -491,12 +486,12 @@ func _roof_lines() -> Array[Array]:
 	var west: Array[Vector3] = [Vector3(-17, -6, 80), Vector3(-34, -7, 78), Vector3(-52, -7.5, 66), Vector3(-64, -8, 48), Vector3(-60, -8.5, 28), Vector3(-44, -9, 14)]
 	if _mega:
 		# Round the toll yard, not over it.
-		west = [Vector3(-17, -6, 80), Vector3(-34, -7, 78), Vector3(-40, -7.5, 60), Vector3(-44, -8, 38), Vector3(-44, -9, 14)]
+		west = [Vector3(-17, -6, 80), Vector3(-27, -7.5, 62), Vector3(-31, -8, 42), Vector3(-44, -9, 14)]
 	# East: from the choir over the roofs to the bells.
 	var east: Array[Vector3] = [Vector3(74, -8, -17), Vector3(66, -7.5, -34), Vector3(50, -6.5, -48), Vector3(35, -5, -62)]
 	if _mega:
-		east[1] = Vector3(70, -7.5, -30)
-		east[2] = HALL_ROOF
+		# To Dahan's first roof, over the four of them, and on from the last.
+		east = [Vector3(68.8, -8, -22.2), HALL_ROOF + Vector3(10, 0, 18.3), HALL_ROOF + Vector3(14, 0, 11), HALL_ROOF + Vector3(14, 0, -11), HALL_ROOF + Vector3(-14, 0, -11), HALL_ROOF + Vector3(-14, 0, 11), HALL_ROOF + Vector3(-23.6, 0, 11), Vector3(17.5, -4, -74)]
 	return [west, east]
 
 
@@ -505,39 +500,33 @@ func build_high_ways(mega: bool = false) -> Array[Array]:
 	_mega = mega
 	var ways := _roof_lines()
 	for line: Array[Vector3] in ways:
+		if mega and line == ways[1]:
+			kit.stairs(line[0], line[1], 3.0, 0.3, LayoutKit.WOOD)
+			kit.stairs(line[6], line[7], 3.0, 0.3, LayoutKit.WOOD)
+			continue
 		for i in line.size() - 1:
 			# From roof edge to roof edge.
 			var way := Vector3(line[i + 1].x - line[i].x, 0, line[i + 1].z - line[i].z).normalized()
-			var out := way * (14.0 if line[i] == HALL_ROOF else 4.0) if i > 0 else Vector3.ZERO
-			var back := way * (14.0 if line[i + 1] == HALL_ROOF else 4.0)
+			var out := way * 4.0 if i > 0 else Vector3.ZERO
+			var back := way * 4.0
 			kit.stairs(line[i] + out, line[i + 1] - back, 3.0, 0.3, LayoutKit.WOOD)
 		for i in range(1, line.size()):
-			if line[i] == HALL_ROOF and mega:
-				_market_hall()
-			elif i < line.size() - 1:
+			if i < line.size() - 1:
 				kit.house(Vector3(line[i].x, BED, line[i].z), Vector2(10, 9), 30.0 * i, line[i].y + 0.01)
 			else:
 				kit.deck(line[i] + Vector3(0, 0.01, 0), Vector2(8, 8), 40, 0.6, LayoutKit.WOOD)
-	kit.stairs(Vector3(62.5, -8, 8), Vector3(24.2, -10, 7), 3.6, 0.4, LayoutKit.WOOD)
+	var quay := Vector3(55.6, -8, 9.2) if mega else Vector3(62.5, -8, 8)
+	kit.stairs(quay, Vector3(24.2, -10, 7), 3.6, 0.4, LayoutKit.WOOD)
 	kit.stairs(Vector3(-44, -9, 14), Vector3(-24.8, -10, 4.2), 3.0, 0.3, LayoutKit.WOOD)
-	kit.stairs(Vector3(35, -5, -62), Vector3(17.5, -4, -74), 3.0, 0.3, LayoutKit.WOOD)
+	if not mega:
+		kit.stairs(Vector3(35, -5, -62), Vector3(17.5, -4, -74), 3.0, 0.3, LayoutKit.WOOD)
 	(ways[0] as Array[Vector3]).append(Vector3(-21, -10, 3.7))
 	(ways[1] as Array[Vector3]).append_array([Vector3(17, -4, -74.4), Vector3(8, -4, -77)] as Array[Vector3])
-	var bridge: Array[Vector3] = [Vector3(72, -8, 6), Vector3(62.5, -8, 8), Vector3(24.2, -10, 7), Vector3(19.5, -10, 6)]
+	var bridge: Array[Vector3] = [Vector3(66, -8, 5), quay, Vector3(24.2, -10, 7), Vector3(19.5, -10, 6)]
 	if mega:
 		bridge.reverse()
 	ways.append(bridge)
 	return ways
-
-
-## The rooftop where Dahan fights: a round market hall on pillars, open below.
-func _market_hall() -> void:
-	kit.disc(HALL_ROOF, 14.6, 0.9)
-	for i in 10:
-		var at := LayoutKit.on_ring(HALL_ROOF, 13.0, i * 36.0 + 10.0, street())
-		Props.pillar(kit.s, at, HALL_ROOF.y - street() - 0.8, 0.7, LayoutKit.STONE)
-		Scenery.block_round(kit.root, 0.8, HALL_ROOF.y - street() - 0.9, at)
-	kit.boss(HALL_ROOF, 12.0, 3.0, Color(1.0, 0.55, 0.75))
 
 
 ## The sea over the streets. `out` puts it just under them, ready to rise.
@@ -558,13 +547,6 @@ func flood(out: bool = false) -> Node3D:
 # ------------------------------------------------------------ the living city
 
 const CALM := Color(0.45, 0.8, 1.0)
-
-
-## Nine drowned singers in a half ring.
-func the_nine(c: Vector3) -> void:
-	kit.boss(c, 16.0, 2.6, Color(0.9, 0.9, 0.6))
-	for i in 8:
-		kit.foe(LayoutKit.on_ring(c, 9.0, -100.0 + i * 28.0, c.y), 2.5, Color(0.9, 0.9, 0.6))
 
 
 ## The drowned going about their day: calm blue eyes instead of angry orange ones.

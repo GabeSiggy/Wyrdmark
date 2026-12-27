@@ -13,6 +13,8 @@ const SALTGRAVE := "res://scenes/saltgrave_barrow.tscn"
 const BOG_YARD := "res://scenes/bog_yard.tscn"
 ## Dungeon 2, Wispmire Hollow (specs/wispmire-hollow).
 const WISPMIRE := "res://scenes/wispmire_hollow.tscn"
+## Saltgrave as a mega dungeon (specs/salt-court), first playable version.
+const SALT_COURT := "res://scenes/salt_court.tscn"
 ## The hub town (specs/hub-town): every session starts here and every run ends here.
 const RUNEWICK := "res://scenes/runewick.tscn"
 const CAIRNMOOR := "res://scenes/cairnmoor.tscn"
@@ -418,6 +420,10 @@ func go_to_bog_yard() -> void:
 
 func go_to_wispmire() -> void:
 	change_level(WISPMIRE, 0)
+
+
+func go_to_salt_court() -> void:
+	change_level(SALT_COURT, 0)
 
 
 ## p_mark 0 = Normal, 1+ = that Mark. Picks this week's affixes for the Mark.

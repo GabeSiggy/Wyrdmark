@@ -116,6 +116,12 @@ func _build_portals() -> void:
 	bog.color = Color(0.55, 0.8, 0.45)
 	add_child(bog)
 	bog.position = Vector3(22, 0, 18)
+	var court := Portal.new()
+	court.destination = &"salt_court"
+	court.title = "The Salt Court (test)"
+	court.color = Color(0.35, 0.9, 0.8)
+	add_child(court)
+	court.position = Vector3(-22, 0, 18)
 	var home := Portal.new()
 	home.destination = &"runewick"
 	home.title = "Return to Hawmoor"

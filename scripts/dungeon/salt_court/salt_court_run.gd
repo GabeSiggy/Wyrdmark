@@ -1,0 +1,159 @@
+class_name SaltCourtRun
+extends DungeonRun
+## The Salt Court's run (specs/salt-court/spec.md), first playable version: seven bosses in three parts,
+## the flood after the three in the streets, checkpoints on the way. Loot, tokens and leaving early come later.
+
+## The order the F11 key takes you round in, and the street bosses that hold the dam.
+const ORDER: Array[StringName] = [&"senan", &"morrigh", &"oran", &"brannoc", &"nine", &"dahan", &"hrafnkel"]
+const STREET_BOSSES: Array[StringName] = [&"oran", &"brannoc", &"nine"]
+const HAS_LOOT: Array[StringName] = [&"brannoc", &"morrigh", &"hrafnkel"]
+## How close to a boss room's way in you must be to save there.
+const SAVE_RANGE := 9.0
+
+## Boss id -> where the party stands when it comes in.
+var entries: Dictionary[StringName, Vector3] = {}
+## Boss id -> the boss.
+var by_id: Dictionary[StringName, BossBase] = {}
+var flooded: bool = false
+## Set by the level: raises the sea. True = at once, for the testing key.
+var raise_sea: Callable
+## Set by the level: which part of the dungeon this place is in.
+var area_of: Callable
+## Set by the level: the water's height over the streets, and where you stand up once they are gone.
+var sea_height: Callable
+var high_ground: Vector3
+var _saved_at: StringName = &""
+var _skipped_to: int = -1
+var _drown: float = 0.0
+
+
+func _init() -> void:
+	dungeon_id = &"salt_court"
+	title = "The Salt Court"
+	level_path = Game.SALT_COURT
+	loot_path = "res://data/dungeons/saltgrave/loot.tres"
+	final_boss = &"hrafnkel"
+
+
+## A named part of the dungeon. `checkpoint` is saved the first time you walk in.
+func add_area(area: String, packs: Array, checkpoint_at: Vector3 = Vector3.INF) -> void:
+	var s := add_section(area, 0.0, 0.0, packs)
+	if checkpoint_at != Vector3.INF:
+		s["checkpoint"] = checkpoint_at
+
+
+func add_fight(b: BossBase, room_name: String, way_in: Vector3) -> void:
+	add_section(room_name, 0.0, 0.0, [], b)
+	by_id[b.data.id] = b
+	entries[b.data.id] = way_in
+
+
+func _update_section() -> void:
+	var here: String = area_of.call(player.global_position)
+	for i in sections.size():
+		if sections[i]["name"] != here or i == current_section:
+			continue
+		if sections[i].has("checkpoint") and Net.is_authority():
+			set_checkpoint(sections[i]["checkpoint"])
+			sections[i].erase("checkpoint")
+		current_section = i
+		Game.announce(here, Color(0.85, 0.9, 1.0))
+		return
+
+
+func _run_tick(delta: float) -> void:
+	# Save at a boss's door, so a lost fight starts there again.
+	for id in entries:
+		if id != _saved_at and not by_id[id].is_dead and not by_id[id].is_engaged and (id != &"dahan" or flooded) and player.global_position.distance_to(entries[id]) < SAVE_RANGE:
+			_saved_at = id
+			set_checkpoint(entries[id])
+	if not flooded and STREET_BOSSES.all(func(id: StringName) -> bool: return by_id[id].is_dead):
+		flood(false)
+
+
+func _process(delta: float) -> void:
+	super._process(delta)
+	if player != null and flooded:
+		_deep_water(delta)
+
+
+## The streets under the sea: slow, wet, and you can't hold your breath for long.
+func _deep_water(delta: float) -> void:
+	var at := player.global_position
+	var r := Vector2(at.x, at.z).length()
+	if player.is_dead or at.y > float(sea_height.call()) - 1.2 or at.y < -20.0 or r < 26.0 or r > 114.0:
+		_drown = 0.0
+		return
+	_drown += delta
+	if _drown < 1.0:
+		return
+	_drown -= 1.0
+	player.apply_soaked(15.0)
+	player.auras.apply(&"wading", 1.5)
+	player.lose_health(player.max_health * Game.dungeon_data().deep_water_share, "The sea")
+
+
+func flood(at_once: bool) -> void:
+	flooded = true
+	for s in sections:
+		if s["name"] == "The Streets":
+			for pk: Pack in s["packs"]:
+				pk.skip()
+	raise_sea.call(at_once)
+	Game.announce("THE DAM BREAKS! Get to higher ground!", Color(0.5, 0.85, 1.0))
+	if checkpoint.y < -11.0 and checkpoint.y > -16.0:
+		_saved_at = &""
+		set_checkpoint(high_ground)
+
+
+func _boss_reward(boss: BossBase) -> void:
+	set_checkpoint(entries[boss.data.id])
+	if boss.data.id == final_boss:
+		end_time = now()
+
+
+func _roll_loot(boss: BossBase) -> void:
+	if boss.data.id in HAS_LOOT:
+		super._roll_loot(boss)
+	else:
+		hud.show_loot("[b]%s is beaten![/b]\nNo loot yet: the new bosses get theirs in a later build." % boss.display_name)
+
+
+## F11 goes round the bosses in order and takes the whole party along. Nobody is removed, so you can go
+## round again.
+func skip_section() -> void:
+	if player == null:
+		return
+	if not Net.is_authority():
+		Game.announce("Only the party leader can skip.", Color.ORANGE)
+		return
+	_use_help()
+	for b in bosses:
+		if b.is_engaged and not b.is_dead:
+			b.reset_boss()
+	for k in ORDER.size():
+		var next := (_skipped_to + 1 + k) % ORDER.size()
+		if by_id[ORDER[next]].is_dead:
+			continue
+		_skipped_to = next
+		break
+	var id := ORDER[_skipped_to]
+	if id == &"dahan" and not flooded:
+		flood(true)
+	_saved_at = id
+	set_checkpoint(entries[id])
+	for m in Party.members(get_tree()):
+		_stand_up(m)
+	Game.announce("Skipped to %s" % by_id[id].display_name, Color.ORANGE)
+
+
+func net_state() -> Dictionary:
+	var s := super.net_state()
+	s["flooded"] = flooded
+	return s
+
+
+func apply_net_state(s: Dictionary) -> void:
+	super.apply_net_state(s)
+	if s.get("flooded", false) and not flooded:
+		flood(false)

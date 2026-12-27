@@ -27,6 +27,8 @@ const ISLAND := -10.0
 const RIM := 114.0
 
 var id: String = "both"
+## The real dungeon (scripts/levels/salt_court.gd) builds on this shape and puts its own bosses and packs in.
+var playable: bool = false
 var kit: LayoutKit
 var mixes: LayoutMixes
 var high_tide: bool = false
@@ -65,6 +67,7 @@ func _ready() -> void:
 	has_alleys = id in ["crooked", "mega"]
 	has_roofs = id in ["tide", "mega"]
 	kit = LayoutKit.new(self)
+	kit.real = playable
 	mixes = LayoutMixes.new(kit)
 	var we := Scenery.stage(kit.root, Scenery.mood("saltgrave_cove"))
 	_env = we.environment
@@ -90,6 +93,11 @@ func _ready() -> void:
 	_far_land()
 	kit.commit()
 	_mark_routes(marks)
+	if playable:
+		_start_play()
+		if walk:
+			_walk_all()
+		return
 	player = Player.new()
 	player.name = "Player"
 	player.rescue_below = -80.0
@@ -104,8 +112,13 @@ func _ready() -> void:
 		_chase_all()
 
 
+## Bosses, enemies and the player, in the real dungeon.
+func _start_play() -> void:
+	pass
+
+
 func _process(delta: float) -> void:
-	if _sea != null and flooding:
+	if _sea != null and flooding and not playable:
 		_clock += delta
 		_sea.position.y = lerpf(STREET - 0.6, LayoutMixes.HIGH_WATER, clampf((_clock - 1.0) / 6.0, 0.0, 1.0))
 	var cam := get_viewport().get_camera_3d()
@@ -519,26 +532,27 @@ func _harbour() -> void:
 
 func _choir() -> void:
 	var c := Vector3(78, CHOIR, 0)
-	kit.disc(c, 19.0, 7.5)
-	kit.stairs(Vector3(47, STREET, 0), Vector3(60, CHOIR, 0), 9.0, 2.0)
-	kit.ring(O, 94.0, RIM, -21, 22.5, CHOIR, CHOIR, 7.5)
-	for i in 14:
+	# In the mega dungeon the hall itself is a boss room (NineRoom), 48 metres across.
+	var big := id == "mega"
+	if not big:
+		kit.disc(c, 19.0, 7.5)
+	kit.stairs(Vector3(43 if big else 47, STREET, 0), Vector3(54.2 if big else 60.0, CHOIR, 0), 9.0, 2.0)
+	kit.ring(O, 94.0, RIM, -21, 22.5, CHOIR - (0.02 if big else 0.0), CHOIR - (0.02 if big else 0.0), 7.5)
+	for i in 0 if big else 14:
 		var a := 24.0 + i * 24.0
 		if i in [0, 6, 7, 13]:
 			continue
 		Props.pillar(kit.s, LayoutKit.on_ring(c, 17.8, a, CHOIR), 6.5 if i % 3 != 0 else 3.0, 0.6, LayoutKit.STONE, Color(0, 0, 0, 0), i % 3 == 0)
-	if id == "mega":
-		mixes.the_nine(c)
-	else:
+	if not big:
 		kit.boss(c, 16.0, 3.4, MORRIGH)
-	_pack(LayoutKit.on_ring(O, 104, 14, CHOIR))
-	kit.lamp(c + Vector3(-15, 0, 9), Color(0.8, 0.5, 1.0))
-	kit.lamp(c + Vector3(15, 0, -9), Color(0.8, 0.5, 1.0))
+		kit.lamp(c + Vector3(-15, 0, 9), Color(0.8, 0.5, 1.0))
+		kit.lamp(c + Vector3(15, 0, -9), Color(0.8, 0.5, 1.0))
+	_pack(LayoutKit.on_ring(O, 108, 14, CHOIR))
 	# The rooftop way from the market.
 	kit.house(Vector3(35, STREET - 0.8, 69), Vector2(15, 12), 20, MARKET)
 	kit.house(Vector3(50, STREET - 0.8, 53), Vector2(13, 12), 35, MARKET - 1.0)
 	kit.house(Vector3(65, STREET - 0.8, 35), Vector2(14, 12), 55, MARKET - 1.5)
-	for p: Array in [[Vector3(17.5, MARKET, 75), Vector3(29, MARKET - 0.02, 71)], [Vector3(40, MARKET, 65), Vector3(46, MARKET - 1.0, 57)], [Vector3(54, MARKET - 1.0, 48), Vector3(61, MARKET - 1.5, 39)], [Vector3(68, MARKET - 1.5, 30), Vector3(74, CHOIR, 17.5)]]:
+	for p: Array in [[Vector3(17.5, MARKET, 75), Vector3(29, MARKET - 0.02, 71)], [Vector3(40, MARKET, 65), Vector3(46, MARKET - 1.0, 57)], [Vector3(54, MARKET - 1.0, 48), Vector3(61, MARKET - 1.5, 39)], [Vector3(68, MARKET - 1.5, 30), Vector3(68.8, CHOIR, 22.4) if big else Vector3(74, CHOIR, 17.5)]]:
 		kit.stairs(p[0], p[1], 3.0, 0.3, LayoutKit.WOOD)
 	_pack(Vector3(50, MARKET - 1.0, 53), 2)
 	_spot("Rooftops", Vector3(50, MARKET - 1.0, 53))
@@ -676,7 +690,7 @@ func _city_routes(deep: bool) -> void:
 	main.append_array(ring.call(90, 180, 42, STREET))
 	main.append_array([Vector3(-70, STREET, 0), Vector3(-44, STREET, 0)] as Array[Vector3])
 	main.append_array(ring.call(180, 360, 42, STREET))
-	main.append_array([Vector3(47, STREET, 0), Vector3(61, CHOIR, 0), Vector3(72, CHOIR, 0), Vector3(60, CHOIR, 0), Vector3(46, STREET, 0)] as Array[Vector3])
+	main.append_array([Vector3(42, STREET, 0), Vector3(61, CHOIR, 0), Vector3(72, CHOIR, 0), Vector3(60, CHOIR, 0), Vector3(46, STREET, 0)] as Array[Vector3])
 	main.append_array(ring.call(0, 90, 42, STREET))
 	main.append_array(king)
 	_route("Streets first", true, main)
@@ -690,7 +704,7 @@ func _city_routes(deep: bool) -> void:
 	east.append_array(wall_stair.call(57, 22, CHOIR))
 	east.append_array([LayoutKit.on_ring(O, 104, 8, CHOIR), Vector3(84, CHOIR, 0)] as Array[Vector3])
 	_route("Wall stair to the choir", false, east)
-	_route("Rooftops", false, [Vector3(10, MARKET, 77), Vector3(17, MARKET, 75.2), Vector3(29, MARKET, 71), Vector3(35, MARKET, 69), Vector3(40, MARKET, 65), Vector3(46, MARKET - 1.0, 57), Vector3(50, MARKET - 1.0, 53), Vector3(54, MARKET - 1.0, 48), Vector3(61, MARKET - 1.5, 39), Vector3(65, MARKET - 1.5, 35), Vector3(68, MARKET - 1.5, 30), Vector3(74, CHOIR, 17.5), Vector3(76, CHOIR, 8)] as Array[Vector3])
+	_route("Rooftops", false, [Vector3(10, MARKET, 77), Vector3(17, MARKET, 75.2), Vector3(29, MARKET, 71), Vector3(35, MARKET, 69), Vector3(40, MARKET, 65), Vector3(46, MARKET - 1.0, 57), Vector3(50, MARKET - 1.0, 53), Vector3(54, MARKET - 1.0, 48), Vector3(61, MARKET - 1.5, 39), Vector3(65, MARKET - 1.5, 35), Vector3(68, MARKET - 1.5, 30), Vector3(68.8, CHOIR, 22) if id == "mega" else Vector3(74, CHOIR, 17.5), Vector3(74, CHOIR, 16)] as Array[Vector3])
 	if not has_alleys:
 		_route("Back lanes", false, [Vector3(-10, MARKET, 77), Vector3(-17, MARKET, 77.2), Vector3(-36, STREET, 70), Vector3(-54, STREET, 58), Vector3(-66, STREET, 34), Vector3(-73, STREET, 14), Vector3(-76, STREET, 4)] as Array[Vector3])
 	_route("Up to the bells", false, [Vector3(0, STREET, -42), Vector3(0, STREET, -47), Vector3(0, BELLS, -71), Vector3(0, BELLS, -89), Vector3(0, WALL, -108), Vector3(0, WALL, -117)] as Array[Vector3])
@@ -784,7 +798,8 @@ func _mega_routes() -> void:
 	routes.clear()
 	# Part 1.
 	var one: Array[Vector3] = [Vector3(0, 0, 166), Vector3(7, 0, 163), Vector3(7, u, 117)]
-	one.append_array(c.call([[1, 12], [0, 12], [0, 9], [-1, 9], [-1, 5], [8, 5], [8, -3], [12, -3], [12, -4]], u))
+	one.append_array(c.call([[1, 12], [0, 12], [0, 9], [-1, 9], [-1, 5], [8, 5], [8, -3], [17, -3]], u))
+	one.append(Vector3(128, u, -21))
 	_route("1 Beach to the Drainwarden", true, one)
 	var larder: Array[Vector3] = c.call([[-1, 5], [-3, 5]], u)
 	larder.append_array(c.call([[-7, 5], [-8, 5], [-8, -3], [-11, -3]], l))
@@ -802,8 +817,7 @@ func _mega_routes() -> void:
 	var toll := LayoutMixes.TOLL_YARD
 	_route("2 Alleys to the toll yard", true, mixes.way_through(LayoutKit.on_ring(O, 48, 118, STREET), toll))
 	_route("2 Toll yard to the harbour", true, mixes.way_through(toll, Vector3(-66, STREET, 18)))
-	_route("2 Ring street, harbour to choir", true, [Vector3(-70, STREET, 0), Vector3(-44, STREET, 0), LayoutKit.on_ring(O, 42, 215, STREET), LayoutKit.on_ring(O, 42, 250, STREET), LayoutKit.on_ring(O, 42, 290, STREET), LayoutKit.on_ring(O, 42, 325, STREET), Vector3(47, STREET, 0), Vector3(61, CHOIR, 0), Vector3(72, CHOIR, 0)] as Array[Vector3])
-	_route("2 South-east alleys", false, mixes.way_through(LayoutKit.on_ring(O, 46, 335, STREET), LayoutKit.on_ring(O, 46, 300, STREET)))
+	_route("2 Ring street, harbour to choir", true, [Vector3(-70, STREET, 0), Vector3(-44, STREET, 0), LayoutKit.on_ring(O, 42, 215, STREET), LayoutKit.on_ring(O, 42, 250, STREET), LayoutKit.on_ring(O, 42, 290, STREET), LayoutKit.on_ring(O, 42, 325, STREET), Vector3(42, STREET, 0), Vector3(61, CHOIR, 0), Vector3(72, CHOIR, 0)] as Array[Vector3])
 	_route("2 Harbour to the chapel", false, mixes.way_through(Vector3(-66, STREET, -18), LayoutKit.on_ring(O, 46, 222, STREET)))
 	# Part 3: up from the streets, then roof to roof.
 	kit.stairs(Vector3(-64, STREET, 11), Vector3(-49, -9, 14), 4.0, 0.4, LayoutKit.WOOD)
@@ -813,7 +827,8 @@ func _mega_routes() -> void:
 	var ways := mixes.build_high_ways(true)
 	for i in ways.size():
 		_route(names[i], true, ways[i])
-	mixes.townsfolk()
+	if not playable:
+		mixes.townsfolk()
 	for p: Array in [[8, 3, u], [2, 5, u], [3, -6, u], [-5, -9, u], [-1, 9, u], [-8, 2, l], [-8, -5, l], [0, 12, u]]:
 		_pack(LayoutMixes.spot(Vector2i(p[0], p[1]), p[2]))
 	_spot("Undercity", LayoutMixes.spot(Vector2i(8, 5), u))
@@ -842,7 +857,15 @@ func _walk_all() -> void:
 	Engine.max_physics_steps_per_frame = 64
 	var bad := 0
 	var total := 0.0
-	for r in routes:
+	# --part=2/4 walks a quarter of them, so four runs side by side finish sooner.
+	var part := PackedStringArray(["1", "1"])
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--part="):
+			part = arg.trim_prefix("--part=").split("/")
+	for n in routes.size():
+		if n % int(part[1]) != int(part[0]) - 1:
+			continue
+		var r := routes[n]
 		var pts: Array[Vector3] = r["points"]
 		player.global_position = pts[0] + Vector3(0, 0.4, 0)
 		player.velocity = Vector3.ZERO
@@ -857,7 +880,7 @@ func _walk_all() -> void:
 		Input.action_release(&"move_forward")
 		total += length
 		bad += 0 if stuck == "" else 1
-		print("%s %-28s %4d m, %3d s on foot %s" % ["ok  " if stuck == "" else "FAIL", r["name"], length, length / Player.SPEED, stuck])
+		printerr("%s %-28s %4d m, %3d s on foot %s" % ["ok  " if stuck == "" else "FAIL", r["name"], length, length / Player.SPEED, stuck])
 	print("%s: %d packs, %d m of paths, %d routes, %d failed" % [id, packs, total, routes.size(), bad])
 	print("FLOORS " + JSON.stringify(kit.floors))
 	print("BELOW " + JSON.stringify(mixes.below))

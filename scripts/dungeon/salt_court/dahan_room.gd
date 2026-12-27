@@ -24,6 +24,17 @@ const FOAM := Color(0.75, 0.95, 1.0)
 const RAFT_WAY: Array[Vector2] = [Vector2(28, 11), Vector2(28, -11), Vector2(16, -22), Vector2(-16, -22), Vector2(-28, -11), Vector2(-28, 11)]
 const RAFT_STOP: Array[int] = [0, 1, 4, 5]
 
+## False until the sea is in: before that there are streets below, and Dahan isn't there yet.
+var sea_is_in: bool = true:
+	set(on):
+		sea_is_in = on
+		if boss != null:
+			boss.visible = on
+			boss.collision_layer = EnemyBase.LAYER_ENEMY if on else 0
+			boss.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+		if _raft != null:
+			_raft.visible = on
+
 var _decks: Array[AnimatableBody3D] = []
 ## Loose slates along the rim of each roof: they lift before it goes.
 var _slates: Array[Node3D] = []
@@ -125,10 +136,10 @@ func _physics_process(delta: float) -> void:
 		return
 	_move_roofs()
 	var me := Net.local_player()
-	if me == null:
+	if me == null or not sea_is_in:
 		return
 	var p := to_local(me.global_position)
-	if p.y < SEA + 0.2 and p.y > SEA - 12.0 and absf(p.x) < size.x * 0.5 + 8.0 and absf(p.z) < size.y * 0.5 + 8.0:
+	if p.y < SEA + 0.2 and p.y > SEA - 5.0 and absf(p.x) < size.x * 0.5 and absf(p.z) < size.y * 0.5:
 		fall_in(me)
 
 

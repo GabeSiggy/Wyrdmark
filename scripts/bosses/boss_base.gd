@@ -9,6 +9,9 @@ signal defeated(boss: BossBase)
 signal event(name: StringName, info: Dictionary)
 
 var data: BossData
+## Metres up or down that still count as the same room.
+const SAME_FLOOR := 5.0
+
 var arena_center: Vector3
 var arena_radius: float = 20.0
 ## Doorways sealed by rune walls when the fight starts: centre of each gap and its width.
@@ -275,7 +278,8 @@ func _process(delta: float) -> void:
 		return
 	if not is_engaged:
 		for m in Party.alive(get_tree()):
-			if _flat(m.global_position, arena_center) <= arena_radius * 0.75:
+			# Not someone on a floor above or below (the Salt Court has five).
+			if absf(m.global_position.y - arena_center.y) < SAME_FLOOR and _flat(m.global_position, arena_center) <= arena_radius * 0.75:
 				engage()
 				break
 		return
