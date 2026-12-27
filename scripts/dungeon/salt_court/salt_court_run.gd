@@ -127,6 +127,14 @@ func _skipped_name() -> String:
 	return ""
 
 
+## F5 opens the choice of starts instead of going to the next one.
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"debug_next_start"):
+		StartWindow.show_in(get_tree())
+	elif event.is_action_pressed(&"debug_skip"):
+		skip_section()
+
+
 ## F11 goes round the bosses in order and takes the whole party along. Nobody is removed, so you can go
 ## round again.
 func skip_section() -> void:

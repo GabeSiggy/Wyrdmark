@@ -28,6 +28,8 @@ var player_class: StringName = &"stormcaller"
 
 ## 1 to 3. Solo it stays 1; online, Net sets it to the number of players (spec N3).
 var party_size: int = 1
+## Playtesting alone: enemy groups come as big as for this many players (0 = as many as you are).
+var pretend_party: int = 0
 ## The Mark of this run (mark ladder spec): 0 = Normal, 1 to 10 = Mark 1 to Mark 10. Replaces Hard mode.
 var mark: int = 0
 ## The Mark picked at the Training Yard's Mark Stone (saved).
@@ -431,6 +433,11 @@ func go_to_dungeon(p_mark: int) -> void:
 	change_level(SALTGRAVE, clampi(p_mark, 0, ladder.max_mark))
 
 
+## How many players the enemy groups are made for. Health and damage always follow the real party.
+func group_size() -> int:
+	return pretend_party if pretend_party > 0 and not Net.is_online() else party_size
+
+
 ## The one way to change scene (online co-op spec N8). Offline it just loads the scene. On the
 ## party leader (host) every friend loads it too, at the same Mark and affixes. A friend can only
 ## reload the scene they are already in (class stones do that); anything else is the leader's call.
@@ -447,6 +454,8 @@ func change_level(path: String, p_mark: int = -1, start: StringName = &"") -> bo
 	if p_mark >= 0:
 		mark = p_mark
 		active_affixes = _forced_affixes.duplicate() if not _forced_affixes.is_empty() else ladder.affixes_for(mark, current_week())
+	if path != SALT_COURT:
+		pretend_party = 0
 	level_seed = randi()
 	forced_start = start if start != &"" else _command_line_start
 	Net.broadcast_level(path)

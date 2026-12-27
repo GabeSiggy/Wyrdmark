@@ -192,10 +192,15 @@ func _beach(z0: float, z1: float) -> void:
 		CourtProps.coral(s, Vector3(s.rng.randf_range(-20, -15), 0, s.rng.randf_range(z0 + 4, z1 - 4)), s.rng.randf_range(0.6, 1.3), Color(0.5, 0.16, 0.17) if i % 2 == 0 else Color(0.4, 0.26, 0.45))
 	Props.rocks(s, Vector3(19, 0, z0 + 8), 1.6, 5)
 	Props.rocks(s, Vector3(-18, 0, z0 + 6), 1.4, 5)
+	_beach_edge(z0, z1)
+	_spot("Wreckers' Cove", Vector3(0, 0, (z0 + z1) * 0.5))
+
+
+## Unseen walls round the beach.
+func _beach_edge(z0: float, z1: float) -> void:
 	for side: float in [-1.0, 1.0]:
 		Scenery.block(kit.root, Vector3(1, 4, z1 - z0), Vector3(side * 20.5, 2, (z0 + z1) * 0.5))
 	Scenery.block(kit.root, Vector3(40, 4, 1), Vector3(0, 2, z1 + 0.5))
-	_spot("Wreckers' Cove", Vector3(0, 0, (z0 + z1) * 0.5))
 
 
 ## ChatGPT's bronze bell, by its middle.

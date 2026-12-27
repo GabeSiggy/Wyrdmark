@@ -52,7 +52,9 @@ static func place(parent: Node, p_name: String, at: Vector3, p_core: Array[Strin
 ## part of an area's clear (gates don't wait for them).
 static func place_patrol(parent: Node, p_name: String, points: Array[Vector3], members_: Array[StringName]) -> Pack:
 	var p := place(parent, p_name, points[0], members_)
-	p.patrol_points = points
+	# Points are seen from the parent, like every other place in a level.
+	for i in points.size():
+		p.patrol_points.append(_seen_from(parent, points[i]))
 	p.start_patrol_at_random_point()
 	return p
 
@@ -70,7 +72,7 @@ func _ready() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([Game.level_seed, get_tree().get_nodes_in_group(&"packs").size()])
 	var base: Array[StringName] = core.duplicate()
-	for i in clampi(Game.party_size - 1, 0, extras.size()):
+	for i in clampi(Game.group_size() - 1, 0, extras.size()):
 		base.append(extras[i])
 	# D34: members may swap for another enemy of their family, so pulls differ run to run.
 	var ids := base
@@ -117,8 +119,16 @@ func _process(delta: float) -> void:
 
 
 func live_in(p_room: Rect2, p_doorways: Array[Vector3]) -> void:
-	room = p_room
-	doorways = p_doorways
+	var shift := _seen_from(get_parent(), Vector3.ZERO)
+	room = Rect2(p_room.position + Vector2(shift.x, shift.z), p_room.size)
+	doorways.clear()
+	for door in p_doorways:
+		doorways.append(door + shift)
+
+
+## A place given from the parent's middle, in the world. Parents are moved, never turned.
+static func _seen_from(parent: Node, at: Vector3) -> Vector3:
+	return at + (parent as Node3D).global_position if parent is Node3D else at
 
 
 ## Where a member at `from` should walk to reach `goal`: the best doorway if the room's wall is

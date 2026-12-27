@@ -21,10 +21,15 @@ const CREWS := {
 	"The King's Well": [[&"runeward_sentinel", &"barrow_wight"], [&"wight_keener", &"barrow_skeleton"]],
 	"": [[&"ebbwalker_raider", &"ebbwalker_harpooner"], [&"ebbwalker_raider", &"ebbwalker_tidecaller"], [&"runeward_sentinel", &"ebbwalker_harpooner"]],
 }
-const MORE: Array[StringName] = [&"ebbwalker_raider", &"barrow_skeleton", &"ebbwalker_tidecaller"]
+const MORE: Array[StringName] = [&"ebbwalker_raider", &"barrow_skeleton", &"ebbwalker_tidecaller", &"barrow_wight"]
+## The old starts were built for a beach that ends at z = 4. Here it ends at z = 172.
+const WAY_IN := Vector3(0, 0, 168)
 
 var run: SaltCourtRun
 var hud: Hud
+## The start this run picked (D40), standing at WAY_IN.
+var starts: SaltgraveStarts
+var _way_in: Node3D
 var rooms: Dictionary[StringName, BossRoom] = {}
 var _pack_spots: Array[Vector3] = []
 
@@ -39,16 +44,50 @@ func _pack(at: Vector3, _count: int = 3) -> void:
 	_pack_spots.append(at)
 
 
-func _start_play() -> void:
+func _ready() -> void:
+	# The run picks the start, and the beach needs to know which side to leave open.
 	run = SaltCourtRun.new()
 	run.name = "DungeonRun"
 	add_child(run)
+	super._ready()
+
+
+## The beach is open towards the start.
+func _beach_edge(z0: float, z1: float) -> void:
+	_way_in = Node3D.new()
+	_way_in.name = "WayIn"
+	_way_in.position = WAY_IN
+	add_child(_way_in)
+	starts = SaltgraveStarts.new(_way_in, run)
+	var k := kit.root
+	Scenery.block(k, Vector3(1, 4, z1 - z0), Vector3(-20.5, 2, (z0 + z1) * 0.5))
+	var mouth := SaltgraveStarts.CAVE_MOUTH_Z + Vector2.ONE * WAY_IN.z
+	if starts.id == &"cave":
+		Scenery.block(k, Vector3(1, 6, z1 - mouth.x), Vector3(20.5, 3, (z1 + mouth.x) * 0.5))
+		Scenery.block(k, Vector3(1, 6, mouth.y - z0), Vector3(20.5, 3, (mouth.y + z0) * 0.5))
+	else:
+		Scenery.block(k, Vector3(1, 4, z1 - z0), Vector3(20.5, 2, (z0 + z1) * 0.5))
+	if SaltgraveStarts.from_the_south(starts.id):
+		var side := (40.0 - SaltgraveStarts.SOUTH_GAP) * 0.5
+		for f: float in [-1.0, 1.0]:
+			Scenery.block(k, Vector3(side, 5, 1), Vector3(f * (20.0 - side * 0.5), 2.5, z1 + 0.5))
+	else:
+		Scenery.block(k, Vector3(40, 4, 1), Vector3(0, 2, z1 + 0.5))
+
+
+func _start_play() -> void:
 	run.area_of = area_at
 	run.sea_height = func() -> float: return _sea.position.y
 	run.raise_sea = _raise_sea
 	run.high_ground = Vector3(-44, -8.8, 14)
+	starts.build()
+	SaltgraveScenery.new().build_way_in(_way_in, starts.id)
+	for s in run.sections:
+		s["way_in"] = true
+		if s.has("checkpoint"):
+			s["checkpoint"] += WAY_IN
 	_rooms()
-	WalkMap.make(self)
+	_walk_map()
 	_old_bosses()
 	_packs()
 	player = Player.new()
@@ -56,14 +95,27 @@ func _start_play() -> void:
 	player.rescue_below = -80.0
 	add_child(player)
 	var arrive: Array[Vector3] = []
-	for x: float in [0.0, 2.0, -2.0, 4.0, -4.0]:
-		arrive.append(Vector3(x, 0.3, 166))
+	for at in starts.spawn_points():
+		arrive.append(at + WAY_IN)
 	Net.setup_level(self, player, arrive)
 	hud = Hud.new()
 	add_child(hud)
 	hud.bind(player, false)
 	run.bind(player, hud)
-	Game.announce("The Salt Court, test version. F11 takes you to the next boss. (H shows controls)", Color(0.8, 0.9, 1.0))
+	Game.announce("%s. %s\nF5 picks another start, F11 goes to the next boss." % [run.start["name"], run.start["line"]], Color(0.8, 0.9, 1.0))
+
+
+## Locked gates open later, so enemies may plan a way through them.
+func _walk_map() -> void:
+	var shut: Array[StaticBody3D] = []
+	for gate_id: String in run.gates:
+		for body: StaticBody3D in (run.gates[gate_id] as Node).find_children("*", "StaticBody3D", true, false):
+			if body.collision_layer != 0:
+				shut.append(body)
+				body.collision_layer = 0
+	WalkMap.make(self)
+	for body in shut:
+		body.collision_layer = EnemyBase.LAYER_WORLD
 
 
 # ---------------------------------------------------------------- bosses
@@ -176,6 +228,7 @@ func _packs() -> void:
 			by_area[area] = []
 		by_area[area].append(pack)
 	var saves: Dictionary[String, Vector3] = {
+		"Wreckers' Cove": Vector3(0, 0, 166) if starts.id != &"cave" else Vector3(17, 0, 133),
 		"The Drains": LayoutMixes.spot(Vector2i(1, 15), U), "The Lower Drains": LayoutMixes.spot(Vector2i(-7, 5), LOW),
 		"The King's Well": Vector3.INF, "The Streets": Vector3(0, STREET, 44), "The Sea Wall": Vector3(0, WALL, 117)}
 	for area: String in ["Wreckers' Cove", "The Sea Wall", "The Drains", "The Lower Drains", "The King's Well", "The Streets", "The Rooftops", "The King's Island"]:
@@ -184,6 +237,11 @@ func _packs() -> void:
 
 ## The name of the part of the dungeon this place is in.
 func area_at(at: Vector3) -> String:
+	if at.y > -3.0 and (at.z > 172.0 or (at.x > 20.5 and at.z > 122.0)):
+		for s in run.sections:
+			var z := at.z - WAY_IN.z
+			if s.get("way_in", false) and z <= s["z_start"] and z > s["z_end"] and at.x > s["x_from"]:
+				return s["name"]
 	for boss_id in rooms:
 		if rooms[boss_id].holds(at) and (boss_id != &"dahan" or at.y > -9.0):
 			return _room_name(boss_id)

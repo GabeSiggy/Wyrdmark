@@ -77,7 +77,7 @@ func interact(_player: Player) -> void:
 		&"wispmire":
 			Game.go_to_wispmire()
 		&"salt_court":
-			Game.go_to_salt_court()
+			StartWindow.show_in(get_tree())
 		&"cairnmoor":
 			Game.go_to_zone()
 		&"runewick":
