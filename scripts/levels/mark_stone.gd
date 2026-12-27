@@ -1,15 +1,15 @@
 class_name MarkStone
 extends Interactable
 ## The Mark Stone (mark ladder spec L1): press E to pick the Mark for the dungeon portal beside it.
-## Each press goes up by 1, wrapping from the highest unlocked Mark back to Mark 1, or to Normal at a
-## dungeon's entrance in Hawmoor (hub-town H27).
+## Each press goes up by 1, wrapping from the highest unlocked Mark back to Mark 1, or to Normal where
+## the stone offers that too, as in Hawmoor (hub-town H27).
 
 ## The portal this stone sets the Mark for. Its title is rewritten on each pick.
 var portal: Portal = null
-## The entrance this stone belongs to, when it stands in Hawmoor.
-var gate: DungeonGate = null
+## True where the portal also leads to Normal.
+var with_normal: bool = false
 var dungeon_id: StringName = &"saltgrave"
-var dungeon_title: String = "Saltgrave Barrow"
+var dungeon_title: String = Portal.OLD_BARROW
 var _label: Label3D
 
 
@@ -38,7 +38,7 @@ func _ready() -> void:
 
 
 func current_prompt(_player: Player) -> String:
-	if gate == null:
+	if not with_normal:
 		return "Pick Mark (now Mark %d of %d unlocked)" % [Game.portal_mark(), Game.unlocked_mark(dungeon_id)]
 	if Net.is_client():
 		return "%s: the party leader picks the difficulty" % MarkLadder.title(Game.shown_mark())
@@ -49,14 +49,14 @@ func interact(_player: Player) -> void:
 	if Net.is_client():
 		Game.announce("Only the party leader picks the difficulty.", Color(1.0, 0.6, 0.4))
 		return
-	if gate != null:
+	if with_normal:
 		Game.pick_difficulty(MarkLadder.next_mark(Game.shown_mark(), Game.unlocked_mark(dungeon_id), true))
 	else:
 		Game.picked_mark = MarkLadder.next_mark(Game.portal_mark(), Game.unlocked_mark(dungeon_id))
 	Net.send_picked_mark()
 	Game.save_progress()
 	refresh()
-	if gate != null and Game.normal_picked:
+	if with_normal and Game.normal_picked:
 		Game.announce("%s, Normal: the easiest way in." % dungeon_title, Color(0.6, 0.9, 1.0))
 		return
 	var affixes := Game.ladder.affixes_for(Game.picked_mark, Game.current_week())
@@ -69,10 +69,9 @@ func interact(_player: Player) -> void:
 
 
 func refresh() -> void:
-	if gate != null:
-		_label.text = "Mark Stone\n%s" % MarkLadder.title(Game.shown_mark())
-		gate.show_mark(Game.shown_mark())
-		return
-	_label.text = "Mark Stone\nMark %d" % Game.portal_mark()
-	if portal != null:
-		portal.set_title("%s (Mark %d)" % [dungeon_title, Game.portal_mark()])
+	var mark := Game.shown_mark() if with_normal else Game.portal_mark()
+	_label.text = "Mark Stone\n%s" % MarkLadder.title(mark)
+	if portal is DungeonGate:
+		(portal as DungeonGate).show_mark(mark)
+	elif portal != null:
+		portal.set_title("%s (%s)" % [dungeon_title, MarkLadder.title(mark)])

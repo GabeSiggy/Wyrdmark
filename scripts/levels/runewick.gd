@@ -26,6 +26,9 @@ const PORTALS_SPLIT_AT := 20.0
 const PORTAL_ICONS := {&"saltgrave": &"saltgrave", &"wispmire": &"wispmire",
 	&"salt_court": &"salt_court", &"cairnmoor": &"cairnmoor", &"training_yard": &"training_yard"}
 
+## Where the old, straight Saltgrave stands: off the street, so nobody walks in by mistake (H30).
+const OLD_BARROW_AT := Vector3(18.5, 0, -20.5)
+
 
 func _ready() -> void:
 	RunewickScenery.new().build(self, HOUSES)
@@ -139,22 +142,23 @@ func _build_houses() -> void:
 			Scenery.block_round(self, room[1], room[2], (h[0] as Vector3) + (room[0] as Vector3).rotated(Vector3.UP, deg_to_rad(h[1])))
 
 
-## One entrance for each dungeon (H5, H26): Saltgrave's bell ends the street, Wispmire's ferry lies on
-## its pond to the right, and the way to Cairnmoor is on the left.
+## One entrance for each dungeon (H5, H26): the Salt Court's bell ends the street (H30), Wispmire's ferry
+## lies on its pond to the right, and the way to Cairnmoor is on the left.
 func _build_crossings() -> void:
 	_area_name("THE CROSSINGS", Vector3(-6.2, 5.4, -21.5), 48)
 	for p: Vector3 in RunewickScenery.MOOR_STONES:
 		Scenery.block_round(self, 0.6, 3.2, p)
-	var bell := _gate(&"saltgrave", "Saltgrave Barrow", RunewickScenery.BELL, true)
-	# The Mark Stone picks the difficulty the bell leads to (H27, mark ladder spec L1).
-	var stone := MarkStone.new()
-	stone.gate = bell
-	add_child(stone)
-	stone.position = RunewickScenery.BELL + Vector3(-5.2, 0, 6.0)
-	# Wispmire has no Marks yet, so its boat stays calm (H28).
+	# Neither dungeon has Marks yet, so both entrances stay calm (H28).
+	_gate(&"salt_court", Portal.CITY, RunewickScenery.BELL, false)
 	_gate(&"wispmire", "Wispmire Hollow (Normal)", RunewickScenery.FERRY, false)
+	# The old, straight Saltgrave stands off to the side. Its stone picks the difficulty (H27, mark ladder L1).
+	var old := _portal(&"saltgrave", Portal.OLD_BARROW, Color(0.4, 0.8, 1.0), OLD_BARROW_AT)
+	var stone := MarkStone.new()
+	stone.portal = old
+	stone.with_normal = true
+	add_child(stone)
+	stone.position = OLD_BARROW_AT + Vector3(3.6, 0, 2.4)
 	_portal(&"cairnmoor", "Cairnmoor", Color(0.75, 0.7, 0.45), RunewickScenery.MOOR, "res://scenes/cairnmoor.tscn", "not open yet")
-	_portal(&"salt_court", "The Salt Court (test)", Color(0.35, 0.9, 0.8), Vector3(18.5, 0, -20.5))
 	_portal(&"training_yard", "Training Yard", Color(0.85, 0.85, 0.6), Vector3(-14, 0, -12))
 
 

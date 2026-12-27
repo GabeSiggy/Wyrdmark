@@ -90,8 +90,8 @@ func refresh() -> void:
 		["Cairnmoor", false, _travel.bind(Game.CAIRNMOOR)],
 	], leader)
 	_row(_right, [
-		["Saltgrave Barrow", false, _travel.bind(Game.SALTGRAVE)],
-		["Salt Court: pick a start and party size", false, _pick_start],
+		["The Salt Court (the drowned city): pick a start", false, _pick_start],
+		[Portal.OLD_BARROW, false, _travel.bind(Game.SALTGRAVE)],
 	], leader)
 	_row(_right, [["Load this place again", false, func() -> void: _travel(Net.current_scene_path(), Game.forced_start)]], leader)
 

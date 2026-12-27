@@ -46,18 +46,19 @@ The Training Yard stays as a separate practice scene (tide pool, sparring partne
 
 ### Dungeon portals
 
-- **H5 Entrances.** GIVEN a player stands at an entrance or portal, WHEN they press E, THEN it loads that place: Saltgrave Barrow at the chosen difficulty, Wispmire Hollow, Cairnmoor or the Training Yard.
+- **H5 Entrances.** GIVEN a player stands at an entrance or portal, WHEN they press E, THEN it loads that place: the Salt Court, the old Saltgrave Barrow at the chosen difficulty, Wispmire Hollow, Cairnmoor or the Training Yard.
+- **H30 The city first.** GIVEN Hawmoor, THEN the bell at the end of the street leads to "The Salt Court: the drowned city". The old, straight Saltgrave is a plain portal off to the side, is called "Old Saltgrave Barrow" everywhere, and tells you on arrival where the city is. (Gabriel, 2026-12-27: a playtest ended up in the old dungeon by accident. The old one stays until the city has loot and Marks: [Guess])
 - **H6 Closed portal.** GIVEN a dungeon whose scene doesn't exist yet, WHEN a player presses E at its portal, THEN nothing loads and the prompt says it is not open yet.
 - **H7 Leader picks.** GIVEN a party of 2 or 3, WHEN anyone presses E at a dungeon portal, THEN only the leader's choice takes the party in (D1 in the Saltgrave spec). Until co-op lands, the solo player is the leader. \[Guess\]
 
 ### Entrances that show the danger
 
-Gabriel picked these two on December 26 (`art/proposals/picks.md`, picks 3 and 4): the drowned bell for Saltgrave, and the last ferry, with no portal, for Wispmire. A harder run has to show on the entrance.
+Gabriel picked these two on December 26 (`art/proposals/picks.md`, picks 3 and 4): the drowned bell for Saltgrave (now the Salt Court, H30), and the last ferry, with no portal, for Wispmire. A harder run has to show on the entrance.
 
-- **H26 One entrance for each dungeon.** GIVEN Hawmoor, THEN Saltgrave has one entrance for every difficulty: wet steps that lead down under a cracked bronze bell. Wispmire's is a boardwalk to an empty boat with a lantern. Neither has a swirl of light. Players can't fall down the steps or into the pond.
-- **H27 Pick the difficulty there.** GIVEN the Mark Stone beside the bell, WHEN the player presses E, THEN the choice goes from Normal to Mark 1, up to the highest unlocked Mark, and back to Normal. The entrance's name says which one is chosen, and going in starts that one. The choice is saved. Normal keeps the last Mark for the red portals in the yard and on the moor. Picking never starts a run (ChatGPT's notes, `art/hawmoor-difficulty`).
-- **H28 The entrance looks as hard as it is.** GIVEN a chosen difficulty, THEN the entrance has one of four looks: Normal, Mark 1 to 3, Mark 4 to 6, Mark 7 to 10 (data, [Guess]). Each look adds to the one before. Shape and movement change, not only colour, so colour-blind players see it too. Wispmire has the same four looks, but stays on Normal until it has Marks.
-- **H29 The party sees the same.** GIVEN a party in town, WHEN the leader changes the difficulty, THEN every friend's entrance changes too, also for a friend who arrives later. A friend who presses E at the stone is told that the leader picks.
+- **H26 One entrance for each dungeon.** GIVEN Hawmoor, THEN the Salt Court's entrance is wet steps that lead down under a cracked bronze bell. Wispmire's is a boardwalk to an empty boat with a lantern. Neither has a swirl of light. Players can't fall down the steps or into the pond.
+- **H27 Pick the difficulty there.** GIVEN the Mark Stone beside the old Saltgrave Barrow's portal, WHEN the player presses E, THEN the choice goes from Normal to Mark 1, up to the highest unlocked Mark, and back to Normal. The portal's name says which one is chosen, and going in starts that one. The choice is saved. Normal keeps the last Mark for the red portals in the yard and on the moor. Picking never starts a run (ChatGPT's notes, `art/hawmoor-difficulty`).
+- **H28 The entrance looks as hard as it is.** GIVEN a chosen difficulty, THEN the entrance has one of four looks: Normal, Mark 1 to 3, Mark 4 to 6, Mark 7 to 10 (data, [Guess]). Each look adds to the one before. Shape and movement change, not only colour, so colour-blind players see it too. The bell and the ferry both have these looks, but stay on Normal until the Salt Court and Wispmire have Marks. Then the Mark Stone moves to the bell.
+- **H29 The party sees the same.** GIVEN a party in town, WHEN the leader changes the difficulty, THEN the portal's name changes for every friend too, also for a friend who arrives later. A friend who presses E at the stone is told that the leader picks.
 
 ### Vendors and gold
 

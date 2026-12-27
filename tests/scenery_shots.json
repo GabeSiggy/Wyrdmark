@@ -7,6 +7,7 @@
   {"name": "hub_market", "from": [13, 3.2, 5], "to": [20, 1.6, -5]},
   {"name": "hub_workshop", "from": [-14.5, 2.8, 2.6], "to": [-19, 1.6, -6]},
   {"name": "hub_portals", "from": [0, 3.4, -14.5], "to": [0, 2.6, -29]},
+  {"name": "hub_old_barrow", "from": [17.0, 3.0, -12.6], "to": [19.5, 1.8, -21]},
   {"name": "hub_bell", "from": [1.6, 2.6, -20.5], "to": [-0.3, 3.4, -32]},
   {"name": "hub_ferry", "from": [7.4, 2.8, -18.2], "to": [12, 1.2, -32]},
   {"name": "hub_crossings_above", "from": [-2, 17, -10], "to": [2, 0, -30]},

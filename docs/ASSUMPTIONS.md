@@ -394,8 +394,8 @@ These replace the slot parts of A160 and A169.
 | A219 | Placing an ability plays a quiet stone tap with a rune ringing. It uses the sound volume slider like every other sound. | `data/tuning/feel_tuning.tres` (`ui_volume_db`), `tools/make_sounds.py` | New |
 | A330 | Passive icons show their picture a bit smaller (1.3) and spenders slightly smaller (1.08), because their outlines cut off more of the corners. | `data/ui/ability_art.tres` (`picture_fit`) | New |
 | A331 | Painted icons keep the job outline and the school-coloured edge, so you can still tell a builder from a guard at a glance. | `scripts/ui/ability_icon.gd` | New |
-| A393 | Hawmoor's Portal Circle is now the Crossings: the drowned bell ends the street, the ferry's pond is on the right, Cairnmoor's portal on the left. The bell's stone also offers Normal. Everyone starts on Normal, and the last Mark is remembered while Normal is picked. | `scripts/levels/runewick.gd`, `mark_stone.gd` | New |
-| A394 | An entrance has four looks: Normal, Mark 1 to 3, 4 to 6 and 7 to 10. The bell gains skulls and coral thorns, then chains, then drowned hands, and swings harder. The ferry gains skulls, giant ribs, then a stag's skull and hands. Wispmire's ferry stays calm until that dungeon has Marks. | `data/difficulty/marks.tres` `gate_look_marks`, `scripts/scenery/gate_props.gd` | New |
+| A393 | Hawmoor's Portal Circle is now the Crossings: the drowned bell ends the street, the ferry's pond is on the right, Cairnmoor's portal on the left. The bell leads to the Salt Court; the old Saltgrave has a plain portal past the pond, and its stone also offers Normal. Everyone starts on Normal, and the last Mark is remembered while Normal is picked. | `scripts/levels/runewick.gd`, `mark_stone.gd` | New |
+| A394 | An entrance has four looks: Normal, Mark 1 to 3, 4 to 6 and 7 to 10. The bell gains skulls and coral thorns, then chains, then drowned hands, and swings harder. The ferry gains skulls, giant ribs, then a stag's skull and hands. Both stay calm until the Salt Court and Wispmire have Marks. | `data/difficulty/marks.tres` `gate_look_marks`, `scripts/scenery/gate_props.gd` | New |
 
 ## Environment art (2026-12-25)
 
@@ -517,3 +517,4 @@ These replace the slot parts of A160 and A169.
 | A377 | You can enchant and swear vows on gear you wear. | `workshop_bench.gd`, `carving_panel.gd` | New |
 | A378 | Old saves: item levels rise to the rarity's level, and element vows shrink by 40% to match the new range. | `gear_item.gd` `bring_up_to_date` | New |
 | A379 | Gear power keeps growing past item level 115, up to 115% at 130, so high Marks still reward you. | `progression_tuning.gd` | New |
+| A380 | The old straight Saltgrave stays open beside the drowned city, because only it has loot for every boss and Marks. It is renamed Old Saltgrave Barrow and stands off the street (H30). | `portal.gd`, `runewick.gd` | New |

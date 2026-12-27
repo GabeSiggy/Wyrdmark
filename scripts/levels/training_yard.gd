@@ -95,12 +95,12 @@ func _dummy(at: Vector3, label: String) -> TrainingDummy:
 func _build_portals() -> void:
 	var normal := Portal.new()
 	normal.destination = &"saltgrave_normal"
-	normal.title = "Saltgrave Barrow (Normal)"
+	normal.title = Portal.OLD_BARROW
 	add_child(normal)
-	normal.position = Vector3(-8, 0, 24)
+	normal.position = Vector3(-22, 0, 18)
 	var marked := Portal.new()
 	marked.destination = &"saltgrave_mark"
-	marked.title = "Saltgrave Barrow (Mark %d)" % Game.portal_mark()
+	marked.title = Portal.OLD_BARROW + " (Mark %d)" % Game.portal_mark()
 	marked.color = Color(0.9, 0.35, 0.3)
 	add_child(marked)
 	marked.position = Vector3(8, 0, 24)
@@ -119,10 +119,10 @@ func _build_portals() -> void:
 		bog.position = Vector3(22, 0, 18)
 	var court := Portal.new()
 	court.destination = &"salt_court"
-	court.title = "The Salt Court (test)"
-	court.color = Color(0.35, 0.9, 0.8)
+	court.title = Portal.CITY
+	court.color = Portal.CITY_COLOR
 	add_child(court)
-	court.position = Vector3(-22, 0, 18)
+	court.position = Vector3(-8, 0, 24)
 	var home := Portal.new()
 	home.destination = &"runewick"
 	home.title = "Return to Hawmoor"

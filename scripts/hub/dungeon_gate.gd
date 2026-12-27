@@ -7,11 +7,11 @@ const LOOKS := 4
 ## How far the bell swings or the boat rocks in each look, in degrees.
 const SWING: Array[float] = [0.35, 1.3, 2.8, 5.0]
 const BOB_SPEED := 0.9
-const CALM: Dictionary = {&"saltgrave": Color(1.0, 0.68, 0.34), &"wispmire": Color(1.0, 0.72, 0.36)}
-const HARD: Dictionary = {&"saltgrave": Color(1.0, 0.2, 0.12), &"wispmire": Color(0.45, 1.0, 0.4)}
+const CALM: Dictionary = {&"salt_court": Color(1.0, 0.68, 0.34), &"wispmire": Color(1.0, 0.72, 0.36)}
+const HARD: Dictionary = {&"salt_court": Color(1.0, 0.2, 0.12), &"wispmire": Color(0.45, 1.0, 0.4)}
 
-## &"saltgrave" or &"wispmire".
-var dungeon_id: StringName = &"saltgrave"
+## &"salt_court" or &"wispmire".
+var dungeon_id: StringName = &"salt_court"
 ## The name without the difficulty.
 var place: String = ""
 ## False while a dungeon has no Marks yet: it then always shows its normal look.

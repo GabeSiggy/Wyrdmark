@@ -2,6 +2,12 @@ class_name Portal
 extends Interactable
 ## A glowing ring that loads another scene when used.
 
+## Names on the portals. The drowned city is the real dungeon. The straight barrow it replaces stays open
+## until the city has loot and Marks, and says so, so nobody ends up in it by accident (H30).
+const CITY := "The Salt Court: the drowned city"
+const CITY_COLOR := Color(0.35, 0.9, 0.8)
+const OLD_BARROW := "Old Saltgrave Barrow"
+
 ## &"saltgrave" (at the difficulty picked in Hawmoor), &"saltgrave_normal", &"saltgrave_mark" (the Mark picked at a MarkStone; &"saltgrave_hard" is the old name),
 ## &"bog_yard", &"wispmire", &"salt_court", &"cairnmoor", &"runewick" or &"training_yard"
 @export var destination: StringName = &"training_yard"
