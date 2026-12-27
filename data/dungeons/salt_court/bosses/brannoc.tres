@@ -12,12 +12,15 @@ body_height = 6.2
 body_radius = 1.9
 hidden_warnings = Array[StringName]([&"hullsmash"])
 values = {
+"berth_refill": 14.0,
 "chain_can_be_cut": 0,
+"crash_pieces": 2,
 "first_haul": [8.0, 13.0],
 "first_hook": [28.0, 38.0],
 "first_hullsmash": [6.0, 10.0],
-"first_tide": [32.0, 42.0],
+"first_shoulder": [14.0, 20.0],
 "first_volley": [18.0, 25.0],
+"first_yard": [1.0, 2.0],
 "haul_cast": 3.0,
 "haul_damage": 2800.0,
 "haul_gap": [18.0, 25.0],
@@ -42,34 +45,45 @@ values = {
 "melee_damage": 350.0,
 "melee_interval": 2.0,
 "move_speed": 3.2,
+"piece_damage": 1500.0,
+"piece_flight": [2.1, 2.7],
+"piece_gravity": 14.0,
+"piece_radius": 2.4,
+"pull_after": 1.2,
 "reach": 5.0,
-"storm_at": 0.3,
-"storm_haul_gap": [11.0, 15.0],
-"tide_gap": [40.0, 52.0],
-"tide_high": -0.7,
-"tide_low": -1.6,
-"tide_pull_speed": 1.6,
-"tide_rise": 6.0,
-"tide_stays": 18.0,
-"tide_storm": -0.45,
-"tide_warning": 4.0,
+"rip_pieces": 4,
+"shoulder_cast": 2.0,
+"shoulder_gap": [26.0, 36.0],
+"shoulder_pieces": 4,
 "volley_cast": 3.0,
 "volley_damage": 4000.0,
 "volley_gap": [32.0, 42.0],
 "volley_wave_gap": 2.0,
 "volley_waves": 1,
-"wreck_floats_at": 0.5
+"yard_at": 0.3,
+"yard_cast": 2.0,
+"yard_gap": [13.0, 18.0],
+"yard_pieces": 6
 }
 variants = {
 2: {
+"rip_pieces": 5,
+"shoulder_pieces": 5,
+"yard_pieces": 7,
 "hook_pull_speed": 3.0
 },
 3: {
+"rip_pieces": 6,
+"shoulder_pieces": 7,
+"yard_pieces": 9,
 "chain_can_be_cut": 1,
 "hook_pull_speed": 3.0,
 "volley_waves": 2
 },
 4: {
+"rip_pieces": 7,
+"shoulder_pieces": 8,
+"yard_pieces": 11,
 "chain_can_be_cut": 1,
 "haul_ships": 2,
 "hook_pull_speed": 3.0,
@@ -77,6 +91,9 @@ variants = {
 "volley_waves": 2
 },
 5: {
+"rip_pieces": 8,
+"shoulder_pieces": 9,
+"yard_pieces": 12,
 "chain_can_be_cut": 1,
 "haul_ships": 2,
 "hook_pull_speed": 3.0,

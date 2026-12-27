@@ -97,8 +97,8 @@ salt-walk-2|res://scenes/salt_court.tscn|--autotest=salt_walk --part=2/3
 salt-walk-3|res://scenes/salt_court.tscn|--autotest=salt_walk --part=3/3
 salt-senan|res://tests/boss_room.tscn|--autotest=senan
 salt-senan-three|res://tests/boss_room.tscn|--autotest=senan --party=3
-salt-strand|res://tests/boss_room.tscn|--autotest=strand
-salt-strand-four|res://tests/boss_room.tscn|--autotest=strand --party=4
+salt-shipyard|res://tests/boss_room.tscn|--autotest=shipyard
+salt-shipyard-four|res://tests/boss_room.tscn|--autotest=shipyard --party=4
 salt-nine|res://tests/boss_room.tscn|--autotest=nine
 salt-nine-five|res://tests/boss_room.tscn|--autotest=nine --party=5
 salt-oran|res://scenes/salt_court_trial.tscn|--autotest=salt_boss --room=oran --rules

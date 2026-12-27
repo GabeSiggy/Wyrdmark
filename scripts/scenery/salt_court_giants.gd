@@ -2,7 +2,7 @@ class_name SaltCourtGiants
 extends RefCounted
 ## The colossal things that make the drowned city feel overwhelming (salt-court layout LY5): the sea
 ## arches round it, the two kings at the market gate, the crown round the king's well, the bell tower's
-## belfry and the wreck over the harbour. You never climb them. Each has an art slot (art-slots.md).
+## belfry. You never climb them. Each has an art slot (art-slots.md).
 
 const STREET := -14.0
 ## Where the piers of the sea arches stand (degrees round the city). None in front of the beach (90).
@@ -34,8 +34,6 @@ func build(p_kit: LayoutKit) -> void:
 	_giant("belfry", BELL + Vector3(0, STREET, 0), 0.0, func(n: Node3D) -> void: _made(n, _belfry))
 	for a: float in [45.0, 135.0, 225.0, 315.0]:
 		Scenery.block_round(kit.root, 1.5, 44.0, LayoutKit.on_ring(BELL, 11.4, a, STREET))
-	_giant("harbour_wreck", Vector3(-158.0, STREET + 7.0, 2.0), -86.0, func(n: Node3D) -> void:
-		_made(n, func(s: Sculpt) -> void: CourtProps.round_boat(s, Vector3.ZERO, 0.0, 40.0, Color(0, 0, 0, 0), true, Vector2(-32, 18))))
 
 
 ## A finished file for this slot, or the rough shape.

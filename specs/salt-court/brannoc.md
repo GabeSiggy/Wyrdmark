@@ -1,60 +1,70 @@
-# Brannoc's Strand: the harbour and its warden, made new
+# Brannoc's Shipyard: the harbour and its warden
 
-Gabriel, 2026-12-27: "i dont like the harpoon bosses area.. we need to have some sort of an inlet to a beach, or maybe we look into a redesign on the boss as a whole. he was my 1st every boss made and could probably do with a refresh to fit the new sunken city vibes."
+Third version. Gabriel, 2026-12-27, about the beach that came before it: "Still feels kind of out of place. But I like the idea of him being in whole ships instead of pieces or wreckage. Maybe we turn that section of the town into a shipyard. And there's no tide at all. All of the ship moving mechanics are from him. He pulls and yanks the boats apart." The rest of that message is quoted at the rules it made.
 
-This does both. Everything below, names and numbers included, is **[Guess]** until Gabriel has played it. Numbers live in `data/dungeons/salt_court/bosses/brannoc.tres`. The old Brannoc stays as he is in Old Saltgrave Barrow (dungeon spec D8, D9).
+Lines marked **(Gabriel)** are Gabriel's. Everything else, names and numbers included, is **[Guess]** until Gabriel has played it. Numbers live in `data/dungeons/salt_court/bosses/brannoc.tres`. The old Brannoc stays as he is in Old Saltgrave Barrow (dungeon spec D8, D9).
 
-## Who he is now
+## Who he is
 
-Brannoc was the harbour's warden. **He swore that every ship would come home.** Then the city drowned and no ship could. He still keeps the vow: he throws his harpoon into any wreck the tide brings, and drags it up the beach by hand. He doesn't look whether anyone is standing there.
+Brannoc was the harbour's warden and master of its shipyard. **He swore that every ship would come home.** Then the city drowned. He still keeps the vow: he harpoons every ship in the yard and drags it home to him, and he pulls so hard that they come apart. He doesn't look whether anyone is standing there.
 
-He is one of the three who hold the sea wall up. The biggest ship of all is jammed in the gap behind him. It is the only thing that stops the sea there.
+He is one of the three who hold the sea wall up.
 
 ## The place
 
-The old harbour was a flat disc with a square pool. Now the harbour square ends in a low quay, and a beach runs down from it to an inlet inside the city. The sea comes in through a gap in the sea wall, round the hull of the great wreck.
+A working shipyard in the middle of the town (Gabriel). No beach, no sea and no tide.
 
 | Part | Size | For |
 | --- | --- | --- |
-| The quay | 42 m across, at street height | Where you arrive and look out over it all |
-| The strand | 49 m wide, 40 m from quay to deep water, falling 2 m | The fight. A gentle, even slope, so warnings can be read |
-| The weed line | 24 m below the quay | What lies below it when the tide is in goes back to the sea |
-| The inlet | 49 x 16 m, too deep to walk in | The ships wait here |
-| The gap in the wall | About 30 m wide | The great wreck and the sea coming in round it |
-| Side quays | 12 m wide each | The way past the harbour, along the wall street |
+| The yard | 49 x 41 m, flat, at street height | The fight. Its middle stays empty |
+| Berths | Six: two on each long side, two behind you as you come in | A whole ship stands on each, 9 m long |
+| Cranes | One at each long side | They set a new ship on an empty berth |
+| The dry dock | 49 x 13 m, 4 m deep, at the back | The great ship, half built, 30 m long |
+| Side lanes | 6 m wide, outside the berths | The way past the yard, along the wall street |
 
 ## The fight
 
-**The idea: his ships are your cover, and the tide wants them back.** A wreck stops where you stood when he threw. So you choose where your cover goes: high on the sand it lasts, low on the sand the tide takes it. And a new wreck smashes any old one in its way.
+**The idea: every ship is cover until his harpoon is in it. Then it is a bomb.** Hide behind a ship and it takes the harpoons for you. But he pulls them back, the ship tears apart, and the pieces come down somewhere else.
 
 | ID | Ability | Timing | What it does | What you do | Warning |
 | --- | --- | --- | --- | --- | --- |
-| BR1 | **Haul Home** | Every 18 to 25s, 3s cast | He harpoons a ship in the inlet and hauls it up the beach to where one of you stands. It hits and throws back everyone in its way, and stays there as a wreck | Lead it high up the beach and away from your other wrecks. Then step aside | Red line from the sea to where it stops, and the tight chain |
-| BR2 | **Harpoon Volley** | Every 32 to 42s, 3s cast | A harpoon at each of you. Heavy | Stand behind a wreck. It takes the volley for you, and breaks | He raises the harpoon and sights you, cast bar |
-| BR3 | **Hullsmash** | Every 12 to 18s, 1.8s cast | The anchor comes down in front of him. It also breaks any wreck it touches | Step behind him. Don't let him face your wrecks | Wind-up and cast bar |
-| BR4 | **Line and Catch** | Every 36 to 48s, 1.5s cast | He hooks one of you, swings you out on the chain and reels you in for up to 10s. If you reach him, it is a heavy hit and a stun | Walk against it and get a wreck between you and him: the chain catches on it and snaps | He sights you, cast bar, the chain |
-| BR5 | **The Tide** | Every 40 to 52s, stays 18s | The sea comes 18 m up the beach. In it you are Soaked and dragged out. It takes every wreck below the weed line | Fight high on the sand until it goes out | A horn 4s before, and the water itself |
-| BR6 | **Every Ship Home** | At 30% health | The storm tide comes in and stays. He hauls a ship every 11 to 15s | Little beach left, and each new wreck smashes the others. Finish him | A horn, the great wreck groans |
+| BR1 | **Haul Home** | Every 18 to 25s, 3s cast | He harpoons a whole ship on a berth, from any side, and yanks it in to where one of you stands (Gabriel). It hits and throws back everyone in its way and stays there | Step aside. You now have cover there | Red line from the berth to where it stops, and the chain |
+| BR2 | **Harpoon Volley** | Every 32 to 42s, 3s cast | A harpoon at each of you. Heavy | Hide behind a whole ship. The harpoons stick in it | He sights you, cast bar |
+| BR3 | **Torn Apart (Gabriel)** | 1.2s after a harpoon sticks in a ship | He pulls it back. The ship breaks and its pieces fly the way he pulls: over his back, to land in front of him. Some fall short, near the ship | Watch the ship, not only him. Leave it, and keep out of the falling pieces | The chain goes tight and the ship shakes. A red circle where each piece will land, for as long as it is in the air |
+| BR4 | **Hullsmash** | Every 12 to 18s, 1.8s cast | The anchor comes down in front of him. A ship it touches breaks | Step behind him | Wind-up and cast bar |
+| BR5 | **Line and Catch** | Every 36 to 48s, 1.5s cast | He hooks one of you, swings you out and reels you in for up to 10s. Reaching him is a heavy hit and a stun | Get a ship between you. The hook catches in it, and that ship is torn apart (BR3) | He sights you, cast bar, the chain |
+| BR6 | **Over the Shoulder (Gabriel)** | Every 26 to 36s, 2s cast | He harpoons a ship behind him and rips it over his back at you | Look past him to see which one, then dodge the pieces | The chain to that ship, then red circles |
+| BR7 | **Break the Yard** | At 30% health, then every 13 to 18s | He tears at the great ship in the dock. More and bigger rains of pieces over the whole yard | Keep moving, finish him | A call, the chain to the great ship |
 
-- **BR7** All first casts and all gaps are random within the times above. Cast times never change (NB2).
-- **BR8** Solo safety: nothing here ends a solo fight if a life-saving proc brings you back.
-- **BR9** After a wipe the tide is out and two wrecks lie high on the sand again.
-- **BR10** Everything looks and works the same for friends. The host decides, and each game draws ships, chains and tide from that.
+**How pieces fly (Gabriel: "They should work with physics though")**
 
-| Party | Change |
-| --- | --- |
-| 1 | One ship, one hook, one volley. Reeling is slower |
-| 2 | One ship, one hook, one volley |
-| 3 | The volley comes twice, so you need two wrecks. Friends can also break a hooked friend's chain |
-| 4 and 5 | As 3, and he hauls two ships at once and hooks two of you |
+- **BR8** A piece starts at the ship with a speed and falls by gravity, nothing else. Its red circle is worked out from that speed, so it always tells the truth. The pull decides its direction, so where he stands and where the ship is decide where it rains.
+- **BR9** After it lands it does no more harm. It bounces, rolls and lies there for a few seconds.
+- **BR10** Two ships that meet break too: a hauled ship smashes one lying in its way, and pieces of that one fly on ahead.
 
-- **Suits:** lightning (he wades, so he is often Soaked), and players who plan their steps. **Struggles:** fire, and builds that must stand in one place. This is on purpose (class identity I12). Every class can win alone (I3).
-- **Feat, Shipshape:** beat him before the sea takes a single wreck.
-- **What is new and what stays:** harpoons, cover, the anchor and the feat stay. Tossed planks, the 15 m tug of war and the pull through a puddle are gone.
+**Rules for all of it**
+
+- **BR11** First casts and gaps are random within the times above. Cast times never change (NB2).
+- **BR12** An empty berth gets a new ship from the crane after 14s, so he never runs out. Ships that lie in the yard stay until something breaks them.
+- **BR13** Solo safety: nothing here ends a solo fight if a life-saving proc brings you back.
+- **BR14** After a wipe every berth is full, and two whole ships lie in the yard.
+- **BR15** Everything looks and works the same for friends. The host decides, and each game draws ships, chains and pieces from that.
+
+| Party | Pieces from a torn ship | Over the Shoulder | Break the Yard | Other changes |
+| --- | --- | --- | --- | --- |
+| 1 | 4 | 4 | 6 | |
+| 2 | 5 | 5 | 7 | |
+| 3 | 6 | 7 | 9 | The volley comes twice. Friends can break a hooked friend's chain |
+| 4 | 7 | 8 | 11 | As 3, and he hauls two ships and hooks two of you |
+| 5 | 8 | 9 | 12 | As 4 |
+
+- **Suits:** quick feet and instant abilities. **Struggles:** long casts from one spot, and slow, heavy builds. There is no water here any more, so lightning has no edge (class identity I12). Every class can win alone (I3).
+- **Feat, Shipshape:** beat him without a single falling piece hitting anyone.
 
 ## For the art (ChatGPT)
 
-- **Him:** 6.2 m tall, hunched. Not a sea raider: no horned helm, no fur, no longship planks. A drowned harbour warden: a harbour master's long coat of sailcloth and net, a torc of ship's chain, a lantern in his ribs, bronze name plates of lost ships hanging from him, barnacles and weed. Right hand: harpoon with a chain. Left hand: anchor. Clips: `harpoon_windup`, `harpoon_throw`, `smash_windup`, `smash`, `haul_windup`, `haul`, `reel`.
-- **`strand_hull`:** a round Celtic hull on its side, 7 m long, 2.6 m high, middle at the origin, bow towards -Z. A player must be hidden behind it.
-- **`harbour_wreck`:** the great ship in the gap, about 40 m, bow down towards the beach (-Z).
-- **The strand:** wet sand, a line of weed and shells across it, whale ribs and mooring posts only along the edges.
+- **Him:** 6.2 m tall, hunched. Nothing Viking: no horned helm, no fur, no longship planks. A drowned shipwright and harbour warden: a long coat of sailcloth and net, a torc of ship's chain, a lantern in his ribs, bronze name plates of lost ships hanging from him, barnacles and weed. Right hand: harpoon with a chain. Left hand: anchor. Clips: `harpoon_windup`, `harpoon_throw`, `smash_windup`, `smash`, `haul_windup`, `haul`, `rip_windup`, `rip` (back arched, both arms over his shoulder), `reel`.
+- **`yard_ship`:** a whole round Celtic ship standing upright, 9 m long, 3.2 m wide, hull 2.4 m high, mast up to 6 m, bow towards -Z. It must hide a player who stands behind it.
+- **`yard_piece_1`, `yard_piece_2`, `yard_piece_3`:** torn pieces of that ship, 2.5 to 3.5 m: a side with ribs, the bow, the mast with rags of sail. Middle at the origin, because they tumble round it.
+- **`great_ship`:** the half-built ship in the dry dock, 30 m long, along X, keel at y = 0.
+- **`yard_crane`:** a timber crane, 11 m, its arm over the berth (towards +X).

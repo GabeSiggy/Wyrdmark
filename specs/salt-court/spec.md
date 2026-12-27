@@ -30,13 +30,13 @@ Three we have, four new. The new ones have one idea each. Gabriel said yes to th
 | --- | --- | --- | --- | --- |
 | 1 | **Senan the Drainwarden** | The great sluice, upper drains | He opens and shuts sluice gates. Each gate you turn floods one half of the room and dries the other, so you choose where the water is | New |
 | 1 | **Morrigh** | Her larder, lower drains | She eats what you cast | Has a fight, moves here |
-| 2 | **Brannoc the Wreck-Warden** | The harbour | His ships are your cover, and the tide takes them back | New fight on a beach, `brannoc.md` |
+| 2 | **Brannoc the Wreck-Warden** | The harbour | Whole ships are your cover until he tears them apart | New fight in a shipyard, `brannoc.md` |
 | 2 | **The Nine** | The choir | Three kinds of voice roam the hall: one puts you to sleep, one calls you to her, one paralyses you if you look. Which do you silence first? | New |
 | 2 | **Oran the Tollman** | The toll yard | The townsfolk are in the room. He weighs every one you hurt, and turns some of them on you again and again | New |
 | 3 | **Dahan, who opened the gates** | The rooftops | The fight moves from roof to roof as each one goes under | New |
 | 3 | **Corran the Unsworn** | The bell court | His whole fight, on the last dry place, with the sea rising each phase | Has a fight, moves here |
 
-Class identity rule I12, on purpose: Senan and Brannoc are wet and suit lightning. The Nine suit whoever can interrupt. The Tollman punishes careless area damage. Dahan suits long range and quick feet. Corran's court starts dry and ends wet.
+Class identity rule I12, on purpose: Senan is wet and suits lightning. Brannoc rains debris and suits quick feet. The Nine suit whoever can interrupt. The Tollman punishes careless area damage. Dahan suits long range and quick feet. Corran's court starts dry and ends wet.
 
 **Other ideas, if Gabriel doesn't like one of the four [Guess]:**
 
