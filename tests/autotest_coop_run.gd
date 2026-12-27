@@ -63,10 +63,20 @@ func clear_cove() -> void:
 
 ## The host has walked through the whole dungeon and quits without a word.
 func finish_run() -> void:
+	await check_real_party()
 	await wait(8.0)
 	print("[host] %d failed" % failures)
 	Net.leave(false)
 	get_tree().quit(1 if failures > 0 else 0)
+
+
+## RS1, RS5, RS8: the results screen lists the five real players, each with their own numbers.
+func check_real_party() -> void:
+	var r := RunResults.last
+	check(dungeon().hud.results_screen.visible, "RS1 the results screen opens")
+	check(r != null and r.players.size() == FRIENDS + 1, "RS8 all five players are listed")
+	check(await wait_until(func() -> bool: return not r.waiting(), 20.0), "RS8 everyone's numbers arrived")
+	check(r.awards().all(func(a: Array) -> bool: return not a.is_empty()), "RS5 everyone has an award")
 
 
 ## A friend: stay near the host and hit whatever is there, until the host is gone.

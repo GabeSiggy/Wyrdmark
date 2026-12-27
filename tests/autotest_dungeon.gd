@@ -130,7 +130,6 @@ func run() -> void:
 	print("feats ", d.feats)
 	print("time ", d.elapsed())
 	check(d.end_time > 0.0, "the run counts as cleared")
-	await check_results(d)
 	await finish_run()
 
 
@@ -142,6 +141,7 @@ func clear_cove() -> void:
 
 ## What happens when the run is over. The co-op run (autotest_coop_run.gd) ends in its own way.
 func finish_run() -> void:
+	await check_results(dungeon())
 	print("AUTOTEST DONE: %d failed" % failures)
 	get_tree().quit(1 if failures > 0 else 0)
 
