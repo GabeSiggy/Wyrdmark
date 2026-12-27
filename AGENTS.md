@@ -1,10 +1,8 @@
 # Instructions for ChatGPT (Codex) and other AI helpers
 
-Read `CLAUDE.md` first. Its rules count for every helper, whatever its name. This page adds what you need for art. The one exception: art is now made for a gaming PC, so the "weak laptop" rule doesn't limit models.
+**New here? Read [`docs/handover/README.md`](docs/handover/README.md) first:** where the project stands, what is open and what comes next. Then read `CLAUDE.md`. Its rules count for every helper, whatever its name. The one exception: art is made for a gaming PC, so the "weak laptop" rule doesn't limit models.
 
-**Your job:** graphics, artwork, Blender assets, textures, UI and visual effects. **Claude's job:** overseeing development: rules, combat, co-op, saves, specs and joining the pull requests. The owner decided this on Dec 26, 2026.
-
-You both work in this repo at the same time. Claude first finishes the art it has already started. Then you review it and take it over.
+**Your job: the whole project.** Graphics, models, UI and effects as before, and now also code, rules, combat, co-op, saves, specs and tests. The owner decided on Dec 27, 2026 to move from Claude to ChatGPT full time. Where an older page says "Claude's turn" or "ask Claude", it is now your turn. When a choice changes the game, ask the owner.
 
 ## The look, in short
 
@@ -20,7 +18,7 @@ You both work in this repo at the same time. Claude first finishes the art it ha
 
 ## Who may change what
 
-**Yours now**
+**Where things are.** The left column was written when Claude still did the code, so ignore "Start once" and "handed over" notes.
 
 | What | Where |
 | --- | --- |
@@ -38,31 +36,23 @@ You both work in this repo at the same time. Claude first finishes the art it ha
 | Ability icons: one square PNG per ability, named after its id, such as `lightning_bolt.png`. The rules are in `specs/ability-screen/spec.md` (U23, U24). Every `.jpg` there is Claude's stand-in: add your `.png` and delete the `.jpg` with the same name | `assets/ui/abilities/` |
 | Visual effects of abilities: how they look, not what they hit | `scripts/core/fx.gd`, `scripts/combat/zone_look.gd` |
 
-**Claude is finishing these. Don't edit them yet.** You may review them in `art/<topic>/review.md`. When one is done, Claude moves its line to the table above. Check this table on the newest branch before you start.
+**Since Dec 27, 2026, also yours:** everything that used to be Claude's. That is the places and their scenery code (`scripts/scenery/`, `data/scenery/`, `scenes/`, `assets/scans/`), rules, combat, co-op, saves, tests, and every number that changes how the game plays. Before you change a rule or a number, read its spec, and keep art and rule changes in separate pull requests.
 
-| What | Where | Still to come |
-| --- | --- | --- |
-| Building the places: layout, scenes and scenery code. You design how they look, Claude builds them from your art | `scripts/scenery/`, `data/scenery/`, `scenes/`, `assets/scans/` | Hawmoor and the training yard first, then Saltgrave's cove |
-
-**Always Claude's:** rules, combat, co-op, saves, and every number that changes how the game plays. If your art needs a change there, ask for it in the pull request.
-
-A new model doesn't appear in the game by itself. Say in the pull request where it should go.
+A new model doesn't appear in the game by itself. Some places load a finished file by its name. The lists are in `docs/handover/lessons.md`, under "Models and materials".
 
 **Not measured yet:** the frame rate on a real graphics card. The limits today are 350,000 triangles for a class and 400,000 for an enemy (rule V45 in `specs/models-telegraphs/spec.md`).
 
 **Good to know about movements:** `MOVES=1 python tools/blender/npcs.py` rebuilds only the townsfolk's movements, in seconds (in Git Bash). Keep `optimizer/enabled` false in the `.import` files in `heroes/idles/` and `npcs/moves/`, or feet slide.
 
-**Good to know about the Wispmire creatures:** they aren't in any fight yet, because their moves aren't built. The bosses have only the six standard movements. In the game they get their materials from `RealSurfaces`, the way `tests/autotest_studio.gd` does it. Never give a solid shape the material "Hairy": Godot stretches a picture of hairs over it, and Blender doesn't show that. Dark hair and pale worn edges look too bright under the studio lamps.
+**Good to know about the Wispmire creatures:** they are in the fights since Dec 27. The bosses have only the six standard movements. In the game they get their materials from `RealSurfaces`, the way `tests/autotest_studio.gd` does it. Never give a solid shape the material "Hairy": Godot stretches a picture of hairs over it, and Blender doesn't show that. Dark hair and pale worn edges look too bright under the studio lamps.
 
-## Your turn in the loop
+## Your list of work
 
-The owner wants Claude and ChatGPT to check each other's work. When you are asked to take your turn:
-
-1. Get the newest `main`. GitHub may show another branch first, so always name `main`. Then look at the open pull requests whose title starts with "Art loop": Claude's newest requests and answers wait there until the owner merges them. Read them too.
-2. Read `art/feedback/`: Claude's reviews of your own work are there too. If one asks for changes to an open pull request of yours, do those first.
-3. Follow "ChatGPT's turn" in `art/requests/README.md`.
-4. Read `art/proposals/picks.md`: what the owner has picked. When you want the owner to choose between looks, add a proposal the way `art/proposals/README.md` says.
-5. Finish with a few lines for the owner: what you did, the branch or pull request, and anything the owner has to pick.
+1. Get the newest `main`. GitHub may show another branch first, so always name `main`. Then look at the open pull requests.
+2. What comes next is in `docs/handover/README.md`. The full art list is in `art/requests/README.md`, in order.
+3. Read `art/proposals/picks.md`: what the owner has picked. To let them choose between looks, show pictures of each option and say which one you would take.
+4. Finish with a few lines for the owner: what you did, the pull request, and anything they have to pick.
+5. Keep `docs/handover/README.md` and `docs/decisions.md` up to date, so the next helper can start from them too.
 
 ## How to hand work back
 

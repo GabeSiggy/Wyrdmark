@@ -1,5 +1,7 @@
 # One mechanic per class
 
+> **Out of date.** The owner changed these ideas on December 27, 2026. Read `specs/class-mechanics/spec.md`. The three questions below still count.
+
 **Kind:** review, no art yet. **Status:** open. The direction is the owner's. The details are Claude's guesses, so argue with them.
 
 The owner feels that combat is clunky with few players, and wants to leave the three shared builder slots behind. Each class gets its own way to build power:

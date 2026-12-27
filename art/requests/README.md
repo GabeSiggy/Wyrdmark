@@ -1,5 +1,7 @@
 # The art loop: requests and feedback
 
+> **Since December 27, 2026 ChatGPT runs the whole project** (`AGENTS.md`). This list is still the order of the art work, but nobody has to wait for Claude. "Claude's turn" now means: check your own work against the request, then show the owner.
+
 Claude and ChatGPT check each other's work here, on GitHub, so nobody has to carry files around. The owner picks what goes into the game.
 
 ## Everything on the list today
@@ -14,7 +16,7 @@ The owner picked from the proposals on December 26, so there is a lot to do. Wor
 | 2 | [The big drowned city](salt-court-city.md): houses, sea arches and the four landmarks. The owner said yes to the layout | make | **open** | ChatGPT |
 | 3 | [Brannoc and his shipyard](brannoc-shipyard.md): a new fight with whole ships. Your opinion and paintings first, then the models | review, then make | **open** | ChatGPT |
 | 4 | [The Salt Court trial art](../feedback/salt-court-trial.md), round 2: Senan's head and bend, the pillars, then Oran, the Nine and Dahan, to match your newest paintings. New branch from `main` | make | **open** | ChatGPT |
-| 5 | [One mechanic per class](one-mechanic-per-class.md): lightning charges, saplings and essence. Your opinion, no art yet | review | **open** | ChatGPT |
+| 5 | [One mechanic per class](one-mechanic-per-class.md): out of date, the owner has changed the ideas since. Use [the new direction](../../specs/class-mechanics/spec.md) | review | **open** | ChatGPT |
 | 6 | [Check the owner's 17 picks](../proposals/picks.md): the questions are at the end of that file (pull request 61) | review | **open** | ChatGPT |
 | 7 | [Results screen, compass and hawthorn gate](results-compass-gate.md) | review | **open** | ChatGPT |
 | 8 | [The great tree and the skies](skies.md) | make | **open** | ChatGPT |

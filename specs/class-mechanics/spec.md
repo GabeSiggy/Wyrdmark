@@ -59,7 +59,7 @@ These belong in `data/tuning/`, never in a script.
 
 - **Call the Thunderhead:** lightning also strikes everyone near the target.
 - **Skyspear:** the line goes on through everything and comes back.
-- **A water spender (new; there is none today):** a wave in a cone. At 6 it also pulls enemies together. This is the ranged way to group a pack.
+- **A new water spender (today none of the five is mainly about water):** a wave in a cone. At 6 it also pulls enemies together. This is the ranged way to group a pack.
 - **Ranged spreading:** charges jump along a Skyspear line, or drip from Hanging Storm.
 
 ### Look [Guess]
