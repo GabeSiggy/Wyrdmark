@@ -157,7 +157,7 @@ func _build_crossings() -> void:
 	stone.portal = old
 	stone.with_normal = true
 	add_child(stone)
-	stone.position = OLD_BARROW_AT + Vector3(3.6, 0, 2.4)
+	stone.position = OLD_BARROW_AT + Vector3(3.2, 0, 4.4)
 	_portal(&"cairnmoor", "Cairnmoor", Color(0.75, 0.7, 0.45), RunewickScenery.MOOR, "res://scenes/cairnmoor.tscn", "not open yet")
 	_portal(&"training_yard", "Training Yard", Color(0.85, 0.85, 0.6), Vector3(-14, 0, -12))
 
