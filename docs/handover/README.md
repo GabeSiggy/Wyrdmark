@@ -16,7 +16,7 @@ Also useful: [`boss-rundown.md`](boss-rundown.md) (all ten bosses, every ability
 
 ## Always work from `main`
 
-GitHub still shows an old branch, `claude/project-thread-bs7b8b`, as the default. A plain clone or ZIP gives a very old game. Until the owner changes it (GitHub, Settings, General, Default branch, pick `main`), run `git checkout main` after cloning.
+`main` is the default branch on GitHub since 2026-12-27. A copy that was downloaded before that may be on a very old branch, `claude/project-thread-bs7b8b`. If the game looks old, run `git checkout main` and `git pull`.
 
 ## How the owner likes to work
 

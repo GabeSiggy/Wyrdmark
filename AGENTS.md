@@ -48,7 +48,7 @@ A new model doesn't appear in the game by itself. Some places load a finished fi
 
 ## Your list of work
 
-1. Get the newest `main`. GitHub may show another branch first, so always name `main`. Then look at the open pull requests.
+1. Get the newest `main`. Then look at the open pull requests.
 2. What comes next is in `docs/handover/README.md`. The full art list is in `art/requests/README.md`, in order.
 3. Read `art/proposals/picks.md`: what the owner has picked. To let them choose between looks, show pictures of each option and say which one you would take.
 4. Finish with a few lines for the owner: what you did, the pull request, and anything they have to pick.

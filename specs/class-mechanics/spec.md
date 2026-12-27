@@ -120,7 +120,8 @@ Charges circle above the enemy: round drops for water, crackling balls for light
 - **[Owner] is considering, not decided:** action combat for everything, so every ability is aimed. Today it is hybrid targeting (`docs/decisions.md`, 2026-12-16 and 2026-12-17). Ask before changing it, because it touches every class, the bots and the controls.
 - **[Owner] yes:** a clean interrupt or a dodged danger zone gives a little build-up.
 - **[Owner] asks:** style the red danger zones, so they don't look like giant glowing red boxes. They must stay easy to read. Rules: `specs/combat-look/spec.md`. Drawn by `scripts/combat/` and `assets/fx/ground/`.
-- **[Guess]** Dashing into a fight gives a head start, the wait between abilities drops from 1.5 to about 1.25 seconds, and what you built lasts 30 seconds after a fight instead of 10.
+- **[Guess]** Dashing into a fight gives a head start, the wait between abilities drops from 1.5 to about 1.25 seconds.
+- **[Owner] What you built between pulls depends on the class.** There is no shared timer. Saplings stay for a number of seconds (about 15 was the owner's example). Charges come back to the Stormcaller, 3 at most. The Knight's scale and Grit stay for 30 seconds [Guess] (`specs/balance-knight/spec.md`).
 
 ## How to build it
 
@@ -173,3 +174,5 @@ From 2026-12-27, about [first-draft.md](first-draft.md).
 **Saplings follow you:** "love it.. will saplings attached to enemies come back as well? or do we put the saplings on a rolling timer where each sapling lasts 15 or so seconds before disappearing but you always have 3 baseline. 1 of each. but if you spend all of them they come back 1 at a time in a random order.. im thinking of the imps in demonology guilds in world of warcraft where you have 2 imps but a 3rd imp spawns and despawns on a cyclical timer kinda thing."
 
 **Build-up from playing well:** "yes! can we try to style the red AoEs a little bit so they dont look like out of place as giant red glowing boxes? can we styleize them a little?"
+
+**Between pulls** (first draft: 30 seconds instead of 10): "this will be class dependent. saplings stay X seconds, charges come back to caster max of 3 etc.."
