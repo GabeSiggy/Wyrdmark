@@ -34,6 +34,20 @@ A local, offline set-dressing tool for Godot 4.8. This checkout has its own view
 
 Save copy cancels unconfirmed moves. Preview disables editing. You can fly while previewing. Picking uses bounding boxes, so approach from another angle if two objects overlap.
 
+## Light and air
+
+Press **L** or click **Light & Air** at the upper right. Choose Amber hour, Marsh fog or Clear dusk. Drag a slider to change the scene immediately. **B** toggles between your edit and Hawmoor's original lighting, while editing. Press H to hide the UI and H again to return to editing. Reset restores the original values without deleting a slot.
+
+- Try sun strength, sky fill and exposure first. Warmth mixes cooler or warmer light into the sun. Shadow softness changes the sun's angular size.
+- Contact shade darkens nearby corners. Distance mist affects far scenery. Light shafts use volumetric fog and depend on the viewing angle and sunlight. Those effects can cost GPU time.
+- Contrast, saturation and glow affect the finished picture. Values are relative to the original look. Warmth is neutral at zero.
+- Choose one of three slots and click **Save**. This replaces that slot, separate from your prop snapshots. Choose a slot and **Load** it after reopening. The workshop starts with Original. While comparing, Save stores your edited settings.
+- These preview changes stay on this PC. They do not change the game's lighting. For a handoff use **Open folder** and provide the corresponding light_1.cfg, light_2.cfg or light_3.cfg with your layout copy. Keep an extra copy before replacing a favorite.
+- All adjustments run inside Godot, without an AI request.
+
+![Amber hour](amber.jpg)
+![Marsh fog with exposure adjusted to 108 percent](mist.jpg)
+
 ## Sharing the work
 
 ![Reserved areas](zones.jpg)
@@ -66,6 +80,6 @@ Use a dedicated checkout, separate from the playable game. Copy **workshop-profi
 godot --path . --windowed --resolution 1440x810 res://tools/creative/workshop.tscn -- --autotest=workshop
 ```
 
-Append `--verify-builder` after `--autotest=workshop` for a rendered smoke test. It uses separate check files, writes three review images and prints PASS on success. The developer hook suppresses character creation and normal saves. Never put override.cfg into a game release.
+Append `--verify-builder` after `--autotest=workshop` for a rendered smoke test. It uses separate check files, writes five review images and prints PASS on success. The developer hook suppresses character creation and normal saves. Never put override.cfg into a game release.
 
 The catalog reads the existing scan folders with matching scenery materials. New assets need the same structure and a Godot import. Keep mesh names and ordering stable across versions because the initial draft format uses the catalog label and part number.

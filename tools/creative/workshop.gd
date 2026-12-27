@@ -16,6 +16,7 @@ var msg := Label.new()
 var info := Label.new()
 var status := Label.new()
 var ui := CanvasLayer.new()
+var lighting := preload("light_panel.gd").new()
 var zones := Node3D.new()
 var actors: Array[MeshInstance3D] = []
 var ghost: MeshInstance3D
@@ -156,6 +157,8 @@ func button(parent: Node, text: String, action: Callable) -> void:
 
 func build_ui() -> void:
 	add_child(ui)
+	ui.add_child(lighting)
+	lighting.setup(self,folder)
 	var plate := ColorRect.new()
 	plate.color = Color("0d1a20f7")
 	plate.set_anchors_preset(Control.PRESET_LEFT_WIDE)
@@ -317,7 +320,7 @@ func aim() -> void:
 	allowed = false
 	ghost.hide()
 	var cursor := Vector2(990,530) if testing else get_viewport().get_mouse_position()
-	if looking or preview_only or cursor.x < 324:
+	if looking or preview_only or cursor.x < 324 or lighting.get_global_rect().has_point(cursor):
 		return
 	var point: Variant = Plane(Vector3.UP,0).intersects_ray(cam.global_position,cam.project_ray_normal(cursor))
 	if point == null:
@@ -532,6 +535,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	match event.keycode:
 		KEY_HOME: home()
+		KEY_L: lighting.toggle()
+		KEY_B: lighting.compare.button_pressed = not lighting.compare.button_pressed
 		KEY_T:
 			cam.position=Vector3(1,12,-7)
 			cam.look_at(Vector3(1,1,-27))
@@ -637,7 +642,28 @@ func verify() -> void:
 	refresh()
 	notify("Click a prop to move it  /  Pick a piece to place",TEAL)
 	print("PASS: extra areas, delete, undo, placement, protected edge, history, reload, restore, conflict, ",library.size()," meshes")
-	for view in ["start","zones","active"]:
+	lighting.toggle()
+	lighting.preset("Marsh fog")
+	lighting.sliders["Exposure"].value = 108
+	var adjusted := lighting.env.tonemap_exposure
+	lighting.operation("Save")
+	lighting.compare.button_pressed = true
+	if not is_equal_approx(lighting.original.tonemap_exposure,lighting.env.tonemap_exposure):
+		get_tree().quit(26)
+		return
+	lighting.operation("Reset")
+	lighting.operation("Load")
+	if not is_equal_approx(lighting.env.tonemap_exposure,adjusted) or not lighting.note.text.begins_with("Loaded"):
+		print("Failed to reload ",lighting.note.text)
+		get_tree().quit(27)
+		return
+	print("PASS: look, adjust, compare, reset, save and load")
+	for view in ["mist","amber","start","zones","active"]:
+		if view=="amber":
+			lighting.preset("Amber hour")
+		if view=="start":
+			lighting.preset("Original")
+			lighting.toggle()
 		if view=="active":
 			var f := FileAccess.open(folder+"work-areas.json", FileAccess.WRITE)
 			f.store_string('{"North lane":[-5,-19,10,4]}')
