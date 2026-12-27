@@ -5,39 +5,45 @@
 
 [resource]
 script = ExtResource("1_tuning")
-grave_reduction_per_step = 0.015
-blood_lifesteal_per_step = 0.06
+grave_reduction_per_step = 0.01
+blood_lifesteal_per_step = 0.04
 blood_damage_taken_per_step = 0.005
-level_damage_bonus = 0.1
+level_damage_bonus = 0.05
+spender_damage = 1.2
+builder_grit = 20.0
+cleave_grit = 15.0
+leeching_cooldown = 6.0
+grit_per_percent_lost = 0.5
+keep_seconds = 30.0
 vows_level = Array[StringName]([&"grave"])
-vows_grave = Array[StringName]([&"grave", &"bone", &"bone"])
+vows_grave = Array[StringName]([&"grave", &"bone"])
 turn_ability = ExtResource("2_turn")
 tooltips = Dictionary[String, String]({
-"marrow_rend": "Builder. Rend the target and make it bleed for 12s. While it bleeds it takes 5% more damage from everyone. +10 Grit. Tips the scale toward Grave.",
-"leeching_strike": "Builder. Strike and heal yourself for 50% of the damage dealt. +10 Grit. Tips the scale toward Blood.",
-"barrow_cleave": "Builder. Swing at up to 3 enemies in front of you (5m). +10 Grit. Does not tip the scale. Breaks Ward Glyphs.",
+"marrow_rend": "Builder. Rend the target and make it bleed for 12s. While it bleeds it takes 5% more damage from everyone. +20 Grit. Tips the scale toward Grave.",
+"leeching_strike": "Builder. Strike and heal yourself for 50% of the damage dealt. +20 Grit. Tips the scale toward Blood.",
+"barrow_cleave": "Builder. Swing at up to 3 enemies in front of you (5m). +15 Grit. Does not tip the scale. Breaks Ward Glyphs.",
 "barrow_verdict": "Spender (6m). A heavy hit, and the scale picks the rest.
-Grave: shield of 10% max health, and 20% less damage taken for 4s.
+Grave: shield of 5% max health, and 20% less damage taken for 4s.
 Level: it strikes everything in front.
 Blood: heals 6% max health, then 6% more over 6s.
 After a turn: gives 20 Grit.",
 "grave_volley": "Ranged spender (30m). A heavy spear, and the scale picks the rest.
-Grave: two shards that slow by 30%, and it roots trash for 3s.
+Grave: a shard that slows by 15%, and it roots trash for 3s.
 Level: the spear also hits enemies within 5m of the target.
 Blood: heals 3% max health and drags the target's group to you.
 After a turn: taunts the target's group.",
 "bonewhirl": "Spender. Bones whirl around you (6m) for 4s and hurt everything in reach each second.
-Grave: 10% less damage taken, and the bones burst at the end.
+Grave: 5% less damage taken, and the bones burst at the end.
 Level: 9m reach.
 Blood: heals per enemy hit, and enemies hit deal 10% less damage.
 After a turn: 5 Grit each second.",
 "headsmans_due": "Melee spender that finishes enemies: all of it is 60% stronger below 35% health. A heavy chop, and the scale picks the rest.
-Grave: the target deals 8% less damage, and takes 10% more from you.
+Grave: the target deals 4% less damage, and takes 10% more from you.
 Level: a kill gives 20 Grit.
 Blood: heals 12% max health.
 After a turn: interrupts the target and gives 15 Grit.",
 "crown_of_the_barrow_king": "Ultimate, 3 min cooldown. For 15s: +20% max health, the full benefit of both sides of the scale with neither price, and every spender gets all three effects.",
-"barrow_lantern": "Ground, 20s cooldown. Place a grave-fire lantern at the reticle for 10s. Enemies within 8m of it lose health to you each second, which heals you. Tips the scale toward Blood.",
+"barrow_lantern": "Ground, 20s cooldown. Place a grave-fire lantern at the reticle for 10s. Enemies within 8m of it lose health to you each second, which heals you. +20 Grit. Tips the scale toward Blood.",
 "hungering_blade": "45s cooldown, off the global cooldown. For 10s Leeching Strike has no cooldown and Blood healing from spenders is doubled.",
 "cold_iron": "Passive. Interrupting a cast with Hollow Bash gives 15 Grit and tips the scale toward Grave.",
 "cairn_slam": "10s cooldown. Slam the ground: hits enemies within 8m and gives them Grave Mark (they take 10% more damage from you for 10s). Tips the scale toward Grave.",

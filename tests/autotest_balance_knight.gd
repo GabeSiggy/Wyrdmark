@@ -2,19 +2,22 @@ extends Node
 ## Checks the trial balance-scale Knight (specs/balance-knight) in the Training Yard:
 ##   godot --headless --path . --fixed-fps 60 res://scenes/training_yard.tscn -- --autotest=balance_knight --class=barrow_knight
 ## Add --compare to print how it does against the normal Knight in two made-up fights.
-## With --compare, --only=blood,turn runs just those ways to play ("today" is the normal Knight), and
+## With --compare, --fight=alone runs just that fight, --only=blood,turn runs just those ways to play ("today" is the normal Knight), and
 ## --set=blood_lifesteal_per_step:0.04 tries another number.
 ## Add --shots to only save pictures of the spine and the circle (needs a window; keep --fixed-fps 60).
 
 const ClassBot = preload("res://tests/class_bot.gd")
-const FIGHT_SECONDS := 180.0
-## [seconds between hits, damage, first hit]
+## [seconds between hits, damage, first hit]. "alone" and "not hit" are played solo.
 const FIGHTS := {
 	"small hits": [[1.0, 800.0, 1.0]],
 	"big slams": [[2.0, 500.0, 1.0], [15.0, 5000.0, 8.0]],
+	"alone": [[2.0, 700.0, 1.0]],
+	"not hit": [],
 }
 
 var failures: int = 0
+## How long each --compare fight lasts. --seconds=60 gives a quicker, rougher answer.
+var fight_seconds: float = 180.0
 var p: Player
 var c: ClassCombat
 var t: BalanceKnightCombat
@@ -114,8 +117,33 @@ func _rules() -> void:
 	check(t.scale.position == -bt.steps_per_vow and is_equal_approx(t.grit, bt.builder_grit), "BK2 Marrow Rend tips toward Grave and gives Grit")
 	press(&"barrow_cleave")
 	check(t.scale.position == -bt.steps_per_vow, "BK2 Cleave doesn't tip the scale")
+	check(is_equal_approx(t.grit, bt.builder_grit + bt.cleave_grit), "BK13 Cleave gives Grit too")
+	press(&"leeching_strike")
+	check(t.grit >= bt.spender_grit, "BK13 three attacks pay for a spender without being hit")
+	t.scale.move_to(-bt.steps_per_vow)
+	t.cooldowns.reset_all()
 	press(&"leeching_strike")
 	check(t.scale.position == -bt.steps_per_vow + bt.steps_back_per_vow, "BK2 the other side pulls back faster")
+
+	for file: String in ["marrow_rend", "leeching_strike", "barrow_cleave", "barrow_lantern"]:
+		var a := t.pool[file] as AbilityData
+		check(a.tooltip.contains("+%d Grit" % int(a.resource_gain)), "BK13 the tooltip of %s says its real Grit" % file)
+	var normal := load("res://data/abilities/barrow_knight/barrow_verdict.tres") as AbilityData
+	check(is_equal_approx(t.ability(&"barrow_verdict").damage, normal.damage * bt.spender_damage), "BK13 spenders hit harder, and the normal Knight's file didn't change")
+	_fresh(0)
+	t.grit = 0.0
+	t.on_damage_taken(p.max_health * 0.1)
+	check(is_equal_approx(t.grit, 10.0 * bt.grit_per_percent_lost), "BK13 being hit gives less Grit than before")
+
+	# Between pulls.
+	_fresh(6)
+	p.last_damage_time = -100.0
+	t._last_attack_time = -100.0
+	t._rune_fade_timer = bt.keep_seconds - 2.0
+	await wait(1.0)
+	check(t.scale.position == 6 and t.grit == 100.0, "BK14 the scale and Grit wait for the next pull")
+	await wait(1.6)
+	check(t.scale.position == 0 and t.grit < 100.0, "BK14 after that they fade")
 
 	# What each step does.
 	_fresh(-10)
@@ -217,20 +245,28 @@ func _pictures() -> void:
 # ---------------------------------------------------------------- comparing with the normal Knight
 
 func _compare() -> void:
-	Game.party_size = 3
+	var fights: Array = FIGHTS.keys()
 	var ways: PackedStringArray = ["today", "level", "grave", "blood", "turn"]
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--only="):
 			ways = arg.trim_prefix("--only=").split(",")
+		if arg.begins_with("--seconds="):
+			fight_seconds = arg.trim_prefix("--seconds=").to_float()
+		if arg.begins_with("--fight="):
+			fights = [arg.trim_prefix("--fight=").replace("_", " ")]
 	if "today" in ways:
-		for f: String in FIGHTS:
+		for f: String in fights:
 			await _fight(f, "today")
 	await _use_stone()
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--set="):
 			var kv := arg.trim_prefix("--set=").split(":")
 			t.bt.set(kv[0], str_to_var(kv[1]))
-	for f: String in FIGHTS:
+	# Costs and gains sit on the abilities, so put them there again.
+	t.adapt_pool()
+	t.apply_loadout(t.loadout)
+	t.scale.setup(t.bt)
+	for f: String in fights:
 		for how in ways:
 			if how != "today":
 				await _fight(f, how)
@@ -239,6 +275,7 @@ func _compare() -> void:
 ## One 3 minute fight: hits on a timer, and a healer who only steps in below 55%.
 func _fight(fight: String, how: String) -> void:
 	seed(5)
+	Game.party_size = 1 if fight in ["alone", "not hit"] else 3
 	p.auras.clear()
 	d.auras.clear()
 	d.dots.clear()
@@ -255,12 +292,19 @@ func _fight(fight: String, how: String) -> void:
 		next.append(h[2])
 	var healer := 0.0
 	var low := 1.0
-	var spends := [0]
+	# When each spender and each attack on the global cooldown was used.
+	var spends: Array[float] = []
+	var attacks := [0]
 	var count := func(a: AbilityData) -> void:
 		if a.is_spender():
-			spends[0] += 1
+			spends.append(Game.time - start)
+		elif a.on_gcd:
+			attacks[0] += 1
+	var frames := 0
+	var full := 0
+	var first_side := -1.0
 	c.ability_used.connect(count)
-	while Game.time - start < FIGHT_SECONDS:
+	while Game.time - start < fight_seconds:
 		var at := Game.time - start
 		for i in next.size():
 			if at >= next[i]:
@@ -272,6 +316,11 @@ func _fight(fight: String, how: String) -> void:
 			var was := p.health
 			p.health = minf(p.max_health, p.health + p.max_health * 0.25)
 			healer += p.health - was
+		frames += 1
+		if c.resource_value() >= c.resource_max() - 1.0:
+			full += 1
+		if how != "today" and first_side < 0.0 and t.scale.side() != &"level":
+			first_side = at
 		d.health = d.max_health
 		_stand_by_dummy()
 		if how == "today":
@@ -280,8 +329,17 @@ func _fight(fight: String, how: String) -> void:
 			_play_trial(how, at)
 		await get_tree().process_frame
 	c.ability_used.disconnect(count)
-	print("%-11s %-6s damage %4d/s  self-heal %4d/s  healer %4d/s  lowest %3d%%  spenders %.1f/min" % [fight, how,
-		c.meter_total / FIGHT_SECONDS, c.meter_heal_total / FIGHT_SECONDS, healer / FIGHT_SECONDS, low * 100, spends[0] * 60.0 / FIGHT_SECONDS])
+	print("%-11s %-6s damage %4d/s  self-heal %4d/s  healer %4d/s  lowest %3d%%  spenders %.1f/min, first %.1fs, longest wait %.1fs, %.1f builders each, Grit full %d%%, a side after %.1fs" % [fight, how,
+		c.meter_total / fight_seconds, c.meter_heal_total / fight_seconds, healer / fight_seconds, low * 100, spends.size() * 60.0 / fight_seconds,
+		spends[0] if not spends.is_empty() else -1.0, _longest_wait(spends), float(attacks[0]) / maxi(spends.size(), 1),
+		full * 100.0 / frames, first_side])
+
+
+func _longest_wait(times: Array[float]) -> float:
+	var most := 0.0
+	for i in range(1, times.size()):
+		most = maxf(most, times[i] - times[i - 1])
+	return most
 
 
 func _use(ids: Array) -> void:

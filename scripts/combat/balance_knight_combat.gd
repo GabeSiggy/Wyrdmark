@@ -5,7 +5,8 @@ extends BarrowKnightCombat
 
 var bt: BalanceKnightTuning
 var scale := BalanceScale.new()
-var _adapted: bool = false
+## The abilities as the normal Knight has them.
+var _normal_pool: Dictionary = {}
 ## The next spender before this moment gets the turn bonus (BK7).
 var _turn_bonus_until: float = -1.0
 
@@ -19,23 +20,33 @@ func _init() -> void:
 
 # ---------------------------------------------------------------- the bar
 
-## The trial changes costs and tooltips on copies, so the normal Knight's files stay as they are.
 func apply_loadout(l: Loadout) -> void:
-	if not _adapted:
-		_adapted = true
-		for file: String in pool:
-			var a := pool[file] as AbilityData
-			var is_side_builder := a.carves_rune == &"bone" or a.carves_rune == &"blood"
-			if not (a.is_spender() or is_side_builder or bt.tooltips.has(file)):
-				continue
-			a = a.duplicate() as AbilityData
-			if a.is_spender():
-				a.resource_cost = bt.spender_grit
-			elif is_side_builder:
-				a.resource_gain = maxf(a.resource_gain, bt.builder_grit)
-			a.tooltip = bt.tooltips.get(file, a.tooltip)
-			pool[file] = a
+	if _normal_pool.is_empty():
+		_normal_pool = pool.duplicate()
+		adapt_pool()
 	super.apply_loadout(l)
+
+
+## The trial changes costs, Grit and tooltips on copies, so the normal Knight's files stay as they are (BK11).
+func adapt_pool() -> void:
+	for file: String in _normal_pool:
+		var a := _normal_pool[file] as AbilityData
+		var is_side_builder := a.carves_rune == &"bone" or a.carves_rune == &"blood"
+		if not (a.is_spender() or is_side_builder or bt.tooltips.has(file)):
+			continue
+		a = a.duplicate() as AbilityData
+		if a.is_spender():
+			a.resource_cost = bt.spender_grit
+			a.damage *= bt.spender_damage
+			a.tick_damage *= bt.spender_damage
+		elif file == "barrow_cleave":
+			a.resource_gain = bt.cleave_grit
+		elif is_side_builder:
+			a.resource_gain = maxf(a.resource_gain, bt.builder_grit)
+		if file == "leeching_strike":
+			a.cooldown = bt.leeching_cooldown
+		a.tooltip = bt.tooltips.get(file, a.tooltip)
+		pool[file] = a
 
 
 ## Turn the Scale borrows a button. The saved loadout doesn't change (BK6).
@@ -54,6 +65,20 @@ func _on_loadout_applied() -> void:
 
 func ability(id: StringName) -> AbilityData:
 	return bt.turn_ability if id == bt.turn_ability.id else super.ability(id)
+
+
+## Grit comes mostly from your own attacks, so a fight has the same rhythm however often you are hit (BK13).
+func _grit_per_percent_lost() -> float:
+	return bt.grit_per_percent_lost
+
+
+## The scale and your Grit stay for the walk to the next pull (BK14).
+func _rune_fade_seconds() -> float:
+	return bt.keep_seconds
+
+
+func _grit_decay() -> float:
+	return 0.0 if _rune_fade_timer < bt.keep_seconds else super._grit_decay()
 
 
 ## Barrow Cleave has no cooldown, so it never tips the scale: Blood would be out of reach (BK2).
@@ -186,5 +211,5 @@ func slot_highlighted(a: AbilityData) -> bool:
 
 func help_notes() -> String:
 	return """TRIAL: Grave soaks, Blood heals, level hits hardest
-Getting hit and building give Grit; spenders cost %d
+Your attacks give Grit, even when nobody hits you; spenders cost %d
 Unquiet Rest cheats death (3 min)""" % int(bt.spender_grit)

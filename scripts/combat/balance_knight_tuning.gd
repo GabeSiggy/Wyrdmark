@@ -23,8 +23,18 @@ extends Resource
 
 @export_group("Spenders")
 @export var spender_grit: float = 40.0
-## Grit Marrow Rend and Leeching Strike give (Cleave already gives its own).
+## Grit Marrow Rend and Leeching Strike give.
 @export var builder_grit: float = 10.0
+## Grit Barrow Cleave gives.
+@export var cleave_grit: float = 10.0
+## Leeching Strike is the main way to Blood, so it comes back as often as Marrow Rend does for Grave.
+@export var leeching_cooldown: float = 8.0
+## Grit for each 1% of max health lost. The normal Knight gets 1, but it has less Grit from its own attacks.
+@export var grit_per_percent_lost: float = 1.0
+## Spenders deal this many times their normal damage, so spending beats building.
+@export var spender_damage: float = 1.0
+## After a fight the scale stays and Grit doesn't drain for this long, so a pull can start from the last one.
+@export var keep_seconds: float = 10.0
 ## What one spender counts as, by side: how many vows of each kind.
 @export var vows_level: Array[StringName] = [&"grave", &"grave"]
 @export var vows_grave: Array[StringName] = [&"grave", &"bone"]
