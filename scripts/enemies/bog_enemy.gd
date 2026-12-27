@@ -43,6 +43,11 @@ func _make_model() -> CharacterModel:
 	return super._make_model()
 
 
+## A bar over a friend's face would give the glamour away (HB3).
+func shows_health() -> bool:
+	return super.shows_health() and (auras.has(Disguise.FLICKERING) or not (auras.has(Disguise.GLAMOURED) or auras.has(Disguise.WEARING)))
+
+
 func set_shown_name(text: String) -> void:
 	if _name_label.text != text:
 		_name_label.text = text
