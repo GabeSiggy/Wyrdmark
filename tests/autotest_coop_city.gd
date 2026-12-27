@@ -34,7 +34,7 @@ func go() -> void:
 	check(await wait_until(func() -> bool: return Party.members(get_tree()).size() == SIZE, 90.0), "N9 sees all five")
 	print("start: ", _run().start["id"])
 	print_packs()
-	check(_near(_run().player.global_position, Vector3(0, 3, 302), 8.0), "arrived on the ship")
+	check(_near(_run().player.global_position, Vector3(0, 3, 302 + 42), 8.0), "arrived on the ship")
 	if Net.is_host():
 		check(await wait_until(_all_here, 60.0), "N29 everyone has loaded")
 		await wait(3.0)
@@ -111,7 +111,7 @@ func _follow(id: StringName) -> void:
 	# Run off, as somebody always does.
 	await wait(3.5)
 	if _role == "Friend1":
-		me.global_position = Vector3(0, 0.3, 150)
+		me.global_position = Vector3(0, 0.3, 150 + 42)
 	check(await wait_until(func() -> bool: return b.is_engaged, 20.0), "%s: the fight starts here too" % id)
 	var until := Time.get_ticks_msec() + int((_fight(id) - 3.0) * 1000.0)
 	var seen: Dictionary = {}

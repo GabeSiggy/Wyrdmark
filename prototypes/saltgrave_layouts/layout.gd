@@ -980,12 +980,18 @@ func _chase_all() -> void:
 	Engine.max_physics_steps_per_frame = 64
 	var began := Time.get_ticks_msec()
 	WalkMap.make(kit.root)
-	print("walk map made in %d ms" % (Time.get_ticks_msec() - began))
-	for i in 3:
+	print("walk map made in %d ms, %d pieces" % [Time.get_ticks_msec() - began, WalkMap.of(self).navigation_mesh.get_polygon_count()])
+	while NavigationServer3D.map_get_iteration_id(get_world_3d().navigation_map) == 0:
 		await get_tree().physics_frame
 	var bad := 0
 	for r in routes:
-		var pts: Array[Vector3] = r["points"]
+		var pts: Array[Vector3] = r["points"].duplicate()
+		# The boss rooms are only in the game itself: the sluice's floor and Dahan's four roofs.
+		if id == "mega" and r["name"] == "3 Choir to the hall roof and the bells":
+			print("--   %-28s not tried, its roofs belong to Dahan's room" % r["name"])
+			continue
+		if id == "mega" and r["name"] == "1 Beach to the Drainwarden":
+			pts.pop_back()
 		var e := Enemy.from_data(load("res://data/enemies/ebbwalker_raider.tres") as EnemyData)
 		add_child(e)
 		e.global_position = pts[-1] + Vector3(0, 0.2, 0)

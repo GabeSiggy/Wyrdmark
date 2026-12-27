@@ -17,10 +17,14 @@ const GRAIN := 0.1
 
 ## The height of the deepest floor. Anything well below it has fallen out of the level.
 var lowest: float = INF
+var _ask := NavigationPathQueryParameters3D.new()
+var _answer := NavigationPathQueryResult3D.new()
 
 
 static func make(level: Node3D) -> WalkMap:
 	var map := WalkMap.new()
+	# The engine gives up after 4,096 pieces of floor, which is less than a big city has. 0: never.
+	map._ask.path_search_max_polygons = 0
 	map.name = "WalkMap"
 	map.add_to_group(GROUP)
 	var mesh := NavigationMesh.new()
@@ -51,4 +55,8 @@ func path(from: Vector3, goal: Vector3) -> PackedVector3Array:
 	var id := get_navigation_map()
 	if NavigationServer3D.map_get_iteration_id(id) == 0:
 		return PackedVector3Array()
-	return NavigationServer3D.map_get_path(id, from, goal, true)
+	_ask.map = id
+	_ask.start_position = from
+	_ask.target_position = goal
+	NavigationServer3D.query_path(_ask, _answer)
+	return _answer.path

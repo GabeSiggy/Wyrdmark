@@ -715,7 +715,7 @@ func _under_planks(p: Vector3) -> float:
 func _doorstep(c: Vector2i) -> Vector3:
 	for d in STEPS:
 		var q := c + d
-		if _maze.is_point_solid(q) and _taken_here(Vector2(q) * CELL) and not _is_raised(Vector2(q) * CELL) and Vector2(q).length() * CELL < 100.0 + grown:
+		if _maze.is_point_solid(q) and _taken_here(Vector2(q) * CELL) and not _is_raised(Vector2(q) * CELL) and Vector2(q).length() * CELL < 109.0 + grown:
 			return spot(q, street())
 	return Vector3.INF
 
