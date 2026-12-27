@@ -25,6 +25,8 @@ var store: CharacterStore = null
 var character_id: int = 0
 ## The class being played, saved with the character. Runewick's class stones switch it for testing.
 var player_class: StringName = &"stormcaller"
+## Playing the trial version of the class, if it has one. Never saved, so a restart is always the normal class.
+var class_trial: bool = false
 
 ## 1 to 3. Solo it stays 1; online, Net sets it to the number of players (spec N3).
 var party_size: int = 1
@@ -281,7 +283,15 @@ func debug_next_week() -> void:
 
 ## Makes the combat node for the current class.
 func make_combat() -> ClassCombat:
-	return ClassData.of(player_class).combat_script.new()
+	var d := ClassData.of(player_class)
+	return (d.trial_script if class_trial and d.trial_script != null else d.combat_script).new()
+
+
+## Turns the class's trial version on or off and reloads the level (balance-knight spec BK10).
+func toggle_class_trial() -> void:
+	class_trial = not class_trial
+	save_progress()
+	change_level(Net.current_scene_path(), 0, forced_start)
 
 
 func class_title(c: StringName) -> String:
