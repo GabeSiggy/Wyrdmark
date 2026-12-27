@@ -21,8 +21,10 @@ Try one fight on its own: `godot --path . res://scenes/salt_court_trial.tscn -- 
 
 ## How hard they are
 
-Measured with the solo test bot on Normal in Best in slot gear, without god mode. All three classes beat both bosses. The Knight only beats Oran if no hit lands on the townsfolk. Starting gear is about half as strong, so expect to lose with it. Groups were tested for rules only, not for how hard the fights are.
+Measured with the solo test bot on Normal in Best in slot gear, without god mode. All three classes beat both bosses. The Knight only beats Oran if no hit lands on the townsfolk. Starting gear is about half as strong, so expect to lose with it. Groups were tested for rules only, and with one friend over a real connection (`bash tests/coop_test.sh oran` or `dahan`), not for how hard the fights are.
 
 ## Stand-ins until the art comes
+
+Finished files replace these without code: see `art-slots.md`.
 
 Oran is the tidecaller model at 3 m. Dahan is the harpooner at 5 m. Collectors use the barrow wight. Townsfolk, scales, roofs, planks and the raft are simple shapes.

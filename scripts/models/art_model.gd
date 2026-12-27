@@ -74,6 +74,21 @@ func hush() -> void:
 	cancel_tells()
 
 
+## Colours every material with this name, such as the townsfolk's eyes and lanterns when they turn.
+func tint(material_name: String, color: Color) -> void:
+	for node in find_children("*", "MeshInstance3D", true, false):
+		var piece := node as MeshInstance3D
+		for i in piece.mesh.get_surface_count():
+			var worn := piece.get_active_material(i) as BaseMaterial3D
+			if worn == null or worn.resource_name != material_name:
+				continue
+			var own := worn.duplicate() as BaseMaterial3D
+			own.albedo_color = color
+			own.emission_enabled = true
+			own.emission = color
+			piece.set_surface_override_material(i, own)
+
+
 func fall_down() -> float:
 	if not player.has_animation(&"death"):
 		return 0.0

@@ -36,10 +36,12 @@ var sea_is_in: bool = true:
 			_raft.visible = on
 
 var _decks: Array[AnimatableBody3D] = []
-## Loose slates along the rim of each roof: they lift before it goes.
+## Loose slates along the rim of each roof: they lift before it goes. null = this roof's art has none.
 var _slates: Array[Node3D] = []
 var _planks: Dictionary[Vector2i, StaticBody3D] = {}
 var _raft: Node3D
+## The finished Raftman, once there is one. He can throw.
+var _man: ArtModel = null
 var _coils: Array[Node3D] = []
 var _raft_at: float = 0.0
 var _pile: Node3D
@@ -178,14 +180,20 @@ func _roof(i: int) -> void:
 	body.add_child(shape)
 	add_child(body)
 	body.position = DECKS[i]
+	ArtSlot.prop(body, "roof_deck", _rough_roof.bind(i, body))
+	_slates.append(body.find_child("loose_slates", true, false) as Node3D)
+	_decks.append(body)
+
+
+func _rough_roof(i: int, body: Node3D) -> void:
 	var s := Sculpt.new(40 + i)
 	s.floor_dark = 0.0
 	s.sheet(Rect2(-DECK * 0.5, DECK), 0.0, Sculpt.Stuff.SHINGLES, SLATE)
 	s.box(Vector3(DECK.x, 0.9, DECK.y), Vector3(0, -0.5, 0), Color(0.24, 0.19, 0.14))
 	s.box(Vector3(DECK.x - 1.6, 8.0, DECK.y - 1.6), Vector3(0, -4.9, 0), Color(0.4, 0.4, 0.38))
 	s.commit(body, 0.4)
-	_decks.append(body)
 	var loose := Node3D.new()
+	loose.name = "loose_slates"
 	body.add_child(loose)
 	var l := Sculpt.new(50 + i)
 	for k in 34:
@@ -196,17 +204,17 @@ func _roof(i: int) -> void:
 			spot = -spot + Vector3(0, 0.06, 0)
 		l.box(Vector3(0.9, 0.05, 0.6), spot, l.vary(SLATE, 0.2), Vector3(l.rng.randf_range(-4, 4), l.rng.randf_range(-30, 30), 0))
 	l.commit(loose, 0.4)
-	_slates.append(loose)
 
 
 func _plank(id: Vector2i) -> void:
 	var ends := _plank_ends(id)
 	var body := Scenery.block(self, Vector3(PLANK_WIDE, 0.2, ends[0].distance_to(ends[1])), (ends[0] + ends[1]) * 0.5 - Vector3(0, 0.08, 0),
 		rad_to_deg(atan2(ends[1].x - ends[0].x, ends[1].z - ends[0].z)))
-	var s := Sculpt.new(60 + id.x * 2 + id.y)
-	for k in 3:
-		s.box(Vector3(PLANK_WIDE / 3.0 - 0.05, 0.14, ends[0].distance_to(ends[1])), Vector3((k - 1) * PLANK_WIDE / 3.0, 0.03, 0), s.vary(Props.WOOD, 0.2))
-	s.commit(body, 0.3)
+	ArtSlot.prop(body, "plank", func() -> void:
+		var s := Sculpt.new(60 + id.x * 2 + id.y)
+		for k in 3:
+			s.box(Vector3(PLANK_WIDE / 3.0 - 0.05, 0.14, ends[0].distance_to(ends[1])), Vector3((k - 1) * PLANK_WIDE / 3.0, 0.03, 0), s.vary(Props.WOOD, 0.2))
+		s.commit(body, 0.3))
 	_planks[id] = body
 
 
@@ -219,7 +227,8 @@ func _move_roofs() -> void:
 			y = -CREAK * clampf(1.0 - (left - PLUNGE) / 12.0, 0.0, 1.0) if left > PLUNGE else lerpf(SUNK, -CREAK, left / PLUNGE)
 			y += sin(Game.time * 31.0) * 0.015 if left > 0.0 else 0.0
 		_decks[i].position.y = y
-		_slates[i].position.y = 0.0 if is_inf(left) or left <= 0.0 else 0.14 + 0.1 * absf(sin(Game.time * 9.0))
+		if _slates[i] != null:
+			_slates[i].position.y = 0.0 if is_inf(left) or left <= 0.0 else 0.14 + 0.1 * absf(sin(Game.time * 9.0))
 	for id in _planks:
 		var gone := fight.cut_planks.has(id) or fight.sinks_in[id.x] <= PLUNGE
 		_planks[id].collision_layer = 0 if gone else EnemyBase.LAYER_WORLD
@@ -280,26 +289,38 @@ func _process(delta: float) -> void:
 func _raftman() -> void:
 	_raft = Node3D.new()
 	add_child(_raft)
+	ArtSlot.prop(_raft, "raft", _rough_raft)
+	# A finished raft shows its ropes the same way, if it has coils with these names.
+	for k in 3:
+		var coil := _raft.find_child("rope_%d" % (k + 1), true, false) as Node3D
+		if coil != null:
+			_coils.append(coil)
+	Scenery.lamp(_raft, Vector3(1.4, 3.0, -1.8), GOLD, 3.0, 12.0)
+	_man = ArtSlot.person("raftman", Color(0.45, 0.33, 0.2))
+	var man: Node3D = _man
+	if man == null:
+		man = TraderFigure.new().build(Color(0.45, 0.33, 0.2), Color(0.6, 0.58, 0.52))
+	man.position = Vector3(0, 0.3, 0)
+	_raft.add_child(man)
+	Greybox.label(_raft, "The Raftman", Vector3(0, 2.7, 0), 44)
+
+
+func _rough_raft() -> void:
 	var s := Sculpt.new(80)
 	for k in 6:
 		s.box(Vector3(0.62, 0.35, 5.0), Vector3(-1.65 + k * 0.66, 0.1, 0), s.vary(Props.WOOD, 0.2))
 	s.tube([Vector3(0, 0.2, 1.8), Vector3(0, 5.4, 1.8)], 0.12, 0.08, Props.DARK_WOOD, 6)
 	Props.lantern_post(s, Vector3(1.4, 0.2, -1.8))
 	s.commit(_raft, 0.4)
-	Scenery.lamp(_raft, Vector3(1.4, 3.0, -1.8), GOLD, 3.0, 12.0)
-	var man := TraderFigure.new().build(Color(0.45, 0.33, 0.2), Color(0.6, 0.58, 0.52))
-	man.position = Vector3(0, 0.3, 0)
-	_raft.add_child(man)
-	Greybox.label(_raft, "The Raftman", Vector3(0, 2.7, 0), 44)
 	for k in 3:
 		var coil := Node3D.new()
+		coil.name = "rope_%d" % (k + 1)
 		coil.position = Vector3(0, 1.4 + k * 1.1, 1.6)
 		coil.rotation_degrees.x = 90
 		_raft.add_child(coil)
 		var r := Sculpt.new(81)
 		Props.rope_coil(r, Vector3.ZERO, 0.55)
 		r.commit(coil)
-		_coils.append(coil)
 
 
 const GOLD := Color(1.0, 0.75, 0.4)
@@ -319,4 +340,6 @@ func _sail(delta: float) -> void:
 
 func throw_rope(to: Vector3) -> void:
 	if _raft != null:
+		if _man != null:
+			_man.play_tell(&"throw", {"clip": "throw"})
 		Fx.streak(Net._level_of(self), _raft.global_position + Vector3(0, 1.8, 0), to, Color(0.85, 0.7, 0.45), 0.12, 1.6)

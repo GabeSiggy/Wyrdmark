@@ -931,6 +931,8 @@ func _rpc_fx(path: String, kind: StringName, a: Array) -> void:
 		return
 	_replaying = true
 	match kind:
+		&"slot":
+			ArtSlot.effect(scene, a[0], a[1], a[2], a[3])
 		&"action":
 			var friend := remote_player(multiplayer.get_remote_sender_id())
 			if friend != null:

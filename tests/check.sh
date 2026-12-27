@@ -77,6 +77,7 @@ start-camp|$BARROW|--autotest=starts --start=camp --party=5
 start-shingle|$BARROW|--autotest=starts --start=shingle
 scenery-ship|$BARROW|--autotest=scenery --start=ship
 scenery-camp|$BARROW|--autotest=scenery --start=camp
+salt-art|res://scenes/salt_court_trial.tscn|--autotest=art_slots
 salt-senan|res://tests/boss_room.tscn|--autotest=senan
 salt-senan-three|res://tests/boss_room.tscn|--autotest=senan --party=3
 salt-nine|res://tests/boss_room.tscn|--autotest=nine
@@ -122,7 +123,7 @@ while IFS='|' read -r name scene args; do
 done <<< "$TESTS" | xargs -0 -r -P "$JOBS" -I{} bash -c '{}'
 
 # These start several copies of the game that talk to each other in real time, so they run alone.
-for mode in duo full boss bog moor exit; do
+for mode in duo full boss bog moor exit oran dahan; do
   want "coop-$mode" && run_one "coop-$mode" bash tests/coop_test.sh $mode
 done
 

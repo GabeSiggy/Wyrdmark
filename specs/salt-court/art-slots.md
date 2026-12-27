@@ -39,8 +39,21 @@ Every model can have `idle` (loops), `walk` (loops), `swing` (its normal hit), `
 | `sluice_pillar` | 17 m high, 1.4 m thick | |
 | `choir_outer_pillar` | 22 m high, 1.6 m thick | 16 round the edge |
 | `choir_pillar`, `choir_pillar_broken` | 15 m and 7 m high, 2.2 m thick | Players hide behind these. Keep them solid and just as thick |
+| `toll_scales` | 16 m high, 26 m wide | Origin at the foot of the post, the front towards the yard (+Z). Three separate parts named `beam` (origin at its middle, 15 m up), `pan_left` and `pan_right` (12 m to each side, 5 m up, with their chains). The game tips them as weights land. The post is at most 2.2 m thick at players' height |
+| `toll_plate` | 3.6 m across, 6 cm thick | Bronze, flat. The game makes it glow |
+| `roof_deck` | 20 m along x, 14 m along z | One file, used four times. Flat on top, and the top is at y = 0. The house goes 9 m down into the sea. A part named `loose_slates` lifts when the roof is about to sink |
+| `plank` | 2.4 m wide, 9.2 m long along z | Origin in the middle, top about 10 cm above it |
+| `raft` | 4 m wide, 5 m long | Origin at the waterline. Leave the middle free for the Raftman. Parts named `rope_1`, `rope_2` and `rope_3` are his ropes, and the game hides each one he uses |
 
-Coming in the same way, with the names in the next push: `toll_scales` (16 m high, 26 m wide), `collector`, `townsfolk_*`, `roof_deck` (20 x 14 m, flat), `plank`, `raft`, `raftman`.
+## People: also in `assets/salt_court/props/`, or in `models/`
+
+They are props with a skeleton, so they can move. Same rules as models: real size, feet on y = 0, looking along -Z, and any animation that is missing is skipped.
+
+| Name | Height | Animations |
+| --- | --- | --- |
+| `townsfolk_1` to `townsfolk_6` | 1.6 to 1.9 m | `idle`, `walk`, `swing`, `kneel_windup` (0.6 s, he drops to his knees and stays there). Give eyes and lantern a material named `MoodGlow`: the game turns it blue when calm and orange when they attack. One file is enough to start, and the yard uses all it finds |
+| `collector` | 1.9 m | `idle`, `walk` with a heavy weight in his arms, `death` |
+| `raftman` | 1.8 m | `idle`, `throw_hit` (he throws a rope) |
 
 ## Attack effects: `assets/salt_court/effects/<name>.tscn`
 
@@ -52,8 +65,10 @@ A small Godot scene with particles or meshes. It is made at the place of the att
 | `plug_pull` | The water is sucked into the grate: a half of 20 x 36 m |
 | `air_burns` | Lightning sets off the gas in one half |
 | `song_low`, `song_middle`, `song_high` | A singer finishes her song |
-
-Coming: `bell_toll`, `chain_ring`, `hook_line`, `sea_wave`.
+| `bell_toll` | Oran's bell rings out from him, over 22 m |
+| `chain_ring` | Dahan's chain goes round him: a ring from 5 to 10 m. Inside 5 m is safe, so leave it empty |
+| `hook_line` | Dahan's hook flies out: 24 m long and 2 m wide, starting at y = 0 under him. The game shortens it when it catches someone |
+| `sea_wave` | The wave crosses a roof: 20 m wide, and it runs 14 m along -Z from the edge where it starts. The game stretches it to fit when it runs the long way |
 
 ## See it in the game
 
