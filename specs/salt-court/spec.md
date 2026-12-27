@@ -1,6 +1,6 @@
 # The Salt Court: Saltgrave as a mega dungeon
 
-> Draft of 2026-12-26. Nothing here is built yet, except a rough walkable shape in `prototypes/saltgrave_layouts/` (`--layout=mega`). When a part is built, it replaces the matching text in `specs/saltgrave-barrow/spec.md`. Until then that file holds for the game you can play.
+> Draft of 2026-12-26. All rooms, sizes and maps: [layout.md](layout.md). What can be played today is under "First playable version" below. When a part is built, it replaces the matching text in `specs/saltgrave-barrow/spec.md`. Until then that file holds for the game you can play.
 >
 > **[Guess]** marks a call made without Gabriel.
 
@@ -191,5 +191,5 @@ All **[Guess]**, in `scripts/levels/salt_court.gd` and `scripts/dungeon/salt_cou
 - Corran fights among the bells and can only be reached over the roofs.
 - The admin panel (`specs/admin-panel`) takes you to any boss. Going to Dahan lets the sea in at once.
 - In a party, a fight shuts its doors when the first of you walks in. Whoever is still outside is brought in after a second and a half, on their own screen.
-- All six starts (SC14) join the cove. The portal, and the admin panel, open a window to pick one, and to pick for how many players the enemy groups are made (`Game.pretend_party`). Playing alone, only the number of enemies changes: their health and damage, and the bosses, stay those of your real party. The Smugglers' Cave opens on the cove for now, not straight into the cistern.
+- All six starts (SC14) join the cove. The portal, and the admin panel, open a window to pick one, and to pick for how many players the enemy groups are made (`Game.pretend_party`). Playing alone, only the number of enemies changes: their health and damage, and the bosses, stay those of your real party. The Smugglers' Cave has its own tunnel into the cistern (LY4).
 

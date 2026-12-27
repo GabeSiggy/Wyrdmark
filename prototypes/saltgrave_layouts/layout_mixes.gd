@@ -515,8 +515,10 @@ func build_alleys(mega: bool = false) -> void:
 			open[here + way * 2] = true
 			trail.append(here + way * 2)
 	# Loops, so a wrong turn rarely means walking all the way back.
+	# The big city has fewer, so its houses stand in rows and the alleys stay a maze (LY2).
+	var loops := 0.15 if mega else 0.3
 	for c in free:
-		if not c in open and posmod(c.x + c.y, 2) == 1 and rng.randf() < 0.3:
+		if not c in open and posmod(c.x + c.y, 2) == 1 and rng.randf() < loops:
 			open[c] = true
 	if mega:
 		_open_courts(nodes, free, open)

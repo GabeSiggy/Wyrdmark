@@ -524,3 +524,5 @@ These replace the slot parts of A160 and A169.
 | A390 | Until the game has its own Steam app id it uses 480, Valve's sample game, for small tests with friends. Steam shows "Spacewar". | `data/net/steam.tres` | New |
 | A391 | Only Steam friends can see and join a party. There is no public list. | `scripts/net/steam_party.gd` `host` | New |
 | A392 | The game signs in to Steam as soon as it starts, so an invite can reach you anywhere in the game. | `scripts/net/steam_party.gd` `_ready` | New |
+| A393 | The Salt Court is 312 m across inside its wall, with houses of 14 to 29 m and alleys 5.6 m wide. Gabriel asked for massive, not for these numbers. | `prototypes/saltgrave_layouts/layout.gd` `GROW`, `layout_mixes.gd` | New |
+| A394 | A fight more than 4 m above or below, or behind a wall, doesn't call other packs. | `scripts/dungeon/dungeon_data.gd` `social_aggro_height` | New |

@@ -46,6 +46,20 @@ Every model can have `idle` (loops), `walk` (loops), `swing` (its normal hit), `
 | `plank` | 2.4 m wide, 9.2 m long along z | Origin in the middle, top about 10 cm above it |
 | `raft` | 4 m wide, 5 m long | Origin at the waterline. Leave the middle free for the Raftman. Parts named `rope_1`, `rope_2` and `rope_3` are his ropes, and the game hides each one he uses |
 
+### The city itself (layout LY1 and LY5)
+
+These make the city look the way it does, so they come first. Rooms and maps: [layout.md](layout.md).
+
+| Name | Size | Notes |
+| --- | --- | --- |
+| `tenement_4`, `tenement_6`, `tenement_8` | 8.4 x 8.4 m on the ground. Walls 14.4, 21.6 and 28.8 m high, the roof on top of that | Used about 200 times in all, so at most 15,000 triangles each. The front looks along **+Z**, but every side can be seen. The base is 0.8 m under the street. Nothing below 4 m may stick out more than 0.2 m: the alleys are only 5.6 m wide. Stone below, timber on top, drowned |
+| `sea_pier`, `sea_pier_broken` | 72 m and about 45 m high, 12 m thick | 18 stand in the sea round the city. The waterline is 1.5 m above the base |
+| `sea_arch` | About 43 m between its feet, along X | Joins two piers. Origin in the middle between the feet, about 30 m above the sea |
+| `colossus` | 44 m high, at most 11 m thick at the foot | Two hooded kings beside the market. They look along **+Z**. No Viking helmets, no beards in braids |
+| `crown_pillar`, `crown_pillar_broken` | 34 m and 17 m high, 3 m thick | Eight round the king's well, like the points of a crown |
+| `belfry` | 66 m high | Stands over the bell tower. Four legs, 11.4 m from the middle on the diagonals and 2.8 m thick. Keep 9 m round the middle free up to 40 m: the climbing stair and the bell are there |
+| `harbour_wreck` | About 34 m long | Lies behind Brannoc's harbour. Round Celtic hull, no longship. Copy the stand-in's direction |
+
 ## People: also in `assets/salt_court/props/`, or in `models/`
 
 They are props with a skeleton, so they can move. Same rules as models: real size, feet on y = 0, looking along -Z, and any animation that is missing is skipped.
