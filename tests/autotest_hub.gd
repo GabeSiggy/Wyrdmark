@@ -173,7 +173,7 @@ func _check_typing() -> void:
 func check_compass(p: Player, scene: Node) -> void:
 	var compass := (scene.get("hud") as Hud).compass
 	await wait(0.3)
-	check(compass.visible and compass.named == "Portal Circle", "TC1 TC3 north from the quay lies the Portal Circle (named: %s)" % compass.named)
+	check(compass.visible and compass.named == "The Crossings", "TC1 TC3 north from the quay lie the Crossings (named: %s)" % compass.named)
 	check(&"portals" in compass.shown and not &"cairnmoor" in compass.shown, "TC4 from the quay the portals are one icon")
 	for n in get_tree().get_nodes_in_group(&"compass_markers"):
 		check(UiIconSet.shared().has((n as CompassMarker).icon), "TC2 %s has a picture" % (n as CompassMarker).shown_name())
@@ -319,12 +319,52 @@ func run() -> void:
 	await wait(0.4)
 	await shot("hub_dummy_yard")
 
-	# Portal Circle: Wispmire is open to look around, and a portal with no scene stays closed.
-	var wispmire: HubPortal = null
-	for n in find("HubPortal"):
-		if (n as HubPortal).destination == &"wispmire":
-			wispmire = n
-	check(wispmire != null and wispmire.is_open() and wispmire.current_prompt(p).contains("Wispmire Hollow"), "E15 Wispmire Hollow's portal is open")
+	# The Crossings: one entrance for each dungeon (H26), and a portal with no scene stays closed (H6).
+	var bell: DungeonGate = null
+	var ferry: DungeonGate = null
+	for n in find("DungeonGate"):
+		if (n as DungeonGate).dungeon_id == &"wispmire":
+			ferry = n
+		else:
+			bell = n
+	check(find("DungeonGate").size() == 2 and bell != null and ferry != null, "H26 one entrance for the Salt Court and one for Wispmire")
+	check(bell.destination == &"salt_court" and bell.title == Portal.CITY, "H30 the bell leads to the drowned city")
+	check(ferry.is_open() and ferry.current_prompt(p).contains("Wispmire Hollow"), "E15 Wispmire Hollow's entrance is open")
+	var stone := find("MarkStone")[0] as MarkStone
+	var old := stone.portal
+	Game.unlocked_marks[&"saltgrave"] = 10
+	Game.pick_difficulty(0)
+	stone.refresh()
+	check(old.destination == &"saltgrave" and old.title == Portal.OLD_BARROW + " (Normal)", "H27 the old barrow starts at Normal")
+	for i in 10:
+		stone.interact(p)
+	check(Game.picked_mark == 10 and old.title.contains("Mark 10"), "H27 the old barrow's portal names the chosen Mark")
+	check(bell.look == 0 and ferry.look == 0, "H28 bell and ferry stay calm while their dungeons have no Marks")
+	stone.interact(p)
+	check(Game.shown_mark() == 0 and old.title.contains("Normal"), "H27 after the highest Mark the stone goes back to Normal")
+	check(Game.portal_mark() == 10, "H27 the last Mark is remembered while Normal is picked")
+	check(Game.normal_picked and get_tree().current_scene == scene, "H27 picking a difficulty never starts a run")
+	# The looks are ready for when the city has Marks.
+	bell.has_marks = true
+	var seen: Array[int] = []
+	for mark in range(1, 11):
+		bell.show_mark(mark)
+		if not bell.look in seen:
+			seen.append(bell.look)
+	check(seen == ([1, 2, 3] as Array[int]), "H28 the bell looks harder in three steps up to Mark 10")
+	await go_to(bell, 9.0)
+	await shot("hub_bell_mark_10")
+	bell.show_mark(0)
+	bell.has_marks = false
+	bell.set_title(Portal.CITY)
+	# Nobody falls down the steps or into the pond.
+	for g: DungeonGate in [bell, ferry]:
+		await go_to(g, 10.5 if g == ferry else 7.0)
+		Input.action_press(&"move_forward")
+		await wait(2.5)
+		Input.action_release(&"move_forward")
+		check(p.global_position.y > -0.3 and p.global_position.z > g.global_position.z - 1.0, "H26 the way into %s stops you at the edge" % g.place)
+		check(g.flat_distance(p.global_position) <= g.use_radius, "H5 you can use %s from where you stop" % g.place)
 	var closed := HubPortal.new()
 	closed.title = "Nowhere"
 	closed.needs_scene = "res://scenes/not_built_yet.tscn"
