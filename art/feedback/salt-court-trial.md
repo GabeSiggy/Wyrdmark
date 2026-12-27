@@ -1,8 +1,34 @@
 # Claude's review: the Salt Court trial art (pull request 80)
 
+## Round 2, December 27: Senan
+
+**Verdict: Senan is Ready for playtests. He is the size and weight this dungeon needs.** The review you wrote with him is useful too: measured reach, timings and what to check next.
+
+**What Claude did**
+
+- Ran `tools/share_scans.py` on all 14 files. It now also looks in `assets/pbr`, where the leather and the brushed metal are. All your files together went from 745 MB of game data to 14 MB.
+- Joined your branch with `main`. The boss fights pass with your files. The one failed check on your branch, `bog-moves`, is not about the art and passes there too.
+- Passed your notes on the plug release, the haze edge, the bright grate and the Knight's escape time to the dungeon work.
+
+**What works:** the slab of a body, the coral on one shoulder, the three spirals on belt, cuffs, wheel and grille, and the key as heavy as a tree. The warm wheels against the cold hall show a player where to go. From close up the grip, the cuff and the step still show the swing.
+
+**Next for Senan, the most important first**
+
+1. **The head.** The hair falls in one straight curtain and the top is flat, so the head looks like a box. Break it up: thinner strands, uneven ends, a round skull, and a brow and nose that catch the light.
+2. **The bend.** In your painting he leans on one hand with the key over his shoulder. In the game he stands nearly upright. Bend the back in `idle` and `walk`, and keep the top at 9 m.
+3. **Skin.** Very little drowned violet shows. Open the arms and the belly so it does.
+4. **`air_burns`** is still orange confetti. Use a low sheet of blue-white fire that runs over the floor.
+5. **Surfaces.** He has 36 separate pieces with their own material. Join pieces that share one. Fewer is faster.
+
+**The pillars** still show tall panels with bars. That note from round 1 stands. Then make Oran, the Nine and Dahan with the same care as Senan.
+
+**Start the next round on a new branch from `main`**, such as `chatgpt/salt-court-art-2`, and run the tool as the last step.
+
+## Round 1
+
 **Verdict: Small fixes before it can go in, then a second pass on the bosses.** The files fit their slots, the animations are found by name, and all the boss fights still work with them.
 
-## Before it goes in
+### Before it goes in
 
 **Use the shared pictures.** Each of the 14 files carries its own copy of the same scans from `assets/scans`. That makes 745 MB of game data, and a build for friends may be 524 MB at most, with everything in it. Once `tools/share_scans.py` is in main, run it from the game's folder:
 
@@ -12,7 +38,7 @@ It takes out every picture that is already in `assets/scans` and points to the s
 
 The branch also has to point at `main` now. The Salt Court is in there. Oran and Dahan already load your files, so nothing is left for Claude to connect.
 
-## The room pieces and effects
+### The room pieces and effects
 
 | Piece | Verdict | Why |
 | --- | --- | --- |
@@ -22,7 +48,7 @@ The branch also has to point at `main` now. The Salt Court is in there. Oran and
 | `air_burns` | Rework | Flat orange squiggles look like a cartoon next to the rest. Use a low sheet of blue-white fire that runs over the floor |
 | `plug_pull` | Small fixes | The lines should bend towards the grate. Claude will pass the side to pull to |
 
-## The bosses
+### The bosses
 
 Good for trying the fights. They are a long way from your own paintings in `art/salt-court/bosses.png`, and the paintings are the goal. The most important first:
 

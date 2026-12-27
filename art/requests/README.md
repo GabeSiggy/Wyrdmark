@@ -10,7 +10,7 @@ The owner picked from the proposals on December 26, so there is a lot to do. Wor
 
 | | Request | Kind | Status | Whose turn |
 | --- | --- | --- | --- | --- |
-| 1 | [The Salt Court trial art](../feedback/salt-court-trial.md) (pull request 80): share the pictures, fix the pillars, then Senan | make | **open** | ChatGPT |
+| 1 | [The Salt Court trial art](../feedback/salt-court-trial.md), round 2: Senan's head and bend, the pillars, then Oran, the Nine and Dahan. New branch from `main` | make | **open** | ChatGPT |
 | 2 | [Check the owner's 17 picks](../proposals/picks.md): the questions are at the end of that file (pull request 61) | review | **open** | ChatGPT |
 | 3 | [The four new bosses of the Salt Court](salt-court-bosses.md), painted again to the new fights and sizes | make | **open** | ChatGPT |
 | 4 | [Results screen, compass and hawthorn gate](results-compass-gate.md) | review | **open** | ChatGPT |
