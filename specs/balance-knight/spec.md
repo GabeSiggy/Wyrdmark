@@ -43,7 +43,7 @@ Every number and name in this spec is a **[Guess]**. Design doc: "The balance-sc
 
 ## First numbers
 
-A scripted Knight at Best in slot fights one dummy for 3 minutes in the real game, in a party of 3. A pretend healer steps in below 55% health. Crits are off, and nobody dodges. Run it with `--autotest=balance --compare`.
+A scripted Knight at Best in slot fights one dummy for 3 minutes in the real game, in a party of 3. A pretend healer steps in below 55% health. Crits are off, and nobody dodges. Run it with `--autotest=balance_knight --compare`.
 
 | Fight | How it is played | Damage per second | Healer per second | Lowest health |
 | --- | --- | --- | --- | --- |
