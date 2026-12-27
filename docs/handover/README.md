@@ -40,6 +40,8 @@ GitHub still shows an old branch, `claude/project-thread-bs7b8b`, as the default
 | Online for 1 to 5 friends, also through Steam | Works between two real PCs. Five players only tested on one computer | `online-coop` |
 | Characters, saves, looks, settings, controller | Works. Never tried on a real controller | `character-select`, `save-files`, `cosmetics`, `settings-onboarding` |
 
+**The baseline is the version with the sunken city** (the Salt Court), the owner said on 2026-12-27. It is in `main`. Build on it, and don't go back to an older layout. Old Saltgrave Barrow stays until the city has loot for every boss and difficulty Marks of its own.
+
 ## Open pull requests, all waiting for the owner
 
 | | What it is | Advice |
@@ -69,7 +71,7 @@ For the ferry in pull request 94, Claude's remarks:
 
 **5. Later, already agreed or planned**
 
-- Salt Court: loot for the new bosses, boss tokens, leaving early, the fence, hidden merchants, short films at the start. Plan: `specs/salt-court/spec.md`.
+- Salt Court: loot for the four new bosses and difficulty Marks first, because it is the baseline. Then boss tokens, leaving early, the fence, hidden merchants, short films at the start. Plan: `specs/salt-court/spec.md`.
 - Wispmire: feats, items and enchants, and fire that burns the fog away (WT2 and WT9 in its spec).
 - If the Knight trial is kept: replace the old Knight for real, including tutorial, bots, build codes and identity card.
 - `docs/ideas.md`: liked, not planned. The owner asked to be reminded about brainstorming 200 or more rare vow effects once the classes are settled.
