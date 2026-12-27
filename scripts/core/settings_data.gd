@@ -29,6 +29,8 @@ var hold_to_aim: bool = true
 ## HitLook.Style: 0 today, 1 one flash, 2 own marks (CL20).
 var hit_look: int = 0
 const HIT_LOOK_NAMES: Array[String] = ["Today", "One flash (B)", "Own marks (C)"]
+## The strip at the top of the screen in town (town-compass spec TC7).
+var show_compass: bool = true
 var pad_look_speed: float = 1.0
 var invert_pad_y: bool = false
 var deadzone: float = 0.2
@@ -68,6 +70,7 @@ func reset_general(t: SettingsTuning) -> void:
 	show_help_on_start = true
 	hold_to_aim = true
 	hit_look = 0
+	show_compass = true
 	pad_look_speed = t.pad_look_speed_default
 	invert_pad_y = false
 	deadzone = t.deadzone_default
@@ -104,6 +107,7 @@ func write_to(cfg: ConfigFile) -> void:
 	cfg.set_value("display", "show_help_on_start", show_help_on_start)
 	cfg.set_value("combat", "hold_to_aim", hold_to_aim)
 	cfg.set_value("combat", "hit_look", hit_look)
+	cfg.set_value("display", "show_compass", show_compass)
 	cfg.set_value("camera", "recenter", recenter_camera)
 	cfg.set_value("camera", "cinematic_action", cinematic_action_camera)
 	cfg.set_value("camera", "recenter_speed", recenter_speed)
@@ -131,6 +135,7 @@ func read_from(cfg: ConfigFile, t: SettingsTuning) -> void:
 	show_help_on_start = bool(cfg.get_value("display", "show_help_on_start", show_help_on_start))
 	hold_to_aim = bool(cfg.get_value("combat", "hold_to_aim", hold_to_aim))
 	hit_look = int(cfg.get_value("combat", "hit_look", hit_look))
+	show_compass = bool(cfg.get_value("display", "show_compass", show_compass))
 	cinematic_action_camera = bool(cfg.get_value("camera", "cinematic_action", cinematic_action_camera))
 	recenter_camera = bool(cfg.get_value("camera", "recenter", recenter_camera))
 	recenter_speed = float(cfg.get_value("camera", "recenter_speed", recenter_speed))

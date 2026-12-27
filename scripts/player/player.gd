@@ -7,6 +7,7 @@ extends CharacterBody3D
 signal died
 signal respawned
 signal damaged(amount: float)
+signal jumped
 
 const SPEED := 6.5
 const JUMP_VELOCITY := 6.0
@@ -477,6 +478,7 @@ func _physics_process(delta: float) -> void:
 	if is_on_floor():
 		if Input.is_action_just_pressed(&"jump") and can_move() and not _keys_are_taken():
 			velocity.y = JUMP_VELOCITY
+			jumped.emit()
 	else:
 		velocity.y -= _gravity * delta
 	if external_velocity.y > 0.0:

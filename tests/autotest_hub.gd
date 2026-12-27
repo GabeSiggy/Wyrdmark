@@ -139,18 +139,12 @@ func _check_bag() -> void:
 	check(bag_panel.size.y < tall, "WG2.5 the bag window shrinks again with fewer items")
 	await _tap(&"clear_target")
 	check(not bag_panel.visible and not Settings.is_menu_open(), "WG2.5 Esc closes the bag, not opens the menu")
-	# WG2.6: loot and the end-of-run screen never hide behind the Tally.
+	# WG2.6: loot never hides behind the Tally. (The results screen's fit is checked in autotest_dungeon.)
 	var tally: Label = hud.get(&"_slate_hint")
 	hud.show_loot("Vow Dust x2\n".repeat(8))
 	await wait(0.2)
 	var loot_panel: Control = hud.get(&"_loot")
 	check(loot_panel.get_global_rect().end.y <= tally.global_position.y, "WG2.6 the loot window ends above the Tally (%d, %d)" % [loot_panel.get_global_rect().end.y, tally.global_position.y])
-	hud.show_summary("Vow Dust x2\n".repeat(80))
-	await wait(0.2)
-	var summary: Control = hud.get(&"_summary")
-	check(summary.get_global_rect().end.y <= tally.global_position.y and summary.global_position.y >= 0.0, "WG2.6 a long end-of-run screen ends above the Tally (%d)" % summary.get_global_rect().end.y)
-	await _tap(&"clear_target")
-	check(not hud.summary_visible(), "WG2.6 Esc closes the end-of-run screen")
 	get_window().size = window_size
 
 
@@ -175,6 +169,37 @@ func _check_typing() -> void:
 	await wait(0.8)
 
 
+## TC1 to TC8: the compass in the real town.
+func check_compass(p: Player, scene: Node) -> void:
+	var compass := (scene.get("hud") as Hud).compass
+	await wait(0.3)
+	check(compass.visible and compass.named == "Portal Circle", "TC1 TC3 north from the quay lies the Portal Circle (named: %s)" % compass.named)
+	check(&"portals" in compass.shown and not &"cairnmoor" in compass.shown, "TC4 from the quay the portals are one icon")
+	for n in get_tree().get_nodes_in_group(&"compass_markers"):
+		check(UiIconSet.shared().has((n as CompassMarker).icon), "TC2 %s has a picture" % (n as CompassMarker).shown_name())
+	var shops := get_tree().get_nodes_in_group(&"compass_markers").map(func(n: Node) -> StringName: return (n as CompassMarker).icon)
+	check([&"market", &"recipes", &"workshop", &"vow_bench", &"weekly_board", &"class_stones", &"mirror", &"dummies", &"training_yard"].all(func(id: StringName) -> bool: return id in shops), "TC2 every shop and place is on it")
+	var big := get_tree().get_nodes_in_group(&"area_names")
+	check(big.size() == 5 and not (big[0] as Node3D).visible, "TC8 the big floating names are hidden")
+	var home := p.global_position
+	p.global_position = Vector3(0, 0.3, -14)
+	await wait(0.3)
+	check(&"cairnmoor" in compass.shown and &"wispmire" in compass.shown and not &"portals" in compass.shown, "TC4 close by, each portal has its own icon")
+	await shot("hub_compass_portals")
+	p.targeting.current_target = find("TrainingDummy")[0] as EnemyBase
+	await wait(0.2)
+	var frame := (scene.get("hud") as Hud)._target_panel
+	check(frame.visible and frame.position.y >= compass.position.y + compass.size.y, "TC6 the target frame sits below the compass")
+	await shot("hub_compass_target")
+	p.targeting.current_target = null
+	Settings.data.show_compass = false
+	await wait(0.2)
+	check(not compass.visible and (big[0] as Node3D).visible, "TC7 TC8 switched off, the big names come back")
+	Settings.data.show_compass = true
+	p.global_position = home
+	await wait(0.3)
+
+
 func run() -> void:
 	await wait(1.0)
 	var p := player()
@@ -189,6 +214,7 @@ func run() -> void:
 	await wait(0.3)
 	await shot("hub_harbour")
 	p.camera_yaw = 0.0
+	await check_compass(p, scene)
 
 	var window := get_tree().get_first_node_in_group(&"hub_window") as HubWindow
 	# Market: give some gold and a spare gear piece, buy dust and a recipe, sell the piece.

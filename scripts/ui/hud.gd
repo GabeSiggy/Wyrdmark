@@ -13,8 +13,6 @@ const MOVEMENT_SLOT := 8
 const BAG_MARGIN := 160.0
 ## Height of the Tally and the action bars under it. Loot and the end-of-run screen stay above.
 const BARS_HEIGHT := 290.0
-## Where the end-of-run screen starts.
-const SUMMARY_TOP := 40.0
 
 ## The player hovered a bar slot and its tooltip showed (the tutorial listens).
 signal tooltip_shown
@@ -55,9 +53,6 @@ var _slate_letters: Array[Label] = []
 var _slate_hint: Label
 var _slots: Array[Dictionary] = []
 var _reticle: Label
-var _summary: PanelContainer
-var _summary_scroll: ScrollContainer
-var _summary_text: RichTextLabel
 var _announce: Label
 var _announce_time: float = 0.0
 var _error: Label
@@ -96,7 +91,8 @@ func _ready() -> void:
 	_build_death()
 	_build_loot()
 	_build_bag()
-	_build_summary()
+	compass = TownCompass.new()
+	_root.add_child(compass)
 	add_child(WardrobePanel.new())
 	Game.announced.connect(_on_announce)
 	Game.log_line.connect(_on_log)
@@ -105,6 +101,7 @@ func _ready() -> void:
 func bind(p: Player, show_help: bool = true) -> void:
 	_help.visible = show_help and Settings.data.show_help_on_start
 	player = p
+	compass.player = p
 	combat = p.combat
 	combat.error.connect(_on_error)
 	_build_action_bar()
@@ -166,7 +163,6 @@ func _place(c: Control, anchor: int, offset: Vector2) -> void:
 func _layout() -> void:
 	var vp := get_viewport().get_visible_rect().size
 	_fit_scroll(_bag_scroll, _bag_text, vp.y - BAG_MARGIN)
-	_fit_scroll(_summary_scroll, _summary_text, vp.y - SUMMARY_TOP - BARS_HEIGHT - 14.0)
 	for entry in _placed:
 		var c: Control = entry[0]
 		var a: Vector2 = entry[1]
@@ -178,6 +174,9 @@ func _layout() -> void:
 		# Keep bottom-anchored panels growing upward.
 		if a.y >= 1.0 and c is PanelContainer:
 			pos.y = vp.y + off.y - c.size.y + 0.0
+		# The town compass has the top middle to itself (town-compass spec TC6).
+		if c == _target_panel and compass.visible:
+			pos.y += compass.tuning.target_frame_shift
 		c.position = pos
 
 
@@ -506,7 +505,7 @@ func help_bbcode() -> String:
 	t += _help_table([
 		[k.call(&"toggle_loadout"), "Abilities"], [k.call(&"toggle_bag"), "Bag"],
 		[k.call(&"toggle_recipe_book"), "Recipes"], [k.call(&"toggle_wardrobe"), "Wardrobe"],
-		[k.call(&"toggle_party"), "Party"],
+		[k.call(&"toggle_party"), "Party"], [k.call(&"toggle_results"), "Last results"],
 	])
 	t += "\n[color=#ffd770][b]%s[/b][/color]\n" % combat.class_title.to_upper()
 	var passives: Array[String] = []
@@ -564,29 +563,6 @@ func _build_loot() -> void:
 	_loot_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_loot.add_child(_loot_text)
 	_loot.visible = false
-
-
-func _build_summary() -> void:
-	_summary = _panel(Vector2(-388, SUMMARY_TOP), Vector2(776, 0), Control.PRESET_CENTER_TOP)
-	# Solid, because announcements show up behind it.
-	(_summary.get_theme_stylebox(&"panel") as StyleBoxFlat).bg_color.a = 0.97
-	_summary_text = RichTextLabel.new()
-	_summary_text.bbcode_enabled = true
-	_summary_text.fit_content = true
-	_summary_text.custom_minimum_size = Vector2(740, 0)
-	_summary_scroll = _scroll_box(_summary, _summary_text)
-	_summary.visible = false
-
-
-## End-of-run screen. Stays up until Esc.
-func show_summary(bbcode: String) -> void:
-	_summary_text.text = bbcode
-	_summary.visible = true
-	_loot.visible = false
-
-
-func summary_visible() -> bool:
-	return _summary.visible
 
 
 func _build_bag() -> void:
@@ -668,12 +644,14 @@ func _on_log(text: String) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"toggle_help"):
 		_help.visible = not _help.visible
-	elif event.is_action_pressed(&"clear_target") and _summary.visible:
-		_summary.visible = false
-		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"clear_target") and _bag.visible:
 		_bag.visible = false
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"toggle_results"):
+		if results_screen.visible:
+			results_screen.close()
+		else:
+			results_screen.show_last()
 	elif event.is_action_pressed(&"toggle_bag"):
 		_bag.visible = not _bag.visible
 		if _bag.visible:
@@ -685,6 +663,8 @@ func _unhandled_input(event: InputEvent) -> void:
 var loadout_screen: LoadoutScreen
 var carving_panel: CarvingPanel
 var recipe_book_panel: RecipeBookPanel
+var results_screen: ResultsScreen
+var compass: TownCompass
 
 
 func _build_windows() -> void:
@@ -711,6 +691,13 @@ func _build_windows() -> void:
 	recipe_book_panel = RecipeBookPanel.new()
 	_root.add_child(recipe_book_panel)
 	recipe_book_panel.setup()
+	results_screen = ResultsScreen.new()
+	_root.add_child(results_screen)
+	results_screen.setup()
+	results_screen.visibility_changed.connect(func() -> void:
+		dim.visible = results_screen.visible
+		if results_screen.visible:
+			_loot.visible = false)
 
 
 func open_carving_bench() -> void:
