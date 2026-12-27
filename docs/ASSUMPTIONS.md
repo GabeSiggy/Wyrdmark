@@ -458,3 +458,11 @@ These replace the slot parts of A160 and A169.
 | A237 | Menhir Shot heals if it hits an ally and hurts if it hits an enemy. | `ogham_seer_combat.gd` | New |
 | A238 | A Slate with a pattern always gives its bonus. A Knight or Seer mix with no pattern still does each rune's effect. | `rune_slate.gd` `pattern` | New |
 | A239 | All new spenders are open from the start. None has to be earned. | `data/classes/*.tres` `pool` | New |
+
+## Playing through Steam (2026-12-27)
+
+| ID | Assumption | Where | Status |
+| --- | --- | --- | --- |
+| A370 | Until the game has its own Steam app id it uses 480, Valve's sample game, for small tests with friends. Steam shows "Spacewar". | `data/net/steam.tres` | New |
+| A371 | Only Steam friends can see and join a party. There is no public list. | `scripts/net/steam_party.gd` `host` | New |
+| A372 | The game signs in to Steam as soon as it starts, so an invite can reach you anywhere in the game. | `scripts/net/steam_party.gd` `_ready` | New |
