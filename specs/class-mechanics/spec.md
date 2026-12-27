@@ -3,6 +3,7 @@
 **Status: direction, not a finished spec. Nothing here is built.** The owner reviewed the first draft on 2026-12-27 and asked for the changes below. Do not write game code for it until the owner agrees with a second draft.
 
 - First draft the owner commented on: [first-draft.md](first-draft.md). Where it disagrees with this page, this page wins.
+- Ideas for every ability in both pools, waiting for the owner's comments: [ability-ideas.md](ability-ideas.md).
 - **[Owner]** = the owner's own wish, from their comments. **[Guess]** = a suggestion by Claude that nobody has agreed to.
 - Class identity rules this touches: I1, I2 and I10 (`specs/class-identity/spec.md`). The identity cards need an update when a kit is agreed.
 
@@ -34,6 +35,7 @@
 9. **[Owner] Storm Mantle** takes in charges. Water makes the shield bigger. Lightning answers attackers: with 4 lightning charges, the next 4 attacks that hit you set off lightning on all enemies around you. Both work together, so 2 water and 4 lightning gives a shield of 2 and 4 bursts.
 10. **[Owner] Aiming.** Skyspear, a line you have to aim, is the example to follow.
 11. **[Owner] The model** should flow between water and lightning in some way.
+12. **[Owner] Friends see your charges** as debuffs on the enemy's health bar. Only the Stormcaller sees them circle above the enemy [Guess]. The health bars are in `specs/health-bars/spec.md`.
 
 ### Ways to do the scaling [Guess]
 
@@ -71,7 +73,7 @@ Charges circle above the enemy: round drops for water, crackling balls for light
 - Is the limit 6 in total, or 6 of each? (Claude's pick: 6 in total, so mixing is a choice.)
 - Does Storm Mantle take charges from enemies near you, or from the whole fight? The owner asked. (Claude's pick: enemies within 15 m, so position matters.)
 - Move speed or mana from water charges? (Claude's pick: mana on a boss is stronger, so try move speed first.)
-- Which of the pool's other abilities build, spend or do neither.
+- Which of the pool's other abilities build, spend or do neither. Suggestions: [ability-ideas.md](ability-ideas.md).
 
 ---
 
@@ -91,7 +93,9 @@ Charges circle above the enemy: round drops for water, crackling balls for light
 6. **[Owner] Order matters.** The game shows the order in which saplings grew. Spenders use the most mature ones first, up to a limit per spender, and the effect depends on the kinds used.
 7. **[Owner] Always some with you.** You always have 3, one of each. Others last about 15 seconds. If you spend them all, they return one at a time in a random order, like a Demonology Warlock's imps in WoW.
 8. **[Owner] Oathtree** (the owner loves this one): 5 saplings become a treant that fights beside you. It heals the ally with the lowest health, makes the enemy with the lowest health bleed, and interrupts an enemy that is casting. One interrupt every 3 seconds.
-9. **[Owner]** Enemies can't target saplings, and saplings follow you from pull to pull.
+9. **[Owner]** Enemies can't target saplings. Saplings walk with you and follow you from pull to pull.
+10. **[Owner]** You can have 5 saplings. Growing a sixth replaces the oldest one.
+11. **[Owner] Up close, she is a deer.** Every melee ability is a stomp or a rush (the owner says "charge"; this page keeps that word for the Stormcaller). Stomps grow plants and work with the things you built. Ideas: [ability-ideas.md](ability-ideas.md).
 
 ### A first set of abilities [Guess]
 
@@ -120,7 +124,8 @@ Charges circle above the enemy: round drops for water, crackling balls for light
 - **[Owner] is considering, not decided:** action combat for everything, so every ability is aimed. Today it is hybrid targeting (`docs/decisions.md`, 2026-12-16 and 2026-12-17). Ask before changing it, because it touches every class, the bots and the controls.
 - **[Owner] yes:** a clean interrupt or a dodged danger zone gives a little build-up.
 - **[Owner] asks:** style the red danger zones, so they don't look like giant glowing red boxes. They must stay easy to read. Rules: `specs/combat-look/spec.md`. Drawn by `scripts/combat/` and `assets/fx/ground/`.
-- **[Guess]** Dashing into a fight gives a head start, the wait between abilities drops from 1.5 to about 1.25 seconds, and what you built lasts 30 seconds after a fight instead of 10.
+- **[Guess]** Dashing into a fight gives a head start, the wait between abilities drops from 1.5 to about 1.25 seconds.
+- **[Owner] What you built between pulls depends on the class.** There is no shared timer. Saplings stay for a number of seconds (about 15 was the owner's example). Charges come back to the Stormcaller, 3 at most. The Knight's scale and Grit stay for 30 seconds [Guess] (`specs/balance-knight/spec.md`).
 
 ## How to build it
 
@@ -173,3 +178,15 @@ From 2026-12-27, about [first-draft.md](first-draft.md).
 **Saplings follow you:** "love it.. will saplings attached to enemies come back as well? or do we put the saplings on a rolling timer where each sapling lasts 15 or so seconds before disappearing but you always have 3 baseline. 1 of each. but if you spend all of them they come back 1 at a time in a random order.. im thinking of the imps in demonology guilds in world of warcraft where you have 2 imps but a 3rd imp spawns and despawns on a cyclical timer kinda thing."
 
 **Build-up from playing well:** "yes! can we try to style the red AoEs a little bit so they dont look like out of place as giant red glowing boxes? can we styleize them a little?"
+
+**Between pulls** (first draft: 30 seconds instead of 10): "this will be class dependent. saplings stay X seconds, charges come back to caster max of 3 etc.."
+
+**What the other abilities do with charges or saplings:** "need to brain storm this!"
+
+**A sixth sapling replaces the oldest:** "replacing the oldest yeah."
+
+**Saplings walk with you, or stay where you plant them:** "walk with"
+
+**Do friends see a Stormcaller's charges:** "yeah they can see them as debuffs on their health bar"
+
+**Should the Seer keep a melee side:** "seer could have some melee but im thinking all melee abilitiies should be either Stomps, or charges, since she is a deer. and the stomp should grow plants or something and interact with the buildables etc."
