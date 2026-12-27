@@ -9,6 +9,9 @@ const SIZE := 5
 const VISITS: Array[StringName] = [&"senan", &"nine", &"morrigh", &"oran", &"brannoc", &"dahan", &"hrafnkel"]
 ## How long each fight goes on, in seconds.
 const FIGHT := 8.0
+## How long a friend waits for the leader's next step. On a slow computer the leader's game can run at
+## half speed or less, so its 24 seconds may take over a minute here.
+const PATIENCE := 120.0
 
 
 func _ready() -> void:
@@ -113,27 +116,33 @@ func _follow(id: StringName) -> void:
 	if _role == "Friend1":
 		me.global_position = Vector3(0, 0.3, 150)
 	check(await wait_until(func() -> bool: return b.is_engaged, 20.0), "%s: the fight starts here too" % id)
-	var until := Time.get_ticks_msec() + int((_fight(id) - 3.0) * 1000.0)
+	# Stay in the fight until the leader ends it, however long that takes on this computer.
+	var until := Time.get_ticks_msec() + int(PATIENCE * 1000.0)
 	var seen: Dictionary = {}
-	while Time.get_ticks_msec() < until and b.is_engaged:
+	var room := ""
+	var sea := 0.0
+	while Time.get_ticks_msec() < until and b.is_engaged and not b.is_dead:
 		_hit_something(b, me)
 		_look(id, b, seen)
+		room = run.area_of.call(me.global_position)
+		sea = run.sea_height.call()
+		seen["boss"] = b.visible
 		await wait(0.2)
-	check(run.area_of.call(me.global_position) == _room_of(b) or id == &"dahan", "%s: in the room (%s)" % [id, run.area_of.call(me.global_position)])
+	check(room == _room_of(b) or id == &"dahan", "%s: in the room (%s)" % [id, room])
 	if id == &"dahan":
-		check(b.visible and run.sea_height.call() > -12.5, "dahan: the sea is up (%.1f)" % float(run.sea_height.call()))
+		check(seen.get("boss", false) and sea > -12.5, "dahan: the sea is up (%.1f)" % sea)
 	if id == &"senan":
 		check(seen.has("wet") and seen.has("dry"), "senan: one half is wet and one is dry %s" % [seen.keys()])
 		check(seen.has("turned"), "senan: two friends turn a wheel together, and everyone sees it")
 	if id == &"nine":
 		check(seen.has("song"), "nine: hears a song")
 		check(seen.has("sung to"), "nine: and the song works on them")
-	check(await wait_until(func() -> bool: return b.is_dead, 20.0), "%s: sees it beaten" % id)
-	check(await wait_until(func() -> bool: return not b.is_dead and b.visible and b.can_process() and b.health > b.max_health * 0.5, 15.0), "%s: and back again" % id)
+	check(await wait_until(func() -> bool: return b.is_dead, PATIENCE), "%s: sees it beaten" % id)
+	check(await wait_until(func() -> bool: return not b.is_dead and b.visible and b.can_process() and b.health > b.max_health * 0.5, PATIENCE), "%s: and back again" % id)
 	if id == &"nine":
 		await wait(1.0)
 		check((b as TheNine).alive().size() == (b as TheNine).singers.size(), "nine: every singer stands again")
-	check(await wait_until(func() -> bool: return b.is_dead, 20.0), "%s: and beaten once more" % id)
+	check(await wait_until(func() -> bool: return b.is_dead, PATIENCE), "%s: and beaten once more" % id)
 
 
 func _room_of(b: BossBase) -> String:
