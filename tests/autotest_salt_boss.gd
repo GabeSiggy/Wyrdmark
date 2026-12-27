@@ -89,21 +89,26 @@ func _oran_rules() -> void:
 		check(p.targeting.current_target == null or p.targeting.current_target == o, "Tab skips calm townsfolk") if i == 7 else null
 	check(not o.folk[0].in_combat, "townsfolk start calm")
 	o._ring_bell()
+	var rung := Game.time
 	var turned := o.folk.filter(func(t: Townsfolk) -> bool: return t.is_turned())
 	check(turned.size() == int(o.f("turned_least")), "the first bell turns %d although nobody was hurt" % turned.size())
 	check(o.weights == 0, "the bell itself adds no weight")
 	(turned[0] as Townsfolk).auras.apply(&"rooted", 3.0)
 	hit(turned[0], 0.0)
 	check(o.weights == 0, "crowd control without damage adds no weight")
-	await wait(6.0)
-	check((turned[1] as Townsfolk).global_position.distance_to(p.global_position) < 4.0, "a turned one comes for you")
+	# They may start from the far side of the yard, so give them time to walk.
+	var comer := turned[1] as Townsfolk
+	for i in 14:
+		if comer.global_position.distance_to(p.global_position) >= 4.0:
+			await wait(1.0)
+	check(comer.global_position.distance_to(p.global_position) < 4.0, "a turned one comes for you")
 	hit(turned[1], 100.0)
 	hit(turned[1], 100.0)
 	check(o.weights == 1, "hurting one adds one weight, once")
 	hit(o.folk.filter(func(t: Townsfolk) -> bool: return not t.is_turned())[0], 100.0)
 	check(o.weights == 2, "hurting a calm one adds a weight too")
 	check(is_equal_approx(o.dmg(100.0) / (100.0 * Game.enemy_damage_scale() * Game.affix_scale(&"boss_damage")), 1.0 + 2 * o.f("weight_damage")), "each weight makes him hit harder")
-	await wait(15.0)
+	await wait(rung + o.f("turned_seconds") + 1.0 - Game.time)
 	check(not o.folk.any(func(t: Townsfolk) -> bool: return t.is_turned() or t.in_combat), "after 20 s they calm down")
 	o._ring_bell()
 	turned = o.folk.filter(func(t: Townsfolk) -> bool: return t.is_turned())

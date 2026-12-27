@@ -11,9 +11,17 @@ var goal: Vector3
 func _ready() -> void:
 	super._ready()
 	goal = global_position
+	# A finished collector carries his own weight.
+	if model is ArtModel:
+		return
 	var s := Sculpt.new(8)
 	s.lathe([Vector2(0.34, 0.0), Vector2(0.4, 0.08), Vector2(0.4, 0.5), Vector2(0.24, 0.6), Vector2(0.1, 0.66)], Vector3(0, 1.0, 0.42), Color(0.55, 0.42, 0.2), 10)
 	s.commit(self)
+
+
+func _make_model() -> CharacterModel:
+	var art := ArtSlot.person("collector", data.body_color)
+	return art if art != null else super._make_model()
 
 
 func _process(delta: float) -> void:

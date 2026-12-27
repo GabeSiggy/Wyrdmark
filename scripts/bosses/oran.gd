@@ -27,7 +27,8 @@ var _hurt_ever: bool = false
 
 
 func _make_model() -> CharacterModel:
-	return RealTrashModel.new().build(LOOK)
+	var art := ArtSlot.model("oran", body_color)
+	return art if art != null else RealTrashModel.new().build(LOOK)
 
 
 ## Called by the room, for each of the yard's townsfolk.
@@ -108,7 +109,7 @@ func _boss_tick(delta: float, p: Player) -> void:
 	if is_casting():
 		return
 	if _due(&"bell"):
-		pose_tell(&"windup_special", {"seconds": f("bell_cast")})
+		pose_tell(&"windup_special", {"clip": "all_debts_due", "seconds": f("bell_cast")})
 		start_cast("All Debts Due", f("bell_cast"), false, _ring_bell)
 		return
 	if _due(&"slam"):
@@ -138,20 +139,21 @@ func _ledger_slam(p: Player) -> void:
 		face_toward(aim_target(p).global_position)
 	var cast := f("slam_cast")
 	track(Telegraph.cone(get_parent(), global_position, forward(), f("slam_range"), f("slam_angle"), cast, _slam_hit, data.shows_warning(&"slam")))
-	pose_tell(&"windup_special", {"seconds": cast})
+	pose_tell(&"windup_special", {"clip": "ledger_slam", "seconds": cast})
 	start_cast("Ledger Slam", cast, false, Callable())
 
 
 func _slam_hit(t: Telegraph) -> void:
-	pose_tell(&"release_special")
+	pose_tell(&"release_special", {"clip": "ledger_slam"})
 	hit_all_in(t, dmg(f("slam_damage")), &"physical", "Ledger Slam")
 
 
 ## All Debts Due: some always turn, and one more for each you hurt since the last bell.
 func _ring_bell() -> void:
-	pose_tell(&"release_special")
+	pose_tell(&"release_special", {"clip": "all_debts_due"})
 	Fx.sound(get_parent(), "hit_lightning", global_position)
-	Fx.ring(get_parent(), global_position + Vector3(0, 0.3, 0), GOLD, 22.0, 1.0)
+	if not ArtSlot.effect(get_parent(), "bell_toll", global_position, global_rotation.y):
+		Fx.ring(get_parent(), global_position + Vector3(0, 0.3, 0), GOLD, 22.0, 1.0)
 	var free: Array[Townsfolk] = folk.filter(func(t: Townsfolk) -> bool: return not t.is_down() and not t.is_turned())
 	free.shuffle()
 	# Those who stand in front of him are asked last.

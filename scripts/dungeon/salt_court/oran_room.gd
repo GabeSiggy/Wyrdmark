@@ -27,7 +27,10 @@ var paths: Array[Array] = [
 var plate := Vector3(0, 0, 9)
 
 var _beam: Node3D
+## Left and right, and how high each hangs with nothing on it.
 var _pans: Array[Node3D] = []
+var _pan_rest: Array[float] = []
+var _beam_rest: Basis
 var _path_marks: Array[Node3D] = []
 var _plate_glow: Node3D
 var _plate_label: Label3D
@@ -78,37 +81,55 @@ func _floor() -> void:
 
 
 func _scales() -> void:
-	var s := Sculpt.new(22)
-	s.lathe([Vector2(2.4, 0), Vector2(2.2, 0.8), Vector2(1.2, 1.4), Vector2(0.8, 4.0), Vector2(0.65, 13.0), Vector2(1.1, 14.4), Vector2(0.5, 16.0), Vector2(0.0, 16.6)], Vector3(0, 0, -21), BRONZE, 14)
-	s.commit(self, 0.3)
 	Scenery.block_round(self, 2.2, 16.0, Vector3(0, 0, -21))
-	_beam = Node3D.new()
-	_beam.position = Vector3(0, BEAM_Y, -21)
-	add_child(_beam)
+	var spot := Node3D.new()
+	spot.position = Vector3(0, 0, -21)
+	add_child(spot)
+	ArtSlot.prop(spot, "toll_scales", _rough_scales.bind(spot))
+	# Finished scales move too, if they have parts with these names.
+	_beam = spot.find_child("beam", true, false) as Node3D
+	if _beam != null:
+		_beam_rest = _beam.basis
+	for id: String in ["pan_left", "pan_right"]:
+		var pan := spot.find_child(id, true, false) as Node3D
+		if pan != null:
+			_pans.append(pan)
+			_pan_rest.append(pan.position.y)
+	for side: float in [-1.0, 1.0]:
+		Scenery.lamp(self, Vector3(side * 6.0, 7.0, -17), GOLD, 4.0, 20.0)
+	Greybox.label(self, "THE SCALES", Vector3(0, 17.6, -21), 90, GOLD)
+
+
+func _rough_scales(spot: Node3D) -> void:
+	var s := Sculpt.new(22)
+	s.lathe([Vector2(2.4, 0), Vector2(2.2, 0.8), Vector2(1.2, 1.4), Vector2(0.8, 4.0), Vector2(0.65, 13.0), Vector2(1.1, 14.4), Vector2(0.5, 16.0), Vector2(0.0, 16.6)], Vector3.ZERO, BRONZE, 14)
+	s.commit(spot, 0.3)
+	var beam := Node3D.new()
+	beam.name = "beam"
+	beam.position = Vector3(0, BEAM_Y, 0)
+	spot.add_child(beam)
 	var b := Sculpt.new(23)
 	b.box(Vector3(ARM * 2.0 + 2.0, 0.7, 0.6), Vector3.ZERO, BRONZE)
 	b.box(Vector3(1.6, 1.6, 0.9), Vector3.ZERO, BRONZE.lightened(0.1))
-	b.commit(_beam, 0.3)
+	b.commit(beam, 0.3)
 	for side: float in [-1.0, 1.0]:
 		var pan := Node3D.new()
-		pan.position = Vector3(side * ARM, PAN_Y, -21)
-		add_child(pan)
+		pan.name = "pan_left" if side < 0.0 else "pan_right"
+		pan.position = Vector3(side * ARM, PAN_Y, 0)
+		spot.add_child(pan)
 		var p := Sculpt.new(24)
 		p.lathe([Vector2(0.4, -0.7), Vector2(1.8, -0.45), Vector2(2.7, 0.0), Vector2(2.9, 0.2), Vector2(2.6, 0.2), Vector2(1.6, -0.25), Vector2(0.0, -0.4)], Vector3.ZERO, BRONZE, 18)
 		for k in 3:
 			var a := TAU * k / 3.0
 			Props.chain(p, Vector3(cos(a) * 2.7, 0.2, sin(a) * 2.7), Vector3(0, BEAM_Y - PAN_Y, 0))
 		p.commit(pan, 0.3)
-		_pans.append(pan)
-	for side: float in [-1.0, 1.0]:
-		Scenery.lamp(self, Vector3(side * 6.0, 7.0, -17), GOLD, 4.0, 20.0)
-	Greybox.label(self, "THE SCALES", Vector3(0, 17.6, -21), 90, GOLD)
 
 
 func _plate() -> void:
-	var s := Sculpt.new(25)
-	s.cyl(1.8, 1.7, 0.06, plate, Color(0.3, 0.27, 0.2), 20)
-	s.commit(self, 0.3)
+	slot("toll_plate", plate, 0.0, func() -> void:
+		var s := Sculpt.new(25)
+		s.cyl(1.8, 1.7, 0.06, plate, Color(0.3, 0.27, 0.2), 20)
+		s.commit(self, 0.3))
 	_plate_glow = Node3D.new()
 	_plate_glow.position = plate
 	add_child(_plate_glow)
@@ -149,6 +170,8 @@ func _process(delta: float) -> void:
 	_plate_glow.visible = oran.toll_left > 0.0
 	_plate_label.text = "A QUARTER OF YOUR HEALTH\n%d" % ceili(oran.toll_left)
 	_drop = move_toward(_drop, minf(oran.weights * PAN_DROP, PAN_Y - PAN_LOWEST), delta * 1.5)
-	_pans[0].position.y = PAN_Y - _drop
-	_pans[1].position.y = PAN_Y + _drop
-	_beam.rotation.z = asin(_drop / ARM)
+	if _pans.size() == 2:
+		_pans[0].position.y = _pan_rest[0] - _drop
+		_pans[1].position.y = _pan_rest[1] + _drop
+	if _beam != null:
+		_beam.basis = Basis(Vector3.BACK, asin(_drop / ARM)) * _beam_rest

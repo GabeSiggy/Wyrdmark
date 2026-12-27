@@ -105,8 +105,10 @@ func _show_song(delta: float) -> void:
 	_ring_in -= delta
 	if _ring_in <= 0.0:
 		_ring_in = 0.9
-		if not ArtSlot.effect(get_parent(), "song_" + voice, global_position):
-			Net.quietly(func() -> void: Fx.ring(get_parent(), global_position + Vector3(0, 0.1, 0), SingerModel.LIGHTS[voice], 4.5, 0.8))
+		# Every screen does this by itself.
+		Net.quietly(func() -> void:
+			if not ArtSlot.effect(get_parent(), "song_" + voice, global_position):
+				Fx.ring(get_parent(), global_position + Vector3(0, 0.1, 0), SingerModel.LIGHTS[voice], 4.5, 0.8))
 	if voice == &"high":
 		var me := get_tree().get_first_node_in_group(&"player") as Player
 		model.set(&"scream", me.auras.value(&"shriek") if me != null else 0.0)

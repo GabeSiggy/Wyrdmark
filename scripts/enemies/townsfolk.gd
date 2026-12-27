@@ -8,6 +8,8 @@ extends Enemy
 const TURNED := &"turned"
 const DOWN := &"downed"
 const STROLL := 1.5
+## Finished townsfolk are townsfolk_1 to townsfolk_6. Any number of them may be there.
+const LOOKS := 6
 
 ## A hit that did damage.
 signal hurt(who: Townsfolk)
@@ -22,6 +24,8 @@ var down_seconds: float = 20.0
 var look: int = 0
 var _goal: Vector3
 var _rest: float = 0.0
+var _turned_ring: MeshInstance3D = null
+var _kneeling: bool = false
 
 
 func _ready() -> void:
@@ -31,7 +35,38 @@ func _ready() -> void:
 
 
 func _make_model() -> CharacterModel:
-	return TownsfolkModel.new().build(data, look)
+	var made: Array[String] = []
+	for i in LOOKS:
+		if ArtSlot.has_person("townsfolk_%d" % (i + 1)):
+			made.append("townsfolk_%d" % (i + 1))
+	return ArtSlot.person(made[look % made.size()], data.body_color) if not made.is_empty() else TownsfolkModel.new().build(data, look)
+
+
+## Everyone has to see who turned and who is down, whichever model is in.
+func _show_state() -> void:
+	var stand_in := model as TownsfolkModel
+	if stand_in != null:
+		stand_in.show_turned(is_turned())
+		stand_in.show_down(is_down())
+		return
+	var art := model as ArtModel
+	if _turned_ring == null:
+		_turned_ring = MeshInstance3D.new()
+		_turned_ring.mesh = CharacterModel.ring(0.62, 0.7)
+		_turned_ring.material_override = CharacterModel.mat(TownsfolkModel.TURNED, 5.0)
+		_turned_ring.position.y = 0.05
+		add_child(_turned_ring)
+		art.tint("MoodGlow", TownsfolkModel.CALM)
+		_turned_ring.visible = false
+	if _turned_ring.visible != is_turned():
+		_turned_ring.visible = is_turned()
+		art.tint("MoodGlow", TownsfolkModel.TURNED if is_turned() else TownsfolkModel.CALM)
+	if _kneeling != is_down():
+		_kneeling = is_down()
+		if _kneeling:
+			art.play_tell(&"kneel", {"clip": "kneel", "seconds": 0.6})
+		else:
+			art.cancel_tells()
 
 
 func is_turned() -> bool:
@@ -91,8 +126,7 @@ func _die() -> void:
 
 func _process(delta: float) -> void:
 	super._process(delta)
-	(model as TownsfolkModel).show_turned(is_turned())
-	(model as TownsfolkModel).show_down(is_down())
+	_show_state()
 	_name_label.text = "Turned on you" if is_turned() else display_name
 	_name_label.modulate = TownsfolkModel.TURNED if is_turned() else TownsfolkModel.CALM.lightened(0.5)
 	if is_puppet():

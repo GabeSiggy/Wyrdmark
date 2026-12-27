@@ -37,7 +37,8 @@ var _anyone_wet: bool = false
 
 
 func _make_model() -> CharacterModel:
-	return RealTrashModel.new().build(LOOK)
+	var art := ArtSlot.model("dahan", body_color)
+	return art if art != null else RealTrashModel.new().build(LOOK)
 
 
 func net_info() -> Dictionary:
@@ -118,7 +119,7 @@ func _boss_tick(delta: float, p: Player) -> void:
 		_gate_hook()
 		return
 	if _due(&"chain"):
-		pose_tell(&"windup_special", {"seconds": f("chain_cast")})
+		pose_tell(&"windup_special", {"clip": "chain_sweep", "seconds": f("chain_cast")})
 		start_cast("Chain Sweep", f("chain_cast"), false, _chain_sweep)
 		return
 	melee(delta, p, f("melee_damage"), f("melee_interval"))
@@ -143,14 +144,14 @@ func _gate_hook() -> void:
 		return
 	face_toward(who.global_position)
 	var way := who.global_position - global_position
-	pose_tell(&"windup_special", {"seconds": f("hook_cast")})
+	pose_tell(&"windup_special", {"clip": "gate_hook", "seconds": f("hook_cast")})
 	track(Telegraph.line(get_parent(), global_position + Vector3(0, 0.05, 0), way, f("hook_length"), f("hook_width"), f("hook_cast"), _hook_lands))
 	start_cast("Gate Hook", f("hook_cast"), false, Callable())
 
 
 ## Only the first in line is caught.
 func _hook_lands(t: Telegraph) -> void:
-	pose_tell(&"release_special")
+	pose_tell(&"release_special", {"clip": "gate_hook"})
 	var way := -t.global_basis.z
 	var tip := t.global_position + way * f("hook_length")
 	var caught := dry(Party.in_telegraph(get_tree(), t))
@@ -159,14 +160,18 @@ func _hook_lands(t: Telegraph) -> void:
 		tip = caught[0].center()
 		_hit(caught[0], "hook_damage", &"physical", "Gate Hook")
 		caught[0].haul(global_position + way * 2.6)
-	Fx.streak(get_parent(), center(), tip, Color(0.75, 0.8, 0.85), 0.16, 0.45)
+	# The finished hook is made for the full length, so it is squeezed to end at whoever it caught.
+	var reached := _flat(tip, global_position) / f("hook_length")
+	if not ArtSlot.effect(get_parent(), "hook_line", global_position, atan2(-way.x, -way.z), Vector3(1, 1, maxf(reached, 0.05))):
+		Fx.streak(get_parent(), center(), tip, Color(0.75, 0.8, 0.85), 0.16, 0.45)
 
 
 # ---------------------------------------------------------------- Chain Sweep
 
 func _chain_sweep() -> void:
-	pose_tell(&"release_special")
-	Fx.ring(get_parent(), global_position + Vector3(0, 0.6, 0), Color(0.8, 0.85, 0.9), f("chain_to"), 0.35)
+	pose_tell(&"release_special", {"clip": "chain_sweep"})
+	if not ArtSlot.effect(get_parent(), "chain_ring", global_position, global_rotation.y):
+		Fx.ring(get_parent(), global_position + Vector3(0, 0.6, 0), Color(0.8, 0.85, 0.9), f("chain_to"), 0.35)
 	for m in dry(party()):
 		var d := _flat(m.global_position, global_position)
 		if d >= f("chain_from") and d <= f("chain_to"):
@@ -181,7 +186,7 @@ func _leap() -> void:
 	_leap_to = room.landing(next)
 	_leap_time = 0.0
 	face_toward(_leap_to)
-	pose_tell(&"windup_special", {"seconds": f("leap_seconds")})
+	pose_tell(&"windup_special", {"clip": "leap", "seconds": f("leap_seconds")})
 	if int(f("leap_takes")) > 0:
 		var near := dry(party())
 		if not near.is_empty():
@@ -192,7 +197,7 @@ func _leap() -> void:
 
 
 func _land() -> void:
-	pose_tell(&"release_special")
+	pose_tell(&"release_special", {"clip": "leap"})
 	_leap_time = -1.0
 	global_position = _leap_to
 	velocity = Vector3.ZERO
@@ -242,12 +247,12 @@ func _cut_the_plank() -> void:
 	chopping = Vector2i(deck, randi() % 2)
 	face_toward(room.plank_middle(chopping))
 	Fx.streak(get_parent(), center(), room.plank_middle(chopping), Color(0.75, 0.8, 0.85), 0.16, 0.6)
-	pose_tell(&"windup_special", {"seconds": f("cut_cast")})
+	pose_tell(&"windup_special", {"clip": "cut_plank", "seconds": f("cut_cast")})
 	call_out("Dahan hooks a plank and cuts at it! Interrupt him.", Color(1.0, 0.7, 0.4))
 	start_cast("Cut the Plank", f("cut_cast"), true, func() -> void:
 		cut_planks.append(chopping)
 		chopping = Vector2i(-1, -1)
-		pose_tell(&"release_special"))
+		pose_tell(&"release_special", {"clip": "cut_plank"}))
 
 
 func interrupt() -> bool:
@@ -270,7 +275,13 @@ func _raise_swell() -> void:
 
 
 func _swell_lands() -> void:
-	Fx.wave(get_parent(), room.to_global(room.DECKS[deck] - swell_way * 9.0), room.global_basis * swell_way, 20.0, 9.0, 1.1)
+	var way := room.global_basis * swell_way
+	# Made for the short way across a roof. The long way needs it turned and stretched to fit.
+	var sideways := swell_way.x != 0.0
+	var half := (room.DECK.x if sideways else room.DECK.y) * 0.5
+	var fit := Vector3(room.DECK.y / room.DECK.x, 1, room.DECK.x / room.DECK.y) if sideways else Vector3.ONE
+	if not ArtSlot.effect(get_parent(), "sea_wave", room.to_global(room.DECKS[deck] - swell_way * half), atan2(-way.x, -way.z), fit):
+		Fx.wave(get_parent(), room.to_global(room.DECKS[deck] - swell_way * 9.0), way, 20.0, 9.0, 1.1)
 	for m in dry(party()):
 		if room.deck_at(m.global_position) != deck:
 			continue
@@ -288,7 +299,7 @@ func _shut_it() -> void:
 	_wall.died.connect(func(w: EnemyBase) -> void:
 		if w.health <= 0.0 and not is_dead:
 			_wall_breaks())
-	pose_tell(&"windup_special", {"seconds": f("shut_cast")})
+	pose_tell(&"windup_special", {"clip": "shut_it", "seconds": f("shut_cast")})
 	call_out("Dahan pulls at the gate behind a wall of water. Break the wall!", SEA)
 	start_cast("Shut It", f("shut_cast"), false, _sea_throws_him_back)
 
@@ -302,7 +313,7 @@ func _wall_breaks() -> void:
 
 
 func _sea_throws_him_back() -> void:
-	pose_tell(&"release_special")
+	pose_tell(&"release_special", {"clip": "shut_it"})
 	auras.remove(BEHIND_WATER)
 	if is_instance_valid(_wall) and not _wall.is_dead:
 		_wall.queue_free()

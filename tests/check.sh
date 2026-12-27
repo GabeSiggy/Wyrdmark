@@ -77,6 +77,7 @@ start-camp|$BARROW|--autotest=starts --start=camp --party=5
 start-shingle|$BARROW|--autotest=starts --start=shingle
 scenery-ship|$BARROW|--autotest=scenery --start=ship
 scenery-camp|$BARROW|--autotest=scenery --start=camp
+salt-art|res://scenes/salt_court_trial.tscn|--autotest=art_slots
 salt-senan|res://tests/boss_room.tscn|--autotest=senan
 salt-senan-three|res://tests/boss_room.tscn|--autotest=senan --party=3
 salt-nine|res://tests/boss_room.tscn|--autotest=nine
