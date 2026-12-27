@@ -1,6 +1,6 @@
 # Three shapes for a bigger Saltgrave
 
-**Kind:** review. **Status:** open.
+**Kind:** review. **Status:** done. The owner picked C, with some of B in it. The open question now is [which mix](saltgrave-mixes.md).
 
 The owner played Saltgrave and said: "the whole thing felt rigid with clear cut entry and exit and in a straight line.. i think its time we expand and add more." The owner wants a longer dungeon with more sections, height, depth and much more open ways through.
 
@@ -11,6 +11,15 @@ Claude built three rough places you can walk through. They show size and shape, 
 - **C. Down Through the City:** the city first, then the well under the king's island. Claude recommends this one.
 
 Pictures and maps: `art/requests/saltgrave-layouts-reference/`. How to walk through them yourself: `prototypes/saltgrave_layouts/README.md` on branch `claude/project-thread-wgbgg9`.
+
+| | Map | From above | Inside |
+| --- | --- | --- | --- |
+| Today | [map](saltgrave-layouts-reference/0-today.jpg) | | |
+| A | [map](saltgrave-layouts-reference/1-the-long-fall.jpg) | [picture](saltgrave-layouts-reference/a-long-fall-above.jpg) | [picture](saltgrave-layouts-reference/a-long-fall-inside.jpg) |
+| B | [map](saltgrave-layouts-reference/2-the-sunken-city.jpg) | [picture](saltgrave-layouts-reference/b-sunken-city-above.jpg) | [picture](saltgrave-layouts-reference/b-sunken-city-inside.jpg) |
+| C | [map](saltgrave-layouts-reference/3-down-through-the-city.jpg) | [picture](saltgrave-layouts-reference/c-down-through-the-city-above.jpg) | [picture](saltgrave-layouts-reference/c-down-through-the-city-inside.jpg) |
+
+**News, December 26:** **[Gabriel]** wants the idea of C with the feeling of B, where you can get lost. The three mixes are in [the next request](saltgrave-mixes.md). The questions below need no answer any more.
 
 **Questions**
 
