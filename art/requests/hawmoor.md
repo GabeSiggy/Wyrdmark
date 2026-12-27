@@ -46,16 +46,9 @@ Cloth and leaves: make them separate parts named `sway_...`, so the game can mov
 
 **The two entrances.** The owner chose them from [your crossings sheet](../hawmoor/crossings.png). **[Gabriel]** The entrance must show when the group has chosen a harder run. We call those Marks, 1 to 10. Claude suggests four looks **[Guess]**: normal, Mark 1 to 3, Mark 4 to 6, Mark 7 to 10. Change shape and movement too, not only colour, so colour-blind players see it. The harder parts add up, so each step is one file on top of the one before.
 
-| File | What | Size | Triangles, at most |
-| --- | --- | --- | --- |
-| `gate_saltgrave.glb` | **[Gabriel]** The drowned bell. Wet steps lead down under a cracked bronze bell | 8.5 m wide, 9 m high to the top of the broken arch. The stairwell is 3 x 6 m and goes down 3 m | 60,000 |
-| `gate_saltgrave_mark1.glb` to `gate_saltgrave_mark3.glb` | **[Gabriel]** The entrance changes colour or shape a little. Idea: the crack glows, then more chains, then drowned hands on the rim | Same origin as the gate | 10,000 each |
-| `gate_wispmire.glb` | **[Gabriel]** The last ferry. A boardwalk over black water to an empty boat with a leaning lantern. There is no portal | The pond is 10 x 13.5 m, with a 6.6 m boardwalk. The 10 m boat lies across its end | 50,000 |
-| `gate_wispmire_mark1.glb` to `gate_wispmire_mark3.glb` | **[Gabriel]** Bones and menacing things on the raft, so you know you are in for a challenge | Same origin | 10,000 each |
+**The files, sizes and limits now have their own page: [hawmoor-entrances.md](hawmoor-entrances.md).** That one counts, and it comes first.
 
-Claude has built both with plain stand-ins, in all four looks. Paint over these and keep the sizes: [the bell](hawmoor-entrances-reference/bell-four-looks.jpg), [the ferry](hawmoor-entrances-reference/ferry-four-looks.jpg), [both in town](hawmoor-entrances-reference/the-crossings.jpg). They show direction, not quality.
-
-**The bell and the boat must be separate parts** inside their files, named `move_bell` and `move_boat`, with their origin where they hang or float. They swing and rock harder with each look.
+Claude has built both with plain stand-ins, in all four looks. They are temporary: [the bell](hawmoor-entrances-reference/bell-four-looks.jpg), [the ferry](hawmoor-entrances-reference/ferry-four-looks.jpg), [both in town](hawmoor-entrances-reference/the-crossings.jpg). They show direction, not quality.
 
 **Signs in town: ideas first.** **[Gabriel]** wants real signs and direction signs besides the compass, and asks what a town like this would use: paint on animal hides, or drawings on walls and rocks. Paint three or four ways to sign the workshop, the market and the way to Saltgrave. Use the same small pictures as [the compass](screens.md). Claude's favourite **[Guess]**: painted hides stretched in bent hazel frames, and simple wall drawings at the crossings. Send them as a proposal.
 

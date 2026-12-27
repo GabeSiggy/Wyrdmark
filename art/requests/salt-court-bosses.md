@@ -1,6 +1,6 @@
 # Request: rework the four boss paintings to the new sizes
 
-**Kind:** make (concept pictures). **Status:** open. Follows pull requests 71 and 74. Pictures go in `art/salt-court/`.
+**Kind:** make (concept pictures). **Status:** done. The paintings are in `art/salt-court/`, and [Claude's review](../feedback/salt-court-claude.md) is in the feedback folder. Follows pull requests 71 and 74. Pictures go in `art/salt-court/`.
 
 ![The four rooms, to scale](salt-court-bosses-reference/boss-rooms.png)
 
