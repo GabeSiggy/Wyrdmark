@@ -198,13 +198,14 @@ func ring_rail(center: Vector3, r: float, from_deg: float, to_deg: float, y0: fl
 
 
 ## A drowned building with a flat roof you can walk over. `base` is the street, `roof` its height.
-func house(center: Vector3, size: Vector2, turn: float, roof: float, lit: bool = true, peak: float = 0.0) -> void:
+## `seen` = the sides that get doors and windows (0 = +Z, 1 = +X, 2 = -Z, 3 = -X).
+func house(center: Vector3, size: Vector2, turn: float, roof: float, lit: bool = true, peak: float = 0.0, seen: Array[int] = [0, 1, 2, 3]) -> void:
 	deck(Vector3(center.x, roof, center.z), size, turn, roof - center.y + 0.6)
 	s.begin(center, turn)
 	var high := roof - center.y
 	if peak > 0.0:
 		Props.gable_roof(s, Vector3(0, high, 0), Vector3(size.x + 0.8, peak, size.y + 0.8), Color(0.24, 0.28, 0.32), false)
-	for f in 4:
+	for f in seen:
 		var wide := size.x if f % 2 == 0 else size.y
 		var deep := size.y if f % 2 == 0 else size.x
 		s.begin(Vector3.ZERO, f * 90.0)

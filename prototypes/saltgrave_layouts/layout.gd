@@ -444,6 +444,8 @@ func _city(deep: bool) -> void:
 		_island_with_well()
 	else:
 		_island_with_king()
+	if id == "mega":
+		SaltCourtGiants.new().build(kit)
 	_city_routes(deep)
 
 
@@ -803,7 +805,7 @@ func _mega_routes() -> void:
 	routes.clear()
 	# Part 1.
 	var one: Array[Vector3] = [Vector3(0, 0, 166), Vector3(7, 0, 163), Vector3(7, u, 117)]
-	one.append_array(c.call([[1, 12], [0, 12], [0, 9], [-1, 9], [-1, 5], [8, 5], [8, -3], [17, -3]], u))
+	one.append_array(c.call([[1, 12], [-1, 12], [-1, 5], [8, 5], [8, -3], [17, -3]], u))
 	one.append(Vector3(128, u, -21))
 	_route("1 Beach to the Drainwarden", true, one)
 	var larder: Array[Vector3] = c.call([[-1, 5], [-3, 5]], u)
@@ -812,6 +814,13 @@ func _mega_routes() -> void:
 	var south: Array[Vector3] = c.call([[11, -3], [8, -3], [8, -6], [-2, -6], [-2, -9], [-7, -9], [-8, -9]], u)
 	south.append_array(c.call([[-8, -5], [-8, -3]], l))
 	_route("1 South drains", false, south)
+	_route("1 Cistern floor to the larder", false, [Vector3(-7, u, 84), Vector3(-30, l, 84), Vector3(-36, l, 82), Vector3(-36, l, 63), Vector3(-56, l, 63), Vector3(-56, l, -21)] as Array[Vector3])
+	if mixes.tunnel:
+		mixes.dig_tunnel()
+		var dug: Array[Vector3] = [Vector3(41, 0, 126)]
+		dug.append_array(LayoutMixes.TUNNEL)
+		dug.append_array([Vector3(-2, l, 63), Vector3(-15, l, 64)] as Array[Vector3])
+		_route("1 Smugglers' tunnel to the cistern", true, dug)
 	var climb: Array[Vector3] = c.call([[-8, 0], [-5, 0]], l)
 	climb.append(Vector3(-21, l, 0))
 	climb.append_array(up.call(5.0, 0.0))
@@ -834,8 +843,12 @@ func _mega_routes() -> void:
 		_route(names[i], true, ways[i])
 	if not playable:
 		mixes.townsfolk()
-	for p: Array in [[8, 3, u], [2, 5, u], [3, -6, u], [-5, -9, u], [-1, 9, u], [-8, 2, l], [-8, -5, l], [0, 12, u]]:
+	for p: Array in [[8, 3, u], [2, 5, u], [3, -6, u], [-5, -9, u], [-1, 9, u], [-8, 2, l], [-8, -5, l], [-4, 10, l]]:
 		_pack(LayoutMixes.spot(Vector2i(p[0], p[1]), p[2]))
+	for at in mixes.courts:
+		_pack(at)
+		_spot("Court", at)
+	_spot("The Great Cistern", LayoutMixes.spot(Vector2i(-3, 10), l))
 	_spot("Undercity", LayoutMixes.spot(Vector2i(8, 5), u))
 	_sea = mixes.flood(not flooding and not high_tide)
 	if flooding or high_tide:

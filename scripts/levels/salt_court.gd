@@ -17,6 +17,7 @@ const TOLL_TURN := 135.0
 ## Two enemies always, and one more for each extra player.
 const CREWS := {
 	"The Drains": [[&"barrow_wight", &"kelp_strangler"], [&"barrow_skeleton", &"wight_keener"], [&"skerry_crab", &"skerry_crab"]],
+	"The Great Cistern": [[&"kelp_strangler", &"barrow_wight"], [&"runeward_sentinel", &"wight_keener"]],
 	"The Lower Drains": [[&"barrow_wight", &"wight_keener"], [&"runeward_sentinel", &"barrow_skeleton"]],
 	"The King's Well": [[&"runeward_sentinel", &"barrow_wight"], [&"wight_keener", &"barrow_skeleton"]],
 	"": [[&"ebbwalker_raider", &"ebbwalker_harpooner"], [&"ebbwalker_raider", &"ebbwalker_tidecaller"], [&"runeward_sentinel", &"ebbwalker_harpooner"]],
@@ -61,6 +62,7 @@ func _beach_edge(z0: float, z1: float) -> void:
 	_way_in.position = WAY_IN
 	add_child(_way_in)
 	starts = SaltgraveStarts.new(_way_in, run)
+	mixes.tunnel = starts.has_tunnel
 	var k := kit.root
 	Scenery.block(k, Vector3(1, 4, z1 - z0), Vector3(-20.5, 2, (z0 + z1) * 0.5))
 	var mouth := SaltgraveStarts.CAVE_MOUTH_Z + Vector2.ONE * WAY_IN.z
@@ -84,7 +86,7 @@ func _start_play() -> void:
 	run.lower_sea = _lower_sea
 	run.high_ground = Vector3(-44, -8.8, 14)
 	starts.build()
-	SaltgraveScenery.new().build_way_in(_way_in, starts.id)
+	SaltgraveScenery.new().build_way_in(_way_in, starts.id, starts.has_tunnel)
 	for s in run.sections:
 		s["way_in"] = true
 		if s.has("checkpoint"):
@@ -234,7 +236,7 @@ func _packs() -> void:
 		"Wreckers' Cove": Vector3(0, 0, 166) if starts.id != &"cave" else Vector3(17, 0, 133),
 		"The Drains": LayoutMixes.spot(Vector2i(1, 15), U), "The Lower Drains": LayoutMixes.spot(Vector2i(-7, 5), LOW),
 		"The King's Well": Vector3.INF, "The Streets": Vector3(0, STREET, 44), "The Sea Wall": Vector3(0, WALL, 117)}
-	for area: String in ["Wreckers' Cove", "The Sea Wall", "The Drains", "The Lower Drains", "The King's Well", "The Streets", "The Rooftops", "The King's Island"]:
+	for area: String in ["Wreckers' Cove", "The Sea Wall", "The Drains", "The Great Cistern", "The Lower Drains", "The King's Well", "The Streets", "The Rooftops", "The King's Island"]:
 		run.add_area(area, by_area.get(area, []), saves.get(area, Vector3.INF) + Vector3(0, 0.3, 0))
 
 
@@ -256,6 +258,8 @@ func area_at(at: Vector3) -> String:
 	var r := Vector2(at.x, at.z).length()
 	if r < 27.0:
 		return "The King's Island" if at.y > ISLAND - 1.0 else "The King's Well"
+	if at.y < -15.0 and at.x > -45.5 and at.x < 3.5 and at.z > 52.5 and at.z < 87.5:
+		return "The Great Cistern"
 	if at.y < LOW + 5.0:
 		return "The Lower Drains"
 	if at.y < -16.0 or (at.z > 114.0 and at.y < -1.5):

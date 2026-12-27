@@ -42,6 +42,10 @@ static func _person_path(id: String) -> String:
 	return path if path != "" else _find("props", id, [".glb", ".tscn"])
 
 
+static func has_prop(id: String) -> bool:
+	return _find("props", id, [".glb", ".tscn"]) != ""
+
+
 ## Adds the finished prop to `parent`, or calls `stand_in` to build the rough one there.
 static func prop(parent: Node3D, id: String, stand_in: Callable) -> void:
 	var path := _find("props", id, [".glb", ".tscn"])
