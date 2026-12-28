@@ -75,7 +75,8 @@ const Autumn = preload("autumn.gd")
 var autumn: Autumn
 var overlook_check := "--verify-overlook" in OS.get_cmdline_user_args()
 var crossing_check := "--verify-crossings" in OS.get_cmdline_user_args()
-var testing := crossing_check or overlook_check or "--verify-builder" in OS.get_cmdline_user_args() or forge_test
+var widow_check := "--check-widow" in OS.get_cmdline_user_args()
+var testing := widow_check or crossing_check or overlook_check or "--verify-builder" in OS.get_cmdline_user_args() or forge_test
 var test_cursor:=Vector2(990,530)
 var preview_only := false
 var area_version := ""
@@ -180,12 +181,14 @@ func _ready() -> void:
 	last_revision = revision()
 	redraw()
 	if forge.world==1:
-		notify("F6  Glassmere overlook    F4  Leaves", GOLD)
+		notify("F6  Glassmere overlook    F4  Leaves    F12  Widow trial", GOLD)
 		category.select(category.item_count-2)
 		populate("")
 	elif forge.world == 0:
 		notify("F1  Glassmere trail    F2  Whale pass    F3  Wispmire jetty", GOLD)
-	if crossing_check:
+	if widow_check:
+		check_widow_launch.call_deferred()
+	elif crossing_check:
 		var runner := preload("crossings_check.gd").new()
 		add_child(runner)
 		runner.run.call_deferred(self)
@@ -194,6 +197,19 @@ func _ready() -> void:
 		var runner := preload("overlook_check.gd").new()
 		add_child(runner)
 		runner.run.call_deferred(self)
+
+func check_widow_launch() -> void:
+	if forge.world != 1 or not "/checks/" in folder:
+		get_tree().quit(25)
+		return
+	if get_tree().has_meta("widow_return"):
+		print("PASS: Widow trial returned to Glassmere Forge")
+		get_tree().quit()
+		return
+	var key := InputEventKey.new()
+	key.keycode = KEY_F12
+	key.pressed = true
+	_input(key)
 
 func refresh_zones() -> void:
 	var path := folder+"work-areas.json"
@@ -765,6 +781,18 @@ func _input(event: InputEvent) -> void:
 		if forge.world == 0 and event.keycode in [KEY_F9,KEY_F10,KEY_F11] and not (ghost or looking or forge.walking or forge.expanded):
 			get_viewport().set_input_as_handled()
 			start_study(event.keycode-KEY_F9)
+			return
+		if forge.world == 1 and event.keycode == KEY_F12:
+			get_viewport().set_input_as_handled()
+			if looking or forge.walking or forge.expanded or preview_only or ghost:
+				notify("Return to build mode and put down held pieces first.",GOLD)
+				return
+			if dirty: persist()
+			if dirty:
+				notify("Could not save the draft. Remaining in Forge.",RED)
+				return
+			get_tree().set_meta("workshop_map",1)
+			get_tree().change_scene_to_file("res://tools/creative/widow/widow.tscn")
 			return
 		if forge.world == 1 and event.keycode == KEY_F4 and not event.alt_pressed:
 			notify("Leaves   "+autumn.toggle(),GOLD)

@@ -2,6 +2,21 @@
 
 Start **Launch Glassmere Forge.cmd** in the dedicated checkout. Use one editor window at a time. The top-right map menu switches between Glassmere (a 20 m square open court), Autumn Pass (a trail), Blank Meadow and Hawmoor. Each map has its own local draft, copies, bookmarks and lighting slots. Close held pieces with Esc before changing maps. Starter appears in Saved Copies for the two seeded maps.
 
+### Glassmere • The Widow Under the Loom
+
+Open **3 - Forge Sandbox** and select **Glassmere**. Close the library, release held items and return to build mode. **F12** saves a dirty layout using Forge's normal save path, then opens a separate solo encounter. **F12** in the trial takes you back to the Glassmere draft. It does not save the fight or transfer loot to your campaign.
+
+Walk toward the three cottages. Look for one copper leaf that does not move and listen for three knocks. Use your interact key (default E) near the loom. Use it again to descend. The stairs remain available until you cut the hanging thread. A wipe preserves the cottage and restarts you at the cellar entrance. Starting a new trial rolls the cottage again.
+
+Use the normal class ability bar. Click a target and hold left mouse within 12 m for a trial-only basic attack. Release to turn the camera. The current Forge profile starts as Stormcaller by default.
+
+- Trip Lines. Dodge across the gold lines or hit the knot to stun the Widow.
+- Borrowed Seconds. Leaves stop. Move outside the moving silk before it snaps.
+- Last Stitch. At 55% health she moves to the rafters on her next hunt. Cut both anchors. Any class can use basic attacks. Fire damage severs an anchor immediately and produces smoke.
+- Claim the copper leaf clasp near the center. Wear it until leaving the trial. Use the stairs to return to the grove.
+
+This is a standalone greybox with original procedural art. The stairs use an interaction transition. There is no co-op scaling, separate victory tunnel, permanent cosmetic unlock or campaign integration yet.
+
 ### Hawmoor entrance studies
 
 In Hawmoor build mode, put down held props, close the catalog and release mouse look. These are silent, fourteen-second camera previews. Press Esc to stop at any time. They do not trigger on approach or change draft items.
