@@ -99,47 +99,65 @@ static func ground(root:Node3D) -> void:
 	_wreck(root)
 
 
-## Broken coastal trader. Local X runs stern to bow. Roll her bow under the surface.
+## A broken mast and a torn stretch of broadside, separated by open water.
 static func _wreck(root: Node3D) -> void:
 	var s := Sculpt.new(171)
-	s.begin(Vector3(-169,-1.95,-22), 107, 1, Vector2(9,-12))
-	var timber := Color("432e24")
-	var tar := Color("211c1b")
-	var rope := Color("604434")
-	s.stuff = Sculpt.Stuff.PLANKS
-	for i in 26:
-		var x := i-12.5
-		var width := 3.5 * sqrt(1-pow(absf(x)/13.2, 3))
-		var lift := .01*x*x
-		s.box(Vector3(1.06,.38,width*1.85),Vector3(x,1.2+lift,0),timber)
-		for side in [-1.0,1.0]:
-			for j in 5:
-				var h := j*.64
-				s.box(Vector3(1.12,.65,.34),Vector3(x,h+lift-1,side*width*(.68+j*.08)),s.vary(timber,.14))
-			if i%2 == 0:
-				s.tube([Vector3(x,lift-1,side*width*.62),Vector3(x,lift+s.rng.randf_range(1.7,2.6),side*width)],.18,.12,tar,5)
+	var timber := Color("593d2a")
+	var tar := Color("221b1a")
+	var rope := Color("78543a")
+	var iron := Color("342d2a")
+	s.begin(Vector3(-176,-2,-17),90,1,Vector2(7,8))
 	s.stuff = Sculpt.Stuff.WOOD
-	s.box(Vector3(4,2.2,4),Vector3(-9,2.8,0),timber)
-	s.box(Vector3(4.6,.35,4.5),Vector3(-9,4,0),tar)
-	for i in 4:
-		s.box(Vector3(.55,.72,4.14),Vector3(-10.4+i*.92,3,0),tar)
-	var top := Vector3(-3,17,0)
-	s.tube([Vector3(-3,0,0),top],.43,.19,timber,9)
-	s.tube([Vector3(5,0,0),Vector3(9,8,1)],.38,.15,timber,8)
-	s.tube([Vector3(-10,10,0),Vector3(3,13,0)],.22,.13,timber,7)
-	s.tube([Vector3(-5,15,0),Vector3(0,15,0)],.12,.08,timber,6)
+	s.tube([Vector3.ZERO,Vector3(0,28,0)],1.65,.86,timber,14)
+	for i in 12:
+		var p := Vector3(.65,26,0).rotated(Vector3.UP,i*TAU/12)
+		s.tube([p,p+Vector3(.15,s.rng.randf_range(2,5),.2)],.32,.025,s.vary(timber,.18),5)
+	s.stuff = Sculpt.Stuff.IRON
+	for h in [4,5,13,21,22,26]:
+		var r: float = 1.81-.029*h
+		s.tube([Vector3(0,h,0),Vector3(0,h+.39,0)],r,r,iron,14)
+	s.stuff = Sculpt.Stuff.WOOD
+	var left := Vector3(-10,17,1.2)
+	var right := Vector3(7,23,1.2)
+	s.tube([left,right],.38,.24,timber,9)
 	s.stuff = Sculpt.Stuff.ROPE
-	for end in [Vector3(-12,3,0),Vector3(12,3,0),Vector3(-7,2,3),Vector3(-7,2,-3)]:
-		s.tube([top,top.lerp(end,.5)-Vector3.UP*.5,end],.065,.065,rope,4)
+	var knot := Vector3(0,26,0)
+	for tip in [left,right,Vector3(-13,-1,3),Vector3(19,-1,-4)]:
+		s.tube([knot,knot.lerp(tip,.5)-Vector3.UP*2,tip],.105,.09,rope,5)
+	for h in [12.0,19.0,24.0]:
+		for j in 4:
+			var a := Vector3(0,h+j*.18,0)
+			s.tube([a,a+Vector3.UP*.17],1.8-h*.029,1.8-h*.029,rope,12)
 	s.stuff = Sculpt.Stuff.CLOTH
-	for j in 16:
-		var u := j/16.0
-		if j in [6,7,12]: continue
-		var a := Vector3(-10+13*u,10+3*u,.16)
-		var b := a+Vector3(13,3,0)/16
-		var fall := Vector3(-.5,-s.rng.randf_range(1,5.8),.6)
-		var dye := Color("993f27") if j%5<2 else Color("ae9570")
-		s.quad(a,a+fall,b+fall*.72,b,dye)
-		s.quad(b,b+fall*.72,a+fall,a,dye)
+	for i in 21:
+		if i in [4,5,10,11,12,18]: continue
+		var a := left.lerp(right,i/21.)
+		var b := left.lerp(right,(i+1)/21.)
+		var fall := Vector3(1.2,-s.rng.randf_range(2,9),.85)
+		var dye := Color("812f22") if i%7<3 else Color("ae9168")
+		s.quad(a,a+fall,b+fall*.75,b,dye)
+		s.quad(b,b+fall*.75,a+fall,a,dye)
+	s.end()
+
+	# Bowed ribs continue above planks ripped away by the sea.
+	s.begin(Vector3(-191,1,-51),78,1,Vector2(-14,17))
+	for i in 18:
+		var x := i*3.0-25.5
+		var z := -.006*x*x
+		s.stuff = Sculpt.Stuff.WOOD
+		var rib := Vector3(x,10,z)
+		s.tube([Vector3(x,-8,z-6),Vector3(x,2,z-1),rib,rib+Vector3(.4,s.rng.randf_range(.25,5),.3)],.75,.38,tar,7)
+		s.stuff = Sculpt.Stuff.PLANKS
+		for row in range(-15,11):
+			if i < 4 and row > [0,4,3,7][i]: continue
+			if i > 15 and row > 7 and (i+row)%3 == 1: continue
+			if row in [5,6] and i%2 == 0: continue
+			if row>7 and s.rng.randf()<.18: continue
+			var y := row*1.06
+			var plank := Color("352322") if row in [3,8] else s.vary(timber,.19)
+			var offset := Vector3(x,y,z+.62-minf(0,y-5)**2*.018)
+			s.box(Vector3(3.12,1.08,.51),offset,plank,Vector3(0,x*.69,0))
+			if row in [3,8]:
+				s.box(Vector3(3.16,.34,.83),offset+Vector3(0,.1,.27),rope,Vector3(0,x*.69,0))
 	s.end()
 	s.commit(root,.8,1.8,false)
