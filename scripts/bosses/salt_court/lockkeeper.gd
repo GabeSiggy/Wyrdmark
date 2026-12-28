@@ -13,6 +13,11 @@ var offsets:Array[Vector3]=[]
 var facing := Basis.IDENTITY
 var limb_query := PhysicsShapeQueryParameters3D.new()
 var step_time := 0.0
+var sweep_next := false
+var struck := {}
+var minimum_clearance := INF
+var sweep_from := Vector3.ZERO
+var sweep_to := Vector3.ZERO
 
 func _make_model() -> CharacterModel:
 	rig = Keeper.new()
@@ -72,15 +77,32 @@ func _sluice_key(p:Player) -> void:
 	face_toward(goal)
 	facing=global_basis
 	rig.gallery=high
+	rig.lateral=high and sweep_next
+	if high:
+		sweep_next=not sweep_next
+	struck.clear()
+	minimum_clearance=INF
+	if rig.lateral:
+		rig.half_arc=deg_to_rad(float(RULES.get_meta("sweep_degrees"))*.5)
+		var top:=float(RULES.get_meta("deck_height"))+float(RULES.get_meta("rail_height"))
+		var low:Vector3=Basis(Vector3.RIGHT,-.075)*Keeper.BIT
+		rig.handle_height=top+float(RULES.get_meta("clearance"))-low.y-get_parent_node_3d().to_local(global_position).y
+		rig.extension=clampf(distance-5.61,3.65,5.05)
 	if high:
 		goal.y=get_parent_node_3d().global_position.y+float(RULES.get_meta("deck_height"))
 		rig.destination=to_local(goal)
 	committed=goal
 	elapsed=0
 	blocked=false
-	start_cast("Sluice Key",f("key_cast"),false,Callable())
+	start_cast("Gallery Sweep" if rig.lateral else "Sluice Key",f("key_cast"),false,Callable())
 	pose_tell(&"windup_key",{"seconds":f("key_cast")})
 	rig.pose_at(0)
+
+func _pull_the_plug() -> void:
+	if elapsed>=0 or recovery>0:
+		timers[&"plug"]=.5
+		return
+	super._pull_the_plug()
 
 func _physics_process(dt:float) -> void:
 	super._physics_process(dt)
@@ -103,6 +125,9 @@ func _physics_process(dt:float) -> void:
 	var old:=rig.progress
 	elapsed+=dt
 	var phase:=minf(1,elapsed/f("key_cast"))
+	if rig.lateral:
+		var swing:=clampf((elapsed-f("key_cast"))/float(RULES.get_meta("sweep_seconds")),0,1)
+		phase=phase*Keeper.DRAW+swing*(1-Keeper.DRAW)
 	if old<.25 and phase>=.25:
 		var foot:=to_global(Vector3(1,.22,-.6))
 		Fx.spray(get_parent(),foot,Color("87bfcb"),26,4)
@@ -126,10 +151,33 @@ func _physics_process(dt:float) -> void:
 			blocked=true
 			_release()
 			return
+		if rig.lateral and t>=Keeper.DRAW:
+			if safe<Keeper.DRAW: sweep_from=next*Keeper.BIT
+			sweep_to=next*Keeper.BIT
+			var top:=float(RULES.get_meta("deck_height"))+float(RULES.get_meta("rail_height"))
+			minimum_clearance=minf(minimum_clearance,get_parent_node_3d().to_local(sweep_to).y-top)
+			_sweep_contact()
 		prev=next
 	if phase>=1:
 		contact=rig.key.to_global(Keeper.BIT)
 		_release()
+
+# Reuse the three tooth shapes at each rotational substep. At 84 degrees
+# over 120 substeps, even the outer tooth moves less than a player radius.
+func _sweep_contact() -> void:
+	for i in range(1,4):
+		var q:=probes[i]
+		q.collision_mask=LAYER_PLAYER
+		var hits:=get_world_3d().direct_space_state.intersect_shape(q)
+		q.collision_mask=LAYER_WORLD
+		for entry in hits:
+			var member:=entry.collider as Player
+			if not member or member.is_dead or struck.has(member) or not _above(member.global_position):
+				continue
+			struck[member]=true
+			member.take_damage(dmg(f("key_damage")),&"physical","Gallery Sweep")
+			member.knockback(global_position,7)
+			Fx.spray(get_parent(),q.transform.origin,Color("ffbf70"),16,4,true)
 
 func _arms_blocked() -> bool:
 	# Sweep along both bones up to the wrist. Core locomotion still uses
@@ -180,6 +228,8 @@ func _release() -> void:
 	recovery=float(RULES.get_meta("recovery"))
 	cancel_cast()
 	pose_tell(&"sweep_key")
+	if rig.lateral and not blocked:
+		return
 	if rig.gallery or blocked:
 		Fx.spray(get_parent(),contact,Color("ffc36a"),34,7,true)
 		Fx.flash(get_parent(),contact,Color("ff943e"),3.5,5,.22)
@@ -194,6 +244,8 @@ func _release() -> void:
 			member.knockback(global_position,7)
 
 func _on_reset() -> void:
+	sweep_next=false
+	struck.clear()
 	elapsed=-1
 	recovery=0
 	rig.cancel_tells()

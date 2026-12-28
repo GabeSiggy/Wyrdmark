@@ -8,3 +8,6 @@ metadata/height_tolerance = 1.25
 metadata/stand_off = 10.0
 metadata/recovery = 0.94
 metadata/rail_x = 7.5
+metadata/sweep_seconds = 0.72
+metadata/sweep_degrees = 84.0
+metadata/clearance = 0.24

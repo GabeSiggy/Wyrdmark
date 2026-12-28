@@ -16,6 +16,11 @@ var recovery := 0.0
 var progress := 0.0
 var destination := Vector3(0,2.6,-10)
 var gallery := false
+var lateral := false
+var handle_height := 0.0
+var half_arc := 0.0
+var extension := 0.0
+const DRAW := .75
 var held := false
 var fall := 0.0
 var bend := 0.0
@@ -50,7 +55,19 @@ func path(t:float) -> Transform3D:
 	var grip := REST
 	var yaw := 1.35
 	var pitch := -.29
-	if gallery:
+	if lateral:
+		# Tilt the shaft just enough to show its teeth above the coping.
+		# Lift before extending. Rotate the whole reach about the planted foot.
+		var up:=smoothstep(.12,.49,t)
+		var out:=smoothstep(.44,.7,t)
+		var across:=smoothstep(DRAW,1,t)
+		var arc:=lerpf(half_arc,-half_arc,across)
+		var lever:=Basis(Vector3.UP,arc)
+		pitch=lerpf(pitch,-.075,up)
+		yaw=lerpf(yaw,arc,out)
+		grip.y=lerpf(grip.y,handle_height+.44,up)
+		grip=grip.lerp(lever*Vector3(0,handle_height,-extension),out)
+	elif gallery:
 		var plant := smoothstep(0,.26,t)
 		var lift := smoothstep(.24,.73,t)
 		var strike := smoothstep(.75,1,t)
@@ -78,6 +95,9 @@ func pose_at(t:float) -> void:
 	var hit := smoothstep(.75,1,t)
 	var lean := (.41*plant-.49*lift+.54*hit) if gallery else .23*plant
 	var turn := (.37*plant-.46*lift) if gallery else (.61*plant-1.31*hit)
+	if lateral:
+		turn=half_arc*(smoothstep(.18,.68,t)-2*smoothstep(DRAW,1,t))
+		lean=.18*smoothstep(.21,.67,t)
 	trunk.position = Vector3(0,4.22+.05*sin(_time*2)-.28*plant+.26*lift-.7*bend,0)
 	trunk.rotation = Vector3(-.16-lean-bend*.65,turn-.36*swipe,.025)
 	skirt.position = trunk.position
@@ -86,6 +106,10 @@ func pose_at(t:float) -> void:
 	head.rotation=Vector3(.15+lean*.46,-turn*.65,.045*sin(_time))
 	key.transform = path(t)
 	key.position += Vector3(0,-.67*bend,-.65*swipe)
+	solve_arms()
+
+func solve_arms() -> void:
+	var plant:=smoothstep(0,.26,progress)
 	for i in 2:
 		var side := 1.0 if i==0 else -1.0
 		var step := sin(_walk)*side
@@ -120,7 +144,17 @@ func _process(delta:float) -> void:
 	if held: return
 	if recovery>0:
 		recovery=maxf(0,recovery-delta)
-		pose_at(minf(progress,smoothstep(0,.82,recovery)))
+		if lateral and progress>=.999:
+			# Retract high and close, so the backswing cannot be mistaken for a hit.
+			var end_pose:=path(1)
+			var tuck:=Transform3D(Basis(Vector3.RIGHT,.43),Vector3(.5,7.6,-3.15))
+			var r:=1.0-recovery/.96
+			pose_at(1.0-smoothstep(.0,.95,r))
+			key.transform=end_pose.interpolate_with(tuck,smoothstep(.0,.49,r)).interpolate_with(path(0),smoothstep(.5,1.0,r))
+			solve_arms()
+			progress=1
+		else:
+			pose_at(minf(progress,smoothstep(0,.82,recovery)))
 	else:
 		pose_at(0)
 

@@ -2,12 +2,12 @@ name: Lockkeeper gallery capture
 on:
   pull_request:
     types: [opened]
-    branches: [chatgpt/sandbox]
+    branches: [chatgpt/lockkeeper]
 permissions:
   contents: read
 jobs:
   yard:
-    if: github.head_ref == 'chatgpt/lockkeeper' && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.head_ref == 'chatgpt/lockkeeper-sweep' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     env:
@@ -37,9 +37,9 @@ jobs:
             ln -s /tmp/encode/imageio_ffmpeg/binaries/ffmpeg-* /tmp/ffmpeg
             export PATH="/tmp:$PATH"
           fi
-          ffmpeg -loglevel error -i /tmp/yard.avi -c:v libx264 -pix_fmt yuv420p -movflags +faststart -an Lockkeeper.mp4
+          ffmpeg -loglevel error -i /tmp/yard.avi -c:v libx264 -pix_fmt yuv420p -movflags +faststart -an Lockkeeper-Attacks.mp4
       - uses: actions/upload-artifact@v4
         with:
           name: Lockkeeper-Gallery
-          path: Lockkeeper.mp4
+          path: Lockkeeper-Attacks.mp4
           retention-days: 7

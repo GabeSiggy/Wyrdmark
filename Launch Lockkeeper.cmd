@@ -16,7 +16,7 @@ echo Checking assets. First launch can take several minutes.
 "%ENGINE%" --headless --path . --import
 if errorlevel 1 goto failed
 echo 1 Wreck Captain    2 Grief Binder    3 Barrow Knight    4 Ogham Seer    5 Stormcaller
-echo 6 Watch two strikes
+echo 6 Watch the slam, dodge and sweep
 choice /c 123456 /n
 set "PICK=%ERRORLEVEL%"
 set "MODE=--practice"
