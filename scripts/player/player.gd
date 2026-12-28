@@ -67,7 +67,8 @@ var _left_travel: float = 0.0
 ## True while the player's own keys, stick or mouse run are moving the character.
 var _steering_feet: bool = false
 var framing := CameraFraming.new(load("res://data/tuning/camera_tuning.tres") as CameraTuning)
-var action_camera: bool = false
+var action_camera: bool = true
+var basic := preload("res://scripts/combat/basic_attack.gd").new()
 ## Game.time until which an aimed ability keeps the action camera on.
 var _aim_camera_until: float = 0.0
 var _aim_camera_was_on: bool = false
@@ -130,6 +131,8 @@ func _ready() -> void:
 	_apply_gear()
 	health = max_health
 	Game.gear_changed.connect(_apply_gear)
+	Settings.menu_opened.connect(_cancel_primary)
+	_update_mouse_mode.call_deferred()
 
 
 ## Colours, body and wardrobe for the model. A friend's copy (RemotePlayer) uses their look, not yours.
@@ -241,21 +244,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		if nearby_interactable != null and is_instance_valid(nearby_interactable) and not is_dead:
 			nearby_interactable.use(self)
 	elif event.is_action_pressed(&"toggle_action_camera"):
+		basic.stop()
 		action_camera = not action_camera
 		if action_camera:
 			_face_camera()
 			framing.settling_pitch = Settings.data.cinematic_action_camera
 		_update_mouse_mode()
-		Game.announce("Action camera " + ("on: the mouse steers, aim with the reticle" if action_camera else "off"), Color(0.7, 0.9, 1.0))
+		Game.announce("Aim with the crosshair. Hold left click to attack." if action_camera else "Cursor free. Press V to steer and attack.", Color(0.7, 0.9, 1.0))
 	elif event.is_action_pressed(&"clear_target"):
-		if action_camera:
-			action_camera = false
-			_update_mouse_mode()
-		elif targeting.current_target != null:
-			targeting.clear_target()
-		else:
-			# Nothing left to clear: Esc opens the settings menu (settings spec S1).
-			Settings.open_menu()
+		basic.stop()
+		Settings.open_menu()
 
 
 ## True while the action camera uses its cinematic framing (action camera spec AC1, AC2).
@@ -270,22 +268,25 @@ func _zoom_by(metres: float) -> void:
 		zoom = clampf(zoom + metres, 2.5, 20.0)
 
 
+func _cancel_primary() -> void:
+	basic.stop()
+	left_mouse_held = false
+	free_looking = false
+	mouselook = false
+
+
 func _left_button(mb: InputEventMouseButton) -> void:
 	left_mouse_held = mb.pressed
+	if not mb.pressed:
+		basic.stop()
+	elif action_camera and GameWindow.open_count == 0 and not Settings.is_menu_open() and can_act():
+		basic.held = true
 	if not mb.pressed:
 		free_looking = false
 		_update_mouse_mode()
 		return
 	_left_press_at = mb.position
 	_left_travel = 0.0
-	if mouselook:
-		# With the right button held, left means "run": it must not change your target (S22).
-		return
-	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		targeting.target_reticle()
-	else:
-		targeting.click_target(mb.position)
-
 
 func _pointer_hidden_by_free_look() -> bool:
 	return free_looking and _left_travel >= Settings.tuning.free_look_drag_pixels
@@ -334,7 +335,8 @@ func _settle_free_look(delta: float, aiming: bool) -> void:
 
 func _notification(what: int) -> void:
 	# Alt-tabbing away swallows the button release, so let go of the mouse here (S23).
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready() and (mouselook or left_mouse_held):
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready() and (mouselook or left_mouse_held or basic.held):
+		basic.stop()
 		mouselook = false
 		left_mouse_held = false
 		_update_mouse_mode()
@@ -355,11 +357,11 @@ func _free_swallowed_pointer() -> void:
 		_update_mouse_mode()
 
 
-## True while both mouse buttons are held: run forward, steering with the mouse (S21).
+## Two-button travel belongs to free-cursor mode. Steering mode reserves left for attacks.
 func mouse_running() -> bool:
 	_free_swallowed_pointer()
 	_drop_released_buttons()
-	return mouselook and left_mouse_held
+	return not action_camera and mouselook and left_mouse_held
 
 
 ## Which way the player wants to go, from keys, stick and mouse together: x is right, y is back.
@@ -388,6 +390,10 @@ static func combine_move(keys: Vector2, run_forward: bool) -> Vector2:
 
 
 func _update_mouse_mode() -> void:
+	if GameWindow.open_count > 0 or Settings.is_menu_open():
+		basic.stop()
+		MousePointer.show(get_viewport())
+		return
 	_drop_released_buttons()
 	var wants := mouselook or _pointer_hidden_by_free_look() or ((action_camera or aim_camera_active()) and GameWindow.open_count == 0)
 	if wants:
@@ -561,6 +567,7 @@ func _process(delta: float) -> void:
 	_controller_look(delta)
 	_settle_free_look(delta, aim_on)
 	_place_camera(delta)
+	basic.tick(self)
 	_party_check -= delta
 	if _party_check <= 0.0:
 		_party_check = 0.5
@@ -887,6 +894,7 @@ func revive(fraction: float) -> void:
 func die(source_name: String) -> void:
 	if is_dead:
 		return
+	_cancel_primary()
 	is_dead = true
 	Game.announce("You were slain by %s." % source_name, Color(1.0, 0.3, 0.3))
 	if combat:

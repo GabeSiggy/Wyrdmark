@@ -232,7 +232,7 @@ func castable_while_moving(a: AbilityData) -> bool:
 	return a.castable_while_moving
 
 
-## True for abilities that need an enemy target picked by tab or reticle.
+## Single enemy shots sample the current aim.
 func _needs_enemy_target(a: AbilityData) -> bool:
 	return a.targeting == AbilityData.Targeting.TARGETED or a.targeting == AbilityData.Targeting.SLATE_SPENDER
 
@@ -456,6 +456,10 @@ func _process(delta: float) -> void:
 			if cast_remaining <= 0.0:
 				var a := casting
 				var t := cast_target
+				if _needs_enemy_target(a) and not (SaveFile.is_test_run() and player.targeting.current_target != null):
+					t = player.targeting.aimed_enemy()
+					if t != null and player.global_position.distance_to(t.global_position) > ability_range(a) + t.body_radius:
+						t = null
 				casting = null
 				cast_target = null
 				if t != null and (not is_instance_valid(t) or t.is_dead):
@@ -556,8 +560,7 @@ func try_use(index: int) -> bool:
 		if player.global_position.distance_to(target.global_position) > ability_range(a) + target.body_radius:
 			error.emit("Out of range")
 			return false
-		if player.targeting.current_target == null:
-			player.targeting.set_target(target)
+
 	var why := _check_use(a, target)
 	if why != "":
 		error.emit(why)
@@ -596,6 +599,7 @@ func _execute(a: AbilityData, target: EnemyBase) -> void:
 	if not Game.debug_no_cooldowns:
 		cooldowns.start(a.id, a.cooldown)
 	_last_attack_time = now()
+	player.basic.after_ability(now())
 	var zone := zone_of(a)
 	var at := player.global_position
 	if zone != null and zone.anchor == AbilityZone.Anchor.POINT:

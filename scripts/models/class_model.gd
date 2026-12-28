@@ -410,7 +410,7 @@ func _process(delta: float) -> void:
 	_ease(&"air", _in_air(v), delta * 8.0)
 	_ease(&"rest", p != null and speed < 0.4 and p.auras.has(&"resting"), delta * 3.0)
 	_ease(&"cast", _casting, delta * 6.0)
-	var foe: Node3D = p.targeting.current_target if p != null and p.targeting != null else null
+	var foe: Node3D = p.targeting.resolve_enemy() if p != null and p.targeting != null else null
 	var busy: bool = speed > 0.4 or _casting or _amount[&"air"] > 0.0 or _amount[&"rest"] > 0.0 or _amount[&"overload"] > 0.0 or tree.get("parameters/act/active")
 	_fidget_now_and_then(delta, not busy and foe == null)
 	head_look.target = foe if foe != null else watching

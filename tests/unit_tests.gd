@@ -277,7 +277,7 @@ func test_key_bindings() -> void:
 	check(key_of.call(&"shield") == KEY_T, "T shields")
 	check(key_of.call(&"defensive") == KEY_F, "F is the defensive")
 	check(key_of.call(&"interact") == KEY_E, "E interacts")
-	check(key_of.call(&"toggle_target_mode") != KEY_T, "the targeting toggle no longer uses T")
+	check(not InputMap.has_action(&"toggle_target_mode") and not InputMap.has_action(&"tab_target"), "AX1 no target cycling or lock toggle")
 
 
 func test_ability_files_load() -> void:

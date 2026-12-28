@@ -70,7 +70,7 @@ func check_free_look() -> void:
 	drag(Vector2(3, 0))
 	mouse(MOUSE_BUTTON_LEFT, false, at)
 	await wait(0.1)
-	expect(p.targeting.current_target != null, "S29 a wobbly left click still targets")
+	expect(p.targeting.current_target == null, "AX1 free look never locks")
 	expect(absf(camera_turn()) > 0.001, "S29 the camera moved a little with it")
 	mouse(MOUSE_BUTTON_RIGHT, true)
 	mouse(MOUSE_BUTTON_RIGHT, false)
@@ -240,6 +240,9 @@ func find_player() -> void:
 func run() -> void:
 	await wait(1.0)
 	find_player()
+	expect(p.action_camera, "AX2 action steering starts enabled")
+	press_v()
+	await wait(0.1)
 	mouse(MOUSE_BUTTON_RIGHT, true)
 	await wait(0.1)
 	expect(absf((await walked()).x) < 0.1, "S21 the right button alone only looks")

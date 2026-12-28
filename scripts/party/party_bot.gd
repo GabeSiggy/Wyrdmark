@@ -233,7 +233,7 @@ func _tank_enemy(tank: Node3D) -> EnemyBase:
 	if tank is PartyBot:
 		return (tank as PartyBot).enemy
 	if tank is Player:
-		var t := (tank as Player).targeting.current_target
+		var t := (tank as Player).targeting.resolve_enemy()
 		if t != null and not t.is_dead and t.is_fighting():
 			return t
 	return null

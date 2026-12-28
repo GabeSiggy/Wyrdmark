@@ -29,6 +29,9 @@ func open() -> void:
 		return
 	visible = true
 	open_count += 1
+	var player := get_tree().get_first_node_in_group(&"player") as Player
+	if player != null:
+		player._cancel_primary()
 	MousePointer.show(get_viewport())
 	_on_open()
 

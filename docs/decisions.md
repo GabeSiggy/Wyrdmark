@@ -49,3 +49,4 @@ Short notes on choices already made, so they aren't argued again. Newest at the 
 | 2026-12-27 | The three shared vow slots should leave every class and be kept for a future class about vows. Each class gets its own way to build power: water and lightning charges on enemies (Stormcaller), saplings and things you build and break (Seer), Blood and Grave (Knight). There is no minimum to spend. The details are open. Direction: `specs/class-mechanics/spec.md`. |
 | 2026-12-27 | Being considered, not decided: action combat for everything, so every ability is aimed. |
 | 2026-12-27 | The version with the sunken city (the Salt Court) is the baseline of the game from now on. |
+| 2026-12-27 | Action combat replaces hybrid targeting. Hold left click for a low-damage basic attack on every class. Try a short combo. Stormcaller and Seer proposals are approved to prototype before further feedback. |

@@ -2,6 +2,14 @@
 
 Written 2026-12-27 by Claude, who built the game with the owner until now. **From here on, ChatGPT (Codex) runs the whole project**, code and art. The owner decided this on 2026-12-27.
 
+## Action combat trial
+
+See [AX1–AX5](../../specs/action-combat/spec.md). Aim and hold left mouse. V frees the cursor. For a manual Training Yard session with test gear, run Godot in this checkout with the following arguments. Substitute stormcaller or ogham_seer for the other classes.
+
+```
+res://scenes/training_yard.tscn -- --autotest=action --practice --class=barrow_knight
+```
+
 ## Read in this order
 
 1. [`AGENTS.md`](../../AGENTS.md): who does what, file rules, tools.
@@ -67,7 +75,7 @@ For the ferry in pull request 94, Claude's remarks:
 **4. Stormcaller and Seer: a new way to play both.** Nothing is built yet. Two pages:
 
 - [`specs/class-mechanics/spec.md`](../../specs/class-mechanics/spec.md): what the owner wants, with all their comments word for word, and the open questions.
-- [`specs/class-mechanics/ability-ideas.md`](../../specs/class-mechanics/ability-ideas.md): an idea for every ability of both classes. These are Claude's suggestions, and **the owner is still working through them**. Change the page as they comment.
+- [`specs/class-mechanics/ability-ideas.md`](../../specs/class-mechanics/ability-ideas.md): an idea for every ability of both classes. The owner approved the proposals for playtesting. Implement the class changes separately and collect balance feedback after play.
 
 In short:
 

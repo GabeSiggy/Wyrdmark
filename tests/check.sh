@@ -20,6 +20,9 @@ YARD=res://scenes/training_yard.tscn
 HOLLOW=res://scenes/wispmire_hollow.tscn
 # name | scene | test and its settings
 TESTS="
+action-knight|$YARD|--autotest=action --class=barrow_knight
+action-seer|$YARD|--autotest=action --class=ogham_seer
+action-storm|$YARD|--autotest=action --class=stormcaller
 dungeon|$BARROW|--autotest=dungeon
 dungeon-knight|$BARROW|--autotest=dungeon --class=barrow_knight
 dungeon-seer|$BARROW|--autotest=dungeon --class=ogham_seer
