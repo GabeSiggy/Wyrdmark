@@ -1,3 +1,20 @@
+# The Drowned Bell | Salt Court
+
+Run `python tools/blender/gate_saltgrave.py` from the repo root with Blender Python, then pass the four gate_saltgrave GLBs to `python tools/share_scans.py`. Import in Godot 4.8. The casting hangs at 7.28 m over the existing 3 × 6 m stair opening, 3 m deep. Two candle baskets and the vault use three light sockets. The steps remain visual scenery behind the existing travel trigger.
+
+[Approach](bell-square.jpg) · [Cast bronze and chains](bell-detail.jpg) · [Vault](bell-stairs.jpg)
+
+The normal gate is 60,322 triangles. Each add-on keeps the origin and adds to the preceding silhouette. The isolated camera test enabled has_marks on its preview instance. Live Hawmoor keeps Salt Court on Normal until it supports Marks.
+
+| Preview | Change |
+| --- | --- |
+| [Normal](bell-tier0.jpg) | Bronze, stone and candlelight |
+| [Mark 1](bell-tier1.jpg) | Pier flames and red seals |
+| [Mark 4](bell-tier4.jpg) | Flanking iron thorns and hanging weights |
+| [Mark 7](bell-tier7.jpg) | Crown of spines and glowing inner arc |
+
+These use the existing scan materials. A custom 4K close-up bake, the mountain trail and the distant whale remain separate work.
+
 # The Last Ferry | normal entrance study
 
 ## Landing pass • H26–H31
