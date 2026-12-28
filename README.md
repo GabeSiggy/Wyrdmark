@@ -3,6 +3,8 @@
 A small-group MMO-style game made with Godot, set in a dark Celtic fairy tale where swearing vows is the core magic.
 This repo holds both the **specs** (what the game should be) and the **game** (the Godot project).
 
+**Working on the game?** Start with [`docs/handover/README.md`](docs/handover/README.md).
+
 Right now it contains a playable prototype:
 
 - **All three v1 classes:**

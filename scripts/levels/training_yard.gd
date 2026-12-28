@@ -18,6 +18,7 @@ func _ready() -> void:
 	bench.position = Vector3(12, 0, 14)
 	bench.rotation.y = -PI / 2.0
 	_build_weekly_board()
+	_build_balance_stone()
 	# Compare the hit looks (combat look spec CL23).
 	var trial := HitTrial.new()
 	trial.name = "HitTrial"
@@ -41,10 +42,11 @@ func _ready() -> void:
 	add_child(tutorial)
 	# {ability_id} in a hint shows that ability's key, so rebinding changes the tip too.
 	var cd := ClassData.of(Game.player_class)
-	var hint := cd.yard_hint
+	var on_trial := Game.class_trial and cd.trial_script != null
+	var hint := cd.trial_hint if on_trial else cd.yard_hint
 	for a: AbilityData in player.combat.pool.values():
 		hint = hint.replace(" {%s}" % a.id, player.combat.key_hint(a.id))
-	Game.announce("Training Yard (%s). %s" % [cd.title, hint], Color(0.7, 0.9, 1.0))
+	Game.announce("Training Yard (%s). %s" % [cd.trial_title if on_trial else cd.title, hint], Color(0.7, 0.9, 1.0))
 
 
 func _build_ground() -> void:
@@ -129,6 +131,15 @@ func _build_portals() -> void:
 	home.color = Color(1.0, 0.8, 0.45)
 	add_child(home)
 	home.position = Vector3(0, 0, 30)
+
+
+## In sight of where you arrive: try the trial version of your class (balance-knight spec BK10).
+func _build_balance_stone() -> void:
+	var stone := BalanceStone.new()
+	stone.name = "BalanceStone"
+	add_child(stone)
+	stone.position = Vector3(-6, 0, 8.5)
+	stone.rotation_degrees.y = 35.0
 
 
 ## West side: the Mirror, two sparring dummies that hit back and a sparring partner

@@ -1089,67 +1089,20 @@ static func fern(s: Sculpt, at: Vector3, size: float, color: Color = Color(1, 1,
 	s.place(&"fern", s.rng.randi_range(0, 3), Transform3D(Basis(Vector3.UP, s.rng.randf() * TAU).scaled(Vector3.ONE * size), at), color)
 
 
-## A fir: a bark trunk with rings of scanned branches, long and drooping below, short and raised on top.
+const PINE := preload("res://assets/hawmoor_trees/pine.res")
+const BIRCH := preload("res://assets/hawmoor_trees/birch.res")
+const ALDER := preload("res://assets/hawmoor_trees/alder.res")
+
 static func pine(s: Sculpt, at: Vector3, height: float, color: Color = Color(0.2, 0.32, 0.22)) -> void:
-	var trunk := Color(DARK_WOOD, 2.0 + Sculpt.Stuff.BARK)
-	s.tube([at - Vector3(0, 0.2, 0), at + Vector3(0, height * 0.5, 0), at + Vector3(0, height * 0.98, 0)], height * 0.028, height * 0.004, trunk, 7)
-	var rings := clampi(int(height * 1.7), 9, 20)
-	s.sway(0.16, at.y, height)
-	for i in rings:
-		var t := (i + s.rng.randf_range(-0.2, 0.2)) / rings
-		var y := height * lerpf(0.1, 0.97, t)
-		var long := height * lerpf(0.3, 0.05, pow(t, 0.85)) * s.rng.randf_range(0.85, 1.1)
-		var n := 7 if t < 0.75 else 5
-		var turn := s.rng.randf() * TAU
-		for k in n:
-			var a := turn + TAU * k / n + s.rng.randf_range(-0.2, 0.2)
-			var out := Vector3(cos(a), lerpf(-0.12, 0.75, t * t), sin(a)).normalized()
-			var side := out.cross(Vector3.UP).normalized().rotated(out, s.rng.randf_range(-0.65, 0.65))
-			s.card(Sculpt.Leaf.FIR, at + Vector3(0, y, 0), out * long * s.rng.randf_range(0.8, 1.1), side * long * 0.5, color.lightened(t * 0.12), out + Vector3(0, 0.7, 0), long * 0.16)
-	s.card(Sculpt.Leaf.FIR, at + Vector3(0, height * 0.9, 0), Vector3(0, height * 0.12, 0), Vector3(height * 0.04, 0, 0), color.lightened(0.12), Vector3.UP)
-	s.sway(0.0)
+	s.tree(PINE, at, height, DARK_WOOD, color)
 
 
 static func birch(s: Sculpt, at: Vector3, height: float, leaf: Color = Color(0.72, 0.6, 0.25)) -> void:
-	var lean := Vector3(s.rng.randf_range(-0.12, 0.12), 0, s.rng.randf_range(-0.12, 0.12)) * height
-	var trunk := Color(0.82, 0.8, 0.74, 2.0 + Sculpt.Stuff.BARK)
-	s.tube([at, at + lean * 0.3 + Vector3(0, height * 0.4, 0), at + lean + Vector3(0, height * 0.85, 0)], height * 0.03, height * 0.012, trunk, 6)
-	for i in 5:
-		s.box(Vector3(height * 0.055, 0.05, height * 0.055), at + lean * (i * 0.05) + Vector3(0, height * (0.08 + i * 0.075), 0), Color(0.2, 0.18, 0.17), Vector3(0, i * 40.0, 0))
-	s.sway(0.3, at.y + height * 0.4, height * 0.5)
-	for i in 9:
-		var a := TAU * i / 4.5 + s.rng.randf()
-		var y := height * s.rng.randf_range(0.55, 0.95)
-		var d := height * 0.16 * (1.2 - y / height)  * 1.8
-		var tip := at + lean * 0.8 + Vector3(cos(a) * d, y, sin(a) * d)
-		s.tube([at + lean * (y / height) * 0.8 + Vector3(0, y * 0.82, 0), tip], height * 0.008, height * 0.002, trunk, 4)
-		leaves(s, tip, height * s.rng.randf_range(0.12, 0.17), leaf, at + lean * 0.8 + Vector3(0, height * 0.6, 0), 6)
-	s.sway(0.0)
+	s.tree(BIRCH, at, height, Color(.72,.69,.62), leaf)
 
 
-## A bare twisted tree. `leaf` alpha above 0 adds sparse leaf clumps.
 static func gnarled_tree(s: Sculpt, at: Vector3, height: float, bark: Color = DARK_WOOD, leaf: Color = Color(0, 0, 0, 0), spread: float = 1.0) -> void:
-	bark = Color(bark, 2.0 + Sculpt.Stuff.BARK)
-	var bend := Vector3(s.rng.randf_range(-0.2, 0.2), 0, s.rng.randf_range(-0.2, 0.2)) * height
-	var fork := at + bend + Vector3(0, height * 0.45, 0)
-	s.tube([at + Vector3(0, -0.2, 0), at + bend * 0.2 + Vector3(0, height * 0.15, 0), at + bend * 1.2 + Vector3(0, height * 0.32, 0), fork], height * 0.075, height * 0.045, bark, 6)
-	for i in 5:
-		var a := TAU * i / 5.0
-		s.tube([at + Vector3(0, height * 0.08, 0), at + Vector3(cos(a), 0, sin(a)) * height * 0.13 + Vector3(0, 0.05, 0), at + Vector3(cos(a + 0.3), -0.05, sin(a + 0.3)) * height * 0.22], height * 0.035, height * 0.012, bark, 4)
-	var n := 5
-	for i in n:
-		var a := TAU * i / n + s.rng.randf()
-		var d := Vector3(cos(a), 0, sin(a)) * spread
-		var mid := fork + d * height * 0.17 + Vector3(0, height * s.rng.randf_range(0.1, 0.2), 0)
-		var tip := mid + d.rotated(Vector3.UP, s.rng.randf_range(-0.7, 0.7)) * height * 0.2 + Vector3(0, height * s.rng.randf_range(0.02, 0.2), 0)
-		s.tube([fork, mid, tip], height * 0.032, height * 0.006, bark, 4)
-		var twig := tip + d.rotated(Vector3.UP, 0.9) * height * 0.1 + Vector3(0, height * 0.08, 0)
-		s.tube([mid.lerp(tip, 0.4), twig], height * 0.012, height * 0.003, bark, 3)
-		if leaf.a > 0.0:
-			s.sway(0.3, at.y + height * 0.4, height * 0.5)
-			leaves(s, tip, height * 0.15, leaf, fork, 6)
-			leaves(s, twig, height * 0.12, leaf, fork, 6)
-			s.sway(0.0)
+	s.tree(ALDER, at, height, bark, leaf, spread)
 
 
 static func mushroom(s: Sculpt, at: Vector3, size: float, cap: Color, glow: Color = Color(0, 0, 0, 0)) -> void:

@@ -133,6 +133,34 @@ func vary(c: Color, amount: float = -1.0) -> Color:
 # ------------------------------------------------------------ faces
 
 ## The buffer for a colour: its alpha may name a material (2 + Stuff).
+## Expand a baked tree into the current batch so mesh(), commit() and Forge agree.
+func tree(model: ArrayMesh, at: Vector3, height: float, bark: Color, leaf: Color, spread: float = 1.0) -> void:
+	var size := height / model.get_aabb().size.y
+	var rotation := pen.basis * Basis(Vector3.UP, rng.randf()*TAU)
+	var pose := Transform3D(rotation.scaled_local(Vector3(spread, 1, spread)*size), pen*at)
+	var normal_basis := pose.basis.inverse().transposed()
+	var previous := layer
+	for surface in (2 if leaf.a > 0 else 1):
+		layer = Layer.SOLID if surface == 0 else Layer.LEAF
+		var buf := _bucket(Color(bark, 2.0+Stuff.BARK))
+		var arrays := model.surface_get_arrays(surface)
+		var points: PackedVector3Array = pose * (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		var wind: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
+		for j in points.size():
+			normals[j] = (normal_basis*normals[j]).normalized()
+			colors[j] = Color(bark, 0.0) if surface == 0 else Color(leaf.lightened(.06*sin(float(j >> 2))), colors[j].a)
+		for i in arrays[Mesh.ARRAY_INDEX]:
+			buf.points.append(points[i])
+			buf.normals.append(normals[i])
+			buf.colors.append(colors[i])
+			buf.spots.append(uv[i])
+			buf.sizes.append(wind[i])
+	layer = previous
+
+
 func _bucket(color: Color) -> Buffer:
 	if layer != Layer.SOLID:
 		return _buffers[layer]

@@ -56,6 +56,25 @@ func test_slate_patterns() -> void:
 	check(s2.pattern() == &"none", "a part-filled Slate has no pattern")
 
 
+func test_bk2_balance_scale() -> void:
+	var s := BalanceScale.new()
+	s.carve(&"grave")
+	check(s.position == -2 and s.side() == &"level", "BK2 one Grave vow leans but isn't a side yet")
+	s.carve(&"bone")
+	check(s.side() == &"grave" and s.grave_steps() == 4 and s.blood_steps() == 0, "BK2 a Bone vow counts as Grave, and BK1 four steps count as a side")
+	s.carve(&"blood")
+	check(s.position == 0, "BK2 a vow against the lean moves it further")
+	for i in 9:
+		s.carve(&"blood")
+	check(s.position == s.reach and s.runes == ([&"blood", &"blood", &"blood"] as Array[StringName]), "BK1 it stops at the end, and the sword shows three marks")
+	s.spend()
+	check(s.position == s.reach, "BK4 reading it doesn't move it")
+	s.flip()
+	check(s.position == -s.reach and s.runes[0] == &"grave", "BK6 a turn mirrors it")
+	s.clear()
+	check(s.position == 0 and s.runes.is_empty() and not s.is_empty(), "BK5 cleared is level, and can still be read")
+
+
 func test_c1_gcd_length_and_floor() -> void:
 	check(is_equal_approx(CooldownTracker.gcd_length(1.5, 0.0, 0.75), 1.5), "C1 base GCD is 1.5s")
 	check(is_equal_approx(CooldownTracker.gcd_length(1.5, 0.5, 0.75), 1.0), "C1 50% Haste makes it 1.0s")

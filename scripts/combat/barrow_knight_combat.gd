@@ -88,7 +88,7 @@ func bone_armor_stacks() -> int:
 
 ## Spec C6: 1 Grit per 1% of max health lost. Also remembers the hit for Death's Toll.
 func on_damage_taken(amount: float) -> void:
-	gain_grit(amount / player.max_health * 100.0 * kt.grit_per_percent_lost)
+	gain_grit(amount / player.max_health * 100.0 * _grit_per_percent_lost())
 	_damage_log.append([now(), amount])
 	# Bone Armor: a big hit breaks one stack.
 	if bone_armor_stacks() > 0 and amount > player.max_health * lt.bone_armor_break_fraction:
@@ -111,7 +111,7 @@ func _class_process(delta: float) -> void:
 	while not _damage_log.is_empty() and now() - (_damage_log[0][0] as float) > kt.deaths_toll_window:
 		_damage_log.pop_front()
 	if not player.in_combat() and grit > 0.0:
-		grit = maxf(0.0, grit - kt.grit_decay_per_second * delta * (lt.gravebound_decay_multiplier if has_passive(&"gravebound") else 1.0))
+		grit = maxf(0.0, grit - _grit_decay() * delta * (lt.gravebound_decay_multiplier if has_passive(&"gravebound") else 1.0))
 	# Triad of Blood: heal over time.
 	if player.auras.has(&"blood_mend") and not player.is_dead:
 		player.receive_heal(player.auras.value(&"blood_mend") * delta, false)
@@ -134,6 +134,16 @@ func _class_process(delta: float) -> void:
 			player.die("Unquiet Rest")
 		else:
 			Game.announce("You claw your way back from the barrow!", Fx.GRAVE_COLOR)
+
+
+## Grit for each 1% of max health lost.
+func _grit_per_percent_lost() -> float:
+	return kt.grit_per_percent_lost
+
+
+## Grit lost per second out of a fight.
+func _grit_decay() -> float:
+	return kt.grit_decay_per_second
 
 
 func reset_for_respawn() -> void:

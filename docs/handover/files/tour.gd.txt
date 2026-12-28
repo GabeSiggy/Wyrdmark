@@ -1,0 +1,38 @@
+extends SceneTree
+# Host leads a friend through every place in the exported game. Both print where they are.
+const PLACES = ["res://scenes/training_yard.tscn","res://scenes/salt_court.tscn","res://scenes/salt_court.tscn","res://scenes/saltgrave_barrow.tscn","res://scenes/saltgrave_barrow.tscn","res://scenes/wispmire_hollow.tscn","res://scenes/wispmire_hollow.tscn","res://scenes/cairnmoor.tscn","res://scenes/runewick.tscn"]
+func wait(s): await create_timer(s).timeout
+func _initialize(): run()
+func run():
+	await process_frame
+	var net = root.get_node("Net"); var game = root.get_node("Game"); var cos = root.get_node("Cosmetics")
+	net.port = 24799
+	cos.finish_creation(cos.look, StringName(OS.get_environment("CLS")))
+	game.go_to_hub()
+	while net.local_player() == null: await wait(0.5)
+	print("version ", net.VERSION, " | ", net.steam.describe())
+	var host = OS.get_environment("ROLE") == "host"
+	if host:
+		net.host()
+		while net.roster.size() < 2: await wait(0.5)
+		await wait(6)
+		for p in PLACES:
+			game.change_level(p)
+			await wait(16)
+			print("AT ", net.current_scene_path(), " party ", net.roster.size(), " friends ", net._remote_players.size())
+		print("closing"); net.quit_game()
+	else:
+		await wait(5); net.join("127.0.0.1")
+		var last = 0
+		for i in 400:
+			await wait(0.5)
+			if current_scene != null and current_scene.get_instance_id() != last and net._remote_players.size() > 0:
+				last = current_scene.get_instance_id()
+				await wait(9)
+				var bosses = 0; var beans = 0; var all = 0
+				for e in get_nodes_in_group("enemies"):
+					all += 1
+					if e.model == null: beans += 1; print("BEAN ", e.display_name)
+					elif e.is_boss: bosses += 1
+				print("AT ", net.current_scene_path(), " party ", net.roster.size(), " enemies ", all, " real bosses ", bosses, " beans ", beans)
+		quit()
