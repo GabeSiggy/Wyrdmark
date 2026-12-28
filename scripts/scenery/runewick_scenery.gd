@@ -17,6 +17,7 @@ const STREETS: Array[Rect2] = [
 const HILLS: Array = [[Vector3(-33, 6, -66), 14.0, Color(0.45, 1.0, 0.62)], [Vector3(35, 7, -70), 15.0, Color(0.72, 0.45, 1.0)], [Vector3(3, 10, -92), 15.0, Color(0.4, 0.8, 1.0)]]
 ## The Crossings: the paved place in front of the dungeon entrances, and where each one stands.
 const CROSSINGS := Rect2(-13, -28.5, 19, 8.5)
+const Trees = preload("res://scripts/scenery/hawmoor_trees.gd")
 const Roads = preload("res://scripts/scenery/hawmoor_roads.gd")
 const BELL := Roads.BELL
 const FERRY := Vector3(11.2, 0, -29.2)
@@ -421,13 +422,11 @@ func _edges() -> void:
 			Props.bush(s, a.lerp(b, (i + s.rng.randf()) * 9.0 / length) + n * 1.1, s.rng.randf_range(0.6, 1.0), Color(0.27, 0.38, 0.2))
 	# Birches and rowans inside the wall, out of the way of streets and houses.
 	for p: Vector3 in [Vector3(-40, 0, 3), Vector3(-38, 0, -6), Vector3(40, 0, 4), Vector3(37, 0, -26), Vector3(-20, 0, -34), Vector3(17, 0, -34.5), Vector3(41, 0, -33), Vector3(-41, 0, 17), Vector3(20.5, 0, 14.5), Vector3(-20.5, 0, 14.5), Vector3(-24, 0, 6), Vector3(33, 0, 2.5), Vector3(-13, 0, -31.5), Vector3(28, 0, -21)]:
-		Props.birch(s, p, s.rng.randf_range(6.0, 8.5), [Color(0.78, 0.56, 0.2), Color(0.62, 0.6, 0.24), Color(0.8, 0.42, 0.18)][s.rng.randi_range(0, 2)])
+		Trees.plant(root, p, s.rng.randf_range(6.0, 8.5), s.rng.randi_range(0, 2), s.rng.randf()*TAU)
 		Scenery.block_round(root, 0.35, 3.0, p)
 		Props.rocks(s, p + Vector3(0.7, 0, 0.4), 0.35, 2)
 	s.commit(root)
-	# Crooked old woods on the hills.
-	var forest := Sculpt.new(24)
-	CourtProps.far_tree(forest, 9.0, Color(0.2, 0.3, 0.2))
+	var forest := Trees.mesh(3)
 	var places: Array[Transform3D] = []
 	var tints: Array[Color] = []
 	var rng := RandomNumberGenerator.new()
@@ -442,10 +441,10 @@ func _edges() -> void:
 		var h := land_height(x, z)
 		if h < 0.1 or _hides_a_hill(x, z):
 			continue
-		places.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.6, 1.35)), Vector3(x, h - 0.3, z)))
+		places.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(5.4, 12.15) / forest.get_aabb().size.y), Vector3(x, h - 0.3, z)))
 		var v := rng.randf_range(0.8, 1.2)
 		tints.append(Color(v, v * rng.randf_range(0.92, 1.05), v))
-	Scenery.scatter(root, forest.mesh(), places, tints, 60.0, 0.0, false, false)
+	Scenery.scatter(root, forest, places, tints, 60.0, 0.0, false, false)
 
 
 ## True on a fairy hill, or on the line from the town to its door.
