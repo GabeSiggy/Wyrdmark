@@ -8,7 +8,7 @@ Owner selected A, the drowned lockkeeper. Retain the long hair, visible eyes, ba
 - LK4 Isolate saves. Preserve original art and test standard Senan separately. No multiplayer claim for the prototype.
 
 ## Playing the prototype
-Launch Lockkeeper.cmd, choose a class, then wait on the gallery for his first swing. Move along the rail after his foot plants. Use the south stairs to test the floor sweep. Option 6 runs a scripted hit and dodge. The regular game keeps the original model and room. Standard Forge drafts do not load in this scene.
+Launch Lockkeeper.cmd, choose a class, then wait on the gallery for his first swing. Move along the rail after his foot plants. Use the south stairs to test the floor sweep. Option 6 runs the slam, dodge and sideways sweep. Option 7 reverses the leading edge for comparison. The regular game keeps the original model and room. Standard Forge drafts do not load in this scene.
 
 Godot 4.8 command for free play, with character saving disabled:
 
@@ -20,3 +20,6 @@ Run bash tests/check.sh lockkeeper lockkeeper-live salt-senan salt-senan-three s
 
 ## LK5 • Both gallery attacks (confirmed)
 The owner wants a left-to-right sweep and the overhead slam. "Up and over" means clear the railing without sweeping through the floor. [Guess] Alternate starting with the slam. The sweep draws to Senan's left during the same 2.2 second warning, then travels across him for 0.72 s. Test against the player's actual collision capsule at the moving teeth. A crosswise sidestep is dangerous. Move away from the edge to clear the arc. Recoil lifts the key out of reach without a second hit. Never hit through an obstacle.
+
+## LK6 • Sideways slice
+Gabriel wants Senan to turn the key sideways when slicing. Keep the vertical strike unchanged. [Guess] Roll a quarter turn during the gallery wind-up, teeth leading by default. The --reverse-edge flag trials teeth trailing. Track rail clearance at the lowest metal collar, check both orientations in motion, return to a normal grip after follow-through. The pending direction choice is reversible.

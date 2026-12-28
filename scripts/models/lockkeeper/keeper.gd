@@ -21,6 +21,8 @@ var handle_height := 0.0
 var half_arc := 0.0
 var extension := 0.0
 const DRAW := .75
+const COLLAR_RADIUS := .32
+var edge_sign := -1.0 if "--reverse-edge" in OS.get_cmdline_user_args() else 1.0
 var held := false
 var fall := 0.0
 var bend := 0.0
@@ -55,17 +57,19 @@ func path(t:float) -> Transform3D:
 	var grip := REST
 	var yaw := 1.35
 	var pitch := -.29
+	var roll := 0.0
 	if lateral:
-		# Tilt the shaft just enough to show its teeth above the coping.
+		# Roll about the local shaft. The front of the key travels along +X.
 		# Lift before extending. Rotate the whole reach about the planted foot.
 		var up:=smoothstep(.12,.49,t)
 		var out:=smoothstep(.44,.7,t)
 		var across:=smoothstep(DRAW,1,t)
 		var arc:=lerpf(half_arc,-half_arc,across)
 		var lever:=Basis(Vector3.UP,arc)
-		pitch=lerpf(pitch,-.075,up)
+		pitch=lerpf(pitch,0.0,up)
+		roll=edge_sign*PI*.5*smoothstep(.23,.58,t)
 		yaw=lerpf(yaw,arc,out)
-		grip.y=lerpf(grip.y,handle_height+.44,up)
+		grip.y=lerpf(grip.y,handle_height+1.28,up)
 		grip=grip.lerp(lever*Vector3(0,handle_height,-extension),out)
 	elif gallery:
 		var plant := smoothstep(0,.26,t)
@@ -86,7 +90,7 @@ func path(t:float) -> Transform3D:
 		grip = grip.lerp(Vector3(.14,3.8,-3.57),swing)
 		yaw += .31*coil-2.61*swing
 		pitch = lerpf(pitch,-.22,swing)
-	return Transform3D(Basis(Vector3.UP,yaw)*Basis(Vector3.RIGHT,pitch),grip)
+	return Transform3D(Basis(Vector3.UP,yaw)*Basis(Vector3.RIGHT,pitch)*Basis(Vector3.BACK,roll),grip)
 
 func pose_at(t:float) -> void:
 	progress=t

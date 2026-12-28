@@ -17,10 +17,12 @@ echo Checking assets. First launch can take several minutes.
 if errorlevel 1 goto failed
 echo 1 Wreck Captain    2 Grief Binder    3 Barrow Knight    4 Ogham Seer    5 Stormcaller
 echo 6 Watch the slam, dodge and sweep
-choice /c 123456 /n
+echo 7 Watch the reverse grip comparison
+choice /c 1234567 /n
 set "PICK=%ERRORLEVEL%"
 set "MODE=--practice"
 if "%PICK%"=="6" set "MODE=--film"
+if "%PICK%"=="7" set "MODE=--film --reverse-edge"
 set "HERO=wreck_captain"
 if "%PICK%"=="2" set "HERO=grief_binder"
 if "%PICK%"=="3" set "HERO=barrow_knight"

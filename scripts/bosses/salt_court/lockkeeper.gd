@@ -22,7 +22,7 @@ var sweep_to := Vector3.ZERO
 func _make_model() -> CharacterModel:
 	rig = Keeper.new()
 	# The shaft, three teeth, and the outer envelope of the ring handle.
-	_probe(Vector3(0,0,-2.73),Vector3(.55,.55,7.65))
+	_probe(Vector3(0,0,-2.73),Vector3(.64,.64,7.65))
 	for i in 3:
 		_probe(Vector3(0,-.65,-5-.65*i),Vector3(.48,1.30,.53))
 	_probe(Vector3(0,0,1.98),Vector3(.27,2.05,2.05))
@@ -85,8 +85,7 @@ func _sluice_key(p:Player) -> void:
 	if rig.lateral:
 		rig.half_arc=deg_to_rad(float(RULES.get_meta("sweep_degrees"))*.5)
 		var top:=float(RULES.get_meta("deck_height"))+float(RULES.get_meta("rail_height"))
-		var low:Vector3=Basis(Vector3.RIGHT,-.075)*Keeper.BIT
-		rig.handle_height=top+float(RULES.get_meta("clearance"))-low.y-get_parent_node_3d().to_local(global_position).y
+		rig.handle_height=top+float(RULES.get_meta("clearance"))+Keeper.COLLAR_RADIUS-get_parent_node_3d().to_local(global_position).y
 		rig.extension=clampf(distance-5.61,3.65,5.05)
 	if high:
 		goal.y=get_parent_node_3d().global_position.y+float(RULES.get_meta("deck_height"))
@@ -155,7 +154,7 @@ func _physics_process(dt:float) -> void:
 			if safe<Keeper.DRAW: sweep_from=next*Keeper.BIT
 			sweep_to=next*Keeper.BIT
 			var top:=float(RULES.get_meta("deck_height"))+float(RULES.get_meta("rail_height"))
-			minimum_clearance=minf(minimum_clearance,get_parent_node_3d().to_local(sweep_to).y-top)
+			minimum_clearance=minf(minimum_clearance,get_parent_node_3d().to_local(next.origin).y-Keeper.COLLAR_RADIUS-top)
 			_sweep_contact()
 		prev=next
 	if phase>=1:

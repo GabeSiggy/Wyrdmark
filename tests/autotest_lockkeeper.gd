@@ -77,13 +77,19 @@ func run() -> void:
 	p.velocity=Vector3.ZERO
 	p.external_velocity=Vector3.ZERO
 	if film:
-		camera.position=Vector3(16,7,-3)
-		camera.look_at(Vector3(5,4.8,-9))
+		camera.position=Vector3(15,10.8,-3.5)
+		camera.look_at(Vector3(5,4.4,-9))
 		camera.make_current()
 	b._sluice_key(p)
 	await wait(2.06)
 	check(b.rig.lateral and p.health==p.max_health and not b.blocked,"LK5 no early hit")
-	await wait(1.01)
+	await wait(.35)
+	var blade:=b.rig.key.global_basis
+	check(absf(blade.y.y)<.001 and absf(blade.x.y)>.999,"LK6 flat bow and horizontal teeth")
+	var tooth:=b.rig.path(.88).basis*Vector3.DOWN
+	var wanted:=-1.0 if "--reverse-edge" in OS.get_cmdline_user_args() else 1.0
+	check(tooth.dot(b.rig.path(.88).basis.z.cross(Vector3.UP))*wanted < -.999,"LK6 slice direction")
+	await wait(.66)
 	print("Arc ",b.sweep_from," to ",b.sweep_to," minimum clearance ",b.minimum_clearance," blocked ",b.blocked," hp ",p.health)
 	check(not b.blocked and b.sweep_from.z<start.z and b.sweep_to.z>start.z,"LK5 left to right")
 	check(b.minimum_clearance>.2 and b.minimum_clearance<.3,"LK5 clears rail")
@@ -91,6 +97,7 @@ func run() -> void:
 	var after:=p.health
 	await wait(1.04)
 	check(p.health==after,"LK5 no return hit")
+	check(b.rig.key.basis.y.y>.9,"LK6 recovers upright")
 	p.global_position=start
 	p.external_velocity=Vector3.ZERO
 	p.velocity=Vector3.ZERO

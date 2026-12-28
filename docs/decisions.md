@@ -55,3 +55,5 @@ Short notes on choices already made, so they aren't argued again. Newest at the 
 2026-12-28 • Gabriel chose A, the Lockkeeper, for Senan. Preserve the huge key and have him lift it over the rail. See specs/lockkeeper/spec.md for temporary measurements and trial limits.
 
 2026-12-28 • Keep both attacks. Senan must clear the gallery guard and sweep left to right above the walkway as well as performing the overhead strike. Ask about ambiguous changes to attack intent before implementing them.
+
+2026-12-28 • The key turns sideways when Senan slices. The overhead slam retains its upright teeth.
