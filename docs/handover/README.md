@@ -2,6 +2,10 @@
 
 Written 2026-12-27 by Claude, who built the game with the owner until now. **From here on, ChatGPT (Codex) runs the whole project**, code and art. The owner decided this on 2026-12-27.
 
+## Cross-account handoff (start here for every new session)
+
+Read [the shared handoff protocol](protocol.md), then check live GitHub pull requests and the checkpoint on the task's feature branch. The [recovery snapshot from December 28](active/recovered-2026-12-28.md) preserves the first known starting point after the previous agent became unavailable. It is historical; live PR heads and newer per-topic checkpoints take priority.
+
 ## Read in this order
 
 1. [`AGENTS.md`](../../AGENTS.md): who does what, file rules, tools.
@@ -14,9 +18,9 @@ Written 2026-12-27 by Claude, who built the game with the owner until now. **Fro
 
 Also useful: [`boss-rundown.md`](boss-rundown.md) (all ten bosses, every ability numbered), [`outside-github.md`](outside-github.md) (files that aren't in this repo), and `docs/ASSUMPTIONS.md` (every guess the owner hasn't confirmed).
 
-## Always work from `main`
+## Use `main` as the baseline
 
-`main` is the default branch on GitHub since 2026-12-27. A copy that was downloaded before that may be on a very old branch, `claude/project-thread-bs7b8b`. If the game looks old, run `git checkout main` and `git pull`.
+`main` is the default branch on GitHub since 2026-12-27. A copy downloaded before that may be on an old branch, `claude/project-thread-bs7b8b`. Check your branch, uncommitted changes and worktrees before switching. Start new tasks from the latest remote `main`; resume an open task on its existing branch. Never discard local work to switch branches. See [the handoff protocol](protocol.md).
 
 ## How the owner likes to work
 

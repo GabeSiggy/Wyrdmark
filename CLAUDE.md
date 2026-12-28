@@ -2,6 +2,8 @@
 
 Read this before changing anything. It applies to people and AI assistants alike.
 
+**Shared handoffs:** Every helper follows [the GitHub handoff protocol](docs/handover/protocol.md) in addition to the rules below. Check live branches and pull requests before starting; checkpoint on the feature branch throughout work. A handoff never replaces a feature spec or grants permission to merge.
+
 ## What the game is
 
 - Wyrdmark is a small-group online action RPG in the spirit of Fellowship: short 1-to-5-player dungeons, a hub, and gear-driven difficulty. Full vision: `docs/vision.md`.
