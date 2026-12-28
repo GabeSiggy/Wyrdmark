@@ -43,7 +43,10 @@ var last_revision := ""
 var folder := DIR
 var autosave := DIR+"current.cfg"
 var forge_test:="--verify-forge" in OS.get_cmdline_user_args()
-var testing := "--verify-builder" in OS.get_cmdline_user_args() or forge_test
+const Overlook = preload("overlook.gd")
+var overlook: Overlook
+var overlook_check := "--verify-overlook" in OS.get_cmdline_user_args()
+var testing := overlook_check or "--verify-builder" in OS.get_cmdline_user_args() or forge_test
 var test_cursor:=Vector2(990,530)
 var preview_only := false
 var area_version := ""
@@ -139,9 +142,14 @@ func _ready() -> void:
 	last_revision = revision()
 	redraw()
 	if forge.world==1:
+		notify("F6   Glassmere overlook", GOLD)
 		category.select(category.item_count-2)
 		populate("")
 	if forge_test: verify_forge()
+	elif overlook_check:
+		var runner := preload("overlook_check.gd").new()
+		add_child(runner)
+		runner.run.call_deferred(self)
 
 func refresh_zones() -> void:
 	var path := folder+"work-areas.json"
@@ -468,7 +476,21 @@ func aim() -> void:
 		notify("Blocked   /   "+issue,RED)
 	Palette.fade(ghost,.22 if allowed else .78)
 
+func toggle_overlook() -> void:
+	if overlook:
+		cam.current = true
+		remove_child(overlook)
+		overlook.queue_free()
+		overlook = null
+		ui.show()
+	elif forge.world == 1 and not (forge.walking or forge.expanded or preview_only or looking or ghost):
+		velocity = Vector3.ZERO
+		ui.hide()
+		overlook = Overlook.new()
+		add_child(overlook)
+
 func _process(dt: float) -> void:
+	if overlook: return
 	until_check -= dt
 	if until_check<=0:
 		refresh_zones()
@@ -642,6 +664,20 @@ func _notification(what: int) -> void:
 			get_tree().quit()
 
 func _input(event: InputEvent) -> void:
+	if overlook:
+		get_viewport().set_input_as_handled()
+		if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+			overlook.look(event.relative)
+		if event is InputEventKey and event.pressed and not event.echo:
+			if event.keycode in [KEY_ESCAPE, KEY_F6]:
+				toggle_overlook()
+			else:
+				overlook.control(event.keycode)
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F6 and forge.world == 1 and not filter.has_focus() and not copy_name.has_focus():
+		get_viewport().set_input_as_handled()
+		toggle_overlook()
+		return
 	if event is InputEventKey and event.pressed and not event.echo and forge.key_input(event):
 		get_viewport().set_input_as_handled()
 		return

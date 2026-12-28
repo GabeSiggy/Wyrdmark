@@ -15,3 +15,8 @@
 - WS2 Show thumbnails, pick and move complete assemblies, check their full bounds against work zones and include them in undo, scatter and snapshots. Effects use a local emitter footprint.
 - WS3 Space or E ascends, Q descends. Keep Shift fast, add slow flight and smooth starts and stops. Typing must never fly.
 - WS4 Run the rendered builder checks in a separate directory. Keep the game, existing draft and entrance designs unchanged.
+
+## Glassmere overlook experiment (PR 105)
+- WS13 F6 in Glassmere build mode enters an off-by-default, temporary raised gallery. Esc or F6 restores the prior camera and interface. No layout, preset, light, global sky or hub edits. Keep an autumn valley of roofs half hidden by cloud instead of introducing another water dungeon.
+- WS14 Compare the same path and gallery with no vista, an 80 m broken stone ring at 200 m and a 160 m ring at 400 m. Include an approach, 10 m lateral move, downward look and reverse. Preserve the 1500 m camera clip. F5 and live player jumps are independent of this camera study.
+- WS15 Use isolated checks for both Amber hour and Marsh fog, collect warmed render timings separately from frame capture, and verify saved layouts on exit and reload.
