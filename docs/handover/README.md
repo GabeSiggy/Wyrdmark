@@ -2,6 +2,10 @@
 
 Written 2026-12-27 by Claude, who built the game with the owner until now. **From here on, ChatGPT (Codex) runs the whole project**, code and art. The owner decided this on 2026-12-27.
 
+## Party models
+
+Wreck Captain and Grief Binder share the class builder across previews and network peers. See scripts/models/tidebound.gd. Run bash tests/check.sh tidebound coop-tidebound cosmetics captain binder. Review the default slots and switch back to a saved weapon. The two-process check covers party appearance in Saltgrave, not matchmaking over the internet.
+
 ## Lockkeeper trial
 
 LK8 adds trial-only pours, foam, mist and pier variations. Run bash tests/check.sh sluice-flow sluice-weather. The Great Sluice film workflow records a scripted swap, with the boss held still for inspection.

@@ -106,6 +106,7 @@ admin-3|res://scenes/salt_court.tscn|--autotest=admin --part=3/3
 salt-walk-1|res://scenes/salt_court.tscn|--autotest=salt_walk --part=1/3
 salt-walk-2|res://scenes/salt_court.tscn|--autotest=salt_walk --part=2/3
 salt-walk-3|res://scenes/salt_court.tscn|--autotest=salt_walk --part=3/3
+tidebound|res://tests/empty_room.tscn|--autotest=tidebound
 sluice-flow|res://scenes/salt_court_trial.tscn|--room=senan --lockkeeper --autotest=sluice_flow
 sluice-weather|res://scenes/salt_court_trial.tscn|--room=senan --lockkeeper --autotest=sluice_views
 lockkeeper|res://scenes/salt_court_trial.tscn|--room=senan --autotest=lockkeeper --lockkeeper --class=wreck_captain
@@ -159,7 +160,7 @@ while IFS='|' read -r name scene args; do
 done <<< "$TESTS" | xargs -0 -r -P "$JOBS" -I{} bash -c '{}'
 
 # These start several copies of the game that talk to each other in real time, so they run alone.
-for mode in duo full boss bog moor exit oran dahan slow fetch restart salt salt2; do
+for mode in tidebound duo full boss bog moor exit oran dahan slow fetch restart salt salt2; do
   want "coop-$mode" && run_one "coop-$mode" bash tests/coop_test.sh $mode
 done
 

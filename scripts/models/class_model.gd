@@ -112,21 +112,19 @@ func build(p_class: StringName, look: Dictionary) -> ClassModel:
 	weapon = WeaponFx.new()
 	add_child(weapon)
 	weapon.setup(skeleton, WeaponLook.of(original, carried), String(p_class if carried == &"class" else carried))
-	_dress(look)
-	if original == &"wreck_captain":
-		var cap := BoneAttachment3D.new()
-		skeleton.add_child(cap)
-		cap.bone_name = "head"
-		preload("res://scripts/models/captain_fx.gd").hat(cap, .31)
-	if original == &"grief_binder":
-		for i in 3:
-			var card := preload("res://scripts/models/captain_fx.gd").piece(self,Vector3(.53+.14*i,1.28+.14*i,.26),Vector3(.16,.25,.035),Color("b875e7"))
-			card.rotation.z = -.17*i
-			var seal := MeshInstance3D.new()
-			seal.mesh = BoxMesh.new()
-			card.add_child(seal)
-			seal.scale = Vector3(.38,.36,1.15)
-			seal.rotation.z = PI/4
+	var is_captain := original == &"wreck_captain"
+	var is_binder := original == &"grief_binder"
+	var clothes := look.duplicate()
+	if is_captain or is_binder:
+		if look.get("head", &"class") == &"class":
+			clothes["head"] = &"bare"
+			clothes["hair_style"] = 0
+			clothes["beard"] = 0
+		if is_captain and carried == &"class":
+			clothes["weapon"] = &"bare"
+	_dress(clothes, original)
+	if is_captain or is_binder:
+		preload("res://scripts/models/tidebound.gd").new().dress(skeleton, is_captain, look, weapon)
 	ShadowTwin.give(skeleton)
 	_add_idles()
 	_make_movement()
@@ -173,7 +171,7 @@ static func parts_for(p_class: StringName, look: Dictionary) -> Array[String]:
 	return out
 
 
-func _dress(look: Dictionary) -> void:
+func _dress(look: Dictionary, original: StringName) -> void:
 	var worn := ClassModel.parts_for(player_class, look)
 	var mats: Dictionary[String, Material] = {}
 	var trim: Color = look["trim"]
@@ -206,6 +204,8 @@ func _dress(look: Dictionary) -> void:
 					g.albedo_color = Color.BLACK
 					g.emission_enabled = true
 					g.emission = {"GlowStorm": Color(0.10, 0.45, 1.0), "GlowLeaf": Color(0.30, 0.8, 0.10)}.get(id, Color(0.02, 0.62, 0.44))
+					if original == &"grief_binder" and id == "GlowStorm":
+						g.emission = Color(0.62,0.17,0.92)
 					g.emission_energy_multiplier = 5.0
 					real = g
 			piece.set_surface_override_material(i, real if real != null else mats[id])

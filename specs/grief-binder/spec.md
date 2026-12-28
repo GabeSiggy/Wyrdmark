@@ -28,3 +28,6 @@ Use a separate extraction of chatgpt/grief-binder with Godot 4.8 stable. Launch 
 | R / Shift | Hush / Widows Step | Interrupt or dash. |
 
 [Guess] See data/tuning/grief_binder.tres. Each Binder can hold three curses and any number of friendly links. Both expire in 60 seconds. Needle splits 140% of effective damage among wounded links within 35 m before healing modifiers. Red Return grants other linked attackers 20% personal return, capped at 4% max health per 0.6 seconds before incoming healing modifiers. Offering costs 12% max life. Temporary Stormcaller rig, idle and audio with three floating cards. Revisit through-wall healing, mark readability, party coordination, and real network latency. Compare a full crew to a Captain who just used Keelbreaker.
+
+## GB art • First party test
+Gabriel chose a gold-masked oracle with a halo of cards. [Guess] A wine-coloured mantle, violet eyes and seven gold-edged cards. Retain the floating caster animations and staff. Respect alternate headgear and outfits. Check remote and local models together.

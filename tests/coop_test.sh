@@ -16,12 +16,16 @@
 GODOT="${GODOT:-godot}"
 # Each check has its own port and log folder, so they can run at the same time.
 LOGS=/tmp/wyrdmark_coop_${1:-duo}
-case "$1" in full) PORT=24681 ;; moor) PORT=24682 ;; exit) PORT=24683 ;; boss) PORT=24684 ;; bog) PORT=24685 ;; oran) PORT=24686 ;; dahan) PORT=24687 ;; run) PORT=24688 ;; slow) PORT=24689 ;; salt) PORT=24690 ;; salt2) PORT=24691 ;; fetch) PORT=24692 ;; restart) PORT=24693 ;; *) PORT=24680 ;; esac
+case "$1" in tidebound) PORT=24694 ;; full) PORT=24681 ;; moor) PORT=24682 ;; exit) PORT=24683 ;; boss) PORT=24684 ;; bog) PORT=24685 ;; oran) PORT=24686 ;; dahan) PORT=24687 ;; run) PORT=24688 ;; slow) PORT=24689 ;; salt) PORT=24690 ;; salt2) PORT=24691 ;; fetch) PORT=24692 ;; restart) PORT=24693 ;; *) PORT=24680 ;; esac
 mkdir -p $LOGS
 rm -f $LOGS/*.log
 run() { "$GODOT" --headless --path . -- --port=$PORT "$@" > "$LOGS/$NAME.log" 2>&1 & PIDS+=($!); }
 PIDS=()
-if [ "$1" = "full" ]; then
+if [ "$1" = "tidebound" ]; then
+  NAME=host run --autotest=coop_tidebound --host --name=Host --class=wreck_captain
+  sleep 2
+  NAME=friend run --autotest=coop_tidebound --join=127.0.0.1 --name=Friend --class=grief_binder
+elif [ "$1" = "full" ]; then
   # --start=roll: the start is rolled as in a real run, instead of the beach that tests use.
   NAME=host run --autotest=coop_full --start=roll --host --name=Host
   sleep 2

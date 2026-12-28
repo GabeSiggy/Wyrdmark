@@ -1,0 +1,45 @@
+name: Tidebound portraits
+on:
+  pull_request:
+    types: [opened, synchronize]
+    branches: [chatgpt/sandbox]
+permissions:
+  contents: read
+jobs:
+  yard:
+    if: github.head_ref == 'chatgpt/tidebound-models' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    env:
+      GODOT_VERSION: 4.8-stable
+      GODOT_SHA512: 3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b
+    steps:
+      - uses: actions/checkout@v5
+      - name: Download Godot
+        run: |
+          name="Godot_v${GODOT_VERSION}_linux.x86_64"
+          curl -fsSL --retry 3 -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/${name}.zip"
+          echo "${GODOT_SHA512}  /tmp/godot.zip" | sha512sum --check
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          echo "GODOT=/tmp/godot/${name}" >> "$GITHUB_ENV"
+      - name: Capture both classes
+        run: |
+          if ! command -v xvfb-run || ! ls /usr/share/vulkan/icd.d/lvp* >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends xvfb xauth mesa-vulkan-drivers
+          fi
+          mkdir -p /tmp/portraits
+          printf '[rendering]\nscaling_3d/scale=1.0\n' > override.cfg
+          "$GODOT" --headless --path . --import
+          xvfb-run -a "$GODOT" --rendering-driver vulkan --audio-driver Dummy --path . --windowed --resolution 1600x900 --quit-after 44 --fixed-fps 20 --write-movie /tmp/sluice.avi res://tests/empty_room.tscn -- --autotest=tidebound --portraits
+          if ! test -f /tmp/portraits/Side.jpg; then
+            mv /tmp/sluice.avi /tmp/portraits/
+          fi
+          test -f /tmp/portraits/Side.jpg
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Tidebound-Portraits
+          path: /tmp/portraits/
+          if-no-files-found: error
+          retention-days: 7

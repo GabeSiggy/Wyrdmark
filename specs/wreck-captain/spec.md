@@ -38,3 +38,6 @@ Extract a separate checkout of chatgpt/wreck-captain. Run **Launch Wreck Captain
 [Guess] The empty multiplier is 1.25 versus 0.76 at full crew before common mitigation. Losing the last sailor can expose you even while a short guard is running. Solo uses the Knight's Lone Path numbers. The Captain borrows the Knight sword rig, idle clips, armour and sounds with a temporary hat and a new weapon effect. Sailors and cannon battery are procedural placeholders. Barrage is a circle, not a hull simulation. The bomb and anchor use streaks. Crew is represented on remote party frames, not by synchronized sailor models. Check visibility on a real client. No claim of final balance, complete costume art or integrated marsh content.
 
 Follow-up for both accounts — protect the class ID and append-only pool. Test a live healer's view, ranged threat, scene changes, duplicate Captains, anchor collision, and group boss cooldowns. Decide whether a scene transition should restore crew. Keep Binder registry changes separate until this branch is reconciled.
+
+## WC art • First party test
+Gabriel chose the barnacle-armoured pirate carrying an anchor. [Guess] Build a salt-encrusted tricorn, a drowned face, ship armour and a double-fluked anchor around the sword rig. Saved alternate items take priority per slot. No hitbox or reach change.
