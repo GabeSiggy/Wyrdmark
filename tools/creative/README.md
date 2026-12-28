@@ -132,3 +132,22 @@ The catalog reads the existing scan folders with matching scenery materials. New
 In Glassmere, save a named copy of your current design first. In Saved Copies load **Twin Courts**. The original 20 m court now has two open side galleries. Move the individual columns, floors, votives and low walls freely. Your existing draft stays active until you choose another layout. Edits stay in the workshop profile under user://creative/ (use Open folder).
 
 Press F7 in build mode outside text fields to open the offline combat study, or open trials/index.html directly. Switch class to reset. Select A or B to change the portrait and effects. Inspect art for both outfits. Watch demo runs a scripted sequence. Reset for manual play. WASD moves, 1–6 casts, Space pauses and R resets. All attacks automatically target the warden. The companion is the keeper. This separate browser study does not load an edited room or save progression.
+
+## Glassmere overlook • F6
+
+In Glassmere build mode, put down any held prop, close the library and press **F6**. A nine-second camera tour starts above the valley. Set the weather before entering. Amber hour and Marsh fog are the two reference looks.
+
+| Key | Action |
+|---|---|
+| 0 / 1 / 2 | Gallery only / 80 m at 200 m / 160 m at 400 m |
+| Left / Right | Move the ring 20 m nearer or farther, from 160 to 600 m |
+| Down / Up | Change its nominal diameter by 10 m, from 40 to 200 m |
+| M | Toggle the low cloud around the roofs |
+| WASD / left drag | Pause and move on the gallery / look around |
+| Space / R | Pause or resume / replay from the arch |
+| H | Toggle hints |
+| F6 / Esc | Return to the previous editor camera |
+
+Changes last only for this visit. The gallery is a camera study, with no gameplay collision or editable layout pieces. The controls do not affect F5 or the separate F7 trials.
+
+[Side-by-side film](overlook-media/comparison.mp4) · [Measurements](../../docs/handover/active/glassmere-overlook.md)
