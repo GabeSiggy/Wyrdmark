@@ -11,7 +11,7 @@ const LAMP_ENERGY := 3.0
 const LAMP_REACH := 7.8
 const BOB_SPEED := 0.9
 const CALM: Dictionary = {&"salt_court": Color(1.0, 0.68, 0.34), &"wispmire": Color(1.0, 0.72, 0.36)}
-const HARD: Dictionary = {&"salt_court": Color(1.0, 0.2, 0.12), &"wispmire": Color(0.45, 1.0, 0.4)}
+const HARD: Dictionary = {&"salt_court": Color(1.0, 0.2, 0.12), &"wispmire": Color(1.0, 0.13, 0.06)}
 
 ## &"salt_court" or &"wispmire".
 var dungeon_id: StringName = &"salt_court"
@@ -113,14 +113,10 @@ func _stand_in_ferry() -> void:
 	_lamps.append(Scenery.lamp(self, lamp_at, CALM[dungeon_id], 2.6, 7.8))
 
 
-## Water, mist and what stops you. The same for the stand-in and the finished ferry.
+## The quay supplies the sea. Keep this collision local so it turns with the jetty.
 func _around_ferry() -> void:
 	var pond := sizes.way_in
 	var middle := pond.get_center()
-	if _lamps.is_empty():
-		_lamps.append(Scenery.lamp(self, Vector3(middle.x, 2.6, middle.y), CALM[dungeon_id], 2.6, 7.8))
-	Scenery.sea(self, Vector3(middle.x, -0.12, middle.y), pond.size + Vector2(1.6, 1.6), Color(0.02, 0.035, 0.035), Color(0.05, 0.075, 0.06), false)
-	Scenery.mist(self, Vector3(middle.x, 0.3, middle.y - 0.75), Vector3(pond.size.x - 1.0, 0.4, pond.size.y - 2.5), 10, Color(0.62, 0.74, 0.72, 0.1), Vector2(2.5, 4.5))
 	# The water stops you everywhere but on the boards, and the boards stop at the boat.
 	var walk_end := pond.end.y + 0.3 - sizes.boards.y
 	var beside := (pond.size.x - sizes.boards.x) * 0.5
@@ -179,7 +175,7 @@ func _process(delta: float) -> void:
 	var lift := 0.0
 	if dungeon_id == &"wispmire":
 		turn = Vector3(sin(_clock * 0.8) * far * 0.35, 0, sin(_clock) * far * 0.8 + 0.6)
-		lift = sin(_clock * 0.7) * 0.03 * (1.0 + look)
+		lift = -0.73 + sin(_clock * 0.7) * 0.03 * (1.0 + look)
 	if art != null:
 		art.move(turn, lift, _clock)
 		return

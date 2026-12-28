@@ -63,3 +63,5 @@ Short notes on choices already made, so they aren't argued again. Newest at the 
 2026-12-28 • LK8. Gabriel wants the outfalls pouring, mist at the surface and less repetitive pillars. [Guess] Pressure follows the flooded side. The dry bank keeps a small leak. East throw is limited by the raised gallery.
 
 2026-12-28 • Gabriel picked a barnacle-armoured anchor wielder for the Captain and a gold mask with a halo of cards for the Binder. [Guess] Keep the current base bodies and clips for tonight. Shared mesh parts are attached to individual players’ bones. Alternate wardrobe slots win. The spectral crew remains separate.
+
+2026-12-28 • Combine compatible checked work on chatgpt/sandbox only. Use the [handoff protocol](handover/protocol.md) to keep shared work visible across accounts. Release the Steam party ZIP privately. All classes start with action steering. Preserve the choice when leaving a vendor. [Guess] Distinguish tonight's build as wyrdmark-coop-22 so incompatible older parties do not connect.

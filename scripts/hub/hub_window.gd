@@ -64,19 +64,31 @@ func open(title: String, from_station: Node3D) -> void:
 	station = from_station
 	_title.text = title
 	_status.text = ""
+	if visible:
+		return
 	visible = true
-	# Free the mouse so the buttons can be clicked.
+	# Let menus release the cursor without changing the player's steering choice.
+	GameWindow.open_count += 1
 	var p := get_tree().get_first_node_in_group(&"player") as Player
-	if p != null and p.action_camera:
-		p.action_camera = false
-		p.call(&"_update_mouse_mode")
+	if p != null:
+		p._cancel_primary()
+		p._update_mouse_mode()
 
 
 func close_window() -> void:
 	if visible:
 		visible = false
 		station = null
+		GameWindow.open_count = maxi(0, GameWindow.open_count - 1)
 		closed.emit()
+		var p := get_tree().get_first_node_in_group(&"player") as Player
+		if p != null:
+			p._update_mouse_mode()
+
+
+func _exit_tree() -> void:
+	if visible:
+		GameWindow.open_count = maxi(0, GameWindow.open_count - 1)
 
 
 func clear() -> void:

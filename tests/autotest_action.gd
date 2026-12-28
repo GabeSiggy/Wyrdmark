@@ -27,6 +27,9 @@ func wait(seconds: float) -> void:
 func run() -> void:
 	await wait(.8)
 	p = get_tree().get_first_node_in_group(&"player") as Player
+	check(p.action_camera, "AX2 action steering starts enabled")
+	if "--verify-steam" in OS.get_cmdline_user_args():
+		check(Engine.has_singleton("Steam") and ClassDB.class_exists(&"SteamMultiplayerPeer"), "Steam extension and multiplayer peer loaded")
 	var knight := p.class_id in [&"barrow_knight", &"wreck_captain"]
 	p.global_position = Vector3(-22,.1,-7.4 if knight else 0.0)
 	p.camera_yaw = 0

@@ -10,6 +10,50 @@ Try 2 in melee to recruit, 1 twice to load Shot, then 4 and Q aimed at the groun
 
 Start **Launch Glassmere Forge.cmd** in the dedicated checkout. Use one editor window at a time. The top-right map menu switches between Glassmere (a 20 m square open court), Autumn Pass (a trail), Blank Meadow and Hawmoor. Each map has its own local draft, copies, bookmarks and lighting slots. Close held pieces with Esc before changing maps. Starter appears in Saved Copies for the two seeded maps.
 
+### Glassmere • The Widow Under the Loom
+
+Open **3 - Forge Sandbox** and select **Glassmere**. Close the library, release held items and return to build mode. **F12** saves a dirty layout using Forge's normal save path, then opens a separate solo encounter. **F12** in the trial takes you back to the Glassmere draft. It does not save the fight or transfer loot to your campaign.
+
+Walk toward the three cottages. Look for one copper leaf that does not move and listen for three knocks. Use your interact key (default E) near the loom. Use it again to descend. The stairs remain available until you cut the hanging thread. A wipe preserves the cottage and restarts you at the cellar entrance. Starting a new trial rolls the cottage again.
+
+Use the normal class ability bar. Click a target and hold left mouse within 12 m for a trial-only basic attack. Release to turn the camera. The current Forge profile starts as Stormcaller by default.
+
+- Trip Lines. Dodge across the gold lines or hit the knot to stun the Widow.
+- Borrowed Seconds. Leaves stop. Move outside the moving silk before it snaps.
+- Last Stitch. At 55% health she moves to the rafters on her next hunt. Cut both anchors. Any class can use basic attacks. Fire damage severs an anchor immediately and produces smoke.
+- Claim the copper leaf clasp near the center. Wear it until leaving the trial. Use the stairs to return to the grove.
+
+This is a standalone greybox with original procedural art. The stairs use an interaction transition. There is no co-op scaling, separate victory tunnel, permanent cosmetic unlock or campaign integration yet.
+
+### Hawmoor entrance studies
+
+In Hawmoor build mode, put down held props, close the catalog and release mouse look. These are silent, fourteen-second camera previews. Press Esc to stop at any time. They do not trigger on approach or change draft items.
+
+- **F9** plays Wispmire's False Trinity from the ferry.
+- **F10** plays the Drowned Bell and the echo of Senan. The towers are temporary silhouettes. Senan's scale here is a vision, independent of the dungeon encounter.
+- **F11** plays the lightning strike and burning effigy at Cairnmoor. Contains brief flashes.
+
+Open [Glassmere routes](overlook-media/glassmere-routes.html) locally to compare four forest plans and proposed bosses.
+
+### First arrival at Glassmere
+
+In **Hawmoor**, press **F1** in build mode and follow the leaves toward the back-right arch. Walk with F5 or fly close to the ground. Enter the last six metres in front of the arch below five metres high. On the first approach each Forge session the camera cuts to a 14-second view of the rings rising. **Esc** skips it. Either ending restores your position and walk or build mode. A held piece or open catalog blocks the trigger while you edit.
+
+Press **F6** in build mode in Hawmoor or Glassmere to revisit the overlook. In Portal view (4), **G** switches between rise and hover, steady spin and still. **R** restarts the rise in the first mode. Space pauses camera travel. Escape leaves the overlook. The reveal is a sandbox preview and does not open a dungeon or change your save.
+
+### Three entrance views
+
+Open **3 - Forge Sandbox**. Release held pieces with Esc, close the library, and use the map menu at the top right. These shortcuts move the camera or change the preview. They leave your saved placements alone.
+
+| Map | Key | View |
+|---|---|---|
+| Hawmoor | F2 | West pass with the whale, snapped mast and torn hull. Turn right toward the Bell. |
+| Hawmoor | F3 | South jetty. Watch the treeline for 20 seconds to see both False Lights disappear in turn. |
+| Glassmere | F6 | Step through the arch toward the paired rings. Esc returns to your draft. |
+| Glassmere | F4 | Cycle between automatic pauses, frozen, continuous wind and off. The draft and overlook have independent settings. |
+
+In Glassmere the wind stops for 2.2 seconds every 10 seconds. The camera stays free while the leaves hang in midair. Press Space in the overlook to hold the camera and watch the leaves. F5 walks the Hawmoor approach paths. Terrain painting and saved placements remain within the original building area.
+
 ### First ten minutes
 
 1. Press F5 to walk the room. Move with WASD and turn with the mouse. F5 or Esc returns to building. This is a camera at eye level that follows ground, module floors, steps and bridges. Walls are passable. It does not run the character, fights or dungeon logic.
@@ -83,7 +127,7 @@ Press **P** to open Design Tools, **L** for Light & Air. Hover over a slider for
 - **Check proportions.** Thirds draws a framing grid. The 1.8 m reference has six 30 cm sections. While holding a piece, the guide stands beside it and the readout shows its axis-aligned width, height and depth in metres. Without a piece the guide stands five metres ahead.
 - **Plant a patch.** Select Fern, turn on Scatter and try 5 pieces, 2 m radius and 20% variation. Point at the ground. Press N to shuffle the preview. Click once to commit. Ctrl+Z removes the patch in one step. Afterwards each prop is individually editable. Disable Scatter before placing a single prop again.
 - **Check spacing.** A radius controls how far the outer pieces spread from the centre. They can overlap each other or ordinary scenery. If any footprint touches a protected area the whole patch is refused.
-- **Take a photo.** F8 saves confirmed scenery as a PNG at the current viewport resolution. The UI, fences, guide and unplaced pieces are omitted. Click Open folder to find the file. No photo changes a draft.
+- **Take a photo.** Shift+F8 saves confirmed scenery as a PNG at the current viewport resolution. The UI, fences, guide and unplaced pieces are omitted. Click Open folder to find the file. No photo changes a draft.
 
 ## Light and air
 
@@ -139,11 +183,11 @@ The catalog reads the existing scan folders with matching scenery materials. New
 
 In Glassmere, save a named copy of your current design first. In Saved Copies load **Twin Courts**. The original 20 m court now has two open side galleries. Move the individual columns, floors, votives and low walls freely. Your existing draft stays active until you choose another layout. Edits stay in the workshop profile under user://creative/ (use Open folder).
 
-Press F7 in build mode outside text fields to open the offline combat study, or open trials/index.html directly. Switch class to reset. Select A or B to change the portrait and effects. Inspect art for both outfits. Watch demo runs a scripted sequence. Reset for manual play. WASD moves, 1–6 casts, Space pauses and R resets. All attacks automatically target the warden. The companion is the keeper. This separate browser study does not load an edited room or save progression.
+Press Shift+F7 in build mode outside text fields to open the offline combat study, or open trials/index.html directly. Switch class to reset. Select A or B to change the portrait and effects. Inspect art for both outfits. Watch demo runs a scripted sequence. Reset for manual play. WASD moves, 1–6 casts, Space pauses and R resets. All attacks automatically target the warden. The companion is the keeper. This separate browser study does not load an edited room or save progression.
 
 ## Glassmere overlook • F6
 
-In Glassmere build mode, put down any held prop, close the library and press **F6**. A nine-second camera tour starts with both rings lined up like a portal above the valley. Set the weather before entering. Amber hour and Marsh fog are the two reference looks.
+In Glassmere build mode, put down any held prop, close the library and press **F6**. A camera tour starts with both rings lined up like a portal above the valley. Set the weather before entering. Amber hour and Marsh fog are the two reference looks.
 
 | Key | Action |
 |---|---|

@@ -2,11 +2,14 @@ extends Node3D
 ## Disposable camera stage. No editor pieces, save handles or environment overrides.
 const Kit = preload("kit.gd")
 const DURATION := 9.0
+var leaves := preload("autumn.gd").new()
 var camera := Camera3D.new()
 var caption := Label.new()
 var valley := Node3D.new()
 var ring := Node3D.new()
 var far_ring: Node3D
+var sky_time := 0.0
+var motion := 0
 var turn := -24.0
 var mode := 3
 var elapsed := 0.0
@@ -18,12 +21,14 @@ var glance := Vector2.ZERO
 var offset := Vector2.ZERO
 
 func _ready() -> void:
-	position = Vector3(0,46,-73)
+	position = Vector3(2000,46,-73) # Keep both source maps outside the tour camera frustum.
 	add_child(camera)
 	camera.fov = 62
 	camera.far = 1500
 	camera.current = true
 	_gallery()
+	leaves.position = Vector3(0,0,3)
+	add_child(leaves)
 	add_child(valley)
 	_roofs()
 	valley.add_child(ring)
@@ -64,17 +69,46 @@ func _adjust() -> void:
 		elif mode == 3:
 			ring.position = ring.position.rotated(Vector3.UP,deg_to_rad(12))
 		ring.scale = Vector3.ONE*(size_m/80)
+	animate_rings()
 	caption.text = "GLASSMERE    /    %s\n0 Gallery    1 Near    2 Far    3 Pair    4 Portal    Space Pause    R Replay    Esc Back" % ("Gallery only" if not mode else "%d m at %d m" % [size_m,distance_m])
 	caption.text += "\n← → Distance    ↑ ↓ Size    M Mist    WASD Move    Drag to look    H Hide help"
 
+	caption.text += "\nF4   Leaves   /   " + ["Auto","Frozen","Flow","Off"][leaves.mode]
+	if mode == 4:
+		caption.text += "    G   Rings   /   " + ["Rise and hover","Spin","Still"][motion]
 	if mode >= 3:
 		caption.text += "\nQ / E   Turn near ring (%d°)     Far ring fixed at 160 m / 400 m" % turn
+
+# The two centers travel along a common sightline. Only the stone patterns counter-rotate.
+static func lift_pair(near_stones: Node3D, far_stones: Node3D, seconds: float, style: int, slope: float, start: float, tilt: float) -> void:
+	var t := 0.0 if style == 2 else seconds
+	var rise := smoothstep(0.,5.7,t) if style == 0 else 1.
+	var hover := .009*sin((t-5.7)*.83)*smoothstep(4.,6.,t) if style == 0 else 0.
+	var ray := lerpf(start,slope,rise)+hover
+	near_stones.position.y = 1.72-ray*near_stones.position.z
+	far_stones.position.y = 1.72-ray*far_stones.position.z
+	near_stones.rotation_degrees = Vector3(0,tilt,-33+fmod(t*2.7,360.))
+	far_stones.rotation_degrees.z = -fmod(t*1.8,360.)
+
+func animate_rings() -> void:
+	if mode == 4:
+		var start := -maxf(.49,.22+.56*size_m/distance_m)
+		lift_pair(ring,far_ring,sky_time,motion,.094,start,turn)
+	else:
+		far_ring.rotation.z = 0.
 
 func control(key: Key) -> void:
 	if key in [KEY_0, KEY_1, KEY_2, KEY_3, KEY_4]:
 		select(key-KEY_0)
 	elif mode >= 3 and key in [KEY_Q,KEY_E]:
 		turn = clampf(turn + (5 if key == KEY_E else -5),-74,66)
+		_adjust()
+	elif key == KEY_G and mode == 4:
+		motion = (motion+1)%3
+		sky_time = 0.
+		_adjust()
+	elif key == KEY_F4:
+		leaves.toggle()
 		_adjust()
 	elif key == KEY_H:
 		caption.visible = not caption.visible
@@ -87,6 +121,8 @@ func control(key: Key) -> void:
 	elif key == KEY_SPACE:
 		playing = not playing
 	elif key == KEY_R:
+		sky_time = 0.
+		animate_rings()
 		offset = Vector2.ZERO
 		glance = Vector2.ZERO
 		elapsed = 0
@@ -99,11 +135,13 @@ func look(delta: Vector2) -> void:
 	seek(elapsed)
 
 func _process(dt: float) -> void:
+	sky_time += dt
+	animate_rings()
 	var input := Vector2(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W)))
 	if input != Vector2.ZERO:
 		playing = false
 		offset += input.normalized()*dt*6.0
-	if playing:
+	if playing and (mode != 4 or motion != 0 or sky_time > 4.6):
 		elapsed = minf(elapsed+dt,DURATION)
 		if elapsed >= DURATION:
 			elapsed = 0
@@ -133,6 +171,10 @@ func _gallery() -> void:
 			_piece("Floor / Stone",Vector3(i*4-8,-.24,j*4))
 		_piece("Low wall / Stone",Vector3(i*4-8,-.31,-1.84))
 	_piece("Thorn arch",Vector3(0,0,6),.69)
+	for side in [-1,1]:
+		for i in 4:
+			_piece("Leaf drift",Vector3(side*(2.35+.22*i),.012,5.5+i*.95),.63+.09*i)
+		_piece("Votive bowl",Vector3(side*2.7,.03,7.1),.78)
 	for x in [-8,16]:
 		_piece("Column / Stone",Vector3(x,0,-1.6))
 	for x in [-5,4,14]:
@@ -185,7 +227,7 @@ func _roofs() -> void:
 	Scenery.mist(mist,Vector3(0,-14,-40),Vector3(54,1.8,18),46,Color(.82,.76,.64,.36),Vector2(10,20))
 	_ridges()
 
-func _stones(parent: Node3D) -> void:
+static func _stones(parent: Node3D) -> void:
 	var s := Sculpt.new(901)
 	s.stuff = Sculpt.Stuff.ROCK
 	for i in 33:

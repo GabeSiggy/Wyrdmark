@@ -3,7 +3,7 @@ extends Node3D
 ## ends here. This script owns the layout, the collision and everything you can use. What the
 ## town looks like is in scripts/scenery/runewick_scenery.gd (specs/environment-art).
 ## Layout: the quay and harbour to the south (+Z), Oathtree Green in the middle, the Crossings
-## (one entrance per dungeon) to the north (-Z), Market Row east (+X), the Enchanter's Workshop west (-X), and the
+## to the north (-Z), Market Row east (+X), the Enchanter's Workshop west (-X), and the
 ## Dummy Yard north-west.
 
 ## Where friends arrive on the quay (H4). The co-op code places remote players here too.
@@ -72,14 +72,14 @@ func _area_name(text: String, at: Vector3, font_size: int) -> void:
 	Greybox.label(self, text, at, font_size).add_to_group(&"area_names")
 
 
-## What the town compass shows (town-compass spec TC2). The portals share one icon from afar (TC4).
+## What the town compass shows (town-compass spec TC2). Only the northern portals share one icon from afar (TC4).
 func _build_compass() -> void:
 	var circle := Vector3(0, 0, -27)
 	CompassMarker.add(self, &"portals", "The Crossings", PORTALS_SPLIT_AT, 0.0, circle)
 	for n in get_children():
 		if n is HubPortal:
 			var p := n as HubPortal
-			var near := PORTALS_SPLIT_AT if p.destination != &"training_yard" else 0.0
+			var near := PORTALS_SPLIT_AT if p.destination in [&"saltgrave", &"cairnmoor"] else 0.0
 			CompassMarker.add(p, PORTAL_ICONS[p.destination], "", 0.0, near)
 		elif n is MarkStone:
 			CompassMarker.add(n, &"mark_stone", "Mark Stone", 0.0, PORTALS_SPLIT_AT)
@@ -103,14 +103,21 @@ func _build_ground() -> void:
 	# Low stone walls around the town edge (north, east, west).
 	Scenery.block(self, Vector3(90, 4.0, 1), Vector3(0, 2.0, -38))
 	Scenery.block(self, Vector3(1, 4.0, 60), Vector3(45, 2.0, -8))
-	Scenery.block(self, Vector3(1, 4.0, 60), Vector3(-45, 2.0, -8))
+	Scenery.block(self, Vector3(1, 4.0, 34), Vector3(-45, 2.0, -21))
+	Scenery.block(self, Vector3(1, 4.0, 18), Vector3(-45, 2.0, 13))
 
 
 func _build_harbour() -> void:
 	# Stone quay along the shore, then the sea.
 	Scenery.block(self, Vector3(90, 1.0, 6), Vector3(0, -0.5, 23))
 	# An invisible rail stops players walking off the quay.
-	Scenery.block(self, Vector3(90, 3, 0.5), Vector3(0, 1.5, 26.2))
+	var x := RunewickScenery.FERRY.x
+	var half := GateSizes.of(&"wispmire").boards.x * .5
+	var west := x - half
+	var east := x + half
+	Scenery.block(self, Vector3(west+45, 3, .5), Vector3((west-45)*.5, 1.5, 26.2))
+	Scenery.block(self, Vector3(45-east, 3, .5), Vector3((east+45)*.5, 1.5, 26.2))
+	Scenery.block(self, Vector3(half*2, 1, 7), Vector3(x, -.5, 29.5))
 	_area_name("THE QUAY", Vector3(-8, 2.4, 25.6), 40)
 
 
@@ -120,7 +127,7 @@ func _build_square() -> void:
 	_area_name("OATHTREE GREEN", Vector3(0, 6.6, 3.0), 64)
 	# A signpost naming every place, facing the quay.
 	Scenery.block_round(self, 0.12, 3.2, Vector3(4, 0, 7))
-	Greybox.label(self, "North: The Crossings\nEast: Market Row\nWest: Enchanter's Workshop\nNorth-west: Dummy Yard\nNorth-east: Class Stones", Vector3(4, 3.9, 7.2), 30)
+	Greybox.label(self, "North: The Crossings\nSouth: Wispmire Ferry at the Quay\nEast: Market Row\nWest: Salt Court Pass and Enchanter's Workshop\nNorth-west: Dummy Yard\nNorth-east: Class Stones", Vector3(4, 3.9, 7.2), 30)
 	# Benches to rest on (C works anywhere; these just look the part).
 	for p: Vector3 in [Vector3(-6, 0, 6), Vector3(6, 0, -6), Vector3(-6, 0, -6)]:
 		Scenery.block(self, Vector3(2.4, 0.5, 0.7), p + Vector3(0, 0.25, 0))
@@ -142,15 +149,15 @@ func _build_houses() -> void:
 			Scenery.block_round(self, room[1], room[2], (h[0] as Vector3) + (room[0] as Vector3).rotated(Vector3.UP, deg_to_rad(h[1])))
 
 
-## One entrance for each dungeon (H5, H26): the Salt Court's bell ends the street (H30), Wispmire's ferry
-## lies on its pond to the right, and the way to Cairnmoor is on the left.
+## One entrance for each dungeon (H5, H26): the Salt Court's bell ends the west pass (H32), Wispmire's ferry
+## leaves from the south quay, and the way to Cairnmoor is on the left.
 func _build_crossings() -> void:
 	_area_name("THE CROSSINGS", Vector3(-6.2, 5.4, -21.5), 48)
 	for p: Vector3 in RunewickScenery.MOOR_STONES:
 		Scenery.block_round(self, 0.6, 3.2, p)
 	# Neither dungeon has Marks yet, so both entrances stay calm (H28).
 	_gate(&"salt_court", Portal.CITY, RunewickScenery.BELL, false)
-	_gate(&"wispmire", "Wispmire Hollow (Normal)", RunewickScenery.FERRY, false)
+	_gate(&"wispmire", "Wispmire Hollow (Normal)", RunewickScenery.FERRY, false).rotation.y = PI
 	# The old, straight Saltgrave stands off to the side. Its stone picks the difficulty (H27, mark ladder L1).
 	var old := _portal(&"saltgrave", Portal.OLD_BARROW, Color(0.4, 0.8, 1.0), OLD_BARROW_AT)
 	var stone := MarkStone.new()

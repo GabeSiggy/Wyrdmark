@@ -4,6 +4,16 @@
 
 **Your job: the whole project.** Graphics, models, UI and effects as before, and now also code, rules, combat, co-op, saves, specs and tests. The owner decided on Dec 27, 2026 to move from Claude to ChatGPT full time. Where an older page says "Claude's turn" or "ask Claude", it is now your turn. When a choice changes the game, ask the owner.
 
+## Shared development handoffs (required)
+
+GitHub is the shared memory for all helpers, even when they run in different accounts or on different machines. Follow [the handoff protocol](docs/handover/protocol.md) at the start and throughout every task.
+
+- On arrival, check the current remote `main`, open and recently closed pull requests, and the latest checkpoint on the relevant feature branch. Read the task's spec and decisions before editing. Do not rely on this checkout's age or the previous chat's memory.
+- For a NEW task, branch from the latest `main`. For an EXISTING task, resume its existing published branch after confirming it is not being edited elsewhere. Do not start a duplicate branch. Use a separate worktree or checkout for independent tasks.
+- Use one checkpoint per topic: `docs/handover/active/<topic>.md`, from the [template](docs/handover/active/TEMPLATE.md). Push it with the first meaningful checkpoint, after each completed spec task or meaningful verified milestone, before long builds/tests, and before pausing or transferring. Link it in the draft PR. Record incomplete work and actual test results; never mark guesses or unrun tests as done.
+- Never push to `main`, force-push, overwrite uncommitted changes, or merge without the owner. Keep secrets, personal chat logs, real saves and private/local drafts out of the public repo. If prior local work cannot be checked, say so; do not invent or overwrite it.
+- The [recovery snapshot](docs/handover/active/recovered-2026-12-28.md) records the initial cross-account handoff; refresh from GitHub rather than treating that dated snapshot as current.
+
 ## The look, in short
 
 - **The Hollow Courts**: a dark Celtic fairy tale. Fairy courts under the hills give power for a vow, and every vow has a price. Names, words and the look of each place: `specs/hollow-courts/spec.md`. Read it before you draw anything.
@@ -56,8 +66,8 @@ A new model doesn't appear in the game by itself. Some places load a finished fi
 
 ## How to hand work back
 
-1. Start from the newest `main`. GitHub may show another branch first, so always name `main`.
-2. Make a branch called `chatgpt/<topic>`. One topic per branch.
+1. For new work start from the newest `main`. For a handoff, resume the existing feature branch as described above. GitHub may show another branch first, so always explicitly check the correct branch.
+2. Make or resume a branch called `chatgpt/<topic>`. One topic per branch. Keep the per-topic checkpoint on that branch.
 3. Push it and open a pull request into `main`. A written review needs no pull request. Never push to `main` or to a `claude/` branch. Never merge. The owner decides.
 4. In the pull request, say in plain words what changed and why. Add before and after pictures of any model.
 
