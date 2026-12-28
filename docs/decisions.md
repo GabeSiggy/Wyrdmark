@@ -51,3 +51,5 @@ Short notes on choices already made, so they aren't argued again. Newest at the 
 | 2026-12-27 | The version with the sunken city (the Salt Court) is the baseline of the game from now on. |
 
 2026-12-28 • Gabriel wants new work that passes checks in the dungeon sandbox so it can be tested while building. Keep main separate.
+
+2026-12-28 • Gabriel chose A, the Lockkeeper, for Senan. Preserve the huge key and have him lift it over the rail. See specs/lockkeeper/spec.md for temporary measurements and trial limits.

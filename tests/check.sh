@@ -106,6 +106,8 @@ admin-3|res://scenes/salt_court.tscn|--autotest=admin --part=3/3
 salt-walk-1|res://scenes/salt_court.tscn|--autotest=salt_walk --part=1/3
 salt-walk-2|res://scenes/salt_court.tscn|--autotest=salt_walk --part=2/3
 salt-walk-3|res://scenes/salt_court.tscn|--autotest=salt_walk --part=3/3
+lockkeeper|res://scenes/salt_court_trial.tscn|--room=senan --autotest=lockkeeper --lockkeeper --class=wreck_captain
+lockkeeper-live|res://scenes/salt_court_trial.tscn|--room=senan --autotest=lockkeeper --lockkeeper --class=wreck_captain --live
 salt-senan|res://tests/boss_room.tscn|--autotest=senan
 salt-senan-three|res://tests/boss_room.tscn|--autotest=senan --party=3
 salt-shipyard|res://tests/boss_room.tscn|--autotest=shipyard

@@ -1,0 +1,19 @@
+# Senan • Lockkeeper trial
+
+Owner selected A, the drowned lockkeeper. Retain the long hair, visible eyes, bare strong arm, single bronze shoulder, work apron, chains and key. No bell helmet or reef carapace. Test the raised platform attack without touching Glassmere or converting the live Salt Court layout.
+
+- LK1 [Guess] Opt in through Salt Court trial only. Add a temporary east gallery 2.6 m up with a 1.1 m rail, reached by stairs. Keep original wheel and plate locations.
+- LK2 [Guess] Aim once. Take the key up with both hands and land beyond the rail at the original 2.2 s cast deadline. On the floor retain the normal sweep. Reuse damage, reach and knockback. A gallery impact is localized around the teeth, not the entire cone below.
+- LK3 [Guess] Use the actual collision world for clearance, stop on intervening solids, never damage through them. No player tracking after commitment. Check interruption, dodging and ground-level safety.
+- LK4 Isolate saves. Preserve original art and test standard Senan separately. No multiplayer claim for the prototype.
+
+## Playing the prototype
+Launch Lockkeeper.cmd, choose a class, then wait on the gallery for his first swing. Move along the rail after his foot plants. Use the south stairs to test the floor sweep. Option 6 runs a scripted hit and dodge. The regular game keeps the original model and room. Standard Forge drafts do not load in this scene.
+
+Godot 4.8 command for free play, with character saving disabled:
+
+    godot --path . res://scenes/salt_court_trial.tscn -- --room=senan --lockkeeper --autotest=lockkeeper --class=wreck_captain --practice
+
+[Guess] Stand-off is 10 m. Contact radius 1.85 m with 1.25 m tolerance in height. Gallery has no plate or wheel. Its occupants are excluded from the water pull but still face bad air. Discrete sweep samples guard against fast rotation. The weapon uses a conservative ring envelope, shaft and three tooth boxes. Arm probes test for world obstacles during a strike. This is an animated trial with limited arm stretch, not a ragdoll. Movement uses the original capsule. Passive poses and recovery can still overlap scenery. The ground attack retains the cone, with sight and height checks. Look for issues near the end of the railing, at the staircase, and with overhead camera framing.
+
+Run bash tests/check.sh lockkeeper lockkeeper-live salt-senan salt-senan-three salt-art. Inspect both cinematic and player camera views before promoting to the main dungeon.

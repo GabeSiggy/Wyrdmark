@@ -26,6 +26,8 @@ func _ready() -> void:
 		Scenery.sea(self, Vector3(0, -5, 0), Vector2(160, 160), Color(0.03, 0.12, 0.18), Color(0.1, 0.3, 0.36), false)
 	Game.set_meta(&"raftman_saved", true)
 	room = ROOMS[which].new()
+	if room is SenanRoom and "--lockkeeper" in OS.get_cmdline_user_args() and SaveFile.is_test_run():
+		(room as SenanRoom).trial = true
 	add_child(room)
 	room.build()
 	player = Player.new()
@@ -33,6 +35,9 @@ func _ready() -> void:
 	player.rescue_below = -30.0
 	add_child(player)
 	Net.setup_level(self, player, [room.to_global(room.entry)] as Array[Vector3])
+	if room is SenanRoom and (room as SenanRoom).trial:
+		player.camera_yaw = PI*.5
+		player.camera_pitch = .045
 	var hud := Hud.new()
 	add_child(hud)
 	hud.bind(player, false)

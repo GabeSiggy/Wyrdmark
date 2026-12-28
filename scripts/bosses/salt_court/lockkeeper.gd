@@ -1,0 +1,200 @@
+extends Senan
+## Offline trial. The live encounter still uses Senan and his imported model.
+const Keeper = preload("res://scripts/models/lockkeeper/keeper.gd")
+const RULES = preload("res://data/dungeons/salt_court/bosses/lockkeeper.tres")
+var rig:Keeper
+var elapsed := -1.0
+var recovery := 0.0
+var blocked := false
+var contact := Vector3.ZERO
+var committed := Vector3.ZERO
+var probes:Array[PhysicsShapeQueryParameters3D]=[]
+var offsets:Array[Vector3]=[]
+var facing := Basis.IDENTITY
+var limb_query := PhysicsShapeQueryParameters3D.new()
+var step_time := 0.0
+
+func _make_model() -> CharacterModel:
+	rig = Keeper.new()
+	# The shaft, three teeth, and the outer envelope of the ring handle.
+	_probe(Vector3(0,0,-2.73),Vector3(.55,.55,7.65))
+	for i in 3:
+		_probe(Vector3(0,-.65,-5-.65*i),Vector3(.48,1.30,.53))
+	_probe(Vector3(0,0,1.98),Vector3(.27,2.05,2.05))
+	var limb := SphereShape3D.new()
+	limb.radius=.46
+	limb_query.shape=limb
+	limb_query.collision_mask=LAYER_WORLD
+	return rig.build()
+
+func _probe(center_point:Vector3,size:Vector3) -> void:
+	var q := PhysicsShapeQueryParameters3D.new()
+	var shape := BoxShape3D.new()
+	shape.size=size
+	q.shape=shape
+	q.collision_mask=LAYER_WORLD
+	probes.append(q)
+	offsets.append(center_point)
+
+func _above(point:Vector3) -> bool:
+	return get_parent_node_3d().to_local(point).y >= float(RULES.get_meta("deck_height"))-.18
+
+func half_at(place:Vector3) -> SluiceHalf:
+	# A pull from the channel must not drag someone through the solid guard.
+	return null if _above(place) else super.half_at(place)
+
+func desired_velocity() -> Vector3:
+	if elapsed>=0 or recovery>0: return Vector3.ZERO
+	var target:=attack_target()
+	if is_engaged and target and _above(target.global_position) and not is_casting() and stunned_left<=0:
+		var goal:=target.global_position
+		var dist:=float(RULES.get_meta("stand_off"))
+		goal.x=minf(goal.x-dist,float(RULES.get_meta("rail_x"))-body_radius-.35)
+		var delta_pos:=(goal-global_position).slide(Vector3.UP)
+		return delta_pos.limit_length(1)*move_speed
+	return super.desired_velocity()
+
+func melee(dt:float,p:Player,damage:float,interval:float=2.0) -> void:
+	if elapsed>=0 or recovery>0: return
+	var point:=aim_target(p).global_position
+	if _above(point):
+		if not is_casting(): face_toward(point)
+		return
+	super.melee(dt,p,damage,interval)
+
+func _sluice_key(p:Player) -> void:
+	var goal:=aim_target(p).global_position
+	var high:=_above(goal)
+	var distance:=_flat(goal,global_position)
+	if high and (distance>f("key_range") or distance<8.1):
+		timers[&"key"]=.45
+		return
+	face_toward(goal)
+	facing=global_basis
+	rig.gallery=high
+	if high:
+		goal.y=get_parent_node_3d().global_position.y+float(RULES.get_meta("deck_height"))
+		rig.destination=to_local(goal)
+	committed=goal
+	elapsed=0
+	blocked=false
+	start_cast("Sluice Key",f("key_cast"),false,Callable())
+	pose_tell(&"windup_key",{"seconds":f("key_cast")})
+	rig.pose_at(0)
+
+func _physics_process(dt:float) -> void:
+	super._physics_process(dt)
+	recovery=maxf(0,recovery-dt)
+	if elapsed<0:
+		if not is_dead and velocity.slide(Vector3.UP).length()>.5:
+			step_time+=dt
+			if step_time>1.01:
+				step_time=0
+				var foot:=to_global(Vector3(1 if sin(rig._walk)>0 else -1,.15,0))
+				if WaterZone.any_contains(get_tree(),global_position):
+					Fx.spray(get_parent(),foot,Color("80bac5"),18,3.4)
+					Fx.ring(get_parent(),foot,Color("9de1ec"),2.1)
+		return
+	if is_dead or not is_engaged or stunned_left>0 or not rig.held:
+		elapsed=-1
+		rig.cancel_tells()
+		return
+	global_basis=facing
+	var old:=rig.progress
+	elapsed+=dt
+	var phase:=minf(1,elapsed/f("key_cast"))
+	if old<.25 and phase>=.25:
+		var foot:=to_global(Vector3(1,.22,-.6))
+		Fx.spray(get_parent(),foot,Color("87bfcb"),26,4)
+		Fx.ring(get_parent(),foot,Color("93d6dc"),2.4)
+	if old<.57 and phase>=.57:
+		Fx.spray(get_parent(),rig.key.to_global(Vector3.FORWARD*5),Color("a9dfed"),16,1.7)
+	# Subdivide the rotation too. A linear cast alone can miss the tip of an arc.
+	var steps:=maxi(1,ceili((phase-old)*480))
+	var prev:=rig.key.global_transform
+	for i in steps:
+		var t:=lerpf(old,phase,float(i+1)/steps)
+		var next:=global_transform*rig.path(t)
+		if _obstructed(prev,next):
+			blocked=true
+			_release()
+			return
+		var safe:=rig.progress
+		rig.pose_at(t)
+		if _arms_blocked():
+			rig.pose_at(safe)
+			blocked=true
+			_release()
+			return
+		prev=next
+	if phase>=1:
+		contact=rig.key.to_global(Keeper.BIT)
+		_release()
+
+func _arms_blocked() -> bool:
+	# Sweep along both bones up to the wrist. Core locomotion still uses
+	# EnemyBase's capsule, so no moving limb collider can fling a player.
+	var space:=get_world_3d().direct_space_state
+	for i in 2:
+		var points:=[rig.upper[i].global_position,rig.lower[i].global_position,rig.hands[i].global_position]
+		for j in 2:
+			limb_query.transform=Transform3D(Basis.IDENTITY,points[j])
+			limb_query.motion=points[j+1]-points[j]
+			var result:=space.cast_motion(limb_query)
+			if result.size()>0 and result[0]<1.0:
+				contact=points[j]+limb_query.motion*result[0]
+				return true
+	return false
+
+func _obstructed(a:Transform3D,b:Transform3D) -> bool:
+	var space:=get_world_3d().direct_space_state
+	for i in probes.size():
+		var q:=probes[i]
+		q.transform=a.translated_local(offsets[i])
+		q.motion=b*offsets[i]-q.transform.origin
+		var result:=space.cast_motion(q)
+		var end:=b.translated_local(offsets[i])
+		q.motion=Vector3.ZERO
+		q.transform=end
+		if (result.size()>0 and result[0]<.9999) or not space.intersect_shape(q,1).is_empty():
+			contact=space.get_rest_info(q).get("point",end.origin)
+			return true
+	return false
+
+func _can_hit(at:Vector3) -> bool:
+	if blocked or _flat(at,global_position)>f("key_range"): return false
+	var origin:=global_position+Vector3.UP*1.3
+	if rig.gallery:
+		if absf(at.y-committed.y)>float(RULES.get_meta("height_tolerance")) or _flat(at,committed)>float(RULES.get_meta("impact_radius")):
+			return false
+		origin=committed+Vector3.UP*.35
+	else:
+		if absf(at.y-global_position.y)>float(RULES.get_meta("height_tolerance")): return false
+		var dir:=(at-global_position).slide(Vector3.UP).normalized()
+		if forward().dot(dir)<cos(deg_to_rad(f("key_angle")*.5)): return false
+	var query:=PhysicsRayQueryParameters3D.create(origin,at+Vector3.UP*.7,LAYER_WORLD)
+	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+func _release() -> void:
+	elapsed=-1
+	recovery=float(RULES.get_meta("recovery"))
+	cancel_cast()
+	pose_tell(&"sweep_key")
+	if rig.gallery or blocked:
+		Fx.spray(get_parent(),contact,Color("ffc36a"),34,7,true)
+		Fx.flash(get_parent(),contact,Color("ff943e"),3.5,5,.22)
+		if not blocked:
+			Fx.ring(get_parent(),contact+Vector3.UP*.05,Color("f4c184"),float(RULES.get_meta("impact_radius")))
+			Fx.spray(get_parent(),contact,Color("897565"),17,4,true)
+	else:
+		ArtSlot.effect(get_parent(),"key_sweep",global_position,global_rotation.y)
+	for member in party():
+		if _can_hit(member.global_position):
+			member.take_damage(dmg(f("key_damage")),&"physical","Sluice Key")
+			member.knockback(global_position,7)
+
+func _on_reset() -> void:
+	elapsed=-1
+	recovery=0
+	rig.cancel_tells()
+	super._on_reset()

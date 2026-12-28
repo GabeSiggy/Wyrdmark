@@ -2,6 +2,10 @@
 
 Written 2026-12-27 by Claude, who built the game with the owner until now. **From here on, ChatGPT (Codex) runs the whole project**, code and art. The owner decided this on 2026-12-27.
 
+## Lockkeeper trial
+
+[Senan, design A](../../specs/lockkeeper/spec.md) has a separate Launch Lockkeeper.cmd. Keep the dungeon and gallery trial distinct until the movement and reach have had a player review. Glassmere entrance and cinematic work belong to the other agent.
+
 ## Shared sandbox • December 28
 
 Use [Forge](../../tools/creative/README.md) on chatgpt/sandbox for the playable dungeon editor. Owner wants tested additions available there. Start future integration candidates from the current sandbox, run the full suite including forge-combat, and advance the sandbox only after success. Preserve draft keys, Workshop profile and prior features. No direct main commits. This snapshot combines Glassmere Overlook 2db8e59 with action combat and class gameplay from fb2695f. It excludes the recording workflow and the separate Captain launcher.
