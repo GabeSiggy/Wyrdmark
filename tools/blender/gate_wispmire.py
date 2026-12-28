@@ -23,7 +23,7 @@ def save(kind,name):
  for mat in j.get('materials',[]):
   if 'emissiveFactor' in mat:continue
   k=mat['name'].split('.')[0]
-  t='bronze' if k=='Iron' else 'rough_wood'
+  t={'Iron':'bronze','Moss':'mossy_stone','Cord':'linen','Ash':'planks'}.get(k,'rough_wood')
   if k=='Ember':
    mat['pbrMetallicRoughness']={'baseColorFactor':[1,.54,.14,1],'metallicFactor':0}
    mat['emissiveFactor']=[1,.53,.12]
@@ -31,7 +31,7 @@ def save(kind,name):
   if t not in idx:idx[t]=tex(t)
   i=idx[t];p=mat.setdefault('pbrMetallicRoughness',{})
   p.update(baseColorTexture={'index':i},metallicRoughnessTexture={'index':i+2},roughnessFactor=.85,metallicFactor=.74 if t in ['bronze','brushed'] else 0)
-  p['baseColorFactor']={'Iron':[.29,.25,.22,1],'Deck':[.54,.42,.30,1],'Ash':[.73,.66,.55,1],'Oak':[.32,.245,.18,1],'Cord':[.93,.71,.44,1]}[k]
+  p['baseColorFactor']={'Iron':[.29,.25,.22,1],'Deck':[.54,.42,.30,1],'Ash':[.73,.66,.55,1],'Oak':[.32,.245,.18,1],'Cord':[.55,.39,.24,1],'Moss':[.4,.55,.17,1]}[k]
   mat['normalTexture']=dict(index=i+1,scale=.65)
  j['buffers'][0]['byteLength']=len(buf)
  raw=json.dumps(j,separators=(',',':')).encode();raw+=b' '*(-len(raw)%4)
@@ -72,6 +72,17 @@ def group(name,p):
   if o.name!='move_boat':o.select_set(True)
  bpy.context.view_layer.objects.active=bpy.context.selected_objects[0]
  bpy.ops.object.join()
+ # Project every face in local metres. Long boards keep grain along the long edge.
+ mesh=bpy.context.object.data
+ uv=mesh.uv_layers.active or mesh.uv_layers.new()
+ world=bpy.context.object.matrix_world
+ for face in mesh.polygons:
+  n=world.to_3x3()@face.normal
+  axes=sorted(range(3),key=lambda i:abs(n[i]))[:2]
+  coords=[world@mesh.vertices[mesh.loops[j].vertex_index].co for j in face.loop_indices]
+  axes.sort(key=lambda i:max(p[i] for p in coords)-min(p[i] for p in coords),reverse=True)
+  for idx,point in zip(face.loop_indices,coords):
+   uv.data[idx].uv=(point[axes[0]]*.55,point[axes[1]]*.55)
  bpy.context.scene.cursor.location=p
  bpy.ops.object.origin_set(type='ORIGIN_CURSOR')
  bpy.ops.object.transform_apply(location=False,rotation=True,scale=True)
@@ -130,6 +141,21 @@ for z in [2.49,2.72,2.96]:coil(X,Y,z,.246,.015,'Iron')
 for i in range(5):coil(-1.9,Y,.372+i*.052,.36-.014*i,.029)
 for x in [-3.3,-2.85]:
  rod((x,.76,.4),(x+.8,3.0,1.14),.043,'Ash')
+# Clinging moss skirts, with long uneven drips and gaps around boarding.
+growth=random.Random(810)
+for side in (-1,1):
+ for x in [-4.46,-3.6,-2.45,-1.86,1.78,2.58,3.36,4.47]:
+  for j in range(growth.randint(6,12)):
+   u=x+growth.uniform(-.34,.34)
+   y=Y+side*(1.74-.84*sheer(u))
+   z=.712+.65*sheer(u)
+   bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1,radius=1,location=(u,y,z))
+   clump=finish('Moss')
+   clump.scale=(growth.uniform(.075,.2),growth.uniform(.07,.14),growth.uniform(.05,.14))
+   if j%2:continue
+   span=growth.uniform(.21,.67)
+   rod((u,y,z),(u+.035,y+side*.058,z-span*.52),.049,'Moss',.027,6)
+   rod((u+.035,y+side*.058,z-span*.52),(u-.035,y+side*.063,z-span),.027,'Moss',.006,5)
 group('move_boat',(0,Y,0))
 # Fixed jetty, posts and sagging handlines
 for i in range(25):

@@ -10,6 +10,8 @@ uniform vec3 foam : source_color = vec3(0.8, 0.9, 0.9);
 uniform float max_alpha = 0.62;
 uniform float foam_amount = 1.0;
 uniform float ripple = 1.0;
+// Still pools can mute reflections independently from open sea.
+uniform float sky_reflection : hint_range(0.0, 1.0) = 1.0;
 // Half the size of the sheet, so the shader knows how far a point is from the rim.
 uniform vec2 half_size = vec2(5.0);
 // How far the rim dips, so water laps onto the ground instead of ending in a glass wall.
@@ -70,6 +72,6 @@ void fragment() {
 	vec3 body = mix(shallow * 0.55, deep, depth);
 	ALBEDO = mix(body, foam * 0.75, f);
 	ROUGHNESS = mix(mix(0.07, 0.3, smoothstep(5.0, 60.0, away)), 0.8, f);
-	SPECULAR = 0.5;
+	SPECULAR = 0.5 * sky_reflection;
 	ALPHA = clamp(mix(max_alpha * mix(0.35, 1.0, depth), 0.9, max(f, glance * 0.6)), 0.0, 1.0) * smoothstep(0.0, 0.25, shore);
 }
