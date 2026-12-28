@@ -2,6 +2,16 @@
 
 Start **Launch Glassmere Forge.cmd** in the dedicated checkout. Use one editor window at a time. The top-right map menu switches between Glassmere (a 20 m square open court), Autumn Pass (a trail), Blank Meadow and Hawmoor. Each map has its own local draft, copies, bookmarks and lighting slots. Close held pieces with Esc before changing maps. Starter appears in Saved Copies for the two seeded maps.
 
+### Hawmoor entrance studies
+
+In Hawmoor build mode, put down held props, close the catalog and release mouse look. These are silent, fourteen-second camera previews. Press Esc to stop at any time. They do not trigger on approach or change draft items.
+
+- **F9** plays Wispmire's False Trinity from the ferry.
+- **F10** plays the Drowned Bell and the echo of Senan. The towers are temporary silhouettes. Senan's scale here is a vision, independent of the dungeon encounter.
+- **F11** plays the lightning strike and burning effigy at Cairnmoor. Contains brief flashes.
+
+Open [Glassmere routes](overlook-media/glassmere-routes.html) locally to compare four forest plans and proposed bosses.
+
 ### First arrival at Glassmere
 
 In **Hawmoor**, press **F1** in build mode and follow the leaves toward the back-right arch. Walk with F5 or fly close to the ground. Enter the last six metres in front of the arch below five metres high. On the first approach each Forge session the camera cuts to a 14-second view of the rings rising. **Esc** skips it. Either ending restores your position and walk or build mode. A held piece or open catalog blocks the trigger while you edit.

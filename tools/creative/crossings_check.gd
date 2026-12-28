@@ -15,6 +15,20 @@ func run(w) -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--crossings-out="):
 			dest = arg.trim_prefix("--crossings-out=")
+	if "--study" in OS.get_cmdline_user_args():
+		w.set_process(false)
+		for j in 3:
+			press(w,[KEY_F9,KEY_F10,KEY_F11][j])
+			var full := "--movie" in OS.get_cmdline_user_args()
+			for i in (336 if full else 7):
+				w.study.frame(i/24. if full else [0.,2.,4.5,6.42,8.5,10.,12.5][i])
+				await RenderingServer.frame_post_draw
+				if dest: get_viewport().get_texture().get_image().save_jpg(dest+"shot%d-%03d.jpg"%[j,i],.95)
+			press(w,KEY_ESCAPE)
+			if w.study or not w.cam.current: get_tree().quit(25); return
+		print("PASS entrance previews")
+		get_tree().quit()
+		return
 	if w.forge.world == 0:
 		w.ui.hide()
 		w.zones.hide()

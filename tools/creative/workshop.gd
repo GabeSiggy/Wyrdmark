@@ -47,6 +47,27 @@ const Overlook = preload("overlook.gd")
 var overlook: Overlook
 const Northeast = preload("glassmere_path.gd")
 var northeast: Northeast
+const Arrival = preload("arrival.gd")
+var study: Arrival
+func stop_study() -> void:
+	study.restore()
+	remove_child(study)
+	study.queue_free()
+	study = null
+	cam.current = true
+	ui.visible = restore_ui
+	zones.visible = restore_zones
+
+func start_study(index: int) -> void:
+	restore_ui = ui.visible
+	restore_zones = zones.visible
+	ui.hide()
+	zones.hide()
+	velocity = Vector3.ZERO
+	study = preload("arrival.gd").new()
+	add_child(study)
+	study.begin(index)
+
 var reveal_time := -1.0
 var restore_ui := true
 var restore_zones := true
@@ -535,6 +556,10 @@ func toggle_overlook(reveal := false) -> void:
 			overlook.caption.text = "GLASSMERE      Esc   Skip"
 
 func _process(dt: float) -> void:
+	if study:
+		if study.time+dt >= 14.: stop_study()
+		else: study.frame(study.time+dt)
+		return
 	if overlook:
 		if reveal_time >= 0.:
 			reveal_time += dt
@@ -718,6 +743,10 @@ func _notification(what: int) -> void:
 			get_tree().quit()
 
 func _input(event: InputEvent) -> void:
+	if study:
+		get_viewport().set_input_as_handled()
+		if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE: stop_study()
+		return
 	if overlook:
 		get_viewport().set_input_as_handled()
 		if reveal_time >= 0.:
@@ -733,6 +762,10 @@ func _input(event: InputEvent) -> void:
 				overlook.control(event.keycode)
 		return
 	if event is InputEventKey and event.pressed and not event.echo and not filter.has_focus() and not copy_name.has_focus():
+		if forge.world == 0 and event.keycode in [KEY_F9,KEY_F10,KEY_F11] and not (ghost or looking or forge.walking or forge.expanded):
+			get_viewport().set_input_as_handled()
+			start_study(event.keycode-KEY_F9)
+			return
 		if forge.world == 1 and event.keycode == KEY_F4 and not event.alt_pressed:
 			notify("Leaves   "+autumn.toggle(),GOLD)
 			get_viewport().set_input_as_handled()

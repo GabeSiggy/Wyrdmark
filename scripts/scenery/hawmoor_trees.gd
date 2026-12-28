@@ -76,6 +76,7 @@ static func _lanthorns(root: Node3D) -> void:
 		card.material = mat
 		var figure := MeshInstance3D.new()
 		figure.mesh = card
+		figure.add_to_group("forge_lanthorns")
 		figure.position = positions[i]
 		figure.rotation.y = PI
 		figure.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
