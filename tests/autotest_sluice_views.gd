@@ -11,15 +11,22 @@ func run() -> void:
 	var triangles := 0
 	for mi in growth.find_children("*", "MeshInstance3D", true, false):
 		triangles += mi.mesh.get_faces().size() / 3
-	var walls := 0
+	var walls: Dictionary[MeshInstance3D, Vector4] = {}
 	for mi in room.find_children("*", "MeshInstance3D", true, false):
 		if mi.material_override is ShaderMaterial and mi.material_override.shader == Sculpt.WALL:
 			if mi.get_instance_shader_parameter(&"sluice_fault") is Vector4 and mi.get_instance_shader_parameter(&"sluice_fault").w > 0:
-				walls += 1
-	print("Weathered panels ", walls, " growth triangles ", triangles)
-	if walls < 24 or triangles < 1000 or triangles > 30000 or not growth.find_children("*", "CollisionObject3D", true, false).is_empty():
+				walls[mi as MeshInstance3D] = mi.get_instance_shader_parameter(&"sluice_fault")
+	print("Weathered panels ", walls.size(), " growth triangles ", triangles)
+	if walls.size() < 24 or triangles < 1000 or triangles > 30000 or not growth.find_children("*", "CollisionObject3D", true, false).is_empty():
 		get_tree().quit(1)
 		return
+	for enabled: bool in [false, true]:
+		for wall in walls:
+			var fault: Vector4 = walls[wall] if enabled else Vector4.ZERO
+			wall.set_instance_shader_parameter(&"sluice_fault", fault)
+			if wall.get_instance_shader_parameter(&"sluice_fault") != fault:
+				get_tree().quit(1)
+				return
 	if "--capture-views" not in OS.get_cmdline_user_args():
 		get_tree().quit()
 		return
@@ -44,6 +51,9 @@ func run() -> void:
 		["08-swapped", Vector3(-9, 3, 13), Vector3(0, 6, -12)],
 	]:
 		growth.visible = view[0] != "01-original"
+		if view[0] in ["01-original", "02-entry"]:
+			for wall in walls:
+				wall.set_instance_shader_parameter(&"sluice_fault", walls[wall] if growth.visible else Vector4.ZERO)
 		if view[0] == "08-swapped":
 			boss._set_wet(0, false, 0.05)
 			boss._set_wet(1, true, 0.05)

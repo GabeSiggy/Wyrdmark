@@ -1,8 +1,6 @@
 extends RefCounted
 ## Four wall-local frames. +Z always points into the room.
 var s := Sculpt.new(2812)
-var panels: Array[MeshInstance3D] = []
-var faults: Array[Vector4] = []
 const VOID := Color(0.055, 0.081, 0.073)
 const LIMESTONE := Color(0.64, 0.61, 0.46)
 
@@ -19,11 +17,7 @@ func build(room: Node3D) -> void:
 		var fault := Vector4(-8, 18, 0.28, 16) if pos.z < 0 else Vector4(7, 18, 0.52, 16)
 		if absf(pos.x) > 21.9:
 			fault = Vector4(6, 18, -0.48, 17) if pos.x < 0 else Vector4(-10, 17, 0.52, 14)
-		panels.append(wall)
-		faults.append(fault)
-	# A capture can hide the entire treatment without changing the wall material cache.
-	growth.visibility_changed.connect(_show_faults.bind(growth))
-	_show_faults(growth)
+		wall.set_instance_shader_parameter(&"sluice_fault", fault)
 	s.floor_dark = 0
 	s.worn_edges = false
 	for side: float in [-1.0, 1.0]:
@@ -44,11 +38,6 @@ func build(room: Node3D) -> void:
 		_colony(Vector3(z, 1.22, 0.03))
 	_drain()
 	s.commit(growth, 0.86, 1.8, false)
-
-func _show_faults(growth: Node3D) -> void:
-	for i in panels.size():
-		if is_instance_valid(panels[i]):
-			panels[i].set_instance_shader_parameter(&"sluice_fault", faults[i] if growth.visible else Vector4.ZERO)
 
 func _shore(left: float, right: float) -> void:
 	var u := left
