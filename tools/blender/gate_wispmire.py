@@ -24,6 +24,10 @@ def save(kind,name):
   if 'emissiveFactor' in mat:continue
   k=mat['name'].split('.')[0]
   t={'Iron':'bronze','Moss':'mossy_stone','Cord':'linen','Ash':'planks'}.get(k,'rough_wood')
+  if k=='Cinder':
+   mat['pbrMetallicRoughness']={'baseColorFactor':[.85,.007,.003,1],'metallicFactor':0}
+   mat['emissiveFactor']=[1,.008,.002]
+   continue
   if k=='Ember':
    mat['pbrMetallicRoughness']={'baseColorFactor':[1,.54,.14,1],'metallicFactor':0}
    mat['emissiveFactor']=[1,.53,.12]
@@ -189,3 +193,55 @@ light.name='light_prow'
 light.parent=boat
 light.location=(0,-X*10/10.12902,2.72)
 save('','gate_wispmire')
+
+def lantern(x,y,z,h):
+ # Branch-hung cages cast a distinct red silhouette against the black water.
+ rod((x,y,z),(x,y,h),.016,'Iron',n=6)
+ rod((x,y,z-.38),(x,y,z),.103,'Cinder',.146,8)
+ rod((x,y,z),(x,y,z+.145),.205,'Iron',.063,8)
+ rod((x,y,z-.43),(x,y,z-.38),.132,'Iron',.16,8)
+ for i in range(4):
+  a=pi*.5*i
+  rod((x+.126*cos(a),y+.126*sin(a),z-.38),(x+.168*cos(a),y+.168*sin(a),z),.016,'Iron',n=5)
+
+def finish_layer(i):
+ group('on_boat_briar_'+str(i),(0,Y,0))
+ bpy.context.object.location.z=-.12
+ save('','gate_wispmire_mark'+str(i))
+ bpy.ops.object.select_all(action='SELECT')
+ bpy.ops.object.delete()
+
+def briar(points,r):
+ for i,(a,b) in enumerate(zip(points,points[1:])):
+  rod(a,b,r*(1-i/len(points)),'Oak',r*(1-(i+1)/len(points)),8)
+
+bpy.ops.object.select_all(action='SELECT')
+bpy.ops.object.delete()
+for sign in (-1,1):
+ def P(x,y,z):return (sign*x,Y+y,z)
+ briar([P(4.32,0,.73),P(4.54,.06,1.67),P(4.19,0,2.35),P(3.63,-.05,2.46)],.128)
+ lantern(*P(3.77,-.05,2.04),2.44)
+ for i in range(4):coil(sign*4.45,Y,1.26+.052*i,.124,.021)
+finish_layer(1)
+for sign in (-1,1):
+ def P(x,y,z):return (sign*x,Y+y,z)
+ for j in range(3):
+  x=3.72-.59*j
+  h=3.34+.46*j
+  briar([P(x,.91,.48),P(x+.16,.96,1.62),P(x+.55,1,h-.61),P(x+.43,1,h)],.154)
+  briar([P(x+.4,1,h-.96),P(x+.84,1,h-.5),P(x+1.01,1,h-.13)],.072)
+  briar([P(x+.4,1,h-.96),P(x-.04,.85,h-.63),P(x-.37,.72,h-.76)],.076)
+  if j==1:lantern(*P(x-.27,.74,h-1.09),h-.71)
+finish_layer(2)
+for sign in (-1,1):
+ def P(x,y,z):return (sign*x,Y+y,z)
+ for j in range(2):
+  y=.91+j*.23
+  briar([P(3.55,y,.49),P(3.27,y,2.94),P(2.6,y,4.32),P(1.44,y,5.04+j*.21),P(.62,y,5.34),P(-.09,y,5.15)],.215)
+ for i in range(6):
+  x=.28+i*.36
+  z=5.21-.22*x*x
+  briar([P(x,.94,z),P(x+.28,1,z+.6),P(x+.24,1,z+1.1-i*.07)],.089)
+  if i%2:lantern(*P(x,.92,z-.5-.18*i),z+.09)
+lantern(0,Y+.98,4.1,5.17)
+finish_layer(3)

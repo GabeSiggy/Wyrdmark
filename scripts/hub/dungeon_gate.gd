@@ -11,7 +11,7 @@ const LAMP_ENERGY := 3.0
 const LAMP_REACH := 7.8
 const BOB_SPEED := 0.9
 const CALM: Dictionary = {&"salt_court": Color(1.0, 0.68, 0.34), &"wispmire": Color(1.0, 0.72, 0.36)}
-const HARD: Dictionary = {&"salt_court": Color(1.0, 0.2, 0.12), &"wispmire": Color(0.45, 1.0, 0.4)}
+const HARD: Dictionary = {&"salt_court": Color(1.0, 0.2, 0.12), &"wispmire": Color(1.0, 0.13, 0.06)}
 
 ## &"salt_court" or &"wispmire".
 var dungeon_id: StringName = &"salt_court"
