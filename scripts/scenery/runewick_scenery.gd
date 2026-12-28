@@ -20,7 +20,7 @@ const CROSSINGS := Rect2(-13, -28.5, 19, 8.5)
 const Trees = preload("res://scripts/scenery/hawmoor_trees.gd")
 const Roads = preload("res://scripts/scenery/hawmoor_roads.gd")
 const BELL := Roads.BELL
-const FERRY := Vector3(11.2, 0, -29.2)
+const FERRY := Vector3(14, 0, 32.7)
 const MOOR := Vector3(-9.2, 0, -28.6)
 const MOOR_STONES: Array[Vector3] = [Vector3(-13.4, 0, -25.6), Vector3(-13.0, 0, -29.6), Vector3(-10.6, 0, -32.6), Vector3(-7.0, 0, -32.8), Vector3(-5.6, 0, -29.8)]
 ## The wicker giant stands outside the yard's fence (hollow-courts spec, Hawmoor).
@@ -54,34 +54,17 @@ func build(level: Node3D, houses: Array) -> void:
 
 static func near_street(x: float, z: float) -> float:
 	var best := 100.0
-	if z < -32 and absf(x-FERRY.x)<5:
-		return 0.0
-	if x > 1 and x < 13 and z < -14 and z > -24:
-		var t:=sqrt(clampf((-z-16)/6.6,0,1))
-		best = maxf(0,absf(x-2-9.2*sin(t*PI*.5))-1.3)
+
 	for r in STREETS:
 		best = minf(best, _outside(r, x, z))
 	best = minf(best, _outside(DUMMY_YARD, x, z))
 	best = minf(best, _outside(CROSSINGS, x, z))
 	best = minf(best, _outside(Rect2(-5, -36, 10, 9), x, z))
-	best = minf(best, _pond_edge(x, z) * 0.6)
 	return best
 
 
-static var _pond: Rect2 = GateSizes.of(&"wispmire").way_in
-
-## How far a spot is from the ferry's pond. Below zero is in the water.
-static func _pond_edge(x: float, z: float) -> float:
-	var middle := _pond.get_center()
-	var p := Vector2((x - FERRY.x - middle.x) / (_pond.size.x * 0.5), (z - FERRY.z - middle.y) / (_pond.size.y * 0.5))
-	return (p.length() - 1.0) * 5.5
-
-
-## Hawmoor's ground is flat, except for the pond.
-static func town_height(x: float, z: float) -> float:
-	if z < -30 and absf(x-FERRY.x)<5:
-		return minf(-smoothstep(-30,-34,z)*smoothstep(5,3,absf(x-FERRY.x)), -1.1*smoothstep(0.4,-1.8,_pond_edge(x,z)))
-	return -1.1 * smoothstep(0.4, -1.8, _pond_edge(x, z))
+static func town_height(_x: float, _z: float) -> float:
+	return 0.0
 
 
 static func _outside(r: Rect2, x: float, z: float) -> float:
@@ -98,8 +81,7 @@ static func land_height(x: float, z: float) -> float:
 		h = lerpf(h, -3.5, shore)
 	if x < -44 and z > -59:
 		h = lerpf(h, -.65, smoothstep(-166,-151,x)*smoothstep(-59,-40,z)*smoothstep(40,20,z))
-	if z < -35:
-		h = lerpf(h,-1.2,smoothstep(-93,-74,z)*smoothstep(8+(-z-38)*.35,3,absf(x-FERRY.x)))
+
 	return h
 
 
@@ -236,8 +218,6 @@ func _crossings() -> void:
 	s = Sculpt.new(17)
 	s.floor_dark = 0.2
 	Props.flagstones(s, CROSSINGS, 0.1, Color(0.42, 0.44, 0.42), func(x: float, z: float) -> bool:
-		if _pond_edge(x, z) < 0.8:
-			return false
 		return _outside(CROSSINGS.grow(-1.2), x, z) < 0.1 or s.rng.randf() < 0.5)
 	for i in MOOR_STONES.size():
 		var at := MOOR_STONES[i]
@@ -353,17 +333,18 @@ func _dummy_yard() -> void:
 
 
 func _harbour() -> void:
-	Scenery.sea(root, Vector3(0, -0.85, 26 + 62), Vector2(340, 124), Color(0.06, 0.13, 0.22), Color(0.3, 0.3, 0.4))
+	Scenery.sea(root, Vector3(0, -0.85, 176), Vector2(600, 300), Color(0.06, 0.13, 0.22), Color(0.3, 0.3, 0.4))
 	s = Sculpt.new(22)
 	s.floor_y = -1.5
+	Trees.marsh(root)
 	# Bollards with rope.
 	for i in 15:
 		var p := Vector3(-42 + i * 6, 0, 25.6)
 		s.cyl(0.24, 0.2, 0.75, p, Props.DARK_WOOD, 7)
 		s.cyl(0.27, 0.27, 0.08, p + Vector3(0, 0.7, 0), Props.IRON, 7)
-		if i > 0 and absf(p.x - 3.0) != 15.0:
+		if i > 0 and i != 10 and absf(p.x - 3.0) != 15.0:
 			s.tube([p + Vector3(-6, 0.55, 0), p + Vector3(-4.5, 0.25, 0), p + Vector3(-3, 0.16, 0), p + Vector3(-1.5, 0.25, 0), p + Vector3(0, 0.55, 0)], 0.045, 0.045, Props.ROPE, 4)
-	for x: float in [-14.0, 14.0]:
+	for x: float in [-14.0]:
 		var side := signf(x)
 		# Jetty planks on piles.
 		for i in 28:
@@ -408,7 +389,7 @@ func _harbour() -> void:
 func _edges() -> void:
 	s = Sculpt.new(23)
 	var wall := Color(0.46, 0.46, 0.47)
-	for w: Array in [[Vector3(-45, 0, -37.45), Vector3(6, 0, -37.45), Vector3(0, 0, 1)], [Vector3(16, 0, -37.45), Vector3(45, 0, -37.45), Vector3(0, 0, 1)], [Vector3(44.45, 0, -38), Vector3(44.45, 0, 20), Vector3(-1, 0, 0)], [Vector3(-44.45, 0, -38), Vector3(-44.45, 0, -4), Vector3(1, 0, 0)], [Vector3(-44.45, 0, 4), Vector3(-44.45, 0, 20), Vector3(1, 0, 0)]]:
+	for w: Array in [[Vector3(-45, 0, -37.45), Vector3(45, 0, -37.45), Vector3(0, 0, 1)], [Vector3(44.45, 0, -38), Vector3(44.45, 0, 20), Vector3(-1, 0, 0)], [Vector3(-44.45, 0, -38), Vector3(-44.45, 0, -4), Vector3(1, 0, 0)], [Vector3(-44.45, 0, 4), Vector3(-44.45, 0, 20), Vector3(1, 0, 0)]]:
 		var a: Vector3 = w[0]
 		var b: Vector3 = w[1]
 		var n: Vector3 = w[2]

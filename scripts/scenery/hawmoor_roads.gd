@@ -83,20 +83,7 @@ static func ground(root:Node3D) -> void:
 			Props.rock(rock,p,rng.randf_range(.7,1.7),STONE,.85)
 			Props.heather(rock,p+Vector3(-side*.62,.18,0),1.25)
 	Scenery.mist(root,BELL+Vector3(0,.65,-2),Vector3(4,.9,2),15,Color(.4,.56,.59,.24),Vector2(2,5))
-	# Flagstones branch off the north road and meet the ferry boards.
-	rock.stuff=Sculpt.Stuff.FLAGS
-	for i in 17:
-		var t:=i/16.0
-		var p:=Vector3(2+9.2*sin(t*PI*.5),.01,-16-6.6*t*t)
-		for side in [-1,0,1]:
-			var angle:=atan2(13.2*t,14.45*cos(t*PI*.5))
-			var offset: Vector3 = Vector3(sin(angle),0,cos(angle))*.77*side
-			rock.box(Vector3(.69,.08,.72),p+offset,Color("726957"),Vector3(0,rad_to_deg(angle)+rng.randf_range(-6,6),0))
-	for i in 11:
-		var p:=Vector3(11+cos(i*3.7)*(8+i*.65),-.8,-45-i*3)
-		Props.gnarled_tree(rock,p,6+i*.52,Color("302826"),Color("233425"),1.3)
-	Scenery.mist(root,Vector3(11,1,-57),Vector3(14,1.4,11),35,Color(.32,.52,.47,.36),Vector2(9,17))
-	Scenery.fireflies(root,Vector3(11,1.6,-49),Vector3(7,1,6),12,Color(1,.6,.16),Vector2(.19,.35),true)
+
 	rock.commit(root,.28)
 	var whale:=preload("res://assets/sleeper/island.gd").new()
 	whale.name="WestSleeper"

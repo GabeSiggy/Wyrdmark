@@ -184,8 +184,15 @@ func check_compass(p: Player, scene: Node) -> void:
 	var home := p.global_position
 	p.global_position = Vector3(0, 0.3, -14)
 	await wait(0.3)
-	check(&"cairnmoor" in compass.shown and &"wispmire" in compass.shown and not &"portals" in compass.shown, "TC4 close by, each portal has its own icon")
+	check(&"cairnmoor" in compass.shown and not &"portals" in compass.shown, "TC4 close by, each portal has its own icon")
 	await shot("hub_compass_portals")
+	var old_yaw := p.camera_yaw
+	for gate in get_tree().get_nodes_in_group(&"dungeon_gates"):
+		var to: Vector3 = gate.global_position - p.global_position
+		p.camera_yaw = atan2(-to.x, -to.z)
+		await wait(.3)
+		check(gate.dungeon_id in compass.shown, "TC4 separate route icon for %s" % gate.dungeon_id)
+	p.camera_yaw = old_yaw
 	p.targeting.current_target = find("TrainingDummy")[0] as EnemyBase
 	await wait(0.2)
 	var frame := (scene.get("hud") as Hud)._target_panel
@@ -374,12 +381,17 @@ func run() -> void:
 	bell.set_title(Portal.CITY)
 	# Nobody falls down the steps or into the pond.
 	for g: DungeonGate in [bell, ferry]:
-		await go_to(g, 10.5 if g == ferry else 7.0)
+		await go_to(g, 10.5 if g == ferry else 7.0, g.global_basis.z)
 		Input.action_press(&"move_forward")
 		await wait(2.5)
 		Input.action_release(&"move_forward")
-		check(p.global_position.y > -0.3 and p.global_position.z > g.global_position.z - 1.0, "H26 the way into %s stops you at the edge" % g.place)
+		check(p.global_position.y > -0.3 and g.to_local(p.global_position).z > -1.0, "H26 the way into %s stops you at the edge" % g.place)
 		check(g.flat_distance(p.global_position) <= g.use_radius, "H5 you can use %s from where you stop" % g.place)
+	check(ferry.global_position.z > 26 and ferry.global_basis.z.z < -.99, "H33 ferry faces the town from the south quay")
+	for side in [-1.0, 1.0]:
+		var start := ferry.to_global(Vector3(0, 1, 3.5))
+		var stop := start + Vector3.RIGHT * 2.5 * float(side)
+		check(not space.intersect_ray(PhysicsRayQueryParameters3D.create(start,stop,EnemyBase.LAYER_WORLD)).is_empty(), "H33 the jetty blocks a sideways fall")
 	# A finished model takes the stand-in's place as soon as its file is there.
 	var trial := Node3D.new()
 	for part: String in ["move_boat", "light_prow"]:

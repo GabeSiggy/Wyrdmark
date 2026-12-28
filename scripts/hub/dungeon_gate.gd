@@ -113,46 +113,10 @@ func _stand_in_ferry() -> void:
 	_lamps.append(Scenery.lamp(self, lamp_at, CALM[dungeon_id], 2.6, 7.8))
 
 
-## Keep the square dry. Only the thin waterline gets sedges and wet rocks.
-func _ferry_bank(pond: Rect2) -> void:
-	var bank := Sculpt.new(917)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 553
-	for i in 106:
-		var a := TAU * (i + rng.randf_range(-0.32, 0.32)) / 106.0
-		var rim := Vector2(cos(a), sin(a)) * pond.size * 0.5
-		var p := pond.get_center() + rim * rng.randf_range(0.96, 1.05)
-		if absf(p.x) < sizes.boards.x * 0.5 + 0.92 and p.y > 0.0:
-			continue
-		if p.y < pond.get_center().y and absf(p.x - pond.get_center().x) < 4.5:
-			continue
-		# Leave the hull ends room to rock.
-		if p.y < -0.4 and p.y > -3.65:
-			continue
-		var at := Vector3(p.x, -0.16, p.y)
-		var radius := rng.randf_range(0.17, 0.53)
-		Props.rock(bank, at, radius, Color("635f4f"), 0.56)
-		if sin(a * 7.0) > -0.38:
-			Props.reeds(bank, at, rng.randf_range(0.45, 1.0), 7, 0.36, Color("838346"))
-		if i % 3 == 0:
-			Props.grass_tuft(bank, at + Vector3.UP * 0.1, 0.39, Color("5c6837"), 17)
-	bank.commit(self, 0.72)
-
-
-## Water, mist and what stops you. The same for the stand-in and the finished ferry.
+## The quay supplies the sea. Keep this collision local so it turns with the jetty.
 func _around_ferry() -> void:
 	var pond := sizes.way_in
 	var middle := pond.get_center()
-	if _lamps.is_empty():
-		_lamps.append(Scenery.lamp(self, Vector3(middle.x, 2.6, middle.y), CALM[dungeon_id], 2.6, 7.8))
-	var water := Scenery.sea(self, Vector3(middle.x, -0.12, middle.y - 29), pond.size + Vector2(52, 59.6), Color("091813"), Color("18352b"), false)
-	var skin := water.material_override as ShaderMaterial
-	skin.set_shader_parameter("ripple", 0.28)
-	skin.set_shader_parameter("foam_amount", 0.0)
-	skin.set_shader_parameter("max_alpha", 0.99)
-	skin.set_shader_parameter("sky_reflection", 0.19)
-	_ferry_bank(pond)
-	Scenery.mist(self, Vector3(middle.x, 0.3, middle.y - 0.75), Vector3(pond.size.x - 1.0, 0.4, pond.size.y - 2.5), 10, Color(0.62, 0.74, 0.72, 0.1), Vector2(2.5, 4.5))
 	# The water stops you everywhere but on the boards, and the boards stop at the boat.
 	var walk_end := pond.end.y + 0.3 - sizes.boards.y
 	var beside := (pond.size.x - sizes.boards.x) * 0.5
@@ -211,7 +175,7 @@ func _process(delta: float) -> void:
 	var lift := 0.0
 	if dungeon_id == &"wispmire":
 		turn = Vector3(sin(_clock * 0.8) * far * 0.35, 0, sin(_clock) * far * 0.8 + 0.6)
-		lift = sin(_clock * 0.7) * 0.03 * (1.0 + look)
+		lift = -0.73 + sin(_clock * 0.7) * 0.03 * (1.0 + look)
 	if art != null:
 		art.move(turn, lift, _clock)
 		return

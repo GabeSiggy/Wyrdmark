@@ -9,7 +9,7 @@ These are player-height captures with labels hidden. Both destinations currently
 | Normal | Mark 10 preview |
 |---|---|
 | ![Bell](pass-bell.jpg) | ![Bell with crown](pass-hardbell.jpg) |
-| ![Ferry](pass-boat.jpg) | ![Ferry with canopy](pass-hardboat.jpg) |
+| ![Ferry](quay-boat.jpg) | ![Ferry with canopy](quay-hardboat.jpg) |
 
 Earlier views below show the models before the route changes.
 
