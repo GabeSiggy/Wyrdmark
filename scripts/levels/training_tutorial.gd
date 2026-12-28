@@ -255,7 +255,7 @@ func _process(delta: float) -> void:
 			if not player.is_on_floor() and player.velocity.y > 1.0:
 				tracker.notify("jump")
 		"target":
-			if player.targeting.current_target != null:
+			if player.targeting.resolve_enemy() != null:
 				tracker.notify("target")
 		"rest":
 			if player.auras.has(&"resting"):

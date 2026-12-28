@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"black_broadside"
+color = Color(0.22, 0.86, 0.78, 1)
+display_name = "Black Broadside"
+tooltip = "Spend 4 Shot on a spectral cannon volley. All Hands fires a second salvo."
+key_label = "Q"
+slot_kind = "ultimate"
+targeting = 5
+school = "physical"
+is_builder_or_filler = false
+snaps_action_camera = true
+max_range = 30.0
+radius = 6.0
+damage = 1450.0
+cooldown = 12.0
+range_style = "ranged"
+resource_cost = 4.0

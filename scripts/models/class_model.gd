@@ -96,18 +96,37 @@ var watching: Node3D
 
 
 func build(p_class: StringName, look: Dictionary) -> ClassModel:
+	var original := p_class
+	if p_class == &"wreck_captain":
+		p_class = &"barrow_knight" # Trial uses the sword rig and equipment.
+	if original == &"grief_binder":
+		p_class = &"stormcaller"
 	player_class = p_class
 	var knight := p_class == &"barrow_knight"
 	_stance = "sword" if knight else "staff"
-	var body := (load(ClassData.of(p_class).model) as PackedScene).instantiate() as Node3D
+	var body := (load(ClassData.of(original).model) as PackedScene).instantiate() as Node3D
 	add_child(body)
 	skeleton = body.find_children("*", "Skeleton3D")[0] as Skeleton3D
 	player = body.find_child("AnimationPlayer") as AnimationPlayer
 	var carried: StringName = look.get("weapon", &"class")
 	weapon = WeaponFx.new()
 	add_child(weapon)
-	weapon.setup(skeleton, WeaponLook.of(p_class, carried), String(p_class if carried == &"class" else carried))
+	weapon.setup(skeleton, WeaponLook.of(original, carried), String(p_class if carried == &"class" else carried))
 	_dress(look)
+	if original == &"wreck_captain":
+		var cap := BoneAttachment3D.new()
+		skeleton.add_child(cap)
+		cap.bone_name = "head"
+		preload("res://scripts/models/captain_fx.gd").hat(cap, .31)
+	if original == &"grief_binder":
+		for i in 3:
+			var card := preload("res://scripts/models/captain_fx.gd").piece(self,Vector3(.53+.14*i,1.28+.14*i,.26),Vector3(.16,.25,.035),Color("b875e7"))
+			card.rotation.z = -.17*i
+			var seal := MeshInstance3D.new()
+			seal.mesh = BoxMesh.new()
+			card.add_child(seal)
+			seal.scale = Vector3(.38,.36,1.15)
+			seal.rotation.z = PI/4
 	ShadowTwin.give(skeleton)
 	_add_idles()
 	_make_movement()
@@ -410,7 +429,7 @@ func _process(delta: float) -> void:
 	_ease(&"air", _in_air(v), delta * 8.0)
 	_ease(&"rest", p != null and speed < 0.4 and p.auras.has(&"resting"), delta * 3.0)
 	_ease(&"cast", _casting, delta * 6.0)
-	var foe: Node3D = p.targeting.current_target if p != null and p.targeting != null else null
+	var foe: Node3D = p.targeting.resolve_enemy() if p != null and p.targeting != null else null
 	var busy: bool = speed > 0.4 or _casting or _amount[&"air"] > 0.0 or _amount[&"rest"] > 0.0 or _amount[&"overload"] > 0.0 or tree.get("parameters/act/active")
 	_fidget_now_and_then(delta, not busy and foe == null)
 	head_look.target = foe if foe != null else watching

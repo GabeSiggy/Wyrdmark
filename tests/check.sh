@@ -20,6 +20,14 @@ YARD=res://scenes/training_yard.tscn
 HOLLOW=res://scenes/wispmire_hollow.tscn
 # name | scene | test and its settings
 TESTS="
+action-binder|$YARD|--autotest=action --class=grief_binder
+binder|$YARD|--autotest=binder --class=grief_binder
+forge-combat|res://tools/creative/workshop.tscn|--autotest=workshop --forge=glassmere --verify-combat
+action-captain|$YARD|--autotest=action --class=wreck_captain
+captain|$YARD|--autotest=captain --class=wreck_captain
+action-knight|$YARD|--autotest=action --class=barrow_knight
+action-seer|$YARD|--autotest=action --class=ogham_seer
+action-storm|$YARD|--autotest=action --class=stormcaller
 dungeon|$BARROW|--autotest=dungeon
 dungeon-knight|$BARROW|--autotest=dungeon --class=barrow_knight
 dungeon-seer|$BARROW|--autotest=dungeon --class=ogham_seer

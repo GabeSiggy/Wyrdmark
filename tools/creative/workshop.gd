@@ -46,7 +46,10 @@ var forge_test:="--verify-forge" in OS.get_cmdline_user_args()
 const Overlook = preload("overlook.gd")
 var overlook: Overlook
 var overlook_check := "--verify-overlook" in OS.get_cmdline_user_args()
-var testing := overlook_check or "--verify-builder" in OS.get_cmdline_user_args() or forge_test
+const Practice = preload("combat_preview.gd")
+var practice: Practice
+var combat_test := "--verify-combat" in OS.get_cmdline_user_args()
+var testing := combat_test or overlook_check or "--verify-builder" in OS.get_cmdline_user_args() or forge_test
 var test_cursor:=Vector2(990,530)
 var preview_only := false
 var area_version := ""
@@ -58,7 +61,7 @@ var copy_name := LineEdit.new()
 func _ready() -> void:
 	get_tree().auto_accept_quit = false
 	print("Workshop home ",OS.get_user_data_dir())
-	if not SaveFile.is_test_run() or ProjectSettings.get_setting("application/config/name") != "WyrdmarkWorkshop":
+	if not SaveFile.is_test_run() or (not combat_test and ProjectSettings.get_setting("application/config/name") != "WyrdmarkWorkshop"):
 		push_error("Use the dedicated Workshop launcher and profile.")
 		get_tree().quit(2)
 		return
@@ -145,7 +148,11 @@ func _ready() -> void:
 		notify("F6   Glassmere overlook", GOLD)
 		category.select(category.item_count-2)
 		populate("")
-	if forge_test: verify_forge()
+	if combat_test:
+		var check := preload("combat_check.gd").new()
+		add_child(check)
+		check.run.call_deferred(self)
+	elif forge_test: verify_forge()
 	elif overlook_check:
 		var runner := preload("overlook_check.gd").new()
 		add_child(runner)
@@ -490,7 +497,7 @@ func toggle_overlook() -> void:
 		add_child(overlook)
 
 func _process(dt: float) -> void:
-	if overlook: return
+	if practice or overlook: return
 	until_check -= dt
 	if until_check<=0:
 		refresh_zones()
@@ -664,6 +671,23 @@ func _notification(what: int) -> void:
 			get_tree().quit()
 
 func _input(event: InputEvent) -> void:
+	if practice:
+		if event is InputEventKey and event.pressed and event.keycode == KEY_F9:
+			get_viewport().set_input_as_handled()
+			practice.finish(self)
+			practice.free()
+			practice = null
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_F7, KEY_F8] and not overlook:
+		get_viewport().set_input_as_handled()
+		if forge.world == 0 or forge.walking or forge.expanded or preview_only or ghost or moving >= 0 or looking or land_tools.locked:
+			notify("Use a dungeon map and finish edits before practice.", RED)
+			return
+		velocity = Vector3.ZERO
+		practice = Practice.new()
+		add_child(practice)
+		practice.begin(self, &"wreck_captain" if event.keycode == KEY_F7 else &"grief_binder")
+		return
 	if overlook:
 		get_viewport().set_input_as_handled()
 		if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
@@ -703,6 +727,7 @@ func _input(event: InputEvent) -> void:
 		filter.release_focus()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if practice: return
 	if forge.walking or forge.expanded: return
 	if event is InputEventMouseButton and event.pressed and (preview_only or event.position.x>324):
 		if event.button_index==MOUSE_BUTTON_RIGHT:

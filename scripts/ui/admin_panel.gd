@@ -151,7 +151,7 @@ func set_gear(tier: int) -> void:
 
 
 func kill_target() -> void:
-	var e := Net.local_player().targeting.current_target as EnemyBase
+	var e := Net.local_player().targeting.resolve_enemy() as EnemyBase
 	if e == null:
 		Game.announce("Target an enemy first.", Color.ORANGE)
 		return

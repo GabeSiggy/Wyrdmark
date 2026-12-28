@@ -180,7 +180,7 @@ func damage_taken_multiplier() -> float:
 func skin_active() -> bool:
 	if not has_passive(&"stormcharged_skin"):
 		return false
-	var t := player.targeting.current_target
+	var t := player.targeting.resolve_enemy()
 	return t != null and is_instance_valid(t) and not t.is_dead and player.global_position.distance_to(t.global_position) <= lt.skin_range + t.body_radius
 
 

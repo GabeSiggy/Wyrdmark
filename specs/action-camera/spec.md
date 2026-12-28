@@ -39,3 +39,6 @@ It changes only the view: no damage, range or targeting rule. Friends in a party
 
 1. Should the camera also turn gently toward your target, like WoW's "target focus"? WoW has it off by default. In our action camera the mouse aims, so it would pull against your hand.
 2. Should the normal camera get some of this look too?
+
+## Action input revision (AX1–5)
+Action steering starts on. V releases the cursor. Left drag and two-button travel apply only with the cursor free. Left clicks never lock targets. Escape opens the menu. These rules supersede earlier camera and binding defaults.

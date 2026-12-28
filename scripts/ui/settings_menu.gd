@@ -301,7 +301,7 @@ func _build_camera() -> void:
 	_slider(page, "Drift speed", t.recenter_speed_min, t.recenter_speed_max, 5.0, func() -> float: return d.recenter_speed, func(x: float) -> void: d.recenter_speed = x, func(x: float) -> String: return "%d° a second" % int(x))
 	_check(page, "Cinematic action camera (%s)" % Settings.key_for(&"toggle_action_camera"), func() -> bool: return d.cinematic_action_camera, func(on: bool) -> void: d.cinematic_action_camera = on)
 	var help := Label.new()
-	help.text = "Hold the left mouse button to look around. With drift off, the camera stays where you leave it until you press the right button. The cinematic view is low, close and over the shoulder, and has its own zoom and field of view."
+	help.text = "Hold left click to attack. Release the cursor to look around with left drag. With drift off, the camera stays where you leave it until you press the right button. The cinematic view is low, close and over the shoulder, and has its own zoom and field of view."
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD
 	page.add_child(help)
 

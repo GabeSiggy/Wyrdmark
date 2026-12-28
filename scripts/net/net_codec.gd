@@ -34,13 +34,15 @@ static func encode_player(s: Dictionary) -> Array:
 	return [pos, float(s.get("yaw", 0.0)), float(s.get("health", 0.0)), float(s.get("max_health", 1.0)),
 		pack_flags(s), String(s.get("class_id", "")), String(s.get("cast_name", "")),
 		float(s.get("cast_progress", 0.0)), String(s.get("carrying", "")), s.get("auras", []),
-		(s.get("party_buffs", []) as Array).map(func(id: Variant) -> String: return String(id))]
+		(s.get("party_buffs", []) as Array).map(func(id: Variant) -> String: return String(id)), int(s.get("crew", -1))]
 
 
 static func decode_player(a: Array) -> Dictionary:
 	var s := {"pos": a[0], "yaw": a[1], "health": a[2], "max_health": a[3],
 		"class_id": StringName(a[5]), "cast_name": a[6], "cast_progress": a[7],
 		"carrying": StringName(a[8]), "auras": a[9], "party_buffs": a[10]}
+	if a.size() > 11 and int(a[11]) >= 0:
+		s["crew"] = clampi(int(a[11]), 0, 3)
 	unpack_flags(int(a[4]), s)
 	return s
 

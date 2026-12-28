@@ -58,7 +58,7 @@ func _build_ground() -> void:
 	for p in [Vector3(-14, 0, -14), Vector3(14, 0, -14), Vector3(-18, 0, 6), Vector3(18, 0, 6)]:
 		Scenery.block_round(self, 0.8, 3.5, p)
 	Greybox.label(self, "TRAINING YARD", Vector3(0, 5, -16), 96)
-	Greybox.label(self, "Lone dummy: chains need Soaked\nenemies within 10m of each other", Vector3(-22, 3.6, -6), 40)
+	Greybox.label(self, "Lone dummy: chains need Soaked\nenemies within 10m of each other", Vector3(-22, 4.4, -13), 32).visibility_range_begin = 13.0
 	# A tide pool: standing in it Soaks you (and dummies pulled into it).
 	var pool := WaterZone.new()
 	pool.foam = 0.3

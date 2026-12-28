@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"slip_the_line"
+color = Color(0.22, 0.86, 0.78, 1)
+display_name = "Slip the Line"
+tooltip = "Dash in your facing direction."
+key_label = "Shift"
+slot_kind = "movement"
+targeting = 2
+school = "physical"
+is_builder_or_filler = false
+snaps_action_camera = false
+dash_distance = 7.0
+dash_seconds = 0.3
+cooldown = 10.0
+on_gcd = false

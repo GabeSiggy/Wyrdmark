@@ -1,3 +1,11 @@
+# Dungeon sandbox
+
+Use **Launch Glassmere Forge.cmd** from a separate extraction with Godot 4.8 stable. The launcher creates the standard WyrdmarkWorkshop profile setting if missing. This shares the existing local Forge drafts. Close older Forge windows first so only one editor writes them.
+
+In Glassmere, Autumn Pass or Blank Meadow, finish placement and move the camera above an open floor facing into the room. Press **F7 for Wreck Captain** or **F8 for Grief Binder**. A temporary dummy and injured partner appear ahead. Press **F9** to return to the same build view. F5 still walks and F6 still previews the Glassmere overlook. Trials use the actual player, combat scripts and HUD. Practice actors never become draft items.
+
+Try 2 in melee to recruit, 1 twice to load Shot, then 4 and Q aimed at the ground for a reinforced volley. For Binder, face the partner and press 2, face the dummy and press 3, then 1 and 5. Practice collision covers terrain and structural kit meshes. Decorative props can be passable. This mode has no dungeon AI, loot, or multiplayer. Town stays in editing mode.
+
 # Wyrdmark Forge • Glassmere preview
 
 Start **Launch Glassmere Forge.cmd** in the dedicated checkout. Use one editor window at a time. The top-right map menu switches between Glassmere (a 20 m square open court), Autumn Pass (a trail), Blank Meadow and Hawmoor. Each map has its own local draft, copies, bookmarks and lighting slots. Close held pieces with Esc before changing maps. Starter appears in Saved Copies for the two seeded maps.

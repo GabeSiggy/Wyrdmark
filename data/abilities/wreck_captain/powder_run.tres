@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"powder_run"
+color = Color(0.22, 0.86, 0.78, 1)
+display_name = "Powder Run"
+tooltip = "Fire a pistol at the reticle. Load 2 Shot on hit."
+key_label = "1"
+slot_kind = "core"
+targeting = 0
+school = "physical"
+is_builder_or_filler = true
+snaps_action_camera = true
+max_range = 30.0
+damage = 405.0
+resource_gain = 2.0
+range_style = "ranged"

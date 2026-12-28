@@ -17,7 +17,7 @@ func _ready() -> void:
 	Props.standing_stone(s, Vector3.ZERO, 3.2, 1.35, Props.STONE.lightened(0.03), "vows", color)
 	# Each class leaves its own mark at the foot of its stone.
 	match class_id:
-		&"barrow_knight":
+		&"barrow_knight", &"wreck_captain":
 			Props.sword(s, Vector3(0.55, 0.0, 0.75), 1.7, Vector3(-14, 0, -8))
 			Props.candles(s, Vector3(-0.6, 0.05, 0.8), 4)
 			Props.skull(s, Vector3(0.05, 0.08, 0.95), 10)

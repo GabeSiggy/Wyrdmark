@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ClassData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/class_data.gd" id="1_class"]
+[ext_resource type="Script" path="res://scripts/combat/grief_binder_combat.gd" id="2_combat"]
+
+[resource]
+script = ExtResource("1_class")
+id = &"grief_binder"
+title = "Grief Binder"
+code = "GB"
+combat_script = ExtResource("2_combat")
+role = 1
+ability_dir = "grief_binder"
+body_color = Color(0.22, 0.32, 0.5, 1)
+trim_color = Color(0.12, 0.18, 0.3, 1)
+model = "res://assets/models/heroes/grief_binder.tscn"
+hair_shows = true
+ui_color = Color(0.92, 0.7, 1, 1)
+stone_color = Color(0.84, 0.4, 0.99, 1)
+pool = Array[String](["black_needle", "kindly_hex", "bitter_hex", "thorn_choir", "toll_the_bell", "cut_the_thread", "last_rites", "hush", "widows_step", "blood_offering", "mourning_veil", "thread_the_circle", "shared_sorrow", "red_return"])
+default_loadout = Array[String](["black_needle", "kindly_hex", "bitter_hex", "thorn_choir", "toll_the_bell", "cut_the_thread", "last_rites", "hush", "widows_step", "blood_offering", "mourning_veil", "thread_the_circle", "shared_sorrow", "red_return"])
+yard_hint = "Mark a friend with {kindly_hex}, a foe with {bitter_hex}, build Grief with {black_needle} and ring {toll_the_bell}."

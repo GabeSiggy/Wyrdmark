@@ -20,7 +20,7 @@ steps = Array[Dictionary]([{
 }, {
 "id": "target",
 "goal": "target",
-"text": "Press {key:tab_target} to target the nearest training dummy in front of you, or left-click one."
+"text": "Aim the crosshair at a training dummy. Hold left click to attack."
 }, {
 "id": "ability_1",
 "goal": "slot:0",
@@ -46,7 +46,7 @@ steps = Array[Dictionary]([{
 "id": "interrupt",
 "goal": "interrupt",
 "marker": Vector3(9, 0, 6),
-"text": "The Casting Dummy keeps casting. Target it ({key:tab_target} or click) and press {kindkey:interrupt} ({kind:interrupt}) while the cast bar fills to interrupt it."
+"text": "The Casting Dummy keeps casting. Aim the crosshair at it and press {kindkey:interrupt} ({kind:interrupt}) while the cast bar fills to interrupt it."
 }, {
 "id": "dash",
 "goal": "kind:movement",

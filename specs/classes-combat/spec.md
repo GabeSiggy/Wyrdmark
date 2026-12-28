@@ -27,7 +27,7 @@ This is a feature spec in the SDD layout: overview, requirements, design, tasks,
 
 **Out of scope for v1:** specs beyond one per class, talent trees, PvP, spell ranks and Mage Tower-style unlocks (planned later), more than three classes.
 
-**Assumptions until confirmed:** a 1.5s global cooldown. One class per character (new class means a new character) and hybrid targeting (tab or reticle, plus aimed abilities) are decided.
+**Assumptions until confirmed:** a 1.5s global cooldown. One class per character (new class means a new character) and action targeting are decided.
 
 ## Core combat rules
 
@@ -400,7 +400,7 @@ The Stormcaller soaks enemies with water, then strikes them with lightning that 
 Each requirement is a testable GIVEN / WHEN / THEN statement. IDs start at C1 to stay apart from the gearing spec's R1 to R14.
 
 - **C1 Global cooldown.** GIVEN a player used an on-GCD ability, WHEN they press another on-GCD ability within 1.5s divided by (1 + Haste), THEN it is queued or refused, with a 0.75s floor. Off-GCD abilities always fire.
-- **C2 Tab-target.** GIVEN enemies in view, WHEN the player presses Tab, THEN the target cycles to the nearest enemy in front not already targeted. WHEN a Targeted ability is used with a valid target under the reticle, THEN it hits that target instead of the tab target (or the reverse, per the player's setting).
+- **C2 Action combat.** Given an enemy-directed cast, when it fires, use the current reticle aim. See AX1 to AX5 in specs/action-combat/spec.md.
 - **C3 Aimed shots.** GIVEN the Seer uses Pebble Shot, WHEN the projectile meets an ally first, THEN it heals that ally; WHEN it meets an enemy first, THEN it damages that enemy and heals the Seer for part of its heal; it swears Birch or Hawthorn to match.
 - **C4 Swearing.** GIVEN a Tally with fewer than 3 vows, WHEN a builder lands, THEN its vow fills the next empty slot. GIVEN a full Tally, THEN the oldest vow is pushed out.
 - **C5 Spending.** GIVEN a Tally with at least 1 vow, WHEN the class spender lands, THEN each vow applies its effect once, any Triad or Weave bonus applies, and the Tally empties.
@@ -439,7 +439,7 @@ Combat is built from small Godot nodes on each character, and every ability is a
 | `AbilityCaster` | GCD, cooldowns, cast bars, movement interrupts, queueing. |
 | `Loadout` | Which abilities and passives sit in which slot; validates slot kinds and swap timing. Pure logic, unit tested. |
 | `AuraHandler` | Buffs and debuffs (Soaked, Bone Wall, Lone Path), stacks, durations, ticks. |
-| `TargetSelector` | Tab-target for most abilities; reticle aim for the Seer's shots. |
+| `TargetSelector` | Reticle aim for enemy abilities and basic attacks. |
 | `ThreatTable` | On enemies only: who they attack. |
 
 **Ability data (one `.tres` per ability)**

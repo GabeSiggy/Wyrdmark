@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"toll_the_bell"
+color = Color(0.76, 0.46, 0.98, 1)
+display_name = "Toll the Bell"
+tooltip = "Spend all Grief on an aimed curse to heal each Mercy holder per pip."
+key_label = "5"
+slot_kind = "spender"
+targeting = 0
+school = "shadow"
+is_builder_or_filler = false
+snaps_action_camera = true
+max_range = 30.0
+heal = 940.0

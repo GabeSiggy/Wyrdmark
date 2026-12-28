@@ -79,6 +79,8 @@ func setup() -> void:
 	col.add_child(row)
 	w.button(row,"Walk   F5",walk)
 	w.button(row,"Library   Tab",toggle_library)
+	if world > 0:
+		w.label(col,"F7 Captain   F8 Binder   F9 Build",w.TEAL,13)
 	w.label(col,"LANDSCAPE",w.GOLD,13)
 	for option in ["Single species","Autumn","Woodland","Thicket"]: brush.add_item(option)
 	brush.focus_mode=Control.FOCUS_NONE

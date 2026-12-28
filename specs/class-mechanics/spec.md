@@ -121,7 +121,7 @@ Charges circle above the enemy: round drops for water, crackling balls for light
 
 ## For every class
 
-- **[Owner] is considering, not decided:** action combat for everything, so every ability is aimed. Today it is hybrid targeting (`docs/decisions.md`, 2026-12-16 and 2026-12-17). Ask before changing it, because it touches every class, the bots and the controls.
+- **[Owner]** Action combat approved. See specs/action-combat/spec.md. Use the suggested answers and ability-ideas.md for a first playable trial. Feedback comes after play. Keep six total charges, local Storm Mantle, water speed, returning live saplings, no free Willow and three constructs as trial values. Keep an interrupt available without Willow. These trials are pending.
 - **[Owner] yes:** a clean interrupt or a dodged danger zone gives a little build-up.
 - **[Owner] asks:** style the red danger zones, so they don't look like giant glowing red boxes. They must stay easy to read. Rules: `specs/combat-look/spec.md`. Drawn by `scripts/combat/` and `assets/fx/ground/`.
 - **[Guess]** Dashing into a fight gives a head start, the wait between abilities drops from 1.5 to about 1.25 seconds.
