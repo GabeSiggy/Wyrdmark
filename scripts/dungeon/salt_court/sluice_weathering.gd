@@ -37,6 +37,7 @@ func build(room: Node3D) -> void:
 		_kelp(Vector3(z, 2.49, 0.04), 1.6)
 		_colony(Vector3(z, 1.22, 0.03))
 	_drain()
+	_piers()
 	s.commit(growth, 0.86, 1.8, false)
 
 func _shore(left: float, right: float) -> void:
@@ -114,3 +115,29 @@ func _drain() -> void:
 	s.layer = Sculpt.Layer.GLOW
 	s.box(Vector3(8.2, 8, 0.12), Vector3(0, 4, 28), Color(0.095, 0.20, 0.22))
 	s.layer = Sculpt.Layer.SOLID
+
+## The original column spacing carries the roof. Vary the history of each support.
+func _piers() -> void:
+	for side: float in [-1.0, 1.0]:
+		for z: float in [-17, -3.5, 10, 17]:
+			s.pen = Transform3D(Basis(Vector3.UP, -side * PI/2), Vector3(side * 21.4, 0, z))
+			if absf(z) == 17:
+				# Squared, stepped corner footings, taller on the intake wall.
+				var courses := 5 if z < 0 else 3
+				for row in courses:
+					var span := 2.45 - row * 0.19
+					s.box(Vector3(span, 0.85, span), Vector3(0, 0.45 + 0.9 * row, 0), LayoutKit.STONE.darkened(row * 0.055))
+			if (side < 0 and z == -3.5) or (side > 0 and z == 10):
+				# Split shafts held together by old copper straps and vertical splints.
+				var offset := 1.8 if side > 0 else 0.0
+				for x: float in [-0.49, 0.49]:
+					s.box(Vector3(0.19, 6, 0.26), Vector3(x, 6.5 + offset, 0.67), SluiceHalf.IRON)
+				for y: float in [3.7, 4.4, 8.9]:
+					s.cyl(0.99, 0.99, 0.34, Vector3(0, y + offset, 0), SluiceHalf.RUST, 8)
+					for x: float in [-0.49, 0.49]:
+						s.box(Vector3(0.16, 0.16, 0.22), Vector3(x, y + offset + 0.17, 0.85), LIMESTONE.darkened(0.3))
+			elif z != 17:
+				var y := s.rng.randf_range(7.5, 12.5)
+				s.cyl(1.12, 1.04, 0.48, Vector3(0, y, 0), LayoutKit.STONE, 8)
+				_kelp(Vector3(-0.35, y + 0.12, 0.99), s.rng.randf_range(2.8, 5.8))
+				_kelp(Vector3(0.38, y + 0.08, 0.99), s.rng.randf_range(1.4, 3.7))

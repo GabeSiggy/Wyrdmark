@@ -29,3 +29,7 @@ Gabriel chose cursed ruins with faintly luminous veins and seaweed. Break up the
 [Guess] Try muted sea glass in the fissures, long kelp below the outfalls, shell colonies and salt at the former flood line. Leave the centre of the pipe wall quiet behind the boss. Trial only until reviewed.
 
 [Guess] Use a blind drain behind the isolated trial entrance to hide the exposed sky. No collision or new route. Widen the veins after the first gallery review.
+
+## LK8 • Water in motion
+Gabriel wants visible pours from the two great pipes, mist where they land, less repetitive pillars and in-engine footage.
+[Guess] The flooded side runs hard while the drained side leaks. Follow the animated water surface, with a shorter throw behind the east gallery. Keep spray and foam local to the mouths. Distinguish repaired pillars, load-bearing piers and overgrown shafts with bronze, masonry and kelp. No change to mechanics, sound or collision. Trial only.

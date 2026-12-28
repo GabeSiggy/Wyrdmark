@@ -59,3 +59,5 @@ Short notes on choices already made, so they aren't argued again. Newest at the 
 2026-12-28 • The key turns sideways when Senan slices. The overhead slam retains its upright teeth.
 
 2026-12-28 • For the Lockkeeper trial Gabriel chose cursed ruins with faintly luminous veins, huge cracks and seaweed. [Guess] Sea-green light, paired outfalls, tide marks and barnacles. Attack fluidity still needs review.
+
+2026-12-28 • LK8. Gabriel wants the outfalls pouring, mist at the surface and less repetitive pillars. [Guess] Pressure follows the flooded side. The dry bank keeps a small leak. East throw is limited by the raised gallery.

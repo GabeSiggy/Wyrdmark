@@ -60,6 +60,11 @@ func build() -> void:
 	if trial:
 		preload("res://scripts/dungeon/salt_court/sluice_weathering.gd").new().build(self)
 	b.fill_hall()
+	if trial:
+		for half: SluiceHalf in b.halves:
+			var flow := preload("res://scripts/dungeon/salt_court/sluice_flow.gd").new()
+			add_child(flow)
+			flow.build(half)
 
 
 func _walls(k: LayoutKit) -> void:

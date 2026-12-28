@@ -4,6 +4,8 @@ Written 2026-12-27 by Claude, who built the game with the owner until now. **Fro
 
 ## Lockkeeper trial
 
+LK8 adds trial-only pours, foam, mist and pier variations. Run bash tests/check.sh sluice-flow sluice-weather. The Great Sluice film workflow records a scripted swap, with the boss held still for inspection.
+
 LK7 adds weathering to the trial only. Review the entry, wheel, stairs and gallery with either bank wet. Run bash tests/check.sh sluice-weather lockkeeper lockkeeper-reverse lockkeeper-live salt-senan salt-senan-three salt-art. Sluice views captures eight angles/states on the weathering PR. The first frame hides growth and vein shading but retains the west facing fix.
 
 [Senan, design A](../../specs/lockkeeper/spec.md) has a separate Launch Lockkeeper.cmd. Keep the dungeon and gallery trial distinct until the movement and reach have had a player review. Glassmere entrance and cinematic work belong to the other agent.
