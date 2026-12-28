@@ -632,6 +632,8 @@ func _player_state(p: Player) -> Dictionary:
 	var s := {"pos": p.global_position, "yaw": p.rotation.y, "health": p.health, "max_health": p.max_health,
 		"dead": p.is_dead, "moving": p.is_moving, "class_id": p.class_id, "carrying": p.carrying,
 		"auras": NetAuraSet.to_snapshot(p.auras), "party_buffs": p.party_buff_ids()}
+	if p.combat is WreckCaptainCombat:
+		s["crew"] = (p.combat as WreckCaptainCombat).crew
 	if p.combat != null and p.combat.casting != null:
 		s["cast_name"] = p.combat.casting.display_name
 		s["cast_progress"] = 1.0 - p.combat.cast_remaining / maxf(p.combat.cast_total, 0.01)

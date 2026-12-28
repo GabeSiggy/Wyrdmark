@@ -27,7 +27,7 @@ func wait(seconds: float) -> void:
 func run() -> void:
 	await wait(.8)
 	p = get_tree().get_first_node_in_group(&"player") as Player
-	var knight := p.class_id == &"barrow_knight"
+	var knight := p.class_id in [&"barrow_knight", &"wreck_captain"]
 	p.global_position = Vector3(-22,.1,-7.4 if knight else 0.0)
 	p.camera_yaw = 0
 	p.camera_pitch = -.15

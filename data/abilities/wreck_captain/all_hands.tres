@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"all_hands"
+color = Color(0.22, 0.86, 0.78, 1)
+display_name = "All Hands"
+tooltip = "Toggle one sailor for your next bomb, broadside or guard."
+key_label = "4"
+slot_kind = "flex"
+targeting = 2
+school = "physical"
+is_builder_or_filler = false
+snaps_action_camera = false
+on_gcd = false

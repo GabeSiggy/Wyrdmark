@@ -11,6 +11,20 @@ picture_fit = {
 "spender": 1.08
 }
 abilities = {
+"powder_run": {"glyph": "bolt", "tint": "water"},
+"press_gang": {"glyph": "cleave", "tint": "water"},
+"dead_reckoning": {"glyph": "orb", "tint": "water"},
+"all_hands": {"glyph": "hand", "tint": "water"},
+"keelbreaker": {"glyph": "slam", "tint": "water"},
+"hold_fast": {"glyph": "shield", "tint": "water"},
+"black_broadside": {"glyph": "wave", "tint": "water"},
+"chain_shot": {"glyph": "chain", "tint": "water"},
+"slip_the_line": {"glyph": "dash", "tint": "water"},
+"salt_ration": {"glyph": "drop", "tint": "water"},
+"batten_down": {"glyph": "dome", "tint": "water"},
+"weigh_anchor": {"glyph": "pull", "tint": "water"},
+"old_hands": {"glyph": "skull", "tint": "water"},
+"sea_legs": {"glyph": "wings", "tint": "water"},
 "ball_lightning": {"glyph": "orb", "tint": "lightning"},
 "breaker": {"glyph": "burst", "tint": "water"},
 "brine_lance": {"glyph": "lance", "tint": "water"},

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"press_gang"
+color = Color(0.22, 0.86, 0.78, 1)
+display_name = "Press Gang"
+tooltip = "Sweep ahead. A hit recruits one sailor, up to three."
+key_label = "2"
+slot_kind = "core"
+targeting = 1
+school = "physical"
+is_builder_or_filler = true
+snaps_action_camera = true
+max_range = 5.0
+damage = 460.0
+cone_angle_degrees = 120.0
+max_targets = 5
+range_style = "melee"

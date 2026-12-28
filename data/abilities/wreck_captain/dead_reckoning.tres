@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"dead_reckoning"
+color = Color(0.22, 0.86, 0.78, 1)
+display_name = "Dead Reckoning"
+tooltip = "Spend 2 Shot. Bomb the target location after a delay. All Hands tracks the victim."
+key_label = "3"
+slot_kind = "spender"
+targeting = 0
+school = "physical"
+is_builder_or_filler = false
+snaps_action_camera = true
+resource_cost = 2.0
+max_range = 28.0
+radius = 4.0
+damage = 830.0
+range_style = "ranged"

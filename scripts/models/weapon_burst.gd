@@ -8,6 +8,7 @@ const LIFE := 0.55
 ## style -> [pieces, box size (zero = a soft glow), speed, gravity, lifetime, solid colour or glow, spin]
 const PIECES: Dictionary[int, Array] = {
 	WeaponLook.Style.GHOST: [12, Vector3.ZERO, 2.6, 1.8, 0.5, true, 0.0],
+	WeaponLook.Style.BRINE: [14, Vector3(0.028, 0.14, 0.028), 4.0, -6.0, 0.45, true, 300.0],
 	WeaponLook.Style.SCRAP: [16, Vector3(0.014, 0.13, 0.014), 6.0, -14.0, 0.5, true, 700.0],
 	WeaponLook.Style.WATER: [18, Vector3(0.03, 0.075, 0.03), 4.5, -12.0, 0.5, true, 200.0],
 	WeaponLook.Style.LEAF: [12, Vector3(0.10, 0.008, 0.17), 3.4, -2.5, 0.55, false, 500.0],

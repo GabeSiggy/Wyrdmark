@@ -5,7 +5,7 @@ extends Resource
 ## Look and sound only: nothing here changes damage, speed or range.
 
 ## What flies off the weapon when it hits, and what drifts around it at rest.
-enum Style { GHOST, SCRAP, WATER, LEAF, BONE, INK, STORM }
+enum Style { GHOST, SCRAP, WATER, LEAF, BONE, INK, STORM, BRINE }
 
 const FOLDER := "res://data/weapons/%s.tres"
 

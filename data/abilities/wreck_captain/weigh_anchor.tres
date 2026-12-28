@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"weigh_anchor"
+color = Color(0.22, 0.86, 0.78, 1)
+display_name = "Weigh Anchor"
+tooltip = "Taunt for 3s. Reel in non-boss enemies."
+key_label = "G"
+slot_kind = "role"
+targeting = 0
+school = "physical"
+is_builder_or_filler = false
+snaps_action_camera = true
+max_range = 28.0
+cooldown = 8.0
+buff_duration = 3.0
+on_gcd = false

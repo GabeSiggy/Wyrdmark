@@ -96,12 +96,13 @@ func run() -> void:
 	expect(in_scene(Cosmetics.CREATION_SCENE) and scene().look.char_name == "" and scene()._begin.disabled, "CH3 New character starts with an empty name")
 	expect(scene().find_children("*", "Button", true, false).any(func(b: Button) -> bool: return b.text == "Back"), "CH3 there is a Back button")
 	scene().set_char_name("Sigrun")
-	scene().set_class(&"barrow_knight")
+	var created := &"wreck_captain" if "--captain-start" in OS.get_cmdline_user_args() else &"barrow_knight"
+	scene().set_class(created)
 	await shot("create")
 	scene().begin()
 	await wait(1.0)
 	var p := get_tree().get_first_node_in_group(&"player") as Player
-	expect(in_scene(Game.RUNEWICK) and p.class_id == &"barrow_knight" and Cosmetics.look.char_name == "Sigrun", "CH3 the new Knight arrives in Runewick")
+	expect(in_scene(Game.RUNEWICK) and p.class_id == created and Cosmetics.look.char_name == "Sigrun", "CH3 the new character arrives in Runewick")
 	expect(Game.gold == 0 and Game.bag.used() == 0, "CH2 nothing came over from the first character")
 
 	# CH9: the class stones.

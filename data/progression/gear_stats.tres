@@ -21,11 +21,13 @@ rolled_stats = Dictionary[String, int]({
 "Cyan": 2
 })
 mastery_per_100 = Dictionary[StringName, float]({
+&"wreck_captain": 0.06,
 &"barrow_knight": 0.06,
 &"ogham_seer": 0.08,
 &"stormcaller": 0.03
 })
 mastery_text = Dictionary[StringName, String]({
+&"wreck_captain": "healing on yourself",
 &"barrow_knight": "healing on yourself",
 &"ogham_seer": "healing on badly hurt friends",
 &"stormcaller": "lightning damage to Soaked enemies"

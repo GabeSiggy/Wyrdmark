@@ -1,0 +1,15 @@
+[gd_resource type="Resource" format=3]
+
+[resource]
+metadata/capacity = 6.0
+metadata/crew_limit = 3
+metadata/empty_penalty = 0.25
+metadata/guard_per_sailor = 0.08
+metadata/crew_period = 2.4
+metadata/crew_reach = 7.0
+metadata/crew_focus = 6.0
+metadata/reinforced_guard = 0.22
+metadata/pull_stop = 1.9
+metadata/pull_seconds = 0.65
+metadata/blast_delay = 1.1
+metadata/salvo_gap = 0.45

@@ -96,18 +96,26 @@ var watching: Node3D
 
 
 func build(p_class: StringName, look: Dictionary) -> ClassModel:
+	var original := p_class
+	if p_class == &"wreck_captain":
+		p_class = &"barrow_knight" # Trial uses the sword rig and equipment.
 	player_class = p_class
 	var knight := p_class == &"barrow_knight"
 	_stance = "sword" if knight else "staff"
-	var body := (load(ClassData.of(p_class).model) as PackedScene).instantiate() as Node3D
+	var body := (load(ClassData.of(original).model) as PackedScene).instantiate() as Node3D
 	add_child(body)
 	skeleton = body.find_children("*", "Skeleton3D")[0] as Skeleton3D
 	player = body.find_child("AnimationPlayer") as AnimationPlayer
 	var carried: StringName = look.get("weapon", &"class")
 	weapon = WeaponFx.new()
 	add_child(weapon)
-	weapon.setup(skeleton, WeaponLook.of(p_class, carried), String(p_class if carried == &"class" else carried))
+	weapon.setup(skeleton, WeaponLook.of(original, carried), String(p_class if carried == &"class" else carried))
 	_dress(look)
+	if original == &"wreck_captain":
+		var cap := BoneAttachment3D.new()
+		skeleton.add_child(cap)
+		cap.bone_name = "head"
+		preload("res://scripts/models/captain_fx.gd").hat(cap, .31)
 	ShadowTwin.give(skeleton)
 	_add_idles()
 	_make_movement()

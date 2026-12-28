@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"keelbreaker"
+color = Color(0.22, 0.86, 0.78, 1)
+display_name = "Keelbreaker"
+tooltip = "Spend every sailor on a melee hit. Each adds another blow."
+key_label = "5"
+slot_kind = "spender"
+targeting = 1
+school = "physical"
+is_builder_or_filler = false
+snaps_action_camera = true
+max_range = 6.0
+damage = 430.0
+cone_angle_degrees = 135.0
+cooldown = 6.0
+range_style = "melee"
