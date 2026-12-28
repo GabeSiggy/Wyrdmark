@@ -2,6 +2,12 @@
 
 Start **Launch Glassmere Forge.cmd** in the dedicated checkout. Use one editor window at a time. The top-right map menu switches between Glassmere (a 20 m square open court), Autumn Pass (a trail), Blank Meadow and Hawmoor. Each map has its own local draft, copies, bookmarks and lighting slots. Close held pieces with Esc before changing maps. Starter appears in Saved Copies for the two seeded maps.
 
+### First arrival at Glassmere
+
+In **Hawmoor**, press **F1** in build mode and follow the leaves toward the back-right arch. Walk with F5 or fly close to the ground. Enter the last six metres in front of the arch below five metres high. On the first approach each Forge session the camera cuts to a 14-second view of the rings rising. **Esc** skips it. Either ending restores your position and walk or build mode. A held piece or open catalog blocks the trigger while you edit.
+
+Press **F6** in build mode in Hawmoor or Glassmere to revisit the overlook. In Portal view (4), **G** switches between rise and hover, steady spin and still. **R** restarts the rise in the first mode. Space pauses camera travel. Escape leaves the overlook. The reveal is a sandbox preview and does not open a dungeon or change your save.
+
 ### Three entrance views
 
 Open **3 - Forge Sandbox**. Release held pieces with Esc, close the library, and use the map menu at the top right. These shortcuts move the camera or change the preview. They leave your saved placements alone.
@@ -148,7 +154,7 @@ Press F7 in build mode outside text fields to open the offline combat study, or 
 
 ## Glassmere overlook • F6
 
-In Glassmere build mode, put down any held prop, close the library and press **F6**. A nine-second camera tour starts with both rings lined up like a portal above the valley. Set the weather before entering. Amber hour and Marsh fog are the two reference looks.
+In Glassmere build mode, put down any held prop, close the library and press **F6**. A camera tour starts with both rings lined up like a portal above the valley. Set the weather before entering. Amber hour and Marsh fog are the two reference looks.
 
 | Key | Action |
 |---|---|

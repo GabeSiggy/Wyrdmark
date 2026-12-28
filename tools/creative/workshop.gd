@@ -45,6 +45,11 @@ var autosave := DIR+"current.cfg"
 var forge_test:="--verify-forge" in OS.get_cmdline_user_args()
 const Overlook = preload("overlook.gd")
 var overlook: Overlook
+const Northeast = preload("glassmere_path.gd")
+var northeast: Northeast
+var reveal_time := -1.0
+var restore_ui := true
+var restore_zones := true
 const Autumn = preload("autumn.gd")
 var autumn: Autumn
 var overlook_check := "--verify-overlook" in OS.get_cmdline_user_args()
@@ -87,6 +92,9 @@ func _ready() -> void:
 		if id == &"wispmire": gate.rotation.y = PI
 		add_child(gate)
 		for tag in gate.find_children("*","Label3D",true,false): tag.hide()
+	if forge.world == 0:
+		northeast = Northeast.new()
+		add_child(northeast)
 	if forge.world == 1:
 		autumn = Autumn.new()
 		autumn.position = Vector3(0,0,-5)
@@ -155,7 +163,7 @@ func _ready() -> void:
 		category.select(category.item_count-2)
 		populate("")
 	elif forge.world == 0:
-		notify("F2  Whale pass    F3  Wispmire jetty", GOLD)
+		notify("F1  Glassmere trail    F2  Whale pass    F3  Wispmire jetty", GOLD)
 	if crossing_check:
 		var runner := preload("crossings_check.gd").new()
 		add_child(runner)
@@ -491,21 +499,50 @@ func aim() -> void:
 		notify("Blocked   /   "+issue,RED)
 	Palette.fade(ghost,.22 if allowed else .78)
 
-func toggle_overlook() -> void:
+func check_entrance() -> void:
+	if not northeast or overlook or get_tree().has_meta("glassmere_seen"): return
+	if ghost or forge.expanded or (preview_only and not forge.walking) or filter.has_focus() or copy_name.has_focus(): return
+	var p := cam.position-Northeast.ARCH
+	if absf(p.x)>3.8 or p.z<0 or p.z>6. or p.y>5.: return
+	get_tree().set_meta("glassmere_seen",true)
+	if looking and not forge.walking: release_mouse()
+	toggle_overlook(true)
+
+func toggle_overlook(reveal := false) -> void:
 	if overlook:
 		cam.current = true
 		remove_child(overlook)
 		overlook.queue_free()
 		overlook = null
-		ui.show()
-	elif forge.world == 1 and not (forge.walking or forge.expanded or preview_only or looking or ghost):
+		if northeast:
+			northeast.show()
+			northeast.age = maxf(northeast.age,6.)
+		reveal_time = -1.
+		ui.visible = restore_ui
+		zones.visible = restore_zones
+	elif reveal or (forge.world in [0,1] and not (forge.walking or forge.expanded or preview_only or looking or ghost)):
+		restore_ui = ui.visible
+		restore_zones = zones.visible
+		zones.hide()
 		velocity = Vector3.ZERO
 		ui.hide()
+		if northeast: northeast.hide()
 		overlook = Overlook.new()
 		add_child(overlook)
+		if reveal:
+			reveal_time = 0.
+			overlook.set_process(false)
+			overlook.caption.text = "GLASSMERE      Esc   Skip"
 
 func _process(dt: float) -> void:
-	if overlook: return
+	if overlook:
+		if reveal_time >= 0.:
+			reveal_time += dt
+			overlook.sky_time = reveal_time
+			overlook.animate_rings()
+			overlook.seek(2.5*smoothstep(4.6,13.8,reveal_time))
+			if reveal_time >= 14.: toggle_overlook()
+		return
 	until_check -= dt
 	if until_check<=0:
 		refresh_zones()
@@ -522,6 +559,8 @@ func _process(dt: float) -> void:
 		velocity=Vector3.ZERO
 	cam.position = cam.position.clamp(Vector3(-112 if forge.world==0 else -60,.5,-54),Vector3(60,55,45))
 	forge.tick()
+	check_entrance()
+	if overlook: return
 	land_tools.tick(dt,get_viewport().get_mouse_position())
 	aim()
 	studio.update_view(ghost,preview_only)
@@ -681,6 +720,10 @@ func _notification(what: int) -> void:
 func _input(event: InputEvent) -> void:
 	if overlook:
 		get_viewport().set_input_as_handled()
+		if reveal_time >= 0.:
+			if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+				toggle_overlook()
+			return
 		if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
 			overlook.look(event.relative)
 		if event is InputEventKey and event.pressed and not event.echo:
@@ -694,9 +737,14 @@ func _input(event: InputEvent) -> void:
 			notify("Leaves   "+autumn.toggle(),GOLD)
 			get_viewport().set_input_as_handled()
 			return
-		if forge.world == 0 and event.keycode in [KEY_F2,KEY_F3] and not (ghost or looking or forge.walking or forge.expanded):
+		if forge.world == 0 and event.keycode in [KEY_F1,KEY_F2,KEY_F3] and not (ghost or looking or forge.walking or forge.expanded):
 			velocity = Vector3.ZERO
-			if event.keycode == KEY_F2:
+			if event.keycode == KEY_F1:
+				cam.position = Vector3(36,1.8,-10)
+				cam.look_at(Vector3(32,4,-34))
+				northeast.age = 0.
+				notify("Follow the leaves    F6  Glassmere overlook", GOLD)
+			elif event.keycode == KEY_F2:
 				cam.position = Vector3(-98,1.8,-4)
 				cam.look_at(Vector3(-400,33,0))
 			else:
@@ -704,7 +752,7 @@ func _input(event: InputEvent) -> void:
 				cam.look_at(Vector3(14,21,205))
 			get_viewport().set_input_as_handled()
 			return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F6 and forge.world == 1 and not filter.has_focus() and not copy_name.has_focus():
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F6 and forge.world in [0,1] and not filter.has_focus() and not copy_name.has_focus():
 		get_viewport().set_input_as_handled()
 		toggle_overlook()
 		return
