@@ -25,20 +25,30 @@ static func marsh(root: Node3D) -> void:
 	var bank := Sculpt.new(977)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 914
-	var wood := mesh(3)
-	var places: Array[Transform3D] = []
+
 	for i in 67:
 		var x := -63.0 + i*2.9
 		var z := 206.0 + sin(i*.26)*9.0 + cos(i*.5)*3.0
 		var depth := rng.randf_range(12,20)
-		Props.boulder(bank, Vector3(x,-2,z), Vector3(8,3,depth), 0, Color("323922"))
+		bank.ball(Vector3(5,1.9,depth*.6), Vector3(x,-1.4,z),Color("323922"),.09,1)
 		Props.reeds(bank, Vector3(x,-.85,z-depth*.65), 3.8, 16, 3.2, Color("6b692e"))
-		for row in 3:
-			var at := Vector3(x+rng.randf_range(-3,3),-.75,z+row*10)
-			var height := (rng.randf_range(12,22)+row*9)*(1+.19*sin(i*.33))
-			var turn := Basis(Vector3.UP, rng.randf()*TAU)
-			places.append(Transform3D(turn.scaled(Vector3.ONE*height/wood.get_aabb().size.y),at))
-	Scenery.scatter(root,wood,places,[],70.0,0.0,false,false)
+	# Separate fixed planes give real lateral parallax. Face south-bank viewers on the quay.
+	for layer in 3:
+		var card := QuadMesh.new()
+		card.size = Vector2(224,56)
+		var mat := StandardMaterial3D.new()
+		mat.albedo_texture = load("res://assets/hawmoor_trees/bank%d.png" % layer)
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		mat.alpha_scissor_threshold = .28
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.albedo_color = Color(.68,.78,.74)
+		card.material = mat
+		var strip := MeshInstance3D.new()
+		strip.mesh = card
+		strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		strip.rotation.y = PI
+		strip.position = Vector3(30,26.4,202+layer*17)
+		root.add_child(strip)
 	bank.commit(root,.65)
 	Scenery.motes(root,Vector3(26,3,190),Vector3(91,4,12),86,{
 		"color":Color(.24,.48,.43,.29), "end":Color(.3,.5,.47,.19),

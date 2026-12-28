@@ -47,13 +47,13 @@ static func ground(root:Node3D) -> void:
 				var edge:=normal*float(side)
 				var clearance:=5.5 if i==ROUTE.size()-1 else 4.3
 				Scenery.block(root,Vector3(length+3.7,6,.6),(a+b)*.5+edge*clearance+Vector3.UP*2.5,turn)
-				for j in range(6):
-					var at:=a.lerp(b,(j+.5)/6)+edge*rng.randf_range(7.5,10)
+				for j in range(4):
+					var at:=a.lerp(b,(j+.5)/4)+edge*rng.randf_range(7.5,10)
 					if at.x>-47 or distance(at.x,at.z)<6: continue
 					var h:=rng.randf_range(5,12)
 					if i>=3: h*=.27 if at.z<3 else .55
 					if i==2 and at.z<0: h*=.63
-					Props.boulder(rock,at,Vector3(5.2,h,5.7),rng.randf_range(0,360),STONE)
+					Props.boulder(rock,at,Vector3(6.5,h,7.0),rng.randf_range(0,360),STONE)
 		for j in range(ceili(length*3)):
 			var p:=a.lerp(b,rng.randf())+normal*rng.randf_range(-1.6,1.6)
 			if p.distance_to(BELL)<4: continue
@@ -65,7 +65,7 @@ static func ground(root:Node3D) -> void:
 			var p:=a.lerp(b,rng.randf())+normal*sign_side*rng.randf_range(2.2,4.7)
 			if distance(p.x,p.z)<2 or p.distance_to(BELL)<5: continue
 			p.y=level(p.x,p.z)
-			Props.rock(rock,p,rng.randf_range(.2,.89),STONE,.67)
+			Props.rock(rock,p,rng.randf_range(.2,.54),STONE,.67)
 			if j%3==0: Props.heather(rock,p+Vector3.RIGHT*.26,rng.randf_range(.7,1.35))
 		var post:=a.lerp(b,.22)+normal*(2.65 if i%2==0 else -2.65)
 		var heading:=rad_to_deg(atan2(-post.x+a.lerp(b,.22).x,-post.z+a.lerp(b,.22).z))
@@ -73,19 +73,21 @@ static func ground(root:Node3D) -> void:
 		Scenery.post_glow(root,post,heading,Props.LANTERN)
 	Scenery.block(root,Vector3(13,6,1),BELL+Vector3(0,2,-1.8))
 	# The arch is cut into the cliff. Keep the rock behind the stair opening.
-	for i in 15:
-		var x:float=(i-7)*1.8
+	for i in 9:
+		var x:float=(i-4)*2.6
 		var wall:=BELL+Vector3(x,-1,-9.5+absf(x)*.39)
-		Props.boulder(rock,wall,Vector3(5.2,8+3*cos(i*1.3),4.8),i*37,Color("39393e"))
+		Props.boulder(rock,wall,Vector3(5.2,8+3*cos(i*1.3),4.8),i*37,STONE)
 	for side in [-1,1]:
 		for i in 7:
 			var p:=BELL+Vector3(side*(4.2+rng.randf()),0,i*.94)
-			Props.rock(rock,p,rng.randf_range(.7,1.7),STONE,.85)
+			rock.stuff=Sculpt.Stuff.ROCK
+			rock.ball(Vector3(1, .85, 1.1)*rng.randf_range(.7,1.3),p,STONE,.14,2)
 			Props.heather(rock,p+Vector3(-side*.62,.18,0),1.25)
 	Scenery.mist(root,BELL+Vector3(0,.65,-2),Vector3(4,.9,2),15,Color(.4,.56,.59,.24),Vector2(2,5))
 
 	rock.commit(root,.28)
 	var whale:=preload("res://assets/sleeper/island.gd").new()
+	whale.distant=true
 	whale.name="WestSleeper"
 	whale.position=Vector3(-211,14,27)
 	whale.rotation.y=PI/2

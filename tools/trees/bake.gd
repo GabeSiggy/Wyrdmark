@@ -4,7 +4,8 @@ func chunk(f: FileAccess) -> PackedByteArray:
 	return f.get_buffer(f.get_32())
 
 func _init() -> void:
-	var palette := {"ash":"bb772e", "aspen":"cf9e3e", "oak":"61702b", "wood":"354627"}
+	var palette := {"ash":"bb772e", "aspen":"cf9e3e", "oak":"61702b", "wood":"354627",
+		"pine":"335533", "birch":"be913c", "alder":"486035", "willow":"586533"}
 	for species in palette:
 		var f := FileAccess.open(OS.get_cmdline_user_args()[0].path_join(species + ".bin"), FileAccess.READ)
 		var mesh := ArrayMesh.new()
@@ -28,7 +29,7 @@ func _init() -> void:
 					color.a = tip * .6
 					colors.append(color)
 					wind.append(Vector2(0, tip))
-					uv[i] = (Vector2(card % 4, 1) + Vector2(uv[i].x, 1-tip)*.98 + Vector2.ONE*.01)*.25
+					uv[i] = (Vector2(card % 4, 0 if species == "pine" else 1) + Vector2(uv[i].x, 1-tip)*.98 + Vector2.ONE*.01)*.25
 					normals[i] = Vector3(points[i].x, 7, points[i].z).normalized()
 			a[Mesh.ARRAY_VERTEX] = points
 			a[Mesh.ARRAY_NORMAL] = normals

@@ -156,52 +156,20 @@ static func oathtree(s: Sculpt, at: Vector3) -> void:
 		s.tri(Vector3(0, 0.2, 1.35), Vector3(cos(a0) * 1.0, 0.2 + sin(a0) * 3.5, 1.3), Vector3(cos(a1) * 1.0, 0.2 + sin(a1) * 3.5, 1.3), Color(0.62, 0.32, 0.1))
 	VowMarks.mark(s, 0, Vector3(0, 4.3, 2.3), 1.7, Color(0.85, 0.5, 0.2), 0.055)
 	s.layer = Sculpt.Layer.SOLID
-	var limbs := 11
-	for i in limbs:
-		_limb(s, TAU * i / limbs + s.rng.randf_range(-0.2, 0.2))
+	# Grow the EZ Tree crown out of the hollow shrine, leaving the vow face clear.
+	s.tree(preload("res://assets/hawmoor_trees/oak.res"), Vector3(0, 4, 0), 19, BARK, BLOSSOM, 1.35)
+	for i in 10:
+		var d := Vector3(cos(i*TAU/10),0,sin(i*TAU/10))
+		var hang := Vector3.UP * (12 + i%3) + d*5
+		s.tube([Vector3.UP*10, hang], .31, .09, BARK, 6)
+		s.tube([hang,hang-Vector3.UP*3],.022,.022,Props.ROPE,3)
+		Props._lantern_body(s,hang-Vector3.UP*3.4,Props.LANTERN,1.25)
+		Props.hanging(s,hang-d,3.4,4,.3,RIBBONS[i%RIBBONS.size()])
 	s.end()
 
 
-static func _limb(s: Sculpt, a: float) -> void:
-	var d := Vector3(cos(a), 0, sin(a))
-	var side := Vector3(-d.z, 0, d.x) * s.rng.randf_range(-2.0, 2.0)
-	var reach := s.rng.randf_range(8.0, 12.0)
-	var up := s.rng.randf_range(1.5, 7.0)
-	var p: Array = [Vector3(0, 9.5, 0) + d * 0.9, Vector3(0, 12.0, 0) + d * reach * 0.33 + side * 0.3, Vector3(0, 12.4 + up * 0.6, 0) + d * reach * 0.68 + side, Vector3(0, 12.0 + up, 0) + d * reach + side * 0.6]
-	s.tube(p, 0.55, 0.1, BARK, 7)
-	var heart := Vector3(0, 13, 0)
-	for k in 6:
-		var from: Vector3 = (p[1] as Vector3).lerp(p[2], k / 3.0) if k < 3 else (p[2] as Vector3).lerp(p[3], (k - 3) / 2.0)
-		var tip := from + Vector3(s.rng.randf_range(-2.6, 2.6), s.rng.randf_range(0.6, 3.0), s.rng.randf_range(-2.6, 2.6))
-		s.tube([from, from.lerp(tip, 0.5) + Vector3(0, 0.4, 0), tip], 0.16, 0.03, BARK, 5)
-		s.sway(0.3, 10.0, 12.0)
-		Props.leaves(s, tip, s.rng.randf_range(1.5, 2.2), s.vary(BLOSSOM, 0.1), heart, 15)
-		Props.leaves(s, from + Vector3(0, 0.9, 0), 1.3, s.vary(BLOSSOM.lerp(MOSS_GREEN, 0.45), 0.1), heart, 9)
-		s.sway(0.0)
-		for b in 5:
-			s.ball(Vector3.ONE * 0.13, tip + Vector3(s.rng.randfn(), s.rng.randfn() - 0.6, s.rng.randfn()) * 0.75, BERRY, 0.0, 1)
-	for k in 5:
-		var hang: Vector3 = (p[1] as Vector3).lerp(p[3], 0.1 + k * 0.2)
-		var long := s.rng.randf_range(1.8, 4.2)
-		if k % 2 == 0:
-			s.tube([hang, hang - Vector3(0, long, 0)], 0.02, 0.02, Props.ROPE.darkened(0.4), 3)
-			Props._lantern_body(s, hang - Vector3(0, long + 0.4, 0), Props.LANTERN, 1.25)
-		for q in 3:
-			Props.hanging(s, hang + Vector3(s.rng.randf_range(-0.8, 0.8), 0, s.rng.randf_range(-0.8, 0.8)), long * 0.9, 2, 0.15, RIBBONS[s.rng.randi_range(0, 3)])
-
-
-## A crooked broad tree for the woods far away, cheap enough to plant by the hundred.
 static func far_tree(s: Sculpt, height: float, leaf: Color) -> void:
-	var fork := Vector3(height * 0.08, height * 0.42, 0)
-	s.tube([Vector3(0, -0.3, 0), Vector3(-height * 0.05, height * 0.2, 0), fork], height * 0.07, height * 0.045, BARK, 5)
-	for i in 5:
-		var a := TAU * i / 5.0 + s.rng.randf()
-		var tip := fork + Vector3(cos(a) * height * 0.33, height * s.rng.randf_range(0.14, 0.4), sin(a) * height * 0.33)
-		s.tube([fork, fork.lerp(tip, 0.5) + Vector3(0, height * 0.05, 0), tip], height * 0.035, height * 0.01, BARK, 4)
-		s.sway(0.3, height * 0.4, height * 0.5)
-		Props.leaves(s, tip, height * 0.19, leaf, fork, 6)
-		Props.leaves(s, fork.lerp(tip, 0.55) + Vector3(0, height * 0.16, 0), height * 0.15, leaf, fork, 5)
-		s.sway(0.0)
+	s.tree(preload("res://assets/hawmoor_trees/wood.res"), Vector3.ZERO, height, BARK, leaf)
 
 
 ## A leaning post where people tie their promises: ribbons, small tokens and one vow mark.

@@ -381,7 +381,10 @@ func _harbour() -> void:
 	# Rocks where the town meets the sea.
 	for x: float in [-46.5, 46.5]:
 		for i in 7:
-			Props.rocks(s, Vector3(x + s.rng.randf_range(-2, 2), -1.2, 20 + i * 2.2), 1.2, 3, Color(0.36, 0.36, 0.4))
+			var at := Vector3(x + s.rng.randf_range(-2, 2), -1.2, 20 + i * 2.2)
+			s.stuff = Sculpt.Stuff.ROCK
+			s.ball(Vector3(1.4,1.15,1.7),at,Color(.36,.36,.4),.2,2)
+			Props.rocks(s, at, .48, 2, Color(.36,.36,.4))
 	s.commit(root)
 
 
@@ -401,12 +404,21 @@ func _edges() -> void:
 			s.box(Vector3(1.46, 0.3, 1.25), p + Vector3(0, 1.42 + s.rng.randf_range(-0.05, 0.05), 0), s.vary(wall.lerp(Props.MOSS, s.rng.randf() * 0.7), 0.1), Vector3(s.rng.randf_range(-3, 3), turn, s.rng.randf_range(-3, 3)))
 		for i in int(length / 9.0):
 			Props.bush(s, a.lerp(b, (i + s.rng.randf()) * 9.0 / length) + n * 1.1, s.rng.randf_range(0.6, 1.0), Color(0.27, 0.38, 0.2))
+	var groves: Array[Array] = [[],[],[]]
 	# Birches and rowans inside the wall, out of the way of streets and houses.
 	for p: Vector3 in [Vector3(-40, 0, 3), Vector3(-38, 0, -6), Vector3(40, 0, 4), Vector3(37, 0, -26), Vector3(-20, 0, -34), Vector3(17, 0, -34.5), Vector3(41, 0, -33), Vector3(-41, 0, 17), Vector3(20.5, 0, 14.5), Vector3(-20.5, 0, 14.5), Vector3(-24, 0, 6), Vector3(33, 0, 2.5), Vector3(-13, 0, -31.5), Vector3(28, 0, -21)]:
-		Trees.plant(root, p, s.rng.randf_range(6.0, 8.5), s.rng.randi_range(0, 2), s.rng.randf()*TAU)
+		var height := s.rng.randf_range(6.0, 8.5)
+		var kind := s.rng.randi_range(0, 2)
+		var turn := Basis(Vector3.UP, s.rng.randf()*TAU)
+		var scale_factor := height / Trees.mesh(kind).get_aabb().size.y
+		groves[kind].append(Transform3D(turn.scaled(Vector3.ONE*scale_factor), p-Vector3.UP*.08))
 		Scenery.block_round(root, 0.35, 3.0, p)
 		Props.rocks(s, p + Vector3(0.7, 0, 0.4), 0.35, 2)
 	s.commit(root)
+	for kind in 3:
+		var transforms: Array[Transform3D] = []
+		transforms.assign(groves[kind])
+		Scenery.scatter(root,Trees.mesh(kind),transforms,[],60,0,true,false)
 	var forest := Trees.mesh(3)
 	var places: Array[Transform3D] = []
 	var tints: Array[Color] = []
