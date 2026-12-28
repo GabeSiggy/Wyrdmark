@@ -52,6 +52,8 @@ Merged on 2026-12-27 together with this page: the balance-scale Barrow Knight (8
 
 ## What to do next
 
+- [Large skies and deep views](active/sky-vistas.md) — Destiny research, proposed Glassmere overlook and test plan. Implementation open.
+
 **1. The two entrances in Hawmoor** (the owner's first priority). Finish them in high detail, then bring that quality to the rest of the game. Request: `art/requests/hawmoor-entrances.md`. The drafts load by themselves from file names; sizes are in `data/hub/gates/*.tres`.
 
 For the ferry in pull request 94, Claude's remarks:
