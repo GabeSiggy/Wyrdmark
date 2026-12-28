@@ -860,7 +860,36 @@ func commit(parent: Node, wet: float = 0.0, energy: float = 1.8, shadows: bool =
 				wall.visibility_range_end = PLAIN_FROM
 			mi.add_child(wall)
 			wall.transform = p[0]
+	# Batch repeated scans with identical material, dye and distance class.
+	var batches := {}
 	for p in _models:
+		var variants := parts(p[0])
+		var source: Mesh = variants[posmod(p[1], variants.size())]
+		var pose: Transform3D = p[2]
+		var metres := source.get_aabb().get_longest_axis_size()*pose.basis.get_scale().x
+		var key := [p[0], source, p[3], floori(metres*2) if metres < 1.6 else -1]
+		if not batches.has(key):
+			batches[key] = []
+		batches[key].append(p)
+	for key in batches:
+		var group: Array = batches[key]
+		if group.size() > 1:
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = key[1]
+			mm.instance_count = group.size()
+			for i in group.size():
+				mm.set_instance_transform(i, group[i][2])
+			var batch := MultiMeshInstance3D.new()
+			batch.multimesh = mm
+			batch.material_override = model_material(key[0], wet)
+			batch.set_instance_shader_parameter(&"colour", key[2])
+			batch.cast_shadow = casts
+			if key[3] >= 0:
+				batch.visibility_range_end = 45.0 + (key[3]+1)*20.0
+			mi.add_child(batch)
+			continue
+		var p: Array = group[0]
 		var prop := MeshInstance3D.new()
 		var set_name: StringName = p[0]
 		var choices := parts(set_name)

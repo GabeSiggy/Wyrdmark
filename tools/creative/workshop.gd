@@ -45,8 +45,11 @@ var autosave := DIR+"current.cfg"
 var forge_test:="--verify-forge" in OS.get_cmdline_user_args()
 const Overlook = preload("overlook.gd")
 var overlook: Overlook
+const Autumn = preload("autumn.gd")
+var autumn: Autumn
 var overlook_check := "--verify-overlook" in OS.get_cmdline_user_args()
-var testing := overlook_check or "--verify-builder" in OS.get_cmdline_user_args() or forge_test
+var crossing_check := "--verify-crossings" in OS.get_cmdline_user_args()
+var testing := crossing_check or overlook_check or "--verify-builder" in OS.get_cmdline_user_args() or forge_test
 var test_cursor:=Vector2(990,530)
 var preview_only := false
 var area_version := ""
@@ -81,7 +84,13 @@ func _ready() -> void:
 		gate.place = "Wispmire" if id==&"wispmire" else Portal.CITY
 		gate.title = ""
 		gate.position = RunewickScenery.FERRY if id==&"wispmire" else RunewickScenery.BELL
+		if id == &"wispmire": gate.rotation.y = PI
 		add_child(gate)
+		for tag in gate.find_children("*","Label3D",true,false): tag.hide()
+	if forge.world == 1:
+		autumn = Autumn.new()
+		autumn.position = Vector3(0,0,-5)
+		add_child(autumn)
 	add_child(cam)
 	cam.current = true
 	cam.far = 1500
@@ -142,10 +151,16 @@ func _ready() -> void:
 	last_revision = revision()
 	redraw()
 	if forge.world==1:
-		notify("F6   Glassmere overlook", GOLD)
+		notify("F6  Glassmere overlook    F4  Leaves", GOLD)
 		category.select(category.item_count-2)
 		populate("")
-	if forge_test: verify_forge()
+	elif forge.world == 0:
+		notify("F2  Whale pass    F3  Wispmire jetty", GOLD)
+	if crossing_check:
+		var runner := preload("crossings_check.gd").new()
+		add_child(runner)
+		runner.run.call_deferred(self)
+	elif forge_test: verify_forge()
 	elif overlook_check:
 		var runner := preload("overlook_check.gd").new()
 		add_child(runner)
@@ -505,7 +520,7 @@ func _process(dt: float) -> void:
 		cam.position+=velocity*minf(dt,.05)
 	else:
 		velocity=Vector3.ZERO
-	cam.position = cam.position.clamp(Vector3(-60,.5,-54),Vector3(60,55,45))
+	cam.position = cam.position.clamp(Vector3(-112 if forge.world==0 else -60,.5,-54),Vector3(60,55,45))
 	forge.tick()
 	land_tools.tick(dt,get_viewport().get_mouse_position())
 	aim()
@@ -674,6 +689,21 @@ func _input(event: InputEvent) -> void:
 			else:
 				overlook.control(event.keycode)
 		return
+	if event is InputEventKey and event.pressed and not event.echo and not filter.has_focus() and not copy_name.has_focus():
+		if forge.world == 1 and event.keycode == KEY_F4 and not event.alt_pressed:
+			notify("Leaves   "+autumn.toggle(),GOLD)
+			get_viewport().set_input_as_handled()
+			return
+		if forge.world == 0 and event.keycode in [KEY_F2,KEY_F3] and not (ghost or looking or forge.walking or forge.expanded):
+			velocity = Vector3.ZERO
+			if event.keycode == KEY_F2:
+				cam.position = Vector3(-98,1.8,-4)
+				cam.look_at(Vector3(-400,33,0))
+			else:
+				cam.position = Vector3(14,1.8,26)
+				cam.look_at(Vector3(14,21,205))
+			get_viewport().set_input_as_handled()
+			return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F6 and forge.world == 1 and not filter.has_focus() and not copy_name.has_focus():
 		get_viewport().set_input_as_handled()
 		toggle_overlook()

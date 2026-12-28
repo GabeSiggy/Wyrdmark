@@ -246,8 +246,23 @@ func tick() -> void:
 	if climate_fx: climate_fx.position=w.cam.position
 	if walking:
 		var p:Vector3=w.cam.position
-		p.x=clampf(p.x,-43,43)
-		p.z=clampf(p.z,-36,18)
+		var point := Vector2(p.x,p.z)
+		var nearest := point.clamp(Vector2(-43,-36),Vector2(43,18))
+		if world == 0:
+			# Pick the closest walkable region so a side step never teleports to town.
+			var quay := point.clamp(Vector2(-42,18),Vector2(42,25))
+			var jetty := point.clamp(Vector2(12.6,24),Vector2(15.4,32))
+			for q in [quay,jetty]:
+				if point.distance_squared_to(q) < point.distance_squared_to(nearest): nearest = q
+			var path := RunewickScenery.Roads.ROUTE
+			for i in range(1,path.size()):
+				var a: Vector3 = path[i-1]
+				var b: Vector3 = path[i]
+				var center := Geometry2D.get_closest_point_to_segment(point,Vector2(a.x,a.z),Vector2(b.x,b.z))
+				var trail := center+(point-center).limit_length(2.6)
+				if point.distance_squared_to(trail) < point.distance_squared_to(nearest): nearest = trail
+		p.x = nearest.x
+		p.z = nearest.y
 		p.y=w.ground.height(p.x,p.z)+1.7
 		for i in w.actors.size():
 			var key:String=w.layout.items[i][0]

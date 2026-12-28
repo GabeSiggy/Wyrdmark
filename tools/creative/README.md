@@ -2,6 +2,19 @@
 
 Start **Launch Glassmere Forge.cmd** in the dedicated checkout. Use one editor window at a time. The top-right map menu switches between Glassmere (a 20 m square open court), Autumn Pass (a trail), Blank Meadow and Hawmoor. Each map has its own local draft, copies, bookmarks and lighting slots. Close held pieces with Esc before changing maps. Starter appears in Saved Copies for the two seeded maps.
 
+### Three entrance views
+
+Open **3 - Forge Sandbox**. Release held pieces with Esc, close the library, and use the map menu at the top right. These shortcuts move the camera or change the preview. They leave your saved placements alone.
+
+| Map | Key | View |
+|---|---|---|
+| Hawmoor | F2 | West pass with the whale, snapped mast and torn hull. Turn right toward the Bell. |
+| Hawmoor | F3 | South jetty. Watch the treeline for 20 seconds to see both False Lights disappear in turn. |
+| Glassmere | F6 | Step through the arch toward the paired rings. Esc returns to your draft. |
+| Glassmere | F4 | Cycle between automatic pauses, frozen, continuous wind and off. The draft and overlook have independent settings. |
+
+In Glassmere the wind stops for 2.2 seconds every 10 seconds. The camera stays free while the leaves hang in midair. Press Space in the overlook to hold the camera and watch the leaves. F5 walks the Hawmoor approach paths. Terrain painting and saved placements remain within the original building area.
+
 ### First ten minutes
 
 1. Press F5 to walk the room. Move with WASD and turn with the mouse. F5 or Esc returns to building. This is a camera at eye level that follows ground, module floors, steps and bridges. Walls are passable. It does not run the character, fights or dungeon logic.

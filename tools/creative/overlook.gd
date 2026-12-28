@@ -2,6 +2,7 @@ extends Node3D
 ## Disposable camera stage. No editor pieces, save handles or environment overrides.
 const Kit = preload("kit.gd")
 const DURATION := 9.0
+var leaves := preload("autumn.gd").new()
 var camera := Camera3D.new()
 var caption := Label.new()
 var valley := Node3D.new()
@@ -24,6 +25,8 @@ func _ready() -> void:
 	camera.far = 1500
 	camera.current = true
 	_gallery()
+	leaves.position = Vector3(0,0,3)
+	add_child(leaves)
 	add_child(valley)
 	_roofs()
 	valley.add_child(ring)
@@ -67,6 +70,7 @@ func _adjust() -> void:
 	caption.text = "GLASSMERE    /    %s\n0 Gallery    1 Near    2 Far    3 Pair    4 Portal    Space Pause    R Replay    Esc Back" % ("Gallery only" if not mode else "%d m at %d m" % [size_m,distance_m])
 	caption.text += "\n← → Distance    ↑ ↓ Size    M Mist    WASD Move    Drag to look    H Hide help"
 
+	caption.text += "\nF4   Leaves   /   " + ["Auto","Frozen","Flow","Off"][leaves.mode]
 	if mode >= 3:
 		caption.text += "\nQ / E   Turn near ring (%d°)     Far ring fixed at 160 m / 400 m" % turn
 
@@ -75,6 +79,9 @@ func control(key: Key) -> void:
 		select(key-KEY_0)
 	elif mode >= 3 and key in [KEY_Q,KEY_E]:
 		turn = clampf(turn + (5 if key == KEY_E else -5),-74,66)
+		_adjust()
+	elif key == KEY_F4:
+		leaves.toggle()
 		_adjust()
 	elif key == KEY_H:
 		caption.visible = not caption.visible
@@ -133,6 +140,10 @@ func _gallery() -> void:
 			_piece("Floor / Stone",Vector3(i*4-8,-.24,j*4))
 		_piece("Low wall / Stone",Vector3(i*4-8,-.31,-1.84))
 	_piece("Thorn arch",Vector3(0,0,6),.69)
+	for side in [-1,1]:
+		for i in 4:
+			_piece("Leaf drift",Vector3(side*(2.35+.22*i),.012,5.5+i*.95),.63+.09*i)
+		_piece("Votive bowl",Vector3(side*2.7,.03,7.1),.78)
 	for x in [-8,16]:
 		_piece("Column / Stone",Vector3(x,0,-1.6))
 	for x in [-5,4,14]:
