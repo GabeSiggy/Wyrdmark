@@ -89,6 +89,8 @@ const GROUPS := {
 }
 
 static func build(key: String, parent: Node) -> MeshInstance3D:
+	if key in preload("kit.gd").keys():
+		return preload("kit.gd").build(key,parent)
 	if key in FX:
 		return effect(key,parent)
 	var s := Sculpt.new(73)

@@ -6,6 +6,7 @@ const GOLD := Color("edc68e")
 const TEAL := Color("94e2cd")
 const RED := Color("ff967e")
 const DIR := "user://creative/"
+var forge:=preload("forge.gd").new()
 var layout := Layout.new()
 var ground:=preload("ground.gd").new()
 var land_tools:=preload("landscape.gd").new()
@@ -41,7 +42,8 @@ var dirty := false
 var last_revision := ""
 var folder := DIR
 var autosave := DIR+"current.cfg"
-var testing := "--verify-builder" in OS.get_cmdline_user_args()
+var forge_test:="--verify-forge" in OS.get_cmdline_user_args()
+var testing := "--verify-builder" in OS.get_cmdline_user_args() or forge_test
 var test_cursor:=Vector2(990,530)
 var preview_only := false
 var area_version := ""
@@ -59,11 +61,17 @@ func _ready() -> void:
 		return
 	if testing:
 		folder = DIR + "checks/" + stamp() + "/"
+		if forge_test:
+			folder=get_tree().get_meta("forge_checks",folder)
+			get_tree().set_meta("forge_checks",folder)
 		autosave = folder+"current.cfg"
+	add_child(forge)
+	forge.prepare(self)
 	DirAccess.make_dir_recursive_absolute(folder)
 	Game.set_process_unhandled_input(false)
-	ground.build(self,Town.HOUSES)
-	for id in [&"salt_court",&"wispmire"]:
+	if forge.world>0: ground.build_field(self)
+	else: ground.build(self,Town.HOUSES)
+	for id in ([] if forge.world>0 else [&"salt_court",&"wispmire"]):
 		var gate := DungeonGate.new()
 		gate.dungeon_id = id
 		gate.destination = id
@@ -90,6 +98,7 @@ func _ready() -> void:
 		groups[key]="Scans"
 	var sets := Palette.GROUPS.duplicate()
 	sets["Effects"]=Palette.FX
+	sets["Glassmere"]=preload("kit.gd").keys()
 	for group in sets:
 		for key in sets[group]:
 			assert(not library.has(key),key)
@@ -100,6 +109,7 @@ func _ready() -> void:
 	build_ui()
 	ui.add_child(land_tools)
 	land_tools.setup(self)
+	forge.setup()
 	make_icons()
 	if "--verify-builder" in OS.get_cmdline_user_args():
 		verify()
@@ -108,13 +118,23 @@ func _ready() -> void:
 		if not layout.load_items(autosave,library):
 			autosave = folder+"copy_recovered_"+stamp()+".cfg"
 			notify("Couldn't load current draft. Saving separately.",RED)
+	elif forge.world in [1,2]:
+		preload("starter.gd").new().seed(self,forge.world==1)
+		if not layout.write(autosave): dirty=true
+		if not FileAccess.file_exists(folder+"copy_Starter.cfg"):
+			layout.write(folder+"copy_Starter.cfg")
+			refresh()
 	last_revision = revision()
 	redraw()
+	if forge.world==1:
+		category.select(category.item_count-2)
+		populate("")
+	if forge_test: verify_forge()
 
 func refresh_zones() -> void:
 	var path := folder+"work-areas.json"
 	var source := FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else "{}"
-	if source==area_version and zones.get_child_count()>0:
+	if source==area_version and (forge.world>0 or zones.get_child_count()>0):
 		return
 	area_version=source
 	if not layout.set_work_areas(source):
@@ -145,6 +165,10 @@ func refresh_zones() -> void:
 
 func home() -> void:
 	velocity=Vector3.ZERO
+	if forge.world>0:
+		cam.position=Vector3(1.5,4.2,14)
+		cam.look_at(Vector3(0,2,-8))
+		return
 	cam.position = Vector3(7,5.4,10)
 	cam.look_at(Vector3(6,.5,0))
 
@@ -187,6 +211,7 @@ func build_ui() -> void:
 	studio.setup(self,cam,folder)
 	lighting.body.visibility_changed.connect(func(): studio.visible=not lighting.body.visible)
 	var plate := ColorRect.new()
+	forge.plate=plate
 	plate.color = Color("0d1a20f7")
 	plate.set_anchors_preset(Control.PRESET_LEFT_WIDE)
 	plate.offset_right = 322
@@ -196,16 +221,17 @@ func build_ui() -> void:
 	col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT,Control.PRESET_MODE_MINSIZE,18)
 	col.add_theme_constant_override("separation",6)
 	label(col,"W Y R D M A R K    /    ART TOOLS",GOLD,14)
-	label(col,"Hawmoor",Color.WHITE,25)
+	label(col,forge.MAPS[forge.world],Color.WHITE,25)
 	category.focus_mode=Control.FOCUS_NONE
 	category.add_item("All scenery  (%d)" % library.size())
 	category.add_item("Scans")
 	for group in Palette.GROUPS:
 		category.add_item(group)
 	category.add_item("Effects")
+	category.add_item("Glassmere")
 	category.item_selected.connect(func(_i: int): populate(filter.text))
 	col.add_child(category)
-	label(col,"PRIVATE DRAFT    •    Scenery locked",TEAL,14)
+	label(col,"PRIVATE DRAFT    •    "+("Editable layout" if forge.world>0 else "Scenery locked"),TEAL,14)
 	filter.clear_button_enabled = true
 	filter.placeholder_text = "Search  ·  %d pieces" % library.size()
 	col.add_child(filter)
@@ -295,12 +321,15 @@ func make_icons() -> void:
 		for i in catalog.item_count:
 			if catalog.get_item_text(i)==key:
 				catalog.set_item_icon(i,tex)
+	forge.update_bar()
 	viewport.queue_free()
 
 func populate(query: String) -> void:
 	catalog.clear()
 	for key: String in library:
-		if category.selected>0 and groups[key]!=category.get_item_text(category.selected):
+		if category.get_item_text(category.selected)=="Favorites":
+			if key not in forge.favorites: continue
+		elif category.selected>0 and groups[key]!=category.get_item_text(category.selected):
 			continue
 		if query.is_empty() or key.containsn(query) or str(groups[key]).containsn(query):
 			catalog.add_item(key,icons.get(key))
@@ -311,7 +340,7 @@ func notify(text: String, color: Color) -> void:
 
 func spawn(key: String, parent: Node) -> MeshInstance3D:
 	var obj: MeshInstance3D
-	if groups[key] in ["Trees","Plants","Stones"]:
+	if groups[key] in ["Trees","Plants","Stones"] or key.contains(" / ") or key in ["Leaf drift","Still leaves","Crown pier","Thorn arch"]:
 		if not prototypes.has(key):
 			prototypes[key]=Palette.build(key,depot)
 		obj=prototypes[key].duplicate() as MeshInstance3D
@@ -334,6 +363,7 @@ func make(key: String) -> MeshInstance3D:
 	return spawn(key,self)
 
 func redraw() -> void:
+	forge.clear()
 	ground.update_ground(layout.land)
 	for obj in actors:
 		obj.queue_free()
@@ -345,6 +375,7 @@ func redraw() -> void:
 	status.text = "%d props    •    %s" % [actors.size(),"Unsaved" if dirty else "Local draft"]
 
 func cancel() -> void:
+	forge.clear()
 	land_tools.finish(true)
 	land_tools.reset()
 	studio.clear_extras()
@@ -359,6 +390,7 @@ func cancel() -> void:
 	notify("Click a prop to move it  /  Pick a piece to place",TEAL)
 
 func choose(key: String, picking:=false) -> void:
+	if forge.expanded: forge.toggle_library()
 	if not picking:
 		if land_tools.tool()=="Paint scenery":
 			if groups[key] not in ["Trees","Plants","Stones"] and not (groups[key]=="Scans" and (key.begins_with("Boulder") or key.begins_with("Crag") or key.begins_with("Fern"))):
@@ -385,7 +417,7 @@ func aim() -> void:
 	allowed = false
 	ghost.hide()
 	var cursor := test_cursor if testing else get_viewport().get_mouse_position()
-	if looking or preview_only or studio.capturing or land_tools.panel.get_global_rect().has_point(cursor) or cursor.x < 324 or lighting.get_global_rect().has_point(cursor) or (studio.visible and studio.get_global_rect().has_point(cursor)):
+	if looking or preview_only or studio.capturing or forge.expanded or (not testing and get_viewport().gui_get_hovered_control()!=null) or land_tools.panel.get_global_rect().has_point(cursor) or cursor.x < 324 or lighting.get_global_rect().has_point(cursor) or (studio.visible and studio.get_global_rect().has_point(cursor)):
 		return
 	var ray:=cam.project_ray_normal(cursor)
 	var point: Variant = ground.trace(cam.global_position,ray)
@@ -429,23 +461,24 @@ func _process(dt: float) -> void:
 	if until_check<=0:
 		refresh_zones()
 		until_check=1.0
-	if not filter.has_focus() and not copy_name.has_focus() and not Input.is_key_pressed(KEY_CTRL):
+	if not filter.has_focus() and not copy_name.has_focus() and not Input.is_key_pressed(KEY_CTRL) and not forge.expanded:
 		var move := Vector3(float(Input.is_key_pressed(KEY_D))-float(Input.is_key_pressed(KEY_A)),0,float(Input.is_key_pressed(KEY_S))-float(Input.is_key_pressed(KEY_W)))
-		move = cam.basis*move
-		move.y += float(Input.is_key_pressed(KEY_E) or Input.is_key_pressed(KEY_SPACE))-float(Input.is_key_pressed(KEY_Q))
+		move = Basis(Vector3.UP,cam.rotation.y)*move if forge.walking else cam.basis*move
+		if not forge.walking: move.y += float(Input.is_key_pressed(KEY_E) or Input.is_key_pressed(KEY_SPACE))-float(Input.is_key_pressed(KEY_Q))
 		var boost := 3.0 if Input.is_key_pressed(KEY_SHIFT) else (.25 if Input.is_key_pressed(KEY_ALT) else 1.0)
-		var target := move.limit_length(1.0)*float(studio.speed.value)*boost
+		var target := move.limit_length(1.0)*(3.8 if forge.walking else float(studio.speed.value))*boost
 		velocity=velocity.lerp(target,1.0-exp(-dt*(25 if move.is_zero_approx() else 15)))
 		cam.position+=velocity*minf(dt,.05)
 	else:
 		velocity=Vector3.ZERO
 	cam.position = cam.position.clamp(Vector3(-60,.5,-54),Vector3(60,55,45))
+	forge.tick()
 	land_tools.tick(dt,get_viewport().get_mouse_position())
 	aim()
 	studio.update_view(ghost,preview_only)
 	info.text = "%s  •  %s\nScale %.2f   Height %.2f m" % [asset if ghost else "Select mode","0.5 m" if snap else "Free",size_factor,lift]
 
-func pick() -> void:
+func hit_index() -> int:
 	var origin := cam.global_position
 	var ray := cam.project_ray_normal(get_viewport().get_mouse_position())
 	var nearest := INF
@@ -458,8 +491,11 @@ func pick() -> void:
 			if distance<nearest:
 				idx = i
 				nearest = distance
-	if idx<0:
-		return
+	return idx
+
+func pick() -> void:
+	var idx:=hit_index()
+	if idx<0: return
 	choose(layout.items[idx][0],true)
 	moving = idx
 	var selected := actors[idx]
@@ -585,6 +621,7 @@ func _notification(what: int) -> void:
 	if what in [NOTIFICATION_WM_WINDOW_FOCUS_OUT,NOTIFICATION_WM_CLOSE_REQUEST] and is_node_ready():
 		land_tools.finish()
 	if what==NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		if forge.walking: forge.walk()
 		release_mouse()
 	if what==NOTIFICATION_WM_CLOSE_REQUEST:
 		if dirty:
@@ -593,6 +630,10 @@ func _notification(what: int) -> void:
 			get_tree().quit()
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and forge.key_input(event):
+		get_viewport().set_input_as_handled()
+		return
+	if forge.walking and event is InputEventMouseButton: return
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and not event.pressed:
 		land_tools.finish()
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_RIGHT and not event.pressed:
@@ -614,6 +655,7 @@ func _input(event: InputEvent) -> void:
 		filter.release_focus()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if forge.walking or forge.expanded: return
 	if event is InputEventMouseButton and event.pressed and (preview_only or event.position.x>324):
 		if event.button_index==MOUSE_BUTTON_RIGHT:
 			looking = true
@@ -621,6 +663,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 		if looking or preview_only:
 			return
+		if forge.click(event): return
 		if event.button_index==MOUSE_BUTTON_LEFT:
 			if land_tools.mode.selected!=0:
 				land_tools.press(event.position)
@@ -677,6 +720,100 @@ func _unhandled_input(event: InputEvent) -> void:
 			if event.ctrl_pressed: history(false)
 		KEY_S:
 			if event.ctrl_pressed: snapshot()
+
+func verify_forge() -> void:
+	while icons.size()<library.size(): await get_tree().process_frame
+	for j in 12: await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_jpg(folder+"Forge.jpg",.95)
+	print("FORGE ",forge.world," ",library.size()," ",actors.size()," ",folder)
+	var stage:int=get_tree().get_meta("forge_stage",0)
+	if stage==0:
+		if not check_kit():
+			print("FAIL kit")
+			get_tree().quit(61)
+			return
+		forge.toggle_library()
+		for j in 6: await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_jpg(folder+"Inventory.jpg",.95)
+		forge.toggle_library()
+		forge.walk()
+		for j in 5: await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_jpg(folder+"Walk.jpg",.95)
+		forge.walk()
+		get_tree().set_meta("forge_stage",1)
+		forge.switch_to(3)
+	elif stage==1:
+		if not actors.is_empty() or forge.presets.item_count==0 or "Thorn arch" not in forge.favorites:
+			print("FAIL blank or saved library")
+			get_tree().quit(62)
+			return
+		forge.load_group()
+		forge.drop(Vector3.ZERO)
+		if actors.size()!=2:
+			get_tree().quit(63)
+			return
+		forge.begin_path()
+		for p in [Vector3.ZERO,Vector3(3,0,5),Vector3(9,0,3)]: forge.path_point(p)
+		if layout.land.is_empty():
+			get_tree().quit(64)
+			return
+		forge.brush.select(1)
+		land_tools.change_tool(7)
+		choose("Copper birch")
+		land_tools.seed_rng.seed=85
+		land_tools.brush=Vector3(5,0,-5)
+		land_tools.press(Vector2.ZERO)
+		land_tools.stamp(Vector3(9,0,-7))
+		land_tools.finish()
+		if actors.size()<=2:
+			get_tree().quit(65)
+			return
+		cancel()
+		forge.weather(3)
+		await get_tree().process_frame
+		forge.weather(4)
+		get_tree().set_meta("forge_stage",2)
+		forge.switch_to(2)
+	elif stage==2:
+		if actors.size()<50:
+			get_tree().quit(66)
+			return
+		get_tree().set_meta("forge_stage",3)
+		forge.switch_to(1)
+	else:
+		if actors.size()!=get_tree().get_meta("starter_size"):
+			get_tree().quit(67)
+			return
+		print("PASS: Glassmere, blank, pass, reload, material swap, favorites, hotbar, prefab, path, biome, weather, walk")
+		get_tree().quit()
+
+func check_kit() -> bool:
+	if actors.size()<100 or not FileAccess.file_exists(folder+"copy_Starter.cfg"): return false
+	get_tree().set_meta("starter_size",actors.size())
+	choose("Thorn arch")
+	forge.favorite()
+	forge.slot(0,true)
+	cancel()
+	forge.slot(0,false)
+	if asset!="Thorn arch": return false
+	cancel()
+	forge.mark(0)
+	forge.mark(1)
+	forge.save_group()
+	forge.reskin("Timber")
+	if layout.items[0][0]!="Floor / Timber": return false
+	history(true)
+	if layout.items[0][0]!="Floor / Stone": return false
+	forge.mark(0)
+	forge.mark(1)
+	forge.carry(false)
+	forge.drop(Vector3(0,0,10))
+	if actors.size()!=get_tree().get_meta("starter_size")+2: return false
+	history(true)
+	return true
 
 func verify() -> void:
 	autosave=folder+"current.cfg"
@@ -1028,7 +1165,7 @@ func verify_palette() -> bool:
 		return false
 	layout.items=opened.items
 	redraw()
-	for i in range(1,category.item_count):
+	for i in range(1,category.item_count-1):
 		category.select(i)
 		populate("")
 		if catalog.item_count==0:

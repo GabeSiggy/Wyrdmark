@@ -25,6 +25,7 @@ var tilt:=Vector3.ZERO
 var locked:=false
 var seed_rng:=RandomNumberGenerator.new()
 var samples:=[]
+var plant_boxes:={}
 var previous:={}
 var rotations:HBoxContainer
 var settings:HBoxContainer
@@ -198,9 +199,18 @@ func stamp(at:Vector3) -> void:
 		w.notify("No change here. Try open ground away from roads and fences.",w.GOLD)
 
 func plant(at:Vector3) -> void:
-	var box:AABB=w.footprint(w.ghost)
 	var spread:=radius.value
 	for i in ceili(strength.value):
+		var key:String=w.asset
+		var picker:OptionButton=w.forge.brush
+		if picker.selected>0:
+			var pool:Array=w.forge.BIOMES[picker.get_item_text(picker.selected)]
+			key=pool[seed_rng.randi_range(0,pool.size()-1)]
+		if not plant_boxes.has(key):
+			var probe:MeshInstance3D=w.make(key)
+			plant_boxes[key]=w.footprint(probe)
+			probe.free()
+		var box:AABB=plant_boxes[key]
 		var p:=at+Vector3.RIGHT.rotated(Vector3.UP,seed_rng.randf()*TAU)*sqrt(seed_rng.randf())*spread
 		var scale_factor:float=w.size_factor*seed_rng.randf_range(.78,1.22)
 		var gap:=clampf(maxf(box.size.x,box.size.z)*scale_factor*.52,.24,4)
@@ -209,14 +219,14 @@ func plant(at:Vector3) -> void:
 			if other.distance_squared_to(p)<gap*gap:
 				close=true
 				break
-		if close or RunewickScenery.near_street(p.x,p.z)<.45: continue
+		if close or w.ground.street(p.x,p.z)<.45: continue
 		var rot:=Basis(Vector3.UP,seed_rng.randf()*TAU).scaled(Vector3.ONE*scale_factor)
 		var b:=Transform3D(rot,Vector3.ZERO)*box
 		p.y=w.ground.height(p.x,p.z)
 		var t:=Transform3D(rot,p-Vector3(b.get_center().x,b.position.y,b.get_center().z))
 		if w.layout.conflict(t*box)!="": continue
-		rows.append([w.asset,t])
-		var obj:MeshInstance3D=w.make(w.asset)
+		rows.append([key,t])
+		var obj:MeshInstance3D=w.make(key)
 		obj.transform=t
 		w.actors.append(obj)
 		samples.append(p)
@@ -236,7 +246,7 @@ func follow_surface() -> void:
 		var mid:Vector2i=k+Vector2i.RIGHT if u>v else k+Vector2i.DOWN
 		var before:float=previous.get(k,Vector2.ZERO).x*(1-maxf(u,v))+previous.get(mid,Vector2.ZERO).x*absf(u-v)+previous.get(k+Vector2i.ONE,Vector2.ZERO).x*minf(u,v)
 		var t:=obj.transform
-		t.origin.y+=w.ground.height(p.x,p.z)-RunewickScenery.town_height(p.x,p.z)-before
+		t.origin.y+=w.ground.height(p.x,p.z)-w.ground.local_base(p.x,p.z)-before
 		if w.layout.conflict(b).is_empty(): rows[i]=[rows[i][0],t]
 
 func finish(abort:=false) -> void:

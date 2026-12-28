@@ -8,6 +8,7 @@ const ZONES := {
 	"Quay arrival": Rect2(-5,17,10,8),
 }
 # Extra work areas can be added locally without opening or saving the game project.
+var field:=false
 var zones: Dictionary = ZONES.duplicate()
 var area_error := false
 var items: Array = []
@@ -20,7 +21,7 @@ func set_work_areas(source: String) -> bool:
 	var json := JSON.new()
 	if json.parse(source)!=OK or not json.data is Dictionary:
 		return false
-	var next := ZONES.duplicate()
+	var next := {} if field else ZONES.duplicate()
 	for name: String in json.data:
 		var dims: Variant = json.data[name]
 		if next.has(name) or name.strip_edges().is_empty() or not dims is Array or dims.size()!=4:
@@ -40,7 +41,7 @@ func conflict(box: AABB) -> String:
 	if area_error:
 		return "Work area update invalid"
 	var footprint := Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
-	if not AREA.encloses(footprint):
+	if not AREA.encloses(footprint) or (field and footprint.end.y>19):
 		return "Outside Hawmoor"
 	for zone: String in zones:
 		if footprint.intersects(zones[zone], true):

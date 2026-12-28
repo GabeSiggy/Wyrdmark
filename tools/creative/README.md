@@ -1,4 +1,19 @@
-# Hawmoor Workshop
+# Wyrdmark Forge • Glassmere preview
+
+Start **Launch Glassmere Forge.cmd** in the dedicated checkout. Use one editor window at a time. The top-right map menu switches between Glassmere (a 20 m square open court), Autumn Pass (a trail), Blank Meadow and Hawmoor. Each map has its own local draft, copies, bookmarks and lighting slots. Close held pieces with Esc before changing maps. Starter appears in Saved Copies for the two seeded maps.
+
+### First ten minutes
+
+1. Press F5 to walk the room. Move with WASD and turn with the mouse. F5 or Esc returns to building. This is a camera at eye level that follows ground, module floors, steps and bridges. Walls are passable. It does not run the character, fights or dungeon logic.
+2. Tab opens the large library. Glassmere initially filters to its 25 kit pieces. Choose All scenery for everything. Middle-click a draft object to sample it. Shift+1 through Shift+9 assign the held piece to the hotbar. Number keys recall it. Ctrl+F toggles a held favorite.
+3. Start with 4 m floors on the half-metre grid. Stack walls, step pieces and pillars. Ctrl+click several modules, then choose Stone, Timber or Bronze to swap the full pieces. Textures use the existing [CC0 scan library](../../assets/scans/SOURCES.md) with color, normals and surface maps. Special sculptures have fixed materials.
+4. Ctrl+click pieces to select or deselect. Choose Move or Copy, rotate with R, then click ground to set the group relative to the first piece. Delete removes the selection. Save group stores an assembly shared by all maps. Optionally enter its name in the Save copy field and click Save group without pressing Enter. Choose it from the dropdown and click Place saved group.
+5. Draw curved path takes three ground clicks for start, bend and finish. The biome menu mixes plants from one of three palettes. Switch back to Single species to paint just the selected plant. Mist pool is an 8 m visual sheet. The climate menu previews sky, haze and rain. Climate resets when switching maps. Winter fog affects the sky and mist only.
+6. Confirmed edits autosave. Use Save copy before experiments. Switch to Blank Meadow to try new designs. Nothing is submitted or merged automatically.
+
+Developer verification uses the Workshop command below with --forge=glassmere --verify-forge added after --autotest=workshop. It writes to a fresh checks folder.
+
+## Hawmoor Workshop
 
 A local, offline set-dressing tool for Godot 4.8. This checkout has its own view of town. Your prop placements and ground edits are stored under the Workshop profile. They do not change a game scene, a character save, collision, or anyone else's draft.
 
@@ -56,7 +71,7 @@ Press **P** to open Design Tools, **L** for Light & Air. Hover over a slider for
 ![Camera, scale ruler and fern scatter in a test draft](design.jpg)
 
 - **Frame a shot.** Try 70° at eye level, 45° for a landmark, or 30° to isolate a detail. Eye level puts you 1.7 m above the flat reference plane. It does not walk or follow terrain. Reset view restores the opening camera, flight speed and lens.
-- **Save a camera angle.** Use Save A or Save B (Ctrl+1 or Ctrl+2). Return with View A or View B (1 or 2). Saving again replaces that camera slot. To compare two lighting setups from the same angle, recall A and toggle the original lighting with B on the keyboard.
+- **Save a camera angle.** Use Save A or Save B (Ctrl+1 or Ctrl+2). Return with View A or View B (Alt+1 or Alt+2). Saving again replaces that camera slot. To compare two lighting setups from the same angle, recall A and toggle the original lighting with B on the keyboard.
 - **Check proportions.** Thirds draws a framing grid. The 1.8 m reference has six 30 cm sections. While holding a piece, the guide stands beside it and the readout shows its axis-aligned width, height and depth in metres. Without a piece the guide stands five metres ahead.
 - **Plant a patch.** Select Fern, turn on Scatter and try 5 pieces, 2 m radius and 20% variation. Point at the ground. Press N to shuffle the preview. Click once to commit. Ctrl+Z removes the patch in one step. Afterwards each prop is individually editable. Disable Scatter before placing a single prop again.
 - **Check spacing.** A radius controls how far the outer pieces spread from the centre. They can overlap each other or ordinary scenery. If any footprint touches a protected area the whole patch is refused.

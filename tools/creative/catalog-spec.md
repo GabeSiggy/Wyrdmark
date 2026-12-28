@@ -1,5 +1,11 @@
 # Hawmoor sandbox expansion
 
+## Forge baseline
+- WS9 Separate starter, blank and dungeon documents from Hawmoor. Generate only on first open. Keep all starter pieces editable.
+- WS10 Provide nine stored slots, favorites, an expanded Tab picker, sampling, multiple selection and reusable assemblies. Use one undo per grouped edit and enforce protected bounds.
+- WS11 Provide modular dungeon materials and pieces using original geometry and existing CC0 scans, a curved path tool, biome painting and atmosphere controls.
+- WS12 Preview at walking height, with map-local lighting and easy return to building. Verify in temporary profiles, without touching live gameplay.
+
 - WS5 Sculpt with soft radius and strength. Raise, lower, smooth, paint dirt paths and restore ground. Protect fixed roads, perimeter and work areas.
 - WS6 Drag to paint trees, grass, flowers or stones on sampled ground. One undo per stroke. Preserve old drafts and include terrain in new snapshots.
 - WS7 Drag draft props on world axes, rotate on three axes, snap to terrain and stack on draft props. Recheck bounds on commit.

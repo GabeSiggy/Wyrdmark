@@ -1,6 +1,29 @@
 extends RunewickScenery
 ## Isolated replacement for the town floor. Preserve the harbour, water and stairs.
+var meadow:=false
 var grass:={}
+
+func build_field(host:Node3D) -> void:
+	meadow=true
+	root=Node3D.new()
+	host.add_child(root)
+	Scenery.stage(root,Scenery.mood("runewick"))
+	original=MeshInstance3D.new()
+	root.add_child(original)
+	prepare_grid(Rect2())
+	var edge:=Sculpt.new(901)
+	edge.floor_dark=0
+	edge.ground(Rect2(-125,-118,250,218),1,func(_x:float,_z:float):return -.08,
+		func(_x:float,_z:float):return GRASS.darkened(.2),TOWN)
+	Scenery.mountains(edge,Vector3.ZERO,101,34,34,Color("504c46"),Color("b5bab7"))
+	edge.commit(root,0,1.8,false)
+	update_ground({},true)
+
+func local_base(x:float,z:float) -> float:
+	return 0.0 if meadow else town_height(x,z)
+
+func street(x:float,z:float) -> float:
+	return INF if meadow else near_street(x,z)
 var flowers: MeshInstance3D
 var flower_mesh: Mesh
 var original: Node3D
@@ -29,14 +52,17 @@ func _land() -> void:
 	if flowers and flowers.get_child_count()>0:
 		flowers=flowers.get_child(0) as MeshInstance3D
 	if flowers: flower_mesh=flowers.mesh
-	root.add_child(surface)
 	var stairs := GateSizes.of(&"salt_court").way_in
 	stairs.position+=Vector2(BELL.x,BELL.z)
+	prepare_grid(stairs)
+
+func prepare_grid(stairs:Rect2) -> void:
+	root.add_child(surface)
 	for z in range(-38,21):
 		for x in range(-45,46):
 			var a := verts.size()
-			verts.append(Vector3(x,town_height(x,z),z))
-			base.append(Color(_ground_color(x,z),0))
+			verts.append(Vector3(x,local_base(x,z),z))
+			base.append(Color(GRASS.lerp(DIRT,Scenery.blotch(x,z,6)*.7) if meadow else _ground_color(x,z),0))
 			if x==45 or z==20 or stairs.has_point(Vector2(x+.5,z+.5)): continue
 			indices.append_array(PackedInt32Array([a,a+WIDTH+1,a+WIDTH,a,a+1,a+WIDTH+1]))
 
@@ -58,9 +84,9 @@ func update_ground(next:Dictionary,force:=false) -> void:
 				t.basis=t.basis.scaled(Vector3.ONE*maxf(.001,1-faded*1.5))
 			entry[0].set_instance_transform(entry[1],t)
 	move_flowers()
-	original.visible=cells.is_empty()
+	original.visible=cells.is_empty() and not meadow
 	surface.visible=not original.visible
-	if cells.is_empty(): return
+	if original.visible: return
 	var points:=verts.duplicate()
 	var colors:=base.duplicate()
 	var normals:=PackedVector3Array()
@@ -83,7 +109,7 @@ func update_ground(next:Dictionary,force:=false) -> void:
 	var m:=ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
 	surface.mesh=m
-	surface.material_override=(original as MeshInstance3D).mesh.surface_get_material(0)
+	surface.material_override=Sculpt.solid_material(Sculpt.Stuff.LAND,0)
 
 func path_at(x:float,z:float) -> float:
 	var k:=Vector2i(floori(x),floori(z))
@@ -111,7 +137,7 @@ func move_flowers() -> void:
 	flowers.mesh=rebuilt
 
 func elevation(k:Vector2i) -> float:
-	return town_height(k.x,k.y)+float(cells.get(k,Vector2.ZERO).x)
+	return local_base(k.x,k.y)+float(cells.get(k,Vector2.ZERO).x)
 
 func height(x:float,z:float) -> float:
 	var k:=Vector2i(floori(x),floori(z))
@@ -144,7 +170,7 @@ func dab(doc:RefCounted, dst:Dictionary, at:Vector3, radius:float, power:float, 
 		for x in range(ceili(at.x-radius),floori(at.x+radius)+1):
 			var k:=Vector2i(x,z)
 			var weight:=smoothstep(radius,0,Vector2(x-at.x,z-at.z).length())*power
-			if weight<=0 or z>=19 or near_street(x,z)<1.1: continue
+			if weight<=0 or z>=19 or street(x,z)<1.1: continue
 			if doc.conflict(AABB(Vector3(x-1,0,z-1),Vector3(2,1,2)))!="": continue
 			var v:Vector2=before.get(k,Vector2.ZERO)
 			match mode:
