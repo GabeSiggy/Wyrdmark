@@ -126,3 +126,9 @@ godot --path . --windowed --resolution 1440x810 res://tools/creative/workshop.ts
 Append `--verify-builder` after `--autotest=workshop` for a rendered smoke test. It uses separate check files, writes review images and a test photo and prints PASS on success. The developer hook suppresses character creation and normal saves. Never put override.cfg into a game release.
 
 The catalog reads the existing scan folders with matching scenery materials. New assets need the same structure and a Godot import. Keep mesh names and ordering stable across versions because the initial draft format uses the catalog label and part number.
+
+## Twin Courts and combat studies
+
+In Glassmere, save a named copy of your current design first. In Saved Copies load **Twin Courts**. The original 20 m court now has two open side galleries. Move the individual columns, floors, votives and low walls freely. Your existing draft stays active until you choose another layout. Edits stay in the workshop profile under user://creative/ (use Open folder).
+
+Press F7 in build mode outside text fields to open the offline combat study, or open trials/index.html directly. Switch class to reset. Select A or B to change the portrait and effects. Inspect art for both outfits. Watch demo runs a scripted sequence. Reset for manual play. WASD moves, 1–6 casts, Space pauses and R resets. All attacks automatically target the warden. The companion is the keeper. This separate browser study does not load an edited room or save progression.

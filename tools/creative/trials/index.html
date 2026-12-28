@@ -1,0 +1,127 @@
+<!doctype html><meta charset=utf-8><title>Wyrdmark • Glassmere trials</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a1013;color:#e9dfcb;font:16px system-ui}main{width:min(1160px,100%);margin:auto;padding:16px}header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}h1{font:28px Georgia;letter-spacing:2px;margin:8px 0;color:#f1cc90}button{background:#162126;color:#dfd9c9;border:1px solid #445055;padding:10px;cursor:pointer;font:inherit;flex:1}button:hover,.on{border-color:#edc687;color:#fedfa0;background:#312b24}section{display:grid;grid-template-columns:3fr 2fr;gap:12px;margin:14px 0}canvas,img{width:100%;display:block}aside{background:#121b20}p{margin:10px 14px;line-height:1.4}small{color:#acbabb}footer button{position:relative;font-size:14px;min-width:105px}b{color:#e7c58f}i{display:block;font-style:normal;font-size:25px}dialog{background:#111;border:1px solid #a88755;max-width:90vw}dialog img{max-height:84vh;object-fit:contain}dialog::backdrop{background:#000c}@media(max-width:760px){section{display:block}aside img{max-height:200px;object-fit:contain}}
+</style>
+<main><header><h1>GLASSMERE <small> / Class trials</small></h1><small>WASD move · 1–6 cast · R reset · Space pause</small></header>
+<nav id="tabs"></nav>
+<section><canvas width="720" height="450"></canvas><aside><img id="board" alt="Outfit studies and skill art" style="cursor:zoom-in"><p id="brief"></p><nav><button id="look">Outfit A ⇄ B</button><button id="zoom">Inspect art</button></nav></aside></section>
+<footer id="bar"></footer><p id="tip"></p><nav><button id="go">Start trial</button><button id="reset">Reset encounter</button><button id="demo">Watch demo</button></nav>
+<p><small>Protect the keeper and defeat the warden. Attacks aim automatically. Crimson rings lock onto the strike location before impact. Artwork shows intended costumes. Arena figures are tactical stand-ins.</small></p></main>
+<dialog><img alt="Click to close"></dialog>
+<script>
+const $=s=>document.querySelector(s), c=$('canvas').getContext('2d'), keys=new Set()
+const kits=[
+['Veil Reader','#ffd68a','#aa4556','Read the next card. Cup heals, Sun burns, Moon wards. Time the ward before the strike.','♜ Chalice|▣ Sanctuary|◉ Foresee|☀ Sunfall|⌛ Borrow time|♠ Deal','Heal the keeper 26|Block the next hit on both allies for 2s|Expose the warden for 4s|Deal 25 damage|Delay the next swing 1s|Play the displayed card and advance the deck'],
+['Grief Binder','#cc94ff','#e6ac54','Tie pain to the warden. Strike while bound to heal the keeper. Spend your own health for a rescue.','♆ Thorn|⌘ Bind|⛓ Sever|♢ Toll|✦ Moth|♥ Blood gift','Strike for 17|Damage heals the keeper for 5s|End a bond for 42 damage|Interrupt and delay the blow|Drain 20 health into yourself|Trade 15 life for 35 keeper health'],
+['Mist Corsair','#89dfff','#a2b4c9','Throw steel at range. Close with Slipstream, parry a strike, then finish at sword length.','⚔ Cutlass|➤ Slipstream|♢ Riposte|♙ Afterimage|☾ Moon knife|≋ Undertow','Slash for 39 within 115|Dash to sword range and hit for 18|Reflect the next party hit within 1.2s|Draw the next attack to your old position|Throw a knife for 19|Retreat and hit for 26'],
+['Wreck Captain','#76edd2','#de9251','Hook the warden, plant the lantern at your feet and fight inside its glow to amplify your shots.','⚓ Hook|☼ Lantern|◎ Maelstrom|∞ Chain|♜ Broadside|☠ Debt','Pull the warden toward you and deal 12|Place a beacon for 7s. Double damage inside 150|Deal 38 near the beacon|Hold the warden still for 4s|Fire a ranged salvo for 25|Detonate the beacon for 52 within 150']]
+let k=0,b=0,t,p,a,e,cd,fx,card,mark,guard,bond,trap,lamp,lock,decoy,next,aim,auto,run,result,msg,last,turn
+const deck=['Cup','Sun','Moon'],dist=(u,v)=>Math.hypot(u.x-v.x,u.y-v.y),clamp=u=>{u.x=Math.min(680,Math.max(40,u.x));u.y=Math.min(385,Math.max(115,u.y))}
+function select(i){
+ k=i;b=0;$('#board').src=i+'.jpg';$('#brief').textContent=kits[i][3]
+ $('#tabs').innerHTML=kits.map((r,j)=>'<button class="'+(i===j?'on':'')+'" onclick="select('+j+')">'+r[0]+'</button>').join('')
+ $('#bar').replaceChildren()
+ kits[i][4].split('|').forEach((s,j)=>{let el=document.createElement('button');el.innerHTML='<i>'+s.split(' ')[0]+'</i>'+ (j+1)+' · '+s.slice(s.indexOf(' ')+1)+' <b></b>';el.onmouseenter=el.onfocus=()=>hint(j);el.onclick=()=>cast(j);let [x,y,r,dx,dy]=crops[i],icon=el.querySelector('i');icon.textContent='';icon.style.cssText='width:48px;height:48px;margin:0 auto 6px;background:url('+i+'.jpg) -'+((x+j%2*dx)*48/r)+'px -'+((y+Math.floor(j/2)*dy)*48/r)+'px / '+(1536*48/r)+'px auto';$('#bar').append(el)})
+ hint(0);reset()
+}
+function hint(i){$('#tip').textContent=kits[k][5].split('|')[i]}
+function reset(){
+ t=card=mark=guard=bond=trap=turn=0;lamp=aim=decoy=null;run=auto=false;result='';msg='Ready';next=3;last=-1
+ p={x:235,y:250,h:100};a={x:125,y:198,h:100};e={x:535,y:242,h:320};cd=Array(6).fill(0);fx=[];sync()
+}
+function sync(){$('#go').textContent=result?'Play again':run?'Pause':t?'Resume':'Start trial';$('#demo').className=auto?'on':'';$('#look').textContent='Outfit '+(b?'B':'A')+' ⇄'}
+function beam(u,v,color){fx.push({u:{...u},v:{...v},color,end:t+.48})}
+function heal(u,n){u.h=Math.min(100,u.h+n);beam(p,u,'#8affab')}
+function near(){return lamp&&dist(e,lamp)<150}
+function hit(n){n=Math.round(n*(mark>t?1.5:near()?2:1));e.h=Math.max(0,e.h-n);beam(p,e,kits[k][1+b]);if(bond>t)heal(a,Math.ceil(n*.55))}
+function cast(i){
+ if(result||cd[i]>t)return
+ if(!run){run=true;sync()}
+ hint(i);msg=kits[k][4].split('|')[i].split(' ').slice(1).join(' ')
+ let d=dist(e,p)||1,x=(e.x-p.x)/d,y=(e.y-p.y)/d
+ switch(k*6+i){
+ case 0:heal(a,26);break
+ case 1:guard=t+2;break
+ case 2:mark=t+4;break
+ case 3:hit(25);break
+ case 4:next++;aim=null;break
+ case 5:msg+=' · '+deck[card];if(!card)heal(a,15);else if(card===1)hit(30);else guard=t+3;card=(card+1)%3;break
+ case 6:hit(17);break
+ case 7:bond=t+5;break
+ case 8:if(bond<=t){msg='Bind first';return}hit(42);bond=0;break
+ case 9:next+=1.6;aim=null;break
+ case 10:hit(20);heal(p,20);break
+ case 11:if(p.h<=15){msg='Too little life';return}p.h-=15;heal(a,35);break
+ case 12:if(d>115){msg='Move closer';return}hit(39);break
+ case 13:beam(p,e,'#cef');p.x=e.x-x*65;p.y=e.y-y*65;hit(18);break
+ case 14:guard=t+1.2;break
+ case 15:decoy={...p};aim=null;break
+ case 16:hit(19);break
+ case 17:p.x-=x*150;p.y-=y*150;hit(26);break
+ case 18:e.x=p.x+x*84;e.y=p.y+y*84;hit(12);break
+ case 19:lamp={...p,end:t+7};break
+ case 20:case 23:if(!near()){msg='Hook into lantern light';return}if(i===5)lamp=null;hit(i===5?52:38);break
+ case 21:trap=t+4;break
+ case 22:hit(25);break
+ }
+ clamp(p);clamp(e);cd[i]=t+[[4,6,7,1.6,8,2],[1,7,5,8,4,5],[1.4,4,5,7,1,4],[5,8,4,6,1.5,6]][k][i]
+}
+function step(dt){
+ if(!run)return
+ t+=dt
+ if(lamp&&t>lamp.end)lamp=null
+ if(auto&&t>=last+.83){last=t;let seq=[[2,3,5,1,3,0,5,3,4,5,3],[1,0,4,0,2,5,0,3,4],[4,1,0,2,5,4,1,0,3],[1,0,3,4,2,4,5,4]][k];cast(seq[turn++%seq.length])}
+ let dx=+keys.has('d')-keys.has('a'),dy=+keys.has('s')-keys.has('w'),v=180*dt/(Math.hypot(dx,dy)||1)
+ p.x+=dx*v;p.y+=dy*v;clamp(p)
+ if(t>trap&&next-t>1&&dist(e,a)>90){let m=19*dt/dist(e,a);e.x+=(a.x-e.x)*m;e.y+=(a.y-e.y)*m}
+ if(next-t<=1&&!aim){aim={...(decoy||((Math.round(next*10)%2||a.h<p.h-30)?p:a))};decoy=null}
+ if(next<=t){
+ for(let u of [p,a])if(dist(u,aim)<78){if(guard>t){if(k===2)hit(36);msg='Blocked'}else{u.h=Math.max(0,u.h-24);beam(e,u,'#ff7056');msg='Strike landed'}}
+ aim=null;guard=0;next=t+3.1
+ }
+ if(!e.h||!a.h||!p.h){result=e.h?'Oath broken':'Keeper saved';run=false;sync()}
+}
+const crops=[[1053,108,215,240,242,300,760],[1030,105,235,255,259,345,760],[1008,144,235,262,259,300,750],[1062,133,218,239,239,290,780]]
+function ring(u,r,col){c.beginPath();c.arc(u.x,u.y,r,0,7);c.strokeStyle=col;c.stroke();c.fillStyle=col+'22';c.fill()}
+function label(s,x,y,col='#efe4c7',size=16){c.fillStyle=col;c.font=size+'px Georgia';c.textAlign='center';c.fillText(s,x,y)}
+function draw(){
+ let col=kits[k][1+b],img=$('#board'),crop=crops[k]
+ let g=c.createRadialGradient(360,225,10,360,225,400);g.addColorStop(0,'#304849');g.addColorStop(1,'#0a1219');c.fillStyle=g;c.fillRect(0,0,720,450)
+ c.lineWidth=1
+ for(let r of [105,115,186,191,265])ring({x:360,y:244},r,'#786849')
+ for(let i=0;i<48;i++){let w=i*Math.PI/24;ring({x:360+186*Math.cos(w),y:244+186*Math.sin(w)},i%6?2:5,'#a18d64')}
+ c.fillStyle='#10191fee';c.fillRect(0,0,720,69);c.fillRect(0,402,720,48)
+ label(kits[k][0],180,29,col,24);label(['Next card · '+deck[card],bond>t?'Bond active':'Unbound',dist(p,e)<115?'Sword range':'Knife range',near()?'Lantern ×2':'Outside light'][k],180,54)
+ label('Warden strike in '+Math.max(0,next-t).toFixed(1)+' s',540,38,'#ffb39b',20)
+ c.lineWidth=2
+ if(lamp)ring(lamp,150,'#7de7bd')
+ if(aim){ring(aim,78,'#f66950');ring(aim,78*(next-t),'#ffbe90')}
+ if(decoy)ring(decoy,30,col)
+ if(bond>t){c.strokeStyle=col;c.beginPath();c.moveTo(e.x,e.y);c.lineTo(a.x,a.y);c.stroke()}
+ for(let [u,name,color,max] of [[a,'Keeper','#91e5b6',100],[e,'Warden','#ff9279',320],[p,'You',col,100]]){
+ ring(u,28,color)
+ if(u===p&&img.naturalWidth){c.save();c.beginPath();c.arc(u.x,u.y,27,0,7);c.clip();c.drawImage(img,crop[5+b]-137,56,274,274,u.x-27,u.y-27,54,54);c.restore()}
+ else label(u===a?'✦':'♛',u.x,u.y+10,color,32)
+ if(u!==e&&guard>t)ring(u,36,'#ffe19d')
+ if(u===e&&(mark>t||trap>t))ring(u,35,col)
+ c.fillStyle='#111';c.fillRect(u.x-35,u.y-38,70,6);c.fillStyle=color;c.fillRect(u.x-35,u.y-38,70*u.h/max,6);label(name+' '+u.h,u.x,u.y-44)
+ }
+ fx=fx.filter(f=>f.end>t)
+ for(let f of fx){c.globalAlpha=Math.min(1,(f.end-t)*3);c.strokeStyle=f.color;c.lineWidth=4;c.beginPath();c.moveTo(f.u.x,f.u.y);c.lineTo(f.v.x,f.v.y);c.stroke();ring(f.v,12+90*(t+.48-f.end),f.color);c.globalAlpha=1}
+ label(result||(!run&&t?'Paused':msg),360,434,col,24)
+ document.querySelectorAll('#bar button').forEach((el,j)=>{el.querySelector('b').textContent=cd[j]>t?(cd[j]-t).toFixed(1):'';el.style.opacity=cd[j]>t?.55:1})
+}
+$('#go').onclick=()=>{if(result)reset();run=!run;sync()}
+$('#demo').onclick=()=>{reset();auto=run=true;sync()}
+$('#reset').onclick=reset
+$('#look').onclick=()=>{b=1-b;sync()}
+$('#zoom').onclick=$('#board').onclick=()=>{run=false;sync();$('dialog img').src=$('#board').src;$('dialog').showModal()}
+$('dialog').onclick=()=>$('dialog').close()
+onkeydown=ev=>{if($('dialog').open)return;let s=ev.key.toLowerCase();keys.add(s);if(s===' ')ev.preventDefault();if(ev.repeat)return;if(s===' ')$('#go').click();if(s==='r')reset();if(/^[1-6]$/.test(s))cast(+s-1)}
+onkeyup=ev=>keys.delete(ev.key.toLowerCase())
+onblur=()=>{keys.clear();run=false;sync()}
+select(0)
+let prev=0
+function frame(now){step(Math.min(.05,(now-prev)/1000));prev=now;draw();requestAnimationFrame(frame)}
+requestAnimationFrame(frame)
+</script>

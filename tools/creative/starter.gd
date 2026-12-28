@@ -23,7 +23,7 @@ func seed(host:Node,room:bool) -> void:
 		for z in range(-36,19):
 			var bend:=0.0 if room else sin(z*.21)*3
 			var side:=absf(x-bend)
-			var edge:=smoothstep(13,30,side)
+			var edge:=smoothstep(15 if room else 13,30,side)
 			var far:=smoothstep(22,36,-z)
 			var fade:=smoothstep(44,38,absf(x))*smoothstep(-37,-33,z)*smoothstep(19,15,z)
 			var h:=maxf(edge,far)*(4+2*cos(z*.31+x*.17)+2*sin(x*.42))*fade
@@ -46,6 +46,13 @@ func seed(host:Node,room:bool) -> void:
 		put("Thorn arch",0,2,0,1.15,.24)
 		put("Oath tree",0,-25,180,1.2)
 		put("Steps / Stone",0,-15,0,1,.24)
+		# Leave the centre clear for construction. Two side courts frame the sightline.
+		for flank in [-1, 1]:
+			for z in [-10, -6]:
+				put("Floor / Stone", flank*12, z)
+				put("Column / Bronze", flank*13, z, 0, 0.85, 0.24)
+			put("Low wall / Stone", flank*14, -8, 90)
+			put("Votive bowl", flank*12, -8, 0, 1, 0.24)
 	else:
 		put("Thorn arch",0,-15,0,1.3)
 		put("Crown pier",-5,-3)
@@ -56,7 +63,7 @@ func seed(host:Node,room:bool) -> void:
 	for i in 86:
 		var z:=rng.randf_range(-30,13)
 		var side:=1 if i%2 else -1
-		var x:=side*rng.randf_range(13 if room else 6,33)
+		var x:=side*rng.randf_range(16 if room else 6,33)
 		if not room: x+=sin(z*.21)*3
 		put(["Copper birch","Gold birch","Autumn oak","Bare tree","Tall pine"][i%5],x,z,rng.randf_range(0,360),rng.randf_range(.84,1.72))
 	for i in 34:

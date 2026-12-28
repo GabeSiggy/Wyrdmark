@@ -94,6 +94,7 @@ static func build(key: String, parent: Node) -> MeshInstance3D:
 	if key in FX:
 		return effect(key,parent)
 	var s := Sculpt.new(73)
+	s.crown_contrast = key in GROUPS["Trees"]
 	match key:
 		"Round house": CourtProps.round_house(s, O, 0)
 		"Watch tower": CourtProps.round_tower(s, O, 10, 2, ICE)

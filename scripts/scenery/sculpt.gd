@@ -132,7 +132,9 @@ func vary(c: Color, amount: float = -1.0) -> Color:
 
 # ------------------------------------------------------------ faces
 
-## The buffer for a colour: its alpha may name a material (2 + Stuff).
+## Opt-in for Forge trees. Keep authored alpha and wind weights.
+var crown_contrast := false
+
 ## Expand a baked tree into the current batch so mesh(), commit() and Forge agree.
 func tree(model: ArrayMesh, at: Vector3, height: float, bark: Color, leaf: Color, spread: float = 1.0) -> void:
 	var size := height / model.get_aabb().size.y
@@ -152,6 +154,11 @@ func tree(model: ArrayMesh, at: Vector3, height: float, bark: Color, leaf: Color
 		for j in points.size():
 			normals[j] = (normal_basis*normals[j]).normalized()
 			colors[j] = Color(bark, 0.0) if surface == 0 else Color(leaf.lightened(.06*sin(float(j >> 2))), colors[j].a)
+			if crown_contrast and surface == 1:
+				var relative_height := (points[j].y - pose.origin.y) / height
+				var tone := smoothstep(0.38, 0.96, relative_height)
+				var tint := leaf.darkened(0.21).lerp(leaf.lightened(0.13), tone)
+				colors[j] = Color(tint.lightened(0.04 * sin(float(j >> 2))), colors[j].a)
 		for i in arrays[Mesh.ARRAY_INDEX]:
 			buf.points.append(points[i])
 			buf.normals.append(normals[i])
@@ -161,6 +168,7 @@ func tree(model: ArrayMesh, at: Vector3, height: float, bark: Color, leaf: Color
 	layer = previous
 
 
+## The buffer for a colour: its alpha may name a material (2 + Stuff).
 func _bucket(color: Color) -> Buffer:
 	if layer != Layer.SOLID:
 		return _buffers[layer]

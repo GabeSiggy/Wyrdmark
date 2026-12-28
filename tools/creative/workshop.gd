@@ -124,6 +124,18 @@ func _ready() -> void:
 		if not FileAccess.file_exists(folder+"copy_Starter.cfg"):
 			layout.write(folder+"copy_Starter.cfg")
 			refresh()
+	if forge.world == 1 and not FileAccess.file_exists(folder + "copy_Twin Courts.cfg"):
+		var active_layout := layout
+		layout = Layout.new()
+		layout.field = active_layout.field
+		layout.zones = active_layout.zones.duplicate()
+		preload("starter.gd").new().seed(self, true)
+		if layout.write(folder + "copy_Twin Courts.cfg"):
+			refresh()
+		else:
+			notify("Could not save Twin Courts.", RED)
+		layout = active_layout
+		ground.update_ground(layout.land, true)
 	last_revision = revision()
 	redraw()
 	if forge.world==1:
@@ -675,6 +687,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			size_factor=clampf(size_factor*(1.1 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 1/1.1),.08,8)
 			if land_tools.locked: ghost.basis=land_tools.basis()
 	if not event is InputEventKey or not event.pressed or event.echo or filter.has_focus() or copy_name.has_focus():
+		return
+	if event.keycode == KEY_F7:
+		var path := ProjectSettings.globalize_path("res://tools/creative/trials/index.html")
+		if OS.shell_open(path) != OK:
+			msg.text = "Open tools/creative/trials/index.html in your browser."
 		return
 	if event.keycode==KEY_F8:
 		studio.photo()
