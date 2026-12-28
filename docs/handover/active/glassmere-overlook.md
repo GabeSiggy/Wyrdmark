@@ -15,6 +15,12 @@ The old 2.83 million hub count in #105 is outdated. A later local parallax run r
 
 The four nine-second pairs show gallery versus near and near versus far, first in amber, then fog. Fixed camera paths at 24 fps. The footage is a visual comparison, not a recording of achieved frame rate. The first approach starts beneath the thorn arch. The camera crosses the terrace, strafes 10 m, looks down, then turns and returns. The rapid rail motion and slower roof motion carry most of the depth. The farther ring recedes more in fog. Keep the near version as the initial setting for legibility. Decorative silhouettes, repeated roofs and the hard lower ridge edges need art review before production. M hides the valley mist only. Global weather still applies.
 
+## Paired follow-up
+
+The owner's combined view is now the F6 default. Press 3 to restore both rings. The near center is 12° left, 200 m out, with −24° yaw and −19° roll. The far center is 13° right, 400 m out and slightly higher. Distances are horizontal from the central rail position. The different breaks are achieved by turning shared geometry. Q and E turn the near ring, and the arrows change only its scale and distance. The first test was too tightly spaced, making the two inner rims appear joined. The second version separates them through the arch. [Amber hour](../../../tools/creative/overlook-media/both.jpg)
+
+The two-ring valley inventory is 30,138 triangles and seven mesh nodes, with no extra lights. The following measurements cover the earlier single-ring modes only. Use --both-only with --verify-overlook to measure or film just the pair.
+
 ## Measurements
 
 Godot 4.8 stable Forward+, RTX 4070, 1280 × 720, vertical FOV 62°, 1500 m far clip, project quality defaults, VSync disabled. One isolated 188-piece Glassmere starter. For each configuration, warm up for 45 draws then sample 270 frame-post-draw intervals on the same nine-second path. Median draw calls and primitives are Godot frame counters across passes. Frame intervals include CPU scheduling. Small timing differences are within the noise of a single run.

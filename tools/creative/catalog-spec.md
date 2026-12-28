@@ -19,4 +19,5 @@
 ## Glassmere overlook experiment (PR 105)
 - WS13 F6 in Glassmere build mode enters an off-by-default, temporary raised gallery. Esc or F6 restores the prior camera and interface. No layout, preset, light, global sky or hub edits. Keep an autumn valley of roofs half hidden by cloud instead of introducing another water dungeon.
 - WS14 Compare the same path and gallery with no vista, an 80 m broken stone ring at 200 m and a 160 m ring at 400 m. Include an approach, 10 m lateral move, downward look and reverse. Preserve the 1500 m camera clip. F5 and live player jumps are independent of this camera study.
+- WS16 Compare both sizes together on separate sightlines. Turn the near stones independently. Preserve all single-ring modes and never serialize the preview into a draft.
 - WS15 Use isolated checks for both Amber hour and Marsh fog, collect warmed render timings separately from frame capture, and verify saved layouts on exit and reload.

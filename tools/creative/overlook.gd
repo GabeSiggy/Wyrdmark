@@ -6,7 +6,9 @@ var camera := Camera3D.new()
 var caption := Label.new()
 var valley := Node3D.new()
 var ring := Node3D.new()
-var mode := 1
+var far_ring: Node3D
+var turn := -24.0
+var mode := 3
 var elapsed := 0.0
 var playing := true
 var mist := Node3D.new()
@@ -26,32 +28,47 @@ func _ready() -> void:
 	_roofs()
 	valley.add_child(ring)
 	_stones(ring)
+	far_ring = ring.duplicate() as Node3D
+	valley.add_child(far_ring)
+	far_ring.position = Vector3(0,45,-400).rotated(Vector3.UP,deg_to_rad(-13))
+	far_ring.scale = Vector3.ONE*2
 	var overlay := CanvasLayer.new()
 	add_child(overlay)
 	overlay.add_child(caption)
 	caption.position = Vector2(22,18)
 	caption.add_theme_color_override("font_outline_color",Color.BLACK)
 	caption.add_theme_constant_override("outline_size",6)
-	select(1)
+	select(3)
 	seek(0)
 
 func select(index: int) -> void:
 	mode = index
+	turn = -24.0
 	valley.visible = mode != 0
 	size_m = 160 if index == 2 else 80
 	distance_m = 400 if index == 2 else 200
 	_adjust()
 
 func _adjust() -> void:
+	far_ring.visible = mode == 3
+	ring.rotation_degrees = Vector3(0,turn,-19) if mode == 3 else Vector3.ZERO
 	if mode:
 		ring.position = Vector3(0,1.7+.053*distance_m,-distance_m)
+		if mode == 3:
+			ring.position = ring.position.rotated(Vector3.UP,deg_to_rad(12))
 		ring.scale = Vector3.ONE*(size_m/80)
-	caption.text = "GLASSMERE    /    %s\n0 Gallery    1 Near    2 Far    Space Pause    R Replay    Esc Back" % ("Gallery only" if not mode else "%d m at %d m" % [size_m,distance_m])
+	caption.text = "GLASSMERE    /    %s\n0 Gallery    1 Near    2 Far    3 Both    Space Pause    R Replay    Esc Back" % ("Gallery only" if not mode else "%d m at %d m" % [size_m,distance_m])
 	caption.text += "\n← → Distance    ↑ ↓ Size    M Mist    WASD Move    Drag to look    H Hide help"
 
+	if mode == 3:
+		caption.text += "\nQ / E   Turn near ring (%d°)     Far ring fixed at 160 m / 400 m" % turn
+
 func control(key: Key) -> void:
-	if key in [KEY_0, KEY_1, KEY_2]:
+	if key in [KEY_0, KEY_1, KEY_2, KEY_3]:
 		select(key-KEY_0)
+	elif mode == 3 and key in [KEY_Q,KEY_E]:
+		turn = clampf(turn + (5 if key == KEY_E else -5),-74,66)
+		_adjust()
 	elif key == KEY_H:
 		caption.visible = not caption.visible
 	elif key == KEY_M:

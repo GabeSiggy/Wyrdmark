@@ -15,6 +15,14 @@ func run(w) -> void:
 	w._input(key)
 	var view = w.overlook
 	view.set_process(false)
+	view.control(KEY_Q)
+	if view.mode != 3 or not view.far_ring.visible or view.turn != -29:
+		get_tree().quit(7)
+		return
+	view.control(KEY_1)
+	if view.far_ring.visible or not view.ring.rotation.is_zero_approx():
+		get_tree().quit(8)
+		return
 	view.control(KEY_SPACE)
 	view.control(KEY_UP)
 	view.control(KEY_RIGHT)
@@ -34,7 +42,7 @@ func run(w) -> void:
 	if capture or quick: DirAccess.make_dir_recursive_absolute(dir)
 	for mood in [1,2]:
 		w.forge.weather(mood)
-		for setting in 3:
+		for setting in ([3] if "--both-only" in OS.get_cmdline_user_args() else [0,1,2,3]):
 			view.select(setting)
 			for i in (8 if quick else 45):
 				view.seek(3.5)
