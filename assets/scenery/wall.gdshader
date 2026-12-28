@@ -20,6 +20,8 @@ uniform float damp = 0.5;
 uniform float wet = 0.0;
 instance uniform vec4 place = vec4(0.0, 0.0, 4.0, 4.0);
 instance uniform vec4 colour = vec4(1.0);
+#include "res://assets/scenery/sluice.gdshaderinc"
+instance uniform vec4 sluice_fault = vec4(0.0);
 varying vec2 at;
 varying vec3 world_pos;
 
@@ -51,6 +53,11 @@ void fragment() {
 	float rough = o.g;
 	float depth = bump;
 	weather(c, rough, depth, grain, world_pos, 0.0, low, slow, wet, damp, moss, 0.0);
+	if (sluice_fault.w > 0.0) {
+		vec3 glow;
+		sluice_surface(world_pos, sluice_fault, slow, low, grain, c, rough, glow);
+		EMISSION = glow;
+	}
 	ALBEDO = c;
 	ROUGHNESS = rough;
 	SPECULAR = 0.45;

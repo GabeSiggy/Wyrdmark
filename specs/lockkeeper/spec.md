@@ -23,3 +23,7 @@ The owner wants a left-to-right sweep and the overhead slam. "Up and over" means
 
 ## LK6 • Sideways slice
 Gabriel wants Senan to turn the key sideways when slicing. Keep the vertical strike unchanged. [Guess] Roll a quarter turn during the gallery wind-up, teeth leading by default. The --reverse-edge flag trials teeth trailing. Track rail clearance at the lowest metal collar, check both orientations in motion, return to a normal grip after follow-through. The pending direction choice is reversible.
+
+## LK7 • The drowned masonry
+Gabriel chose cursed ruins with faintly luminous veins and seaweed. Break up the large walls with branching cracks. Review the full room from the entrance, gallery, wheels and floor with either side flooded. Preserve Senan's silhouette, attack warnings, switches, rail, access and timing.
+[Guess] Try muted sea glass in the fissures, long kelp below the outfalls, shell colonies and salt at the former flood line. Leave the centre of the pipe wall quiet behind the boss. Trial only until reviewed.

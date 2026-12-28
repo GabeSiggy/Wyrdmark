@@ -57,12 +57,14 @@ func build() -> void:
 		h.build(k)
 		b.halves.append(h)
 	k.commit()
+	if trial:
+		preload("res://scripts/dungeon/salt_court/sluice_weathering.gd").new().build(self)
 	b.fill_hall()
 
 
 func _walls(k: LayoutKit) -> void:
 	for side: float in [-1.0, 1.0]:
-		k.wall(Vector3(side * 22.4, 0, -18.4), Vector3(side * 22.4, 0, 18.4), HIGH, 0.8, 1 if side > 0.0 else 1)
+		k.wall(Vector3(side * 22.4, 0, -18.4), Vector3(side * 22.4, 0, 18.4), HIGH, 0.8, 2 if trial and side < 0.0 else 1)
 		k.wall(Vector3(side * DOOR * 0.5, 0, 18.4), Vector3(side * 22.4, 0, 18.4), HIGH)
 		for z: float in [-17.0, -3.5, 10.0, 17.0]:
 			slot("sluice_pillar", Vector3(side * 21.4, 0, z), side * 90.0, func() -> void: Props.pillar(k.s, Vector3(side * 21.4, 0, z), HIGH - 1.0, 0.7, LayoutKit.STONE))
