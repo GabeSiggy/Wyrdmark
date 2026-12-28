@@ -135,14 +135,15 @@ Press F7 in build mode outside text fields to open the offline combat study, or 
 
 ## Glassmere overlook • F6
 
-In Glassmere build mode, put down any held prop, close the library and press **F6**. A nine-second camera tour starts with both rings above the valley. Set the weather before entering. Amber hour and Marsh fog are the two reference looks.
+In Glassmere build mode, put down any held prop, close the library and press **F6**. A nine-second camera tour starts with both rings lined up like a portal above the valley. Set the weather before entering. Amber hour and Marsh fog are the two reference looks.
 
 | Key | Action |
 |---|---|
 | 0 / 1 / 2 | Gallery only / 80 m at 200 m / 160 m at 400 m |
 | Left / Right | Move the ring 20 m nearer or farther, from 160 to 600 m |
-| 3 | Both rings. The arrows adjust the near one. The 160 m ring stays fixed at 400 m. |
-| Q / E | Turn the near ring in 5° steps in paired mode. Press 3 to reset. |
+| 4 | Portal view. The 130 m near ring frames the 160 m far ring on the same sightline. Press Down five times for the original 80 m near ring. |
+| 3 | Side-by-side rings. The arrows adjust the near one. The 160 m ring stays fixed at 400 m. |
+| Q / E | Turn the near ring in 5° steps in either two-ring view. Press 3 or 4 to reset that view. |
 | Down / Up | Change its nominal diameter by 10 m, from 40 to 200 m |
 | M | Toggle the low cloud around the roofs |
 | WASD / left drag | Pause and move on the gallery / look around |

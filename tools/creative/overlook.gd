@@ -30,7 +30,6 @@ func _ready() -> void:
 	_stones(ring)
 	far_ring = ring.duplicate() as Node3D
 	valley.add_child(far_ring)
-	far_ring.position = Vector3(0,45,-400).rotated(Vector3.UP,deg_to_rad(-13))
 	far_ring.scale = Vector3.ONE*2
 	var overlay := CanvasLayer.new()
 	add_child(overlay)
@@ -38,35 +37,43 @@ func _ready() -> void:
 	caption.position = Vector2(22,18)
 	caption.add_theme_color_override("font_outline_color",Color.BLACK)
 	caption.add_theme_constant_override("outline_size",6)
-	select(3)
+	select(4)
 	seek(0)
 
 func select(index: int) -> void:
 	mode = index
-	turn = -24.0
+	turn = 9.0 if mode == 4 else -24.0
 	valley.visible = mode != 0
-	size_m = 160 if index == 2 else 80
+	size_m = 130 if index == 4 else (160 if index == 2 else 80)
 	distance_m = 400 if index == 2 else 200
 	_adjust()
 
 func _adjust() -> void:
-	far_ring.visible = mode == 3
+	far_ring.visible = mode >= 3
+	far_ring.position = Vector3(0,45,-400).rotated(Vector3.UP,deg_to_rad(-13))
 	ring.rotation_degrees = Vector3(0,turn,-19) if mode == 3 else Vector3.ZERO
 	if mode:
 		ring.position = Vector3(0,1.7+.053*distance_m,-distance_m)
-		if mode == 3:
+		if mode == 4:
+			# Both centers lie on the same ray from the eye at the rail.
+			var eye := Vector3.UP*1.72
+			var ray := Vector3(0,.094,-1)
+			ring.position = eye + ray*distance_m
+			far_ring.position = eye + ray*400
+			ring.rotation_degrees = Vector3(0,turn,-33)
+		elif mode == 3:
 			ring.position = ring.position.rotated(Vector3.UP,deg_to_rad(12))
 		ring.scale = Vector3.ONE*(size_m/80)
-	caption.text = "GLASSMERE    /    %s\n0 Gallery    1 Near    2 Far    3 Both    Space Pause    R Replay    Esc Back" % ("Gallery only" if not mode else "%d m at %d m" % [size_m,distance_m])
+	caption.text = "GLASSMERE    /    %s\n0 Gallery    1 Near    2 Far    3 Pair    4 Portal    Space Pause    R Replay    Esc Back" % ("Gallery only" if not mode else "%d m at %d m" % [size_m,distance_m])
 	caption.text += "\n← → Distance    ↑ ↓ Size    M Mist    WASD Move    Drag to look    H Hide help"
 
-	if mode == 3:
+	if mode >= 3:
 		caption.text += "\nQ / E   Turn near ring (%d°)     Far ring fixed at 160 m / 400 m" % turn
 
 func control(key: Key) -> void:
-	if key in [KEY_0, KEY_1, KEY_2, KEY_3]:
+	if key in [KEY_0, KEY_1, KEY_2, KEY_3, KEY_4]:
 		select(key-KEY_0)
-	elif mode == 3 and key in [KEY_Q,KEY_E]:
+	elif mode >= 3 and key in [KEY_Q,KEY_E]:
 		turn = clampf(turn + (5 if key == KEY_E else -5),-74,66)
 		_adjust()
 	elif key == KEY_H:
