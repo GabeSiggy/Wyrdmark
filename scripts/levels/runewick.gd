@@ -103,7 +103,8 @@ func _build_ground() -> void:
 	# Low stone walls around the town edge (north, east, west).
 	Scenery.block(self, Vector3(90, 4.0, 1), Vector3(0, 2.0, -38))
 	Scenery.block(self, Vector3(1, 4.0, 60), Vector3(45, 2.0, -8))
-	Scenery.block(self, Vector3(1, 4.0, 60), Vector3(-45, 2.0, -8))
+	Scenery.block(self, Vector3(1, 4.0, 34), Vector3(-45, 2.0, -21))
+	Scenery.block(self, Vector3(1, 4.0, 18), Vector3(-45, 2.0, 13))
 
 
 func _build_harbour() -> void:
@@ -120,7 +121,7 @@ func _build_square() -> void:
 	_area_name("OATHTREE GREEN", Vector3(0, 6.6, 3.0), 64)
 	# A signpost naming every place, facing the quay.
 	Scenery.block_round(self, 0.12, 3.2, Vector3(4, 0, 7))
-	Greybox.label(self, "North: The Crossings\nEast: Market Row\nWest: Enchanter's Workshop\nNorth-west: Dummy Yard\nNorth-east: Class Stones", Vector3(4, 3.9, 7.2), 30)
+	Greybox.label(self, "North: The Crossings\nEast: Market Row\nWest: Salt Court Pass and Enchanter's Workshop\nNorth-west: Dummy Yard\nNorth-east: Class Stones", Vector3(4, 3.9, 7.2), 30)
 	# Benches to rest on (C works anywhere; these just look the part).
 	for p: Vector3 in [Vector3(-6, 0, 6), Vector3(6, 0, -6), Vector3(-6, 0, -6)]:
 		Scenery.block(self, Vector3(2.4, 0.5, 0.7), p + Vector3(0, 0.25, 0))
@@ -142,7 +143,7 @@ func _build_houses() -> void:
 			Scenery.block_round(self, room[1], room[2], (h[0] as Vector3) + (room[0] as Vector3).rotated(Vector3.UP, deg_to_rad(h[1])))
 
 
-## One entrance for each dungeon (H5, H26): the Salt Court's bell ends the street (H30), Wispmire's ferry
+## One entrance for each dungeon (H5, H26): the Salt Court's bell ends the west pass (H32), Wispmire's ferry
 ## lies on its pond to the right, and the way to Cairnmoor is on the left.
 func _build_crossings() -> void:
 	_area_name("THE CROSSINGS", Vector3(-6.2, 5.4, -21.5), 48)

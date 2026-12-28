@@ -320,6 +320,21 @@ func run() -> void:
 	await shot("hub_dummy_yard")
 
 	# The Crossings: one entrance for each dungeon (H26), and a portal with no scene stays closed (H6).
+	var road = preload("res://scripts/scenery/hawmoor_roads.gd").ROUTE
+	var space := p.get_world_3d().direct_space_state
+	for i in range(1, road.size()):
+		var a: Vector3 = road[i-1]
+		var b: Vector3 = road[i]
+		if i == road.size()-1:
+			b.z += 3.6
+		var clear := true
+		for offset in [-.55,0,.55]:
+			var eye := Vector3.UP + (b-a).normalized().cross(Vector3.UP)*float(offset)
+			clear = clear and space.intersect_ray(PhysicsRayQueryParameters3D.create(a+eye,b+eye,EnemyBase.LAYER_WORLD)).is_empty()
+		for j in 11:
+			var at := a.lerp(b,j*.1)
+			clear = clear and not space.intersect_ray(PhysicsRayQueryParameters3D.create(at+Vector3.UP*.35,at-Vector3.UP*.25,EnemyBase.LAYER_WORLD)).is_empty()
+		check(clear, "H32 clear pass and ground on section %d" % i)
 	var bell: DungeonGate = null
 	var ferry: DungeonGate = null
 	for n in find("DungeonGate"):

@@ -125,3 +125,6 @@ The workshop is the station the gearing spec's salvage and enchant rules (R5, R6
 - [ ] Gold comes only from selling to vendors for now. Should bosses drop gold too?
 - [x] Enchants change combat numbers since 2026-12-26 (gearing spec R20).
 - [x] Should the Training Yard's class stones move into Hawmoor? Yes (Gabriel, 2026-12-25).
+
+## H32 • Roads from Hawmoor
+The owner moved the Salt Court approach west. This supersedes the north-street location in H30. Walk west past the workshop, through the opening and along a winding pass to the single Drowned Bell. The sleeping whale should be visible from the gateway. Keep the last three metres of stair approach open. The ferry remains on the north-east water, with the distant marsh in view. Cairnmoor and the legacy Barrow retain their destinations. Preserve the existing travel prompts and difficulty rules. Check routes at eye level and sweep the path against collision.

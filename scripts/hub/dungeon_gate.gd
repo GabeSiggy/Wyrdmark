@@ -124,6 +124,8 @@ func _ferry_bank(pond: Rect2) -> void:
 		var p := pond.get_center() + rim * rng.randf_range(0.96, 1.05)
 		if absf(p.x) < sizes.boards.x * 0.5 + 0.92 and p.y > 0.0:
 			continue
+		if p.y < pond.get_center().y and absf(p.x - pond.get_center().x) < 4.5:
+			continue
 		# Leave the hull ends room to rock.
 		if p.y < -0.4 and p.y > -3.65:
 			continue
@@ -143,7 +145,7 @@ func _around_ferry() -> void:
 	var middle := pond.get_center()
 	if _lamps.is_empty():
 		_lamps.append(Scenery.lamp(self, Vector3(middle.x, 2.6, middle.y), CALM[dungeon_id], 2.6, 7.8))
-	var water := Scenery.sea(self, Vector3(middle.x, -0.12, middle.y), pond.size + Vector2(1.6, 1.6), Color("091813"), Color("18352b"), false)
+	var water := Scenery.sea(self, Vector3(middle.x, -0.12, middle.y - 29), pond.size + Vector2(52, 59.6), Color("091813"), Color("18352b"), false)
 	var skin := water.material_override as ShaderMaterial
 	skin.set_shader_parameter("ripple", 0.28)
 	skin.set_shader_parameter("foam_amount", 0.0)

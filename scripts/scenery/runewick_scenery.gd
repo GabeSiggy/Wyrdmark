@@ -11,13 +11,14 @@ const SAIL := Color(0.34, 0.24, 0.17)
 
 ## Streets as x,z rectangles; the layout matches the boxes in runewick.gd.
 const STREETS: Array[Rect2] = [
-	Rect2(-11, -11, 22, 22), Rect2(-3, -28, 6, 18), Rect2(9, -2.5, 16, 5), Rect2(-25, -2.5, 16, 5),
+	Rect2(-11, -11, 22, 22), Rect2(-3, -28, 6, 18), Rect2(9, -2.5, 16, 5), Rect2(-45, -2.5, 36, 5),
 	Rect2(-3, 10, 6, 10), Rect2(4, -16, 18, 6)]
 ## Fairy hills in the woods behind the town: where, how wide, and the light in the door.
 const HILLS: Array = [[Vector3(-33, 6, -66), 14.0, Color(0.45, 1.0, 0.62)], [Vector3(35, 7, -70), 15.0, Color(0.72, 0.45, 1.0)], [Vector3(3, 10, -92), 15.0, Color(0.4, 0.8, 1.0)]]
 ## The Crossings: the paved place in front of the dungeon entrances, and where each one stands.
 const CROSSINGS := Rect2(-13, -28.5, 19, 8.5)
-const BELL := Vector3(0, 0, -31.5)
+const Roads = preload("res://scripts/scenery/hawmoor_roads.gd")
+const BELL := Roads.BELL
 const FERRY := Vector3(11.2, 0, -29.2)
 const MOOR := Vector3(-9.2, 0, -28.6)
 const MOOR_STONES: Array[Vector3] = [Vector3(-13.4, 0, -25.6), Vector3(-13.0, 0, -29.6), Vector3(-10.6, 0, -32.6), Vector3(-7.0, 0, -32.8), Vector3(-5.6, 0, -29.8)]
@@ -36,6 +37,7 @@ func build(level: Node3D, houses: Array) -> void:
 	level.add_child(root)
 	Scenery.stage(root, Scenery.mood("runewick"))
 	_land()
+	Roads.ground(root)
 	_streets()
 	_square()
 	_houses(houses)
@@ -51,6 +53,11 @@ func build(level: Node3D, houses: Array) -> void:
 
 static func near_street(x: float, z: float) -> float:
 	var best := 100.0
+	if z < -32 and absf(x-FERRY.x)<5:
+		return 0.0
+	if x > 1 and x < 13 and z < -14 and z > -24:
+		var t:=sqrt(clampf((-z-16)/6.6,0,1))
+		best = maxf(0,absf(x-2-9.2*sin(t*PI*.5))-1.3)
 	for r in STREETS:
 		best = minf(best, _outside(r, x, z))
 	best = minf(best, _outside(DUMMY_YARD, x, z))
@@ -71,6 +78,8 @@ static func _pond_edge(x: float, z: float) -> float:
 
 ## Hawmoor's ground is flat, except for the pond.
 static func town_height(x: float, z: float) -> float:
+	if z < -30 and absf(x-FERRY.x)<5:
+		return minf(-smoothstep(-30,-34,z)*smoothstep(5,3,absf(x-FERRY.x)), -1.1*smoothstep(0.4,-1.8,_pond_edge(x,z)))
 	return -1.1 * smoothstep(0.4, -1.8, _pond_edge(x, z))
 
 
@@ -86,6 +95,10 @@ static func land_height(x: float, z: float) -> float:
 	if absf(x) > 45.0:
 		var shore := smoothstep(20.0 + (absf(x) - 45.0) * 0.5, 44.0 + (absf(x) - 45.0) * 0.55, z)
 		h = lerpf(h, -3.5, shore)
+	if x < -44 and z > -59:
+		h = lerpf(h, -.65, smoothstep(-166,-151,x)*smoothstep(-59,-40,z)*smoothstep(40,20,z))
+	if z < -35:
+		h = lerpf(h,-1.2,smoothstep(-93,-74,z)*smoothstep(8+(-z-38)*.35,3,absf(x-FERRY.x)))
 	return h
 
 
@@ -100,9 +113,7 @@ func _land() -> void:
 	s = Sculpt.new(11)
 	s.floor_dark = 0.0
 	# The town's floor is flat (it matches the collision); hills start outside the wall.
-	var stairs := GateSizes.of(&"salt_court").way_in
-	stairs.position += Vector2(BELL.x, BELL.z)
-	s.ground(TOWN, 1.5, town_height, _ground_color, stairs)
+	s.ground(TOWN, 1.5, town_height, _ground_color)
 	s.commit(root)
 	s = Sculpt.new(12)
 	s.floor_dark = 0.0
@@ -396,7 +407,7 @@ func _harbour() -> void:
 func _edges() -> void:
 	s = Sculpt.new(23)
 	var wall := Color(0.46, 0.46, 0.47)
-	for w: Array in [[Vector3(-45, 0, -37.45), Vector3(45, 0, -37.45), Vector3(0, 0, 1)], [Vector3(44.45, 0, -38), Vector3(44.45, 0, 20), Vector3(-1, 0, 0)], [Vector3(-44.45, 0, -38), Vector3(-44.45, 0, 20), Vector3(1, 0, 0)]]:
+	for w: Array in [[Vector3(-45, 0, -37.45), Vector3(6, 0, -37.45), Vector3(0, 0, 1)], [Vector3(16, 0, -37.45), Vector3(45, 0, -37.45), Vector3(0, 0, 1)], [Vector3(44.45, 0, -38), Vector3(44.45, 0, 20), Vector3(-1, 0, 0)], [Vector3(-44.45, 0, -38), Vector3(-44.45, 0, -4), Vector3(1, 0, 0)], [Vector3(-44.45, 0, 4), Vector3(-44.45, 0, 20), Vector3(1, 0, 0)]]:
 		var a: Vector3 = w[0]
 		var b: Vector3 = w[1]
 		var n: Vector3 = w[2]
@@ -409,7 +420,7 @@ func _edges() -> void:
 		for i in int(length / 9.0):
 			Props.bush(s, a.lerp(b, (i + s.rng.randf()) * 9.0 / length) + n * 1.1, s.rng.randf_range(0.6, 1.0), Color(0.27, 0.38, 0.2))
 	# Birches and rowans inside the wall, out of the way of streets and houses.
-	for p: Vector3 in [Vector3(-40, 0, 3), Vector3(-38, 0, -6), Vector3(40, 0, 4), Vector3(37, 0, -26), Vector3(-20, 0, -34), Vector3(14, 0, -34.5), Vector3(41, 0, -33), Vector3(-41, 0, 17), Vector3(20.5, 0, 14.5), Vector3(-20.5, 0, 14.5), Vector3(-24, 0, 6), Vector3(33, 0, 2.5), Vector3(-13, 0, -31.5), Vector3(28, 0, -21)]:
+	for p: Vector3 in [Vector3(-40, 0, 3), Vector3(-38, 0, -6), Vector3(40, 0, 4), Vector3(37, 0, -26), Vector3(-20, 0, -34), Vector3(17, 0, -34.5), Vector3(41, 0, -33), Vector3(-41, 0, 17), Vector3(20.5, 0, 14.5), Vector3(-20.5, 0, 14.5), Vector3(-24, 0, 6), Vector3(33, 0, 2.5), Vector3(-13, 0, -31.5), Vector3(28, 0, -21)]:
 		Props.birch(s, p, s.rng.randf_range(6.0, 8.5), [Color(0.78, 0.56, 0.2), Color(0.62, 0.6, 0.24), Color(0.8, 0.42, 0.18)][s.rng.randi_range(0, 2)])
 		Scenery.block_round(root, 0.35, 3.0, p)
 		Props.rocks(s, p + Vector3(0.7, 0, 0.4), 0.35, 2)
@@ -424,6 +435,8 @@ func _edges() -> void:
 	for i in 1700:
 		var x := rng.randf_range(-125, 125)
 		var z := rng.randf_range(-125, 26)
+		if x < -44 and z > -49:
+			continue
 		if (absf(x) < 49.0 and z > -43.0) or Scenery.blotch(x, z, 15.0) < 0.42:
 			continue
 		var h := land_height(x, z)
@@ -447,7 +460,7 @@ static func _hides_a_hill(x: float, z: float) -> bool:
 func _far_away() -> void:
 	s = Sculpt.new(25)
 	s.floor_dark = 0.0
-	Scenery.mountains(s, Vector3(0, 0, -20), 230.0, 95.0, 17, Color(0.3, 0.3, 0.42), Color(0.78, 0.72, 0.8), 160.0, 380.0, Color(0.2, 0.25, 0.24))
+	Scenery.mountains(s, Vector3(0, 0, -20), 230.0, 95.0, 17, Color(0.3, 0.3, 0.42), Color(0.78, 0.72, 0.8), 214.0, 380.0, Color(0.2, 0.25, 0.24))
 	for hill: Array in HILLS:
 		var at: Vector3 = hill[0]
 		CourtProps.hollow_hill(s, at, -at.x * 0.35, hill[1], hill[2])

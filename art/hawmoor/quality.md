@@ -1,3 +1,18 @@
+# Hawmoor approaches in Godot 4.8
+
+From the square follow the west street past the workshop. At the wall opening the eye and spray of the existing sleeper island line up between the banks. Follow the alternating lamps around the bend to the bell. The test samples the ground and checks three parallel lines along each section. At the north road take the branching stones towards the ferry. Its water continues beyond the wall into a band of moving lights and mist.
+
+These are player-height captures with labels hidden. Both destinations currently use Normal. The red versions use a temporary camera test that enables Marks and selects 10.
+
+![West road](pass-walk.jpg)
+
+| Normal | Mark 10 preview |
+|---|---|
+| ![Bell](pass-bell.jpg) | ![Bell with crown](pass-hardbell.jpg) |
+| ![Ferry](pass-boat.jpg) | ![Ferry with canopy](pass-hardboat.jpg) |
+
+Earlier views below show the models before the route changes.
+
 # Gate completion criteria
 - H28: Ferry layers add red lanterns, branchwork and a canopy at Marks 1, 4 and 7. Keep the deck clear, attach each layer to the moving boat and preserve its pivot.
 - H31: Bake 4096-square color, tangent normal and ORM sets for the casting, stone and hull with reproducible surface weathering. Preserve scene dimensions and save behavior.
