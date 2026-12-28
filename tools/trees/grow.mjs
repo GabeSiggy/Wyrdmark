@@ -30,6 +30,15 @@ for (const [name, preset, seed] of [
     leaves.size = branch.length[0] * (name === 'pine' ? 0.105 : 0.2);
     if (name === 'willow') branch.force.strength = -0.075;
   }
+  // Hundreds of distant instances. Let broad leaf clusters carry the silhouette.
+  if (name === 'wood') {
+    branch.levels = 1;
+    Object.assign(branch.sections, [6, 3]);
+    Object.assign(branch.segments, [5, 3]);
+    branch.children[0] = 7;
+    leaves.size = branch.length[0] * 0.34;
+    leaves.count = 6;
+  }
   tree.generate();
   const chunks = [];
   for (const mesh of [tree.branchesMesh, tree.leavesMesh]) {
