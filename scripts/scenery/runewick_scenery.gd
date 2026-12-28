@@ -80,7 +80,7 @@ static func land_height(x: float, z: float) -> float:
 		var shore := smoothstep(20.0 + (absf(x) - 45.0) * 0.5, 44.0 + (absf(x) - 45.0) * 0.55, z)
 		h = lerpf(h, -3.5, shore)
 	if x < -44 and z > -59:
-		h = lerpf(h, -.65, smoothstep(-166,-151,x)*smoothstep(-59,-40,z)*smoothstep(40,20,z))
+		h = lerpf(h, -.65 - 4.0*smoothstep(-111,-127,x), smoothstep(-59,-40,z)*smoothstep(40,20,z))
 
 	return h
 

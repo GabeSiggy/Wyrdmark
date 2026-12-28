@@ -131,3 +131,6 @@ The owner moved the Salt Court approach west. This supersedes the north-street l
 
 ## H33 • Last Ferry on the quay
 Replace the eastern jetty with the ferry boards. Approach from the town facing south. Keep the harbor dry and working, with vegetation on the ferry and the marsh across open water. Amber lights drift and flicker among the distant trees. Close the old pond. Test walking from the quay to interaction range and block the sides.
+
+## H34 • West sightline
+Keep the western path and Bell functional. Frame a much larger sleeping island farther out at sea. A half-submerged wreck between the pass and island should move against the distant silhouette during the approach. Scenery only, no collision, lamp, sky, or gameplay changes. Verify the reveal, both hub gates and scenery limits.
