@@ -76,6 +76,7 @@ yard|$YARD|--autotest=yard
 heroes-stormcaller|$YARD|--autotest=heroes --class=stormcaller
 heroes-knight|$YARD|--autotest=heroes --class=barrow_knight
 heroes-seer|$YARD|--autotest=heroes --class=ogham_seer
+visits|res://scenes/runewick.tscn|--autotest=visits
 hub|res://scenes/runewick.tscn|--autotest=hub
 scenery-runewick|res://scenes/runewick.tscn|--autotest=scenery
 combat-look|$YARD|--autotest=combat_look
@@ -160,7 +161,7 @@ while IFS='|' read -r name scene args; do
 done <<< "$TESTS" | xargs -0 -r -P "$JOBS" -I{} bash -c '{}'
 
 # These start several copies of the game that talk to each other in real time, so they run alone.
-for mode in tidebound duo full boss bog moor exit oran dahan slow fetch restart salt salt2; do
+for mode in glass tidebound duo full boss bog moor exit oran dahan slow fetch restart salt salt2; do
   want "coop-$mode" && run_one "coop-$mode" bash tests/coop_test.sh $mode
 done
 

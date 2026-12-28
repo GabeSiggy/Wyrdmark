@@ -7,6 +7,9 @@ func expect(ok: bool, reason: String) -> bool:
 	return false
 
 func snap(tag: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		for j in 5: await get_tree().process_frame
+		return
 	for j in 5: await RenderingServer.frame_post_draw
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--widow-out="):

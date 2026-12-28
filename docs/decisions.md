@@ -65,3 +65,5 @@ Short notes on choices already made, so they aren't argued again. Newest at the 
 2026-12-28 • Gabriel picked a barnacle-armoured anchor wielder for the Captain and a gold mask with a halo of cards for the Binder. [Guess] Keep the current base bodies and clips for tonight. Shared mesh parts are attached to individual players’ bones. Alternate wardrobe slots win. The spectral crew remains separate.
 
 2026-12-28 • Combine compatible checked work on chatgpt/sandbox only. Use the [handoff protocol](handover/protocol.md) to keep shared work visible across accounts. Release the Steam party ZIP privately. All classes start with action steering. Preserve the choice when leaving a vendor. [Guess] Distinguish tonight's build as wyrdmark-coop-22 so incompatible older parties do not connect.
+
+2026-12-28 • Include the Glassmere party arenas and entrances in the same playable Steam build. Use wyrdmark-coop-23 to distinguish it from the other agent’s -22 trial. [Guess] F6 in the Yard opens the host's selection. F6–F9 in town replay four local entrance scenes. No forced party-wide cutscene. Keep action aiming in all fights.

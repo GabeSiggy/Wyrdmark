@@ -12,6 +12,7 @@ var spawn_points: Array[Vector3] = [Vector3(0, 0.2, 21), Vector3(-3, 0.2, 21), V
 var player: Player
 var hud: Hud
 var window: HubWindow
+var ground := RunewickScenery.new()
 
 ## Round houses: where, and which way the door faces.
 const HOUSES: Array = [
@@ -31,7 +32,7 @@ const OLD_BARROW_AT := Vector3(18.5, 0, -20.5)
 
 
 func _ready() -> void:
-	RunewickScenery.new().build(self, HOUSES)
+	ground.build(self, HOUSES)
 	_build_ground()
 	_build_harbour()
 	_build_square()
@@ -47,6 +48,9 @@ func _ready() -> void:
 	window.add_to_group(&"hub_window")
 	add_child(window)
 	_spawn_local_player()
+	var visits := preload("res://scripts/levels/party_visits.gd").new()
+	visits.name = "ArrivalPreviews"
+	add_child(visits)
 	Game.announce("Hawmoor. Dungeons north, market east, Enchanter's Workshop west, dummies north-west, class stones north-east, Weekly Board by the Oathtree.", Color(1.0, 0.85, 0.5))
 	if Settings.tutorial_active() and not Net.is_online():
 		Game.announce("New here? Take the Training Yard portal for a short tutorial.", Color(0.5, 0.95, 1.0))

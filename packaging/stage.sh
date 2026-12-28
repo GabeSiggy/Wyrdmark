@@ -8,7 +8,14 @@ cp packaging/windows.cfg export_presets.cfg
 test ! -e ../test-sources
 mv tests ../test-sources
 mkdir tests
-cp ../test-sources/autotest_action.gd* tests/
+cp ../test-sources/autotest_{action,visits,glass_party}.gd* tests/
+test ! -e ../tool-sources
+mv tools ../tool-sources
+mkdir -p tools/creative/widow
+cp ../tool-sources/shadow_twins.gd* tools/
+cp ../tool-sources/creative/{kit.gd,arrival.gd,overlook.gd,autumn.gd,autumn.gdshader,glassmere_path.gd} tools/creative/
+cp ../tool-sources/creative/widow/{grove,spider}.gd tools/creative/widow/
+cp -r ../tool-sources/creative/party tools/creative/
 # Reduce the heaviest scans for a friends-only Windows download.
 sed -i 's/^compress\/mode=0/compress\/mode=1/; s/^compress\/lossy_quality=.*/compress\/lossy_quality=0.92/' assets/ui/abilities/*.png.import
 find assets/scans -name 'orm.jpg.import' -exec sed -i 's/^process\/size_limit=0/process\/size_limit=1024/' {} +

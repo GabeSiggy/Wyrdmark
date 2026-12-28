@@ -34,6 +34,11 @@ func _ready() -> void:
 	hud = Hud.new()
 	add_child(hud)
 	hud.bind(player)
+	# The party export includes the practice rooms. Earlier exports may omit them.
+	var practice_menu := "res://tools/creative/party/menu.gd"
+	if ResourceLoader.exists(practice_menu):
+		add_child(load(practice_menu).new())
+		Game.announce("Glassmere practice    •    Host presses F6 for five fights and the Great Sluice.", Color(0.77,0.95,0.89))
 	player.died.connect(_on_player_died)
 	# First-time tutorial (settings spec S16); it hides itself once done or skipped.
 	var tutorial := TrainingTutorial.new()
