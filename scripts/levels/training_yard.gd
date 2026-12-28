@@ -34,7 +34,10 @@ func _ready() -> void:
 	hud = Hud.new()
 	add_child(hud)
 	hud.bind(player)
-	add_child(preload("res://tools/creative/party/menu.gd").new())
+	# Source-only practice rooms live under tools/.gdignore and may be absent in exports.
+	var practice_menu := "res://tools/creative/party/menu.gd"
+	if ResourceLoader.exists(practice_menu):
+		add_child(load(practice_menu).new())
 	player.died.connect(_on_player_died)
 	# First-time tutorial (settings spec S16); it hides itself once done or skipped.
 	var tutorial := TrainingTutorial.new()
