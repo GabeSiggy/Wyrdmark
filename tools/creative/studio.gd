@@ -1,4 +1,4 @@
-﻿extends PanelContainer
+extends PanelContainer
 ## Local camera views, non-exported composition guides and a deterministic prop brush.
 const GOLD := Color("edc68e")
 const MINT := Color("94e2cd")
@@ -193,7 +193,7 @@ func update_view(obj:MeshInstance3D,preview:bool) -> void:
 	marker.visible=ruler.button_pressed and not preview and not capturing
 	if not marker.visible: return
 	if obj and obj.visible:
-		var b:=obj.transform*obj.get_aabb()
+		var b:=obj.transform*(host.footprint(obj) as AABB)
 		marker.position=Vector3(b.end.x+.25,0,b.get_center().z)
 		readout.text="W %.2f    H %.2f    D %.2f m" % [b.size.x,b.size.y,b.size.z]
 	else:
@@ -249,11 +249,11 @@ func scatter(key:String,center:Vector3,lift:float,base:Basis) -> String:
 		var piece:=extras[i]
 		var v:=offsets[i]
 		var rot:=base.rotated(Vector3.UP,v.z).scaled(Vector3.ONE*v.w)
-		var bounds:=Transform3D(rot,Vector3.ZERO)*piece.get_aabb()
+		var bounds:=Transform3D(rot,Vector3.ZERO)*(host.footprint(piece) as AABB)
 		var mid:=bounds.get_center()
 		piece.transform=Transform3D(rot,center+Vector3(v.x-mid.x,lift-bounds.position.y,v.y-mid.z))
-		var blocked:String=host.layout.conflict(piece.transform*piece.get_aabb())
+		var blocked:String=host.layout.conflict(piece.transform*(host.footprint(piece) as AABB))
 		if not blocked.is_empty(): issue=blocked
-		piece.transparency=.24 if blocked.is_empty() else .82
+		preload("palette.gd").fade(piece,.24 if blocked.is_empty() else .82)
 		piece.show()
 	return issue

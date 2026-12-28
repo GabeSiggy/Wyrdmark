@@ -1,4 +1,4 @@
-﻿extends Node3D
+extends Node3D
 ## Standalone art tool. The scenery is rebuilt for display, never instantiated as a playable hub.
 const Town = preload("res://scripts/levels/runewick.gd")
 const Layout = preload("layout.gd")
@@ -8,6 +8,10 @@ const RED := Color("ff967e")
 const DIR := "user://creative/"
 var layout := Layout.new()
 var cam := Camera3D.new()
+const Palette = preload("palette.gd")
+var category := OptionButton.new()
+var groups := {}
+var velocity := Vector3.ZERO
 var library: Dictionary = {}
 var icons: Dictionary = {}
 var catalog := ItemList.new()
@@ -77,6 +81,15 @@ func _ready() -> void:
 			if meshes.size()>1:
 				key += " %02d" % (i+1)
 			library[key] = [set_name,meshes[i]]
+	for key in library:
+		groups[key]="Scans"
+	var sets := Palette.GROUPS.duplicate()
+	sets["Effects"]=Palette.FX
+	for group in sets:
+		for key in sets[group]:
+			assert(not library.has(key),key)
+			library[key]=null
+			groups[key]=group
 	build_ui()
 	make_icons()
 	if "--verify-builder" in OS.get_cmdline_user_args():
@@ -122,6 +135,7 @@ func refresh_zones() -> void:
 		zones.add_child(title)
 
 func home() -> void:
+	velocity=Vector3.ZERO
 	cam.position = Vector3(7,5.4,10)
 	cam.look_at(Vector3(6,.5,0))
 
@@ -171,9 +185,17 @@ func build_ui() -> void:
 	var col := VBoxContainer.new()
 	plate.add_child(col)
 	col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT,Control.PRESET_MODE_MINSIZE,18)
-	col.add_theme_constant_override("separation",9)
+	col.add_theme_constant_override("separation",6)
 	label(col,"W Y R D M A R K    /    ART TOOLS",GOLD,14)
-	label(col,"Hawmoor",Color.WHITE,32)
+	label(col,"Hawmoor",Color.WHITE,25)
+	category.focus_mode=Control.FOCUS_NONE
+	category.add_item("All scenery  (%d)" % library.size())
+	category.add_item("Scans")
+	for group in Palette.GROUPS:
+		category.add_item(group)
+	category.add_item("Effects")
+	category.item_selected.connect(func(_i: int): populate(filter.text))
+	col.add_child(category)
 	label(col,"PRIVATE DRAFT    •    Scenery locked",TEAL,14)
 	filter.clear_button_enabled = true
 	filter.placeholder_text = "Search  ·  %d pieces" % library.size()
@@ -215,7 +237,7 @@ func build_ui() -> void:
 	col.add_child(files)
 	button(files,"Restore",restore)
 	button(files,"Open folder",func(): OS.shell_open(ProjectSettings.globalize_path(folder)))
-	label(col,"RMB + mouse   Look    •    WASD   Fly\nQ / E   Down / up    •    Shift   Fast\nR   Rotate    •    Wheel   Scale\nF / V   Raise / lower    •    G   Snap\nEsc   Select mode    •    H   Preview\nHome   Reset view    •    T   Gates",Color("bfccd1"),16)
+	label(col,"RMB + mouse   Look    •    WASD   Fly\nSpace / E   Up    •    Q   Down\nShift   Fast    •    Alt   Slow\nR   Rotate    •    Wheel   Scale\nF / V   Raise / lower    •    G   Snap\nEsc   Select mode    •    H   Preview\nHome   Reset view    •    T   Gates",Color("bfccd1"),16)
 	col.add_child(status)
 	status.add_theme_color_override("font_color",TEAL)
 	var ribbon := PanelContainer.new()
@@ -247,12 +269,9 @@ func make_icons() -> void:
 	viewport.add_child(sun)
 	sun.rotation_degrees = Vector3(-45,-25,0)
 	sun.light_energy = 1.6
-	var obj := MeshInstance3D.new()
-	viewport.add_child(obj)
 	for key: String in library:
-		obj.mesh = library[key][1]
-		obj.material_override = Sculpt.model_material(library[key][0],.05)
-		var box := obj.get_aabb()
+		var obj := spawn(key,viewport)
+		var box := footprint(obj)
 		obj.position = -box.get_center()
 		var span := maxf(.01,box.size.length())
 		lens.size = span*1.05
@@ -261,7 +280,8 @@ func make_icons() -> void:
 		await RenderingServer.frame_post_draw
 		if not is_inside_tree():
 			return
-		var tex := ImageTexture.create_from_image(viewport.get_texture().get_image())
+		var tex: Texture2D = Palette.symbol(key) if key in Palette.FX else ImageTexture.create_from_image(viewport.get_texture().get_image())
+		obj.free()
 		icons[key] = tex
 		for i in catalog.item_count:
 			if catalog.get_item_text(i)==key:
@@ -271,19 +291,33 @@ func make_icons() -> void:
 func populate(query: String) -> void:
 	catalog.clear()
 	for key: String in library:
-		if query.is_empty() or key.containsn(query):
+		if category.selected>0 and groups[key]!=category.get_item_text(category.selected):
+			continue
+		if query.is_empty() or key.containsn(query) or str(groups[key]).containsn(query):
 			catalog.add_item(key,icons.get(key))
 
 func notify(text: String, color: Color) -> void:
 	msg.text = text
 	msg.add_theme_color_override("font_color",color)
 
-func make(key: String) -> MeshInstance3D:
-	var obj := MeshInstance3D.new()
-	obj.mesh = library[key][1]
-	obj.material_override = Sculpt.model_material(library[key][0],.05)
-	add_child(obj)
+func spawn(key: String, parent: Node) -> MeshInstance3D:
+	var obj: MeshInstance3D
+	if library[key]==null:
+		obj=Palette.build(key,parent)
+	else:
+		obj=MeshInstance3D.new()
+		obj.mesh=library[key][1]
+		obj.material_override=Sculpt.model_material(library[key][0],.05)
+		parent.add_child(obj)
+	if not obj.has_meta("bounds"):
+		obj.set_meta("bounds",Palette.measure(obj))
 	return obj
+
+func footprint(obj: MeshInstance3D) -> AABB:
+	return obj.get_meta("bounds")
+
+func make(key: String) -> MeshInstance3D:
+	return spawn(key,self)
 
 func redraw() -> void:
 	for obj in actors:
@@ -336,10 +370,10 @@ func aim() -> void:
 	if snap:
 		center = center.snapped(Vector3(.5,.5,.5))
 	var basis3 := Basis(Vector3.UP,spin).scaled(Vector3.ONE*size_factor)
-	var bounds := Transform3D(basis3,Vector3.ZERO)*ghost.get_aabb()
+	var bounds := Transform3D(basis3,Vector3.ZERO)*footprint(ghost)
 	ghost.transform = Transform3D(basis3,center+Vector3(0,lift-bounds.position.y,0)-Vector3(bounds.get_center().x,0,bounds.get_center().z))
 	ghost.show()
-	var issue := layout.conflict(ghost.transform*ghost.get_aabb())
+	var issue := layout.conflict(ghost.transform*footprint(ghost))
 	var brush := studio.stamp_mode.button_pressed and moving<0
 	if brush:
 		var blocked := studio.scatter(asset,center,lift,basis3)
@@ -352,7 +386,7 @@ func aim() -> void:
 			notify("Click to confirm   /   C duplicate   /   Del remove   /   Esc cancel" if moving>=0 else "Click to place   /   Esc to select", TEAL)
 	else:
 		notify("Blocked   /   "+issue,RED)
-	ghost.transparency = .22 if allowed else .78
+	Palette.fade(ghost,.22 if allowed else .78)
 
 func _process(dt: float) -> void:
 	until_check -= dt
@@ -362,9 +396,14 @@ func _process(dt: float) -> void:
 	if not filter.has_focus() and not copy_name.has_focus() and not Input.is_key_pressed(KEY_CTRL):
 		var move := Vector3(float(Input.is_key_pressed(KEY_D))-float(Input.is_key_pressed(KEY_A)),0,float(Input.is_key_pressed(KEY_S))-float(Input.is_key_pressed(KEY_W)))
 		move = cam.basis*move
-		move.y += float(Input.is_key_pressed(KEY_E))-float(Input.is_key_pressed(KEY_Q))
-		cam.position += move.limit_length(1.0)*dt*(studio.speed.value*(3 if Input.is_key_pressed(KEY_SHIFT) else 1))
-		cam.position = cam.position.clamp(Vector3(-60,.5,-54),Vector3(60,55,45))
+		move.y += float(Input.is_key_pressed(KEY_E) or Input.is_key_pressed(KEY_SPACE))-float(Input.is_key_pressed(KEY_Q))
+		var boost := 3.0 if Input.is_key_pressed(KEY_SHIFT) else (.25 if Input.is_key_pressed(KEY_ALT) else 1.0)
+		var target := move.limit_length(1.0)*float(studio.speed.value)*boost
+		velocity=velocity.lerp(target,1.0-exp(-dt*(25 if move.is_zero_approx() else 15)))
+		cam.position+=velocity*minf(dt,.05)
+	else:
+		velocity=Vector3.ZERO
+	cam.position = cam.position.clamp(Vector3(-60,.5,-54),Vector3(60,55,45))
 	aim()
 	studio.update_view(ghost,preview_only)
 	info.text = "%s  •  %s\nScale %.2f   Height %.2f m" % [asset if ghost else "Select mode","0.5 m" if snap else "Free",size_factor,lift]
@@ -376,7 +415,7 @@ func pick() -> void:
 	var idx := -1
 	for i in actors.size():
 		var obj := actors[i]
-		var hit: Variant = obj.get_aabb().intersects_ray(obj.to_local(origin),obj.global_basis.inverse()*ray)
+		var hit: Variant = footprint(obj).intersects_ray(obj.to_local(origin),obj.global_basis.inverse()*ray)
 		if hit != null:
 			var distance := origin.distance_to(obj.to_global(hit))
 			if distance<nearest:
@@ -390,7 +429,7 @@ func pick() -> void:
 	selected.hide()
 	size_factor = selected.basis.get_scale().x
 	spin = selected.basis.get_euler().y
-	lift = (selected.transform*selected.get_aabb()).position.y
+	lift = (selected.transform*footprint(selected)).position.y
 
 func commit_edit(remove: bool=false) -> void:
 	refresh_zones()
@@ -604,7 +643,8 @@ func verify() -> void:
 		return
 	for key: String in library:
 		var obj := make(key)
-		if not obj.mesh or not obj.material_override:
+		if not footprint(obj).has_surface() or (library[key]!=null and not obj.material_override):
+			print('Empty piece ',key)
 			get_tree().quit(12)
 			return
 		obj.queue_free()
@@ -613,6 +653,9 @@ func verify() -> void:
 		return
 	while icons.size()<library.size():
 		await get_tree().process_frame
+	if not await verify_palette():
+		get_tree().quit(40)
+		return
 	var sample: String = library.keys()[0]
 	for key: String in library:
 		if key.begins_with("Barrel"):
@@ -769,3 +812,58 @@ func verify() -> void:
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_jpg(DIR+"workshop-"+view+".jpg",.95)
 	get_tree().quit()
+
+func verify_palette() -> bool:
+	for typing in [true,false]:
+		if typing:
+			filter.grab_focus()
+		else:
+			filter.release_focus()
+		var height := cam.position.y
+		for down in [true,false]:
+			var event := InputEventKey.new()
+			event.keycode=KEY_SPACE
+			event.pressed=down
+			Input.parse_input_event(event)
+			for frame in 6:
+				await get_tree().process_frame
+		if (cam.position.y>height)==typing:
+			print("Flight failed, typing ",typing)
+			return false
+	filter.clear()
+	home()
+	var rows: Array = []
+	for pair in [["Round house",-1,0],["Copper birch",4,2],["Tall pine",2,0],["Heather",5,4],["Brazier",7,4],["Ghost lights",6,3],["Low mist",6,2]]:
+		var piece:=make(pair[0])
+		var box:=footprint(piece)
+		var at:=Vector3(pair[1]-box.get_center().x,-box.position.y,pair[2]-box.get_center().z)
+		if not layout.conflict(Transform3D(Basis.IDENTITY,at)*box).is_empty():
+			return false
+		rows.append([pair[0],Transform3D(Basis.IDENTITY,at)])
+		piece.free()
+	var mix:=Layout.new()
+	mix.items=rows
+	var opened:=Layout.new()
+	if not mix.write(folder+"mix.cfg") or not opened.load_items(folder+"mix.cfg",library) or opened.items.size()!=rows.size():
+		return false
+	layout.items=opened.items
+	redraw()
+	for i in range(1,category.item_count):
+		category.select(i)
+		populate("")
+		if catalog.item_count==0:
+			return false
+		for j in catalog.item_count:
+			if groups[catalog.get_item_text(j)]!=category.get_item_text(i):
+				return false
+		if category.get_item_text(i) in ["Buildings","Effects","Trees","Plants"]:
+			for frame in 12:
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_jpg(folder+category.get_item_text(i)+".jpg",.95)
+	category.select(0)
+	populate("")
+	layout.items=[]
+	redraw()
+	print("PASS: categories, mixed draft, Space ascends except when typing")
+	return true

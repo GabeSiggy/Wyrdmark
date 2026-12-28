@@ -1,23 +1,29 @@
-﻿# Hawmoor Workshop
+# Hawmoor Workshop
 
 A local, offline set-dressing tool for Godot 4.8. This checkout has its own view of town. Your changes are prop placements stored under the Workshop profile. They do not change a game scene, a character save, collision, or anyone else's draft.
 
 ## First five minutes
 
 1. Double-click **Launch Hawmoor Workshop.cmd** at the top of the dedicated checkout. Keep just one window open.
-2. Hold the right mouse button over the world and move the mouse to look. Fly with WASD. Q lowers you, E raises you and Shift speeds you up. Home returns to the square.
+2. Hold the right mouse button over the world and move the mouse to look. Fly with WASD. Use Space or E to rise and Q to descend. Shift speeds you up. Hold Alt for precise movement. Home returns to the square.
 3. Search for **barrel**. Click its thumbnail, then move the mouse over open ground. A ghost follows your pointer. Left-click to place one. Click again for another, or press Esc to finish.
 4. With nothing in hand, click a placed prop to pick it up. Press R to turn it, then click the new location. Esc cancels without changing the saved position.
 5. Type a short label such as **Market Row** below **Save copy**, press Enter, then **Open folder**. Keep the timestamped copy whose name appears at the top of the screen. Tell the art team its filename and where to look. A screenshot from the intended play angle helps.
 
 ![Workshop with a test barrel](start.jpg)
 
+## Find a piece
+
+Choose a category under Hawmoor, then narrow it with search. Clear search to see the whole category. All scenery restores every category. Scans contains the original collection. Buildings includes complete houses, towers, tents and fence sections. Trees and Plants include seasonal variants. Try Copper birch, Heather, a Brazier from Light & fire and a few Fireflies from Effects. Effects use symbols in the picker and animate in the world.
+
+For small objects, slow down with Alt and toggle G for finer positioning. Try a single piece before scattering trees. Large structures can overlap existing scenery, so check from eye level and above. The fences test the assembly bounds or the effect emitter area. Light and drifting mist may extend past an emitter. All pieces are visual only.
+
 ## Controls
 
 | Action | Input |
 | --- | --- |
 | Fly, look, speed up | WASD, hold right mouse, Shift |
-| Fly vertically | Q / E |
+| Fly vertically | Space or E up, Q down |
 | Return to square or view the gates | Home / T |
 | Leave the search box | Enter or Esc |
 | Select, place or confirm | Left-click |
