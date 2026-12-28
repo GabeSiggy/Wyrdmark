@@ -1,4 +1,4 @@
-﻿extends PanelContainer
+extends PanelContainer
 ## Alters only the workshop's live scene. Slots are separate from prop documents.
 const GOLD := Color("edc68e")
 const TEAL := Color("94e2cd")
@@ -14,9 +14,12 @@ const RANGES := {
 	"Contrast":[65,140,100],
 	"Saturation":[0,170,100],
 	"Glow":[0,200,100],
+	"Ground wetness":[0,100,0],
+	"Screen reflections":[0,100,0],
 }
 const LOOKS := {
 	"Original":{},
+	"After rain":{"Sun strength":38,"Warmth":-57,"Sky fill":67,"Light shafts":145,"Distance mist":160,"Exposure":106,"Glow":145,"Contrast":108,"Saturation":87,"Ground wetness":90,"Screen reflections":80},
 	"Amber hour":{"Warmth":36,"Sun strength":125,"Sky fill":80,"Shadow softness":155,"Light shafts":140,"Glow":75,"Saturation":92},
 	"Marsh fog":{"Sun strength":53,"Warmth":-86,"Distance mist":320,"Light shafts":180,"Saturation":65,"Exposure":115,"Contrast":95},
 	"Clear dusk":{"Sun strength":65,"Warmth":-38,"Distance mist":45,"Glow":55,"Sky fill":120,"Saturation":88,"Contrast":106,"Light shafts":0},
@@ -63,7 +66,7 @@ func setup(world: Node, folder: String) -> void:
 	heading.add_theme_color_override("font_color",GOLD)
 	column.add_child(heading)
 	column.add_child(body)
-	body.add_theme_constant_override("separation",5)
+	body.add_theme_constant_override("separation",3)
 	presets.focus_mode=Control.FOCUS_NONE
 	for key: String in LOOKS:
 		presets.add_item(key)
@@ -148,10 +151,17 @@ func apply() -> void:
 	sun.light_energy=energy
 	sun.light_color=color
 	sun.light_angular_distance=softness
-	for field in ["ambient_light_energy","ssao_enabled","ssao_intensity","fog_density","volumetric_fog_enabled","volumetric_fog_density","tonemap_exposure","adjustment_contrast","adjustment_saturation","glow_intensity"]:
+	for field in ["ambient_light_energy","ssao_enabled","ssao_intensity","fog_density","volumetric_fog_enabled","volumetric_fog_density","tonemap_exposure","adjustment_contrast","adjustment_saturation","glow_intensity","ssr_enabled","ssr_max_steps"]:
 		env.set(field,original.get(field))
+	# These materials live in the dedicated Workshop process. Leave source resources untouched on disk.
+	var wet:float=0 if base else values["Ground wetness"]*.01
+	Sculpt.solid_material(Sculpt.Stuff.LAND,0).set_shader_parameter("wet",wet)
+	Sculpt.solid_material(Sculpt.Stuff.COBBLES,.25).set_shader_parameter("wet",.25+.75*wet)
 	if base:
 		return
+	if values["Screen reflections"]>0:
+		env.ssr_enabled=true
+		env.ssr_max_steps=roundi(lerpf(16,128,values["Screen reflections"]*.01))
 	sun.light_energy=energy*values["Sun strength"]*.01
 	var warmth:float=values["Warmth"]*.01
 	sun.light_color=color.lerp(Color("ff9645") if warmth>0 else Color("93caff"),absf(warmth))
@@ -179,6 +189,9 @@ func operation(op:String) -> void:
 		note.text="Saved   /   "+file.get_file() if SaveFile.write(cfg,file) else "Save failed"
 	else:
 		var data:Variant=SaveFile.read(file).get_value("look","controls",{})
+		if data is Dictionary and not data.is_empty():
+			for key in ["Ground wetness","Screen reflections"]:
+				if not data.has(key): data[key]=0.0
 		for key: String in RANGES:
 			if not data is Dictionary or not data.get(key) is float or not is_finite(data[key]) or data[key]<RANGES[key][0] or data[key]>RANGES[key][1]:
 				note.text="Empty or invalid slot"

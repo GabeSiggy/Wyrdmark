@@ -252,6 +252,7 @@ func scatter(key:String,center:Vector3,lift:float,base:Basis) -> String:
 		var bounds:=Transform3D(rot,Vector3.ZERO)*(host.footprint(piece) as AABB)
 		var mid:=bounds.get_center()
 		piece.transform=Transform3D(rot,center+Vector3(v.x-mid.x,lift-bounds.position.y,v.y-mid.z))
+		piece.position.y+=float(host.ground.height(center.x+v.x,center.z+v.y))-center.y
 		var blocked:String=host.layout.conflict(piece.transform*(host.footprint(piece) as AABB))
 		if not blocked.is_empty(): issue=blocked
 		preload("palette.gd").fade(piece,.24 if blocked.is_empty() else .82)

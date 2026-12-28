@@ -36,6 +36,8 @@ const GROUPS := {
 		"Hedge",
 		"Gorse",
 		"Heather",
+		"Wild daisies",
+		"Gold meadow",
 		"White heath",
 		"Rushes",
 		"Reed bed",
@@ -115,6 +117,16 @@ static func build(key: String, parent: Node) -> MeshInstance3D:
 		"Hedge": Props.bush(s, O, 1, LEAF)
 		"Gorse": Props.bush(s, O, .6, GOLD)
 		"Heather": Props.heather(s, O, 1)
+		"Wild daisies","Gold meadow":
+			var petal:=Color("eee6c7") if key=="Wild daisies" else Color("e5ac32")
+			for i in 7:
+				var base:=Vector3.RIGHT.rotated(Vector3.UP,2.4*i)*sqrt(i)*.13
+				var head:=base+Vector3(s.rng.randf_range(-.08,.08),s.rng.randf_range(.23,.48),.04)
+				s.tube([base,head],.006,.003,LEAF,4)
+				s.ball(Vector3(.018,.013,.018),head,Color("a46716"),0,0)
+				for j in 7:
+					var turn:=TAU*j/7
+					s.ball(Vector3(.022,.005,.01),head+Vector3.RIGHT.rotated(Vector3.UP,turn)*.027,petal,0,0,Vector3(0,rad_to_deg(turn),8))
 		"White heath": Props.heather(s, O, .7, Color('cfc6b7'))
 		"Rushes": Props.reeds(s, O, 1.4, 24)
 		"Reed bed": Props.reeds(s, O, 2, 60, 1.4)

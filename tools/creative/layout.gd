@@ -1,4 +1,4 @@
-﻿extends RefCounted
+extends RefCounted
 ## Placement documents contain only catalog keys and transforms. No scene paths.
 const AREA := Rect2(-44, -37, 88, 62)
 const ZONES := {
@@ -11,6 +11,7 @@ const ZONES := {
 var zones: Dictionary = ZONES.duplicate()
 var area_error := false
 var items: Array = []
+var land := {}
 var past: Array = []
 var future: Array = []
 
@@ -46,11 +47,12 @@ func conflict(box: AABB) -> String:
 			return zone + "  /  reserved"
 	return ""
 
-func change(next: Array) -> void:
-	past.append(items)
+func change(next: Array, ground: Variant=null) -> void:
+	past.append([items,land])
 	if past.size() > 100:
 		past.pop_front()
 	items = next
+	if ground!=null: land=ground
 	future.clear()
 
 func step(back: bool) -> bool:
@@ -58,19 +60,34 @@ func step(back: bool) -> bool:
 	var dst := future if back else past
 	if src.is_empty():
 		return false
-	dst.append(items)
-	items = src.pop_back()
+	dst.append([items,land])
+	var state: Array=src.pop_back()
+	items=state[0]
+	land=state[1]
 	return true
 
 func write(path: String) -> bool:
 	var cfg := ConfigFile.new()
-	cfg.set_value("hawmoor", "version", 1)
+	cfg.set_value('hawmoor','version',2)
+	cfg.set_value('hawmoor','ground',land)
 	cfg.set_value("hawmoor", "props", items)
 	return SaveFile.write(cfg, path)
 
 func load_items(path: String, catalog: Dictionary) -> bool:
 	var cfg := SaveFile.read(path)
-	if cfg.get_value("hawmoor","version",0) != 1:
+	var version: Variant = cfg.get_value("hawmoor","version",0)
+	if version not in [1,2]:
+		return false
+	var ground: Variant = cfg.get_value("hawmoor","ground",null) if version==2 else {}
+	if not ground is Dictionary:
+		return false
+	for cell: Variant in ground:
+		if not cell is Vector2i or not AREA.has_point(Vector2(cell)):
+			return false
+		var v: Variant=ground[cell]
+		if not v is Vector2 or not v.is_finite() or v.x < -6 or v.x > 18 or v.y < 0 or v.y > 1:
+			return false
+	if ground.size()>5500:
 		return false
 	var rows: Variant = cfg.get_value("hawmoor","props",null)
 	if not rows is Array:
@@ -80,5 +97,6 @@ func load_items(path: String, catalog: Dictionary) -> bool:
 			return false
 		if not row[1] is Transform3D or not row[1].is_finite():
 			return false
+	land=ground
 	items = rows
 	return true

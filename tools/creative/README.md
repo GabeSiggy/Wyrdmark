@@ -1,6 +1,6 @@
 # Hawmoor Workshop
 
-A local, offline set-dressing tool for Godot 4.8. This checkout has its own view of town. Your changes are prop placements stored under the Workshop profile. They do not change a game scene, a character save, collision, or anyone else's draft.
+A local, offline set-dressing tool for Godot 4.8. This checkout has its own view of town. Your prop placements and ground edits are stored under the Workshop profile. They do not change a game scene, a character save, collision, or anyone else's draft.
 
 ## First five minutes
 
@@ -11,6 +11,15 @@ A local, offline set-dressing tool for Godot 4.8. This checkout has its own view
 5. Type a short label such as **Market Row** below **Save copy**, press Enter, then **Open folder**. Keep the timestamped copy whose name appears at the top of the screen. Tell the art team its filename and where to look. A screenshot from the intended play angle helps.
 
 ![Workshop with a test barrel](start.jpg)
+
+## Shape a landscape
+
+1. Make a named copy first. Existing layouts still open. After the first edit the new format includes ground and props, so keep using this build to open it.
+2. Click **Landscape view** on the bottom toolbar to fly to the east field. Open the **Place** dropdown. Pick **Raise** and drag over open grass. Try a radius of 4 m and strength 2. Release the mouse to save one stroke. Ctrl+Z undoes it, Ctrl+Y redoes it. Esc cancels a stroke in progress.
+3. **Lower** digs, **Smooth** softens slopes, **Path** blends in dirt and **Restore** brushes back the original ground. Streets, reserved areas and the perimeter are protected. Carve before building. Permanent town scenery and buildings stay at their original elevation. Check foundations from the side. Grass and painted plants follow the ground.
+4. Choose **Paint scenery** first, then select a tree, plant, stone or scanned boulder from the library. Drag to plant. Try Copper birch at strength 1 and Wild daisies at 6. The wheel changes size. The brush varies size and heading automatically. For another pass, release and drag again. Avoid drawing through buildings.
+5. Esc returns to **Place**. Use **Stack** for placing pieces on draft furniture. This uses the top of its bounding box, so adjust irregular shapes by hand. For a precise edit choose **Move XYZ**, click a draft piece and drag a coloured arrow. G switches the half-metre snap off or on. Rotate with X, Y or Z buttons, holding Shift for 1° increments. Click **Apply** to keep the change or Esc to cancel.
+6. Press **L** and choose **After rain**. Ground wetness changes the material on the ground and cobbles. Screen reflections adjust the ray step budget. A reflected object can disappear when it leaves the camera view. B compares the original lighting. Save lighting separately from layout copies.
 
 ## Find a piece
 
@@ -73,7 +82,7 @@ Press **L** or click **Light & Air** at the upper right. Choose Amber hour, Mars
 
 - Amber marks the three current crossings. Blue marks the arrival area. The camera can cross. A prop's transformed bounding box cannot touch a reservation, even if its centre is outside. The zones extend vertically. Press T to see the gates.
 - These are fixed reservations recorded in **layout.gd**. Coral fences labeled **ACTIVE** are extra work areas. The workshop reads updates every second and before confirming a placement. They indicate a reserved task, not whether another person is online. Existing objects stay in your draft if the area changes. The art team updates them when a work area moves. Only geometry already in this checkout appears. Unmerged work from another branch will not show up automatically.
-- Start small, for example a basket and barrel beside a stall. Leave streets, house doors, NPCs and sightlines clear. The tool projects to a flat ground plane. Check from the side for floating, buried or intersecting pieces. F and V adjust the height. There are no terrain edits, collision checks against ordinary scenery, gameplay triggers or live multiplayer edits.
+- Start small, for example a basket and barrel beside a stall. Leave streets, house doors, NPCs and sightlines clear. Placement follows the ground at the centre of the object. Check from the side for floating, buried or intersecting pieces. F and V adjust the height. Collision, gameplay triggers and the live map are unchanged.
 - All confirmed changes autosave to **%APPDATA%/WyrdmarkWorkshop/creative/current.cfg**. The last good copy uses the .bak suffix. The most recent 100 changes can be undone during the session. A fresh version of the app reloads the last draft, not the undo history.
 - The **Saved copies** menu lists timestamped snapshots. Select one and press **Restore** to replace the current draft. Undo can reverse a restore. Keep a separate copy before major edits. For an off-PC backup, copy the snapshot outside this folder.
 - If the current file changes in another window before you save, this window saves separately to **copy_conflict_...cfg**. Take a snapshot and compare both before restoring. This is a file-change check, not a network lock. Avoid simultaneous windows. Never edit a draft text file while it is open.
@@ -99,6 +108,6 @@ Use a dedicated checkout, separate from the playable game. Copy **workshop-profi
 godot --path . --windowed --resolution 1440x810 res://tools/creative/workshop.tscn -- --autotest=workshop
 ```
 
-Append `--verify-builder` after `--autotest=workshop` for a rendered smoke test. It uses separate check files, writes six review images and a test photo and prints PASS on success. The developer hook suppresses character creation and normal saves. Never put override.cfg into a game release.
+Append `--verify-builder` after `--autotest=workshop` for a rendered smoke test. It uses separate check files, writes review images and a test photo and prints PASS on success. The developer hook suppresses character creation and normal saves. Never put override.cfg into a game release.
 
 The catalog reads the existing scan folders with matching scenery materials. New assets need the same structure and a Godot import. Keep mesh names and ordering stable across versions because the initial draft format uses the catalog label and part number.

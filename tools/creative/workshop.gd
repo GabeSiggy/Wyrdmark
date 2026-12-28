@@ -7,6 +7,8 @@ const TEAL := Color("94e2cd")
 const RED := Color("ff967e")
 const DIR := "user://creative/"
 var layout := Layout.new()
+var ground:=preload("ground.gd").new()
+var land_tools:=preload("landscape.gd").new()
 var cam := Camera3D.new()
 const Palette = preload("palette.gd")
 var category := OptionButton.new()
@@ -14,6 +16,8 @@ var groups := {}
 var velocity := Vector3.ZERO
 var library: Dictionary = {}
 var icons: Dictionary = {}
+var prototypes: Dictionary = {}
+var depot:=Node3D.new()
 var catalog := ItemList.new()
 var filter := LineEdit.new()
 var msg := Label.new()
@@ -38,6 +42,7 @@ var last_revision := ""
 var folder := DIR
 var autosave := DIR+"current.cfg"
 var testing := "--verify-builder" in OS.get_cmdline_user_args()
+var test_cursor:=Vector2(990,530)
 var preview_only := false
 var area_version := ""
 var until_check := 0.0
@@ -57,7 +62,7 @@ func _ready() -> void:
 		autosave = folder+"current.cfg"
 	DirAccess.make_dir_recursive_absolute(folder)
 	Game.set_process_unhandled_input(false)
-	RunewickScenery.new().build(self,Town.HOUSES)
+	ground.build(self,Town.HOUSES)
 	for id in [&"salt_court",&"wispmire"]:
 		var gate := DungeonGate.new()
 		gate.dungeon_id = id
@@ -90,7 +95,11 @@ func _ready() -> void:
 			assert(not library.has(key),key)
 			library[key]=null
 			groups[key]=group
+	depot.hide()
+	add_child(depot)
 	build_ui()
+	ui.add_child(land_tools)
+	land_tools.setup(self)
 	make_icons()
 	if "--verify-builder" in OS.get_cmdline_user_args():
 		verify()
@@ -302,7 +311,12 @@ func notify(text: String, color: Color) -> void:
 
 func spawn(key: String, parent: Node) -> MeshInstance3D:
 	var obj: MeshInstance3D
-	if library[key]==null:
+	if groups[key] in ["Trees","Plants","Stones"]:
+		if not prototypes.has(key):
+			prototypes[key]=Palette.build(key,depot)
+		obj=prototypes[key].duplicate() as MeshInstance3D
+		parent.add_child(obj)
+	elif library[key]==null:
 		obj=Palette.build(key,parent)
 	else:
 		obj=MeshInstance3D.new()
@@ -320,6 +334,7 @@ func make(key: String) -> MeshInstance3D:
 	return spawn(key,self)
 
 func redraw() -> void:
+	ground.update_ground(layout.land)
 	for obj in actors:
 		obj.queue_free()
 	actors.clear()
@@ -330,6 +345,8 @@ func redraw() -> void:
 	status.text = "%d props    •    %s" % [actors.size(),"Unsaved" if dirty else "Local draft"]
 
 func cancel() -> void:
+	land_tools.finish(true)
+	land_tools.reset()
 	studio.clear_extras()
 	if ghost:
 		ghost.queue_free()
@@ -341,7 +358,15 @@ func cancel() -> void:
 	catalog.deselect_all()
 	notify("Click a prop to move it  /  Pick a piece to place",TEAL)
 
-func choose(key: String) -> void:
+func choose(key: String, picking:=false) -> void:
+	if not picking:
+		if land_tools.tool()=="Paint scenery":
+			if groups[key] not in ["Trees","Plants","Stones"] and not (groups[key]=="Scans" and (key.begins_with("Boulder") or key.begins_with("Crag") or key.begins_with("Fern"))):
+				cancel()
+				notify("Choose Trees, Plants, Stones or a scanned boulder to paint",GOLD)
+				return
+		elif land_tools.mode.selected!=0:
+			land_tools.change_tool(0)
 	filter.release_focus()
 	copy_name.release_focus()
 	cancel()
@@ -355,21 +380,32 @@ func choose(key: String) -> void:
 
 func aim() -> void:
 	studio.hide_extras()
-	if not ghost:
+	if not ghost or land_tools.locked or land_tools.mode.selected>=2:
 		return
 	allowed = false
 	ghost.hide()
-	var cursor := Vector2(990,530) if testing else get_viewport().get_mouse_position()
-	if looking or preview_only or studio.capturing or cursor.x < 324 or lighting.get_global_rect().has_point(cursor) or (studio.visible and studio.get_global_rect().has_point(cursor)):
+	var cursor := test_cursor if testing else get_viewport().get_mouse_position()
+	if looking or preview_only or studio.capturing or land_tools.panel.get_global_rect().has_point(cursor) or cursor.x < 324 or lighting.get_global_rect().has_point(cursor) or (studio.visible and studio.get_global_rect().has_point(cursor)):
 		return
-	var point: Variant = Plane(Vector3.UP,0).intersects_ray(cam.global_position,cam.project_ray_normal(cursor))
+	var ray:=cam.project_ray_normal(cursor)
+	var point: Variant = ground.trace(cam.global_position,ray)
+	var top:Variant=null
+	if land_tools.stack.button_pressed and not studio.stamp_mode.button_pressed:
+		for obj in actors:
+			if not obj.visible: continue
+			var box:=obj.transform*footprint(obj)
+			var hit:Variant=Plane(Vector3.UP,box.end.y).intersects_ray(cam.global_position,ray)
+			if hit!=null and (point==null or hit.y>point.y) and Rect2(box.position.x,box.position.z,box.size.x,box.size.z).has_point(Vector2(hit.x,hit.z)):
+				point=hit
+				top=box.end.y
 	if point == null:
 		notify("Aim at the ground",GOLD)
 		return
 	var center: Vector3 = point
 	if snap:
 		center = center.snapped(Vector3(.5,.5,.5))
-	var basis3 := Basis(Vector3.UP,spin).scaled(Vector3.ONE*size_factor)
+	center.y=ground.height(center.x,center.z) if top==null else float(top)
+	var basis3 := land_tools.basis()
 	var bounds := Transform3D(basis3,Vector3.ZERO)*footprint(ghost)
 	ghost.transform = Transform3D(basis3,center+Vector3(0,lift-bounds.position.y,0)-Vector3(bounds.get_center().x,0,bounds.get_center().z))
 	ghost.show()
@@ -404,6 +440,7 @@ func _process(dt: float) -> void:
 	else:
 		velocity=Vector3.ZERO
 	cam.position = cam.position.clamp(Vector3(-60,.5,-54),Vector3(60,55,45))
+	land_tools.tick(dt,get_viewport().get_mouse_position())
 	aim()
 	studio.update_view(ghost,preview_only)
 	info.text = "%s  •  %s\nScale %.2f   Height %.2f m" % [asset if ghost else "Select mode","0.5 m" if snap else "Free",size_factor,lift]
@@ -423,16 +460,24 @@ func pick() -> void:
 				nearest = distance
 	if idx<0:
 		return
-	choose(layout.items[idx][0])
+	choose(layout.items[idx][0],true)
 	moving = idx
 	var selected := actors[idx]
 	selected.hide()
 	size_factor = selected.basis.get_scale().x
 	spin = selected.basis.get_euler().y
-	lift = (selected.transform*footprint(selected)).position.y
+	land_tools.tilt=selected.basis.get_euler()
+	var box:=selected.transform*footprint(selected)
+	lift=box.position.y-ground.height(box.get_center().x,box.get_center().z)
+	if land_tools.mode.selected==1:
+		land_tools.locked=true
+		ghost.transform=selected.transform
+		ghost.show()
+		land_tools.check_position()
 
 func commit_edit(remove: bool=false) -> void:
 	refresh_zones()
+	if land_tools.locked: land_tools.check_position()
 	aim()
 	if not ghost or (remove and moving<0) or (not remove and not allowed):
 		return
@@ -526,7 +571,7 @@ func restore() -> void:
 		notify("Invalid or missing copy",RED)
 		return
 	cancel()
-	layout.change(doc.items)
+	layout.change(doc.items,doc.land)
 	persist()
 	notify("Restored copy  /  Undo to go back",TEAL)
 
@@ -537,6 +582,8 @@ func release_mouse() -> void:
 		get_viewport().warp_mouse(original_pointer)
 
 func _notification(what: int) -> void:
+	if what in [NOTIFICATION_WM_WINDOW_FOCUS_OUT,NOTIFICATION_WM_CLOSE_REQUEST] and is_node_ready():
+		land_tools.finish()
 	if what==NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		release_mouse()
 	if what==NOTIFICATION_WM_CLOSE_REQUEST:
@@ -546,6 +593,8 @@ func _notification(what: int) -> void:
 			get_tree().quit()
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and not event.pressed:
+		land_tools.finish()
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_RIGHT and not event.pressed:
 		release_mouse()
 	if event is InputEventMouseMotion and looking:
@@ -555,7 +604,7 @@ func _input(event: InputEvent) -> void:
 		filter.release_focus()
 		copy_name.release_focus()
 		release_mouse()
-		cancel()
+		land_tools.change_tool(0)
 		preview_only=false
 		ui.show()
 		zones.show()
@@ -573,12 +622,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		if looking or preview_only:
 			return
 		if event.button_index==MOUSE_BUTTON_LEFT:
-			if ghost:
+			if land_tools.mode.selected!=0:
+				land_tools.press(event.position)
+			elif ghost:
 				commit_edit()
 			else:
 				pick()
 		elif ghost and event.button_index in [MOUSE_BUTTON_WHEEL_DOWN,MOUSE_BUTTON_WHEEL_UP]:
 			size_factor=clampf(size_factor*(1.1 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 1/1.1),.08,8)
+			if land_tools.locked: ghost.basis=land_tools.basis()
 	if not event is InputEventKey or not event.pressed or event.echo or filter.has_focus() or copy_name.has_focus():
 		return
 	if event.keycode==KEY_F8:
@@ -608,13 +660,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_T:
 			cam.position=Vector3(1,12,-7)
 			cam.look_at(Vector3(1,1,-27))
-		KEY_R: spin+=deg_to_rad(-15 if event.shift_pressed else 15)
+		KEY_R:
+			spin+=deg_to_rad(-15 if event.shift_pressed else 15)
+			if land_tools.locked: ghost.basis=land_tools.basis()
 		KEY_F: lift=minf(20,lift+.1)
 		KEY_V: lift=maxf(-2,lift-.1)
 		KEY_G: snap=not snap
 		KEY_DELETE: commit_edit(true)
 		KEY_C:
-			if moving>=0:
+			if moving>=0 and not land_tools.locked:
 				actors[moving].show()
 				moving=-1
 		KEY_Z:
@@ -655,6 +709,14 @@ func verify() -> void:
 		await get_tree().process_frame
 	if not await verify_palette():
 		get_tree().quit(40)
+		return
+	if not await verify_landscape():
+		print("FAIL landscape")
+		get_tree().quit(41)
+		return
+	if not verify_stack():
+		print("FAIL stack")
+		get_tree().quit(42)
 		return
 	var sample: String = library.keys()[0]
 	for key: String in library:
@@ -791,7 +853,11 @@ func verify() -> void:
 	lighting.preset("Marsh fog")
 	print("PASS: camera recall, scatter edge rejection, batch placement, photo, undo")
 
-	for view in ["mist","amber","start","zones","active"]:
+	for view in ["rain","mist","amber","start","zones","active"]:
+		if view=="rain":
+			lighting.preset("After rain")
+		if view=="mist":
+			lighting.preset("Marsh fog")
 		if view=="amber":
 			lighting.preset("Amber hour")
 		if view=="start":
@@ -812,6 +878,120 @@ func verify() -> void:
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_jpg(DIR+"workshop-"+view+".jpg",.95)
 	get_tree().quit()
+
+func verify_stack() -> bool:
+	var old:=ConfigFile.new()
+	old.set_value("hawmoor","version",1)
+	old.set_value("hawmoor","props",[["Crate",Transform3D(Basis.IDENTITY,Vector3(6,0,0))]])
+	if old.save(folder+"legacy.cfg")!=OK or not layout.load_items(folder+"legacy.cfg",library): return false
+	redraw()
+	var box:=actors[0].transform*footprint(actors[0])
+	test_cursor=cam.unproject_position(Vector3(box.get_center().x,box.end.y,box.get_center().z))
+	land_tools.stack.button_pressed=true
+	choose("Wild daisies")
+	aim()
+	if not allowed or not is_equal_approx((ghost.transform*footprint(ghost)).position.y,box.end.y): return false
+	land_tools.stack.button_pressed=false
+	test_cursor=Vector2(990,530)
+	cancel()
+	layout=Layout.new()
+	redraw()
+	print("PASS: old draft and stack")
+	return true
+
+func verify_landscape() -> bool:
+	var tools:=land_tools
+	tools.view_field()
+	tools.change_tool(2)
+	var at:=Vector3(35,0,1)
+	var point:=cam.unproject_position(at)
+	tools.tick(.1,point)
+	if tools.brush==null:
+		print("No brush ",get_viewport().gui_get_hovered_control())
+		return false
+	tools.press(point)
+	for i in 6: tools.stamp(at)
+	tools.finish()
+	var peak:=ground.height(at.x,at.z)
+	if ground.grass.is_empty() or not ground.flower_mesh or ground.flower_mesh.get_surface_count()==0: return false
+	if peak<1 or not ground.surface.visible: return false
+	history(true)
+	if not layout.land.is_empty(): return false
+	history(false)
+	if ground.height(35,1)!=peak: return false
+	var scratch:=layout.land.duplicate()
+	if ground.dab(layout,scratch,Vector3(0,0,-29),3,.4,"Raise"): return false
+	if ground.dab(layout,scratch,Vector3.ZERO,3,.4,"Path"): return false
+	for action in ["Lower","Smooth","Path","Restore"]:
+		if not ground.dab(layout,scratch,at,3,.5,action): return false
+	tools.change_tool(5)
+	tools.brush=Vector3(32,0,2)
+	tools.press(point)
+	for j in 7: tools.stamp(Vector3(32,0,j-2))
+	tools.finish()
+	tools.change_tool(7)
+	tools.seed_rng.seed=714
+	choose("Heather")
+	tools.brush=at
+	tools.press(point)
+	tools.stamp(at+Vector3.RIGHT*2)
+	tools.finish()
+	if actors.size()<2 or actors[0].mesh!=actors[1].mesh: return false
+	var total:=actors.size()
+	for obj in actors:
+		var box:=obj.transform*footprint(obj)
+		if absf(box.position.y-ground.height(box.get_center().x,box.get_center().z))>.01: return false
+	history(true)
+	if actors.size()!=0: return false
+	history(false)
+	if actors.size()!=total: return false
+	var doc:=Layout.new()
+	if not doc.load_items(autosave,library) or absf(doc.land[Vector2i(35,1)].x-peak)>.001: return false
+	tools.change_tool(1)
+	choose("Heather",true)
+	moving=0
+	actors[0].hide()
+	ghost.transform=actors[0].transform
+	ghost.show()
+	tools.locked=true
+	var old:=ghost.position
+	tools.rotate_piece(2,1)
+	for j in 5: await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_jpg(folder+"Handles.jpg",.95)
+	if tools.handles.size()!=3: return false
+	var middle:=cam.unproject_position(ghost.to_global(footprint(ghost).get_center()))
+	var grab:Vector2=middle+tools.handles[1].normalized()*70
+	tools.press(grab)
+	tools.tick(.1,grab+tools.handles[1])
+	if tools.axis!=1 or absf(ghost.position.y-old.y-1)>.01: return false
+	tools.finish()
+	tools.apply()
+	if moving!=-1 or absf(actors[0].position.y-old.y-1)>.01: return false
+	history(true)
+	tools.change_tool(7)
+	choose("Copper birch")
+	tools.strength.value=1
+	tools.brush=Vector3(37,0,-3)
+	tools.press(point)
+	tools.finish()
+	for j in 10: await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_jpg(folder+"Landscape.jpg",.95)
+	lighting.preset("After rain")
+	var soil:=Sculpt.solid_material(Sculpt.Stuff.LAND,0)
+	if not lighting.env.ssr_enabled or not is_equal_approx(soil.get_shader_parameter("wet"),.9): return false
+	lighting.compare.button_pressed=true
+	if not is_zero_approx(soil.get_shader_parameter("wet")): return false
+	lighting.preset("Original")
+	print("PASS: shared geometry, wet ground, screen reflections and compare")
+	tools.strength.value=4
+	tools.change_tool(0)
+	layout=Layout.new()
+	redraw()
+	home()
+	print("PASS: terrain, protected roads, paint, stroke undo, reload, rotate and drag")
+	return true
 
 func verify_palette() -> bool:
 	for typing in [true,false]:
