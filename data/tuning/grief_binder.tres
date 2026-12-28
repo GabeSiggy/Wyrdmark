@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3]
+
+[resource]
+metadata/max_grief = 3
+metadata/max_curses = 3
+metadata/link_seconds = 60.0
+metadata/reach = 35.0
+metadata/pool_fraction = 1.4
+metadata/leech_fraction = 0.2
+metadata/leech_cap = 0.04
+metadata/leech_interval = 0.6
+metadata/sacrifice = 0.12
+metadata/rites_per_pip = 0.25

@@ -97,6 +97,8 @@ func run() -> void:
 	expect(scene().find_children("*", "Button", true, false).any(func(b: Button) -> bool: return b.text == "Back"), "CH3 there is a Back button")
 	scene().set_char_name("Sigrun")
 	var created := &"wreck_captain" if "--captain-start" in OS.get_cmdline_user_args() else &"barrow_knight"
+	if "--binder-start" in OS.get_cmdline_user_args():
+		created = &"grief_binder"
 	scene().set_class(created)
 	await shot("create")
 	scene().begin()

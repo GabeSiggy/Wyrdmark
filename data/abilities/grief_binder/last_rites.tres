@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"last_rites"
+color = Color(0.76, 0.46, 0.98, 1)
+display_name = "Last Rites"
+tooltip = "Consume one Malice. Heal linked friends, with extra healing per pip."
+key_label = "Q"
+slot_kind = "ultimate"
+targeting = 0
+school = "shadow"
+is_builder_or_filler = false
+snaps_action_camera = true
+max_range = 30.0
+heal = 2800.0
+cooldown = 20.0

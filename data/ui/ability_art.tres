@@ -11,6 +11,20 @@ picture_fit = {
 "spender": 1.08
 }
 abilities = {
+"black_needle": {"glyph": "lance", "tint": "shadow"},
+"kindly_hex": {"glyph": "hand", "tint": "shadow"},
+"bitter_hex": {"glyph": "skull", "tint": "shadow"},
+"thorn_choir": {"glyph": "thorn", "tint": "shadow"},
+"toll_the_bell": {"glyph": "bell", "tint": "shadow"},
+"cut_the_thread": {"glyph": "sword", "tint": "shadow"},
+"last_rites": {"glyph": "burst", "tint": "shadow"},
+"hush": {"glyph": "fog", "tint": "shadow"},
+"widows_step": {"glyph": "blink", "tint": "shadow"},
+"blood_offering": {"glyph": "drop", "tint": "shadow"},
+"mourning_veil": {"glyph": "shield", "tint": "shadow"},
+"thread_the_circle": {"glyph": "dome", "tint": "shadow"},
+"shared_sorrow": {"glyph": "chain", "tint": "shadow"},
+"red_return": {"glyph": "wings", "tint": "shadow"},
 "powder_run": {"glyph": "bolt", "tint": "water"},
 "press_gang": {"glyph": "cleave", "tint": "water"},
 "dead_reckoning": {"glyph": "orb", "tint": "water"},

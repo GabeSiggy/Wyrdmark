@@ -99,6 +99,8 @@ func build(p_class: StringName, look: Dictionary) -> ClassModel:
 	var original := p_class
 	if p_class == &"wreck_captain":
 		p_class = &"barrow_knight" # Trial uses the sword rig and equipment.
+	if original == &"grief_binder":
+		p_class = &"stormcaller"
 	player_class = p_class
 	var knight := p_class == &"barrow_knight"
 	_stance = "sword" if knight else "staff"
@@ -116,6 +118,15 @@ func build(p_class: StringName, look: Dictionary) -> ClassModel:
 		skeleton.add_child(cap)
 		cap.bone_name = "head"
 		preload("res://scripts/models/captain_fx.gd").hat(cap, .31)
+	if original == &"grief_binder":
+		for i in 3:
+			var card := preload("res://scripts/models/captain_fx.gd").piece(self,Vector3(.53+.14*i,1.28+.14*i,.26),Vector3(.16,.25,.035),Color("b875e7"))
+			card.rotation.z = -.17*i
+			var seal := MeshInstance3D.new()
+			seal.mesh = BoxMesh.new()
+			card.add_child(seal)
+			seal.scale = Vector3(.38,.36,1.15)
+			seal.rotation.z = PI/4
 	ShadowTwin.give(skeleton)
 	_add_idles()
 	_make_movement()

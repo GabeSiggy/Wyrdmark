@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"blood_offering"
+color = Color(0.76, 0.46, 0.98, 1)
+display_name = "Blood Offering"
+tooltip = "Pay 12% max life to heal a wounded ally nearby. Never lethal."
+key_label = "T"
+slot_kind = "role"
+targeting = 2
+school = "shadow"
+is_builder_or_filler = false
+snaps_action_camera = false
+max_range = 30.0
+heal = 3600.0
+cooldown = 8.0
+on_gcd = false

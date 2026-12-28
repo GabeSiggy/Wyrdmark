@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"kindly_hex"
+color = Color(0.76, 0.46, 0.98, 1)
+display_name = "Kindly Hex"
+tooltip = "Mark and heal an ally in front. Falls back to self."
+key_label = "2"
+slot_kind = "core"
+targeting = 4
+school = "shadow"
+is_builder_or_filler = true
+snaps_action_camera = true
+max_range = 30.0
+radius = 1.4
+heal = 1250.0

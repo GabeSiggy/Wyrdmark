@@ -727,7 +727,10 @@ func deal_damage(target: EnemyBase, base: float, school: StringName, a: AbilityD
 	else:
 		hit.ability_name = ability_name
 		hit.is_small = true
+	var before := target.health
 	target.take_hit(hit)
+	if hit.amount > 0 and hit.ability_id != &"old_hands":
+		_red_return(target, minf(before, hit.amount))
 	_record_meter(hit.amount, 0.0)
 	_last_attack_time = now()
 	_show_hit(target, hit, a)
@@ -748,6 +751,9 @@ func interrupt_target(target: EnemyBase) -> bool:
 ## are already a share of max health or of damage dealt pass scale_with_gear = false.
 ## Returns the healing actually done (overhealing doesn't count).
 func heal_unit(unit: Node3D, base: float, show_text: bool = true, scale_with_gear: bool = true) -> float:
+	return _heal_capped(unit, base, show_text, scale_with_gear, INF)
+
+func _heal_capped(unit: Node3D, base: float, show_text: bool, scale_with_gear: bool, ceiling: float) -> float:
 	if unit == null or not is_instance_valid(unit):
 		return 0.0
 	var amount := base * (1.0 + mastery_heal_bonus(unit))
@@ -763,7 +769,7 @@ func heal_unit(unit: Node3D, base: float, show_text: bool = true, scale_with_gea
 		amount *= 1.0 + lone_path_heal_bonus()
 	var done := 0.0
 	if unit.has_method(&"receive_heal"):
-		done = unit.call(&"receive_heal", amount, show_text)
+		done = unit.call(&"receive_heal", minf(amount, ceiling), show_text)
 	_record_meter(0.0, done)
 	# Healing makes a little threat on every enemy in the fight (group roles spec G2).
 	Net.report_heal(player, done)
@@ -1023,3 +1029,20 @@ func switch_saved_loadout(index: int) -> String:
 	apply_loadout(book.current())
 	Game.save_progress()
 	return ""
+
+# One personal return across all other Binders, even for multi-target attacks.
+const RETURN_RULES := preload("res://data/tuning/grief_binder.tres")
+var _next_return := 0.0
+
+func _red_return(target: EnemyBase, damage: float) -> void:
+	if now() < _next_return or player.is_dead or player.health >= player.max_health:
+		return
+	for id: StringName in player.auras.ids():
+		if not String(id).begins_with("mercy_") or player.auras.value(id) <= 0:
+			continue
+		var owner := String(id).trim_prefix("mercy_")
+		if owner == str(Net.local_peer_id()) or not target.auras.has(StringName("malice_" + owner)):
+			continue
+		_next_return = now() + float(RETURN_RULES.get_meta("leech_interval"))
+		_heal_capped(player, damage * player.auras.value(id), false, false, player.max_health * float(RETURN_RULES.get_meta("leech_cap")))
+		break

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"thread_the_circle"
+color = Color(0.76, 0.46, 0.98, 1)
+display_name = "Thread the Circle"
+tooltip = "Apply Mercy to allies in an aimed circle."
+key_label = "G"
+slot_kind = "flex"
+targeting = 5
+school = "shadow"
+is_builder_or_filler = false
+snaps_action_camera = true
+radius = 9.0
+max_range = 25.0
+cooldown = 7.0

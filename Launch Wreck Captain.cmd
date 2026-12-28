@@ -24,7 +24,9 @@ echo 1. Free play in Training Yard
 echo 2. Watch the Captain demonstration
 echo 3. Record the demonstration to your Videos folder
 echo 4. Play the full game with an isolated save profile
-choice /c 1234 /n
+echo 5. Grief Binder free play in Training Yard
+choice /c 12345 /n
+if errorlevel 5 goto binder
 if errorlevel 4 goto game
 if errorlevel 3 goto movie
 if errorlevel 2 goto demo
@@ -40,6 +42,9 @@ pause
 exit /b 0
 :demo
 "%ENGINE%" --path . res://scenes/training_yard.tscn -- --autotest=captain --class=wreck_captain --film
+goto end
+:binder
+"%ENGINE%" --path . res://scenes/training_yard.tscn -- --autotest=action --class=grief_binder --practice
 goto end
 :game
 "%ENGINE%" --path .

@@ -877,6 +877,8 @@ func _update_party() -> void:
 			nm.text = ("EXPOSED " if m.crew == 0 else "Crew %d " % m.crew) + nm.text
 			if m.crew == 0:
 				nm.add_theme_color_override("font_color", Color("ffa279"))
+		if combat is GriefBinderCombat and (combat as GriefBinderCombat).linked(m):
+			nm.text = "◆ " + nm.text
 		var hp: float = m.get(&"health")
 		var mhp: float = maxf(m.get(&"max_health"), 1.0)
 		(r["bar"] as ProgressBar).value = hp / mhp
@@ -972,6 +974,14 @@ func _update_slate() -> void:
 		for box in _slate_boxes:
 			box.visible = false
 		_slate_hint.visible = false
+		return
+	if combat is GriefBinderCombat:
+		var grief := combat.resource_value()
+		for i in _slate_boxes.size():
+			var plate := _slate_boxes[i].get_theme_stylebox("panel") as StyleBoxFlat
+			plate.bg_color = Color("773d88") if i < grief else Color("2b1831")
+			_slate_letters[i].text = "◆" if i < grief else "–"
+		_slate_hint.text = combat.extra_resource_text()
 		return
 	if combat is WreckCaptainCombat:
 		var captain := combat as WreckCaptainCombat
