@@ -26,6 +26,7 @@ void sluice_surface(vec3 p, vec4 fault, vec2 slow, float relief_height, sampler2
 			d = min(d, abs(branch) / (0.48 - 0.125 * span));
 		}
 	}
+	d *= 0.64;
 	float live = smoothstep(0.0, 0.6, t) * smoothstep(0.0, 0.1, width);
 	float wet_edge = p.y - 1.55 + 0.45 * slow.y + 0.19 * relief_height;
 	float streak = texture(grain_map, vec2(u * 0.12, p.y * 0.008)).r;
@@ -38,6 +39,6 @@ void sluice_surface(vec3 p, vec4 fault, vec2 slow, float relief_height, sampler2
 	roughness = mix(roughness, 0.21, soak);
 	c *= 1.0 + live * (0.55 * (1.0 - smoothstep(0.20, 0.36, d))
 		- 1.53 * (1.0 - smoothstep(0.12, 0.21, d)));
-	glow = vec3(0.014, 0.29, 0.21) * live * (0.14 + 0.86 * slow.y)
-		* ((1.0 - smoothstep(0.015, 0.052, d)) + 0.09 * (1.0 - smoothstep(0.01, 0.48, d)));
+	glow = vec3(0.014, 0.29, 0.21) * live * (0.36 + 0.64 * slow.y)
+		* ((1.0 - smoothstep(0.02, 0.068, d)) + 0.14 * (1.0 - smoothstep(0.01, 0.48, d)));
 }

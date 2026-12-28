@@ -16,7 +16,7 @@ func build(room: Node3D) -> void:
 		if not mat or mat.shader != Sculpt.WALL:
 			continue
 		var pos := room.to_local(wall.global_position)
-		var fault := Vector4(-6, 18, 0.27, 14) if pos.z < 0 else Vector4(7, 18, 0.52, 16)
+		var fault := Vector4(-8, 18, 0.28, 16) if pos.z < 0 else Vector4(7, 18, 0.52, 16)
 		if absf(pos.x) > 21.9:
 			fault = Vector4(6, 18, -0.48, 17) if pos.x < 0 else Vector4(-10, 17, 0.52, 14)
 		panels.append(wall)
@@ -42,6 +42,7 @@ func build(room: Node3D) -> void:
 	for z: float in [-14.1, -7.4, 2.9]:
 		_kelp(Vector3(z, 2.49, 0.04), 1.6)
 		_colony(Vector3(z, 1.22, 0.03))
+	_drain()
 	s.commit(growth, 0.86, 1.8, false)
 
 func _show_faults(growth: Node3D) -> void:
@@ -97,3 +98,30 @@ func _colony(root: Vector3) -> void:
 			s.quad(center + a, center + b, lip + b*0.62, lip + a*0.62, tint)
 			s.quad(lip + a*0.62, lip + b*0.62, lip + b*0.39, lip + a*0.39, LIMESTONE)
 			s.tri(lip + a*0.39, lip + b*0.39, lip + Vector3.FORWARD*r*0.24, VOID)
+
+## The isolated test room has no adjoining dungeon to hide the horizon.
+## Keep the full eight metre opening clear and recess the grille beyond the seal.
+func _drain() -> void:
+	s.pen = Transform3D.IDENTITY
+	var stone := LayoutKit.STONE.darkened(0.32)
+	s.box(Vector3(10, 0.5, 12), Vector3(0, -0.26, 24), stone)
+	s.box(Vector3(10, 0.5, 12), Vector3(0, 8.25, 24), stone)
+	s.box(Vector3(10, 10, 1), Vector3(0, 4, 30), VOID)
+	for side: float in [-1.0, 1.0]:
+		s.box(Vector3(1, 9, 12), Vector3(side * 4.6, 4, 24), stone)
+	for z: float in [17.85, 21.5, 25.5]:
+		for side: float in [-1.0, 1.0]:
+			for row in 5:
+				s.box(Vector3(0.94, 1.58, 1), Vector3(side * 4.5, 0.8 + 1.6 * row, z), LayoutKit.STONE)
+		# Shallow segmental arch above the entrance, fading into the roof further in.
+		for i in range(-6, 7):
+			var angle := i * 0.12
+			var center := Vector3(6.25 * sin(angle), (3.86 if z < 18 else 1.32) + 6.25 * cos(angle), z)
+			s.box(Vector3(0.74, 1.32 if i == 0 else 1.0, 1.06), center, LayoutKit.STONE, Vector3(0, 0, -rad_to_deg(angle)))
+	for i in range(-7, 8):
+		s.box(Vector3(0.17, 8, 0.2), Vector3(i * 0.54, 4, 26), SluiceHalf.IRON)
+	for y: float in [1.5, 5.6]:
+		s.box(Vector3(8, 0.22, 0.23), Vector3(0, y, 25.82), SluiceHalf.RUST)
+	s.layer = Sculpt.Layer.GLOW
+	s.box(Vector3(8.2, 8, 0.12), Vector3(0, 4, 28), Color(0.095, 0.20, 0.22))
+	s.layer = Sculpt.Layer.SOLID

@@ -27,3 +27,5 @@ Gabriel wants Senan to turn the key sideways when slicing. Keep the vertical str
 ## LK7 • The drowned masonry
 Gabriel chose cursed ruins with faintly luminous veins and seaweed. Break up the large walls with branching cracks. Review the full room from the entrance, gallery, wheels and floor with either side flooded. Preserve Senan's silhouette, attack warnings, switches, rail, access and timing.
 [Guess] Try muted sea glass in the fissures, long kelp below the outfalls, shell colonies and salt at the former flood line. Leave the centre of the pipe wall quiet behind the boss. Trial only until reviewed.
+
+[Guess] Use a blind drain behind the isolated trial entrance to hide the exposed sky. No collision or new route. Widen the veins after the first gallery review.
