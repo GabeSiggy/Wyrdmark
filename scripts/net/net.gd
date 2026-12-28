@@ -15,7 +15,7 @@ signal roster_changed
 signal status_changed(text: String)
 
 ## Bump this whenever the messages below or the abilities change, so mismatched builds refuse to join (N6).
-const VERSION := "wyrdmark-coop-21"
+const VERSION := "wyrdmark-coop-22"
 const DEFAULT_PORT := 24680
 const MAX_PLAYERS := 5
 const SEND_INTERVAL := 0.05
@@ -189,6 +189,8 @@ func host() -> bool:
 	leave(false)
 	var p := ENetMultiplayerPeer.new()
 	# One more slot than the party holds, so a 4th player can be told why they can't join.
+	if OS.get_cmdline_user_args().has("--autotest=glass_party"):
+		p.set_bind_ip("127.0.0.1")
 	var err := p.create_server(port, MAX_PLAYERS)
 	if err != OK:
 		set_status("Couldn't host on port %d (error %d). Is another copy already hosting?" % [port, err])
