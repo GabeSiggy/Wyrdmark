@@ -29,11 +29,17 @@ jobs:
             sudo apt-get install -y --no-install-recommends xvfb xauth mesa-vulkan-drivers
           fi
           mkdir -p /tmp/sluice-views
+          printf '[rendering]\nscaling_3d/scale=0.70\n' > override.cfg
           "$GODOT" --headless --path . --import
-          xvfb-run -a "$GODOT" --rendering-driver vulkan --audio-driver Dummy --path . --windowed --resolution 1280x720 --fixed-fps 30 res://scenes/salt_court_trial.tscn -- --room=senan --lockkeeper --autotest=sluice_views --class=wreck_captain --capture-views
+          xvfb-run -a "$GODOT" --rendering-driver vulkan --audio-driver Dummy --path . --windowed --resolution 1280x720 --quit-after 44 --fixed-fps 20 --write-movie /tmp/sluice.avi res://scenes/salt_court_trial.tscn -- --room=senan --lockkeeper --autotest=sluice_views --class=wreck_captain --capture-views
+          if ! test -f /tmp/sluice-views/08-swapped.jpg; then
+            mv /tmp/sluice.avi /tmp/sluice-views/
+          fi
+          test -f /tmp/sluice-views/08-swapped.jpg
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: Sluice-Views
-          path: /tmp/sluice-views/*.jpg
+          path: /tmp/sluice-views/
           if-no-files-found: error
           retention-days: 7

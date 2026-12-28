@@ -49,9 +49,10 @@ func run() -> void:
 			boss._set_wet(1, true, 0.05)
 		camera.position = view[1]
 		camera.look_at(view[2])
-		for frame in 5:
+		for frame in 3:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
+		print("Capturing ", view[0])
 		var shot := get_viewport().get_texture().get_image()
 		if shot.save_jpg("/tmp/sluice-views/%s.jpg" % view[0], 0.96) != OK:
 			get_tree().quit(1)
