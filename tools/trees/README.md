@@ -21,3 +21,10 @@ Use the normal Godot 4.8 graphical renderer. From the project root run the follo
     godot --headless --path . --import
 
 The three 4096 by 1024 transparent strips are generated from the local tree meshes. scripts/scenery/hawmoor_trees.gd places them at separate depths. Keep the reeds, shore mesh, mist and moving lights independent. Check both jetty ends and look from the quay before accepting a rebake.
+
+## Old Lanthorn over the bank
+
+    godot --path . --script res://tools/trees/lanthorn.gd
+    godot --headless --path . --import
+
+These three masks come from the existing Wispmire boss. Check staff tips and the flame positions after changing poses. The wick coordinates in hawmoor_trees.gd are normalized texture coordinates. From the south jetty, watch for 20 seconds. The middle light stays while the sides vanish in turn. These are scenery only.

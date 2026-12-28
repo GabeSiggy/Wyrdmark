@@ -59,3 +59,24 @@ static func marsh(root: Node3D) -> void:
 			"color":Color(1,.52,.12), "through_fog":true, "bright":4.8,
 			"travel":Vector3(4,1,0), "wander":3.4, "life":6.3,
 			"size":Vector2(.87,1.42), "hard":.4, "far":340.0})
+	_lanthorns(root)
+
+## Old Lanthorn and two False Lights. The bank strips hide their feet.
+static func _lanthorns(root: Node3D) -> void:
+	var positions := [Vector3(87,34,226), Vector3(30,36,212), Vector3(-25,34,244)]
+	for i in 3:
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("res://scripts/scenery/marsh_lanthorn.gdshader")
+		mat.set_shader_parameter("pose",load("res://assets/hawmoor_trees/lanthorn%d.png" % i))
+		mat.set_shader_parameter("wick",[Vector2(.39,.22),Vector2(.44,.215),Vector2(.54,.24)][i])
+		mat.set_shader_parameter("echo", i != 1)
+		mat.set_shader_parameter("phase", [0.0,3.0,10.0][i])
+		var card := QuadMesh.new()
+		card.size = Vector2(.5,1.) * [79.,92.,86.][i]
+		card.material = mat
+		var figure := MeshInstance3D.new()
+		figure.mesh = card
+		figure.position = positions[i]
+		figure.rotation.y = PI
+		figure.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(figure)
