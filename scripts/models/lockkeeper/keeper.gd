@@ -17,6 +17,14 @@ var clean_return := false
 var progress := 0.0
 var destination := Vector3(0,2.6,-10)
 var channel:=false
+var shins:Array[Node3D]=[]
+var boots:Array[Node3D]=[]
+const KNEE:=Vector3(0,-2,-.2)
+const ANKLE:=Vector3(0,-3.87,0)
+var down_time:=0.0
+var down_left:=0.0
+var kneel:=0.0
+var landed:=false
 var raised_guard:=0.0
 var north_space:=INF
 var north_angle:=0.0
@@ -54,7 +62,16 @@ func build() -> CharacterModel:
 			var node := Node3D.new()
 			group.append(node)
 			add_child(node)
-		kit.leg(legs.back(),side)
+		if channel:
+			var shin:=Node3D.new()
+			var boot:=Node3D.new()
+			legs.back().add_child(shin)
+			shin.add_child(boot)
+			shins.append(shin)
+			boots.append(boot)
+			kit.folding_leg(legs.back(),shin,boot,side)
+		else:
+			kit.leg(legs.back(),side)
 		kit.arm(upper.back(),false)
 		kit.arm(lower.back(),true)
 		kit.hand(hands.back(),side)
@@ -158,6 +175,43 @@ func _segment(limb_node:Node3D,a:Vector3,b:Vector3) -> void:
 	var axis := b-a
 	limb_node.transform = Transform3D(Basis(Quaternion(Vector3.DOWN,axis.normalized())).scaled_local(Vector3(1,axis.length()/ARM,1)),a)
 
+# Rotate the calf and foot about their actual joints. Compute the pelvis
+# height from the ankle so the toe stays above the floor throughout the fold.
+func _fold(amount:float) -> void:
+	var thigh:=.46*amount
+	var shin:=-1.72*amount
+	var foot:=-.46*amount
+	var knee_offset:=KNEE.rotated(Vector3.RIGHT,thigh)
+	var ankle_offset:=(ANKLE-KNEE).rotated(Vector3.RIGHT,shin)
+	var sole:=maxf(.36,.35-1.24*sin(foot))
+	var hip:=maxf(.56-knee_offset.y,sole-knee_offset.y-ankle_offset.y)
+	var shift:=.36*amount
+	var settle:=sin(_time*3.1)*.024*amount
+	trunk.position=trunk.position.lerp(Vector3(0,hip,shift),minf(1,amount*4))
+	trunk.rotation.x=lerpf(trunk.rotation.x,-.92+settle,amount)
+	head.rotation.x=lerpf(head.rotation.x,.57+settle,amount)
+	skirt.position=trunk.position
+	skirt.rotation.x=lerpf(skirt.rotation.x,.045,amount)
+	# Brace the tooth tips on the stone, away from the folded legs.
+	var brace:=Transform3D(Basis(Vector3.UP,1.54),Vector3(.35,1.34,-2.81))
+	key.transform=key.transform.interpolate_with(brace,amount)
+	solve_arms()
+	for i in 2:
+		var side:=1.0 if i==0 else -1.0
+		legs[i].position=Vector3(side,hip,shift)
+		legs[i].rotation=Vector3(thigh,-.15*side,.054*side*(1-amount))
+		var a:=Basis(Vector3.RIGHT,shin-thigh)
+		var f:=Basis(Vector3.RIGHT,foot-shin)
+		shins[i].transform=Transform3D(a,KNEE-a*KNEE)
+		boots[i].transform=Transform3D(f,ANKLE-f*ANKLE)
+
+func _clear_fold() -> void:
+	kneel=0
+	down_left=0
+	landed=false
+	for node in shins: node.transform=Transform3D.IDENTITY
+	for node in boots: node.transform=Transform3D.IDENTITY
+
 func _process(delta:float) -> void:
 	_time+=delta
 	if fall>0:
@@ -172,6 +226,24 @@ func _process(delta:float) -> void:
 	bend=move_toward(bend,1.0 if current_pose in [&"plug",&"dragged"] else 0.0,delta*2)
 	swipe=move_toward(swipe,0,delta*3)
 	if held: return
+	if down_left>0:
+		down_left=maxf(0,down_left-delta)
+		var elapsed:=down_time-down_left
+		var u:=elapsed/down_time
+		kneel=smoothstep(.025,.24,u)*smoothstep(0,.16,1-u)
+		_walk=0
+		bend=1-smoothstep(.62,.98,u)
+		pose_at(0)
+		_fold(kneel)
+		if u>=.24 and not landed:
+			landed=true
+			for leg in legs:
+				if host and not host.is_puppet(): Fx.spray(host.get_parent(),leg.to_global(KNEE),Fx.WATER_COLOR,14,3.2)
+		if down_left<=0:
+			_clear_fold()
+			current_pose=&"rest"
+			pose_at(0)
+		return
 	if recovery>0:
 		recovery=maxf(0,recovery-delta)
 		if clean_return:
@@ -220,7 +292,12 @@ func play_tell(id:StringName,info:Dictionary={}) -> bool:
 		&"dragged":
 			cancel_tells()
 			current_pose=id
-			get_tree().create_timer(info.get("seconds",1.0)).timeout.connect(_stand)
+			if channel:
+				down_time=maxf(.01,float(info.get("seconds",1.0)))
+				down_left=down_time
+				recovery=0
+			else:
+				get_tree().create_timer(info.get("seconds",1.0)).timeout.connect(_stand)
 		&"melee_swing":
 			swipe=1
 		_:
@@ -231,6 +308,7 @@ func _stand() -> void:
 	if current_pose==&"dragged": current_pose=&"rest"
 
 func cancel_tells() -> void:
+	if channel: _clear_fold()
 	held=false
 	current_pose=&"rest"
 	clean_return=false
