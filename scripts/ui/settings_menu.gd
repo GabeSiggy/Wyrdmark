@@ -296,12 +296,14 @@ func _build_camera() -> void:
 	var t := Settings.tuning
 	var d := Settings.data
 	var page := _page("Camera")
-	_slider(page, "Field of view", t.fov_min, t.fov_max, 1.0, func() -> float: return d.fov, func(x: float) -> void: d.fov = x, func(x: float) -> String: return "%d°" % int(x))
+	_check(page, "First person (this session)  [%s]" % Settings.key_for(&"toggle_perspective"), func() -> bool: return Settings.first_person, func(on: bool) -> void: Settings.first_person = on)
+	_slider(page, "First-person vertical FOV", t.fov_min, t.fov_max, 1.0, func() -> float: return Settings.eye_fov, func(x: float) -> void: Settings.eye_fov = x, func(x: float) -> String: return "%d°" % int(x))
+	_slider(page, "Third-person field of view", t.fov_min, t.fov_max, 1.0, func() -> float: return d.fov, func(x: float) -> void: d.fov = x, func(x: float) -> String: return "%d°" % int(x))
 	_check(page, "After looking around, drift back behind me while I walk", func() -> bool: return d.recenter_camera, func(on: bool) -> void: d.recenter_camera = on)
 	_slider(page, "Drift speed", t.recenter_speed_min, t.recenter_speed_max, 5.0, func() -> float: return d.recenter_speed, func(x: float) -> void: d.recenter_speed = x, func(x: float) -> String: return "%d° a second" % int(x))
 	_check(page, "Cinematic action camera (%s)" % Settings.key_for(&"toggle_action_camera"), func() -> bool: return d.cinematic_action_camera, func(on: bool) -> void: d.cinematic_action_camera = on)
 	var help := Label.new()
-	help.text = "Hold left click to attack. Release the cursor to look around with left drag. With drift off, the camera stays where you leave it until you press the right button. The cinematic view is low, close and over the shoulder, and has its own zoom and field of view."
+	help.text = "Hold left click to attack. First person uses a steady eye-level view without shake. Your view and first-person FOV reset on restart. Cinematic zoom and shoulder offset apply only in third person."
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD
 	page.add_child(help)
 

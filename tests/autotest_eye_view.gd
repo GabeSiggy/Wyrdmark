@@ -1,0 +1,100 @@
+extends Node
+## Exercise real view changes and the camera handoff used by local tours.
+var failures := 0
+
+
+func check(ok: bool, what: String) -> void:
+	print("PASS " if ok else "FAIL ", what)
+	if not ok:
+		failures += 1
+
+
+func shot(id: String) -> void:
+	if not OS.get_cmdline_user_args().has("--eye-photos") or DisplayServer.get_name() == "headless":
+		return
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("res://../eye-%s.png" % id)
+
+
+func toggle(key: Key = KEY_X) -> void:
+	for pressed in [true, false]:
+		var e := InputEventKey.new()
+		e.physical_keycode = key
+		e.keycode = key
+		e.pressed = pressed
+		Input.parse_input_event(e)
+		await get_tree().process_frame
+	await get_tree().create_timer(0.15).timeout
+
+
+func _ready() -> void:
+	await get_tree().create_timer(1.0).timeout
+	var scene := get_tree().current_scene
+	var p: Player = scene.player
+	var zoom := p.framing.cine_zoom
+	var cam := p.camera
+	if OS.get_cmdline_user_args().has("--first-person"):
+		check(p.first_person, "launch directly into first person")
+	else:
+		await shot("before")
+		await toggle()
+	check(p.first_person and cam.current and not p.model.visible, "local first person")
+	check(cam.global_position.distance_to(p.global_position + Vector3.UP * Player.EYE_HEIGHT) < 0.01, "eye stays centered")
+	p._zoom_by(5.0)
+	check(p.framing.cine_zoom == zoom, "preserve orbit distance")
+	var start := p.global_position
+	Input.action_press(&"move_forward")
+	await get_tree().create_timer(0.3).timeout
+	Input.action_release(&"move_forward")
+	check(p.global_position.distance_to(start) > 1.0, "walk at eye height")
+	await get_tree().create_timer(0.2).timeout
+	check(cam.global_position.distance_to(p.global_position + Vector3.UP * Player.EYE_HEIGHT) < 0.01, "no camera drift after stopping")
+	var forward := -cam.global_basis.z
+	check(cam.project_ray_normal(get_viewport().get_visible_rect().size * 0.5).dot(forward) > 0.9999, "center ray follows eye direction")
+	p._pitch_by(1.2)
+	await get_tree().create_timer(0.1).timeout
+	check(p.camera_pitch > 1.0 and cam.global_basis.z.y < -0.8, "look up at giants")
+	p.camera_pitch = -0.08
+	Settings.eye_fov = 75.0
+	await get_tree().create_timer(0.2).timeout
+	check(is_equal_approx(cam.fov, 75.0), "separate first-person FOV")
+	check(p.eye_weapon.grip.get_child_count() >= 2, "weapon and glove")
+	await shot("after")
+	var profile: Dictionary = p.basic.CONFIG.get_meta(p.class_id)
+	p.model.play_action(profile.moves[0])
+	await get_tree().create_timer(0.2).timeout
+	check(p.eye_weapon.grip.position.z < -0.55, "attack follows world action")
+	await shot("swing")
+	Settings.open_menu()
+	check(Settings.is_menu_open() and p.first_person, "menu keeps perspective")
+	Settings.close_menu()
+	var tour := Camera3D.new()
+	scene.add_child(tour)
+	tour.make_current()
+	await get_tree().create_timer(0.1).timeout
+	check(p.model.visible and tour.current, "tour sees full body")
+	cam.make_current()
+	tour.queue_free()
+	p._rebuild_model()
+	await get_tree().create_timer(0.2).timeout
+	check(not p.model.visible and cam.current and p.eye_weapon.actor == p.model, "restore after tour and wardrobe")
+	await toggle()
+	check(not p.first_person and p.model.visible and cam.get_parent() == p.spring and cam.current, "third person restored")
+	if OS.get_cmdline_user_args().has("--first-person"):
+		await toggle()
+		await toggle(KEY_F6)
+		await toggle(KEY_6)
+		await get_tree().create_timer(1.0).timeout
+		var trial := get_tree().current_scene
+		check(trial != null and trial.scene_file_path == "res://scenes/salt_court_trial.tscn", "enter Sluice via practice menu")
+		if trial != null and trial.scene_file_path == "res://scenes/salt_court_trial.tscn":
+			var hero: Player = trial.player
+			check(hero.first_person and hero.camera.current and not hero.model.visible, "first person survives level load")
+			await shot("gallery")
+			var offset: Vector3 = trial.room.boss.global_position - hero.global_position
+			hero.camera_yaw = atan2(-offset.x, -offset.z)
+			hero.camera_pitch = 0.12
+			await get_tree().create_timer(0.3).timeout
+			await shot("keeper")
+	print("Eye view failures: ", failures)
+	get_tree().quit(1 if failures else 0)
