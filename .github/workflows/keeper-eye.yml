@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        view: [third, level, pitch]
+        view: [third, level, pitch, live]
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
@@ -37,8 +37,8 @@ jobs:
           "$GODOT" --headless --path . --import
           set -eo pipefail
           xvfb-run -a "$GODOT" --rendering-driver vulkan --audio-driver Dummy --path . --windowed --resolution 960x540 --write-movie /tmp/yard.avi --fixed-fps 15 res://scenes/salt_court_trial.tscn -- --room=senan --lockkeeper --autotest=keeper_eye --class=wreck_captain --view=${{ matrix.view }} | tee /tmp/baseline.log
-          grep -E "^(START|CLOCK|Movie Maker|Vulkan)" /tmp/baseline.log > clock.txt
-          test "$(grep -c ^CLOCK clock.txt)" = 5
+          grep -E "^(START|CLOCK|LIVE|Movie Maker|Vulkan)" /tmp/baseline.log > clock.txt
+          if [ "${{ matrix.view }}" = live ]; then grep "^LIVE done" clock.txt; else test "$(grep -c ^CLOCK clock.txt)" = 7; fi
           if ! command -v ffmpeg; then
             python3 -m pip install --target /tmp/encode imageio-ffmpeg==0.6.0
             ln -s /tmp/encode/imageio_ffmpeg/binaries/ffmpeg-* /tmp/ffmpeg

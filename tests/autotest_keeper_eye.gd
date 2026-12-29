@@ -9,6 +9,8 @@ var mode := "third"
 var origin := 0
 var hit := -1
 var mark := ""
+var hazard:=false
+var bites:=0
 var cue := -1
 
 func _ready() -> void:
@@ -21,7 +23,9 @@ func ticks(n: int) -> void:
 	for i in n: await get_tree().physics_frame
 
 func damage(_amount: float) -> void:
-	if hit < 0: hit = Engine.get_physics_frames()-origin
+	if hazard:
+		bites+=1
+	elif hit < 0: hit = Engine.get_physics_frames()-origin
 
 func sound(node: Node) -> void:
 	if node is AudioStreamPlayer3D and node.stream and node.stream.resource_path.ends_with("boss_windup.wav"):
@@ -37,6 +41,9 @@ func run() -> void:
 		return
 	p.damaged.connect(damage)
 	get_tree().node_added.connect(sound)
+	if mode=="live":
+		await observe_live()
+		return
 	b.set_process(false)
 	b.cancel_cast()
 	if mode!="third":
@@ -52,14 +59,22 @@ func run() -> void:
 	await take("rail",Vector3(8.2,2.6,-9),false)
 	await take("floor3",Vector3(0,0,-5.9),false)
 	await take("floor8",Vector3(0,0,-1),false)
+	# Visual obstruction only. Real peer observation is in keeper_peers.
+	var ally:=ClassModel.new().build(&"stormcaller",Game.class_look(&"stormcaller"))
+	scene.add_child(ally)
+	ally.global_position=Vector3(8.45,2.6,-9)
+	ally.rotation.y=PI*.5
+	await take("cross",Vector3(10,2.6,-9),false,114)
+	await take("retreat",Vector3(10,2.6,-9),true,137)
 	get_tree().quit()
 
-func take(label:String, at:Vector3, lateral:bool) -> void:
+func take(label:String, at:Vector3, lateral:bool, walk_at:=-1) -> void:
 	mark=label
 	seed(SEED)
 	p.global_position=at+Vector3.UP*.02
 	p.health=p.max_health
 	p.external_velocity=Vector3.ZERO
+	p._air_lock=Vector3.ZERO
 	p.velocity=Vector3.ZERO
 	p.camera_yaw=PI*.5 if at.x>0 else 0.0
 	p.camera_pitch=0 if mode!="third" else .045
@@ -81,7 +96,19 @@ func take(label:String, at:Vector3, lateral:bool) -> void:
 	var rest:=-1
 	var first:=-1
 	var old_pose:=b.rig.trunk.transform
+	var action:=&"move_back" if lateral else &"move_left"
+	bites=0
+	b._air_tick=0
+	for h in b.halves: h.air=b.f("air_safe_seconds")
 	for i in 258:
+		if walk_at>=0:
+			if i==walk_at: Input.action_press(action)
+			if i==walk_at+24: Input.action_release(action)
+			if b.elapsed>=0:
+				hazard=true
+				b._tick_air(1./60.)
+				b._tick_water(1./60.)
+				hazard=false
 		if mode=="pitch" and i>=12 and i<42:
 			var event:=InputEventMouseMotion.new()
 			event.relative=Vector2(0,-.01/Settings.mouse_turn_per_pixel())
@@ -92,4 +119,23 @@ func take(label:String, at:Vector3, lateral:bool) -> void:
 		if release<0 and b.rig.progress>=(b.rig.DRAW if b.rig.gallery else .76): release=i
 		if finish<0 and b.elapsed<0: finish=i
 		if finish>=0 and rest<0 and b.rig.recovery<=0: rest=i
-	print("CLOCK ",mark," pose ",first," sound_node ",cue," release ",release," hit ",hit," end ",finish," rest ",rest," blocked ",b.blocked," contact ",b.contact," pitch ",p.camera_pitch)
+	print("CLOCK ",mark," pose ",first," sound_node ",cue," release ",release," hit ",hit," end ",finish," rest ",rest," blocked ",b.blocked," contact ",b.contact," pitch ",p.camera_pitch," air ",bites," endpos ",p.global_position)
+
+# Untouched AI. Observe from the real third-person spawn without steering.
+func observe_live() -> void:
+	var old:=""
+	var actions:=0
+	var held:=false
+	for i in 2100:
+		var state:="%s/%s/%s/%s"%[b.cast_name,b.rig.held,b.rig.lateral,b.rig.recovery>0]
+		if old!=state:
+			print("LIVE ",Engine.get_physics_frames()," ",state," range ",b._flat(p.global_position,b.global_position)," hp ",p.health," key ",b.rig.progress," fov ",p.camera.fov)
+			if b.rig.held and not held: actions+=1
+			held=b.rig.held
+			old=state
+		if b.rig.lateral and b.rig.progress>=1.0 and not b.rig.held:
+			await ticks(78)
+			break
+		await get_tree().physics_frame
+	print("LIVE done ",actions," casts at ",Engine.get_physics_frames())
+	get_tree().quit()
