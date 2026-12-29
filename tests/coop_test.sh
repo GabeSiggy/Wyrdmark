@@ -98,5 +98,6 @@ for p in "${PIDS[@]}"; do wait $p || FAIL=1; done
 # RS8: and the same numbers on the results screen.
 [ "$(grep -h "^results: " $LOGS/*.log | sort -u | wc -l)" -le 1 ] || { echo "  FAIL the results differ between players"; FAIL=1; }
 grep -hE "ok  |FAIL|failed|timed out|enemies in|SCRIPT ERROR|^ERROR" $LOGS/*.log
+if grep -q 'ERROR: Unable to send packet on channel' "$LOGS"/*.log; then FAIL=1; fi
 [ $FAIL -eq 0 ] && echo "ALL PASSED" || echo "SOMETHING FAILED (logs in $LOGS)"
 exit $FAIL

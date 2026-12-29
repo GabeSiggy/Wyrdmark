@@ -161,6 +161,7 @@ while IFS='|' read -r name scene args; do
 done <<< "$TESTS" | xargs -0 -r -P "$JOBS" -I{} bash -c '{}'
 
 # These start several copies of the game that talk to each other in real time, so they run alone.
+want coop-departures && run_one coop-departures bash tests/departures.sh
 for mode in glass tidebound duo full boss bog moor exit oran dahan slow fetch restart salt salt2; do
   want "coop-$mode" && run_one "coop-$mode" bash tests/coop_test.sh $mode
 done

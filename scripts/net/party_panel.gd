@@ -104,7 +104,7 @@ func _build_window() -> void:
 	_join = _button(buttons, "Join", func() -> void:
 		Net.player_name = _name_edit.text.strip_edges()
 		Net.join(_address_edit.text))
-	_leave = _button(buttons, "Leave", func() -> void: Net.leave(true))
+	_leave = _button(buttons, "Leave", func() -> void: Net.leave_party(true))
 	_status = Label.new()
 	_status.text = Net.status_text
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

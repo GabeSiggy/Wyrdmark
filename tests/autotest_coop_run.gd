@@ -66,7 +66,7 @@ func finish_run() -> void:
 	await check_real_party()
 	await wait(8.0)
 	print("[host] %d failed" % failures)
-	Net.leave(false)
+	await Net.leave_party(false)
 	get_tree().quit(1 if failures > 0 else 0)
 
 
