@@ -160,11 +160,10 @@ func _process(delta:float) -> void:
 		_walk=lerp_angle(_walk,0,minf(1,delta*7))
 	bend=move_toward(bend,1.0 if current_pose in [&"plug",&"dragged"] else 0.0,delta*2)
 	swipe=move_toward(swipe,0,delta*3)
-	if held:
-		if guest_elapsed >= 0:
-			guest_elapsed += delta
-			pose_at(key_phase(guest_elapsed, guest_cast, guest_travel))
-		return
+	if held and guest_elapsed >= 0:
+		guest_elapsed += delta
+		pose_at(key_phase(guest_elapsed, guest_cast, guest_travel))
+	if held: return
 	if recovery>0:
 		recovery=maxf(0,recovery-delta)
 		if clean_return:
@@ -239,11 +238,11 @@ func _stand() -> void:
 	if current_pose==&"dragged": current_pose=&"rest"
 
 func cancel_tells() -> void:
-	guest_elapsed = -1.0
 	held=false
 	current_pose=&"rest"
 	clean_return=false
 	recovery=.5
+	guest_elapsed = -1.0
 
 func fall_down() -> float:
 	cancel_tells()
