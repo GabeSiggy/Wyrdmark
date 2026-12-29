@@ -1,7 +1,7 @@
 name: Senan kneels LK14
 on:
   pull_request:
-    types: [opened, synchronize]
+    types: [opened]
     branches: [chatgpt/sandbox]
 permissions:
   contents: read
