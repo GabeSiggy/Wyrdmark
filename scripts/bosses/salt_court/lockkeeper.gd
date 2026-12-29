@@ -94,7 +94,10 @@ func _sluice_key(p:Player) -> void:
 	elapsed=0
 	blocked=false
 	start_cast("Gallery Sweep" if rig.lateral else "Sluice Key",f("key_cast"),false,Callable())
-	pose_tell(&"windup_key",{"seconds":f("key_cast")})
+	pose_tell(&"windup_key",{"seconds":f("key_cast"), "gallery":high,
+		"lateral":rig.lateral, "destination":rig.destination, "height":rig.handle_height,
+		"arc":rig.half_arc, "extension":rig.extension, "edge":rig.edge_sign,
+		"travel":float(RULES.get_meta("sweep_seconds"))})
 	rig.pose_at(0)
 
 func _pull_the_plug() -> void:
@@ -118,15 +121,13 @@ func _physics_process(dt:float) -> void:
 		return
 	if is_dead or not is_engaged or stunned_left>0 or not rig.held:
 		elapsed=-1
+		Net.send_tell(self, &"cancel_key", {})
 		rig.cancel_tells()
 		return
 	global_basis=facing
 	var old:=rig.progress
 	elapsed+=dt
-	var phase:=minf(1,elapsed/f("key_cast"))
-	if rig.lateral:
-		var swing:=clampf((elapsed-f("key_cast"))/float(RULES.get_meta("sweep_seconds")),0,1)
-		phase=phase*Keeper.DRAW+swing*(1-Keeper.DRAW)
+	var phase := rig.key_phase(elapsed, f("key_cast"), float(RULES.get_meta("sweep_seconds")))
 	if old<.25 and phase>=.25:
 		var foot:=to_global(Vector3(1,.22,-.6))
 		Fx.spray(get_parent(),foot,Color("87bfcb"),26,4)
@@ -226,7 +227,7 @@ func _release() -> void:
 	elapsed=-1
 	recovery=float(RULES.get_meta("recovery"))
 	cancel_cast()
-	pose_tell(&"sweep_key")
+	pose_tell(&"sweep_key", {"end_phase":rig.progress})
 	if rig.lateral and not blocked:
 		return
 	if rig.gallery or blocked:
@@ -243,6 +244,8 @@ func _release() -> void:
 			member.knockback(global_position,7)
 
 func _on_reset() -> void:
+	if elapsed >= 0:
+		Net.send_tell(self, &"cancel_key", {})
 	sweep_next=false
 	struck.clear()
 	elapsed=-1

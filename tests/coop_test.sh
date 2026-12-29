@@ -21,7 +21,12 @@ mkdir -p $LOGS
 rm -f $LOGS/*.log
 run() { "$GODOT" --headless --path . -- --port=$PORT "$@" > "$LOGS/$NAME.log" 2>&1 & PIDS+=($!); }
 PIDS=()
-if [ "$1" = "glass" ]; then
+if [ "$1" = "keeper" ]; then
+  PORT=24842
+  NAME=host run --autotest=keeper_guest --host --name=Host --class=barrow_knight
+  sleep 2
+  NAME=friend run --autotest=keeper_guest --join=127.0.0.1 --name=Friend --class=barrow_knight
+elif [ "$1" = "glass" ]; then
   NAME=host run --autotest=glass_party --host --name=Host --class=wreck_captain
   sleep 2
   NAME=friend run --autotest=glass_party --join=127.0.0.1 --name=Friend --class=stormcaller
