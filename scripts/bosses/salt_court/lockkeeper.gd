@@ -2,6 +2,9 @@ extends Senan
 ## Offline trial. The live encounter still uses Senan and his imported model.
 const Keeper = preload("res://scripts/models/lockkeeper/keeper.gd")
 const RULES = preload("res://data/dungeons/salt_court/bosses/lockkeeper.tres")
+var channel := "--channel-keeper" in OS.get_cmdline_user_args()
+var tide:ChannelTide
+const ChannelTide = preload("res://scripts/models/lockkeeper/channel_tide.gd")
 var rig:Keeper
 var elapsed := -1.0
 var recovery := 0.0
@@ -21,6 +24,10 @@ var sweep_to := Vector3.ZERO
 
 func _make_model() -> CharacterModel:
 	rig = Keeper.new()
+	rig.channel=channel
+	if channel:
+		tide=ChannelTide.new()
+		add_child(tide)
 	# The shaft, three teeth, and the outer envelope of the ring handle.
 	_probe(Vector3(0,0,-2.73),Vector3(.64,.64,7.65))
 	for i in 3:
@@ -54,9 +61,27 @@ func desired_velocity() -> Vector3:
 	if is_engaged and target and _above(target.global_position) and not is_casting() and stunned_left<=0:
 		var goal:=target.global_position
 		var dist:=float(RULES.get_meta("stand_off"))
+		if channel:
+			# The gallery ends at the stairs. Stop following small lateral feints.
+			var room:=get_parent_node_3d()
+			var mark:=room.to_local(goal)
+			var gap:=mark.x-float(RULES.get_meta("rail_x"))
+			var station:=room.to_local(global_position)
+			var stand:=lerpf(8.2,dist,smoothstep(.7,2.5,gap))
+			mark.x=clampf(mark.x-stand,-.25,3.25)
+			if absf(mark.z-station.z)<1.5: mark.z=station.z
+			mark.z=clampf(mark.z,-10.0,4.0)
+			var travel:=(room.to_global(mark)-global_position).slide(Vector3.UP)
+			if travel.length()<.08: return Vector3.ZERO
+			return travel.limit_length(1)*move_speed
 		goal.x=minf(goal.x-dist,float(RULES.get_meta("rail_x"))-body_radius-.35)
 		var delta_pos:=(goal-global_position).slide(Vector3.UP)
 		return delta_pos.limit_length(1)*move_speed
+	if channel and target and is_engaged and not _above(target.global_position):
+		# Hold the wet bank when a player is within melee reach. Outside
+		# reach the tank can still lead him all the way to a pressure plate.
+		if _flat(target.global_position,global_position)<=f("reach"):
+			return Vector3.ZERO
 	return super.desired_velocity()
 
 func melee(dt:float,p:Player,damage:float,interval:float=2.0) -> void:
@@ -90,6 +115,14 @@ func _sluice_key(p:Player) -> void:
 	if high:
 		goal.y=get_parent_node_3d().global_position.y+float(RULES.get_meta("deck_height"))
 		rig.destination=to_local(goal)
+	if channel and high and not rig.lateral:
+		# Steepen the descent over the near edge without offsetting the hit.
+		var gap:=get_parent_node_3d().to_local(goal).x-float(RULES.get_meta("rail_x"))
+		rig.rail_weight=1.0-smoothstep(.7,2.35,gap)
+		rig.contact_yaw=.31*(1-rig.rail_weight)
+		# Reserve the outside half of the rail plus 9 cm for the moving teeth.
+		var steep:=-atan2(float(RULES.get_meta("rail_height")),maxf(.24,gap-.19))
+		rig.contact_pitch=lerpf(steep,-.48,smoothstep(1.7,2.35,gap))
 	committed=goal
 	elapsed=0
 	blocked=false
@@ -103,8 +136,28 @@ func _pull_the_plug() -> void:
 		return
 	super._pull_the_plug()
 
+func _grate_hit(caught:Array[Player]) -> void:
+	if not channel:
+		super._grate_hit(caught)
+		return
+	if is_dead or not is_engaged: return
+	# The inherited test treats every null half as grate, including the balcony.
+	for m in Party.members(get_tree()):
+		if m.is_dead or (m not in caught and (_above(m.global_position) or super.half_at(m.global_position)!=null)):
+			continue
+		Fx.spray(get_parent(),m.global_position+Vector3.UP*.5,Fx.WATER_COLOR,30,9.0)
+		m.take_damage(dmg(f("plug_damage")),&"water","Pull the Plug")
+
+func _caught_himself() -> void:
+	super._caught_himself()
+	if channel:
+		tide.rebound(global_position,get_parent_node_3d())
+
 func _physics_process(dt:float) -> void:
 	super._physics_process(dt)
+	if channel:
+		var drawing:=not is_dead and is_engaged and cast_name=="Pull the Plug" and is_casting()
+		tide.show_draw(halves,1.0-cast_remaining/maxf(.01,cast_total) if drawing else -1.0,f("high_water"))
 	recovery=maxf(0,recovery-dt)
 	if elapsed<0:
 		if not is_dead and velocity.slide(Vector3.UP).length()>.5:
