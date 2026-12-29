@@ -1,5 +1,7 @@
 # First-person comparison • FP1
 
+FP1.6 • Compare Cameras.cmd starts a solo Knight drill in either view. The same 90 seconds cover both sides of a stair, a turn, jump, landing, Settings and a melee exchange. X retains pitch within the destination camera's limits. Enter restarts the manual course after completion. The ring marks the dummy center and the line shows its offset from the reticle. Green means the normal targeting system has selected it. This does not guarantee melee reach. Both views use normal attack timings. No multiplayer or production scene changes.
+
 The director wants to test scale, movement and close-range readability in first person before retiring third person. This slice is local presentation. Existing action input and gameplay still apply.
 
 - FP1.1 Start the Yard with Launch First Person.cmd or add --first-person after the game argument separator. Ordinary startup keeps third person. X switches perspectives during play and can be rebound. V controls cursor capture independently. Esc > Camera offers a session checkbox and independent first-person FOV.

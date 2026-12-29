@@ -108,6 +108,8 @@ var _carry_mat: StandardMaterial3D
 
 
 func _ready() -> void:
+	if Settings.first_person:
+		camera_pitch = 0.0
 	add_to_group(&"player")
 	# Every party member, local or not, is in "party" (group roles spec: threat, party buffs).
 	add_to_group(&"party")
@@ -745,7 +747,6 @@ func _set_perspective(eyes: bool) -> void:
 	if eyes:
 		_orbit_near = camera.near
 		camera.near = 0.012 # Keep the near edge of the raised gauntlet intact.
-		camera_pitch = 0.0
 	else:
 		camera.near = _orbit_near
 		camera_pitch = clampf(camera_pitch, -1.3, 0.6)

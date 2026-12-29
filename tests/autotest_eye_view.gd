@@ -38,7 +38,10 @@ func _ready() -> void:
 		check(p.first_person, "launch directly into first person")
 	else:
 		await shot("before")
+		p.camera_pitch = -0.23
+		p.framing.settling_pitch = false
 		await toggle()
+		check(absf(p.camera_pitch + 0.23) < 0.001, "switch keeps pitch")
 	check(p.first_person and cam.current and not p.model.visible, "local first person")
 	check(cam.global_position.distance_to(p.global_position + Vector3.UP * Player.EYE_HEIGHT) < 0.01, "eye stays centered")
 	p._zoom_by(5.0)
@@ -52,7 +55,8 @@ func _ready() -> void:
 	check(cam.global_position.distance_to(p.global_position + Vector3.UP * Player.EYE_HEIGHT) < 0.01, "no camera drift after stopping")
 	var forward := -cam.global_basis.z
 	check(cam.project_ray_normal(get_viewport().get_visible_rect().size * 0.5).dot(forward) > 0.9999, "center ray follows eye direction")
-	p._pitch_by(1.2)
+	# The switch now retains the approach angle. Test the same absolute sightline.
+	p._pitch_by(1.2 - p.camera_pitch)
 	await get_tree().create_timer(0.1).timeout
 	check(p.camera_pitch > 1.0 and cam.global_basis.z.y < -0.8, "look up at giants")
 	p.camera_pitch = -0.08
