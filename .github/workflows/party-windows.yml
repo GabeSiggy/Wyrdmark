@@ -69,11 +69,11 @@ jobs:
         run: |
           if ! command -v xvfb-run || ! ls /usr/share/vulkan/icd.d/lvp* >/dev/null; then
             sudo apt-get update -qq
-            sudo apt-get install -y --no-install-recommends xvfb xauth mesa-vulkan-drivers
+            sudo apt-get install -y --no-install-recommends xvfb xauth mesa-vulkan-drivers libgl1-mesa-dri
           fi
           printf '[application]\nconfig/name="WyrdmarkWorkshop"\n[rendering]\nscaling_3d/scale=0.4\n' > override.cfg
           "$GODOT" --headless --path . --import
           for bank in glassmere hawmoor; do
-            timeout 1000 xvfb-run -a "$GODOT" --rendering-driver vulkan --audio-driver Dummy --path . --windowed --resolution 960x540 --fixed-fps 24 res://tools/creative/workshop.tscn -- --autotest=workshop --forge="$bank" --verify-crossings
+            timeout 1000 xvfb-run -a "$GODOT" --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --path . --windowed --resolution 480x270 --fixed-fps 24 res://tools/creative/workshop.tscn -- --autotest=workshop --forge="$bank" --verify-crossings
           done
           "$GODOT" --headless --fixed-fps 60 res://tools/creative/workshop.tscn -- --autotest=workshop --forge=glassmere --check-widow --widow-roundtrip

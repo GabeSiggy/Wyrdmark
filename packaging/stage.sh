@@ -23,3 +23,6 @@ find assets/models/npcs -name '*_limb_*.jpg.import' -exec sed -i 's/^process\/si
 for d in assets/scans/models/{axe,barrel,basket,bucket,candlestick,chest_wood,fire_pit,log,stump,sword,treasure_chest,vase,driftwood,fern,roots} assets/scans/{wool,linen,hide}; do
   if [ -f "$d/normal.jpg.import" ]; then sed -i 's/^process\/size_limit=0/process\/size_limit=1024/' "$d/normal.jpg.import"; fi
 done
+# Windows playtest budget. Only limit the staged textures, never authoring sources.
+find assets/pbr/hawmoor -name '*.jpg.import' -exec sed -i 's/^compress\/mode=.*/compress\/mode=2/;s/^process\/size_limit=.*/process\/size_limit=2048/' {} +
+find assets/scans -name 'normal.jpg.import' -exec sed -i 's/^process\/size_limit=.*/process\/size_limit=1024/' {} +
