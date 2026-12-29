@@ -39,6 +39,7 @@ func _ready() -> void:
 	_label.position.y = 2.55
 	_label.modulate = Game.base_class_look(class_id)["ui"]
 	add_child(_label)
+	add_child(preload("res://scripts/ui/overhead_effects.gd").new(_label))
 	_target_pos = global_position
 	respawn_point = global_position
 	max_health = tuning.max_health
