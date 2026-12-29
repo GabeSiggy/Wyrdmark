@@ -1,5 +1,6 @@
 extends CharacterModel
 
+const Wake:=preload("undertow.gd")
 const Carve = preload("carve.gd")
 const ARM := 2.34
 const BIT := Vector3(0,-1.31,-6.565)
@@ -238,7 +239,7 @@ func _process(delta:float) -> void:
 		if u>=.24 and not landed:
 			landed=true
 			for leg in legs:
-				if host and not host.is_puppet(): Fx.spray(host.get_parent(),leg.to_global(KNEE),Fx.WATER_COLOR,14,3.2)
+				Wake.spray(self,leg.to_global(KNEE)-Vector3.UP*.25,true)
 		if down_left<=0:
 			_clear_fold()
 			current_pose=&"rest"
@@ -346,24 +347,19 @@ func carry(e:Enemy,sink:Vector3,duration:float) -> void:
 	body.fall_down()
 	e.model=null
 	e.hide()
-	var foam:=Fx.particles(Color("b4e5eb"),42,.48,false,.29)
-	foam.local_coords=false
-	foam.direction=Vector3.UP
-	foam.spread=72
-	foam.initial_velocity_min=1.4
-	foam.initial_velocity_max=4.5
-	foam.gravity=Vector3.DOWN*12
-	raft.add_child(foam)
-	foam.emitting=true
+	var wake:=Wake.new()
+	raft.add_child(wake)
+	wake.begin(at,sink)
 	var tw:=raft.create_tween()
-	tw.tween_method(_wash_frame.bind(raft,at,sink),0.0,1.0,duration)
+	tw.tween_method(_wash_frame.bind(raft,at,sink,wake),0.0,1.0,duration)
 	tw.tween_callback(func() -> void:
 		carriers.erase(raft)
 		raft.queue_free())
 
-func _wash_frame(t:float,raft:Node3D,at:Vector3,sink:Vector3) -> void:
+func _wash_frame(t:float,raft:Node3D,at:Vector3,sink:Vector3,wake:Wake) -> void:
 	var lift:=sin(PI*t)
 	var pos:=at.lerp(sink,smoothstep(0,.94,t))
-	pos.y+=lift*1.35-2.7*smoothstep(.76,1,t)
+	var water:=wake.advance(t,pos,sink.y)
+	pos.y=lerpf(at.y,water-.16,smoothstep(0,.21,t))+lift*.25-2.35*smoothstep(.78,1,t)
 	raft.global_position=pos
-	raft.rotation=Vector3(.25*lift,t*2.4,signf(sink.x-at.x)*lift*.72)
+	raft.rotation=Vector3(.13*lift,t*1.2,signf(sink.x-at.x)*lift*.42)
