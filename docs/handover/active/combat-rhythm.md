@@ -1,0 +1,8 @@
+# Combat rhythm • ACTIVE
+
+2026-12-28 • chatgpt/combat-rhythm based on shared sandbox 1c2083b, after #124. Existing downloaded builds and main stay untouched. No private drafts needed. Existing unrelated generated UIDs excluded.
+
+- Owner assigned boss encounters, combat timing and animations, dungeon atmosphere. Other agent owns replacement healer, camera, grounding, shared movement and overhead statuses. Coordinate before touching shared models. Keep the Captain. Stop new Binder design. No new distributed release without approval.
+- CR1–2 [research](../../../specs/combat-rhythm/research.md) and [timing](../../../specs/combat-rhythm/timing.md). Precommit Godot 4.8 audit covered 124 records including passives. Full suite pending before draft. No gameplay changes here. Baseline numbers are data and clip lengths, not measured network contact times.
+- Reviewed #125 at 8ac08fe. Keep it separate. Swept crossing checks interpolate x at z=1 and apply 18% max health before mitigation. The sign test alone can retrigger on boundary jitter. Test repeated snapshots, dashes and broken halves. Nessa now has one feather. Orchardist task branches use seven stems. The test box is 40 m across with 9 m exterior clearance. Render all five silhouettes, FX and scenery independently before signing off. Test large party spread and camera framing. No Glassmere edits on this branch.
+- Next isolate Senan's gallery positioning, path around rails and decision rhythm. Compare actual player-view footage. Then trial class-specific basics and contact timing, audit the rotation under load, coordinate animation changes, replace luminous wall veins with tide marks, review Glassmere and reactive effects. Prepare a separate candidate only after checks. Proposed numbers are [Guess].
