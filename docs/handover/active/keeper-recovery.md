@@ -1,0 +1,6 @@
+# Senan gallery recovery • ACTIVE
+
+- 2026-12-28, chatgpt/keeper-recovery from chatgpt/sandbox c723f26. This continues the trial in the combined party build. Main lacks the integration. Draft PR pending checks. Local worktree started clean. No PC drafts or saves required.
+- Owner asked for continued visual polish and video. [LK9](../../../specs/lockkeeper/spec.md) addresses the stiff return after the approved sideways sweep and upright slam. The Lock Keeper is the redesigned Senan. Keep the original in normal Salt Court.
+- [Guess] Lift the key clear, turn it inboard and let shoulders lead the return. Only completed gallery attacks take this path. No new hit, cooldown, targeting or encounter changes. Interrupted poses still use the original fallback. No full collision solver on the return.
+- Working tree before initial commit passed LOGS=/tmp/keeper-tests bash tests/check.sh lockkeeper lockkeeper-reverse lockkeeper-live. Samples cover both grips, sampled tip over the deck, torso unwind and rest. Full regression and recorded review pending. Use the Senan recovery review workflow for the gallery and player cameras. Compare the same attack at impact and half a second later. Next check the crossing near the rail and confirm party entry before review.

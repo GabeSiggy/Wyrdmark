@@ -53,6 +53,8 @@ func run() -> void:
 	await wait(.61)
 	print("End ",b.rig.progress," ",b.contact," blocked ",b.blocked," hp ",hp," -> ",p.health)
 	check(not b.blocked and b.contact.distance_to(start)<.1 and p.health<hp,"LK2 hit deck on time")
+	check(b.rig.clean_return,"LK9 slam return active")
+	check_return(b.rig)
 	check(not b._can_hit(start-Vector3.UP*2.6),"LK3 safe underneath")
 	await wait(1.15)
 	p.global_position=start
@@ -94,6 +96,8 @@ func run() -> void:
 	check(not b.blocked and b.sweep_from.z<start.z and b.sweep_to.z>start.z,"LK5 left to right")
 	check(b.minimum_clearance>.2 and b.minimum_clearance<.3,"LK5 clears rail")
 	check(p.health<hp and b.struck.size()==1,"LK5 teeth connect once")
+	check(b.rig.clean_return,"LK9 slice return active")
+	check_return(b.rig)
 	var after:=p.health
 	await wait(1.04)
 	check(p.health==after,"LK5 no return hit")
@@ -138,3 +142,41 @@ func run() -> void:
 	check(not b.rig.gallery and not b.blocked and p.health<p.max_health,"LK3 lower channel sweep")
 	print("Lockkeeper failures ",failures)
 	get_tree().quit(failures)
+
+func check_return(source:Lockkeeper.Keeper) -> void:
+	var rig:=Lockkeeper.Keeper.new()
+	rig.build()
+	rig.gallery=true
+	rig.lateral=source.lateral
+	rig.destination=source.destination
+	rig.handle_height=source.handle_height
+	rig.half_arc=source.half_arc
+	rig.extension=source.extension
+	rig.pose_at(1)
+	var peak:=0.0
+	var worst_jump:=0.0
+	var lowest:=INF
+	var rail:=float(Lockkeeper.RULES.get_meta("rail_x"))
+	var deck:=float(Lockkeeper.RULES.get_meta("deck_height"))
+	var prior:=rig.key.transform*rig.BIT
+	var previous_turn:=rig.trunk.rotation.y
+	var turns_back:=false
+	var attached:=true
+	for i in 121:
+		rig._recover_gallery(i/120.0)
+		var tip:=rig.key.transform*rig.BIT
+		worst_jump=maxf(worst_jump,prior.distance_to(tip))
+		peak=maxf(peak,rig.key.position.y)
+		if -tip.z>=rail: lowest=minf(lowest,tip.y)
+		turns_back=turns_back or rig.trunk.rotation.y<previous_turn-.0001
+		for hand in 2:
+			var grip:=Vector3.BACK*(.52 if hand==0 else -.85)
+			attached=attached and rig.hands[hand].position.is_equal_approx(rig.key.transform*grip)
+		prior=tip
+		previous_turn=rig.trunk.rotation.y
+	check(attached,"LK9 both hands on shaft")
+	check(peak<8 and not turns_back,"LK9 no second wind-up")
+	check(worst_jump<.36 and lowest>=deck-.001,"LK9 continuous pull clear of deck")
+	check(rig.key.transform.is_equal_approx(rig.path(0)),"LK9 back to guard")
+	print("Return peak ",peak," max step ",worst_jump," min deck ",lowest)
+	rig.free()

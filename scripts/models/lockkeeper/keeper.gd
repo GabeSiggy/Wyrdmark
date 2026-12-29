@@ -13,6 +13,7 @@ var upper:Array[Node3D]=[]
 var lower:Array[Node3D]=[]
 var hands:Array[Node3D]=[]
 var recovery := 0.0
+var clean_return := false
 var progress := 0.0
 var destination := Vector3(0,2.6,-10)
 var gallery := false
@@ -21,6 +22,7 @@ var handle_height := 0.0
 var half_arc := 0.0
 var extension := 0.0
 const DRAW := .75
+const RETURN_TIME := .96
 const COLLAR_RADIUS := .32
 var edge_sign := -1.0 if "--reverse-edge" in OS.get_cmdline_user_args() else 1.0
 var held := false
@@ -102,18 +104,21 @@ func pose_at(t:float) -> void:
 	if lateral:
 		turn=half_arc*(smoothstep(.18,.68,t)-2*smoothstep(DRAW,1,t))
 		lean=.18*smoothstep(.21,.67,t)
-	trunk.position = Vector3(0,4.22+.05*sin(_time*2)-.28*plant+.26*lift-.7*bend,0)
+	_pose_body(lean,turn,.28*plant-.26*lift)
+	key.transform = path(t)
+	key.position += Vector3(0,-.67*bend,-.65*swipe)
+	solve_arms()
+
+func _pose_body(lean:float, turn:float, drop:float) -> void:
+	trunk.position = Vector3(0,4.22+.05*sin(_time*2)-drop-.7*bend,0)
 	trunk.rotation = Vector3(-.16-lean-bend*.65,turn-.36*swipe,.025)
 	skirt.position = trunk.position
 	skirt.rotation = trunk.rotation * .18
 	head.position=Vector3(.04,3.69,-1.04)
 	head.rotation=Vector3(.15+lean*.46,-turn*.65,.045*sin(_time))
-	key.transform = path(t)
-	key.position += Vector3(0,-.67*bend,-.65*swipe)
-	solve_arms()
 
-func solve_arms() -> void:
-	var plant:=smoothstep(0,.26,progress)
+func solve_arms(stance:=1.0) -> void:
+	var plant:=smoothstep(0,.26,progress)*stance
 	for i in 2:
 		var side := 1.0 if i==0 else -1.0
 		var step := sin(_walk)*side
@@ -148,19 +153,31 @@ func _process(delta:float) -> void:
 	if held: return
 	if recovery>0:
 		recovery=maxf(0,recovery-delta)
-		if lateral and progress>=.999:
-			# Retract high and close, so the backswing cannot be mistaken for a hit.
-			var end_pose:=path(1)
-			var tuck:=Transform3D(Basis(Vector3.RIGHT,.43),Vector3(.5,7.6,-3.15))
-			var r:=1.0-recovery/.96
-			pose_at(1.0-smoothstep(.0,.95,r))
-			key.transform=end_pose.interpolate_with(tuck,smoothstep(.0,.49,r)).interpolate_with(path(0),smoothstep(.5,1.0,r))
-			solve_arms()
-			progress=1
+		if clean_return:
+			_recover_gallery(1.0-recovery/RETURN_TIME)
 		else:
 			pose_at(minf(progress,smoothstep(0,.82,recovery)))
 	else:
 		pose_at(0)
+
+# Unload the shoulders before the heavy bit settles. Never replay the tell.
+func _recover_gallery(r:float) -> void:
+	var settle:=smoothstep(.04,.94,r)
+	var weight:=1.0-settle
+	var lean:=(.18 if lateral else .46)*weight
+	var turn:=(-half_arc if lateral else -.09)*weight
+	_pose_body(lean,turn,.02*weight)
+
+	# First lift off the deck, then turn inboard. Keep the slice flat until raised.
+	var start:=path(1.0).origin
+	var u:=smoothstep(0,1,r)
+	var grip:=start.bezier_interpolate(start+Vector3.UP*1.95,Vector3(.65,6.55,-2.35),REST,u)
+	var yaw:=lerpf(-half_arc if lateral else .31,1.35,smoothstep(.15,.96,r))
+	var pitch:=lerpf(0.0 if lateral else -.48,.19,smoothstep(0,.48,r))
+	pitch=lerpf(pitch,-.29,smoothstep(.48,1,r))
+	var roll:=edge_sign*PI*.5*(1-smoothstep(.24,.83,r)) if lateral else 0.0
+	key.transform=Transform3D(Basis(Vector3.UP,yaw)*Basis(Vector3.RIGHT,pitch)*Basis(Vector3.BACK,roll),grip)
+	solve_arms(weight)
 
 func play_tell(id:StringName,info:Dictionary={}) -> bool:
 	match id:
@@ -170,7 +187,8 @@ func play_tell(id:StringName,info:Dictionary={}) -> bool:
 			_sound("boss_windup")
 		&"sweep_key":
 			held=false
-			recovery=.96
+			clean_return=gallery and progress>=1.0
+			recovery=RETURN_TIME
 			current_pose=&"rest"
 			_sound("slam")
 		&"plug":
@@ -191,6 +209,7 @@ func _stand() -> void:
 func cancel_tells() -> void:
 	held=false
 	current_pose=&"rest"
+	clean_return=false
 	recovery=.5
 
 func fall_down() -> float:

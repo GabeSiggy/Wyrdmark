@@ -33,3 +33,6 @@ Gabriel chose cursed ruins with faintly luminous veins and seaweed. Break up the
 ## LK8 • Water in motion
 Gabriel wants visible pours from the two great pipes, mist where they land, less repetitive pillars and in-engine footage.
 [Guess] The flooded side runs hard while the drained side leaks. Follow the animated water surface, with a shorter throw behind the east gallery. Keep spray and foam local to the mouths. Distinguish repaired pillars, load-bearing piers and overgrown shafts with bronze, masonry and kelp. No change to mechanics, sound or collision. Trial only.
+
+## LK9 • Recover without repeating the warning
+Given a completed gallery strike, when Senan recovers, then lift the teeth clear and draw the grip back to guard without a second wind-up or another hit. Keep the sideways slice, upright slam, contact paths, warning timings and interruption handling. [Guess] Let the shoulders settle ahead of the heavy key. Exercise both edge directions and sample the grip, hands, body and teeth through recovery. Compare the gallery camera and player view. Animation only. The original Salt Court stays separate.
