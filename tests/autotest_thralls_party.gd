@@ -5,6 +5,8 @@ var peak:=0
 var riding:=0
 var armed:=false
 var checked:=false
+var saw_ward:=false
+var saw_brute:=false
 
 func _process(dt:float) -> void:
 	if not armed: wave=1
@@ -26,12 +28,18 @@ func _process(dt:float) -> void:
 		print("PULL ",boss.global_position," plate ",boss.halves[0].plate_down," wet ",boss.halves[0].is_wet)
 	var live:=0
 	for e in get_tree().get_nodes_in_group(&"enemies"):
-		if e is Enemy and e.data==Boss.THRALL and not e.is_dead: live+=1
+		if e is Enemy and not e.is_dead:
+			if e.data==Boss.BRUTE: saw_brute=true
+			if e.data==Boss.THRALL:
+				if e.auras.has(&"warded"): saw_ward=true
+				live+=1
 	peak=maxi(peak,live)
 	riding=maxi(riding,boss.rig.carriers.size())
 	if not checked and time>14:
 		checked=true
 		print("SWARM peak ",peak," carried ",riding," remaining ",live," host ",Net.is_host())
-		if peak!=count+1 or riding!=peak or live!=0 or not boss.rig.carriers.is_empty():
+		var with_brute:=not "--no-brute" in OS.get_cmdline_user_args()
+		print("PROTECTOR ",saw_brute," ward ",saw_ward)
+		if saw_brute!=with_brute or saw_ward!=with_brute or peak!=count+1 or riding!=peak+int(with_brute) or live!=0 or not boss.rig.carriers.is_empty():
 			print("FAIL replicated wash")
 			get_tree().quit(4)

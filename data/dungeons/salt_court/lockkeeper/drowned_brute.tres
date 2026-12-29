@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="1_enemy"]
+
+[ext_resource type="PackedScene" path="res://assets/models/folk/drowned_huscarl.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"drowned_brute"
+display_name = "Drowned Brute"
+family = "Drowned"
+role = &"elite"
+max_health = 2000.0
+move_speed = 3.05
+attack_range = 2.35
+attack_damage = 330.0
+attack_interval = 2.2
+aggro_radius = 14.0
+body_color = Color(0.3, 0.4, 0.45, 1)
+body_height = 3.35
+body_radius = 0.84
+rigged_model = ExtResource("2_model")
+weapon_tip = 0.65
+model_height = 1.98
+metadata/lead = 3.8
+metadata/radius = 12.0
+metadata/stagger = 2.0
+metadata/ward_refresh = 0.3
+metadata/clearance = 4.0

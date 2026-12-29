@@ -23,7 +23,10 @@ func _process(_delta:float) -> void:
 	var e:=actor.host as Enemy
 	if e:
 		wet=e.is_soaked()
-		if e.auras.has(&"warded") or e.auras.has(&"shelled"): return
+		if e.auras.has(&"warded"):
+			actor._body.set_instance_shader_parameter(&"aura",Vector3(.083,.036,.009))
+			return
+		if e.auras.has(&"shelled"): return
 	if wet:
 		# The shared worn shader adds aura as emission in linear space.
 		actor._body.set_instance_shader_parameter(&"aura",Vector3(.009,.017,.019))

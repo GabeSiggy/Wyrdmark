@@ -310,6 +310,7 @@ func _release() -> void:
 			member.knockback(global_position,7)
 
 func _on_reset() -> void:
+	sent_brute=false
 	release_index=-1
 	sweep_next=false
 	struck.clear()
@@ -326,7 +327,9 @@ func _boss_tick(delta:float,p:Player) -> void:
 	super._boss_tick(delta,p)
 	if not channel or stunned_left>0 or not is_engaged or is_dead: return
 	var lead:=float(timers[&"plug"])
+	_guard_pack()
 	if lead>float(THRALL.get_meta("warning_lead")):
+		sent_brute=false
 		release_index=-1
 		return
 	if lead<=0 or (cast_name=="Pull the Plug" and is_casting()): return
@@ -342,8 +345,11 @@ func _boss_tick(delta:float,p:Player) -> void:
 			var at:=_outlet(j,0)+Vector3.UP*f("high_water")
 			Fx.ring(get_parent(),at,Color("badfde"),2.3,1.3)
 			Fx.spray(get_parent(),at,Fx.WATER_COLOR,22,4.5)
+	if not sent_brute and lead<=float(BRUTE.get_meta("lead")) and lead>float(leads[0]) and not "--no-brute" in OS.get_cmdline_user_args():
+		_send_brute()
 	if release_index<leads.size() and lead<=float(leads[release_index]):
 		_release_group(release_index)
+		_guard_pack()
 		release_index+=1
 
 func _outlet(group:int,slot:int) -> Vector3:
@@ -390,3 +396,54 @@ func _wash_survivors() -> void:
 		rig.carry(e,sink,duration)
 		_spawned.erase(e)
 		e._fade()
+
+const BRUTE:=preload("res://data/dungeons/salt_court/lockkeeper/drowned_brute.tres")
+var brute:Enemy
+var sent_brute:=false
+var guarded:Array[Enemy]=[]
+
+func _send_brute() -> void:
+	sent_brute=true
+	if is_instance_valid(brute) and not brute.is_dead: return
+	for z in [-2.5,-10.0,2.5]:
+		var at:=get_parent_node_3d().to_global(Vector3(outlet_side*4.8,.1,z))
+		if _flat(at,global_position)<body_radius+BRUTE.body_radius: continue
+		if not Party.within(get_tree(),at,float(BRUTE.get_meta("clearance"))).is_empty(): continue
+		var busy:=false
+		for e in _living_adds():
+			if _flat(at,e.global_position)<BRUTE.body_radius+e.body_radius: busy=true
+		if busy: continue
+		brute=spawn_add(BRUTE,at)
+		brute.collision_mask|=LAYER_ENEMY
+		brute.add_collision_exception_with(self)
+		brute.died.connect(_brute_down,CONNECT_ONE_SHOT)
+		brute.model.position.y=-BRUTE.body_height
+		brute.create_tween().tween_property(brute.model,"position:y",0.0,.62).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		call_out("The Brute shields the drowned. Break his ward!",Color("ffce87"))
+		return
+
+func _guard_pack() -> void:
+	if not is_instance_valid(brute) or brute.is_dead: return
+	var reach:=float(BRUTE.get_meta("radius"))
+	for ally in _living_adds():
+		if ally.data!=THRALL: continue
+		if brute.global_position.distance_to(ally.global_position)<=reach:
+			if not guarded.has(ally): guarded.append(ally)
+			ally.auras.apply(&"warded",float(BRUTE.get_meta("ward_refresh")))
+		elif guarded.has(ally):
+			ally.auras.remove(&"warded")
+			guarded.erase(ally)
+
+func _brute_down(who:EnemyBase) -> void:
+	# Reset emits died without killing, and drainage fades a living body.
+	var broken:=who.is_dead and who.health<=0 and is_engaged and not is_dead and stunned_left<=0
+	var affected:=0
+	for ally in guarded:
+		if not is_instance_valid(ally) or ally.is_dead: continue
+		ally.auras.remove(&"warded")
+		if broken:
+			ally.auras.apply(&"stunned",maxf(ally.auras.remaining(&"stunned"),float(BRUTE.get_meta("stagger"))))
+			affected+=1
+	guarded.clear()
+	brute=null
+	if affected>0: call_out("Ward broken! The drowned stagger.",Color("ffdc96"))

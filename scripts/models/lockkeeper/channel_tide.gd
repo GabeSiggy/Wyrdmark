@@ -54,7 +54,7 @@ var bars:Dictionary={}
 
 func _watch(node:Node) -> void:
 	var e:=node as Enemy
-	if not e or not e.data or e.data.id!=&"drowned_thrall": return
+	if not e or not e.data or e.data.id not in [&"drowned_thrall",&"drowned_brute"]: return
 	if e.is_node_ready(): _register(e)
 	else: e.ready.connect(_register.bind(e),CONNECT_ONE_SHOT)
 
@@ -69,6 +69,10 @@ func _register(e:Enemy) -> void:
 			e.tree_exiting.connect(_forget.bind(e),CONNECT_ONE_SHOT)
 			break
 	WetHide.new().dress(e.model as RealTrashModel,finishes)
+	if e.data.id==&"drowned_brute":
+		protector=e
+		BruteGear.new().dress(e.model as RealTrashModel)
+		e._name_label.modulate=Color("ffcf82")
 
 func _forget(e:Enemy) -> void:
 	bars.erase(e)
@@ -77,6 +81,7 @@ func _forget(e:Enemy) -> void:
 # Only the gallery's own Thrall resource. Guests create their local models
 # through the regular spawn path. Focus is local to each viewport.
 func _process(_delta:float) -> void:
+	_links()
 	var cam:=get_viewport().get_camera_3d()
 	var best:Enemy
 	var score:=INF
@@ -89,6 +94,7 @@ func _process(_delta:float) -> void:
 		var offset:=cam.unproject_position(e.center())-center
 		var rank:=offset.length()/maxf(1,center.y)
 		if e==focus: rank-=.09
+		if e==protector: rank-=.45
 		if e._target_ring.visible: rank-=3.0
 		if e._hover_ring.visible: rank-=6.0
 		if rank<score:
@@ -108,3 +114,39 @@ func _process(_delta:float) -> void:
 		quad.center_offset.y=-quad.size.y*.5
 		bar.position.y=label.position.y-.13*scale_by
 		bar.material_override.set_shader_parameter(&"size",Vector2(1.22,.108))
+
+const BruteGear:=preload("brute_gear.gd")
+var protector:Enemy
+var links:MultiMesh
+
+func _links() -> void:
+	if not is_instance_valid(protector) or protector.is_dead or not protector.model:
+		if links: links.visible_instance_count=0
+		return
+	if not links:
+		var batch:=MultiMeshInstance3D.new()
+		links=MultiMesh.new()
+		links.transform_format=MultiMesh.TRANSFORM_3D
+		links.mesh=CharacterModel.ring(.63,1.0)
+		links.instance_count=192
+		batch.multimesh=links
+		batch.material_override=CharacterModel.mat(Color("eeb15d"),.78)
+		batch.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(batch)
+	var n:=0
+	for e:Enemy in bars:
+		if e.is_dead or not e.auras.has(&"warded"): continue
+		var start:=protector.global_position+Vector3.UP*2.43
+		var end:=e.global_position+Vector3.UP*1.5
+		var span:=start.distance_to(end)
+		var count:=clampi(ceili(span/.32),4,32)
+		for j in count:
+			if n>=links.instance_count: break
+			var t:=(j+.5)/count
+			var slope:=(end-start)+Vector3.DOWN*2.4*(1-2*t)
+			var aim:=Basis.looking_at(slope.normalized(),Vector3.UP if absf(slope.normalized().y)<.98 else Vector3.RIGHT)
+			var basis:=(aim*Basis(Vector3.FORWARD,(j%2)*PI*.5)).scaled_local(Vector3(.064,.07,span*.53/count))
+			var point:=start.lerp(end,t)+Vector3.DOWN*2.4*t*(1-t)
+			links.set_instance_transform(n,Transform3D(basis,point))
+			n+=1
+	links.visible_instance_count=n

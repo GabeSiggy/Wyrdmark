@@ -28,7 +28,7 @@ func reversal() -> void:
 	var down:=false
 	for i in 810:
 		if i==165: Input.action_press(&"move_left")
-		var adds:=b._living_adds()
+		var adds:=b._living_adds().filter(func(e:Enemy)->bool: return e.data==Boss.THRALL)
 		if adds.size()>=1 and first<0: first=i
 		if adds.size()>=(6 if packed_preview else 2) and second<0: second=i
 		if not arrived and b._flat(p.global_position,wet.wheel_place())<1.45:
@@ -65,7 +65,7 @@ func reversal() -> void:
 	Input.action_release(&"move_forward")
 	Input.action_release(&"move_left")
 	verify(first>0 and second>first and second<273,"staggered groups")
-	verify(arrived and b.own_medicine==1 and bodies==(6 if packed_preview else 2),"all swept")
+	verify(arrived and b.own_medicine==1 and bodies==(6 if packed_preview else 2)+int(not "--no-brute" in OS.get_cmdline_user_args()),"all swept")
 	verify(down and b.rig.kneel==0 and b.rig.carriers.is_empty(),"recovered")
 	verify(hit,"melee counter")
 	b.THRALL.set_meta("caps",caps)
