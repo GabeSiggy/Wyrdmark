@@ -48,6 +48,7 @@ var steam := SteamParty.new()
 
 ## An ENet peer for a typed address, a Steam peer for a Steam party.
 var _peer: MultiplayerPeer = null
+var _pending_departures: MultiplayerPeer
 var _registry_level: Node = null
 ## That level has finished building, so any new enemy was made during play.
 var _registry_built: bool = false
@@ -371,6 +372,18 @@ func _on_peer_disconnected(id: int) -> void:
 		Game.announce("%s left the party." % roster[id]["name"], Color(1.0, 0.8, 0.5))
 		roster.erase(id)
 		_roster_updated()
+		# ENet can report several departures in one poll. Wait for the entire
+		# batch before sending a single update to the remaining party.
+		if _peer != null and _pending_departures != _peer:
+			_pending_departures = _peer
+			_publish_departures.call_deferred(_peer)
+
+
+func _publish_departures(session: MultiplayerPeer) -> void:
+	if _pending_departures != session:
+		return
+	_pending_departures = null
+	if _peer == session and is_host() and roster.size() > 1:
 		_rpc_roster.rpc(roster)
 
 
