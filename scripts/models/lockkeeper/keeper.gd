@@ -16,6 +16,10 @@ var recovery := 0.0
 var clean_return := false
 var progress := 0.0
 var destination := Vector3(0,2.6,-10)
+var rail_weight := 0.0
+var contact_pitch := -.48
+var contact_yaw := .31
+var reach := 0.0
 var gallery := false
 var lateral := false
 var handle_height := 0.0
@@ -81,10 +85,10 @@ func path(t:float) -> Transform3D:
 		grip = grip.lerp(Vector3(1.32,9.26,-3.21),lift)
 		yaw = lerpf(yaw,.35,lift)
 		pitch = lerpf(pitch,.91,lift)
-		var final := Basis(Vector3.UP,.31)*Basis(Vector3.RIGHT,-.48)
+		var final := Basis(Vector3.UP,contact_yaw)*Basis(Vector3.RIGHT,contact_pitch)
 		grip = grip.lerp(destination-final*BIT,strike)
-		pitch = lerpf(pitch,-.48,strike)
-		yaw = lerpf(yaw,.31,strike)
+		pitch = lerpf(pitch,contact_pitch,strike)
+		yaw = lerpf(yaw,contact_yaw,strike)
 	else:
 		var coil := smoothstep(0,.7,t)
 		var swing := smoothstep(.76,1,t)
@@ -104,13 +108,14 @@ func pose_at(t:float) -> void:
 	if lateral:
 		turn=half_arc*(smoothstep(.18,.68,t)-2*smoothstep(DRAW,1,t))
 		lean=.18*smoothstep(.21,.67,t)
+	reach=rail_weight*hit if gallery and not lateral else 0.0
 	_pose_body(lean,turn,.28*plant-.26*lift)
 	key.transform = path(t)
 	key.position += Vector3(0,-.67*bend,-.65*swipe)
 	solve_arms()
 
 func _pose_body(lean:float, turn:float, drop:float) -> void:
-	trunk.position = Vector3(0,4.22+.05*sin(_time*2)-drop-.7*bend,0)
+	trunk.position = Vector3(0,4.22+.05*sin(_time*2)-drop-.7*bend,-1.22*reach)
 	trunk.rotation = Vector3(-.16-lean-bend*.65,turn-.36*swipe,.025)
 	skirt.position = trunk.position
 	skirt.rotation = trunk.rotation * .18
@@ -122,9 +127,9 @@ func solve_arms(stance:=1.0) -> void:
 	for i in 2:
 		var side := 1.0 if i==0 else -1.0
 		var step := sin(_walk)*side
-		legs[i].position=Vector3(side,4.22+maxf(step,0)*.32,-.255*side*plant)
-		legs[i].rotation=Vector3(.24*step,-.15*side,.054*side)
-		var shoulder := trunk.transform*Vector3(1.91*side,2.83,0)
+		legs[i].position=Vector3(side,4.22+maxf(step,0)*.32,-.255*side*plant-1.22*reach)
+		legs[i].rotation=Vector3(.24*step-.32*reach,-.15*side,.054*side)
+		var shoulder := trunk.transform*Vector3(1.91*side,2.83,-.45*reach)
 		var palm := key.transform*(Vector3.BACK*(.52 if i==0 else -.85))
 		hands[i].transform=Transform3D(key.basis,palm)
 		var axis := palm-shoulder
@@ -166,14 +171,17 @@ func _recover_gallery(r:float) -> void:
 	var weight:=1.0-settle
 	var lean:=(.18 if lateral else .46)*weight
 	var turn:=(-half_arc if lateral else -.09)*weight
+	reach=rail_weight*(1-smoothstep(.27,.76,r)) if not lateral else 0.0
 	_pose_body(lean,turn,.02*weight)
 
 	# First lift off the deck, then turn inboard. Keep the slice flat until raised.
 	var start:=path(1.0).origin
 	var u:=smoothstep(0,1,r)
-	var grip:=start.bezier_interpolate(start+Vector3.UP*1.95,Vector3(.65,6.55,-2.35),REST,u)
-	var yaw:=lerpf(-half_arc if lateral else .31,1.35,smoothstep(.15,.96,r))
-	var pitch:=lerpf(0.0 if lateral else -.48,.19,smoothstep(0,.48,r))
+	var unload:=start+Vector3.UP*1.95
+	if not lateral: unload+=Vector3(0,-3,3)*rail_weight
+	var grip:=start.bezier_interpolate(unload,Vector3(.65,6.55,-2.35),REST,u)
+	var yaw:=lerpf(-half_arc if lateral else contact_yaw,1.35,smoothstep(.15,.96,r))
+	var pitch:=lerpf(0.0 if lateral else contact_pitch,.19,smoothstep(0,.48,r))
 	pitch=lerpf(pitch,-.29,smoothstep(.48,1,r))
 	var roll:=edge_sign*PI*.5*(1-smoothstep(.24,.83,r)) if lateral else 0.0
 	key.transform=Transform3D(Basis(Vector3.UP,yaw)*Basis(Vector3.RIGHT,pitch)*Basis(Vector3.BACK,roll),grip)

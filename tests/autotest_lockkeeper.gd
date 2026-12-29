@@ -45,6 +45,11 @@ func run() -> void:
 		return
 	b.set_process(false)
 	b.cancel_cast()
+	if "--rail-check" in OS.get_cmdline_user_args():
+		check_rail(b,p,0.0)
+		check_rail(b,p,-2.0)
+		get_tree().quit(failures)
+		return
 	var hp:=p.health
 	b._sluice_key(p)
 	await wait(1.67)
@@ -180,3 +185,33 @@ func check_return(source:Lockkeeper.Keeper) -> void:
 	check(rig.key.transform.is_equal_approx(rig.path(0)),"LK9 back to guard")
 	print("Return peak ",peak," max step ",worst_jump," min deck ",lowest)
 	rig.free()
+
+func check_rail(b:Lockkeeper,p:Player,origin_x:float) -> void:
+	b.global_position.x=origin_x
+	for x in [8.01,8.1,8.2,8.4,8.6,8.8,9.0,9.2,9.4,9.6,10.0]:
+		if x-origin_x<8.1: continue
+		p.global_position=Vector3(x,2.6,-9)
+		b.sweep_next=false
+		b._sluice_key(p)
+		var rig:=b.rig
+		var prev:=rig.key.global_transform
+		var stretch:=0.0
+		var worst:=0
+		check(b.elapsed==0 and not rig.lateral and rig.gallery,"LK12 committed")
+		var first:=-1
+		for i in 961:
+			if i<=480: rig.pose_at(i/480.0)
+			else: rig._recover_gallery((i-480)/480.0)
+			if i==480: check(rig.key.to_global(rig.BIT).distance_to(b.committed)<.001,"LK12 exact impact")
+			var current:=rig.key.global_transform
+			if b._obstructed(prev,current) or b._arms_blocked():
+				first=i
+				break
+			for side in 2:
+				if rig.upper[side].scale.y>stretch: worst=i
+				stretch=maxf(stretch,rig.upper[side].scale.y)
+			prev=current
+		print("RAIL ",origin_x," to ",x," first ",first," contact ",b.contact," stretch ",stretch," at ",worst)
+		check(first<0,"LK12 path")
+		b.cancel_cast()
+		rig.cancel_tells()

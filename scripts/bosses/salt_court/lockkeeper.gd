@@ -90,6 +90,13 @@ func _sluice_key(p:Player) -> void:
 	if high:
 		goal.y=get_parent_node_3d().global_position.y+float(RULES.get_meta("deck_height"))
 		rig.destination=to_local(goal)
+		# Steepen the descent over the near edge without offsetting the hit.
+		var gap:=get_parent_node_3d().to_local(goal).x-float(RULES.get_meta("rail_x"))
+		rig.rail_weight=1.0-smoothstep(.7,2.35,gap)
+		rig.contact_yaw=.31*(1-rig.rail_weight)
+		# Reserve the outside half of the rail plus 9 cm for the moving teeth.
+		var steep:=-atan2(float(RULES.get_meta("rail_height")),maxf(.24,gap-.19))
+		rig.contact_pitch=lerpf(steep,-.48,smoothstep(1.7,2.35,gap))
 	committed=goal
 	elapsed=0
 	blocked=false
