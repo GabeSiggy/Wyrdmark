@@ -1,0 +1,23 @@
+W Y R D M A R K    /    CAMERA PLAYTEST
+
+Extract the entire ZIP into a new folder. Keep both DLLs next to Wyrdmark.exe.
+Everyone should use the same ZIP, including the host.
+
+PLAY WITH FRIENDS
+Open Steam and sign in. Run Wyrdmark.exe. In town press O to open Party.
+One player chooses Host with Steam and invites the others before leaving town.
+
+X switches your own view. Try it with menus closed. Esc > Camera lets you
+adjust first-person field of view. V switches cursor capture. H hides hints.
+If you have rebound a key, check Esc > Controls.
+
+Try a stair, jump, turn and close-range attack in both views. Can you tell
+when to dodge? Does the weapon block your view? Does a hit land before the
+weapon connects? Compare what the host and guests saw. Stop if uncomfortable.
+
+OPTIONAL SOLO PRACTICE
+Close the game, then open Camera Practice.cmd. Options 1 and 2 use regular
+attack timing. Follow the prompts in the practice yard. Green means the
+reticle selected the dummy. You still need to get close enough to hit it.
+When the route ends, press X and then Enter to replay in the other view.
+Option 3 tests a different Knight swing timing in first person only.

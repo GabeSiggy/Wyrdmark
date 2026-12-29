@@ -67,15 +67,24 @@ func run() -> void:
 	hold(false)
 	await wait(.1)
 	p.camera_yaw=PI
+	if p.first_person:
+		# The orbit camera's offset used to put the west dummy inside the cone.
+		# At eye height it sits two metres to the side of a straight 180 turn.
+		var sight := Vector3(-24, 1.2, 4) - p.camera.global_position
+		p.camera_yaw = atan2(-sight.x, -sight.z)
+		p.camera_pitch = asin(sight.normalized().y)
 	await wait(.7)
 	var next := p.targeting.aimed_enemy()
 	check(next!=null and next!=dummy, "AX1 turning acquires the opposite dummy")
+	if p.first_person:
+		check(next != null and next.display_name == "Sparring Dummy", "AX1 selected the aimed sparring dummy")
 	hold(true)
 	await wait(.25)
 	check(p.basic.beats==(4 if knight else 5),"AX5 opposite target respects melee reach")
 	hold(false)
 	await wait(.25)
 	p.camera_yaw = 0
+	p.camera_pitch = -.15
 	await wait(.9)
 	if p.class_id == &"stormcaller":
 		var count := p.basic.beats

@@ -25,6 +25,15 @@ if [ "$1" = "glass" ]; then
   NAME=host run --autotest=glass_party --host --name=Host --class=wreck_captain
   sleep 2
   NAME=friend run --autotest=glass_party --join=127.0.0.1 --name=Friend --class=stormcaller
+elif [ "$1" = "camera" ]; then
+  PORT=24849
+  NAME=host run --autotest=party_camera --host --name=Host --class=barrow_knight --first-person --knight-contact
+  sleep 3
+  for c in wreck_captain stormcaller ogham_seer grief_binder; do
+    options=()
+    if [[ $c == stormcaller || $c == grief_binder ]]; then options+=(--first-person); fi
+    NAME="$c" run --autotest=party_camera --join=127.0.0.1 --name="$c" --class="$c" "${options[@]}"
+  done
 elif [ "$1" = "tidebound" ]; then
   NAME=host run --autotest=coop_tidebound --host --name=Host --class=wreck_captain
   sleep 2
