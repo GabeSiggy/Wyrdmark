@@ -1,5 +1,8 @@
 name: Senan recovery review
 on:
+  pull_request:
+    types: [opened]
+    branches: [chatgpt/sandbox]
   push:
     branches: [chatgpt/keeper-recovery]
     paths:
@@ -9,6 +12,7 @@ permissions:
   contents: read
 jobs:
   yard:
+    if: github.event_name == 'push' || (github.head_ref == 'chatgpt/keeper-recovery' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     env:
