@@ -156,6 +156,7 @@ func _caught_himself() -> void:
 	super._caught_himself()
 	if channel:
 		tide.rebound(global_position,get_parent_node_3d())
+		_wash_survivors()
 
 func _physics_process(dt:float) -> void:
 	super._physics_process(dt)
@@ -309,9 +310,83 @@ func _release() -> void:
 			member.knockback(global_position,7)
 
 func _on_reset() -> void:
+	release_index=-1
 	sweep_next=false
 	struck.clear()
 	elapsed=-1
 	recovery=0
 	rig.cancel_tells()
 	super._on_reset()
+
+const THRALL:=preload("res://data/dungeons/salt_court/lockkeeper/drowned_thrall.tres")
+var release_index:=-1
+var outlet_side:=0
+
+func _boss_tick(delta:float,p:Player) -> void:
+	super._boss_tick(delta,p)
+	if not channel or stunned_left>0 or not is_engaged or is_dead: return
+	var lead:=float(timers[&"plug"])
+	if lead>float(THRALL.get_meta("warning_lead")):
+		release_index=-1
+		return
+	if lead<=0 or (cast_name=="Pull the Plug" and is_casting()): return
+	var leads:Array=THRALL.get_meta("release_leads")
+	if release_index<0:
+		if lead<=float(leads[0]):
+			release_index=leads.size()
+			return
+		outlet_side=-1 if halves[0].is_wet else 1
+		release_index=0
+		call_out("The drowned are rising at the grate!",Color("acdcd8"))
+		for j in leads.size():
+			var at:=_outlet(j,0)+Vector3.UP*f("high_water")
+			Fx.ring(get_parent(),at,Color("badfde"),2.3,1.3)
+			Fx.spray(get_parent(),at,Fx.WATER_COLOR,22,4.5)
+	if release_index<leads.size() and lead<=float(leads[release_index]):
+		_release_group(release_index)
+		release_index+=1
+
+func _outlet(group:int,slot:int) -> Vector3:
+	var z:=-13.5 if group==0 else -6.5
+	return get_parent_node_3d().to_global(Vector3(outlet_side*3.6,.08,z+[0.0,1.6,-1.6][slot]))
+
+func _living_adds() -> Array[Enemy]:
+	var result:Array[Enemy]=[]
+	for node in _spawned:
+		if is_instance_valid(node) and node is Enemy and not node.is_dead and not node.is_queued_for_deletion():
+			result.append(node)
+	return result
+
+func _release_group(group:int) -> void:
+	var cap:=int(THRALL.get_meta("caps")[clampi(Game.party_size-1,0,4)])
+	var alive:=0
+	for e in _living_adds():
+		if e.data==THRALL: alive+=1
+	var size:=ceili(cap*.5) if group==0 else floori(cap*.5)
+	for slot in mini(size,cap-alive):
+		var at:=_outlet(group,slot)
+		if not Party.within(get_tree(),at,float(THRALL.get_meta("clearance"))).is_empty(): continue
+		if _flat(global_position,at)<body_radius+THRALL.body_radius: continue
+		var occupied:=false
+		for other in _living_adds():
+			if _flat(other.global_position,at)<other.body_radius+THRALL.body_radius: occupied=true
+		if occupied: continue
+		var e:=spawn_add(THRALL,at)
+		# Spread the rush without obstructing Senan.
+		e.collision_mask |= LAYER_ENEMY
+		e.add_collision_exception_with(self)
+		Fx.spray(get_parent(),at+Vector3.UP*f("high_water"),Fx.WATER_COLOR,18,5.2)
+		e.model.position.y=-e.body_height
+		e.create_tween().tween_property(e.model,"position:y",0.0,.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+func _wash_survivors() -> void:
+	for e in _living_adds():
+		var sink:=_grate_near(e.global_position)
+		sink.y=get_parent_node_3d().global_position.y
+		var duration:=float(THRALL.get_meta("wash_seconds"))
+		# Deliver before tree exit sends the regular reliable despawn.
+		Net.send_tell(self,&"undertow",{"add":e.net_id,"sink":sink,"duration":duration})
+		e.cancel_cast()
+		rig.carry(e,sink,duration)
+		_spawned.erase(e)
+		e._fade()

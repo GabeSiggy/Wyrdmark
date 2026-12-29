@@ -277,6 +277,8 @@ func _recover_gallery(r:float) -> void:
 
 func play_tell(id:StringName,info:Dictionary={}) -> bool:
 	match id:
+		&"undertow":
+			if channel: carry(Net.registry.get_obj(int(info["add"])) as Enemy,info["sink"],info["duration"])
 		&"windup_key":
 			held=true
 			current_pose=id
@@ -308,7 +310,10 @@ func _stand() -> void:
 	if current_pose==&"dragged": current_pose=&"rest"
 
 func cancel_tells() -> void:
-	if channel: _clear_fold()
+	if channel:
+		_clear_fold()
+		for raft in carriers: raft.queue_free()
+		carriers.clear()
 	held=false
 	current_pose=&"rest"
 	clean_return=false
@@ -323,3 +328,42 @@ func get_up() -> void:
 	fall=0
 	rotation=Vector3.ZERO
 	cancel_tells()
+
+# World aligned because Senan travels and turns during the reversal.
+var carriers:Array[Node3D]=[]
+
+func carry(e:Enemy,sink:Vector3,duration:float) -> void:
+	if not is_instance_valid(e) or not is_instance_valid(e.model): return
+	var at:=e.global_position
+	var raft:=Node3D.new()
+	raft.top_level=true
+	add_child(raft)
+	raft.global_position=at
+	carriers.append(raft)
+	var body:=e.model
+	body.reparent(raft,true)
+	body.host=null
+	body.fall_down()
+	e.model=null
+	e.hide()
+	var foam:=Fx.particles(Color("b4e5eb"),42,.48,false,.29)
+	foam.local_coords=false
+	foam.direction=Vector3.UP
+	foam.spread=72
+	foam.initial_velocity_min=1.4
+	foam.initial_velocity_max=4.5
+	foam.gravity=Vector3.DOWN*12
+	raft.add_child(foam)
+	foam.emitting=true
+	var tw:=raft.create_tween()
+	tw.tween_method(_wash_frame.bind(raft,at,sink),0.0,1.0,duration)
+	tw.tween_callback(func() -> void:
+		carriers.erase(raft)
+		raft.queue_free())
+
+func _wash_frame(t:float,raft:Node3D,at:Vector3,sink:Vector3) -> void:
+	var lift:=sin(PI*t)
+	var pos:=at.lerp(sink,smoothstep(0,.94,t))
+	pos.y+=lift*1.35-2.7*smoothstep(.76,1,t)
+	raft.global_position=pos
+	raft.rotation=Vector3(.25*lift,t*2.4,signf(sink.x-at.x)*lift*.72)
