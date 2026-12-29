@@ -63,6 +63,7 @@ balance-knight|$YARD|--autotest=balance_knight --class=barrow_knight
 spenders-seer|$YARD|--autotest=spenders --class=ogham_seer
 controls|$YARD|--autotest=controls
 eye-view|$YARD|--autotest=eye_view --class=barrow_knight
+knight-contact|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact
 eye-start|$YARD|--autotest=eye_view --class=stormcaller --first-person
 group-knight|$YARD|--autotest=group --class=barrow_knight
 group-seer|$YARD|--autotest=group --class=ogham_seer

@@ -22,7 +22,7 @@ if errorlevel 2 set "HERO=stormcaller"
 if errorlevel 3 set "HERO=wreck_captain"
 if errorlevel 4 set "HERO=ogham_seer"
 if errorlevel 5 set "HERO=grief_binder"
-"%ENGINE%" --path . --windowed --resolution 1440x810 res://scenes/training_yard.tscn -- --autotest=workshop --class=%HERO% --first-person
+"%ENGINE%" --path . --windowed --resolution 1440x810 res://scenes/training_yard.tscn -- --autotest=workshop --class=%HERO% --first-person --knight-contact
 if not errorlevel 1 exit /b 0
 :failed
 pause

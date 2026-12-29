@@ -7,6 +7,9 @@ var actor: ClassModel
 var grip := Node3D.new()
 var staff := false
 var cuff := Node3D.new()
+const KnightArms := preload("res://scripts/player/knight_arms.gd")
+const KnightMotion := preload("res://scripts/player/knight_motion.gd")
+var knight: KnightMotion
 
 
 func setup(rig: ClassModel) -> void:
@@ -20,6 +23,14 @@ func setup(rig: ClassModel) -> void:
 	# Compress the entire assembly about the lens, keeping its apparent size.
 	scale = Vector3.ONE * 0.15
 	add_child(grip)
+	if item.name == &"weapon_barrow_knight" and rig.host is Player and (rig.host as Player).class_id == &"barrow_knight":
+		knight = KnightMotion.new()
+		_part(KnightArms.new().sword())
+		_part(KnightArms.new().glove())
+		grip.add_child(cuff)
+		cuff.position = Vector3(0.065,-0.024,0.005)
+		_part(KnightArms.new().bracer()).reparent(cuff,false)
+		return
 	var tool := _part(item.mesh)
 	tool.material_override = item.material_override
 	for i in item.mesh.get_surface_count():
@@ -80,6 +91,9 @@ func _part(mesh: Mesh) -> MeshInstance3D:
 
 func _process(_delta: float) -> void:
 	if not visible or not is_instance_valid(actor):
+		return
+	if knight:
+		knight.pose(grip,cuff,actor,tan(deg_to_rad(Settings.eye_fov * 0.5)) / tan(deg_to_rad(35.0)),_delta)
 		return
 	var beat := clampf(actor.weapon.since_swing / 0.54, 0.0, 1.0)
 	var arc := sin(PI * beat)

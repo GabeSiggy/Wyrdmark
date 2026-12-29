@@ -33,6 +33,7 @@ func _ready() -> void:
 	var p: Player = scene.player
 	var zoom := p.framing.cine_zoom
 	var cam := p.camera
+	var orbit_near := p._orbit_near if p.first_person else cam.near
 	if OS.get_cmdline_user_args().has("--first-person"):
 		check(p.first_person, "launch directly into first person")
 	else:
@@ -62,7 +63,10 @@ func _ready() -> void:
 	await shot("after")
 	var profile: Dictionary = p.basic.CONFIG.get_meta(p.class_id)
 	p.model.play_action(profile.moves[0])
-	await get_tree().create_timer(0.2).timeout
+	var moment := 0.2
+	if p.eye_weapon.knight:
+		moment = p.basic.contact_fractions[0] * float(profile.interval)
+	await get_tree().create_timer(moment).timeout
 	check(p.eye_weapon.grip.position.z < -0.55, "attack follows world action")
 	await shot("swing")
 	Settings.open_menu()
@@ -80,6 +84,7 @@ func _ready() -> void:
 	check(not p.model.visible and cam.current and p.eye_weapon.actor == p.model, "restore after tour and wardrobe")
 	await toggle()
 	check(not p.first_person and p.model.visible and cam.get_parent() == p.spring and cam.current, "third person restored")
+	check(is_equal_approx(cam.near, orbit_near), "restore third-person clipping distance")
 	if OS.get_cmdline_user_args().has("--first-person"):
 		await toggle()
 		await toggle(KEY_F6)

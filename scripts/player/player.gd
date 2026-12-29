@@ -77,6 +77,7 @@ var pivot: Node3D
 var spring: SpringArm3D
 var camera: Camera3D
 var first_person := false
+var _orbit_near := 0.05
 const EYE_HEIGHT := 1.65
 const EYE_PITCH := 1.43
 const EyeWeapon := preload("res://scripts/player/eye_weapon.gd")
@@ -289,7 +290,7 @@ func _cancel_primary() -> void:
 func _left_button(mb: InputEventMouseButton) -> void:
 	left_mouse_held = mb.pressed
 	if not mb.pressed:
-		basic.stop()
+		basic.stop(false) # Finish an already committed practice swing.
 	elif action_camera and GameWindow.open_count == 0 and not Settings.is_menu_open() and can_act():
 		basic.held = true
 	if not mb.pressed:
@@ -742,8 +743,11 @@ func _set_perspective(eyes: bool) -> void:
 	camera.h_offset = 0.0
 	camera.v_offset = 0.0
 	if eyes:
+		_orbit_near = camera.near
+		camera.near = 0.012 # Keep the near edge of the raised gauntlet intact.
 		camera_pitch = 0.0
 	else:
+		camera.near = _orbit_near
 		camera_pitch = clampf(camera_pitch, -1.3, 0.6)
 		camera.position.z = spring.get_hit_length()
 		model.show()
