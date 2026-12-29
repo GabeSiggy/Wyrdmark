@@ -1,7 +1,7 @@
 name: Gallery baseline LK11
 on:
   pull_request:
-    types: [opened]
+    types: [opened, synchronize]
     branches: [chatgpt/sandbox]
 permissions:
   contents: read
@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        view: [third, level, pitch, live]
+        view: ${{ fromJSON(github.event.action == 'opened' && '["third","level","pitch","live"]' || '["fp1","fp1pitch"]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
@@ -19,6 +19,12 @@ jobs:
       GODOT_SHA512: 3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b
     steps:
       - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        if: startsWith(matrix.view, 'fp1')
+        with:
+          ref: 1e8e6245a8a052f4936ca94459e581a0206f4c69
+          path: fp1
+          persist-credentials: false
       - name: Download Godot
         run: |
           name="Godot_v${GODOT_VERSION}_linux.x86_64"
@@ -32,11 +38,17 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install -y --no-install-recommends xvfb xauth mesa-vulkan-drivers
           fi
+          args=()
+          if [[ "${{ matrix.view }}" == fp1* ]]; then
+            cp tests/autotest_keeper_eye.gd fp1/tests/
+            cd fp1
+            args+=(--first-person)
+          fi
           # Limit software rasterization to 800x450 while preserving the HUD layout.
           printf '[rendering]\nscaling_3d/scale=0.5\n' > override.cfg
           "$GODOT" --headless --path . --import
           set -eo pipefail
-          xvfb-run -a "$GODOT" --rendering-driver vulkan --audio-driver Dummy --path . --windowed --resolution 960x540 --write-movie /tmp/yard.avi --fixed-fps 15 res://scenes/salt_court_trial.tscn -- --room=senan --lockkeeper --autotest=keeper_eye --class=wreck_captain --view=${{ matrix.view }} | tee /tmp/baseline.log
+          xvfb-run -a "$GODOT" --rendering-driver vulkan --audio-driver Dummy --path . --windowed --resolution 960x540 --write-movie /tmp/yard.avi --fixed-fps 15 res://scenes/salt_court_trial.tscn -- --room=senan --lockkeeper --autotest=keeper_eye --class=wreck_captain --view=${{ matrix.view }} "${args[@]}" | tee /tmp/baseline.log
           grep -E "^(START|CLOCK|LIVE|Movie Maker|Vulkan)" /tmp/baseline.log > clock.txt
           if [ "${{ matrix.view }}" = live ]; then grep "^LIVE done" clock.txt; else test "$(grep -c ^CLOCK clock.txt)" = 7; fi
           if ! command -v ffmpeg; then
@@ -45,6 +57,9 @@ jobs:
             export PATH="/tmp:$PATH"
           fi
           ffmpeg -loglevel error -i /tmp/yard.avi -crf 17 -c:v libx264 -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 160k ${{ matrix.view }}.mp4
+          if [[ "${{ matrix.view }}" == fp1* ]]; then
+            mv clock.txt "${{ matrix.view }}.mp4" ..
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: Eye-${{ matrix.view }}

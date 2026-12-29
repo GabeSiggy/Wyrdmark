@@ -46,7 +46,12 @@ func run() -> void:
 		return
 	b.set_process(false)
 	b.cancel_cast()
-	if mode!="third":
+	if mode in ["fp1","fp1pitch"]:
+		if p.get("first_person")!=true or not p.camera.current or p.get("eye_weapon")==null:
+			push_error("FP1 build and --first-person required")
+			get_tree().quit(3)
+			return
+	elif mode!="third":
 		proxy=Camera3D.new()
 		proxy.fov=70
 		p.add_child(proxy)
@@ -109,7 +114,7 @@ func take(label:String, at:Vector3, lateral:bool, walk_at:=-1) -> void:
 				b._tick_air(1./60.)
 				b._tick_water(1./60.)
 				hazard=false
-		if mode=="pitch" and i>=12 and i<42:
+		if mode in ["pitch","fp1pitch"] and i>=12 and i<42:
 			var event:=InputEventMouseMotion.new()
 			event.relative=Vector2(0,-.01/Settings.mouse_turn_per_pixel())
 			p._pitch_by_mouse(event)

@@ -1,6 +1,6 @@
-# LK11 • ACTIVE • gallery eye-height baseline
+# LK11 • BLOCKED • gallery eye-height baseline
 
-2026-12-29. chatgpt/keeper-eye-read from verified sandbox 1c2083bebc03d0c4baf706276055453835cd12a4, after LK9. Separate worktree, unrelated local changes and distributed builds untouched. Draft pending checks. [Requirements](../../../specs/lockkeeper/eye-read.md). The other agent owns player systems, shared audio, networking, HUD, Forge and release. Do not merge.
+2026-12-29. chatgpt/keeper-eye-read from verified sandbox 1c2083bebc03d0c4baf706276055453835cd12a4, after LK9. Separate worktree, unrelated local changes and distributed builds untouched. [Draft #129](https://github.com/GabeSiggy/Wyrdmark/pull/129). [Requirements](../../../specs/lockkeeper/eye-read.md). The other agent owns player systems, shared audio, networking, HUD, Forge and release. Do not merge.
 
 First precommit reproduction on unchanged attack code. Aim at a stationary Captain (8.2,2.6,-9) from (0,0,-9). At tick 126 the slam aborts against (7.6,3.7,-9.088). No damage. The same target at x=10 takes damage on tick 132. Rail cancellation blocks approval. No motion changes. The trial has no high attack within 8.1 m. Use real floor cone at 3.1 and 8 m.
 
@@ -10,7 +10,7 @@ Next establish the last legal walking starts, record matched clips, note missing
 
 ## First timing evidence • approval blocked
 
-Baseline scene from 1c2083b. Initial five-view harness 53068be. Uncommitted audit extension adds overlap and two peer probes. No runtime edits. Measured on a 60 Hz physics clock. Start is tick 0 just before the first physics update. The same tick requests boss_windup, locks aim and moves the trunk. That is NOT an audible onset, visible recognition or a second aim commitment. Release is the start of strike travel. Contact is actual player damage. End is the last attack update. Recovery is polled from the physics clock but animated on render updates.
+Baseline scene from 1c2083b. Initial five-view harness 53068be. Probe commit 480ea490cedcbfd27f403bde3045f8116d0aa3b3 adds overlap and two peer probes. No runtime edits. Measured on a 60 Hz physics clock. Start is tick 0 just before the first physics update. The same tick requests boss_windup, locks aim and moves the trunk. That is NOT an audible onset, visible recognition or a second aim commitment. Release is the start of strike travel. Contact is actual player damage. End is the last attack update. Recovery is polled from the physics clock but animated on render updates.
 
 | Entry case | Release | First hit | End | Guard at 60 updates/s | Last safe input and direction |
 |---|---:|---:|---:|---:|---|
@@ -42,3 +42,21 @@ Use fresh user data per process, the original sandbox project and Godot 4.8. Com
     XDG_DATA_HOME="$(mktemp -d)" godot --headless -- --port=24873 --autotest=keeper_peers --name=Guest --class=stormcaller --join=127.0.0.1
 
 Guest exit 3 records the baseline failure. Use --continuous for held movement. Use --from-tick and --to-tick for boundary reruns. The walk script resets residual air motion between trials. Earlier exploratory floor data with shifted starts must be discarded.
+
+## Corrected runs and FP1 repeat
+
+On 480ea49, reset the prior airborne carry and reject origin drift. LK11 in a sandbox worktree. LOGS=/tmp/eyeall JOBS=3 bash tests/check.sh ended ALL PASSED across 125 groups including lockkeeper, reverse, live, salt-senan and salt-senan-three. The new diagnostic tests are separate. Local ENet host 0, guest 3. Some tests report Godot cleanup warnings on exit. No Steam or human results.
+
+| Player and boss coordinates (x,z) | Walk | First harmful tick / last safe start |
+|---|---|---|
+| Gallery (10,-9), (0,-9), air already foul | 24 ticks left for slam, back for slice | 132 / 114 and 150 / 137. Two air hits in each case |
+| Landing (10,3), (0,3) | 24 ticks right for slam, back for slice | 132 / 114 and 150 / 137 |
+| Rail (8.2,-9), (0,-9) | 24 ticks back | slice 149 / 126. Slam canceled |
+| Floor (0,-5.9), (0,-9) | continuous right | cone 132 / 82 |
+| Floor (0,-1), (0,-9) | continuous back | cone 132 / 95 |
+
+No valid deadline for the following controls. Both attacks struck the north wall at z=-18 from z=-14.1, boss x=0, player x=10 or 8.2. From x=3.7 to 13.7 at z=-9 both struck the gallery edge. On the stairs a player settled at (10,2.406,6.157), below the gallery threshold. The floor attack from (0,0,6) caught the side of the rail. These are controlled positions, not estimates of failure rates in live AI.
+
+[FP1 #128](https://github.com/GabeSiggy/Wyrdmark/pull/128) became available. A disposable detached checkout at 1e8e6245a8a052f4936ca94459e581a0206f4c69 with just the test scripts copied over repeated the 70° entry and rail cases. Add --first-person and --view=fp1 or fp1pitch. No proxy camera in these two modes. The slam still catches at 126. With --air and --first-person, rerun --from-tick=112 --to-tick=117, then --slice --from-tick=135 --to-tick=140. Last safe ticks 114 and 137 confirmed. bash tests/check.sh eye-view eye-start controls settings lockkeeper lockkeeper-live lockkeeper-reverse salt-senan salt-senan-three passed there. This does not integrate or edit FP1.
+
+[Initial render job](https://github.com/GabeSiggy/Wyrdmark/actions/runs/52463303614) at 480ea49. The follow-up workflow reads the pinned FP1 tree, runs the isolated test there, and never publishes a game. Normal-speed Forward+ movie mode at 15 fps and 60 Hz physics. Output 1600×900 at half 3D render scale. Neither playback rate nor software rendering throughput measures PC performance. Live is a separate third-person observation without a requested cast. Paired takes are controlled comparisons. Next review actual frames and audio onset, then isolate guest presentation and rail clearance before advancing to sound, materials or cadence.
