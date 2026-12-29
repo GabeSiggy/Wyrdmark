@@ -37,8 +37,9 @@ func run() -> void:
 	print("VIEW channel ",b.channel," fov ",p.camera.fov)
 	b.set_process(false)
 	b.cancel_cast()
-	await strike(false)
-	await strike(true)
+	if not counter_test():
+		await strike(false)
+		await strike(true)
 	await reversal()
 	print("END errors ",failures)
 	get_tree().quit(failures)
@@ -68,6 +69,9 @@ func strike(side:bool) -> void:
 		b._grate_hit([])
 		verify(p.health==before,"gallery clear")
 
+func counter_test() -> bool:
+	return "--counter-shot" in OS.get_cmdline_user_args() or "--counter-melee" in OS.get_cmdline_user_args()
+
 func reversal() -> void:
 	seed(91027)
 	b.fill_hall()
@@ -87,7 +91,10 @@ func reversal() -> void:
 	Input.action_press(&"move_forward")
 	var arrived:=-1
 	var saw_crest:=false
-	for i in 470:
+	var counter:=0
+	var landed:=false
+	var close:="--counter-melee" in OS.get_cmdline_user_args()
+	for i in (590 if counter_test() else 470):
 		if i==75: b._pull_the_plug()
 		if arrived<0 and b._flat(p.global_position,wet.wheel_place())<1.45:
 			arrived=i
@@ -96,8 +103,27 @@ func reversal() -> void:
 			p.camera_yaw=lerp_angle(yaw,-PI*.5,smoothstep(0,48,i-arrived))
 			p.camera_pitch=.15*smoothstep(0,48,i-arrived)
 		if b.channel and b.tide.banks[0].visible: saw_crest=true
+		# A solo Captain can fire from the wheel or follow the current.
+		# Aim at the same boss. Let the real combat code resolve both attacks.
+		if counter_test() and b.own_medicine==1:
+			counter+=1
+			var dist:=b._flat(p.global_position,b.global_position)
+			var dir:=b.global_position-p.global_position
+			p.camera_yaw=atan2(-dir.x,-dir.z)
+			p.camera_pitch=atan2(b.center().y-p.camera.global_position.y,dist)
+			if close and dist>4.9:
+				Input.action_press(&"move_forward")
+			elif counter>=4:
+				Input.action_release(&"move_forward")
+				var id:=&"press_gang" if close else &"powder_run"
+				var hp:=b.health
+				var result:=p.combat.try_use(p.combat.slot_of(id))
+				landed=result and b.health<hp
+				print("COUNTER ",id," tick ",counter," distance ",dist," damage ",hp-b.health," stun left ",b.stunned_left)
+				break
 		await get_tree().physics_frame
 	Input.action_release(&"move_forward")
 	print("WHEEL ",arrived," pos ",p.global_position," boss ",b.global_position," reversals ",b.own_medicine)
+	if counter_test(): verify(landed,"counter hit")
 	verify(arrived>=0 and b.own_medicine==1 and b.stunned_left>0,"own medicine")
 	if b.channel: verify(saw_crest and not b.tide.banks[0].visible,"current stops")

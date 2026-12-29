@@ -69,8 +69,8 @@ func desired_velocity() -> Vector3:
 			var station:=room.to_local(global_position)
 			var stand:=lerpf(8.2,dist,smoothstep(.7,2.5,gap))
 			mark.x=clampf(mark.x-stand,-.25,3.25)
-			if absf(mark.z-station.z)<1.5: mark.z=station.z
-			mark.z=clampf(mark.z,-10.0,4.0)
+			if absf(mark.z-station.z)<.25: mark.z=station.z
+			mark.z=clampf(mark.z,-9.0,4.0)
 			var travel:=(room.to_global(mark)-global_position).slide(Vector3.UP)
 			if travel.length()<.08: return Vector3.ZERO
 			return travel.limit_length(1)*move_speed
@@ -111,6 +111,10 @@ func _sluice_key(p:Player) -> void:
 		rig.half_arc=deg_to_rad(float(RULES.get_meta("sweep_degrees"))*.5)
 		var top:=float(RULES.get_meta("deck_height"))+float(RULES.get_meta("rail_height"))
 		rig.handle_height=top+float(RULES.get_meta("clearance"))+Keeper.COLLAR_RADIUS-get_parent_node_3d().to_local(global_position).y
+		var room:=get_parent_node_3d()
+		var forward_local:=(room.to_local(goal)-room.to_local(global_position)).slide(Vector3.UP).normalized()
+		rig.north_angle=atan2(-forward_local.z,forward_local.x)
+		rig.north_space=SluiceHalf.LONG*.5+room.to_local(global_position).z
 		rig.extension=clampf(distance-5.61,3.65,5.05)
 	if high:
 		goal.y=get_parent_node_3d().global_position.y+float(RULES.get_meta("deck_height"))
@@ -155,6 +159,15 @@ func _caught_himself() -> void:
 
 func _physics_process(dt:float) -> void:
 	super._physics_process(dt)
+	if channel and elapsed<0 and recovery<=0 and rig.recovery<=0 and not is_puppet():
+		# Bring the guard up on approach, never teleport it at commitment.
+		var target:=attack_target() if is_engaged and not is_dead else null
+		var raise_by:=0.0
+		if target and _above(target.global_position):
+			var at:=get_parent_node_3d().to_local(target.global_position)
+			var station_x:=get_parent_node_3d().to_local(global_position).x
+			raise_by=maxf(smoothstep(.2,1.4,station_x),smoothstep(9.3,11.0,-at.z))
+		rig.raised_guard=move_toward(rig.raised_guard,raise_by,dt*2.5)
 	if channel:
 		var drawing:=not is_dead and is_engaged and cast_name=="Pull the Plug" and is_casting()
 		tide.show_draw(halves,1.0-cast_remaining/maxf(.01,cast_total) if drawing else -1.0,f("high_water"))

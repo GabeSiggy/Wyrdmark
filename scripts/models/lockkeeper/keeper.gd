@@ -17,6 +17,9 @@ var clean_return := false
 var progress := 0.0
 var destination := Vector3(0,2.6,-10)
 var channel:=false
+var raised_guard:=0.0
+var north_space:=INF
+var north_angle:=0.0
 var rail_weight := 0.0
 var contact_pitch := -.48
 var contact_yaw := .31
@@ -61,9 +64,9 @@ func build() -> CharacterModel:
 # Keep the ring and all three teeth in a single rigid transform. The leading
 # lower corner of the outer tooth is the same point the contact test uses.
 func path(t:float) -> Transform3D:
-	var grip := REST
+	var grip := REST.lerp(Vector3(.43,5.47,-2.0),raised_guard)
 	var yaw := 1.35
-	var pitch := -.29
+	var pitch := lerpf(-.29,-.025,raised_guard)
 	var roll := 0.0
 	if lateral:
 		# Roll about the local shaft. The front of the key travels along +X.
@@ -78,7 +81,13 @@ func path(t:float) -> Transform3D:
 		if channel: grip.x-=.86*smoothstep(0,.24,t)
 		yaw=lerpf(yaw,arc,out)
 		grip.y=lerpf(grip.y,handle_height+1.28,up)
-		grip=grip.lerp(lever*Vector3(0,handle_height,-extension),out)
+		# Draw the grip in as the tip approaches the north wall. The
+		# reach returns as the blade crosses the open part of the deck.
+		var length:=extension
+		if channel:
+			var toward:=sin(arc+north_angle)
+			if toward>.01: length=clampf(north_space/toward-7.12,0.0,extension)
+		grip=grip.lerp(lever*Vector3(0,handle_height,-length),out)
 	elif gallery:
 		var plant := smoothstep(0,.26,t)
 		var lift := smoothstep(.24,.73,t)
@@ -186,10 +195,10 @@ func _recover_gallery(r:float) -> void:
 	var u:=smoothstep(0,1,r)
 	var unload:=start+Vector3.UP*1.95
 	if not lateral: unload+=Vector3(0,-3,3)*rail_weight
-	var grip:=start.bezier_interpolate(unload,Vector3(.65,6.55,-2.35),REST,u)
+	var grip:=start.bezier_interpolate(unload,Vector3(.65,6.55,-2.35),path(0).origin,u)
 	var yaw:=lerpf(-half_arc if lateral else contact_yaw,1.35,smoothstep(.15,.96,r))
 	var pitch:=lerpf(0.0 if lateral else contact_pitch,.19,smoothstep(0,.48,r))
-	pitch=lerpf(pitch,-.29,smoothstep(.48,1,r))
+	pitch=lerpf(pitch,lerpf(-.29,-.025,raised_guard),smoothstep(.48,1,r))
 	var roll:=edge_sign*PI*.5*(1-smoothstep(.24,.83,r)) if lateral else 0.0
 	key.transform=Transform3D(Basis(Vector3.UP,yaw)*Basis(Vector3.RIGHT,pitch)*Basis(Vector3.BACK,roll),grip)
 	solve_arms(weight)
