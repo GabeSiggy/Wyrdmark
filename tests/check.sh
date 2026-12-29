@@ -168,8 +168,10 @@ while IFS='|' read -r name scene args; do
   [ -n "$name" ] && want "$name" && printf '%s\0' "run_one $name \"\$GODOT\" --headless --fixed-fps 60 --path . $scene -- $args"
 done <<< "$TESTS" | xargs -0 -r -P "$JOBS" -I{} bash -c '{}'
 
-# These start several copies of the game that talk to each other in real time, so they run alone.
+# Five camera clients also need exclusive use of their own test port.
 want coop-camera && run_one coop-camera bash tests/coop_test.sh camera
+
+# These start several copies of the game that talk to each other in real time, so they run alone.
 for mode in glass tidebound duo full boss bog moor exit oran dahan slow fetch restart salt salt2; do
   want "coop-$mode" && run_one "coop-$mode" bash tests/coop_test.sh $mode
 done
