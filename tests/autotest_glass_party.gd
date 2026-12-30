@@ -2,6 +2,7 @@ extends Node
 ## Two copies on localhost. Host chooses, friend severs each objective and finishes the fight.
 const Menu = preload("res://tools/creative/party/menu.gd")
 const Arena = preload("res://tools/creative/party/arena.gd")
+var before_wire := 0.0
 var wiped := false
 var index := 0
 var state := "yard"
@@ -82,11 +83,24 @@ func _process(dt: float) -> void:
 				print("FAIL missing ability damage")
 				get_tree().quit(2)
 				return
+		if index == 1 and Net.is_host():
+			before_wire = fight.player.health
+			fight.player.position = Vector3(-4,0,-3)
+			if Arena.crosses_wire(Vector3(-4,0,3),Vector3(-4,0,-3),2) or not Arena.crosses_wire(Vector3(-4,0,3),Vector3(-4,0,-3),1):
+				print("FAIL broken wire still live or left wire missed")
+				get_tree().quit(5)
+				return
 		capture("task")
 		print("TASK ",fight.mask)
 		state = "attack"
 		delay = .45
 	elif state == "attack":
+		if index == 1 and Net.is_host():
+			if fight.player.health >= before_wire:
+				print("FAIL wire crossing did not hurt")
+				get_tree().quit(5)
+				return
+			print("PASS live briar crossing and cut gap")
 		if Net.is_client():
 			for node in fight.nodes:
 				if node.enabled: strike(node,fight.player,1000.)
