@@ -15,7 +15,7 @@ signal roster_changed
 signal status_changed(text: String)
 
 ## Bump this whenever the messages below or the abilities change, so mismatched builds refuse to join (N6).
-const VERSION := "wyrdmark-coop-23"
+const VERSION := "wyrdmark-coop-24"
 const DEFAULT_PORT := 24680
 const MAX_PLAYERS := 5
 const SEND_INTERVAL := 0.05
@@ -48,6 +48,8 @@ var steam := SteamParty.new()
 
 ## An ENet peer for a typed address, a Steam peer for a Steam party.
 var _peer: MultiplayerPeer = null
+var _pending_departures: MultiplayerPeer
+var _leaving: MultiplayerPeer
 var _registry_level: Node = null
 ## That level has finished building, so any new enemy was made during play.
 var _registry_built: bool = false
@@ -232,8 +234,44 @@ func start_joining(p: MultiplayerPeer, status: String, give_up_after: float = 0.
 				_on_connection_failed())
 
 
-## Leaves the party. Clients go back to town solo.
+## Give the host a chance to remove us while the relay can still notify
+## everyone else. Do not hold up an exit if the host has stopped responding.
+func leave_party(go_home: bool = true) -> void:
+	if not is_client() or not (_peer is ENetMultiplayerPeer) or not roster.has(local_peer_id()):
+		leave(go_home)
+		return
+	var session := _peer
+	if _leaving != session:
+		_leaving = session
+		_rpc_depart.rpc_id(1)
+	var deadline := Time.get_ticks_msec() + 2000
+	while _peer == session and is_online() and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+	if _peer == session:
+		leave(false)
+		if go_home:
+			Game.go_to_hub()
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_depart() -> void:
+	if is_host() and _peer is ENetMultiplayerPeer:
+		_finish_departure.call_deferred(_peer, multiplayer.get_remote_sender_id())
+
+
+func _finish_departure(session: MultiplayerPeer, id: int) -> void:
+	if session != _peer or not is_host() or id not in multiplayer.get_peers():
+		return
+	# SceneMultiplayer removes the peer from relay routing immediately.
+	# This method suppresses peer_disconnected, so update our roster here.
+	(multiplayer as SceneMultiplayer).disconnect_peer(id)
+	_on_peer_disconnected(id)
+
+
+## Immediate cleanup for connection failures, replacement sessions and Steam.
 func leave(go_home: bool = true) -> void:
+	_leaving = null
+	_pending_departures = null
 	var was_client := is_client()
 	if _peer != null:
 		_peer.close()
@@ -337,6 +375,8 @@ func _on_connection_failed() -> void:
 
 
 func _on_server_disconnected() -> void:
+	if _leaving != null and _leaving == _peer:
+		return
 	Game.announce("The host closed the party.", Color(1.0, 0.6, 0.4))
 	# The line is already cut, so leave() can't tell that this machine was a friend (N7).
 	leave(false)
@@ -346,7 +386,7 @@ func _on_server_disconnected() -> void:
 ## Every way of closing the game ends here. Leaving first means friends hear "the party is closed".
 ## Without it a closing host tells them that every enemy is gone, one by one.
 func quit_game() -> void:
-	leave(false)
+	await leave_party(false)
 	get_tree().quit()
 
 
@@ -371,6 +411,18 @@ func _on_peer_disconnected(id: int) -> void:
 		Game.announce("%s left the party." % roster[id]["name"], Color(1.0, 0.8, 0.5))
 		roster.erase(id)
 		_roster_updated()
+		# ENet can report several departures in one poll. Wait for the entire
+		# batch before sending a single update to the remaining party.
+		if _peer != null and _pending_departures != _peer:
+			_pending_departures = _peer
+			_publish_departures.call_deferred(_peer)
+
+
+func _publish_departures(session: MultiplayerPeer) -> void:
+	if _pending_departures != session:
+		return
+	_pending_departures = null
+	if _peer == session and is_host() and roster.size() > 1:
 		_rpc_roster.rpc(roster)
 
 

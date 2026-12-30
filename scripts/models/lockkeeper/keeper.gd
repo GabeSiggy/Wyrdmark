@@ -43,6 +43,9 @@ const RETURN_TIME := .96
 const COLLAR_RADIUS := .32
 var edge_sign := -1.0 if "--reverse-edge" in OS.get_cmdline_user_args() else 1.0
 var held := false
+var guest_elapsed := -1.0
+var guest_cast := 0.0
+var guest_travel := 0.0
 var fall := 0.0
 var bend := 0.0
 var swipe := 0.0
@@ -126,6 +129,13 @@ func path(t:float) -> Transform3D:
 		yaw += .31*coil-2.61*swing
 		pitch = lerpf(pitch,-.22,swing)
 	return Transform3D(Basis(Vector3.UP,yaw)*Basis(Vector3.RIGHT,pitch)*Basis(Vector3.BACK,roll),grip)
+
+func key_phase(seconds: float, cast: float, travel: float) -> float:
+	var t := minf(1.0, seconds / cast)
+	if lateral:
+		var swing := clampf((seconds - cast) / travel, 0, 1)
+		t = t * DRAW + swing * (1 - DRAW)
+	return t
 
 func pose_at(t:float) -> void:
 	progress=t
@@ -226,6 +236,9 @@ func _process(delta:float) -> void:
 		_walk=lerp_angle(_walk,0,minf(1,delta*7))
 	bend=move_toward(bend,1.0 if current_pose in [&"plug",&"dragged"] else 0.0,delta*2)
 	swipe=move_toward(swipe,0,delta*3)
+	if held and guest_elapsed >= 0:
+		guest_elapsed += delta
+		pose_at(key_phase(guest_elapsed, guest_cast, guest_travel))
 	if held: return
 	if down_left>0:
 		down_left=maxf(0,down_left-delta)
@@ -281,15 +294,33 @@ func play_tell(id:StringName,info:Dictionary={}) -> bool:
 		&"undertow":
 			if channel: carry(Net.registry.get_obj(int(info["add"])) as Enemy,info["sink"],info["duration"])
 		&"windup_key":
+			if Net.is_client() and info.has("travel"):
+				gallery = info.gallery
+				lateral = info.lateral
+				destination = info.destination
+				handle_height = info.height
+				half_arc = info.arc
+				extension = info.extension
+				edge_sign = info.edge
+				guest_cast = maxf(0.001, info.seconds)
+				guest_travel = maxf(0.001, info.travel)
+				guest_elapsed = 0.0
+				pose_at(0)
 			held=true
 			current_pose=id
 			_sound("boss_windup")
 		&"sweep_key":
+			if guest_elapsed >= 0:
+				# A rail can stop the host before the end of the arc.
+				pose_at(info.get("end_phase", progress))
+				guest_elapsed = -1.0
 			held=false
 			clean_return=gallery and progress>=1.0
 			recovery=RETURN_TIME
 			current_pose=&"rest"
 			_sound("slam")
+		&"cancel_key":
+			cancel_tells()
 		&"plug":
 			current_pose=id if info.has("seconds") else &"rest"
 		&"dragged":
@@ -319,6 +350,7 @@ func cancel_tells() -> void:
 	current_pose=&"rest"
 	clean_return=false
 	recovery=.5
+	guest_elapsed = -1.0
 
 func fall_down() -> float:
 	cancel_tells()

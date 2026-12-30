@@ -82,7 +82,7 @@ func shot(file_name: String) -> void:
 func finish() -> void:
 	print("[%s] %d failed" % [_role, _failures])
 	await wait(0.5)
-	Net.leave(false)
+	await Net.leave_party(false)
 	get_tree().quit(1 if _failures > 0 else 0)
 
 
