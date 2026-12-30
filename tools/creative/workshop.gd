@@ -35,6 +35,7 @@ var moving := -1
 var spin := 0.0
 var lift := 0.0
 var size_factor := 1.0
+var assembly:=preload("assembly.gd").new()
 var snap := true
 var looking := false
 var allowed := false
@@ -80,7 +81,8 @@ var combat_test := "--verify-combat" in OS.get_cmdline_user_args()
 var crossing_check := "--verify-crossings" in OS.get_cmdline_user_args()
 var widow_check := "--check-widow" in OS.get_cmdline_user_args()
 var dressing_test := "--verify-dressings" in OS.get_cmdline_user_args()
-var arena_edit_test:="--verify-arena-edit" in OS.get_cmdline_user_args()
+var build_test:="--verify-court" in OS.get_cmdline_user_args()
+var arena_edit_test:=build_test or "--verify-arena-edit" in OS.get_cmdline_user_args()
 var testing := arena_edit_test or dressing_test or combat_test or widow_check or crossing_check or overlook_check or "--verify-builder" in OS.get_cmdline_user_args() or forge_test
 var test_cursor:=Vector2(990,530)
 var preview_only := false
@@ -196,7 +198,11 @@ func _ready() -> void:
 		notify("Prop Gallery   /   Middle click to sample   /   F5 walk   /   Home reset view",TEAL)
 	elif forge.world == 0:
 		notify("F1  Glassmere trail    F2  Whale pass    F3  Wispmire jetty", GOLD)
-	if arena_edit_test:
+	if build_test:
+		var film:=preload("court_check.gd").new()
+		add_child(film)
+		film.run.call_deferred(self)
+	elif arena_edit_test:
 		var check:=preload("arena_edit_check.gd").new()
 		add_child(check)
 		check.run.call_deferred(self)
@@ -406,7 +412,10 @@ func make_icons() -> void:
 	viewport.add_child(sun)
 	sun.rotation_degrees = Vector3(-45,-25,0)
 	sun.light_energy = 1.6
-	for key: String in library:
+	var queue:=library.keys()
+	if build_test:
+		queue=preload("kit.gd").keys()+Palette.GROUPS["Arena"]+Palette.GROUPS["Plants"]
+	for key: String in queue:
 		var obj := spawn(key,viewport)
 		var box := footprint(obj)
 		obj.position = -box.get_center()
@@ -477,6 +486,7 @@ func redraw() -> void:
 	status.text = "%d props    •    %s" % [actors.size(),"Unsaved" if dirty else "Local draft"]
 
 func cancel() -> void:
+	assembly.reset(self)
 	depth_index=0
 	forge.clear()
 	land_tools.finish(true)
@@ -561,11 +571,14 @@ func aim() -> void:
 		return
 	var center: Vector3 = point
 	if snap:
-		center = center.snapped(Vector3(.5,.5,.5))
+		center = center.snapped(Vector3.ONE*assembly.step)
 	center.y=ground.height(center.x,center.z) if top==null else float(top)
 	var basis3 := land_tools.basis()
 	var bounds := Transform3D(basis3,Vector3.ZERO)*footprint(ghost)
 	ghost.transform = Transform3D(basis3,center+Vector3(0,lift-bounds.position.y,0)-Vector3(bounds.get_center().x,0,bounds.get_center().z))
+	assembly.joint=Vector3.INF
+	if assembly.seams.button_pressed and not studio.stamp_mode.button_pressed:
+		ghost.transform=assembly.join(self,ghost.transform)
 	ghost.show()
 	var issue := layout.conflict(ghost.transform*footprint(ghost))
 	var brush := studio.stamp_mode.button_pressed and moving<0
@@ -652,7 +665,7 @@ func _process(dt: float) -> void:
 	land_tools.tick(dt,get_viewport().get_mouse_position())
 	aim()
 	studio.update_view(ghost,preview_only)
-	info.text = "%s  •  %s\nScale %.2f   Height %.2f m" % [asset if ghost else "Select mode","0.5 m" if snap else "Free",size_factor,ghost.position.y if ghost and land_tools.locked else lift]
+	info.text = "%s  •  %s\nScale %.2f   Height %.2f m" % [asset if ghost else "Select mode",str(assembly.step)+" m" if snap else "Free",size_factor,ghost.position.y if ghost and land_tools.locked else lift]
 
 # A large canopy AABB often contains the camera. Keep bounds for cycling and
 # refine foliage against its actual woody mesh before ranking a click.
@@ -721,6 +734,9 @@ func pick() -> void:
 		land_tools.check_position()
 
 func commit_edit(remove: bool=false) -> void:
+	if not assembly.indices.is_empty():
+		if not remove:assembly.apply(self)
+		return
 	refresh_zones()
 	if land_tools.locked: land_tools.check_position()
 	aim()
@@ -955,7 +971,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if not ghost and event.alt_pressed and land_tools.mode.selected<2 and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 			hit_index(1 if event.button_index==MOUSE_BUTTON_WHEEL_DOWN else -1)
 			return
-		if forge.click(event): return
+		if assembly.indices.is_empty() and forge.click(event): return
 		if event.button_index==MOUSE_BUTTON_LEFT:
 			if land_tools.locked or land_tools.mode.selected!=0:
 				land_tools.press(event.position)
@@ -1001,6 +1017,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			cam.position=Vector3(1,12,-7)
 			cam.look_at(Vector3(1,1,-27))
 		KEY_G: snap=not snap
+		KEY_I: assembly.sample(self,hit_index())
 		KEY_DELETE: commit_edit(true)
 		KEY_C:
 			if moving>=0:

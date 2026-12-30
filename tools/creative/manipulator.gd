@@ -57,7 +57,7 @@ func key(w,e:InputEventKey)->bool:
 	var direction:=-1. if e.shift_pressed and k in TURN else 1.
 	held[k]=[0.,direction,fine]
 	var step:=1. if fine else 15.
-	if k in MOVE:step=.01 if fine else (.5 if w.snap and t.locked and k not in [KEY_F,KEY_V] else .1)
+	if k in MOVE:step=.01 if fine else (w.assembly.step if w.snap and t.locked and k not in [KEY_F,KEY_V] else .1)
 	adjust(w,k,direction*step)
 	return true
 
@@ -87,7 +87,7 @@ func tick(w,dt:float,cursor:Vector2)->void:
 	if sliding and t.locked:
 		var px:=cursor-grab_at
 		var delta:=right*px.x-forward*px.y
-		if w.snap:delta=delta.snapped(Vector3(.5,0,.5))
+		if w.snap:delta=delta.snapped(Vector3(w.assembly.step,0,w.assembly.step))
 		w.ghost.position=t.anchor+delta
 		return
 	if turning and t.locked:

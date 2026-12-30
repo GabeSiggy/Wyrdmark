@@ -97,8 +97,8 @@ func setup() -> void:
 	w.label(col,"SELECTION   /   CTRL + CLICK",w.GOLD,13)
 	row=HBoxContainer.new()
 	col.add_child(row)
-	w.button(row,"Move",carry.bind(true))
-	w.button(row,"Copy",carry.bind(false))
+	w.button(row,"Move",w.assembly.begin.bind(w,false))
+	w.button(row,"Copy",w.assembly.begin.bind(w,true))
 	w.button(row,"Save group",save_group)
 	row=HBoxContainer.new()
 	col.add_child(row)
@@ -244,7 +244,7 @@ func walk() -> void:
 	Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 
 func tick() -> void:
-	panel.visible=not w.lighting.body.visible and not w.studio.body.visible
+	panel.visible=w.land_tools.mode.selected!=8 and not w.lighting.body.visible and not w.studio.body.visible
 	if climate_fx: climate_fx.position=w.cam.position
 	if walking:
 		var p:Vector3=w.cam.position
@@ -351,7 +351,7 @@ func drop(p:Vector3) -> void:
 		if not relocate or i not in selected: rows.append(w.layout.items[i])
 	var origin:Vector3=carried[0][1].origin
 	var rot:=Basis(Vector3.UP,angle)
-	var base:Vector3=p.snapped(Vector3(.5,0,.5)) if w.snap else p
+	var base:Vector3=p.snapped(Vector3(w.assembly.step,0,w.assembly.step)) if w.snap else p
 	base.y=w.ground.height(base.x,base.z)
 	for row:Array in carried:
 		var old:Transform3D=row[1]
@@ -400,6 +400,9 @@ func key_input(e:InputEventKey) -> bool:
 	if e.keycode>=KEY_1 and e.keycode<=KEY_9 and not e.ctrl_pressed and not e.alt_pressed:
 		slot(e.keycode-KEY_1,e.shift_pressed)
 		return true
+	if e.keycode==KEY_J and not selected.is_empty():
+		w.assembly.begin(w,e.shift_pressed)
+		return true
 	if e.keycode==KEY_R and not carried.is_empty():
 		angle+=PI/12
 		w.notify("Group turn   %d°" % roundi(rad_to_deg(angle)),w.TEAL)
@@ -421,8 +424,7 @@ func click(e:InputEventMouseButton) -> bool:
 	if e.button_index==MOUSE_BUTTON_MIDDLE:
 		var i:int=w.hit_index()
 		if i>=0:
-			w.land_tools.change_tool(0)
-			w.choose(w.layout.items[i][0])
+			w.assembly.sample(w,i)
 		return true
 	if e.button_index!=MOUSE_BUTTON_LEFT: return false
 	if paths or carried.size()>0:
