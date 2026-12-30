@@ -10,3 +10,11 @@ Tested imported Godot 4.8 Linux with fresh XDG_DATA_HOME for each. All six headl
     godot --headless --fixed-fps 60 res://tools/creative/workshop.tscn -- --autotest=workshop --forge=dressings --verify-dressings
 
 The capture workflow records six individual staged walks with HUD and enemies hidden, the real camera and movement input. See the draft for rendering and full CI. The parent integration has known Nine and co-op test failures. No promotion to playtest without review.
+
+## Glassmere integration
+
+Follow-up integrates the same selection refinement as #168 fc51b4b. Use this branch to test the new pieces and controls together. Earlier shots in the [walk workflow](https://github.com/GabeSiggy/Wyrdmark/actions/runs/52828873710) use 097d620. The follow-up changes Forge picking, tests and notes only. The Linux command below passed all four suites in a disposable profile.
+
+    JOBS=2 bash tests/check.sh unit forge-combat forge-dressings forge-arena-edit
+
+For an existing Glassmere layout, close older Forge windows and make a named copy before placing new pieces. Keep old versions for their original drafts. This branch uses the existing Workshop user directory. No player data or local draft is checked into the repo.
