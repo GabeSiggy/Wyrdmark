@@ -869,7 +869,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_F7, KEY_F8] and not overlook and forge.world != 0 and not event.shift_pressed and not filter.has_focus() and not copy_name.has_focus():
 		get_viewport().set_input_as_handled()
-		if forge.world == 0 or forge.walking or forge.expanded or preview_only or ghost or moving >= 0 or looking or land_tools.locked:
+		if land_tools.drawing or forge.world == 0 or forge.walking or forge.expanded or preview_only or ghost or moving >= 0 or looking or land_tools.locked:
 			notify("Use a dungeon map and finish edits before practice.", RED)
 			return
 		velocity = Vector3.ZERO
@@ -931,6 +931,9 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		toggle_overlook()
 		return
+	if land_tools.drawing and event is InputEventKey and event.keycode!=KEY_ESCAPE:
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and land_tools.edit.key(self,event):
 		get_viewport().set_input_as_handled()
 		return
@@ -946,6 +949,7 @@ func _input(event: InputEvent) -> void:
 		cam.rotation.y -= event.relative.x*.003
 		cam.rotation.x = clampf(cam.rotation.x-event.relative.y*.003,-1.54,1.54)
 	if event is InputEventKey and event.keycode==KEY_ESCAPE and event.pressed:
+		land_tools.finish(true)
 		filter.release_focus()
 		copy_name.release_focus()
 		release_mouse()
@@ -961,6 +965,7 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if practice: return
 	if forge.walking or forge.expanded: return
+	if land_tools.drawing:return
 	if event is InputEventMouseButton and event.pressed and (preview_only or event.position.x>324):
 		if event.button_index==MOUSE_BUTTON_RIGHT:
 			looking = true

@@ -65,6 +65,7 @@ func setup(host:Node) -> void:
 	head.add_child(stack)
 	for box:CheckBox in [w.assembly.seams,w.assembly.guides]:
 		box.text="Join" if box==w.assembly.seams else "Grid"
+		box.tooltip_text="Connect nearby edges of kit floors, bridges, walls and steps" if box==w.assembly.seams else "Show the grid under the active piece. G toggles snapping."
 		box.focus_mode=Control.FOCUS_NONE
 		head.add_child(box)
 	var spacing:=OptionButton.new()

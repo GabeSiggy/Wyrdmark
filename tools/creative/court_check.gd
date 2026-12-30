@@ -77,6 +77,7 @@ func run(host)->void:
 		await shot("Copy and turn two pieces together")
 	t.apply()
 	check(w.actors.size()==18,"pair copy")
+	check(w.actors[14].visible and w.actors[15].visible,"copy retains sources")
 	if w.actors.size()!=18:
 		get_tree().quit(5)
 		return
@@ -91,7 +92,18 @@ func run(host)->void:
 	w.forge.mark(16)
 	w.forge.mark(17)
 	a.begin(w,false)
-	w.ghost.position.z+=.5
+	var before_move:Vector3=w.ghost.position
+	a.step=.25
+	var tap:=InputEventKey.new()
+	tap.keycode=KEY_DOWN
+	tap.pressed=true
+	w._input(tap)
+	for j in 36:t.edit.tick(w,1./60.,Vector2.ZERO)
+	tap.pressed=false
+	w._input(tap)
+	var delta:float=w.ghost.position.z-before_move.z
+	check(delta>.25 and is_equal_approx(delta,snappedf(delta,.25)),"held arrow keeps quarter grid")
+	a.step=.5
 	t.apply()
 	w.history(true)
 	check(w.actors.size()==18 and w.actors[16].position.distance_to(w.actors[17].position)>1.4,"group undo")
@@ -123,11 +135,17 @@ func run(host)->void:
 	var key:String=w.layout.items[-1][0]
 	t.mix.sliders[key].value=75
 	t.mix.erase.button_pressed=true
+	var untouched:=0
+	for row in w.layout.items:
+		if row[0]!=key:untouched+=1
 	var before:int=w.actors.size()
 	t.brush=w.actors[-1].position
 	t.press(Vector2.ZERO)
 	t.finish()
 	check(w.actors.size()<before,"species erase")
+	for row in w.layout.items:
+		if row[0]!=key:untouched-=1
+	check(untouched==0,"protect other types")
 	w.history(true)
 	check(w.actors.size()==before,"undo erase")
 	t.change_tool(0)

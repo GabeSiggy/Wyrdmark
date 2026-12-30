@@ -94,7 +94,7 @@ func setup() -> void:
 	climate.item_selected.connect(weather)
 	col.add_child(climate)
 	w.button(col,"Draw curved path",begin_path)
-	w.label(col,"SELECTION   /   CTRL + CLICK",w.GOLD,13)
+	w.label(col,"CTRL + CLICK    /    J move   Shift+J copy",w.GOLD,13)
 	row=HBoxContainer.new()
 	col.add_child(row)
 	w.button(row,"Move",w.assembly.begin.bind(w,false))
@@ -109,7 +109,7 @@ func setup() -> void:
 	col.add_child(presets)
 	refresh_groups()
 	w.button(col,"Place saved group",load_group)
-	w.label(col,"Middle click   Sample piece\nShift + 1–9   Assign slot\nCtrl+F   Favorite held piece\nEsc   Cancel   /   Ctrl+Z   Undo",Color("c5d1d0"),14)
+	w.label(col,"I or middle click   Sample pose\nShift + 1–9   Assign slot\nCtrl+F   Favorite held piece\nEsc   Cancel   /   Ctrl+Z   Undo",Color("c5d1d0"),14)
 	col.add_child(foot)
 	foot.add_theme_color_override("font_color",w.TEAL)
 	foot.text="Private draft"
@@ -169,7 +169,7 @@ func store_settings() -> void:
 
 func slot(i:int,assign:bool) -> void:
 	if assign:
-		if w.asset.is_empty():
+		if not w.library.has(w.asset):
 			w.notify("Hold a piece first",w.GOLD)
 			return
 		slots[i]=w.asset
@@ -180,7 +180,7 @@ func slot(i:int,assign:bool) -> void:
 		w.choose(slots[i])
 
 func favorite() -> void:
-	if w.asset.is_empty(): return
+	if not w.library.has(w.asset): return
 	if w.asset in favorites: favorites.erase(w.asset)
 	else: favorites.append(w.asset)
 	store_settings()
@@ -433,7 +433,7 @@ func click(e:InputEventMouseButton) -> bool:
 			if paths: path_point(p)
 			else: drop(p)
 		return true
-	if e.ctrl_pressed:
+	if e.ctrl_pressed and w.land_tools.mode.selected<2:
 		if w.ghost or w.land_tools.mode.selected!=0: w.land_tools.change_tool(0)
 		mark(w.hit_index())
 		return true

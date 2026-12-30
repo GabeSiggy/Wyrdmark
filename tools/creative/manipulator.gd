@@ -55,7 +55,7 @@ func key(w,e:InputEventKey)->bool:
 	if e.echo or held.has(k) or turning or sliding or t.axis>=0:return true
 	var fine:=e.alt_pressed
 	var direction:=-1. if e.shift_pressed and k in TURN else 1.
-	held[k]=[0.,direction,fine]
+	held[k]=[0.,direction,fine,0.]
 	var step:=1. if fine else 15.
 	if k in MOVE:step=.01 if fine else (w.assembly.step if w.snap and t.locked and k not in [KEY_F,KEY_V] else .1)
 	adjust(w,k,direction*step)
@@ -110,7 +110,13 @@ func tick(w,dt:float,cursor:Vector2)->void:
 		h[0]+=minf(dt,.08)
 		if h[0]<.23:continue
 		var speed:=85. if k in TURN else lerpf(1.8,7.,smoothstep(.23,1.3,h[0]))
-		adjust(w,k,h[1]*speed*minf(dt,.08)*(.12 if h[2] else 1.))
+		var amount:=speed*minf(dt,.08)*(.12 if h[2] else 1.)
+		if w.snap and not h[2] and k in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
+			h[3]+=amount
+			amount=floorf(h[3]/w.assembly.step)*w.assembly.step
+			h[3]-=amount
+			if amount==0.:continue
+		adjust(w,k,h[1]*amount)
 
 func grab(w,cursor:Vector2,middle:Vector2)->bool:
 	if cursor.distance_to(middle)<13.:
