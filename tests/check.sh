@@ -24,6 +24,7 @@ action-binder|$YARD|--autotest=action --class=grief_binder
 binder|$YARD|--autotest=binder --class=grief_binder
 forge-combat|res://tools/creative/workshop.tscn|--autotest=workshop --forge=glassmere --verify-combat
 forge-dressings|res://tools/creative/workshop.tscn|--autotest=workshop --forge=dressings --verify-dressings
+forge-arena-edit|res://tools/creative/workshop.tscn|--autotest=workshop --forge=glassmere --verify-arena-edit
 action-captain|$YARD|--autotest=action --class=wreck_captain
 captain|$YARD|--autotest=captain --class=wreck_captain
 action-knight|$YARD|--autotest=action --class=barrow_knight

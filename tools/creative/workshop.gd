@@ -80,7 +80,8 @@ var combat_test := "--verify-combat" in OS.get_cmdline_user_args()
 var crossing_check := "--verify-crossings" in OS.get_cmdline_user_args()
 var widow_check := "--check-widow" in OS.get_cmdline_user_args()
 var dressing_test := "--verify-dressings" in OS.get_cmdline_user_args()
-var testing := dressing_test or combat_test or widow_check or crossing_check or overlook_check or "--verify-builder" in OS.get_cmdline_user_args() or forge_test
+var arena_edit_test:="--verify-arena-edit" in OS.get_cmdline_user_args()
+var testing := arena_edit_test or dressing_test or combat_test or widow_check or crossing_check or overlook_check or "--verify-builder" in OS.get_cmdline_user_args() or forge_test
 var test_cursor:=Vector2(990,530)
 var preview_only := false
 var area_version := ""
@@ -92,7 +93,7 @@ var copy_name := LineEdit.new()
 func _ready() -> void:
 	get_tree().auto_accept_quit = false
 	print("Workshop home ",OS.get_user_data_dir())
-	if not SaveFile.is_test_run() or (not dressing_test and not combat_test and ProjectSettings.get_setting("application/config/name") != "WyrdmarkWorkshop"):
+	if not SaveFile.is_test_run() or (not arena_edit_test and not dressing_test and not combat_test and ProjectSettings.get_setting("application/config/name") != "WyrdmarkWorkshop"):
 		push_error("Use the dedicated Workshop launcher and profile.")
 		get_tree().quit(2)
 		return
@@ -195,7 +196,11 @@ func _ready() -> void:
 		notify("Prop Gallery   /   Middle click to sample   /   F5 walk   /   Home reset view",TEAL)
 	elif forge.world == 0:
 		notify("F1  Glassmere trail    F2  Whale pass    F3  Wispmire jetty", GOLD)
-	if dressing_test:
+	if arena_edit_test:
+		var check:=preload("arena_edit_check.gd").new()
+		add_child(check)
+		check.run.call_deferred(self)
+	elif dressing_test:
 		var runner := preload("dressing_check.gd").new()
 		add_child(runner)
 		runner.run.call_deferred(self)
@@ -649,13 +654,28 @@ func _process(dt: float) -> void:
 	studio.update_view(ghost,preview_only)
 	info.text = "%s  •  %s\nScale %.2f   Height %.2f m" % [asset if ghost else "Select mode","0.5 m" if snap else "Free",size_factor,ghost.position.y if ghost and land_tools.locked else lift]
 
+# A large canopy AABB often contains the camera. Keep bounds for cycling and
+# refine foliage against its actual woody mesh before ranking a click.
+var pick_meshes:={}
+func wood_distance(obj:MeshInstance3D,origin:Vector3,ray:Vector3)->float:
+	var mesh:=obj.mesh
+	if not mesh:return INF
+	if not pick_meshes.has(mesh):
+		var tree:=mesh.generate_triangle_mesh()
+		if not tree:return INF
+		pick_meshes[mesh]=tree
+	var tri:TriangleMesh=pick_meshes[mesh]
+	var hit:=tri.intersect_ray(obj.to_local(origin),(obj.global_basis.inverse()*ray).normalized())
+	if hit.is_empty():return INF
+	return origin.distance_squared_to(obj.to_global(hit.position))
+
 var hit_cursor:=Vector2.INF
 var depth_index:=0
 var hit_count:=0
 var hit_camera:=Transform3D.IDENTITY
 
 func hit_index(cycle:=0) -> int:
-	var cursor:=test_cursor if dressing_test else get_viewport().get_mouse_position()
+	var cursor:=test_cursor if dressing_test or arena_edit_test else get_viewport().get_mouse_position()
 	if cursor.distance_to(hit_cursor)>4. or not hit_camera.is_equal_approx(cam.global_transform):
 		depth_index=0
 		hit_camera=cam.global_transform
@@ -667,7 +687,12 @@ func hit_index(cycle:=0) -> int:
 		var obj:=actors[i]
 		if not obj.visible:continue
 		var hit:Variant=footprint(obj).intersects_ray(obj.to_local(origin),obj.global_basis.inverse()*ray)
-		if hit!=null:hits.append([origin.distance_squared_to(obj.to_global(hit)),i])
+		if hit==null:continue
+		var distance:=origin.distance_squared_to(obj.to_global(hit))
+		if groups[layout.items[i][0]] in ["Trees","Plants"]:
+			var wood:=wood_distance(obj,origin,ray)
+			distance=wood if is_finite(wood) else distance+1.e8
+		hits.append([distance,i])
 	hit_count=hits.size()
 	if hits.is_empty():
 		depth_index=0
