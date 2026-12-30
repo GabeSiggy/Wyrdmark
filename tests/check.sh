@@ -77,6 +77,8 @@ knight-contact|$YARD|--autotest=knight_contact --class=barrow_knight --first-per
 armory-knight|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --armory
 heavy-hammer|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --heavy=hammer
 lab-moon|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --heavy=moon --armory --cast-gestures --impact-nod
+wide-hammer|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --heavy=hammer --armory --cast-gestures --impact-nod --wide-cuts
+wide-sword|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --heavy=sword --armory --cast-gestures --impact-nod --wide-cuts
 lab-thorn|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --heavy=thorn --armory --cast-gestures --impact-nod
 trace-sword|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --contact-trace
 trace-close|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --contact-trace --trace-close

@@ -22,12 +22,25 @@ var forearm := -1
 var shoulder := -1
 var hand := -1
 var digits: Array[int] = []
+var sleeve: MeshInstance3D
 
 
 func _ready() -> void:
 	var scene: PackedScene = SKINS.get(style,SKINS[&"barrow_knight"])
 	var skin := scene.instantiate()
 	add_child(skin)
+	if style == &"barrow_knight":
+		# Extend only the cloth beyond the shoulder seam, outside the bone hierarchy.
+		sleeve = MeshInstance3D.new()
+		var tube := CylinderMesh.new()
+		tube.bottom_radius = 0.093
+		tube.top_radius = 0.11
+		tube.height = 1.0
+		tube.radial_segments = 16
+		sleeve.mesh = tube
+		sleeve.material_override = RealSurfaces.dress("Cloth",Color(0.085,0.067,0.054),true)
+		sleeve.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(sleeve)
 	bones = skin.find_child("*Skeleton*",true,false) as Skeleton3D
 	for mesh in skin.find_children("*","MeshInstance3D",true,false):
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -65,6 +78,12 @@ func solve(pole: Vector3, shoulder_at: Vector3, spread: float = 0.0) -> void:
 	var upper := (shoulder_at-elbow).normalized()
 	var root := elbow + upper*0.33
 	_pose(shoulder,root,upper)
+	if sleeve:
+		var length := elbow.distance_to(shoulder_at)-0.308
+		sleeve.visible = length>0.025
+		if sleeve.visible:
+			sleeve.position = shoulder_at-upper*length*0.5
+			sleeve.basis = Basis(Quaternion(Vector3.UP,upper))*Basis.from_scale(Vector3(1,length,1))
 	_pose(forearm,elbow,axis)
 	bones.set_bone_global_pose(hand,bones.get_bone_global_rest(hand))
 	if spread > 0:

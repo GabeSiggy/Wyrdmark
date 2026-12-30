@@ -1,15 +1,14 @@
 extends RefCounted
 ## Contact at the centre key. Normalized progress across a single basic attack.
 const MOVES := [&"swing_a",&"swing_b",&"swing_c"]
-const REST := Vector3(0.365,-0.246,-0.515)
-const GUARD := Vector3(-43,-11,-4)
+const REST := Vector3(0.39,-0.37,-0.53)
+const GUARD := Vector3(0.05,0.78,-0.62)
 # Start each cut at the last actual guard, including taps and combo resets.
-const LOAD := [Vector3(0.49,0.012,-0.43), Vector3(-0.26,-0.24,-0.54), Vector3(0.31,0.19,-0.44)]
-const DRAW := [Vector3(-20,-14,-41),Vector3(-98,21,46),Vector3(12,-4,-14)]
-const CONTACT := [Vector3(0.26,-0.17,-0.66),Vector3(-0.21,-0.175,-0.68),Vector3(0.066,-0.26,-0.69)]
-const EDGE := [Vector3(-64,0,34),Vector3(-63,0,-27),Vector3(-54,0,8)]
-const END := [Vector3(-0.20,-0.17,-0.62),Vector3(0.43,0.025,-0.53),Vector3(0.135,-0.36,-0.62)]
-const TRAIL := [Vector3(-106,21,38),Vector3(-40,-19,-49),Vector3(-115,7,4)]
+const LOAD := [Vector3(0.61,0.09,-0.36),Vector3(-0.52,-0.23,-0.41),Vector3(0.21,0.48,-0.32)]
+const DRAW := [Vector3(0.85,0.52,0.02),Vector3(-0.94,-0.21,-0.23),Vector3(0.08,0.97,0.15)]
+const CONTACT := [Vector3(0.39,-0.24,-0.83),Vector3(-0.37,-0.25,-0.81),Vector3(0.09,-0.45,-0.87)]
+const END := [Vector3(-0.52,-0.37,-0.43),Vector3(0.58,0.03,-0.39),Vector3(-0.09,-0.57,-0.55)]
+const TRAIL := [Vector3(-0.89,-0.42,-0.16),Vector3(0.91,0.34,-0.19),Vector3(-0.17,-0.83,-0.53)]
 var pending := 0.0
 var recoil := 0.0
 var drive := 0.0
@@ -18,24 +17,61 @@ var angle := GUARD
 var last := 99.0
 var move := 0
 var resisted := false
-var degrees := GUARD
+var shaft := GUARD.normalized()
 var bank := 0.0
 var inertia := 0.0
 var last_base := REST
+var wide := "--wide-cuts" in OS.get_cmdline_user_args()
+
+
+func sweep_angle(offset: float, index: int) -> float:
+	var direction := -1.0 if index == 1 else 1.0
+	var width := 0.255+0.036*inertia
+	return direction*1.47*(1.0-2.0*smoothstep(-width,width,offset))
+
+
+func tilt(index: int) -> float:
+	return [0.32,-0.14,0.65][index]
+
+
+func _sweep(grip: Node3D, beat: float, hit: float, scale_xy: Vector3, kick: float) -> void:
+	# The hands lead the head. At the middle of the cut angular speed peaks.
+	var offset := beat-hit
+	var load := smoothstep(0,hit*0.46,beat)
+	var recover := smoothstep(hit+0.32,1.62 if move==2 else 1.47,beat)
+	var theta := sweep_angle(offset,move)
+	var lead := sweep_angle(offset+(0.044+inertia*0.014)*smoothstep(0,0.19,absf(offset)),move)
+	var plane := Basis(Vector3.BACK,tilt(move))
+	var reach := Vector3(0.60*sin(lead),-0.25,-0.38-0.45*cos(lead))
+	var path := plane*reach
+	path.y -= 0.15*absf(sin(lead))
+	path.y += 0.18*(1.0-smoothstep(-0.29,-0.05,offset))
+	path.y -= 0.18*smoothstep(0.035,0.26,offset)
+	var aim := plane*Vector3(sin(theta),0.25,-cos(theta)).normalized()
+	var idle := REST*scale_xy
+	var at := start.lerp(path,load).lerp(idle,recover)
+	at.y -= 0.28*sin(PI*recover)
+	at.z += 0.07*kick
+	shaft = angle.slerp(aim,load).slerp(GUARD.normalized(),recover)
+	last_base = at
+	grip.position = at
+	grip.basis = Basis(Quaternion(Vector3.UP,shaft))
+	grip.rotate_object_local(Vector3.UP,tilt(move)*load*(1.0-recover))
+	bank = (0.94*sin(theta)+0.22*kick)*load*(1.0-recover)
 
 
 func _path(t: float, hit: float, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> Vector3:
-	var wind := hit*(0.48+0.095*inertia)
+	var wind := hit*(0.35+0.075*inertia)
 	if t < wind:
 		return a.lerp(b,smoothstep(0,wind,t))
 	if t < hit:
 		var u := (t-wind)/(hit-wind)
-		return b.lerp(c,u*u*(1.45-0.45*u))
+		return b.lerp(c,u*u*(2.0-u))
 	var follow := t-hit
 	if resisted:
 		# Briefly bind on a confirmed hit. A miss carries its original momentum.
 		follow -= minf((0.095 if move == 2 else 0.067)+0.045*inertia,follow*0.94)
-	var u := clampf(follow/(0.35+0.09*inertia),0,1)
+	var u := clampf(follow/(0.39+0.06*inertia),0,1)
 	return c.lerp(d,1.0-pow(1.0-u,1.85))
 
 
@@ -48,17 +84,17 @@ func pose(grip: Node3D, model: ClassModel, field: float, delta: float) -> void:
 		move = maxi(0,index)
 		if last < 1.05:
 			# The final grip already includes the two-hand offset and spell accents.
-			start = last_base if inertia > 0 else grip.position/scale_xy
-			angle = degrees
+			start = last_base
+			angle = shaft
 		else:
-			start = REST
-			angle = GUARD
+			start = REST*scale_xy
+			angle = GUARD.normalized()
 		resisted = false
 	last = age
 	var interval := float(actor.basic.CONFIG.get_meta(&"barrow_knight").interval)
 	var beat := age/interval
 	var hit: float = actor.basic.contact_fractions[move]
-	if pending > 0 and beat >= hit:
+	if pending > 0 and (wide or beat >= hit):
 		pending = 0
 		if index >= 0 and beat < hit+0.16:
 			resisted = true
@@ -66,23 +102,30 @@ func pose(grip: Node3D, model: ClassModel, field: float, delta: float) -> void:
 	pending = maxf(0,pending-delta)
 	var kick := sin((1.0-recoil)*PI)*recoil
 	recoil = maxf(0.0,recoil-delta/(0.21+0.08*inertia))
-	var rest := smoothstep(0.94,1.67 if move == 2 else 1.5,beat)
+	var rest := smoothstep(0.88,1.83 if move == 2 else 1.63,beat)
 	drive = smoothstep(0.04,hit,beat)*(1.0-smoothstep(hit,1.05,beat))
-	var at := _path(beat,hit,start,LOAD[move],CONTACT[move],END[move])
+	if wide and actor.basic._can_rehearse(actor):
+		_sweep(grip,beat,hit,scale_xy,kick)
+		return
+	var strike: Vector3 = CONTACT[move]
+	strike.x *= clampf(field,0.85,1.25)
+	strike.y *= clampf(field,0.85,1.25)
+	var at := _path(beat,hit,start,LOAD[move]*scale_xy,strike,END[move]*scale_xy)
 	# The hand starts accelerating before the blade catches up.
 	var lag := (0.035+0.022*inertia)*sin(PI*clampf(beat/hit,0,1))
-	degrees = _path(beat-lag,hit,angle,DRAW[move],EDGE[move],TRAIL[move])
-	degrees = degrees.lerp(GUARD,rest) + Vector3(3,0,-2)*kick
-	at = at.lerp(REST,rest) + Vector3(0,0.009,0.032)*kick
+	# Place the working end on the sightline at one authored key only.
+	var edge := Vector3(-strike.x,-strike.y,0)
+	edge.z = -sqrt(0.94*0.94-edge.length_squared())
+	var axis := _path(beat-lag,hit,angle,DRAW[move],edge.normalized(),TRAIL[move]).normalized()
+	# Gather under the shoulder on recovery instead of reversing the last cut.
+	var settle := sin(PI*rest)
+	shaft = (axis.slerp(GUARD.normalized(),rest)+Vector3(0.18,0,-0.24)*settle).normalized()
+	at += Vector3(0.08,-0.15,0.10)*settle
+	at = at.lerp(REST*scale_xy,rest) + Vector3(0,0.012,0.045)*kick
 	last_base = at
-	grip.position = at*scale_xy
-	grip.rotation_degrees = degrees
-	# Keep the working edge across the sightline at contact for different FOVs.
-	var through := Vector3(-grip.position.x,-grip.position.y,-0.35).normalized()
-	var align := 1.0-smoothstep(0.02,0.14,absf(beat-hit))
-	if align > 0:
-		var correction := Quaternion(grip.basis.y,through)
-		grip.basis = Basis(Quaternion.IDENTITY.slerp(correction,align))*grip.basis
+	grip.position = at
+	grip.basis = Basis(Quaternion(Vector3.UP,shaft))
+	grip.rotate_object_local(Vector3.UP,0.19*shaft.x)
 	var load_turn := sin(PI*clampf(beat/hit,0,1))
 	var carry := sin(PI*smoothstep(hit,1.07,beat))
 	var direction := -1.0 if move == 1 else 1.0

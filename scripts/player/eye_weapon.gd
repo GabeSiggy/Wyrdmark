@@ -186,11 +186,6 @@ func _process(_delta: float) -> void:
 		if gesture:
 			gesture.pose(grip,(actor.host as Player).combat,field,_delta)
 		if not heavy.is_empty():
-			# Raise the second fist into view without moving the contact key.
-			var carry := 1.0-smoothstep(0.0,0.72,knight.drive)
-			grip.position += Vector3(-0.105*field,0.142*field,-0.135)*carry
-			grip.rotate_object_local(Vector3.RIGHT,(0.047 if heavy in ["moon","thorn"] else -0.17)*carry)
-			grip.rotate_object_local(Vector3.BACK,-0.33*carry)
 			var local := free_arm.transform.affine_inverse()*grip.transform.affine_inverse()
 			free_arm.solve(local*Vector3(-0.43*field,-0.48*field,-0.2),local*Vector3(-0.5*field,-0.53*field,0.025))
 		_solve(field,knight.drive)
@@ -200,9 +195,9 @@ func _process(_delta: float) -> void:
 	var beat := clampf(actor.weapon.since_swing / 0.54, 0.0, 1.0)
 	var arc := sin(PI * beat)
 	var side := -1.0 if actor.current_pose == &"swing_b" else 1.0
-	grip.position = Vector3(0.32 * field - arc * 0.17, -0.22 * field + arc * 0.08, -0.51 - arc * 0.13)
+	grip.position = Vector3(0.43 * field - arc * 0.28, -0.39 * field + arc * 0.25, -0.48 - arc * 0.25)
 	var turn := 10.0 if staff else 54.0
-	grip.rotation_degrees = Vector3((-50 if staff else -52) - 22 * arc, -12, -5 + side * turn * arc)
+	grip.rotation_degrees = Vector3((-43 if staff else -38) - 32 * arc, -12, -5 + side * turn * arc)
 	if storm:
 		storm.pose(grip,free_arm,(actor.host as Player).combat,actor.weapon.since_swing,field,_delta)
 		if gesture:

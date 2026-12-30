@@ -8,6 +8,8 @@ var clearance := 1.0
 var hand_error := 0.0
 var samples := 0
 var guard_resets := 0
+var wide := "--wide-cuts" in OS.get_cmdline_user_args()
+var sides := [0,0,0]
 var errors: Array[float] = []
 var spans: Array[float] = []
 var contact_frame := -1
@@ -64,6 +66,11 @@ func _process(_delta: float) -> void:
 		_lab_frame()
 	if p != null and p.eye_weapon != null and p.eye_weapon.arm != null:
 		var rig := p.eye_weapon.arm
+		if wide and p.model.weapon.since_swing < 0.55:
+			var motion := p.eye_weapon.knight
+			var head := p.eye_weapon.grip.transform*Vector3.UP*0.94
+			if absf(head.x)>0.72:
+				sides[motion.move] |= 1 if head.x<0 else 2
 		if trace:
 			_trace(rig.socket.get_child(0) as Node3D)
 		if not p.eye_weapon.heavy.is_empty():
@@ -123,12 +130,12 @@ func _lab_frame() -> void:
 		return
 	var index := frame/2
 	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_jpg("res://.godot/lab/%04d.jpg" % index,0.95)
+	get_viewport().get_texture().get_image().save_jpg("res://.godot/fp16/%04d.jpg" % index,0.95)
 
 
 func run() -> void:
 	if "--lab-film" in OS.get_cmdline_user_args():
-		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.godot/lab"))
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.godot/fp16"))
 		get_tree().current_scene.hud._help.hide()
 	seed(82041)
 	process_priority = 80
@@ -172,8 +179,11 @@ func run() -> void:
 	if "--trace-close" in OS.get_cmdline_user_args():
 		p.global_position = baseline
 		await wait(0.2)
-	check(errors.size() == 3 and errors.max() < 8.0,"blade crosses reticle at damage")
-	check(spans.size() == 3 and spans.min() > 180.0,"blade stays readable through contact")
+	if wide:
+		check(sides==[3,3,3],"each cut traverses both sides of the view")
+	else:
+		check(errors.size() == 3 and errors.max() < 8.0,"blade crosses reticle at damage")
+		check(spans.size() == 3 and spans.min() > 180.0,"blade stays readable through contact")
 	print("Minimum grip space clearance ",clearance," samples ",samples)
 	check(samples > 10 and clearance > 0,"shaft and pommel clear cuff")
 	if not p.eye_weapon.heavy.is_empty():
@@ -183,7 +193,10 @@ func run() -> void:
 	for i in mini(3,contacts.size()):
 		var expected: float = p.basic.contact_fractions[i] * float(profile.interval)
 		check(poses[i] == StringName(profile.moves[i]),"correct action %d" % i)
-		check(contacts[i] >= expected and contacts[i] < expected + 0.035,"contact window %d" % i)
+		if wide:
+			check(absf(contacts[i]-expected)<0.095,"sweep window %d" % i)
+		else:
+			check(contacts[i] >= expected and contacts[i] < expected + 0.035,"contact window %d" % i)
 	await wait(0.3)
 	hold(true)
 	await wait(0.06)
@@ -214,10 +227,33 @@ func run() -> void:
 	await wait(0.4)
 	check(contacts.size() == 7,"focus cancellation discards contact")
 	await _edges(target)
+	if wide:
+		await _pair()
 	# Let short-lived hit effects release their scene resources before shutdown.
 	await wait(2.0)
 	print("Knight check failures ",failed)
 	get_tree().quit(1 if failed else 0)
+
+
+func _pair() -> void:
+	p.basic.stop()
+	p.global_position = Vector3(-10,0.05,-4)
+	p.camera_pitch = -0.19
+	p.camera_yaw = 0
+	var yard := get_tree().current_scene
+	var right: EnemyBase = yard._dummy(Vector3(-8.65,0,-5.94),"Right")
+	var left: EnemyBase = yard._dummy(Vector3(-11.35,0,-5.94),"Left")
+	var order := []
+	p.combat.dealt_damage.connect(func(_hit: HitInfo, enemy: EnemyBase):
+		order.append(enemy.display_name))
+	await wait(0.8)
+	check(p.targeting.aimed_enemy()!=right and p.targeting.aimed_enemy()!=left,"start between two enemies")
+	hold(true)
+	await wait(1.23)
+	hold(false)
+	await wait(0.55)
+	print("SWEEP ORDER ",order)
+	check(order==["Right","Left","Left","Right"],"one hit per target in both directions")
 
 
 func _edges(target: EnemyBase) -> void:
@@ -236,7 +272,11 @@ func _edges(target: EnemyBase) -> void:
 	check(p.model.weapon.since_swing < 0.15,"near miss swing has begun")
 	p.camera_yaw = edge
 	await wait(0.35)
-	check(p.targeting.aimed_enemy() != target and contacts.size() == before,"near miss after commitment")
+	if wide:
+		check(p.targeting.aimed_enemy()!=target and contacts.size()==before+1,"off-centre enemy caught by sweep")
+		before = contacts.size()
+	else:
+		check(p.targeting.aimed_enemy() != target and contacts.size() == before,"near miss after commitment")
 	p.camera_yaw = 0
 	var scene := get_tree().current_scene
 	var wall := Scenery.block(scene,Vector3(4,1.68,0.2),Vector3(-22,-3,-8.65))

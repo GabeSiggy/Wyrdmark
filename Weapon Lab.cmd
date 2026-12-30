@@ -25,6 +25,6 @@ if %n%==8 set "hero=ogham_seer"
 if %n%==9 set "hero=grief_binder"
 if %n%==10 set "weapon=--heavy=moon"
 if %n%==11 set "weapon=--heavy=thorn"
-"%GODOT%" --path . res://scenes/training_yard.tscn -- --autotest=action --practice --first-person --armory --knight-contact --cast-gestures --impact-nod --class=%hero% %weapon%
+"%GODOT%" --path . res://scenes/training_yard.tscn -- --autotest=action --practice --first-person --armory --knight-contact --wide-cuts --cast-gestures --impact-nod --class=%hero% %weapon%
 if errorlevel 1 pause
 goto choose
