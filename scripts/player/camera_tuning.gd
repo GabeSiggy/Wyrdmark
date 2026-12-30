@@ -22,7 +22,8 @@ extends Resource
 ## The view then tilts back up this much, so you see more of what's ahead than of the floor.
 @export var cine_tilt_up_degrees: float = 4.0
 ## How long the camera takes to catch up with you, in seconds (0 = glued to you).
-@export var cine_follow_seconds: float = 0.12
+@export var cine_follow_seconds: float = 0.055
+@export var max_vertical_lag: float = 0.14
 ## How quickly the framing changes when you switch, in seconds.
 @export var cine_blend_seconds: float = 0.25
 ## Further than this from the character (a teleport), the camera jumps instead of gliding, in metres.

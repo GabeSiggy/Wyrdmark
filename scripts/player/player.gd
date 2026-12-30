@@ -111,6 +111,8 @@ var _carry_mat: StandardMaterial3D
 func _ready() -> void:
 	if Settings.first_person:
 		camera_pitch = 0.0
+	# Hold descending ramps and shallow treads. Godot releases snap on ascent.
+	floor_snap_length = 0.22
 	add_to_group(&"player")
 	# Every party member, local or not, is in "party" (group roles spec: threat, party buffs).
 	add_to_group(&"party")
@@ -702,7 +704,7 @@ func _place_camera(delta: float) -> void:
 		camera_pitch = framing.pitch_toward_rest(camera_pitch, delta)
 	camera.fov = framing.fov(Settings.data.fov)
 	camera.rotation.x = framing.tilt()
-	pivot.global_position = framing.follow(pivot.global_position, global_position + Vector3(0, framing.pivot_height(), 0), delta)
+	pivot.global_position = framing.follow(pivot.global_position, global_position + Vector3(0, framing.pivot_height(), 0), delta, not is_on_floor())
 	pivot.rotation = Vector3(camera_pitch, camera_yaw + look_offset, 0.0)
 	spring.spring_length = lerpf(spring.spring_length, framing.cine_zoom if cinematic() else zoom, 10.0 * delta)
 	camera.position.x = _clear_shoulder(framing.shoulder())
