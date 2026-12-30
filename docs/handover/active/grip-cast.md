@@ -1,4 +1,12 @@
-# Days 4–5 • FP4 • REVIEW
+# Days 4–5 • FP6 • REVIEW
+
+## FP6 • PR #144
+
+Gabe requested wider staff motion and independent spell gestures following the supplied ESO reference. Branch chatgpt/grip-cast on #142. Tested e4262822ab6e02f7c81d5d59f9fe235515ef43b7 against specs/first-person-view/staff.md. Original sleeve included, regenerate with python tools/blender/eye_arm.py --storm using bpy 5.3.1. No external game content required.
+
+Godot 4.8 passed bash tests/check.sh eye-view eye-start action-storm knight-contact eye-route-first eye-action-knight eye-action-storm storm-sight storm-cast. Forward+ film checked carry, interrupt, withdrawal beyond right edge, Lightning Bolt release, alternating Spark and independent Drench. For fixed 60 FPS film create sibling fp6-storm and use --blade-film in the storm_cast yard run. Local Director Review has FP6-Stormcaller.mp4 and FP6-compare.mp4.
+
+Review movement and readability before expanding. Basic hits retain instant gameplay timing. Other spells share a palm or ward gesture. Check other FOVs, live Steam effects and moving targets. No merge or party ZIP replacement. CI pending.
 
 ## FP5 • REVIEW • PR #144
 
