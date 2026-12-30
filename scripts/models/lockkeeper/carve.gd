@@ -107,6 +107,20 @@ func leg(root:Node3D, side:float) -> void:
 		hoop(Vector3(0,-3.48+i*.127,.01),Vector3.RIGHT*(.41+i*.038),Vector3.BACK*(.44+i*.03),.073,METAL if i==1 else HIDE)
 	finish(root)
 
+# Split only the trial variant. Vertices stay in the same rest coordinates.
+func folding_leg(root:Node3D,shin:Node3D,boot:Node3D,side:float) -> void:
+	form([Vector4(-2.16,.51,.52,-.25),Vector4(-1.82,.57,.59,-.29),Vector4(-.92,.77,.79,-.08),Vector4(.08,.67,.66,0)],SKIN)
+	s.ball(Vector3(.55,.55,.56),Vector3(0,-2,-.2),SKIN,.018,2)
+	finish(root)
+	form([Vector4(-3.9,.44,.45,0),Vector4(-3.45,.37,.38,.02),Vector4(-2.65,.58,.54,.04),Vector4(-2.16,.51,.52,-.25),Vector4(-1.92,.49,.5,-.2)],SKIN)
+	for i in 3:
+		hoop(Vector3(0,-3.48+i*.127,.01),Vector3.RIGHT*(.41+i*.038),Vector3.BACK*(.44+i*.03),.073,METAL if i==1 else HIDE)
+	finish(shin)
+	s.ball(Vector3(.61,.36,1.01),Vector3(0,-3.87,-.38),SKIN,.03,2)
+	for i in 5:
+		s.ball(Vector3(.165,.18,.34-i*.02),Vector3(side*(i-2)*.222,-4.045,-1.24+.045*i),SKIN)
+	finish(boot)
+
 # Long axis -Y. Profiles include the joint to keep flexion seams covered.
 func arm(root:Node3D, fore:bool) -> void:
 	if fore:
