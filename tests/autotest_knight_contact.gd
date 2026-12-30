@@ -9,6 +9,8 @@ var hand_error := 0.0
 var samples := 0
 var guard_resets := 0
 var wide := "--wide-cuts" in OS.get_cmdline_user_args()
+var below_lens := 0
+var wrist_angle := 0.0
 var sides := [0,0,0]
 var hand_times := [-1.0,-1.0,-1.0]
 var head_times := [-1.0,-1.0,-1.0]
@@ -83,6 +85,16 @@ func _process(_delta: float) -> void:
 			var sign_x := -1.0 if i==1 else 1.0
 			var hand := p.eye_weapon.grip.position
 			var age := p.model.weapon.since_swing
+			if p.eye_weapon.heavy=="hammer":
+				var support_arm := p.eye_weapon.free_arm
+				for limb in [rig,support_arm]:
+					wrist_angle = maxf(wrist_angle,Vector3.RIGHT.angle_to(limb.elbow-limb.wrist))
+				if i==2 and age>=0.50:
+					var item := rig.socket.get_child(0) as Node3D
+					var bottom := get_viewport().get_visible_rect().size.y
+					for point in [item.to_global(Vector3.DOWN*0.367),item.to_global(Vector3.UP*0.94),rig.to_global(rig.wrist),support_arm.to_global(support_arm.wrist)]:
+						check(p.camera.unproject_position(point).y>bottom,"overhead clears bottom of frame")
+					below_lens += 1
 			if absf(head.dot(along))>0.72:
 				sides[i] |= 1 if head.dot(along)<0 else 2
 			if age>0.12 and age<0.47:
@@ -218,6 +230,8 @@ func run() -> void:
 		check(sides==[3,3,3],"two lateral cuts and a full overhead")
 		if p.eye_weapon.heavy=="hammer":
 			check(face_samples==3,"checked all three hammer faces")
+			print("RECOVERY clear frames ",below_lens," max wrist degrees ",rad_to_deg(wrist_angle))
+			check(below_lens>=2 and wrist_angle<deg_to_rad(38),"both wrists stay aligned through drop")
 		print("PULL hands ",hand_times," heads ",head_times," depth ",depth_max-depth_min)
 		check(depth_max-depth_min<0.06,"grip stays within six cm of depth")
 		for i in 3:

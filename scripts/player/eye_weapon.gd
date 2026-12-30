@@ -19,6 +19,8 @@ var study := "--armory" in OS.get_cmdline_user_args()
 var paired := false
 var kick := 0.0
 var heavy := ""
+var hammer_item: Node3D
+var hammer_bind: Transform3D
 const Gesture := preload("res://scripts/player/cast_gesture.gd")
 var gesture: Gesture
 
@@ -54,6 +56,11 @@ func setup(rig: ClassModel) -> void:
 			grip.add_child(free_arm)
 			free_arm.position = Vector3.DOWN*0.214
 			free_arm.scale = Vector3(-1,1,1)
+			if knight.hammer:
+				hammer_item = arm.socket.get_child(0) as Node3D
+				hammer_bind = hammer_item.transform
+				arm.limit_flex = true
+				free_arm.limit_flex = true
 		return
 	if study and anchor != null and rig.host is Player and (rig.host as Player).class_id == &"wreck_captain":
 		paired = true
@@ -122,7 +129,7 @@ func _solve(field: float, drive: float) -> void:
 	if storm:
 		shoulder = Vector3(0.56*field,-0.57*field,0.025)
 		pole = Vector3(0.58*field,-0.46*field,-0.2)
-	var local := grip.transform.affine_inverse()
+	var local := (grip.transform*arm.transform).affine_inverse()
 	arm.solve(local*pole,local*shoulder)
 
 
@@ -186,6 +193,13 @@ func _process(_delta: float) -> void:
 		knight.pose(grip,actor,field,_delta)
 		if gesture:
 			gesture.pose(grip,(actor.host as Player).combat,field,_delta)
+		if hammer_item:
+			# Let both palms turn around the haft independently of the cap roll.
+			# Counter-rotate at the socket to preserve the original striking face.
+			var palms := Basis(Quaternion(Vector3.UP,grip.basis.y.normalized()))
+			arm.basis = grip.basis.inverse()*palms
+			free_arm.basis = arm.basis*Basis.from_scale(Vector3(-1,1,1))
+			hammer_item.transform = hammer_bind*Transform3D(arm.basis.inverse(),Vector3.ZERO)
 		if not heavy.is_empty():
 			var local := free_arm.transform.affine_inverse()*grip.transform.affine_inverse()
 			free_arm.solve(local*Vector3(-0.43*field,-0.48*field,-0.2),local*Vector3(-0.5*field,-0.53*field,0.025))

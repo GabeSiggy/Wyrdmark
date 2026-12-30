@@ -51,13 +51,17 @@ func hammer_pose(offset: float, index: int) -> Transform3D:
 	if index!=2:
 		origin.y -= 0.23*smoothstep(0.075,0.25,absf(offset))
 	else:
-		origin.y -= 0.11*smoothstep(0.09,0.25,offset)
+		# Carry the entire grip below the lens after the lower cap connects.
+		origin.y -= 0.69*smoothstep(0.0,0.245,offset)
 	# Delay the head by the face's angular offset, without steering
 	# toward a target. At mid-swing the cap passes the axis ahead of the haft.
 	var span := sqrt(face.y*face.y-low*low)
 	var center := radius*sin(sweep_angle(0.113,index))
 	var delay := -asin(center/sqrt(span*span+face.x*face.x))-atan2(face.x,span)
 	var theta := sweep_angle(offset,index)+delay*(1.0-smoothstep(0.04,0.29,absf(offset)))
+	if index==2 and theta < -0.45:
+		# Brake rotation as the arms descend so the butt cannot pivot back up.
+		theta = -0.45 - 0.21*tanh((-theta-0.45)/0.21)
 	var across := plane*Vector3(cos(theta),0,sin(theta))
 	var handle := plane*Vector3(span*sin(theta),-low,-span*cos(theta))/face.y
 	return Transform3D(Basis(across,handle,across.cross(handle)),origin)
@@ -75,6 +79,8 @@ func _sweep(grip: Node3D, beat: float, hit: float, scale_xy: Vector3, kick: floa
 		grip.basis = prior_basis.slerp(pose_now.basis,load).slerp(rest_basis,recover)
 		grip.position = start.lerp(pose_now.origin,load).lerp(REST*scale_xy,recover)
 		grip.position.y -= 0.17*sin(PI*recover)
+		if move==2:
+			grip.position.x += 0.42*sin(PI*recover)
 		grip.position -= grip.basis.x*signf(Armory.hammer_face(move).x)*0.026*kick
 		shaft = grip.basis.y
 		last_base = grip.position

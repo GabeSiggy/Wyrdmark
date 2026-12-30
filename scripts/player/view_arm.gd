@@ -17,6 +17,7 @@ const FINISH := {
 var bones: Skeleton3D
 var socket: BoneAttachment3D
 var elbow := Vector3.ZERO
+var limit_flex := false
 var wrist := Vector3.ZERO
 var forearm := -1
 var shoulder := -1
@@ -74,6 +75,9 @@ func solve(pole: Vector3, shoulder_at: Vector3, spread: float = 0.0) -> void:
 	axis.x = maxf(axis.x,0.30)
 	axis.y = clampf(axis.y,-0.57,0.57)
 	axis = axis.normalized()
+	if limit_flex:
+		var bend := Vector3(0,axis.y,axis.z).limit_length(0.60)
+		axis = Vector3(sqrt(1.0-bend.length_squared()),bend.y,bend.z)
 	elbow = wrist + axis*0.336
 	var upper := (shoulder_at-elbow).normalized()
 	var root := elbow + upper*0.33
