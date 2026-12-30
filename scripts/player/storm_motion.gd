@@ -1,5 +1,5 @@
 extends RefCounted
-## FP6. A peripheral carry, sweeping Spark attacks, and an independent casting arm.
+## Shoulder carry, forward Spark attacks and an independent casting arm.
 const Arm := preload("res://scripts/player/view_arm.gd")
 const CARRY := Vector3(0.47,-0.35,-0.49)
 const REST := Vector3(-48,-18,-8)
@@ -64,22 +64,22 @@ func pose(grip: Node3D, left: Arm, combat: ClassCombat, field: float, delta: flo
 	var draw := lift*(1.0-push)
 	thrust = push
 	if charging or draw+push > 0:
-		var sweep := sin(draw*PI)*(1.0-push)
-		at += Vector3(0.16,0.14,0.08)*draw+Vector3(-0.085,0.084,-0.06)*sweep
-		angle += Vector3(-10,-21,-32)*draw+Vector3(-24,15,14)*sweep
-		at += Vector3(-0.105,0.263,-0.30)*push
-		angle += Vector3(-33,10,16)*push
+		# Lift along the shoulder, then pitch forward without circling the sight.
+		at += Vector3(0.04,0.19,0.08)*draw
+		angle += Vector3(8,-7,-12)*draw
+		at += Vector3(-0.045,0.263,-0.30)*push
+		angle += Vector3(-33,4,2)*push
 	elif spark_age < 0.60:
 		# Spark is instant. Drive the grip first, then let the crown overtake it.
 		var t := spark_age
 		var cut := smoothstep(0,0.09,t)*(1.0-smoothstep(0.15,0.53,t))
 		var tip := smoothstep(0.018,0.14,t)*(1.0-smoothstep(0.20,0.58,t))
 		var recoil := smoothstep(0.12,0.23,t)*(1.0-smoothstep(0.23,0.54,t))
-		at += Vector3(-0.14,0.20,-0.18)*cut+Vector3(-0.04,-0.07,0.09)*recoil
-		angle += Vector3(-27+side*9,12,19)*tip+Vector3(-6,side*8,4)*recoil
+		at += Vector3(-0.035,0.20,-0.18)*cut+Vector3(0,-0.07,0.09)*recoil
+		angle += Vector3(-27+side*6,1,1)*tip+Vector3(-6,0,0)*recoil
 		if finisher:
-			at += Vector3(-0.05,0.08,-0.09)*cut
-			angle += Vector3(-13,6,3)*tip
+			at += Vector3(0,0.08,-0.09)*cut
+			angle += Vector3(-13,0,0)*tip
 		thrust = cut
 	grip.position = at*scale_xy
 	grip.rotation_degrees = angle

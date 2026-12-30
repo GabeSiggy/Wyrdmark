@@ -18,3 +18,8 @@ alternating attacks, the heavier Spark and Drench. Relic sequences check
 three attacks, crown displacement and return. Review against a moving enemy
 and in multiplayer separately. The brief trails terminate at the sampled
 hit location. They do not track the enemy after damage.
+
+After feedback on sideways movement, the Stormcaller lifts beside the
+shoulder. Spark varies pitch and depth with minimal yaw and roll. The test
+samples lateral grip and projected crown travel 120 ms into the first Spark.
+Check the following two attacks visually as well, especially the finisher.
