@@ -1,8 +1,19 @@
 extends Node3D
 ## FP5. Skin in grip space. Imported bind transforms retain Blender's bone rolls.
-const ARM := preload("res://assets/models/view_arm.glb")
-const SLEEVE := preload("res://assets/models/storm_arm.glb")
-var storm_sleeve := false
+const SKINS := {
+	&"barrow_knight": preload("res://assets/models/view_arm.glb"),
+	&"stormcaller": preload("res://assets/models/storm_arm.glb"),
+	&"ogham_seer": preload("res://assets/models/seer_arm.glb"),
+	&"wreck_captain": preload("res://assets/models/captain_arm.glb"),
+	&"grief_binder": preload("res://assets/models/binder_arm.glb")
+}
+var style: StringName = &"barrow_knight"
+const FINISH := {
+	"Blued steel":"Plate", "Pewter":"Metal", "Silver":"Crown", "Bronze":"Crown",
+	"Rose gold":"Crown", "Old gold":"Crown", "Salvage":"Crown", "Inlay":"Metal",
+	"Slate linen":"Cloth", "Sailcloth":"Cloth", "Lichen wool":"Main", "Velvet":"Main",
+	"Hemp":"Rope", "Brocade":"Trim", "Antler":"Bone"
+}
 var bones: Skeleton3D
 var socket: BoneAttachment3D
 var elbow := Vector3.ZERO
@@ -14,12 +25,18 @@ var digits: Array[int] = []
 
 
 func _ready() -> void:
-	var skin := (SLEEVE if storm_sleeve else ARM).instantiate()
+	var scene: PackedScene = SKINS.get(style,SKINS[&"barrow_knight"])
+	var skin := scene.instantiate()
 	add_child(skin)
 	bones = skin.find_child("*Skeleton*",true,false) as Skeleton3D
 	for mesh in skin.find_children("*","MeshInstance3D",true,false):
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mesh.extra_cull_margin = 2.0
+		for i in mesh.mesh.get_surface_count():
+			var mat := mesh.mesh.surface_get_material(i) as StandardMaterial3D
+			if mat and mat.resource_name != "Garnet":
+				var finish: String = FINISH.get(mat.resource_name,"Skin")
+				mesh.set_surface_override_material(i,RealSurfaces.dress(finish,mat.albedo_color,true))
 	forearm = bones.find_bone("Elbow")
 	shoulder = bones.find_bone("Shoulder")
 	hand = bones.find_bone("Wrist")
