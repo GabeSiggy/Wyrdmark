@@ -29,14 +29,22 @@ func begin()->void:
 	for enemy in get_tree().get_nodes_in_group(&"enemies"):
 		enemy.process_mode=Node.PROCESS_MODE_DISABLED
 		if enemy is Node3D:enemy.hide()
-	if args.has("--explore-streets"):
-		p.global_position=Vector3(-77,-13.93,98)
-		p.camera_yaw=-PI*.5
-		p.camera_pitch=-.12
-		return
 	var choice:=""
 	for arg:String in args:
 		if arg.begins_with("--take="):choice=arg.trim_prefix("--take=")
+	if choice!="" and not choice in TAKES:
+		get_tree().quit(3)
+		return
+	if not check_clearance(street):
+		get_tree().quit(5)
+		return
+	if args.has("--explore-streets"):
+		var start:Array=TAKES["market" if choice=="" else choice]
+		p.global_position=Vector3(start[0],-13.93,start[1])
+		p.camera_yaw=-PI*.5*float(start[2])
+		p.camera_pitch=-.12
+		print("EXPLORE ",p.global_position)
+		return
 	if args.has("--street-film") and not choice in TAKES:
 		get_tree().quit(3)
 		return
@@ -79,3 +87,30 @@ func walk(key:String)->bool:
 	Input.action_release(&"move_forward")
 	print("END ",key," ",p.global_position)
 	return (p.global_position.x-start.x)*east>12.
+
+## Check only new decorations. Existing street architecture belongs to the campaign.
+func check_clearance(street:Node)->bool:
+	var boxes:Array[AABB]=[]
+	var half_width:=INF
+	var space:=p.get_world_3d().direct_space_state
+	var supported:=0
+	for front in street.get_children():
+		var mid:float=98. if front.position.z>0 else -56.
+		for prop in front.get_children():
+			if not prop is MeshInstance3D:continue
+			var b:AABB=prop.global_transform*prop.get_aabb()
+			half_width=minf(half_width,maxf(b.position.z-mid,mid-b.end.z))
+			for old in boxes:
+				if old.intersects(b):
+					printerr("Overlapping street prop ",prop.name," ",b)
+					return false
+			boxes.append(b)
+			if absf(b.position.y+14.)<.001:
+				var c:=b.get_center()
+				var hit:=space.intersect_ray(PhysicsRayQueryParameters3D.create(c+Vector3.UP*.29,c-Vector3.UP*1.6,1))
+				if hit.is_empty() or absf(hit.position.y+14.)>.04:
+					printerr("Unsupported street prop ",prop.name," ",c)
+					return false
+				supported+=1
+	print("CLEAR ",half_width*2.," m, floor checks ",supported)
+	return boxes.size()==84 and supported==52 and half_width>=1.5
