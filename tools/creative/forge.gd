@@ -1,7 +1,7 @@
 extends Node
 ## Workspace controls. Saved groups use the same closed placement format as drafts.
-const MAPS:=["Hawmoor","Glassmere","Autumn Pass","Blank Meadow"]
-const IDS:=["town","glassmere","pass","blank"]
+const MAPS:=["Hawmoor","Glassmere","Autumn Pass","Blank Meadow","Prop Gallery"]
+const IDS:=["town","glassmere","pass","blank","dressings"]
 const BIOMES:={
 	"Autumn":["Copper birch","Leaf drift","Dry grass","Gold birch","Heather"],
 	"Woodland":["Tall pine","Young pine","Hedge","Grass","Wild daisies"],

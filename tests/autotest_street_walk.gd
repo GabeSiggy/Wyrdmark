@@ -35,6 +35,9 @@ func begin()->void:
 	if choice!="" and not choice in TAKES:
 		get_tree().quit(3)
 		return
+	if street.upper.rain!=4 or street.upper.lines!=2 or street.upper.wall_ids.size()!=13 or street.upper.paving_ids.size()!=10:
+		get_tree().quit(6)
+		return
 	if not check_clearance(street):
 		get_tree().quit(5)
 		return
@@ -74,7 +77,11 @@ func walk(key:String)->bool:
 		if i==61:Input.action_press(&"move_forward")
 		var turn:=smoothstep(15.,37.,i)*(1.-smoothstep(48.,62.,i))
 		p.camera_yaw=straight+east*look*(1.03 if key in ["ferry","vigil","shelter"] else 1.39)*turn
-		p.camera_pitch=-.09-turn*(.31 if key in ["ferry","vigil","archive","return"] else .13)
+		var target:float={"market":.38,"ferry":.50,"shelter":.22,"vigil":-.60,"archive":.52,"return":.42}[key]
+		p.camera_pitch=lerpf(.14 if key!="vigil" else -.23,target,turn)
+		if key=="market":
+			p.camera_yaw=straight+1.02*turn
+			p.camera_pitch=lerpf(.22,-.27,smoothstep(32.,53.,i))*turn+.16*(1.-turn)
 		await get_tree().process_frame
 		if absf(p.global_position.y+14.)>.28 or absf(p.global_position.z-start.z)>.5:
 			printerr("Walk left lane ",key," ",i," ",p.global_position)

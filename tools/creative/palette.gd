@@ -6,6 +6,10 @@ const WINE := Color("933929")
 const LEAF := Color("51613b")
 const O := Vector3.ZERO
 const FX := ["Fireflies","Ghost lights","Embers","Smoke","Low mist","Rain","Amber light","Cold light"]
+const Ossuary = preload("ossuary.gd")
+const Eaves = preload("eaves.gd")
+const Courses = preload("courses.gd")
+const Dressings = preload("dressings.gd")
 const GROUPS := {
 	"Buildings": [
 		"Round house",
@@ -79,6 +83,8 @@ const GROUPS := {
 		"Pillar",
 		"Oath post"
 	],
+	"Ground clutter": Dressings.GROUND+Ossuary.GROUND+Courses.ROAD,
+	"Wall hangings": Dressings.WALL+Ossuary.WALL+Eaves.KEYS+Courses.WALL,
 	"Light & fire": [
 		"Camp fire",
 		"Brazier",
@@ -89,6 +95,12 @@ const GROUPS := {
 }
 
 static func build(key: String, parent: Node) -> MeshInstance3D:
+	if key in Courses.ROAD or key in Courses.WALL:return Courses.build(key,parent)
+	if key in Eaves.KEYS:return Eaves.build(key,parent)
+	if key in Ossuary.GROUND or key in Ossuary.WALL:
+		return Ossuary.build(key,parent)
+	if key in Dressings.GROUND or key in Dressings.WALL:
+		return Dressings.build(key,parent)
 	if key in preload("kit.gd").keys():
 		return preload("kit.gd").build(key,parent)
 	if key in FX:

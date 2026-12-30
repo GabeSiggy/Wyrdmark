@@ -74,7 +74,7 @@ A local, offline set-dressing tool for Godot 4.8. This checkout has its own view
 1. Double-click **Launch Hawmoor Workshop.cmd** at the top of the dedicated checkout. Keep just one window open.
 2. Hold the right mouse button over the world and move the mouse to look. Fly with WASD. Use Space or E to rise and Q to descend. Shift speeds you up. Hold Alt for precise movement. Home returns to the square.
 3. Search for **barrel**. Click its thumbnail, then move the mouse over open ground. A ghost follows your pointer. Left-click to place one. Click again for another, or press Esc to finish.
-4. With nothing in hand, click a placed prop to pick it up. Press R to turn it, then click the new location. Esc cancels without changing the saved position.
+4. Hover a placed prop for a gold box and name. Alt + wheel cycles overlapping bounds. Click for the in-place controls, drag the XZ centre pad or an axis arrow and spin the gold ring. Enter or Apply confirms, Esc cancels. M switches to the old cursor-following move.
 5. Type a short label such as **Market Row** below **Save copy**, press Enter, then **Open folder**. Keep the timestamped copy whose name appears at the top of the screen. Tell the art team its filename and where to look. A screenshot from the intended play angle helps.
 
 ![Workshop with a test barrel](start.jpg)
@@ -102,11 +102,13 @@ For small objects, slow down with Alt and toggle G for finer positioning. Try a 
 | Fly vertically | Space or E up, Q down |
 | Return to square or view the gates | Home / T |
 | Leave the search box | Enter or Esc |
-| Select, place or confirm | Left-click |
+| Select or place | Left-click |
+| Confirm handles or switch to cursor placement | Enter or Apply, M to switch |
+| Nudge or hold along world X and Z | Left/right and up/down arrows while selected |
 | Cancel a held piece or leave preview | Esc |
-| Turn 15 degrees | R, or Shift+R for reverse |
+| Turn around X, Y or Z | Hold X, Y or Z. R also turns Y. Shift reverses. Alt gives fine control |
 | Scale a held piece | Mouse wheel over the world |
-| Raise or lower the piece by 10 cm | F / V |
+| Raise or lower | F / V. Tap for 10 cm, hold to accelerate, Alt for 1 cm taps |
 | Toggle 50 cm horizontal grid | G |
 | Copy an existing piece | Pick it up, press C, click to place |
 | Remove your own piece | Pick it up, press Delete |
@@ -206,3 +208,17 @@ In Glassmere build mode, put down any held prop, close the library and press **F
 Changes last only for this visit. The gallery is a camera study, with no gameplay collision or editable layout pieces. The controls do not affect F5 or the separate F7 trials.
 
 [Side-by-side film](overlook-media/comparison.mp4) · [Measurements](../../docs/handover/active/glassmere-overlook.md)
+
+## Prop Gallery
+
+Run **Launch Glassmere Forge.cmd**, then use the map menu at the top right to choose **Prop Gallery**. New galleries include a quay, a study, a burial niche, a locked room, two markets, a ferry, a shelter and an ossuary. Existing layouts stay as saved. Search for Seated ferryman, Kneeling mourner, Stripped ribs, Chained wrist, Ossuary box, Stag skull, Bone chimes, Iron skull cage, Crossed bones or Burial wreath to use the new pieces in any draft. Walk with F5 or middle-click a piece to sample it. Every piece can be moved separately. The gallery gets a separate draft and a Starter copy on first use. Restoring that copy replaces the current gallery layout, so save a copy first if you want to keep your changes.
+
+On any map, choose **Ground clutter** or **Wall hangings** in the library. Search for barrel, skeleton, book, keys or another name. With normal placement and scatter off, point at the broad face of a Wall or Low wall. The hanging turns to face you and stays under the top cap. Use the wheel to shrink a large item to fit. Click to hang. For other surfaces use the ordinary placement and adjustment tools. Move the wall and hanging together with group selection if you want both to travel. Decorations are passable. The candles do not add lights.
+
+Use this branch or a newer compatible editor for drafts containing these new keys. Older editors do not know the keys.
+
+## Dressed streets
+
+On any map search **Wall hangings** for Herb balcony, Rope balcony, Fish awning, Wine awning, Drying rail, Alley clothesline and Running gutter. Aim at a wall with Stack off. The rail runs along the wall and the alley line projects out from it. The animated water falls a fixed distance inside the gutter mesh. Place the splash at ground level with F/V. A tilted gutter tilts the water too.
+
+The four-metre fronts are Quay ashlar, Chapel gable, Tide bricks, Guild timbers and Harbour arch. The Ground clutter menu includes Offset paving, Basket paving, Runner paving, Patch paving and Diamond paving. At scale 1 space paving centres four metres apart with the same orientation for continuous curbs. All are decorative. Use a structural platform for playable collision. Existing gallery layouts keep their original pieces.

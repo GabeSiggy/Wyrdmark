@@ -21,12 +21,14 @@ const FRONTS := [
 var library:={}
 var placed:=0
 var errors:=0
+var upper:=preload("upper.gd").new()
 
 func _ready()->void:
 	build.call_deferred()
 
 func build()->void:
 	var city:=get_parent()
+	city.add_child(upper)
 	for row:Array in FRONTS:
 		var cell:=Vector2i(row[0],row[1])
 		var side:=int(row[2])
@@ -42,6 +44,7 @@ func build()->void:
 		var front:=Node3D.new()
 		add_child(front)
 		front.transform=Transform3D(Basis(Vector3.UP,PI if side>0 else 0.),center-Vector3.BACK*side*half)
+		upper.frontage(front,row)
 		hang(front,row[3],-1.78,1.79)
 		hang(front,row[4],1.79,1.94)
 		for i in 2:
@@ -59,6 +62,7 @@ func build()->void:
 			lamp.distance_fade_begin=15
 			lamp.distance_fade_length=5
 			hang(front,"Candle sconce",-.96,2.29)
+	upper.pave()
 	print("STREET pieces ",placed," meshes ",library.size()," errors ",errors)
 
 func piece(parent:Node,key:String)->MeshInstance3D:
@@ -81,7 +85,7 @@ func hang(front:Node3D,key:String,x:float,y:float)->void:
 	var item:=piece(front,key)
 	var b:=item.get_aabb()
 	item.scale=Vector3.ONE*minf(1.,1.57/b.size.x)
-	item.position=Vector3(x,y,.083)-item.basis*Vector3(b.get_center().x,b.get_center().y,b.position.z)
+	item.position=Vector3(x,y,.262)-item.basis*Vector3(b.get_center().x,b.get_center().y,b.position.z)
 
 func place(front:Node3D,key:String,x:float,back:float,width:float,yaw:float)->void:
 	var item:=piece(front,key)
