@@ -14,6 +14,10 @@ var arm: ViewArm
 var free_arm: ViewArm
 const HandArcs := preload("res://scripts/player/hand_arcs.gd")
 var arcs: HandArcs
+const Armory := preload("res://scripts/player/armory.gd")
+var study := "--armory" in OS.get_cmdline_user_args()
+var paired := false
+var kick := 0.0
 
 
 func setup(rig: ClassModel) -> void:
@@ -30,7 +34,16 @@ func setup(rig: ClassModel) -> void:
 	if item.name == &"weapon_barrow_knight" and rig.host is Player and (rig.host as Player).class_id == &"barrow_knight":
 		knight = KnightMotion.new()
 		(rig.host as Player).combat.dealt_damage.connect(_on_damage)
-		_equip(_part(KnightArms.new().sword()))
+		_equip(_part(KnightArms.new().sword(study)))
+		return
+	if study and anchor != null and rig.host is Player and (rig.host as Player).class_id == &"wreck_captain":
+		paired = true
+		_equip(_part(Armory.new().rapier()))
+		free_arm = ViewArm.new()
+		free_arm.style = &"wreck_captain"
+		add_child(free_arm)
+		free_arm.equip(_part(Armory.new().pistol()))
+		(rig.host as Player).combat.ability_used.connect(_on_use)
 		return
 	var tool := _part(item.mesh)
 	tool.material_override = item.material_override
@@ -54,6 +67,10 @@ func setup(rig: ClassModel) -> void:
 		tool.position *= 0.82
 		tool.scale *= 0.82
 		storm.bind_staff(tool)
+		if study and not storm.focus.is_empty():
+			tool.queue_free()
+			tool = _part(Armory.new().staff())
+			tool.set_surface_override_material(tool.mesh.get_surface_count()-1,storm.focus[0])
 		_equip(tool)
 		free_arm = ViewArm.new()
 		free_arm.style = &"stormcaller"
@@ -110,14 +127,24 @@ func discharge(target: Vector3) -> void:
 
 
 func _on_use(ability: AbilityData) -> void:
-	if visible:
+	if visible and paired and ability.id == &"powder_run":
+		kick = 1.0
+	elif visible and storm:
 		storm.release(ability.id)
 
 
 func _process(_delta: float) -> void:
 	if not visible or not is_instance_valid(actor):
+		kick = 0.0
 		return
 	var field := tan(deg_to_rad(Settings.eye_fov * 0.5)) / tan(deg_to_rad(35.0))
+	if paired:
+		kick = move_toward(kick,0.0,_delta*3.5)
+		var impulse := kick*kick
+		free_arm.position = Vector3(-0.32*field,(-0.315+0.055*impulse)*field,-0.56+0.085*impulse)
+		free_arm.basis = Basis.from_euler(Vector3(0.085+impulse*0.36,-0.12,0.1))*Basis.from_scale(Vector3(-1,1,1))
+		var inv := free_arm.transform.affine_inverse()
+		free_arm.solve(inv*Vector3(-0.55*field,-0.48*field,-0.15),inv*Vector3(-0.53*field,-0.54*field,0.025))
 	if knight:
 		knight.pose(grip,actor,field,_delta)
 		_solve(field,knight.drive)

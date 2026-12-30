@@ -43,7 +43,14 @@ func run() -> void:
 	check(c.crew == 3 and c.damage_taken_multiplier() < 1.0 and hands > 0, "WC2 sailors defend and attack")
 	for i in 2:
 		cast(&"powder_run")
+		if "--armory" in OS.get_cmdline_user_args():
+			var eye := p.eye_weapon
+			check(eye.paired and eye.arm.socket.get_child_count()==1 and eye.free_arm.socket.get_child_count()==1,"paired weapons")
+			await get_tree().create_timer(0.08).timeout
+			check(eye.kick>0.0,"pistol reacts to Powder Run")
 		await pause()
+		if "--armory" in OS.get_cmdline_user_args():
+			check(p.eye_weapon.kick==0.0,"offhand settles")
 	check(c.shot == 4, "WC2 shot built")
 	cast(&"all_hands")
 	p.camera_pitch = -.48
