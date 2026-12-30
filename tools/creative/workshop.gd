@@ -518,7 +518,7 @@ func aim() -> void:
 		return
 	var ray:=cam.project_ray_normal(cursor)
 	var point: Variant = ground.trace(cam.global_position,ray)
-	if asset in Palette.Dressings.WALL and land_tools.mode.selected==0 and not studio.stamp_mode.button_pressed:
+	if asset in Palette.GROUPS["Wall hangings"] and land_tools.mode.selected==0 and not studio.stamp_mode.button_pressed:
 		var mount:Variant=Palette.Dressings.mount(self,cam.global_position,ray,point)
 		if mount is Transform3D:
 			ghost.global_transform=mount

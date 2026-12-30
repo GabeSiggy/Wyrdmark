@@ -1,6 +1,7 @@
 extends Node
 ## FD1–FD3. Runs inside the real Forge, in the temporary verification folder.
 const Props = preload("dressings.gd")
+const Ossuary = preload("ossuary.gd")
 const Plan = preload("layout.gd")
 var failures:=0
 
@@ -13,7 +14,7 @@ func run(w) -> void:
 	if not "/checks/" in w.folder:
 		get_tree().quit(2)
 		return
-	check(w.forge.world==4 and w.actors.size()==88 and w.folder.ends_with("/dressings/"),"Independent gallery")
+	check(w.forge.world==4 and w.actors.size()==99 and w.folder.ends_with("/dressings/"),"Independent gallery")
 	var gallery:=[]
 	for i in w.actors.size():
 		var actor:MeshInstance3D=w.actors[i]
@@ -23,8 +24,8 @@ func run(w) -> void:
 	var rows:=[["Crate",Transform3D.IDENTITY]]
 	var max_faces:=0
 	var max_surfaces:=0
-	for key:String in Props.GROUND+Props.WALL:
-		var group:="Ground clutter" if key in Props.GROUND else "Wall hangings"
+	for key:String in Props.GROUND+Props.WALL+Ossuary.GROUND+Ossuary.WALL:
+		var group:="Ground clutter" if key in Props.GROUND or key in Ossuary.GROUND else "Wall hangings"
 		check(gallery.count(key)==1,"Gallery "+key)
 		check(w.groups.get(key)==group,"Missing "+key)
 		for i in w.category.item_count:
@@ -61,7 +62,7 @@ func run(w) -> void:
 	var wall:=Transform3D(Basis(Vector3.UP,.47).scaled(Vector3.ONE*1.3),Vector3(0,0,-4))
 	w.layout.items=[["Wall / Stone",wall]]
 	w.redraw()
-	for hanging:String in ["Book shelf","Fishmonger sign","Copper pan rack","Hooded coat","Ferry sign"]:
+	for hanging:String in ["Book shelf","Fishmonger sign","Copper pan rack","Hooded coat","Ferry sign"]+Ossuary.WALL:
 		for side:float in [-1,1]:
 			w.cam.position=wall*Vector3(0,1.5,side*4)
 			w.cam.look_at(wall*Vector3(0,1.5,0))
@@ -74,7 +75,7 @@ func run(w) -> void:
 			check(w.ghost.basis.z.dot(wall.basis.z.normalized()*side)>.999,"Outward facing")
 			w.commit_edit()
 			w.cancel()
-			check(w.actors.size()==2 and w.hit_index()==1,"Pick hanging before wall")
+			check(w.actors.size()==2 and w.hit_index()==1,"Pick hanging before wall "+hanging+" "+str(side))
 			w.history(true)
 			check(w.actors.size()==1,"Undo")
 			w.history(false)

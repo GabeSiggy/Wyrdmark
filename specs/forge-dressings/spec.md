@@ -21,3 +21,7 @@ Gabe wants more evidence of daily life in both zones. [Guess] Keep all the new p
 ## FD6 • The last ferry and flood shelter
 
 Gabe wants more material for Glassmere and the Sunken City. [Guess] Suggest a departure interrupted by weather on the quay and a family moving its belongings above the waterline. Add ten pieces per story, including four wall mounts each. Keep independent props useful outside the example. Give each a unique silhouette at eye height. Use no readable modern text. Preserve ordinary placement, existing drafts and the first six bays. Include in gallery and mesh tests and inspect a preview. These objects add no blockers, lights or gameplay.
+
+## FD7 • The ossuary
+
+Use several silhouettes for the remains in the Sunken City. [Guess] Put the four SC2 poses in Forge, together with an animal skull, a bone box and four wall mounts. Reuse the original geometry. Keep the first eight gallery bays and existing layouts unchanged. Test all ten for search, finite bounds, shared meshes and draft round trips. Test placement and picking on both faces of a scaled, rotated wall for all four mounts.
