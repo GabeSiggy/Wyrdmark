@@ -138,6 +138,9 @@ func _rooms() -> void:
 	(rooms[&"dahan"] as DahanRoom).sea_is_in = false
 	# The long drain is a little narrower than the door of the sluice.
 	var x := SLUICE.x - 18.9
+	# Bridge the gap between the drain lintel and the rotated hall floor.
+	var edge := SLUICE.x - (rooms[&"senan"] as SenanRoom).size.y * 0.5
+	kit.deck(Vector3((x + edge) * 0.5, U, SLUICE.z), Vector2(edge - x, SenanRoom.DOOR))
 	kit.wall(Vector3(x, U + LayoutMixes.HALL - 0.2, -25.4), Vector3(x, U + LayoutMixes.HALL - 0.2, -16.6), 3.0)
 	for z: float in [-25.0, -17.0]:
 		kit.wall(Vector3(x, U, z - 0.6), Vector3(x, U, z + 0.6), LayoutMixes.HALL + 0.2)
