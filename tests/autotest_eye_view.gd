@@ -36,6 +36,8 @@ func _ready() -> void:
 	await get_tree().create_timer(1.0).timeout
 	var scene := get_tree().current_scene
 	var p: Player = scene.player
+	if "--gesture-library" in OS.get_cmdline_user_args():
+		_check_library(p)
 	var zoom := p.framing.cine_zoom
 	var cam := p.camera
 	var orbit_near := p._orbit_near if p.first_person else cam.near
@@ -122,3 +124,40 @@ func _ready() -> void:
 			await shot("keeper")
 	print("Eye view failures: ", failures)
 	get_tree().quit(1 if failures else 0)
+
+
+func _check_library(p: Player) -> void:
+	var gesture := p.eye_weapon.gesture
+	var probe := Node3D.new()
+	var families := {}
+	var count := 0
+	var active := 0
+	var passive := 0
+	for folder in DirAccess.get_directories_at("res://data/abilities"):
+		var path := "res://data/abilities/"+folder
+		for file in DirAccess.get_files_at(path):
+			if not file.ends_with(".tres"):
+				continue
+			var a := load(path+"/"+file) as AbilityData
+			if not a:
+				continue
+			count += 1
+			gesture.release(a)
+			if a.slot_kind == "passive":
+				passive += 1
+				check(not gesture.released,"passive "+file)
+				continue
+			if a.id in [&"lightning_bolt",&"drench",&"powder_run"]:
+				check(not gesture.released,"dedicated "+file)
+				continue
+			active += 1
+			families[gesture.motion] = true
+			probe.transform = Transform3D.IDENTITY
+			gesture.pose(probe,p.combat,1.0,0.125)
+			check(probe.position.is_finite() and probe.position.length()>0.01,"stroke "+file)
+			probe.transform = Transform3D.IDENTITY
+			gesture.pose(probe,p.combat,1.0,0.9)
+			check(probe.transform.is_equal_approx(Transform3D.IDENTITY) and not gesture.released,"settle "+file)
+	print("LIBRARY ",count," gesture ",active," passive ",passive," families ",families.size())
+	check(count>=124 and families.size()==6,"all five class libraries")
+	probe.free()

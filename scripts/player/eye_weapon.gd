@@ -19,6 +19,8 @@ var study := "--armory" in OS.get_cmdline_user_args()
 var paired := false
 var kick := 0.0
 var heavy := ""
+const Gesture := preload("res://scripts/player/cast_gesture.gd")
+var gesture: Gesture
 
 
 func setup(rig: ClassModel) -> void:
@@ -32,6 +34,9 @@ func setup(rig: ClassModel) -> void:
 	# Compress the entire assembly about the lens, keeping its apparent size.
 	scale = Vector3.ONE * 0.15
 	add_child(grip)
+	if "--cast-gestures" in OS.get_cmdline_user_args() and rig.host is Player:
+		gesture = Gesture.new()
+		(rig.host as Player).combat.ability_used.connect(_release_gesture)
 	if item.name == &"weapon_barrow_knight" and rig.host is Player and (rig.host as Player).class_id == &"barrow_knight":
 		knight = KnightMotion.new()
 		(rig.host as Player).combat.dealt_damage.connect(_on_damage)
@@ -50,6 +55,8 @@ func setup(rig: ClassModel) -> void:
 		return
 	if study and anchor != null and rig.host is Player and (rig.host as Player).class_id == &"wreck_captain":
 		paired = true
+		if gesture:
+			gesture.paired = true
 		_equip(_part(Armory.new().rapier()))
 		free_arm = ViewArm.new()
 		free_arm.style = &"wreck_captain"
@@ -142,6 +149,11 @@ func discharge(target: Vector3) -> void:
 	arcs.strike(target)
 
 
+func _release_gesture(ability: AbilityData) -> void:
+	if visible:
+		gesture.release(ability)
+
+
 func _on_use(ability: AbilityData) -> void:
 	if visible and paired and ability.id == &"powder_run":
 		kick = 1.0
@@ -152,6 +164,11 @@ func _on_use(ability: AbilityData) -> void:
 func _process(_delta: float) -> void:
 	if not visible or not is_instance_valid(actor):
 		kick = 0.0
+		if gesture:
+			gesture.reset()
+		return
+	if gesture and (actor.host as Player).is_dead:
+		gesture.reset()
 		return
 	var field := tan(deg_to_rad(Settings.eye_fov * 0.5)) / tan(deg_to_rad(35.0))
 	if paired:
@@ -163,6 +180,8 @@ func _process(_delta: float) -> void:
 		free_arm.solve(inv*Vector3(-0.55*field,-0.48*field,-0.15),inv*Vector3(-0.53*field,-0.54*field,0.025))
 	if knight:
 		knight.pose(grip,actor,field,_delta)
+		if gesture:
+			gesture.pose(grip,(actor.host as Player).combat,field,_delta)
 		if not heavy.is_empty():
 			# Raise the second fist into view without moving the contact key.
 			var carry := 1.0-smoothstep(0.0,0.72,knight.drive)
@@ -183,8 +202,12 @@ func _process(_delta: float) -> void:
 	grip.rotation_degrees = Vector3((-50 if staff else -52) - 22 * arc, -12, -5 + side * turn * arc)
 	if storm:
 		storm.pose(grip,free_arm,(actor.host as Player).combat,actor.weapon.since_swing,field,_delta)
+		if gesture:
+			gesture.pose(grip,(actor.host as Player).combat,field,_delta)
 		_solve(field,storm.thrust)
 		if DisplayServer.get_name() != "headless":
 			arcs.draw(free_arm,grip,global_position,storm.lift,_delta)
 		return
+	if gesture:
+		gesture.pose(grip,(actor.host as Player).combat,field,_delta)
 	_solve(field,arc)

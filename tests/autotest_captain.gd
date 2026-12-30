@@ -67,6 +67,9 @@ func run() -> void:
 	await pause()
 	check(c.crew == 0, "WC3 all crew spent")
 	cast(&"weigh_anchor")
+	if "--cast-gestures" in OS.get_cmdline_user_args():
+		await get_tree().create_timer(0.12).timeout
+		check(p.eye_weapon.gesture.released and p.eye_weapon.gesture.motion == p.eye_weapon.Gesture.Move.DRAW,"reel on release")
 	await pause()
 	await get_tree().create_timer(.9).timeout
 	check(c.damage_taken_multiplier() > 1.0, "WC1 exposed after guard expires")
