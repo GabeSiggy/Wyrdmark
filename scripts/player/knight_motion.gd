@@ -22,6 +22,9 @@ var bank := 0.0
 var inertia := 0.0
 var last_base := REST
 var wide := "--wide-cuts" in OS.get_cmdline_user_args()
+const Armory := preload("res://scripts/player/armory.gd")
+var hammer := false
+var prior_basis := Basis.IDENTITY
 
 
 func sweep_angle(offset: float, index: int) -> float:
@@ -34,12 +37,49 @@ func tilt(index: int) -> float:
 	return [0.065,-0.045,PI*0.5][index]
 
 
+func hammer_pose(offset: float, index: int) -> Transform3D:
+	# Local X runs between the steel caps. Keep it tangent to the swing
+	# instead of letting the shortest wrist rotation dictate the striking edge.
+	var plane := Basis(Vector3.BACK,tilt(index))
+	var face := Armory.hammer_face(index)
+	var lead := sweep_angle(offset+0.113,index)
+	# Shorter hand radius overhead lets the lower plate turn down before impact.
+	var radius := 0.32 if index==2 else 0.54
+	var lateral := radius*sin(lead)
+	var low := -0.115 if index==2 else -0.235
+	var origin := plane*Vector3(lateral,low,-0.55-0.026*cos(lead))
+	if index!=2:
+		origin.y -= 0.23*smoothstep(0.075,0.25,absf(offset))
+	else:
+		origin.y -= 0.11*smoothstep(0.09,0.25,offset)
+	# Delay the head by the face's angular offset, without steering
+	# toward a target. At mid-swing the cap passes the axis ahead of the haft.
+	var span := sqrt(face.y*face.y-low*low)
+	var center := radius*sin(sweep_angle(0.113,index))
+	var delay := -asin(center/sqrt(span*span+face.x*face.x))-atan2(face.x,span)
+	var theta := sweep_angle(offset,index)+delay*(1.0-smoothstep(0.04,0.29,absf(offset)))
+	var across := plane*Vector3(cos(theta),0,sin(theta))
+	var handle := plane*Vector3(span*sin(theta),-low,-span*cos(theta))/face.y
+	return Transform3D(Basis(across,handle,across.cross(handle)),origin)
+
+
 func _sweep(grip: Node3D, beat: float, hit: float, scale_xy: Vector3, kick: float) -> void:
 	# Pull across the chest at almost constant depth. The shaft trails the hands
 	# through the middle, then turns past them as the hands brake.
 	var offset := beat-hit
 	var load := smoothstep(0,hit*0.46,beat)
 	var recover := smoothstep(hit+0.32,1.62 if move==2 else 1.47,beat)
+	if hammer:
+		var pose_now := hammer_pose(offset,move)
+		var rest_basis := Basis(Quaternion(Vector3.UP,GUARD.normalized()))
+		grip.basis = prior_basis.slerp(pose_now.basis,load).slerp(rest_basis,recover)
+		grip.position = start.lerp(pose_now.origin,load).lerp(REST*scale_xy,recover)
+		grip.position.y -= 0.17*sin(PI*recover)
+		grip.position -= grip.basis.x*signf(Armory.hammer_face(move).x)*0.026*kick
+		shaft = grip.basis.y
+		last_base = grip.position
+		bank = (0.94*sin(sweep_angle(offset,move))+0.22*kick)*load*(1.0-recover)
+		return
 	var pull := 0.062+0.051*inertia
 	var lead := sweep_angle(offset+pull,move)
 	var lateral := 0.54*sin(lead)
@@ -87,6 +127,7 @@ func pose(grip: Node3D, model: ClassModel, field: float, delta: float) -> void:
 	var scale_xy := Vector3(field,field,1)
 	var index := MOVES.find(model.current_pose)
 	if age < last or (index != move and age < 0.06):
+		prior_basis = grip.basis.orthonormalized()
 		move = maxi(0,index)
 		if last < 1.05:
 			# The final grip already includes the two-hand offset and spell accents.

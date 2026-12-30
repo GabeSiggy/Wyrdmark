@@ -69,24 +69,39 @@ func _sweep(p: Player, profile: Dictionary) -> void:
 	var offset := p.model.weapon.since_swing/float(profile.interval)-float(contact_fractions[_strike])
 	if offset < -0.13:
 		return
-	var a := motion.sweep_angle(maxf(_previous,-0.13),_strike)
-	var b := motion.sweep_angle(minf(offset,0.13),_strike)
+	var begin := maxf(_previous,-0.13)
+	var end := minf(offset,0.13)
+	var a := motion.sweep_angle(begin,_strike)
+	var b := motion.sweep_angle(end,_strike)
 	_previous = offset
 	var origin := p.camera.global_position
 	var plane := p.camera.global_basis*Basis(Vector3.BACK,motion.tilt(_strike))
+	var directions := PackedVector3Array()
+	var steps := maxi(1,ceili(absf(b-a)/0.035))
+	for i in steps+1:
+		var t := float(i)/steps
+		if motion.hammer:
+			# Project only the leading steel cap into the existing melee range.
+			var pose := motion.hammer_pose(lerpf(begin,end,t),_strike)
+			# A high target can intersect the projection during the overhead windup.
+			# Wait until the bottom cap is facing down into the blow.
+			if _strike==2 and pose.basis.x.y<0.84:
+				continue
+			var face := pose*motion.Armory.hammer_face(_strike)
+			directions.append(p.camera.global_basis*face.normalized())
+		else:
+			var theta := lerpf(a,b,t)
+			directions.append(plane*Vector3(sin(theta),0,-cos(theta)))
 	for enemy in p.targeting.alive_enemies():
 		if _touched.has(enemy) or not enemy.can_tab_to() or not p.targeting.can_see(enemy):
 			continue
 		if p.global_position.distance_to(enemy.global_position)>float(profile.reach)+enemy.body_radius:
 			continue
 		# Sample the portion of the arc crossed during this tick, including fast frames.
-		var steps := maxi(1,ceili(absf(b-a)/0.045))
-		for i in steps+1:
-			var theta := lerpf(a,b,float(i)/steps)
-			var dir := plane*Vector3(sin(theta),0,-cos(theta))
+		for dir in directions:
 			var foot := enemy.global_position
 			var nearest := Geometry3D.get_closest_points_between_segments(origin,origin+dir*float(profile.reach),foot,foot+Vector3.UP*enemy.body_height)
-			if nearest[0].distance_to(nearest[1])>enemy.body_radius+0.12:
+			if nearest[0].distance_to(nearest[1])>enemy.body_radius+(0.10 if motion.hammer else 0.12):
 				continue
 			var ray := PhysicsRayQueryParameters3D.create(origin,nearest[1],EnemyBase.LAYER_WORLD)
 			if not p.get_world_3d().direct_space_state.intersect_ray(ray).is_empty():

@@ -14,6 +14,7 @@ var hand_times := [-1.0,-1.0,-1.0]
 var head_times := [-1.0,-1.0,-1.0]
 var depth_min := INF
 var depth_max := -INF
+var face_samples := 0
 var errors: Array[float] = []
 var spans: Array[float] = []
 var contact_frame := -1
@@ -26,8 +27,7 @@ var blocked_samples := 0
 
 
 func _trace(blade: Node3D) -> void:
-	# Undo viewmodel compression around the eye. Sample the shaft centreline
-	# between frames, independently of the reticle and actual combat decision.
+	# Undo viewmodel compression. Trace the active face on the hammer.
 	var lens := p.camera.global_position
 	var space := p.get_world_3d().direct_space_state
 	var tip := 1.17
@@ -43,6 +43,11 @@ func _trace(blade: Node3D) -> void:
 	var active := p.model.weapon.since_swing < 0.55
 	for i in 13:
 		var local := Vector3.UP*lerpf(0.16,tip,i/12.0)
+		if wide and p.eye_weapon.heavy=="hammer":
+			var motion := p.eye_weapon.knight
+			local = motion.Armory.hammer_face(motion.move)
+			if i>0:
+				local += Vector3(0,0.1*cos(TAU*i/12.0),0.078*sin(TAU*i/12.0))
 		var point := lens+(blade.to_global(local)-lens)/p.eye_weapon.scale.x
 		points.append(point)
 		if previous.size()!=13 or not active:
@@ -96,6 +101,20 @@ func _process(_delta: float) -> void:
 			hand_error = maxf(hand_error,(support.transform*offset.origin).distance_to(Vector3.DOWN*0.214))
 		if contact_frame >= 0:
 			var blade := rig.socket.get_child(0) as Node3D
+			if wide and p.eye_weapon.heavy=="hammer":
+				var motion := p.eye_weapon.knight
+				var index := motion.move
+				var face := motion.Armory.hammer_face(index)
+				var center := Vector3.UP*face.y
+				var normal := (p.camera.global_basis.inverse()*(blade.to_global(face)-blade.to_global(center))).normalized()
+				var wanted: Vector3 = [Vector3.LEFT,Vector3.RIGHT,Vector3.DOWN][index]
+				print("FACE ",index," normal ",normal," tick ",contact_frame)
+				check(normal.dot(wanted)>0.05 and normal.z<0,"leading cap toward target")
+				if index==2:
+					check(absf(normal.x)<0.08 and normal.y < -0.80,"vertical head on overhead")
+				if face_samples<3:
+					check(normal.dot(wanted)>0.45,"clear side on central dummy")
+				face_samples += 1
 			var base := p.camera.unproject_position(blade.to_global(Vector3.UP*0.16))
 			var tip := p.camera.unproject_position(blade.to_global(Vector3.UP*1.17))
 			var size := get_viewport().get_visible_rect().size
@@ -197,6 +216,8 @@ func run() -> void:
 		await wait(0.2)
 	if wide:
 		check(sides==[3,3,3],"two lateral cuts and a full overhead")
+		if p.eye_weapon.heavy=="hammer":
+			check(face_samples==3,"checked all three hammer faces")
 		print("PULL hands ",hand_times," heads ",head_times," depth ",depth_max-depth_min)
 		check(depth_max-depth_min<0.06,"grip stays within six cm of depth")
 		for i in 3:

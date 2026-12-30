@@ -1,4 +1,15 @@
 extends RefCounted
+const HAMMER_HEIGHT := 0.845
+const CAP_OFFSET := 0.252
+const CAP_WIDTH := 0.033
+const FACE_X := CAP_OFFSET + CAP_WIDTH*0.5
+const FACE_Y := HAMMER_HEIGHT + 0.10
+
+
+static func hammer_face(move: int) -> Vector3:
+	return Vector3(FACE_X if move==1 else -FACE_X,FACE_Y,0)
+
+
 ## Local first-person studies, built in the existing socket's metre coordinates.
 const IRON := Color(0.12,0.17,0.19,2 + Sculpt.Stuff.IRON)
 const SILVER := Color(0.65,0.73,0.72,2 + Sculpt.Stuff.IRON)
@@ -16,7 +27,7 @@ func _init() -> void:
 func heavy(kind: String) -> ArrayMesh:
 	_wrap(-0.337,0.108)
 	s.ball(Vector3(0.038,0.04,0.038),Vector3.DOWN*0.367,BRASS,0,2)
-	var h := 0.345 if kind in ["sword","thorn"] else 0.845
+	var h := 0.345 if kind in ["sword","thorn"] else HAMMER_HEIGHT
 	var haft := h-0.074 if kind=="moon" else h
 	s.cyl(0.027,0.031,haft-0.106,Vector3.UP*0.106,WOOD,16)
 	for i in 6:
@@ -37,7 +48,7 @@ func heavy(kind: String) -> ArrayMesh:
 			for j in 4:
 				s.tube([root+Vector3(side*0.028,-0.08,0.018*j),root+Vector3(side*0.096,-0.024,0.018*j),root+Vector3(side*0.17,-0.017,0.018*j)],0.009,0.005,BRASS,8)
 			for i in 3:
-				s.box(Vector3(0.033,0.26-i*0.03,0.20-i*0.022),root+Vector3(side*(0.19+i*0.031),0.10,0),BRASS if i==0 else SILVER)
+				s.box(Vector3(CAP_WIDTH,0.26-i*0.03,0.20-i*0.022),root+Vector3(side*(CAP_OFFSET-(2-i)*0.031),0.10,0),BRASS if i==0 else SILVER)
 	elif kind=="axe":
 		for side: float in [-1,1]:
 			for i in 16:

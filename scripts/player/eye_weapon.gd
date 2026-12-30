@@ -47,6 +47,7 @@ func setup(rig: ClassModel) -> void:
 			_equip(_part(KnightArms.new().sword(study)))
 		else:
 			_equip(_part(Armory.new().heavy(heavy)))
+			knight.hammer = heavy=="hammer"
 			knight.inertia = {"hammer":1.0,"axe":0.78,"sword":0.55,"glaive":0.38}.get(heavy,0.75)
 			free_arm = ViewArm.new()
 			free_arm.style = &"barrow_knight"
