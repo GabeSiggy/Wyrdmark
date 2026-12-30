@@ -12,11 +12,56 @@ var errors: Array[float] = []
 var spans: Array[float] = []
 var contact_frame := -1
 var edge_film := false
+var trace := "--contact-trace" in OS.get_cmdline_user_args()
+var previous := PackedVector3Array()
+var struck: EnemyBase
+var observations := 0
+var blocked_samples := 0
+
+
+func _trace(blade: Node3D) -> void:
+	# Undo viewmodel compression around the eye. Sample the shaft centreline
+	# between frames, independently of the reticle and actual combat decision.
+	var lens := p.camera.global_position
+	var space := p.get_world_3d().direct_space_state
+	var tip := 1.17
+	match p.eye_weapon.heavy:
+		"hammer": tip = 1.065
+		"axe": tip = 1.155
+		"sword","glaive": tip = 1.36
+	var points := PackedVector3Array()
+	var gap := INF
+	var obstacle := {}
+	var active := p.model.weapon.since_swing < 0.55
+	for i in 13:
+		var local := Vector3.UP*lerpf(0.16,tip,i/12.0)
+		var point := lens+(blade.to_global(local)-lens)/p.eye_weapon.scale.x
+		points.append(point)
+		if previous.size()!=13 or not active:
+			continue
+		var start := previous[i]
+		if obstacle.is_empty() and not start.is_equal_approx(point):
+			obstacle = space.intersect_ray(PhysicsRayQueryParameters3D.create(start,point,EnemyBase.LAYER_WORLD))
+		if contact_frame>=0 and is_instance_valid(struck):
+			var foot := struck.global_position
+			var pair := Geometry3D.get_closest_points_between_segments(start,point,foot,foot+Vector3.UP*struck.body_height)
+			gap = minf(gap,pair[0].distance_to(pair[1])-struck.body_radius)
+	previous = points
+	if not obstacle.is_empty():
+		blocked_samples += 1
+		if blocked_samples==1:
+			print("SWEEP obstruction tick ",Engine.get_physics_frames()," point ",obstacle.position)
+	if contact_frame>=0 and is_finite(gap):
+		observations += 1
+		var ray := PhysicsRayQueryParameters3D.create(lens,lens-p.camera.global_basis.z*lens.distance_to(struck.center()),EnemyBase.LAYER_WORLD)
+		print("TRACE tick ",contact_frame," sample ",Engine.get_physics_frames()," target ",struck.display_name," gap_m ",snappedf(gap,0.001)," eye_block ",space.intersect_ray(ray).get("position")," sweep_block ",obstacle.get("position"))
 
 
 func _process(_delta: float) -> void:
 	if p != null and p.eye_weapon != null and p.eye_weapon.arm != null:
 		var rig := p.eye_weapon.arm
+		if trace:
+			_trace(rig.socket.get_child(0) as Node3D)
 		if not p.eye_weapon.heavy.is_empty():
 			var support := p.eye_weapon.free_arm
 			var socket := support.bones.find_bone("Socket")
@@ -80,6 +125,7 @@ func run() -> void:
 	var profile: Dictionary = p.basic.CONFIG.get_meta(p.class_id)
 	check(p.first_person and p.eye_weapon.knight != null,"Knight equipped")
 	p.combat.dealt_damage.connect(func(hit: HitInfo, _enemy: EnemyBase):
+		struck = _enemy
 		contact_frame = Engine.get_physics_frames()
 		contacts.append(p.model.weapon.since_swing)
 		poses.append(p.model.current_pose)
@@ -94,6 +140,10 @@ func run() -> void:
 	await wait(0.38)
 	var target := p.targeting.aimed_enemy()
 	check(target != null and target.display_name == "Lone Dummy","walk into reach of lone dummy")
+	var baseline := p.global_position
+	if "--trace-close" in OS.get_cmdline_user_args():
+		p.global_position += (target.global_position-baseline).slide(Vector3.UP).normalized()*0.85
+		await wait(0.2)
 	hold(true)
 	await wait(0.15)
 	check(contacts.is_empty(),"no damage during windup")
@@ -103,6 +153,9 @@ func run() -> void:
 	hold(false)
 	await wait(0.42)
 	check(contacts.size() == 3,"one contact per swing")
+	if "--trace-close" in OS.get_cmdline_user_args():
+		p.global_position = baseline
+		await wait(0.2)
 	check(errors.size() == 3 and errors.max() < 8.0,"blade crosses reticle at damage")
 	check(spans.size() == 3 and spans.min() > 180.0,"blade stays readable through contact")
 	print("Minimum grip space clearance ",clearance," samples ",samples)
@@ -145,6 +198,8 @@ func run() -> void:
 	await wait(0.4)
 	check(contacts.size() == 7,"focus cancellation discards contact")
 	await _edges(target)
+	# Let short-lived hit effects release their scene resources before shutdown.
+	await wait(2.0)
 	print("Knight check failures ",failed)
 	get_tree().quit(1 if failed else 0)
 
@@ -196,4 +251,7 @@ func _edges(target: EnemyBase) -> void:
 	hold(false)
 	await wait(0.67)
 	check(contacts.size() == before+1,"one downhill hit from stair seam")
+	if trace:
+		print("TRACE total ",observations," obstructed frames ",blocked_samples)
+		check(observations==contacts.size(),"one trace per confirmed hit")
 	filming = false
