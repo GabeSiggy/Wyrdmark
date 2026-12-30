@@ -23,6 +23,7 @@ var anchor:=Vector3.ZERO
 var handles:=[]
 var tilt:=Vector3.ZERO
 var locked:=false
+var edit:=preload("manipulator.gd").new()
 var seed_rng:=RandomNumberGenerator.new()
 var samples:=[]
 var plant_boxes:={}
@@ -104,7 +105,7 @@ func change_tool(i:int) -> void:
 	rotations.visible=i<2
 	stack.visible=i==0
 	if i!=0: w.studio.stamp_mode.button_pressed=false
-	hint.text=["Pick a piece. Rotate here or use R. Shift gives 1° steps.","Pick a draft prop, drag a coloured arrow, then Apply. G toggles snap.","Drag on open ground. Streets and work zones stay fixed.","Drag on open ground. Streets and work zones stay fixed.","Drag over a slope to soften it.","Drag to blend a dirt path into grass.","Brush back to the original ground.","Pick a plant, tree or rock, then drag. Strength controls density."][i]
+	hint.text=["Hold F/V for height   •   R turns   •   Click a placed piece for handles","Drag arrows or ring   •   Hold arrows + F/V   •   R turns   •   Enter applies","Drag on open ground. Streets and work zones stay fixed.","Drag on open ground. Streets and work zones stay fixed.","Drag over a slope to soften it.","Drag to blend a dirt path into grass.","Brush back to the original ground.","Pick a plant, tree or rock, then drag. Strength controls density."][i]
 
 func rotate_piece(i:int,direction:int) -> void:
 	if not w.ghost: return
@@ -129,9 +130,10 @@ func check_position() -> void:
 	var issue:String=w.layout.conflict(w.ghost.transform*w.footprint(w.ghost))
 	w.allowed=issue.is_empty()
 	w.Palette.fade(w.ghost,.12 if w.allowed else .76)
-	w.notify("Drag X / Y / Z   •   Apply to save   •   Esc cancels" if w.allowed else issue,w.TEAL if w.allowed else w.RED)
+	w.notify("Drag arrows or gold ring   •   Enter applies   •   Esc cancels" if w.allowed else issue,w.TEAL if w.allowed else w.RED)
 
 func reset() -> void:
+	edit.reset()
 	axis=-1
 	tilt=Vector3.ZERO
 	locked=false
@@ -139,6 +141,7 @@ func reset() -> void:
 
 func tick(dt:float,cursor:Vector2) -> void:
 	brush=null
+	edit.tick(w,dt,cursor)
 	queue_redraw()
 	if w.preview_only or w.studio.capturing or w.looking: return
 	if locked:
@@ -160,8 +163,10 @@ func tick(dt:float,cursor:Vector2) -> void:
 func press(cursor:Vector2) -> void:
 	if locked:
 		var middle:Vector2=w.cam.unproject_position(w.ghost.to_global(w.footprint(w.ghost).get_center()))
+		if edit.grab(w,cursor,middle):return
 		var best:=20.0
 		for i in handles.size():
+			if handles[i].length()<3.:continue
 			var end:Vector2=middle+handles[i].normalized()*84
 			var distance:=cursor.distance_to(Geometry2D.get_closest_point_to_segment(cursor,middle,end))
 			if distance<best:
@@ -251,6 +256,8 @@ func follow_surface() -> void:
 
 func finish(abort:=false) -> void:
 	axis=-1
+	edit.turning=false
+	edit.sliding=false
 	if not drawing: return
 	drawing=false
 	if changed:
@@ -269,6 +276,7 @@ func finish(abort:=false) -> void:
 
 func _draw() -> void:
 	if w==null or w.preview_only or w.studio.capturing: return
+	edit.draw(self,w)
 	if locked and w.ghost:
 		var center:Vector3=w.ghost.to_global(w.footprint(w.ghost).get_center())
 		if w.cam.is_position_behind(center): return
@@ -278,12 +286,16 @@ func _draw() -> void:
 			for dir:Vector3 in AXES:
 				handles.append(w.cam.unproject_position(center+dir)-middle)
 		for i in handles.size():
+			if handles[i].length()<3.:continue
 			var v:Vector2=handles[i].normalized()
 			var end:=middle+v*84
 			var side:=v.orthogonal()*7
 			draw_line(middle,end,COLORS[i],4,true)
 			draw_colored_polygon(PackedVector2Array([end+v*10,end-v*6+side,end-v*6-side]),COLORS[i])
 			draw_string(ThemeDB.fallback_font,end+v*18,["X","Y","Z"][i],HORIZONTAL_ALIGNMENT_LEFT,-1,17,COLORS[i])
+		draw_circle(middle,13.,Color("112a32"))
+		draw_arc(middle,13.,0,TAU,32,w.TEAL,2.,true)
+		draw_string(ThemeDB.fallback_font,middle+Vector2(-8,4),"XZ",HORIZONTAL_ALIGNMENT_LEFT,-1,12,w.TEAL)
 	if brush!=null:
 		var line:=PackedVector2Array()
 		for i in 65:

@@ -74,7 +74,7 @@ A local, offline set-dressing tool for Godot 4.8. This checkout has its own view
 1. Double-click **Launch Hawmoor Workshop.cmd** at the top of the dedicated checkout. Keep just one window open.
 2. Hold the right mouse button over the world and move the mouse to look. Fly with WASD. Use Space or E to rise and Q to descend. Shift speeds you up. Hold Alt for precise movement. Home returns to the square.
 3. Search for **barrel**. Click its thumbnail, then move the mouse over open ground. A ghost follows your pointer. Left-click to place one. Click again for another, or press Esc to finish.
-4. With nothing in hand, click a placed prop to pick it up. Press R to turn it, then click the new location. Esc cancels without changing the saved position.
+4. Hover a placed prop for a gold box and name. Alt + wheel cycles overlapping bounds. Click for the in-place controls, drag the XZ centre pad or an axis arrow and spin the gold ring. Enter or Apply confirms, Esc cancels. M switches to the old cursor-following move.
 5. Type a short label such as **Market Row** below **Save copy**, press Enter, then **Open folder**. Keep the timestamped copy whose name appears at the top of the screen. Tell the art team its filename and where to look. A screenshot from the intended play angle helps.
 
 ![Workshop with a test barrel](start.jpg)
@@ -102,11 +102,13 @@ For small objects, slow down with Alt and toggle G for finer positioning. Try a 
 | Fly vertically | Space or E up, Q down |
 | Return to square or view the gates | Home / T |
 | Leave the search box | Enter or Esc |
-| Select, place or confirm | Left-click |
+| Select or place | Left-click |
+| Confirm handles or switch to cursor placement | Enter or Apply, M to switch |
+| Nudge or hold along world X and Z | Left/right and up/down arrows while selected |
 | Cancel a held piece or leave preview | Esc |
-| Turn 15 degrees | R, or Shift+R for reverse |
+| Turn around X, Y or Z | Hold X, Y or Z. R also turns Y. Shift reverses. Alt gives fine control |
 | Scale a held piece | Mouse wheel over the world |
-| Raise or lower the piece by 10 cm | F / V |
+| Raise or lower | F / V. Tap for 10 cm, hold to accelerate, Alt for 1 cm taps |
 | Toggle 50 cm horizontal grid | G |
 | Copy an existing piece | Pick it up, press C, click to place |
 | Remove your own piece | Pick it up, press Delete |

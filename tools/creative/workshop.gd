@@ -472,10 +472,12 @@ func redraw() -> void:
 	status.text = "%d props    •    %s" % [actors.size(),"Unsaved" if dirty else "Local draft"]
 
 func cancel() -> void:
+	depth_index=0
 	forge.clear()
 	land_tools.finish(true)
 	land_tools.reset()
 	studio.clear_extras()
+	if land_tools.mode.selected==0:land_tools.hint.text="Hold F/V for height   •   R turns   •   Click a placed piece for handles"
 	if ghost:
 		ghost.queue_free()
 		ghost = null
@@ -521,7 +523,16 @@ func aim() -> void:
 	if asset in Palette.GROUPS["Wall hangings"] and land_tools.mode.selected==0 and not studio.stamp_mode.button_pressed:
 		var mount:Variant=Palette.Dressings.mount(self,cam.global_position,ray,point)
 		if mount is Transform3D:
-			ghost.global_transform=mount
+			var local_basis:=land_tools.basis()
+			var orient:Basis=mount.basis.orthonormalized()
+			var box:=footprint(ghost)
+			var back:=box.get_center()
+			back.z=box.position.z
+			var hit:Vector3=mount*back
+			var turned:=Transform3D(local_basis,Vector3.ZERO)*box
+			var contact:=turned.get_center()
+			contact.z=turned.position.z
+			ghost.global_transform=Transform3D(orient*local_basis,hit-orient*contact+Vector3.UP*lift)
 			var issue:=layout.conflict(ghost.transform*footprint(ghost))
 			allowed=issue.is_empty()
 			ghost.show()
@@ -636,22 +647,34 @@ func _process(dt: float) -> void:
 	land_tools.tick(dt,get_viewport().get_mouse_position())
 	aim()
 	studio.update_view(ghost,preview_only)
-	info.text = "%s  •  %s\nScale %.2f   Height %.2f m" % [asset if ghost else "Select mode","0.5 m" if snap else "Free",size_factor,lift]
+	info.text = "%s  •  %s\nScale %.2f   Height %.2f m" % [asset if ghost else "Select mode","0.5 m" if snap else "Free",size_factor,ghost.position.y if ghost and land_tools.locked else lift]
 
-func hit_index() -> int:
-	var origin := cam.global_position
-	var ray := cam.project_ray_normal(test_cursor if dressing_test else get_viewport().get_mouse_position())
-	var nearest := INF
-	var idx := -1
+var hit_cursor:=Vector2.INF
+var depth_index:=0
+var hit_count:=0
+var hit_camera:=Transform3D.IDENTITY
+
+func hit_index(cycle:=0) -> int:
+	var cursor:=test_cursor if dressing_test else get_viewport().get_mouse_position()
+	if cursor.distance_to(hit_cursor)>4. or not hit_camera.is_equal_approx(cam.global_transform):
+		depth_index=0
+		hit_camera=cam.global_transform
+		hit_cursor=cursor
+	var origin:=cam.global_position
+	var ray:=cam.project_ray_normal(cursor)
+	var hits:=[]
 	for i in actors.size():
-		var obj := actors[i]
-		var hit: Variant = footprint(obj).intersects_ray(obj.to_local(origin),obj.global_basis.inverse()*ray)
-		if hit != null:
-			var distance := origin.distance_to(obj.to_global(hit))
-			if distance<nearest:
-				idx = i
-				nearest = distance
-	return idx
+		var obj:=actors[i]
+		if not obj.visible:continue
+		var hit:Variant=footprint(obj).intersects_ray(obj.to_local(origin),obj.global_basis.inverse()*ray)
+		if hit!=null:hits.append([origin.distance_squared_to(obj.to_global(hit)),i])
+	hit_count=hits.size()
+	if hits.is_empty():
+		depth_index=0
+		return -1
+	hits.sort_custom(func(a,b):return a[0]<b[0])
+	depth_index=posmod(depth_index+cycle,hits.size())
+	return hits[depth_index][1]
 
 func pick() -> void:
 	var idx:=hit_index()
@@ -665,8 +688,9 @@ func pick() -> void:
 	land_tools.tilt=selected.basis.get_euler()
 	var box:=selected.transform*footprint(selected)
 	lift=box.position.y-ground.height(box.get_center().x,box.get_center().z)
-	if land_tools.mode.selected==1:
+	if land_tools.mode.selected<=1:
 		land_tools.locked=true
+		land_tools.hint.text="Arrows + F/V move   •   X Y Z turn   •   M follows cursor   •   Alt fine"
 		ghost.transform=selected.transform
 		ghost.show()
 		land_tools.check_position()
@@ -780,6 +804,7 @@ func release_mouse() -> void:
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_WM_WINDOW_FOCUS_OUT,NOTIFICATION_WM_CLOSE_REQUEST] and is_node_ready():
 		land_tools.finish()
+		land_tools.edit.reset()
 	if what==NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		if forge.walking: forge.walk()
 		release_mouse()
@@ -865,6 +890,9 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		toggle_overlook()
 		return
+	if event is InputEventKey and land_tools.edit.key(self,event):
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo and forge.key_input(event):
 		get_viewport().set_input_as_handled()
 		return
@@ -899,9 +927,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 		if looking or preview_only:
 			return
+		if not ghost and event.alt_pressed and land_tools.mode.selected<2 and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+			hit_index(1 if event.button_index==MOUSE_BUTTON_WHEEL_DOWN else -1)
+			return
 		if forge.click(event): return
 		if event.button_index==MOUSE_BUTTON_LEFT:
-			if land_tools.mode.selected!=0:
+			if land_tools.locked or land_tools.mode.selected!=0:
 				land_tools.press(event.position)
 			elif ghost:
 				commit_edit()
@@ -944,15 +975,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_T:
 			cam.position=Vector3(1,12,-7)
 			cam.look_at(Vector3(1,1,-27))
-		KEY_R:
-			spin+=deg_to_rad(-15 if event.shift_pressed else 15)
-			if land_tools.locked: ghost.basis=land_tools.basis()
-		KEY_F: lift=minf(20,lift+.1)
-		KEY_V: lift=maxf(-2,lift-.1)
 		KEY_G: snap=not snap
 		KEY_DELETE: commit_edit(true)
 		KEY_C:
-			if moving>=0 and not land_tools.locked:
+			if moving>=0:
+				if land_tools.locked:
+					land_tools.locked=false
+					land_tools.mode.select(0)
+					land_tools.stack.show()
 				actors[moving].show()
 				moving=-1
 		KEY_Z:

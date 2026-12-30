@@ -14,6 +14,9 @@ func run(w) -> void:
 	if not "/checks/" in w.folder:
 		get_tree().quit(2)
 		return
+	if "--handle-photo" in OS.get_cmdline_user_args():
+		await preload("handle_check.gd").photo(w)
+		return
 	check(w.forge.world==4 and w.actors.size()==99 and w.folder.ends_with("/dressings/"),"Independent gallery")
 	var gallery:=[]
 	for i in w.actors.size():
@@ -101,5 +104,6 @@ func run(w) -> void:
 	w.choose("Oak barrel")
 	w.aim()
 	check(w.allowed and w.ghost.visible,"Ground barrel")
+	preload("handle_check.gd").run(w,self)
 	print("FD2 FD3 errors ",failures)
 	get_tree().quit(1 if failures else 0)
