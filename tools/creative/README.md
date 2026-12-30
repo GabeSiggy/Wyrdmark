@@ -206,3 +206,11 @@ In Glassmere build mode, put down any held prop, close the library and press **F
 Changes last only for this visit. The gallery is a camera study, with no gameplay collision or editable layout pieces. The controls do not affect F5 or the separate F7 trials.
 
 [Side-by-side film](overlook-media/comparison.mp4) · [Measurements](../../docs/handover/active/glassmere-overlook.md)
+
+## Prop Gallery
+
+Run **Launch Glassmere Forge.cmd**, then use the map menu at the top right to choose **Prop Gallery**. The four displays are a quay, a study, a burial niche and a locked room. Walk with F5 or middle-click a piece to sample it. Every piece can be moved separately. The gallery gets a separate draft and a Starter copy on first use. Restoring that copy replaces the current gallery layout, so save a copy first if you want to keep your changes.
+
+On any map, choose **Ground clutter** or **Wall hangings** in the library. Search for barrel, skeleton, book, keys or another name. With normal placement and scatter off, point at the broad face of a Wall or Low wall. The hanging turns to face you and stays under the top cap. Use the wheel to shrink a large item to fit. Click to hang. For other surfaces use the ordinary placement and adjustment tools. Move the wall and hanging together with group selection if you want both to travel. Decorations are passable. The candles do not add lights.
+
+Use this branch or a newer compatible editor for drafts containing these new keys. Older editors do not know the keys.

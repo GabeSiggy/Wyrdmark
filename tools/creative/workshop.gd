@@ -79,7 +79,8 @@ var practice: Practice
 var combat_test := "--verify-combat" in OS.get_cmdline_user_args()
 var crossing_check := "--verify-crossings" in OS.get_cmdline_user_args()
 var widow_check := "--check-widow" in OS.get_cmdline_user_args()
-var testing := combat_test or widow_check or crossing_check or overlook_check or "--verify-builder" in OS.get_cmdline_user_args() or forge_test
+var dressing_test := "--verify-dressings" in OS.get_cmdline_user_args()
+var testing := dressing_test or combat_test or widow_check or crossing_check or overlook_check or "--verify-builder" in OS.get_cmdline_user_args() or forge_test
 var test_cursor:=Vector2(990,530)
 var preview_only := false
 var area_version := ""
@@ -91,7 +92,7 @@ var copy_name := LineEdit.new()
 func _ready() -> void:
 	get_tree().auto_accept_quit = false
 	print("Workshop home ",OS.get_user_data_dir())
-	if not SaveFile.is_test_run() or (not combat_test and ProjectSettings.get_setting("application/config/name") != "WyrdmarkWorkshop"):
+	if not SaveFile.is_test_run() or (not dressing_test and not combat_test and ProjectSettings.get_setting("application/config/name") != "WyrdmarkWorkshop"):
 		push_error("Use the dedicated Workshop launcher and profile.")
 		get_tree().quit(2)
 		return
@@ -163,8 +164,11 @@ func _ready() -> void:
 		if not layout.load_items(autosave,library):
 			autosave = folder+"copy_recovered_"+stamp()+".cfg"
 			notify("Couldn't load current draft. Saving separately.",RED)
-	elif forge.world in [1,2]:
-		preload("starter.gd").new().seed(self,forge.world==1)
+	elif forge.world in [1,2,4]:
+		if forge.world==4:
+			preload("prop_gallery.gd").seed_draft(self)
+		else:
+			preload("starter.gd").new().seed(self,forge.world==1)
 		if not layout.write(autosave): dirty=true
 		if not FileAccess.file_exists(folder+"copy_Starter.cfg"):
 			layout.write(folder+"copy_Starter.cfg")
@@ -187,9 +191,15 @@ func _ready() -> void:
 		notify("F6  Glassmere overlook    F4  Leaves    F12  Widow trial", GOLD)
 		category.select(category.item_count-2)
 		populate("")
+	elif forge.world==4:
+		notify("Prop Gallery   /   Middle click to sample   /   F5 walk   /   Home reset view",TEAL)
 	elif forge.world == 0:
 		notify("F1  Glassmere trail    F2  Whale pass    F3  Wispmire jetty", GOLD)
-	if combat_test:
+	if dressing_test:
+		var runner := preload("dressing_check.gd").new()
+		add_child(runner)
+		runner.run.call_deferred(self)
+	elif combat_test:
 		var check := preload("combat_check.gd").new()
 		add_child(check)
 		check.run.call_deferred(self)
@@ -427,7 +437,7 @@ func notify(text: String, color: Color) -> void:
 
 func spawn(key: String, parent: Node) -> MeshInstance3D:
 	var obj: MeshInstance3D
-	if groups[key] in ["Trees","Plants","Stones"] or key.contains(" / ") or key in ["Leaf drift","Still leaves","Crown pier","Thorn arch"]:
+	if groups[key] in ["Trees","Plants","Stones","Ground clutter","Wall hangings"] or key.contains(" / ") or key in ["Leaf drift","Still leaves","Crown pier","Thorn arch"]:
 		if not prototypes.has(key):
 			prototypes[key]=Palette.build(key,depot)
 		obj=prototypes[key].duplicate() as MeshInstance3D
@@ -508,6 +518,19 @@ func aim() -> void:
 		return
 	var ray:=cam.project_ray_normal(cursor)
 	var point: Variant = ground.trace(cam.global_position,ray)
+	if asset in Palette.Dressings.WALL and land_tools.mode.selected==0 and not studio.stamp_mode.button_pressed:
+		var mount:Variant=Palette.Dressings.mount(self,cam.global_position,ray,point)
+		if mount is Transform3D:
+			ghost.global_transform=mount
+			var issue:=layout.conflict(ghost.transform*footprint(ghost))
+			allowed=issue.is_empty()
+			ghost.show()
+			Palette.fade(ghost,.22 if allowed else .78)
+			notify("Click to hang   /   Esc to cancel" if allowed else "Blocked   /   "+issue, TEAL if allowed else RED)
+			return
+		if mount is bool:
+			notify("Too large for this wall. Reduce the size.",GOLD)
+			return
 	var top:Variant=null
 	if land_tools.stack.button_pressed and not studio.stamp_mode.button_pressed:
 		for obj in actors:
@@ -617,7 +640,7 @@ func _process(dt: float) -> void:
 
 func hit_index() -> int:
 	var origin := cam.global_position
-	var ray := cam.project_ray_normal(get_viewport().get_mouse_position())
+	var ray := cam.project_ray_normal(test_cursor if dressing_test else get_viewport().get_mouse_position())
 	var nearest := INF
 	var idx := -1
 	for i in actors.size():

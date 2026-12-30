@@ -6,6 +6,7 @@ const WINE := Color("933929")
 const LEAF := Color("51613b")
 const O := Vector3.ZERO
 const FX := ["Fireflies","Ghost lights","Embers","Smoke","Low mist","Rain","Amber light","Cold light"]
+const Dressings = preload("dressings.gd")
 const GROUPS := {
 	"Buildings": [
 		"Round house",
@@ -79,6 +80,8 @@ const GROUPS := {
 		"Pillar",
 		"Oath post"
 	],
+	"Ground clutter": Dressings.GROUND,
+	"Wall hangings": Dressings.WALL,
 	"Light & fire": [
 		"Camp fire",
 		"Brazier",
@@ -89,6 +92,8 @@ const GROUPS := {
 }
 
 static func build(key: String, parent: Node) -> MeshInstance3D:
+	if key in Dressings.GROUND or key in Dressings.WALL:
+		return Dressings.build(key,parent)
 	if key in preload("kit.gd").keys():
 		return preload("kit.gd").build(key,parent)
 	if key in FX:
