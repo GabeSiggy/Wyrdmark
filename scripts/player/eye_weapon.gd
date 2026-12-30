@@ -57,6 +57,10 @@ func setup(rig: ClassModel) -> void:
 		free_arm.equip(_part(Armory.new().pistol()))
 		(rig.host as Player).combat.ability_used.connect(_on_use)
 		return
+	if study and rig.host is Player and (rig.host as Player).class_id in [&"ogham_seer",&"grief_binder"]:
+		staff = true
+		_equip(_part(Armory.new().relic((rig.host as Player).class_id == &"grief_binder")))
+		return
 	var tool := _part(item.mesh)
 	tool.material_override = item.material_override
 	for i in item.mesh.get_surface_count():

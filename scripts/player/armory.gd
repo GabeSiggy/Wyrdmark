@@ -147,3 +147,54 @@ func staff() -> ArrayMesh:
 		s.ball(Vector3.ONE*0.006,center+axis*0.105,Color.WHITE)
 		s.layer = Sculpt.Layer.SOLID
 	return s.mesh(0.12)
+
+
+func relic(binder: bool) -> ArrayMesh:
+	var bark := Color(0.27,0.15,0.072,2+Sculpt.Stuff.BARK)
+	var red := Color(0.47,0.032,0.046,2+Sculpt.Stuff.CLOTH)
+	var leaf := Color(0.16,0.33,0.066,2+Sculpt.Stuff.CLOTH)
+	var crown := Vector3.UP*0.69
+	s.cyl(0.017,0.024,1.14,Vector3.DOWN*0.66,IRON if binder else bark,16)
+	_wrap(-0.13,0.13)
+	for i in 3:
+		var strand := []
+		for j in 48:
+			var a := TAU*(i/3.0+j/34.0)
+			strand.append(Vector3(0.023*cos(a),0.14+j*0.007,0.023*sin(a)))
+		s.tube(strand,0.006,0.011,red if binder else WOOD,7)
+	for y: float in [0.144,0.427,0.45,0.467]:
+		s.cyl(0.035,0.035,0.011,Vector3.UP*y,BRASS,16)
+	for side: float in [-1,1]:
+		var bow := []
+		for j in 33:
+			var t := j/32.0
+			var width := 0.154*sin(t*PI)
+			bow.append(Vector3(side*width,0.46+t*0.41,0.024*sin(TAU*t)))
+		s.tube(bow,0.026,0.01,IRON if binder else bark,10)
+		for k in [8,13,18,23]:
+			var at: Vector3 = bow[k]
+			if binder:
+				s.ball(Vector3.ONE*0.019,at,BRASS,0,2)
+				s.tube([at,at+Vector3(side*0.044,0.048,0)],0.013,0.001,BRASS,8)
+			else:
+				s.tube([at,at+Vector3(side*0.067,0.042,0.025)],0.008,0.002,WOOD,7)
+				s.ball(Vector3(0.022,0.056,0.009),at+Vector3(side*0.058,0.044,0.025),leaf,0.08,1,Vector3(10,k*3,-side*55))
+				for m in 3:
+					s.ball(Vector3.ONE*0.012,at+Vector3(side*(0.033+m*0.012),0.016*m,0.043),red)
+	if binder:
+		s.tube([Vector3.UP*0.87,Vector3.UP*0.731],0.007,0.007,red,9)
+		s.ball(Vector3.ONE*0.023,Vector3.UP*0.748,BRASS)
+		s.cyl(0.087,0.061,0.04,Vector3.UP*0.58,BRASS,22)
+		s.cyl(0.061,0.049,0.09,Vector3.UP*0.62,IRON,22)
+		s.ball(Vector3(0.05,0.035,0.05),Vector3.UP*0.71,BRASS)
+		for i in 14:
+			s.ball(Vector3.ONE*0.008,Vector3.UP*0.65+Vector3.RIGHT.rotated(Vector3.UP,i*TAU/14.0)*0.057,BRASS)
+		s.layer = Sculpt.Layer.GLOW
+		s.ball(Vector3.ONE*0.022,Vector3.UP*0.561,Color(0.98,0.2,0.32))
+	else:
+		for i in 3:
+			var r := Vector3.RIGHT.rotated(Vector3.UP,i*TAU/3.0)
+			s.tube([Vector3.UP*0.475,crown+r*0.068-Vector3.UP*0.045,crown+r*0.061+Vector3.UP*0.022],0.019,0.002,BRASS,9)
+		s.layer = Sculpt.Layer.GLOW
+		s.ball(Vector3(0.046,0.074,0.046),crown,Color(0.66,0.84,0.16),0.05,2)
+	return s.mesh(0.09,0.85)

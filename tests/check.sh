@@ -81,6 +81,8 @@ heavy-sword|$YARD|--autotest=knight_contact --class=barrow_knight --first-person
 heavy-glaive|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --heavy=glaive
 armory-storm|$YARD|--autotest=storm_cast --class=stormcaller --first-person --armory
 armory-captain|$YARD|--autotest=captain --class=wreck_captain --first-person --armory
+armory-seer|$YARD|--autotest=action --class=ogham_seer --first-person --armory
+armory-binder|$YARD|--autotest=action --class=grief_binder --first-person --armory
 keeper-lab|res://scenes/salt_court_trial.tscn|--autotest=keeper_lab --first-person --room=senan --lockkeeper --channel-keeper --class=barrow_knight
 keeper-counter|res://scenes/salt_court_trial.tscn|--autotest=keeper_counter --first-person --room=senan --lockkeeper --channel-keeper --class=barrow_knight --knight-contact
 keeper-low|res://scenes/salt_court_trial.tscn|--autotest=keeper_counter --first-person --room=senan --lockkeeper --channel-keeper --class=barrow_knight --knight-contact --low-aim
