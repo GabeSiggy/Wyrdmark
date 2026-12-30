@@ -1,4 +1,12 @@
-# Days 4–5 • FP6 • REVIEW
+# Days 4–5 • FP7 • REVIEW
+
+## FP7 • PR #144
+
+Gabe requested natural first-person head movement. See specs/first-person-view/gait.md. Code 6c9f1eb2b5d88807952a40baaea8bf6e38f53e2e on chatgpt/grip-cast stacked on #142. Saved Camera sliders default to 65% bob/landing and 55% sway. Set both to zero to disable. The Knight now shares the footstep rhythm. No changes to movement speed, attack timers or third-person motion.
+
+Godot 4.8 passed eye-view, eye-start, settings, eye-gait, knight-contact, eye-route-first, eye-route-third, eye-action-knight, eye-action-storm, storm-sight and storm-cast. Reran settings, eye-gait and eye-route-first after adding independent slider and perspective checks. Fixed 60 FPS Forward+ yard capture with --autotest=eye_gait --class=stormcaller --first-person --gait-film measured maximum 7.89 mm displacement, 0.326 degrees roll and minimum forward dot 1.0 in the natural run. Local Director Review has FP7-Motion.mp4 and FP7-compare.mp4 with motion on the right.
+
+Next judge comfort at normal speed and check tight cover edges, where the small change in eye origin may affect visibility. Steam and CI pending. No merge or party ZIP replacement.
 
 ## FP6 • PR #144
 
