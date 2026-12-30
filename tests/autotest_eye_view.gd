@@ -10,6 +10,11 @@ func check(ok: bool, what: String) -> void:
 
 
 func shot(id: String) -> void:
+	if "--glove-photos" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		var who: StringName = get_tree().current_scene.player.class_id
+		get_viewport().get_texture().get_image().save_png("res://.godot/%s-%s.png" % [who,id])
+		return
 	if not OS.get_cmdline_user_args().has("--eye-photos") or DisplayServer.get_name() == "headless":
 		return
 	await RenderingServer.frame_post_draw
@@ -64,10 +69,16 @@ func _ready() -> void:
 	await get_tree().create_timer(0.2).timeout
 	check(is_equal_approx(cam.fov, 75.0), "separate first-person FOV")
 	var arm := p.eye_weapon.arm
+	check(arm != null, "articulated glove on every class")
 	if arm:
 		check(arm.socket.get_child_count() == 1 and arm.digits.size() == 15, "weapon on articulated glove")
-	else:
-		check(p.eye_weapon.grip.get_child_count() >= 2, "weapon and glove")
+		var expected := {&"barrow_knight":"view", &"stormcaller":"storm", &"ogham_seer":"seer",
+			&"wreck_captain":"captain", &"grief_binder":"binder"}
+		check(arm.get_child(0).scene_file_path == "res://assets/models/%s_arm.glb" % expected[p.class_id], "class glove")
+		check(arm.socket.global_position.distance_to(p.eye_weapon.grip.global_position) < 0.001, "socket stays on grip")
+		check(arm.wrist.distance_to(Vector3(.104,0,0)) < 0.0001 and not arm.digits.has(-1), "original hand rig")
+		if p.eye_weapon.storm:
+			check(p.eye_weapon.free_arm.style == arm.style, "casting hand matches")
 	await shot("after")
 	var profile: Dictionary = p.basic.CONFIG.get_meta(p.class_id)
 	p.model.play_action(profile.moves[0])

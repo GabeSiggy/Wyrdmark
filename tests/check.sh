@@ -63,6 +63,9 @@ balance-knight|$YARD|--autotest=balance_knight --class=barrow_knight
 spenders-seer|$YARD|--autotest=spenders --class=ogham_seer
 controls|$YARD|--autotest=controls
 eye-view|$YARD|--autotest=eye_view --class=barrow_knight
+eye-seer|$YARD|--autotest=eye_view --class=ogham_seer
+eye-captain|$YARD|--autotest=eye_view --class=wreck_captain
+eye-binder|$YARD|--autotest=eye_view --class=grief_binder
 eye-route-first|$YARD|--autotest=eye_route --class=barrow_knight --first-person
 eye-route-third|$YARD|--autotest=eye_route --class=barrow_knight
 eye-route-input|$YARD|--autotest=route_input_check --drive --first-person --class=barrow_knight
