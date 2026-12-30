@@ -20,6 +20,20 @@ func run() -> void:
 	p.global_position = Vector3(-22,0.05,0)
 	p.camera_yaw = 0
 	p.camera_pitch = -0.055
+	var wight: Enemy
+	if "--relic-wight" in OS.get_cmdline_user_args():
+		# Hold the actor stationary but let its real rig play the attack.
+		wight = Enemy.from_data(preload("res://data/enemies/barrow_wight.tres"))
+		wight.position = Vector3(-22,0,-4)
+		get_tree().current_scene.add_child(wight)
+		wight.set_process(false)
+		wight.set_physics_process(false)
+		wight.face_toward(p.global_position)
+		p.camera_pitch = -0.12
+	if "--relic-close" in OS.get_cmdline_user_args():
+		p.global_position = Vector3(-24,0.05,-7)
+		p.camera_yaw = atan2(-2.0,3.0)
+		p.camera_pitch = -0.14
 	await wait(0.5)
 	filming = "--blade-film" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless"
 	if filming:
@@ -31,16 +45,47 @@ func run() -> void:
 	var crown := Vector3.UP*0.72
 	var before := p.camera.unproject_position(grip.to_global(crown))
 	if p.class_id in [&"ogham_seer",&"grief_binder"]:
+		var dummy := p.targeting.aimed_enemy()
+		if dummy==null or dummy.model==null:
+			check(false,"relic practice target in sight")
+			get_tree().quit(1)
+			return
+		var planted := dummy.global_position
+		var upright := dummy.model.basis
+		if wight:
+			check(dummy==wight,"aimed at the wight")
+			wight.model.melee_swing()
 		hold(true)
-		await wait(0.14)
+		await wait(0.08)
+		if wight:
+			var rig := wight.model as RiggedTrashModel
+			check(rig.current_pose==&"swing" and rig.player.current_animation_position>0.04,"wight attack advances through impact")
+		var lean := dummy.model.global_basis.y.normalized()
+		check(lean.dot(p.global_position.direction_to(planted).slide(Vector3.UP))>0.025,"target leans away from caster")
+		check(dummy.model.is_processing() and dummy.global_position==planted,"reaction keeps actor planted and processing")
+		await wait(0.06)
 		check(grip.position.y>rest.y+0.12,"relic rises during ranged attack")
 		check(before.distance_to(p.camera.unproject_position(grip.to_global(crown)))>get_viewport().get_visible_rect().size.y*0.08,"relic crown moves with hand")
 		await wait(1.48)
 		hold(false)
 		check(p.basic.beats==3,"three ranged attacks")
+		if filming:
+			check(p.eye_weapon.arcs.visible,"third hit leaves a short visual trail")
 		await wait(0.85)
+		check(dummy.model.basis.is_equal_approx(upright),"successive hits settle without drift")
+		if filming:
+			check(not p.eye_weapon.arcs.visible and p.eye_weapon.arcs.lines.get_surface_count()==0,"relic trail cleanup")
 		check(grip.position.is_equal_approx(rest),"relic settles after release")
 		filming = false
+		# A second hit can arrive while the first is still on its way out.
+		dummy.model.lean_from_hit(Vector3.RIGHT,true,0.06)
+		await wait(0.05)
+		check(dummy.model.global_basis.y.x>0.025,"rightward reaction")
+		dummy.model.lean_from_hit(Vector3.LEFT,false,0.06)
+		await wait(0.09)
+		check(dummy.model.global_basis.y.x< -0.025,"overlapping reaction changes direction")
+		await wait(0.35)
+		check(dummy.model.basis.is_equal_approx(upright) and dummy.global_position==planted,"interrupted lean restores pose")
 		print("Relic failures ",failed)
 		get_tree().quit(1 if failed else 0)
 		return

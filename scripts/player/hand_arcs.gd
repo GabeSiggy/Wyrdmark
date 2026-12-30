@@ -70,33 +70,71 @@ func _residue(eye: Vector3) -> void:
 		HitLook._strip(lines,PackedVector3Array([tip,tail]),eye,width,0.08,ICE)
 
 
+func _briar_leaves(age: float) -> void:
+	# Keep each leaf at the contact, even if the player turns away.
+	var right := Vector3.UP.cross(impact_axis).normalized()
+	var origin := target+impact_axis*0.42
+	for i in 11:
+		var a := i*2.4
+		var outward := right*cos(a)+Vector3.UP*(sin(a)+0.45)
+		var t := age*(1.0+0.11*(i%3))
+		var center := origin+outward*(1.0-exp(-5.0*t))*0.90-Vector3.UP*3.6*t*t
+		var twist := a+t*9.0
+		var size := 0.18*(1.0-smoothstep(0.21,0.46,t))
+		if size<=0.0:
+			continue
+		var tip := (right*cos(twist)+Vector3.UP*sin(twist))*size
+		var edge := (Vector3.UP*cos(twist)-right*sin(twist))*size*0.52*cos(t*13.0+a)
+		for sign_x in [-1,1]:
+			lines.surface_set_color(Color(0.68,1.12,0.12) if sign_x==1 else Color(0.025,0.12,0.016))
+			lines.surface_add_vertex(center-tip)
+			lines.surface_add_vertex(center+edge*float(sign_x))
+			lines.surface_set_color(Color(0.93,1.0,0.41))
+			lines.surface_add_vertex(center+tip)
+
+
 func draw_relic(grip: Node3D, eye: Vector3, binder: bool, delta: float) -> void:
-	if remaining<=0:
+	var duration := 0.39 if binder else 0.46
+	if impact_age>=duration:
 		if visible:
 			hide()
 			lines.clear_surfaces()
 		return
 	show()
-	var phase := 1.0-remaining/0.18
+	var phase := impact_age/duration
 	var origin := grip.to_global(Vector3.UP*0.69)
 	var span := target-origin
 	var lateral := span.normalized().cross(Vector3.UP)
-	var tint := Color(0.72,0.32,0.82) if binder else Color(0.62,0.91,0.28)
+	var tint := Color(0.64,0.19,0.86) if binder else Color(0.62,0.91,0.28)
 	lines.clear_surfaces()
 	lines.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 	# The hit already resolved. Draw the full connection, then reel in the
 	# Binder thread or let the Seer's trailing end flick away from the crown.
-	var fade := smoothstep(0.25,1.0,phase)
+	var fade := smoothstep(0.18,1.0,phase) if binder else smoothstep(0.08,0.44,phase)
 	for strand in [-1.0,1.0]:
+		if fade>=1.0:
+			break
 		var points := PackedVector3Array()
 		for i in 21:
 			var t := i/20.0
 			t = t*(1.0-fade) if binder else lerpf(fade,1.0,t)
-			var bow := sin(PI*t)*minf(0.16,span.length()*0.035)
-			var wave := sin(4.0*PI*t+phase*5.0) if binder else 0.5
-			points.append(origin+span*t+bow*(Vector3.UP+lateral*wave*float(strand)))
-		HitLook._strip(lines,points,eye,0.009*(1.0-fade),0.65,tint)
+			var bow := sin(PI*t)*minf(0.30,span.length()*0.045)
+			var twist := 4.0*PI*t+phase*6.0
+			var curl := Vector3.UP*cos(twist)+lateral*sin(twist)
+			var drift := (curl*float(strand)-Vector3.UP*0.52) if binder else (Vector3.UP+curl*float(strand)*0.36)
+			points.append(origin+span*t+bow*drift)
+		HitLook._strip(lines,points,eye,0.014*(1.0-fade),0.65,tint)
+		if binder:
+			# The bright knot returns to the moving focus after the thread connects.
+			HitLook._strip(lines,points.slice(17),eye,0.034*(1.0-fade),0.28,Color(0.95,0.48,1.2))
+		else:
+			for j in [8,12,16]:
+				var thorn := points[j]+(lateral*float(strand)+Vector3.UP*0.6)*0.14*(1.0-fade)
+				HitLook._strip(lines,PackedVector3Array([points[j],thorn]),eye,0.023*(1.0-fade),0.03,tint)
+	if not binder:
+		_briar_leaves(impact_age)
 	lines.surface_end()
+	impact_age += delta
 	remaining = maxf(0.0,remaining-delta)
 
 

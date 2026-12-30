@@ -33,6 +33,8 @@ var _walk: float = 0.0
 var _root_y: float = 0.0
 var current_pose: StringName = &"rest"
 var _hit_base_scale: Vector3 = Vector3.ZERO
+var _lean_tween: Tween
+var _lean_rest := Basis.IDENTITY
 
 
 static func mat(color: Color, glow: float = 0.0, roughness: float = 0.85) -> StandardMaterial3D:
@@ -222,6 +224,28 @@ func fall_down() -> float:
 ## Undo fall_down().
 func get_up() -> void:
 	pass
+
+
+## Rotate only the visual model about its feet. Keep the actor, attack clock
+## and animated joints independent, including during successive hits.
+func lean_from_hit(direction: Vector3, big: bool, strength: float) -> void:
+	if not is_inside_tree() or strength<=0.0:
+		return
+	var axis := Vector3.UP.cross(direction)
+	if axis.length_squared()<0.0001:
+		return
+	var local_axis := (get_parent_node_3d().global_basis.inverse()*axis).normalized()
+	if _lean_tween and _lean_tween.is_valid():
+		_lean_tween.kill()
+	else:
+		_lean_rest = basis
+	var angle := minf(0.14,strength*(1.95 if big else 1.20))
+	var away := _lean_rest.rotated(local_axis,angle)
+	var rebound := _lean_rest.rotated(local_axis,-angle*0.20)
+	_lean_tween = create_tween().set_trans(Tween.TRANS_SINE)
+	_lean_tween.tween_property(self,"basis",away,0.068).set_ease(Tween.EASE_OUT)
+	_lean_tween.tween_property(self,"basis",rebound,0.14).set_ease(Tween.EASE_IN_OUT)
+	_lean_tween.tween_property(self,"basis",_lean_rest,0.115).set_ease(Tween.EASE_IN_OUT)
 
 
 ## Hit reaction (game feel spec G2): freeze for a moment and swell slightly, then carry on.
