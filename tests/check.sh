@@ -76,6 +76,8 @@ storm-cast|$YARD|--autotest=storm_cast --class=stormcaller --first-person
 knight-contact|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact
 armory-knight|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --armory
 heavy-hammer|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --heavy=hammer
+lab-moon|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --heavy=moon --armory --cast-gestures --impact-nod
+lab-thorn|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --heavy=thorn --armory --cast-gestures --impact-nod
 trace-sword|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --contact-trace
 trace-close|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --contact-trace --trace-close
 trace-close-hammer|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --heavy=hammer --contact-trace --trace-close

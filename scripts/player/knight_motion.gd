@@ -20,10 +20,12 @@ var move := 0
 var resisted := false
 var degrees := GUARD
 var bank := 0.0
+var inertia := 0.0
+var last_base := REST
 
 
 func _path(t: float, hit: float, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> Vector3:
-	var wind := hit*0.48
+	var wind := hit*(0.48+0.095*inertia)
 	if t < wind:
 		return a.lerp(b,smoothstep(0,wind,t))
 	if t < hit:
@@ -32,8 +34,8 @@ func _path(t: float, hit: float, a: Vector3, b: Vector3, c: Vector3, d: Vector3)
 	var follow := t-hit
 	if resisted:
 		# Briefly bind on a confirmed hit. A miss carries its original momentum.
-		follow -= minf(0.095 if move == 2 else 0.067,follow*0.94)
-	var u := clampf(follow/0.35,0,1)
+		follow -= minf((0.095 if move == 2 else 0.067)+0.045*inertia,follow*0.94)
+	var u := clampf(follow/(0.35+0.09*inertia),0,1)
 	return c.lerp(d,1.0-pow(1.0-u,1.85))
 
 
@@ -45,7 +47,8 @@ func pose(grip: Node3D, model: ClassModel, field: float, delta: float) -> void:
 	if age < last or (index != move and age < 0.06):
 		move = maxi(0,index)
 		if last < 1.05:
-			start = grip.position/scale_xy
+			# The final grip already includes the two-hand offset and spell accents.
+			start = last_base if inertia > 0 else grip.position/scale_xy
 			angle = degrees
 		else:
 			start = REST
@@ -62,15 +65,16 @@ func pose(grip: Node3D, model: ClassModel, field: float, delta: float) -> void:
 			recoil = 1.0
 	pending = maxf(0,pending-delta)
 	var kick := sin((1.0-recoil)*PI)*recoil
-	recoil = maxf(0.0,recoil-delta/0.21)
+	recoil = maxf(0.0,recoil-delta/(0.21+0.08*inertia))
 	var rest := smoothstep(0.94,1.67 if move == 2 else 1.5,beat)
 	drive = smoothstep(0.04,hit,beat)*(1.0-smoothstep(hit,1.05,beat))
 	var at := _path(beat,hit,start,LOAD[move],CONTACT[move],END[move])
 	# The hand starts accelerating before the blade catches up.
-	var lag := 0.035*sin(PI*clampf(beat/hit,0,1))
+	var lag := (0.035+0.022*inertia)*sin(PI*clampf(beat/hit,0,1))
 	degrees = _path(beat-lag,hit,angle,DRAW[move],EDGE[move],TRAIL[move])
 	degrees = degrees.lerp(GUARD,rest) + Vector3(3,0,-2)*kick
 	at = at.lerp(REST,rest) + Vector3(0,0.009,0.032)*kick
+	last_base = at
 	grip.position = at*scale_xy
 	grip.rotation_degrees = degrees
 	# Keep the working edge across the sightline at contact for different FOVs.

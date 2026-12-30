@@ -27,6 +27,8 @@ func _trace(blade: Node3D) -> void:
 	var tip := 1.17
 	match p.eye_weapon.heavy:
 		"hammer": tip = 1.065
+		"moon": tip = 1.19
+		"thorn": tip = 1.465
 		"axe": tip = 1.155
 		"sword","glaive": tip = 1.36
 	var points := PackedVector3Array()
@@ -58,6 +60,8 @@ func _trace(blade: Node3D) -> void:
 
 
 func _process(_delta: float) -> void:
+	if "--lab-film" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
+		_lab_frame()
 	if p != null and p.eye_weapon != null and p.eye_weapon.arm != null:
 		var rig := p.eye_weapon.arm
 		if trace:
@@ -113,7 +117,19 @@ func _process(_delta: float) -> void:
 	get_viewport().get_texture().get_image().save_jpg("res://../%s/%04d.jpg" % [folder,index / 2],0.96)
 
 
+func _lab_frame() -> void:
+	frame += 1
+	if frame%2 != 0:
+		return
+	var index := frame/2
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_jpg("res://.godot/lab/%04d.jpg" % index,0.95)
+
+
 func run() -> void:
+	if "--lab-film" in OS.get_cmdline_user_args():
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.godot/lab"))
+		get_tree().current_scene.hud._help.hide()
 	seed(82041)
 	process_priority = 80
 	await wait(0.8)

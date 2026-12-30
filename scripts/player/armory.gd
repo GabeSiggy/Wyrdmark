@@ -16,12 +16,19 @@ func _init() -> void:
 func heavy(kind: String) -> ArrayMesh:
 	_wrap(-0.337,0.108)
 	s.ball(Vector3(0.038,0.04,0.038),Vector3.DOWN*0.367,BRASS,0,2)
-	var h := 0.345 if kind=="sword" else 0.845
-	s.cyl(0.027,0.031,h-0.106,Vector3.UP*0.106,WOOD,16)
+	var h := 0.345 if kind in ["sword","thorn"] else 0.845
+	var haft := h-0.074 if kind=="moon" else h
+	s.cyl(0.027,0.031,haft-0.106,Vector3.UP*0.106,WOOD,16)
 	for i in 6:
-		var y := lerpf(0.12,h-0.02,i/5.0)
+		var y := lerpf(0.12,haft-0.02,i/5.0)
 		s.cyl(0.036,0.035,0.013,Vector3.UP*y,BRASS,16)
 	var root := Vector3.UP*h
+	if kind=="moon":
+		_moon(root)
+		return s.mesh(0.12,1.1)
+	if kind=="thorn":
+		_thorn(root)
+		return s.mesh(0.08,1.25)
 	if kind=="hammer":
 		s.box(Vector3(0.39,0.24,0.18),root+Vector3.UP*0.10,IRON)
 		for i in 5:
@@ -70,6 +77,76 @@ func heavy(kind: String) -> ArrayMesh:
 	for i in 7:
 		s.cyl(0.003,0.009,0.048+0.012*(i%2),mask+Vector3((i-3)*0.013,-0.098,0.026),SILVER,7)
 	return s.mesh(0.10)
+
+
+func _ribbon(inner: Array, outer: Array, depth: float, metal: Color) -> void:
+	var ridge := Vector3.BACK*depth
+	for i in range(1,inner.size()):
+		for sign_z: float in [-1,1]:
+			var lift := ridge*sign_z
+			var a: Vector3 = inner[i-1]+lift
+			var b: Vector3 = inner[i]+lift
+			if sign_z>0:
+				s.quad(a,b,outer[i],outer[i-1],metal)
+			else:
+				s.quad(b,a,outer[i-1],outer[i],metal)
+		s.quad(inner[i-1]-ridge,inner[i]-ridge,inner[i]+ridge,inner[i-1]+ridge,IRON)
+	s.tube(outer,0.009,0.005,SILVER,8)
+	s.tube(inner,depth*1.04,depth*0.82,BRASS,10)
+
+
+func _moon(root: Vector3) -> void:
+	# Two nested crescents, with daylight between the cutting edge and the reliquary.
+	var center := root+Vector3.UP*0.063
+	var rim := []
+	var blade := []
+	var ring := []
+	for i in 49:
+		var a := lerpf(-2.28,2.28,i/48.0)
+		var radial := Vector3(cos(a),sin(a),0)
+		rim.append(center+radial*0.222)
+		blade.append(center+radial*(0.224+0.127*pow(sin(PI*i/48.0),1.45)))
+		ring.append(center+Vector3.RIGHT.rotated(Vector3.BACK,TAU*i/48.0)*0.147)
+	_ribbon(rim,blade,0.025,IRON)
+	s.tube(ring,0.017,0.017,BRASS,12)
+	for i in 9:
+		var point: Vector3 = rim[4+5*i]
+		var axis := (point-center).normalized()
+		s.tube([center+axis*0.146,point],0.009,0.015,BRASS,8)
+		s.ball(Vector3.ONE*0.021,point+Vector3.BACK*0.02,SILVER)
+	for side: float in [-1,1]:
+		var bow := []
+		for i in 17:
+			var a := PI*i/16.0
+			bow.append(center+Vector3(side*0.082*sin(a),0.144*cos(a),0.018*sin(2*a)))
+		s.tube(bow,0.013,0.005,SILVER,9)
+	s.layer = Sculpt.Layer.GLOW
+	s.ball(Vector3(0.037,0.081,0.031),center,Color(0.15,0.74,0.56),0,2)
+
+
+func _thorn(root: Vector3) -> void:
+	# Bifurcated blade surrounds a suspended red spine. Spurs grow back toward the guard.
+	var enamel := Color(0.22,0.035,0.062,2+Sculpt.Stuff.IRON)
+	for side: float in [-1,1]:
+		var spine := []
+		var edge := []
+		for i in 33:
+			var t := i/32.0
+			var arc := sin(PI*t)
+			spine.append(root+Vector3(side*(0.009+0.053*arc),t*1.12,0))
+			edge.append(root+Vector3(side*(0.012+0.125*arc+0.068*(1-t)),t*1.12,0))
+		_ribbon(spine,edge,0.017,enamel)
+		for k in [5,10,15,20,25]:
+			var p: Vector3 = edge[k]
+			s.tube([p,p+Vector3(side*0.057,-0.043,0),p+Vector3(side*0.073,-0.144,0)],0.026,0.001,IRON,10)
+			s.ball(Vector3.ONE*0.022,p,BRASS)
+		s.tube([root,root+Vector3(side*0.206,0.067,0),root+Vector3(side*0.264,0.224,0),root+Vector3(side*0.223,0.31,0)],0.043,0.002,BRASS,12)
+	for i in 6:
+		var p := root+Vector3.UP*(0.18+i*0.146)
+		s.layer = Sculpt.Layer.SOLID
+		s.ball(Vector3(0.029,0.061,0.025),p,IRON,0,1)
+		s.layer = Sculpt.Layer.GLOW
+		s.ball(Vector3(0.012,0.038,0.01),p+Vector3.BACK*0.023,Color(0.99,0.073,0.018))
 
 
 func _wrap(lo: float, hi: float) -> void:

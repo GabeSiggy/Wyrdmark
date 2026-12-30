@@ -41,12 +41,13 @@ func setup(rig: ClassModel) -> void:
 		knight = KnightMotion.new()
 		(rig.host as Player).combat.dealt_damage.connect(_on_damage)
 		for flag in OS.get_cmdline_user_args():
-			if flag in ["--heavy=hammer","--heavy=axe","--heavy=glaive","--heavy=sword"]:
+			if flag in ["--heavy=hammer","--heavy=axe","--heavy=glaive","--heavy=sword","--heavy=moon","--heavy=thorn"]:
 				heavy = flag.get_slice("=",1)
 		if heavy.is_empty():
 			_equip(_part(KnightArms.new().sword(study)))
 		else:
 			_equip(_part(Armory.new().heavy(heavy)))
+			knight.inertia = {"hammer":1.0,"axe":0.78,"sword":0.55,"glaive":0.38}.get(heavy,0.75)
 			free_arm = ViewArm.new()
 			free_arm.style = &"barrow_knight"
 			grip.add_child(free_arm)
@@ -163,6 +164,8 @@ func _on_use(ability: AbilityData) -> void:
 
 func _process(_delta: float) -> void:
 	if not visible or not is_instance_valid(actor):
+		if impact_nod and knight and get_parent() is Camera3D:
+			(get_parent() as Camera3D).v_offset = 0.0
 		kick = 0.0
 		if gesture:
 			gesture.reset()
@@ -186,7 +189,7 @@ func _process(_delta: float) -> void:
 			# Raise the second fist into view without moving the contact key.
 			var carry := 1.0-smoothstep(0.0,0.72,knight.drive)
 			grip.position += Vector3(-0.105*field,0.142*field,-0.135)*carry
-			grip.rotate_object_local(Vector3.RIGHT,-0.17*carry)
+			grip.rotate_object_local(Vector3.RIGHT,(0.047 if heavy in ["moon","thorn"] else -0.17)*carry)
 			grip.rotate_object_local(Vector3.BACK,-0.33*carry)
 			var local := free_arm.transform.affine_inverse()*grip.transform.affine_inverse()
 			free_arm.solve(local*Vector3(-0.43*field,-0.48*field,-0.2),local*Vector3(-0.5*field,-0.53*field,0.025))
