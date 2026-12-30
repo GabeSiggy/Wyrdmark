@@ -13,7 +13,7 @@ func run(w) -> void:
 	if not "/checks/" in w.folder:
 		get_tree().quit(2)
 		return
-	check(w.forge.world==4 and w.actors.size()==66 and w.folder.ends_with("/dressings/"),"Independent gallery")
+	check(w.forge.world==4 and w.actors.size()==88 and w.folder.ends_with("/dressings/"),"Independent gallery")
 	var gallery:=[]
 	for i in w.actors.size():
 		var actor:MeshInstance3D=w.actors[i]
@@ -61,7 +61,7 @@ func run(w) -> void:
 	var wall:=Transform3D(Basis(Vector3.UP,.47).scaled(Vector3.ONE*1.3),Vector3(0,0,-4))
 	w.layout.items=[["Wall / Stone",wall]]
 	w.redraw()
-	for hanging:String in ["Book shelf","Fishmonger sign","Copper pan rack"]:
+	for hanging:String in ["Book shelf","Fishmonger sign","Copper pan rack","Hooded coat","Ferry sign"]:
 		for side:float in [-1,1]:
 			w.cam.position=wall*Vector3(0,1.5,side*4)
 			w.cam.look_at(wall*Vector3(0,1.5,0))

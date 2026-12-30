@@ -1,5 +1,6 @@
 extends RefCounted
 ## A separate first-open draft. Hang each row against the wall, leaving the coping clear.
+const Ferry = preload("ferry.gd")
 const Quays = preload("quays.gd")
 const BAYS := [
 	[
@@ -20,11 +21,13 @@ const BAYS := [
 	],
 	[Quays.QUAY_WALL,Quays.QUAY],
 	[Quays.STREET_WALL,Quays.STREET],
+	[Ferry.SIGNS,Ferry.LANDING],
+	[Ferry.HOME,Ferry.SHELTER],
 ]
 
 static func seed_draft(w) -> void:
 	for i in BAYS.size():
-		var mid:float=4.0*i-6.0 if i<4 else (-10.0 if i==4 else 10.0)
+		var mid:float=[-6.,-2.,2.,6.,-10.,10.,-14.,14.][i]
 		w.layout.items.append(["Wall / Stone",Transform3D(Basis.IDENTITY,Vector3(mid,0,-1))])
 		for group in 2:
 			var keys:Array=BAYS[i][group]

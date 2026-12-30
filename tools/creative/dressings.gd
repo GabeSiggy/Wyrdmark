@@ -1,5 +1,6 @@
 extends RefCounted
 ## Forge only. The front of a hanging faces local +Z. All parts bake into one mesh.
+const Ferry = preload("ferry.gd")
 const Quays = preload("quays.gd")
 const GROUND := [
 	"Oak barrel", "Barrel on its side", "Open brine barrel", "Quayside barrel pair",
@@ -8,13 +9,13 @@ const GROUND := [
 	"Broken flagstones", "Mossy rocks", "Beach pebbles", "Fallen masonry",
 	"Skull", "Scattered bones", "Lost pilgrim skeleton", "Skull cairn",
 	"Candle stubs", "Broken cart wheel", "Bottle cluster", "Tackle chest",
-] + Quays.QUAY + Quays.STREET
+] + Quays.QUAY + Quays.STREET + Ferry.LANDING + Ferry.SHELTER
 const WALL := [
 	"Torn tapestry", "Narrow pennant", "Fishing net", "Drying herbs",
 	"Book shelf", "Apothecary shelf", "Votive shelf", "Bone shrine",
 	"Wall chains", "Gaol keys", "Iron grille", "Boarded opening",
 	"Bell bracket", "Hanging tools", "Candle sconce", "Wall wheel",
-] + Quays.QUAY_WALL + Quays.STREET_WALL
+] + Quays.QUAY_WALL + Quays.STREET_WALL + Ferry.SIGNS + Ferry.HOME
 const OAK := Color("815334")
 const TAR := Color("442d23")
 const IRON := Color("474643")
@@ -34,6 +35,7 @@ const Y := Vector3.UP
 const M := Sculpt.Stuff
 
 static func build(key:String, parent:Node) -> MeshInstance3D:
+	if key in Ferry.ALL:return Ferry.build(key,parent)
 	if key in Quays.QUAY or key in Quays.QUAY_WALL or key in Quays.STREET or key in Quays.STREET_WALL:
 		return Quays.build(key,parent)
 	var s:=Sculpt.new(473)

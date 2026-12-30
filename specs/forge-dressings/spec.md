@@ -17,3 +17,7 @@ Gabe wants more evidence of daily life in both zones. [Guess] Keep all the new p
 - At the left end of the gallery show a fish stall with a catch tray, glass float, crab pot, scales, bollard, oars, fish sign, smoked fish, float garland and tide gauge.
 - At the right end show a residential street with a bread basket, soup kettle, repaired boots, wash tub, cloth bench, handcart, laundry, shutter planter, tally slate and hanging pans.
 - Test all 60 keys and their footprints. Exercise the new sign and pan rack on opposite faces of a rotated wall. Retain the original wall tests. The new objects are static decoration. None of them adds a vendor, interactable, light or collision.
+
+## FD6 • The last ferry and flood shelter
+
+Gabe wants more material for Glassmere and the Sunken City. [Guess] Suggest a departure interrupted by weather on the quay and a family moving its belongings above the waterline. Add ten pieces per story, including four wall mounts each. Keep independent props useful outside the example. Give each a unique silhouette at eye height. Use no readable modern text. Preserve ordinary placement, existing drafts and the first six bays. Include in gallery and mesh tests and inspect a preview. These objects add no blockers, lights or gameplay.
