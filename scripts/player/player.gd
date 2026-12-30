@@ -82,6 +82,7 @@ const EYE_HEIGHT := 1.65
 const EYE_PITCH := 1.43
 const EyeWeapon := preload("res://scripts/player/eye_weapon.gd")
 var eye_weapon: EyeWeapon
+var gait := preload("res://scripts/player/eye_gait.gd").new()
 var combat: ClassCombat
 var targeting: TargetSelector
 var _gravity: float = 20.0
@@ -694,6 +695,7 @@ func _place_camera(delta: float) -> void:
 			held.setup(model)
 			eye_weapon = held
 		eye_weapon.visible = camera.current and not is_dead
+		gait.update(self,delta)
 		return
 	framing.update(delta, cinematic())
 	if framing.settling_pitch:
@@ -736,6 +738,7 @@ func _pitch_by(amount: float) -> void:
 
 
 func _set_perspective(eyes: bool) -> void:
+	gait.reset(self)
 	first_person = eyes
 	_face_camera()
 	framing.settling_pitch = false
