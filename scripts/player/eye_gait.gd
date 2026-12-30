@@ -66,7 +66,8 @@ func update(p: Player, dt: float) -> void:
 	var offset := Vector3((0.006*side+0.003*lean)*sway,(0.008*rise-0.009*settle)*bob,0)
 	p.camera.position = offset.limit_length(0.0095)
 	# Roll only around the sightline. Never feed movement back into mouse aim.
-	p.camera.rotation.z = deg_to_rad((0.24*side-0.49*lean+0.15*turn)*sway)
+	var bank := p.eye_weapon.knight.bank if p.eye_weapon.knight else 0.0
+	p.camera.rotation.z = deg_to_rad((0.24*side-0.49*lean+0.15*turn+bank)*sway)
 	var quiet := 0.32 if p.combat.casting != null or p.basic.held else 1.0
 	var hand_x := (-0.024*side-0.024*lean+0.04*turn)*sway
 	var hand_y := (0.017*weight*cos(phase*2.0-0.7)-0.033*settle)*bob

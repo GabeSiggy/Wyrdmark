@@ -111,7 +111,8 @@ func _equip(item: Node3D) -> void:
 
 
 func _solve(field: float, drive: float) -> void:
-	var shoulder := Vector3((0.28-drive*0.08)*field,-0.29*field,-0.02-drive*0.12)
+	# Keep the upper sleeve below the lens even at full extension.
+	var shoulder := Vector3(0.52*field,-0.52*field,0.025)
 	var pole := Vector3((0.52-drive*0.22)*field,(-0.5+drive*0.09)*field,-0.16-drive*0.19)
 	if storm:
 		shoulder = Vector3(0.56*field,-0.57*field,0.025)

@@ -1,15 +1,15 @@
 extends RefCounted
 ## Contact at the centre key. Normalized progress across a single basic attack.
 const MOVES := [&"swing_a",&"swing_b",&"swing_c"]
-const REST := Vector3(0.30,-0.206,-0.51)
-const GUARD := Vector3(-50,-10,3)
+const REST := Vector3(0.365,-0.246,-0.515)
+const GUARD := Vector3(-43,-11,-4)
 # Start each cut at the last actual guard, including taps and combo resets.
-const LOAD := [Vector3(0.405,-0.075,-0.47), Vector3(-0.20,-0.19,-0.55), Vector3(0.24,0.125,-0.45)]
-const DRAW := [Vector3(-31,-15,-30),Vector3(-83,23,42),Vector3(-16,-7,-12)]
-const CONTACT := [Vector3(0.09,-0.085,-0.72),Vector3(-0.045,-0.09,-0.73),Vector3(0.055,-0.072,-0.77)]
-const EDGE := [Vector3(-76,6,9),Vector3(-78,-4,-4),Vector3(-82,4,0)]
-const END := [Vector3(-0.185,-0.176,-0.63),Vector3(0.36,-0.08,-0.57),Vector3(0.09,-0.30,-0.68)]
-const TRAIL := [Vector3(-106,21,38),Vector3(-60,-20,-36),Vector3(-111,7,4)]
+const LOAD := [Vector3(0.49,0.012,-0.43), Vector3(-0.26,-0.24,-0.54), Vector3(0.31,0.19,-0.44)]
+const DRAW := [Vector3(-20,-14,-41),Vector3(-98,21,46),Vector3(12,-4,-14)]
+const CONTACT := [Vector3(0.26,-0.17,-0.66),Vector3(-0.21,-0.175,-0.68),Vector3(0.066,-0.26,-0.69)]
+const EDGE := [Vector3(-64,0,34),Vector3(-63,0,-27),Vector3(-54,0,8)]
+const END := [Vector3(-0.20,-0.17,-0.62),Vector3(0.43,0.025,-0.53),Vector3(0.135,-0.36,-0.62)]
+const TRAIL := [Vector3(-106,21,38),Vector3(-40,-19,-49),Vector3(-115,7,4)]
 var pending := 0.0
 var recoil := 0.0
 var drive := 0.0
@@ -19,20 +19,22 @@ var last := 99.0
 var move := 0
 var resisted := false
 var degrees := GUARD
+var bank := 0.0
 
 
 func _path(t: float, hit: float, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> Vector3:
-	var wind := hit*0.44
+	var wind := hit*0.48
 	if t < wind:
 		return a.lerp(b,smoothstep(0,wind,t))
 	if t < hit:
 		var u := (t-wind)/(hit-wind)
-		return b.lerp(c,u*u*(2.0-u))
+		return b.lerp(c,u*u*(1.45-0.45*u))
 	var follow := t-hit
 	if resisted:
-		follow -= minf(0.055,follow*0.78)
-	var u := clampf(follow/0.31,0,1)
-	return c.lerp(d,1.0-pow(1.0-u,2.2))
+		# Briefly bind on a confirmed hit. A miss carries its original momentum.
+		follow -= minf(0.095 if move == 2 else 0.067,follow*0.94)
+	var u := clampf(follow/0.35,0,1)
+	return c.lerp(d,1.0-pow(1.0-u,1.85))
 
 
 func pose(grip: Node3D, model: ClassModel, field: float, delta: float) -> void:
@@ -61,13 +63,23 @@ func pose(grip: Node3D, model: ClassModel, field: float, delta: float) -> void:
 	pending = maxf(0,pending-delta)
 	var kick := sin((1.0-recoil)*PI)*recoil
 	recoil = maxf(0.0,recoil-delta/0.21)
-	var rest := smoothstep(0.91,1.57,beat)
+	var rest := smoothstep(0.94,1.67 if move == 2 else 1.5,beat)
 	drive = smoothstep(0.04,hit,beat)*(1.0-smoothstep(hit,1.05,beat))
 	var at := _path(beat,hit,start,LOAD[move],CONTACT[move],END[move])
 	# The hand starts accelerating before the blade catches up.
-	var lag := 0.045*sin(PI*clampf(beat/hit,0,1))
+	var lag := 0.035*sin(PI*clampf(beat/hit,0,1))
 	degrees = _path(beat-lag,hit,angle,DRAW[move],EDGE[move],TRAIL[move])
 	degrees = degrees.lerp(GUARD,rest) + Vector3(3,0,-2)*kick
 	at = at.lerp(REST,rest) + Vector3(0,0.009,0.032)*kick
 	grip.position = at*scale_xy
 	grip.rotation_degrees = degrees
+	# Keep the working edge across the sightline at contact for different FOVs.
+	var through := Vector3(-grip.position.x,-grip.position.y,-0.35).normalized()
+	var align := 1.0-smoothstep(0.02,0.14,absf(beat-hit))
+	if align > 0:
+		var correction := Quaternion(grip.basis.y,through)
+		grip.basis = Basis(Quaternion.IDENTITY.slerp(correction,align))*grip.basis
+	var load_turn := sin(PI*clampf(beat/hit,0,1))
+	var carry := sin(PI*smoothstep(hit,1.07,beat))
+	var direction := -1.0 if move == 1 else 1.0
+	bank = direction*(0.68*load_turn-0.86*carry) if move != 2 else -0.3*carry
