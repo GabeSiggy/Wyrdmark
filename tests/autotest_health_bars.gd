@@ -51,6 +51,21 @@ func go() -> void:
 	await wait(0.3)
 	var e := foes[0]
 	var bar := bar_of(e)
+	e.auras.apply(&"warded",3.)
+	e.auras.apply(&"rooted",3.)
+	await wait(.25)
+	var effects := e.get_node("OverheadEffects")
+	check(effects.visible and effects.get_child_count()==2,"HB effects separate buffs and debuffs")
+	check(effects.get_child(0).text.contains("Rooted") and effects.get_child(1).text.contains("Warded"),"HB timed status names")
+	if OS.get_cmdline_user_args().has("--status-photo"):
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_jpg("res://../status-preview.jpg",.94)
+	e.auras.remove(&"warded")
+	e.auras.remove(&"rooted")
+	await wait(.25)
+	for row in effects.get_children():
+
+		check(not row.is_visible_in_tree() or (not row.text.contains("Rooted") and not row.text.contains("Warded")),"HB removed effects disappear")
 	check(bar.visible and is_equal_approx(bar.shown(), 1.0), "HB1 an enemy has a full bar")
 	check(bar.global_position.y > e.global_position.y + e.body_height, "HB1 above its head")
 	e.health = e.max_health * 0.4

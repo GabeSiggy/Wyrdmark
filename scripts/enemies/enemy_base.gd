@@ -137,6 +137,7 @@ func _build_name_label() -> void:
 	_name_label.position.y = maxf(body_height, model.top if model != null else 0.0) + 0.45
 	_name_label.modulate = Color(1.0, 0.95, 0.8)
 	add_child(_name_label)
+	add_child(preload("res://scripts/ui/overhead_effects.gd").new(_name_label))
 	add_child(EnemyHealthBar.new(self, _name_label.position.y))
 
 
