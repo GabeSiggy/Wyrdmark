@@ -1,8 +1,8 @@
 extends RefCounted
 ## Contact at the centre key. Normalized progress across a single basic attack.
 const MOVES := [&"swing_a",&"swing_b",&"swing_c"]
-const REST := Vector3(0.39,-0.37,-0.53)
-const GUARD := Vector3(0.05,0.78,-0.62)
+const REST := Vector3(0.29,-0.42,-0.45)
+const GUARD := Vector3(0.21,0.87,-0.45)
 # Start each cut at the last actual guard, including taps and combo resets.
 const LOAD := [Vector3(0.61,0.09,-0.36),Vector3(-0.52,-0.23,-0.41),Vector3(0.21,0.48,-0.32)]
 const DRAW := [Vector3(0.85,0.52,0.02),Vector3(-0.94,-0.21,-0.23),Vector3(0.08,0.97,0.15)]
@@ -24,6 +24,7 @@ var last_base := REST
 var wide := "--wide-cuts" in OS.get_cmdline_user_args()
 const Armory := preload("res://scripts/player/armory.gd")
 var hammer := false
+var greatsword := false
 var prior_basis := Basis.IDENTITY
 
 
@@ -67,6 +68,13 @@ func hammer_pose(offset: float, index: int) -> Transform3D:
 	return Transform3D(Basis(across,handle,across.cross(handle)),origin)
 
 
+func _carry(offset: float, index: int) -> Vector3:
+	# Presentation only. Keep the hit sweep independent of the shoulder tuck.
+	if index==2:
+		return Vector3(0.63,-0.245,0)*smoothstep(0.045,0.24,-offset)
+	return Vector3.DOWN*(0.355*smoothstep(0.04,0.195,absf(offset))-0.23*smoothstep(0.075,0.25,absf(offset)))
+
+
 func _sweep(grip: Node3D, beat: float, hit: float, scale_xy: Vector3, kick: float) -> void:
 	# Pull across the chest at almost constant depth. The shaft trails the hands
 	# through the middle, then turns past them as the hands brake.
@@ -75,6 +83,7 @@ func _sweep(grip: Node3D, beat: float, hit: float, scale_xy: Vector3, kick: floa
 	var recover := smoothstep(hit+0.32,1.62 if move==2 else 1.47,beat)
 	if hammer:
 		var pose_now := hammer_pose(offset,move)
+		pose_now.origin += _carry(offset,move)
 		var rest_basis := Basis(Quaternion(Vector3.UP,GUARD.normalized()))
 		grip.basis = prior_basis.slerp(pose_now.basis,load).slerp(rest_basis,recover)
 		grip.position = start.lerp(pose_now.origin,load).lerp(REST*scale_xy,recover)
@@ -88,8 +97,9 @@ func _sweep(grip: Node3D, beat: float, hit: float, scale_xy: Vector3, kick: floa
 		return
 	var pull := 0.062+0.051*inertia
 	var lead := sweep_angle(offset+pull,move)
-	var lateral := 0.54*sin(lead)
-	var lag := asin(0.54*sin(sweep_angle(pull,move))/0.94)
+	var radius := 0.32 if greatsword and move==2 else 0.54
+	var lateral := radius*sin(lead)
+	var lag := asin(radius*sin(sweep_angle(pull,move))/0.94)
 	var theta := sweep_angle(offset,move)-lag*(1.0-smoothstep(0.03,0.24,absf(offset)))
 	var plane := Basis(Vector3.BACK,tilt(move))
 	var low := -0.115 if move==2 else -0.235
@@ -97,12 +107,22 @@ func _sweep(grip: Node3D, beat: float, hit: float, scale_xy: Vector3, kick: floa
 	# Let the wrists drop at the edges so the cross-body sleeve clears the view.
 	if move!=2:
 		path.y -= 0.23*smoothstep(0.075,0.25,absf(offset))
+	elif greatsword:
+		# Tuck the rear elbow as the sword rolls down from the shoulder.
+		path.y -= 0.055
+		path.y -= 0.69*smoothstep(0.0,0.245,offset)
+		if theta < -0.45:
+			theta = -0.45 - 0.21*tanh((-theta-0.45)/0.21)
 	else:
 		path.y -= 0.11*smoothstep(0.09,0.25,offset)
+	if greatsword:
+		path += _carry(offset,move)
 	var aim := plane*Vector3(sin(theta),-low/0.94,-cos(theta)).normalized()
 	var idle := REST*scale_xy
 	var at := start.lerp(path,load).lerp(idle,recover)
 	at.y -= 0.17*sin(PI*recover)
+	if greatsword and move==2:
+		at.x += 0.42*sin(PI*recover)
 	at -= plane.x*signf(sweep_angle(-0.1,move))*0.026*kick
 	shaft = angle.slerp(aim,load).slerp(GUARD.normalized(),recover)
 	last_base = at

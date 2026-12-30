@@ -11,6 +11,10 @@ var guard_resets := 0
 var wide := "--wide-cuts" in OS.get_cmdline_user_args()
 var below_lens := 0
 var wrist_angle := 0.0
+var elbow_intrusions := 0
+var previous_palm := {}
+var peak_roll := 0.0
+var gap_min := 10.0
 var sides := [0,0,0]
 var hand_times := [-1.0,-1.0,-1.0]
 var head_times := [-1.0,-1.0,-1.0]
@@ -85,10 +89,22 @@ func _process(_delta: float) -> void:
 			var sign_x := -1.0 if i==1 else 1.0
 			var hand := p.eye_weapon.grip.position
 			var age := p.model.weapon.since_swing
-			if p.eye_weapon.heavy=="hammer":
+			if p.eye_weapon.heavy in ["hammer","sword","thorn"]:
 				var support_arm := p.eye_weapon.free_arm
+				var closest := Geometry3D.get_closest_points_between_segments(rig.transform*rig.wrist,rig.transform*rig.elbow,support_arm.transform*support_arm.wrist,support_arm.transform*support_arm.elbow)
+				gap_min = minf(gap_min,closest[0].distance_to(closest[1]))
 				for limb in [rig,support_arm]:
+					var palm: Vector3 = limb.global_basis.x.normalized()
+					if previous_palm.has(limb) and age>0.04:
+						peak_roll = maxf(peak_roll,rad_to_deg(palm.angle_to(previous_palm[limb])))
+					previous_palm[limb] = palm
 					wrist_angle = maxf(wrist_angle,Vector3.RIGHT.angle_to(limb.elbow-limb.wrist))
+					var screen := p.camera.unproject_position(limb.to_global(limb.elbow))/get_viewport().get_visible_rect().size
+					# The support arm naturally crosses the camera during an overhead.
+					var crossing_allowed: bool = i==2 and limb==support_arm
+					if not crossing_allowed and screen.x>0.15 and screen.x<0.85 and screen.y>0.0 and screen.y<0.85:
+						elbow_intrusions += 1
+						print("Elbow at ",screen," move ",i," age ",age)
 				if i==2 and age>=0.50:
 					var item := rig.socket.get_child(0) as Node3D
 					var bottom := get_viewport().get_visible_rect().size.y
@@ -204,10 +220,16 @@ func run() -> void:
 	if filming:
 		get_tree().current_scene.hud._help.hide()
 	await wait(0.65)
+	var idle_grip := p.eye_weapon.grip.transform
 	Input.action_press(&"move_forward")
 	await wait(1.07)
+	var walking_grip := p.eye_weapon.grip.transform
 	Input.action_release(&"move_forward")
 	await wait(0.38)
+	if wide:
+		check(walking_grip.origin.z>idle_grip.origin.z+0.025,"walking draws grip closer")
+		check(walking_grip.basis.y.x>idle_grip.basis.y.x+0.10,"weapon angles toward right shoulder")
+		check(p.eye_weapon.grip.position.distance_to(idle_grip.origin)<0.015,"carry settles after stopping")
 	var target := p.targeting.aimed_enemy()
 	check(target != null and target.display_name == "Lone Dummy","walk into reach of lone dummy")
 	var baseline := p.global_position
@@ -230,6 +252,12 @@ func run() -> void:
 		check(sides==[3,3,3],"two lateral cuts and a full overhead")
 		if p.eye_weapon.heavy=="hammer":
 			check(face_samples==3,"checked all three hammer faces")
+		if p.eye_weapon.heavy in ["hammer","sword","thorn"]:
+			print("ELBOW intrusions ",elbow_intrusions)
+			print("FOREARM gap ",gap_min," roll ",peak_roll)
+			check(gap_min>0.19,"forearm centerlines clear both cuffs")
+			check(peak_roll<55.0,"no sudden palm flip during a 60 Hz swing")
+			check(elbow_intrusions==0,"only the support elbow may cross during overheads")
 			print("RECOVERY clear frames ",below_lens," max wrist degrees ",rad_to_deg(wrist_angle))
 			check(below_lens>=2 and wrist_angle<deg_to_rad(38),"both wrists stay aligned through drop")
 		print("PULL hands ",hand_times," heads ",head_times," depth ",depth_max-depth_min)

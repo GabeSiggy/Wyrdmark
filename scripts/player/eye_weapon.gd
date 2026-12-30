@@ -19,8 +19,10 @@ var study := "--armory" in OS.get_cmdline_user_args()
 var paired := false
 var kick := 0.0
 var heavy := ""
-var hammer_item: Node3D
-var hammer_bind: Transform3D
+var held_item: Node3D
+var socket_bind: Transform3D
+var travel := 0.0
+var carry_blend := 1.0
 const Gesture := preload("res://scripts/player/cast_gesture.gd")
 var gesture: Gesture
 
@@ -50,15 +52,16 @@ func setup(rig: ClassModel) -> void:
 		else:
 			_equip(_part(Armory.new().heavy(heavy)))
 			knight.hammer = heavy=="hammer"
+			knight.greatsword = knight.wide and heavy in ["sword","thorn"]
 			knight.inertia = {"hammer":1.0,"axe":0.78,"sword":0.55,"glaive":0.38}.get(heavy,0.75)
 			free_arm = ViewArm.new()
 			free_arm.style = &"barrow_knight"
 			grip.add_child(free_arm)
 			free_arm.position = Vector3.DOWN*0.214
 			free_arm.scale = Vector3(-1,1,1)
-			if knight.hammer:
-				hammer_item = arm.socket.get_child(0) as Node3D
-				hammer_bind = hammer_item.transform
+			if knight.hammer or knight.greatsword:
+				held_item = arm.socket.get_child(0) as Node3D
+				socket_bind = held_item.transform
 				arm.limit_flex = true
 				free_arm.limit_flex = true
 		return
@@ -122,6 +125,27 @@ func _equip(item: Node3D) -> void:
 	arm.equip(item)
 
 
+func _two_hand_arm(limb: ViewArm, side: float, field: float) -> void:
+	# Tuck toward the ribs. Both elbows travel with the grip across the body.
+	var hand := grip.transform*limb.position
+	var pole := Vector3(side*0.17*field+hand.x*0.56,minf(-1.02*field,hand.y-0.60),-0.24)
+	var shaft := grip.basis.y.normalized()
+	# A positive lateral component keeps each palm on its own side of the
+	# haft even when the elbow direction passes directly through the shaft.
+	var neutral := Basis(Quaternion(Vector3.UP,shaft))
+	var horizontal := smoothstep(0.42,0.92,absf(shaft.x))
+	var down := lerpf((pole-hand).normalized().dot(neutral.z),-1.0,horizontal)
+	var lateral := lerpf(0.61,0.32,horizontal)
+	var x := (neutral.x*lateral + neutral.z*down*side).normalized()
+	limb.basis = grip.basis.inverse()*Basis(x,shaft,x.cross(shaft))*Basis.from_scale(Vector3(side,1,1))
+	var local := (grip.transform*limb.transform).affine_inverse()
+	# Separate the cuffs on lateral cuts. Allow downward flex on overheads.
+	var elbow_target := local*pole
+	if elbow_target.y*side < 0.0:
+		elbow_target.y *= 1.0-horizontal
+	limb.solve(elbow_target,local*Vector3(side*0.41*field,-0.52*field,0.025))
+
+
 func _solve(field: float, drive: float) -> void:
 	# Keep the upper sleeve below the lens even at full extension.
 	var shoulder := Vector3(0.52*field,-0.52*field,0.025)
@@ -129,7 +153,7 @@ func _solve(field: float, drive: float) -> void:
 	if storm:
 		shoulder = Vector3(0.56*field,-0.57*field,0.025)
 		pole = Vector3(0.58*field,-0.46*field,-0.2)
-	var local := (grip.transform*arm.transform).affine_inverse()
+	var local := grip.transform.affine_inverse()
 	arm.solve(local*pole,local*shoulder)
 
 
@@ -170,6 +194,23 @@ func _on_use(ability: AbilityData) -> void:
 		storm.release(ability.id)
 
 
+func _shoulder_carry(field: float, delta: float, action: float) -> void:
+	if not actor.host is Player:
+		return
+	var velocity := (actor.host as Player).velocity
+	var walking := smoothstep(0.2,3.6,Vector2(velocity.x,velocity.z).length())
+	travel = lerpf(travel,walking,1.0-exp(-10.0*delta))
+	# Settle the grip near the ribs. Let the crown travel past the right edge.
+	# Blend out before contact and solve both arms from the resulting pose.
+	var weight := travel*(1.0-clampf(action,0,1))
+	if knight:
+		# A chained cut starts from the preceding follow-through, never from carry.
+		carry_blend = move_toward(carry_blend,smoothstep(0.70,1.12,actor.weapon.since_swing),delta*10.0)
+		weight *= carry_blend
+	grip.position += Vector3(-0.085*field,-0.035*field,0.065)*weight
+	grip.basis = Basis(Vector3.BACK,-0.30*weight)*Basis(Vector3.RIGHT,0.24*weight)*grip.basis
+
+
 func _process(_delta: float) -> void:
 	if not visible or not is_instance_valid(actor):
 		if impact_nod and knight and get_parent() is Camera3D:
@@ -191,19 +232,20 @@ func _process(_delta: float) -> void:
 		free_arm.solve(inv*Vector3(-0.55*field,-0.48*field,-0.15),inv*Vector3(-0.53*field,-0.54*field,0.025))
 	if knight:
 		knight.pose(grip,actor,field,_delta)
+		_shoulder_carry(field,_delta,0.0)
 		if gesture:
 			gesture.pose(grip,(actor.host as Player).combat,field,_delta)
-		if hammer_item:
+		if held_item:
 			# Let both palms turn around the haft independently of the cap roll.
 			# Counter-rotate at the socket to preserve the original striking face.
-			var palms := Basis(Quaternion(Vector3.UP,grip.basis.y.normalized()))
-			arm.basis = grip.basis.inverse()*palms
-			free_arm.basis = arm.basis*Basis.from_scale(Vector3(-1,1,1))
-			hammer_item.transform = hammer_bind*Transform3D(arm.basis.inverse(),Vector3.ZERO)
-		if not heavy.is_empty():
+			_two_hand_arm(arm,1.0,field)
+			_two_hand_arm(free_arm,-1.0,field)
+			held_item.transform = socket_bind*Transform3D(arm.basis.inverse(),Vector3.ZERO)
+		elif not heavy.is_empty():
 			var local := free_arm.transform.affine_inverse()*grip.transform.affine_inverse()
 			free_arm.solve(local*Vector3(-0.43*field,-0.48*field,-0.2),local*Vector3(-0.5*field,-0.53*field,0.025))
-		_solve(field,knight.drive)
+		if not held_item:
+			_solve(field,knight.drive)
 		if impact_nod:
 			(get_parent() as Camera3D).v_offset = -0.003*sin(PI*knight.recoil)
 		return
@@ -215,12 +257,14 @@ func _process(_delta: float) -> void:
 	grip.rotation_degrees = Vector3((-43 if staff else -38) - 32 * arc, -12, -5 + side * turn * arc)
 	if storm:
 		storm.pose(grip,free_arm,(actor.host as Player).combat,actor.weapon.since_swing,field,_delta)
+		_shoulder_carry(field,_delta,maxf(storm.thrust,storm.lift))
 		if gesture:
 			gesture.pose(grip,(actor.host as Player).combat,field,_delta)
 		_solve(field,storm.thrust)
 		if DisplayServer.get_name() != "headless":
 			arcs.draw(free_arm,grip,global_position,storm.lift,_delta)
 		return
+	_shoulder_carry(field,_delta,arc)
 	if gesture:
 		gesture.pose(grip,(actor.host as Player).combat,field,_delta)
 	_solve(field,arc)
