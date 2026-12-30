@@ -31,27 +31,33 @@ func sweep_angle(offset: float, index: int) -> float:
 
 
 func tilt(index: int) -> float:
-	return [0.32,-0.14,0.65][index]
+	return [0.065,-0.045,PI*0.5][index]
 
 
 func _sweep(grip: Node3D, beat: float, hit: float, scale_xy: Vector3, kick: float) -> void:
-	# The hands lead the head. At the middle of the cut angular speed peaks.
+	# Pull across the chest at almost constant depth. The shaft trails the hands
+	# through the middle, then turns past them as the hands brake.
 	var offset := beat-hit
 	var load := smoothstep(0,hit*0.46,beat)
 	var recover := smoothstep(hit+0.32,1.62 if move==2 else 1.47,beat)
-	var theta := sweep_angle(offset,move)
-	var lead := sweep_angle(offset+(0.044+inertia*0.014)*smoothstep(0,0.19,absf(offset)),move)
+	var pull := 0.062+0.051*inertia
+	var lead := sweep_angle(offset+pull,move)
+	var lateral := 0.54*sin(lead)
+	var lag := asin(0.54*sin(sweep_angle(pull,move))/0.94)
+	var theta := sweep_angle(offset,move)-lag*(1.0-smoothstep(0.03,0.24,absf(offset)))
 	var plane := Basis(Vector3.BACK,tilt(move))
-	var reach := Vector3(0.60*sin(lead),-0.25,-0.38-0.45*cos(lead))
-	var path := plane*reach
-	path.y -= 0.15*absf(sin(lead))
-	path.y += 0.18*(1.0-smoothstep(-0.29,-0.05,offset))
-	path.y -= 0.18*smoothstep(0.035,0.26,offset)
-	var aim := plane*Vector3(sin(theta),0.25,-cos(theta)).normalized()
+	var low := -0.115 if move==2 else -0.235
+	var path := plane*Vector3(lateral,low,-0.55-0.026*cos(lead))
+	# Let the wrists drop at the edges so the cross-body sleeve clears the view.
+	if move!=2:
+		path.y -= 0.23*smoothstep(0.075,0.25,absf(offset))
+	else:
+		path.y -= 0.11*smoothstep(0.09,0.25,offset)
+	var aim := plane*Vector3(sin(theta),-low/0.94,-cos(theta)).normalized()
 	var idle := REST*scale_xy
 	var at := start.lerp(path,load).lerp(idle,recover)
-	at.y -= 0.28*sin(PI*recover)
-	at.z += 0.07*kick
+	at.y -= 0.17*sin(PI*recover)
+	at -= plane.x*signf(sweep_angle(-0.1,move))*0.026*kick
 	shaft = angle.slerp(aim,load).slerp(GUARD.normalized(),recover)
 	last_base = at
 	grip.position = at

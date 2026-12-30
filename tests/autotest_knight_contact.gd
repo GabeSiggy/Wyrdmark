@@ -10,6 +10,10 @@ var samples := 0
 var guard_resets := 0
 var wide := "--wide-cuts" in OS.get_cmdline_user_args()
 var sides := [0,0,0]
+var hand_times := [-1.0,-1.0,-1.0]
+var head_times := [-1.0,-1.0,-1.0]
+var depth_min := INF
+var depth_max := -INF
 var errors: Array[float] = []
 var spans: Array[float] = []
 var contact_frame := -1
@@ -69,8 +73,20 @@ func _process(_delta: float) -> void:
 		if wide and p.model.weapon.since_swing < 0.55:
 			var motion := p.eye_weapon.knight
 			var head := p.eye_weapon.grip.transform*Vector3.UP*0.94
-			if absf(head.x)>0.72:
-				sides[motion.move] |= 1 if head.x<0 else 2
+			var i := motion.move
+			var along := Vector3.UP if i==2 else Vector3.RIGHT
+			var sign_x := -1.0 if i==1 else 1.0
+			var hand := p.eye_weapon.grip.position
+			var age := p.model.weapon.since_swing
+			if absf(head.dot(along))>0.72:
+				sides[i] |= 1 if head.dot(along)<0 else 2
+			if age>0.12 and age<0.47:
+				depth_min = minf(depth_min,hand.z)
+				depth_max = maxf(depth_max,hand.z)
+				if hand_times[i]<0 and hand.dot(along)*sign_x<=0:
+					hand_times[i] = age
+				if head_times[i]<0 and head.dot(along)*sign_x<=0:
+					head_times[i] = age
 		if trace:
 			_trace(rig.socket.get_child(0) as Node3D)
 		if not p.eye_weapon.heavy.is_empty():
@@ -180,7 +196,11 @@ func run() -> void:
 		p.global_position = baseline
 		await wait(0.2)
 	if wide:
-		check(sides==[3,3,3],"each cut traverses both sides of the view")
+		check(sides==[3,3,3],"two lateral cuts and a full overhead")
+		print("PULL hands ",hand_times," heads ",head_times," depth ",depth_max-depth_min)
+		check(depth_max-depth_min<0.06,"grip stays within six cm of depth")
+		for i in 3:
+			check(hand_times[i]>0 and head_times[i]-hand_times[i]>=0.03,"grip leads head %d" % i)
 	else:
 		check(errors.size() == 3 and errors.max() < 8.0,"blade crosses reticle at damage")
 		check(spans.size() == 3 and spans.min() > 180.0,"blade stays readable through contact")
