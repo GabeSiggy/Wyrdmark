@@ -1,6 +1,6 @@
 extends "res://tests/autotest_channel_keeper.gd"
 ## LK19. Physics-clock measurements only. The trial owns attacks and the player owns the camera.
-const CASES:=["slam","late","step","sweep","post"]
+const CASES:=["slam","late","step","sweep","inside","post"]
 var label:=""
 var start:=0
 var hits:=0
@@ -18,14 +18,16 @@ func reversal() -> void:
 	verify(b.channel,"Version B")
 	print("LAB engine ",p.get_world_3d().direct_space_state.get_class()," fov ",p.camera.fov," hz ",Engine.physics_ticks_per_second)
 	p.damaged.connect(_damage)
-	scan="--lab-scan" in OS.get_cmdline_user_args()
+	var slice_scan:="--lab-scan-sweep" in OS.get_cmdline_user_args()
+	scan=slice_scan or "--lab-scan" in OS.get_cmdline_user_args()
 	if scan:
-		await _attempt("slam")
+		await _attempt("sweep" if slice_scan else "slam")
 		var deadline:=damage_tick
+		verify(hits==1 and deadline>103 and overlapping,"stationary contact reference")
 		var last:=-1
 		for tick in range(103,deadline+1):
 			leave=tick
-			await _attempt("step")
+			await _attempt("inside" if slice_scan else "step")
 			if hits==0 and tick<deadline: last=tick
 		print("LIMIT ",last," deadline ",deadline," lead ",deadline-last)
 		verify(last>=103 and last<deadline,"positive movement window")
@@ -37,7 +39,7 @@ func reversal() -> void:
 			practice=true
 	if practice:
 		if selected not in CASES:
-			verify(false,"choose slam, late, step, sweep or post")
+			verify(false,"choose slam, late, step, sweep, inside or post")
 			return
 		while is_inside_tree():
 			await _attempt(selected)
@@ -77,7 +79,8 @@ func _damage(amount:float) -> void:
 
 func _attempt(scenario:String) -> void:
 	seed(91027)
-	var side:=scenario in ["sweep","post"]
+	var side:=scenario in ["sweep","post","inside"]
+	var action:=&"move_forward" if side else &"move_left"
 	if scenario=="post" and not is_instance_valid(solid): _post()
 	place(Vector3(10 if side else 8.2,2.6,-9),PI*.5)
 	p.camera_pitch=.17
@@ -97,10 +100,10 @@ func _attempt(scenario:String) -> void:
 	var guard:=-1
 	print("BEGIN ",scenario," clock ",start," player ",p.global_position," boss ",b.global_position," lock ",b.committed)
 	for i in 245:
-		if not practice and scenario in ["step","late"]:
+		if not practice and scenario in ["step","late","inside"]:
 			var move_at:=118 if scenario=="late" else leave
-			if i==move_at: Input.action_press(&"move_left")
-			if i==move_at+24: Input.action_release(&"move_left")
+			if i==move_at: Input.action_press(action)
+			if i==move_at+24: Input.action_release(action)
 		await get_tree().physics_frame
 		if release<0 and b.elapsed<0:
 			release=i
@@ -121,14 +124,21 @@ func _attempt(scenario:String) -> void:
 	if practice: return
 	if scan:
 		print("SCAN ",scenario," leave ",leave," hits ",hits," lost ",lost)
-		verify(not b.blocked and hits<=1 and guard>release and release>0 and b.contact.distance_to(b.committed)<.02,"same unblocked slam")
+		verify(not b.blocked and hits<=1 and guard>release and release>0,"uninterrupted attack")
+		if side:
+			verify(p.global_position.x>float(Boss.RULES.get_meta("rail_x")) and b.minimum_clearance>0,"inside rail")
+		else:
+			verify(b.contact.distance_to(b.committed)<.02,"same slam aim")
 		return
 	var expected:=1 if scenario in ["slam","late","sweep"] else 0
 	verify(hits==expected and (lost>0)==(expected==1),scenario+" damage count")
 	verify(b.blocked==(scenario=="post"),scenario+" obstruction")
 	verify(release>0 and guard>release,scenario+" recovered")
+	if scenario=="inside":
+		verify(p.global_position.x>7.5 and p.global_position.x<8.1 and b.minimum_clearance>0,"rail stopped player safely")
 	if scenario=="post":
 		verify(post_overlap==0,"return clear of post")
+	if scenario=="slam": verify(overlapping,"direct slam tooth contact")
 	if scenario=="sweep":
 		verify(overlapping and b.struck.size()==1 and b.minimum_clearance>0,"single tooth contact over rail")
 	if scenario=="step":

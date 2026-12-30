@@ -138,10 +138,20 @@ func _sluice_key(p:Player) -> void:
 	elapsed=0
 	blocked=false
 	start_cast("Gallery Sweep" if rig.lateral else "Sluice Key",f("key_cast"),false,Callable())
-	pose_tell(&"windup_key",{"seconds":f("key_cast"), "gallery":high,
+	var tell:={"seconds":f("key_cast"), "gallery":high,
 		"lateral":rig.lateral, "destination":rig.destination, "height":rig.handle_height,
 		"arc":rig.half_arc, "extension":rig.extension, "edge":rig.edge_sign,
-		"travel":float(RULES.get_meta("sweep_seconds"))})
+		"travel":float(RULES.get_meta("sweep_seconds"))}
+	if channel and high:
+		tell["guard"]=rig.raised_guard
+		if rig.lateral:
+			tell["north_angle"]=rig.north_angle
+			tell["north_space"]=rig.north_space
+		else:
+			tell["pitch"]=rig.contact_pitch
+			tell["yaw"]=rig.contact_yaw
+			tell["weight"]=rig.rail_weight
+	pose_tell(&"windup_key",tell)
 	rig.pose_at(0)
 
 func _pull_the_plug() -> void:

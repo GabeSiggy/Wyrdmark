@@ -304,6 +304,15 @@ func play_tell(id:StringName,info:Dictionary={}) -> bool:
 				edge_sign = info.edge
 				guest_cast = maxf(0.001, info.seconds)
 				guest_travel = maxf(0.001, info.travel)
+				if channel and gallery and info.has("guard"):
+					raised_guard=info.guard
+					if lateral:
+						north_angle=info.north_angle
+						north_space=info.north_space
+					else:
+						contact_pitch=info.pitch
+						contact_yaw=info.yaw
+						rail_weight=info.weight
 				guest_elapsed = 0.0
 				pose_at(0)
 			held=true
