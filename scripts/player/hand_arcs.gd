@@ -7,6 +7,7 @@ var rng := RandomNumberGenerator.new()
 var clock := 0.0
 var remaining := 0.0
 var target := Vector3.ZERO
+var flash := OmniLight3D.new()
 
 
 func _ready() -> void:
@@ -20,6 +21,11 @@ func _ready() -> void:
 	mat.vertex_color_use_as_albedo = true
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	material_override = mat
+	flash.light_color = Color(0.45,0.71,1.0)
+	flash.omni_range = 3.3
+	flash.light_energy = 0
+	flash.shadow_enabled = false
+	add_child(flash)
 
 
 func strike(at: Vector3) -> void:
@@ -46,7 +52,9 @@ func draw(left: Arm, grip: Node3D, eye: Vector3, lift: float, delta: float) -> v
 			var tip := left.bones.to_global(digit.origin)
 			_arc(tip,palm,eye,0.00053,0.0023,7)
 	if remaining > 0:
-		var start := palm if left.visible else grip.to_global(Vector3.UP*0.74)
+		flash.global_position = target+Vector3.UP*0.38
+		flash.light_energy = 2.0*smoothstep(0,0.17,remaining)
+		var start := grip.to_global(Vector3.UP*0.72)
 		var near := eye+(start-eye)*6.0
 		var bend := near.lerp(target,0.065)
 		var width := 0.008*minf(1,remaining*12)
@@ -56,6 +64,8 @@ func draw(left: Arm, grip: Node3D, eye: Vector3, lift: float, delta: float) -> v
 			var fork := bend.lerp(target,0.43+i*0.15)
 			_arc(fork,fork+Vector3(rng.randf_range(-0.42,0.42),0.29,-0.18),eye,width*0.44,0.05,5)
 		remaining = maxf(0,remaining-delta)
+	else:
+		flash.light_energy = 0.0
 	lines.surface_end()
 
 

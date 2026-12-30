@@ -53,8 +53,14 @@ func setup(rig: ClassModel) -> void:
 	if rig.host is Player and (rig.host as Player).class_id == &"stormcaller":
 		storm = StormMotion.new()
 		(rig.host as Player).combat.ability_used.connect(_on_use)
+		(rig.host as Player).combat.dealt_damage.connect(_on_spark)
+		# Shrink around the grip socket so the crown leaves aiming space.
+		tool.position *= 0.82
+		tool.scale *= 0.82
+		storm.bind_staff(tool)
 		_equip(tool)
 		free_arm = ViewArm.new()
+		free_arm.storm_sleeve = true
 		add_child(free_arm)
 		free_arm.hide()
 		arcs = HandArcs.new()
@@ -99,6 +105,7 @@ func setup(rig: ClassModel) -> void:
 
 func _equip(item: Node3D) -> void:
 	arm = ViewArm.new()
+	arm.storm_sleeve = storm != null
 	grip.add_child(arm)
 	arm.equip(item)
 
@@ -106,6 +113,9 @@ func _equip(item: Node3D) -> void:
 func _solve(field: float, drive: float) -> void:
 	var shoulder := Vector3((0.28-drive*0.08)*field,-0.29*field,-0.02-drive*0.12)
 	var pole := Vector3((0.52-drive*0.22)*field,(-0.5+drive*0.09)*field,-0.16-drive*0.19)
+	if storm:
+		shoulder = Vector3(0.56*field,-0.57*field,0.025)
+		pole = Vector3(0.58*field,-0.46*field,-0.2)
 	var local := grip.transform.affine_inverse()
 	arm.solve(local*pole,local*shoulder)
 
@@ -123,6 +133,12 @@ func _on_damage(hit: HitInfo, _target: EnemyBase) -> void:
 		knight.pending = 0.45
 
 
+func _on_spark(hit: HitInfo, target: EnemyBase) -> void:
+	if visible and hit.amount > 0 and hit.ability_id == &"" and hit.ability_name == (actor.host as Player).basic.CONFIG.get_meta(&"stormcaller").title:
+		storm.side *= -1
+		discharge(target.center())
+
+
 func discharge(target: Vector3) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
@@ -130,8 +146,8 @@ func discharge(target: Vector3) -> void:
 
 
 func _on_use(ability: AbilityData) -> void:
-	if visible and ability.id == &"lightning_bolt":
-		storm.release()
+	if visible:
+		storm.release(ability.id)
 
 
 func _process(_delta: float) -> void:
@@ -151,7 +167,7 @@ func _process(_delta: float) -> void:
 	var turn := 10.0 if staff else 54.0
 	grip.rotation_degrees = Vector3((-50 if staff else -52) - 22 * arc, -12, -5 + side * turn * arc)
 	if storm:
-		storm.pose(grip,free_arm,(actor.host as Player).combat,field,_delta)
+		storm.pose(grip,free_arm,(actor.host as Player).combat,actor.weapon.since_swing,field,_delta)
 		_solve(field,storm.thrust)
 		if DisplayServer.get_name() != "headless":
 			arcs.draw(free_arm,grip,global_position,storm.lift,_delta)

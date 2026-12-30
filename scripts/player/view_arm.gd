@@ -1,6 +1,8 @@
 extends Node3D
 ## FP5. Skin in grip space. Imported bind transforms retain Blender's bone rolls.
 const ARM := preload("res://assets/models/view_arm.glb")
+const SLEEVE := preload("res://assets/models/storm_arm.glb")
+var storm_sleeve := false
 var bones: Skeleton3D
 var socket: BoneAttachment3D
 var elbow := Vector3.ZERO
@@ -12,7 +14,7 @@ var digits: Array[int] = []
 
 
 func _ready() -> void:
-	var skin := ARM.instantiate()
+	var skin := (SLEEVE if storm_sleeve else ARM).instantiate()
 	add_child(skin)
 	bones = skin.find_child("*Skeleton*",true,false) as Skeleton3D
 	for mesh in skin.find_children("*","MeshInstance3D",true,false):
