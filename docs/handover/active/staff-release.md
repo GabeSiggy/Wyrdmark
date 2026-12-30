@@ -19,6 +19,23 @@ three attacks, crown displacement and return. Review against a moving enemy
 and in multiplayer separately. The brief trails terminate at the sampled
 hit location. They do not track the enemy after damage.
 
+### Tool review for the next animation and spell pass
+
+Ran tools/review/reuse.py from PR #154 at d1f55eb against c2fd2f9..0d951cf.
+The path filter grouped hand_arcs.gd under combat and missed effects.
+Review it explicitly alongside scripts/combat/hit_look.gd. Ignore unrelated
+navigation suggestions from untracked UID files.
+
+The current preview reuses ViewArm bone sockets, the existing combat events,
+HitLook._strip and a reusable ImmediateMesh. All ten targeted checks passed
+and the Forward+ recordings show the staff head following the grip.
+For the next layered impact, compare the native effect with an isolated
+EffekseerForGodot4 trial at the same camera and cast timing. Check warning
+visibility and frame time with overlapping casts, then verify Windows export
+and headless startup before adoption. No plugin was added in this pass.
+For competing wrist and aim constraints, test SkeletonModifier3D against
+the current rig and check grip drift and release timing in both cameras.
+
 After feedback on sideways movement, the Stormcaller lifts beside the
 shoulder. Spark varies pitch and depth with minimal yaw and roll. The test
 samples lateral grip and projected crown travel 120 ms into the first Spark.
