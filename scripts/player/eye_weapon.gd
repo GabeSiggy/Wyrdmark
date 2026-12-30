@@ -18,6 +18,7 @@ const Armory := preload("res://scripts/player/armory.gd")
 var study := "--armory" in OS.get_cmdline_user_args()
 var paired := false
 var kick := 0.0
+var heavy := ""
 
 
 func setup(rig: ClassModel) -> void:
@@ -34,7 +35,18 @@ func setup(rig: ClassModel) -> void:
 	if item.name == &"weapon_barrow_knight" and rig.host is Player and (rig.host as Player).class_id == &"barrow_knight":
 		knight = KnightMotion.new()
 		(rig.host as Player).combat.dealt_damage.connect(_on_damage)
-		_equip(_part(KnightArms.new().sword(study)))
+		for flag in OS.get_cmdline_user_args():
+			if flag in ["--heavy=hammer","--heavy=axe","--heavy=glaive","--heavy=sword"]:
+				heavy = flag.get_slice("=",1)
+		if heavy.is_empty():
+			_equip(_part(KnightArms.new().sword(study)))
+		else:
+			_equip(_part(Armory.new().heavy(heavy)))
+			free_arm = ViewArm.new()
+			free_arm.style = &"barrow_knight"
+			grip.add_child(free_arm)
+			free_arm.position = Vector3.DOWN*0.214
+			free_arm.scale = Vector3(-1,1,1)
 		return
 	if study and anchor != null and rig.host is Player and (rig.host as Player).class_id == &"wreck_captain":
 		paired = true
@@ -147,6 +159,14 @@ func _process(_delta: float) -> void:
 		free_arm.solve(inv*Vector3(-0.55*field,-0.48*field,-0.15),inv*Vector3(-0.53*field,-0.54*field,0.025))
 	if knight:
 		knight.pose(grip,actor,field,_delta)
+		if not heavy.is_empty():
+			# Raise the second fist into view without moving the contact key.
+			var carry := 1.0-smoothstep(0.0,0.72,knight.drive)
+			grip.position += Vector3(-0.105*field,0.142*field,-0.135)*carry
+			grip.rotate_object_local(Vector3.RIGHT,-0.17*carry)
+			grip.rotate_object_local(Vector3.BACK,-0.33*carry)
+			var local := free_arm.transform.affine_inverse()*grip.transform.affine_inverse()
+			free_arm.solve(local*Vector3(-0.43*field,-0.48*field,-0.2),local*Vector3(-0.5*field,-0.53*field,0.025))
 		_solve(field,knight.drive)
 		if impact_nod:
 			(get_parent() as Camera3D).v_offset = -0.003*sin(PI*knight.recoil)

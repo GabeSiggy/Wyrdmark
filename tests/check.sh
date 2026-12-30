@@ -75,6 +75,10 @@ storm-sight|$YARD|--autotest=storm_sight --class=stormcaller --first-person
 storm-cast|$YARD|--autotest=storm_cast --class=stormcaller --first-person
 knight-contact|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact
 armory-knight|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --armory
+heavy-hammer|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --heavy=hammer
+heavy-axe|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --heavy=axe
+heavy-sword|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --heavy=sword
+heavy-glaive|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --heavy=glaive
 armory-storm|$YARD|--autotest=storm_cast --class=stormcaller --first-person --armory
 armory-captain|$YARD|--autotest=captain --class=wreck_captain --first-person --armory
 keeper-lab|res://scenes/salt_court_trial.tscn|--autotest=keeper_lab --first-person --room=senan --lockkeeper --channel-keeper --class=barrow_knight

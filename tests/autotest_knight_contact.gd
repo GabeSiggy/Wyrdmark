@@ -5,6 +5,7 @@ var poses: Array[StringName] = []
 var filming := false
 var frame := 0
 var clearance := 1.0
+var hand_error := 0.0
 var samples := 0
 var guard_resets := 0
 var errors: Array[float] = []
@@ -16,6 +17,11 @@ var edge_film := false
 func _process(_delta: float) -> void:
 	if p != null and p.eye_weapon != null and p.eye_weapon.arm != null:
 		var rig := p.eye_weapon.arm
+		if not p.eye_weapon.heavy.is_empty():
+			var support := p.eye_weapon.free_arm
+			var socket := support.bones.find_bone("Socket")
+			var offset := support.bones.get_bone_global_pose(socket)*support.bones.get_bone_global_rest(socket).affine_inverse()
+			hand_error = maxf(hand_error,(support.transform*offset.origin).distance_to(Vector3.DOWN*0.214))
 		if contact_frame >= 0:
 			var blade := rig.socket.get_child(0) as Node3D
 			var base := p.camera.unproject_position(blade.to_global(Vector3.UP*0.16))
@@ -33,9 +39,17 @@ func _process(_delta: float) -> void:
 			var t := i/16.0
 			var at := rig.wrist.lerp(rig.elbow,t)
 			var radius := 0.056+0.038*t
-			var shaft := Vector3(0,clampf(at.y,-0.128,0.114),0)
+			var heavy := not p.eye_weapon.heavy.is_empty()
+			var shaft := Vector3(0,clampf(at.y,-0.337 if heavy else -0.128,0.114),0)
 			clearance = minf(clearance,at.distance_to(shaft)-radius-0.028)
-			clearance = minf(clearance,at.distance_to(Vector3(0,-0.151,0))-radius-0.043)
+			var pommel := Vector3(0,-0.367 if heavy else -0.151,0)
+			clearance = minf(clearance,at.distance_to(pommel)-radius-0.043)
+			if heavy:
+				var left := p.eye_weapon.free_arm
+				var lower := left.transform*left.wrist.lerp(left.elbow,t)
+				var handle := Vector3.UP*clampf(lower.y,-0.337,0.114)
+				clearance = minf(clearance,lower.distance_to(handle)-radius-0.028)
+				clearance = minf(clearance,lower.distance_to(pommel)-radius-0.043)
 		samples += 1
 		if contacts.size() in [1,2] and p.eye_weapon.grip.position.distance_to(p.eye_weapon.knight.REST) < 0.015:
 			guard_resets += 1
@@ -93,6 +107,9 @@ func run() -> void:
 	check(spans.size() == 3 and spans.min() > 180.0,"blade stays readable through contact")
 	print("Minimum grip space clearance ",clearance," samples ",samples)
 	check(samples > 10 and clearance > 0,"shaft and pommel clear cuff")
+	if not p.eye_weapon.heavy.is_empty():
+		print("SUPPORT drift ",hand_error)
+		check(hand_error < 0.003,"lower hand follows the shaft")
 	check(guard_resets == 0,"no neutral reset between cuts")
 	for i in mini(3,contacts.size()):
 		var expected: float = p.basic.contact_fractions[i] * float(profile.interval)
