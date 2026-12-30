@@ -63,7 +63,11 @@ func _ready() -> void:
 	Settings.eye_fov = 75.0
 	await get_tree().create_timer(0.2).timeout
 	check(is_equal_approx(cam.fov, 75.0), "separate first-person FOV")
-	check(p.eye_weapon.grip.get_child_count() >= 2, "weapon and glove")
+	var arm := p.eye_weapon.arm
+	if arm:
+		check(arm.socket.get_child_count() == 1 and arm.digits.size() == 15, "weapon on articulated glove")
+	else:
+		check(p.eye_weapon.grip.get_child_count() >= 2, "weapon and glove")
 	await shot("after")
 	var profile: Dictionary = p.basic.CONFIG.get_meta(p.class_id)
 	p.model.play_action(profile.moves[0])

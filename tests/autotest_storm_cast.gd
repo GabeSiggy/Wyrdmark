@@ -11,7 +11,7 @@ func _process(_delta: float) -> void:
 	frame += 1
 	if index % 2 == 0:
 		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_jpg("res://../m3-storm/%04d.jpg" % (index / 2),0.96)
+		get_viewport().get_texture().get_image().save_jpg("res://../fp5-storm/%04d.jpg" % (index / 2),0.96)
 
 
 func run() -> void:
@@ -28,12 +28,19 @@ func run() -> void:
 		get_tree().current_scene.hud._help.hide()
 	await wait(0.55)
 	var rest := p.eye_weapon.grip.position
+	var grip := p.eye_weapon.grip
+	var crown := Vector3.UP*0.74
+	var before := p.camera.unproject_position(grip.to_global(crown))
 	check(p.combat.try_use(slot),"start charge")
 	await wait(1.1)
 	check(motion.lift > 0.3 and p.eye_weapon.grip.position.y > rest.y,"lift staff")
+	var travel := before.distance_to(p.camera.unproject_position(grip.to_global(crown)))/get_viewport().get_visible_rect().size.y
+	print("Crown travel in screen heights ",travel)
+	check(travel > 0.10 and p.eye_weapon.free_arm.visible,"crown sweeps and left hand gathers")
 	p.combat.interrupt_own_cast("practice")
 	await wait(0.35)
 	check(motion.elapsed == 1 and p.eye_weapon.grip.position.is_equal_approx(rest),"cancel without throw")
+	check(not p.eye_weapon.free_arm.visible,"free hand rests on cancel")
 	await wait(0.8)
 	check(p.combat.try_use(slot),"cast again")
 	await wait(p.combat.cast_total + 0.12)

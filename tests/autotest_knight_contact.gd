@@ -4,9 +4,25 @@ var contacts: Array[float] = []
 var poses: Array[StringName] = []
 var filming := false
 var frame := 0
+var clearance := 1.0
+var samples := 0
+var guard_resets := 0
 
 
 func _process(_delta: float) -> void:
+	if p != null and p.eye_weapon != null and p.eye_weapon.arm != null:
+		var rig := p.eye_weapon.arm
+		# Sample the cuff envelope against the shaft and pommel in grip space.
+		for i in 17:
+			var t := i/16.0
+			var at := rig.wrist.lerp(rig.elbow,t)
+			var radius := 0.056+0.038*t
+			var shaft := Vector3(0,clampf(at.y,-0.128,0.114),0)
+			clearance = minf(clearance,at.distance_to(shaft)-radius-0.028)
+			clearance = minf(clearance,at.distance_to(Vector3(0,-0.151,0))-radius-0.043)
+		samples += 1
+		if contacts.size() in [1,2] and p.eye_weapon.grip.position.distance_to(Vector3(0.30,-0.206,-0.51)) < 0.015:
+			guard_resets += 1
 	if not filming:
 		return
 	var index := frame
@@ -14,7 +30,7 @@ func _process(_delta: float) -> void:
 	if index % 2 != 0:
 		return
 	await RenderingServer.frame_post_draw
-	var folder := "m3-knight" if "--m3" in OS.get_cmdline_user_args() else "knight-frames"
+	var folder := "fp5-knight" if "--m3" in OS.get_cmdline_user_args() else "knight-frames"
 	get_viewport().get_texture().get_image().save_jpg("res://../%s/%04d.jpg" % [folder,index / 2],0.96)
 
 
@@ -50,6 +66,9 @@ func run() -> void:
 	hold(false)
 	await wait(0.42)
 	check(contacts.size() == 3,"one contact per swing")
+	print("Minimum grip space clearance ",clearance," samples ",samples)
+	check(samples > 10 and clearance > 0,"shaft and pommel clear cuff")
+	check(guard_resets == 0,"no neutral reset between cuts")
 	for i in mini(3,contacts.size()):
 		var expected: float = p.basic.contact_fractions[i] * float(profile.interval)
 		check(poses[i] == StringName(profile.moves[i]),"correct action %d" % i)

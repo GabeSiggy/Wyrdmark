@@ -19,7 +19,7 @@ func _boss(at: Vector3, size: float) -> void:
 	s.ball(Vector3(size, size, size * 0.44), at, BLUE, 0, 2)
 	for i in 3:
 		var points := []
-		for j in 21:
+		for j in 18:
 			var t := j / 20.0
 			var a := TAU * i / 3.0
 			var p := Vector3(0.43, 0, 0) + Vector3.LEFT.rotated(Vector3.BACK, t * TAU) * (0.5 - t * 0.34)
@@ -32,12 +32,12 @@ func _boss(at: Vector3, size: float) -> void:
 
 
 func sword() -> ArrayMesh:
-	s.cyl(0.021, 0.024, 0.31, Vector3(0,-0.17,0), DARK, 16)
-	for i in 21:
-		s.cyl(0.024,0.023,0.013, Vector3(0,-0.17 + i * 0.014,0), WRAP, 16)
-	for y: float in [-0.17, -0.14, 0.09, 0.114]:
+	s.cyl(0.021, 0.024, 0.268, Vector3(0,-0.128,0), DARK, 16)
+	for i in 18:
+		s.cyl(0.024,0.023,0.013, Vector3(0,-0.128 + i * 0.014,0), WRAP, 16)
+	for y: float in [-0.128, -0.108, 0.09, 0.114]:
 		s.cyl(0.027, 0.028, 0.008, Vector3(0,y,0), GILT, 20)
-	_boss(Vector3(0,-0.193,0), 0.043)
+	_boss(Vector3(0,-0.151,0), 0.043)
 	for sign_x: float in [-1,1]:
 		var arc := []
 		for i in 17:
@@ -72,42 +72,3 @@ func sword() -> ArrayMesh:
 
 func _blade(row: Vector2, section: Vector2, side: float) -> Vector3:
 	return Vector3(row.x * section.x * side, row.y, side * section.y * row.x * 0.24)
-
-
-func glove() -> ArrayMesh:
-	s.ball(Vector3(0.056,0.077,0.048), Vector3(0.042,-0.003,0.009), DARK,0,2)
-	for i in 4:
-		# Curl the shorter fingers closer to the pommel and taper their plates.
-		var q := Vector3(0.002*i,0.05-0.031*i,-0.001*i)
-		var joints := [q + Vector3(0.054,0,-0.013), q + Vector3(0.021,0,-0.043),
-			q + Vector3(-0.024,0,-0.038), q + Vector3(-0.042,0,0.002), q + Vector3(-0.02,0,0.034)]
-		s.tube(joints,0.019,0.014,DARK,10)
-		for j in 4:
-			var a: Vector3 = joints[j]
-			var b: Vector3 = joints[j+1]
-			s.tube([a.lerp(b,0.04),a.lerp(b,0.91)],0.020-i*0.001,0.017-i*0.001,STEEL if j%2 else BLUE,10)
-			s.ball(Vector3(0.018,0.016,0.017), b, BLUE,0,1)
-			s.ball(Vector3.ONE * 0.004, b + Vector3(-0.009,0,0.014), GILT)
-	s.tube([Vector3(0.063,-0.028,0.032),Vector3(0.038,0.019,0.055),Vector3(-0.007,0.048,0.061),Vector3(-0.044,0.033,0.032)],0.032,0.02,DARK,12)
-	for i in 3:
-		var at := Vector3(0.041-0.031*i,0.016+sin(i*1.25)*0.026,0.063-0.003*i)
-		s.ball(Vector3(0.026,0.021,0.016),at,STEEL,0,2,Vector3(0,0,-32+23*i))
-		s.ball(Vector3.ONE*0.005,at+Vector3.BACK*0.019,GILT)
-	return s.mesh(0.05)
-
-
-func bracer() -> ArrayMesh:
-	# Local +Y goes from wrist to elbow.
-	s.cyl(0.058,0.099,0.63,Vector3.ZERO,DARK,20)
-	for i in 6:
-		var p := Vector3.UP * (0.009+i*0.02)
-		s.cyl(0.062+i*0.004,0.069+i*0.004,0.021,p,BLUE,24)
-		s.cyl(0.063+i*0.004,0.064+i*0.004,0.003,p,GILT if i%3 == 0 else STEEL,24)
-	s.cyl(0.083,0.097,0.245,Vector3.UP*0.13,BLUE,24)
-	for y: float in [0.136,0.32]:
-		var r := 0.086 + (y-0.136)*0.06
-		s.cyl(r,r+0.002,0.029,Vector3.UP*y,WRAP,24)
-		for a in 14:
-			s.ball(Vector3.ONE*0.0045,Vector3.UP*(y+0.014)+Vector3.BACK.rotated(Vector3.UP,a*TAU/14)*r,GILT)
-	_boss(Vector3(0,0.237,0.089),0.049)
-	return s.mesh(0.05)
