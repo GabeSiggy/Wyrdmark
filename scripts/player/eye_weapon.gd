@@ -10,6 +10,8 @@ var cuff := Node3D.new()
 const KnightArms := preload("res://scripts/player/knight_arms.gd")
 const KnightMotion := preload("res://scripts/player/knight_motion.gd")
 var knight: KnightMotion
+const StormMotion := preload("res://scripts/player/storm_motion.gd")
+var storm: StormMotion
 
 
 func setup(rig: ClassModel) -> void:
@@ -25,6 +27,7 @@ func setup(rig: ClassModel) -> void:
 	add_child(grip)
 	if item.name == &"weapon_barrow_knight" and rig.host is Player and (rig.host as Player).class_id == &"barrow_knight":
 		knight = KnightMotion.new()
+		(rig.host as Player).combat.dealt_damage.connect(_on_damage)
 		_part(KnightArms.new().sword())
 		_part(KnightArms.new().glove())
 		grip.add_child(cuff)
@@ -45,6 +48,9 @@ func setup(rig: ClassModel) -> void:
 		tool.rotation.x = PI * 0.5
 		tool.position = -(tool.basis * origin)
 		staff = rig.player_class != &"barrow_knight"
+	if rig.host is Player and (rig.host as Player).class_id == &"stormcaller":
+		storm = StormMotion.new()
+		(rig.host as Player).combat.ability_used.connect(_on_use)
 	var s := Sculpt.new(82)
 	s.floor_dark = 0.0
 	s.worn_edges = false
@@ -89,6 +95,16 @@ func _part(mesh: Mesh) -> MeshInstance3D:
 	return part
 
 
+func _on_damage(hit: HitInfo, _target: EnemyBase) -> void:
+	if visible and hit.amount > 0 and hit.ability_id == &"" and hit.ability_name == (actor.host as Player).basic.CONFIG.get_meta(&"barrow_knight").title:
+		knight.pending = 0.45
+
+
+func _on_use(ability: AbilityData) -> void:
+	if visible and ability.id == &"lightning_bolt":
+		storm.release()
+
+
 func _process(_delta: float) -> void:
 	if not visible or not is_instance_valid(actor):
 		return
@@ -102,5 +118,7 @@ func _process(_delta: float) -> void:
 	grip.position = Vector3(0.32 * field - arc * 0.17, -0.22 * field + arc * 0.08, -0.51 - arc * 0.13)
 	var turn := 10.0 if staff else 54.0
 	grip.rotation_degrees = Vector3((-50 if staff else -52) - 22 * arc, -12, -5 + side * turn * arc)
+	if storm:
+		storm.pose(grip, (actor.host as Player).combat, field, _delta)
 	# Keep the elbow low while the hand turns the weapon.
 	cuff.basis = grip.basis.inverse() * Basis(Vector3.RIGHT, -0.38)

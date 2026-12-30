@@ -16,6 +16,8 @@ const ANGLES := [
 ]
 var stride := 0.0
 var weight := 0.0
+var pending := 0.0
+var recoil := 0.0
 
 
 func _curve(t: float, hit: float, rest: Vector3, path: Array) -> Vector3:
@@ -43,10 +45,21 @@ func pose(grip: Node3D, cuff: Node3D, model: ClassModel, field: float, delta: fl
 		move = 0
 		beat = clampf(model.weapon.since_swing / 0.54,0,1)
 	var hit: float = actor.basic.contact_fractions[move]
+	# Ordinary play reports damage at the start. Show resistance only at the blade crossing.
+	if pending > 0 and beat >= hit:
+		pending = 0
+		if model.current_pose in MOVES and beat < hit + 0.16:
+			recoil = 1.0
+	pending = maxf(0,pending-delta)
+	var kick := sin((1.0-recoil)*TAU) * recoil * recoil
+	recoil = maxf(0.0,recoil-delta/0.21)
 	var at := _curve(beat,hit,REST,PATHS[move])
+	at += Vector3(0,0.017,0.062) * kick
 	at += Vector3(sin(stride)*0.014,cos(stride*2)*0.01,0.0) * weight * smoothstep(0.7,1.0,beat)
 	grip.position = at * Vector3(field,field,1)
-	grip.rotation_degrees = _curve(beat,hit,GUARD,ANGLES[move])
+	var roll := -1.0 if move == 1 else 1.0
+	var flex := sin(PI*smoothstep(hit,0.95,beat))
+	grip.rotation_degrees = _curve(beat,hit,GUARD,ANGLES[move]) + Vector3(8*kick-4*flex,0,roll*(6*flex-5*kick))
 	# Keep the forearm tied to the wrist with its elbow outside the lower right frame.
 	var axis := (Vector3(0.48*field,-0.47*field,-0.12) - grip.transform * cuff.position).normalized()
 	var right := axis.cross(Vector3.BACK).normalized()

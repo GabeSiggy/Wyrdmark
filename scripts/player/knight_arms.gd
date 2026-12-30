@@ -77,20 +77,21 @@ func _blade(row: Vector2, section: Vector2, side: float) -> Vector3:
 func glove() -> ArrayMesh:
 	s.ball(Vector3(0.056,0.077,0.048), Vector3(0.042,-0.003,0.009), DARK,0,2)
 	for i in 4:
-		var q := Vector3(0,0.05-0.032*i,0)
+		# Curl the shorter fingers closer to the pommel and taper their plates.
+		var q := Vector3(0.002*i,0.05-0.031*i,-0.001*i)
 		var joints := [q + Vector3(0.054,0,-0.013), q + Vector3(0.021,0,-0.043),
 			q + Vector3(-0.024,0,-0.038), q + Vector3(-0.042,0,0.002), q + Vector3(-0.02,0,0.034)]
 		s.tube(joints,0.019,0.014,DARK,10)
 		for j in 4:
 			var a: Vector3 = joints[j]
 			var b: Vector3 = joints[j+1]
-			s.tube([a.lerp(b,0.04),a.lerp(b,0.91)],0.020,0.017,STEEL if j%2 else BLUE,10)
+			s.tube([a.lerp(b,0.04),a.lerp(b,0.91)],0.020-i*0.001,0.017-i*0.001,STEEL if j%2 else BLUE,10)
 			s.ball(Vector3(0.018,0.016,0.017), b, BLUE,0,1)
 			s.ball(Vector3.ONE * 0.004, b + Vector3(-0.009,0,0.014), GILT)
 	s.tube([Vector3(0.063,-0.028,0.032),Vector3(0.038,0.019,0.055),Vector3(-0.007,0.048,0.061),Vector3(-0.044,0.033,0.032)],0.032,0.02,DARK,12)
 	for i in 3:
-		var at := Vector3(0.041-0.031*i,0.016+sin(i*1.45)*0.026,0.059)
-		s.ball(Vector3(0.029,0.026,0.019),at,STEEL,0,2)
+		var at := Vector3(0.041-0.031*i,0.016+sin(i*1.25)*0.026,0.063-0.003*i)
+		s.ball(Vector3(0.026,0.021,0.016),at,STEEL,0,2,Vector3(0,0,-32+23*i))
 		s.ball(Vector3.ONE*0.005,at+Vector3.BACK*0.019,GILT)
 	return s.mesh(0.05)
 

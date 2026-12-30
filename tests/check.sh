@@ -69,6 +69,7 @@ eye-route-input|$YARD|--autotest=route_input_check --drive --first-person --clas
 eye-action-knight|$YARD|--autotest=action --class=barrow_knight --first-person
 eye-action-storm|$YARD|--autotest=action --class=stormcaller --first-person
 storm-sight|$YARD|--autotest=storm_sight --class=stormcaller --first-person
+storm-cast|$YARD|--autotest=storm_cast --class=stormcaller --first-person
 knight-contact|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact
 eye-start|$YARD|--autotest=eye_view --class=stormcaller --first-person
 group-knight|$YARD|--autotest=group --class=barrow_knight
