@@ -1,5 +1,6 @@
 extends RefCounted
 ## A separate first-open draft. Hang each row against the wall, leaving the coping clear.
+const Quays = preload("quays.gd")
 const BAYS := [
 	[
 		["Fishing net","Bell bracket","Gaol keys","Hanging tools"],
@@ -17,11 +18,13 @@ const BAYS := [
 		["Boarded opening","Iron grille","Wall wheel","Candle sconce"],
 		["Broken cart wheel","Mossy rocks","Broken flagstones","Open coin bag","Beach pebbles","Ledger book"],
 	],
+	[Quays.QUAY_WALL,Quays.QUAY],
+	[Quays.STREET_WALL,Quays.STREET],
 ]
 
 static func seed_draft(w) -> void:
 	for i in BAYS.size():
-		var mid:float=4.0*i-6.0
+		var mid:float=4.0*i-6.0 if i<4 else (-10.0 if i==4 else 10.0)
 		w.layout.items.append(["Wall / Stone",Transform3D(Basis.IDENTITY,Vector3(mid,0,-1))])
 		for group in 2:
 			var keys:Array=BAYS[i][group]

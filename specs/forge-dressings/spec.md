@@ -9,3 +9,11 @@ Gabe wants props that suggest how people lived here. A builder should be able to
 One task covers FD1 to FD3. Test catalog, mesh reuse, geometry limits, placement, picking, protection and draft history in a disposable Forge profile.
 
 - FD4. [Guess] An opt-in Prop Gallery opens through the existing Forge map menu. Its independent local draft offers every new piece once, with a Starter backup for resetting the display. All pieces remain editable. Keep the original maps and indexes unchanged.
+
+## FD5 • Glassmere waterfront and Sunken City streets
+
+Gabe wants more evidence of daily life in both zones. [Guess] Keep all the new pieces available on every map. Offer two sample collections on a fresh Prop Gallery draft. Reuse the placement, caching and storage rules above. Append keys to preserve existing palette order. Do not reseed existing galleries.
+
+- At the left end of the gallery show a fish stall with a catch tray, glass float, crab pot, scales, bollard, oars, fish sign, smoked fish, float garland and tide gauge.
+- At the right end show a residential street with a bread basket, soup kettle, repaired boots, wash tub, cloth bench, handcart, laundry, shutter planter, tally slate and hanging pans.
+- Test all 60 keys and their footprints. Exercise the new sign and pan rack on opposite faces of a rotated wall. Retain the original wall tests. The new objects are static decoration. None of them adds a vendor, interactable, light or collision.

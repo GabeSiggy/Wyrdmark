@@ -13,7 +13,7 @@ func run(w) -> void:
 	if not "/checks/" in w.folder:
 		get_tree().quit(2)
 		return
-	check(w.forge.world==4 and w.actors.size()==44 and w.folder.ends_with("/dressings/"),"Independent gallery")
+	check(w.forge.world==4 and w.actors.size()==66 and w.folder.ends_with("/dressings/"),"Independent gallery")
 	var gallery:=[]
 	for i in w.actors.size():
 		var actor:MeshInstance3D=w.actors[i]
@@ -61,24 +61,25 @@ func run(w) -> void:
 	var wall:=Transform3D(Basis(Vector3.UP,.47).scaled(Vector3.ONE*1.3),Vector3(0,0,-4))
 	w.layout.items=[["Wall / Stone",wall]]
 	w.redraw()
-	for side:float in [-1,1]:
-		w.cam.position=wall*Vector3(0,1.5,side*4)
-		w.cam.look_at(wall*Vector3(0,1.5,0))
-		w.choose("Book shelf")
-		w.aim()
-		check(w.allowed and w.ghost.visible,"Place on face "+str(side))
-		var back:Vector3=w.footprint(w.ghost).get_center()
-		back.z=w.footprint(w.ghost).position.z
-		check((w.ghost.transform*back).distance_to(wall*Vector3(0,1.5,.29*side))<.002,"Flush and centered")
-		check(w.ghost.basis.z.dot(wall.basis.z.normalized()*side)>.999,"Outward facing")
-		w.commit_edit()
-		w.cancel()
-		check(w.actors.size()==2 and w.hit_index()==1,"Pick hanging before wall")
-		w.history(true)
-		check(w.actors.size()==1,"Undo")
-		w.history(false)
-		check(w.actors.size()==2,"Redo")
-		w.history(true)
+	for hanging:String in ["Book shelf","Fishmonger sign","Copper pan rack"]:
+		for side:float in [-1,1]:
+			w.cam.position=wall*Vector3(0,1.5,side*4)
+			w.cam.look_at(wall*Vector3(0,1.5,0))
+			w.choose(hanging)
+			w.aim()
+			check(w.allowed and w.ghost.visible,"Place on face "+str(side))
+			var back:Vector3=w.footprint(w.ghost).get_center()
+			back.z=w.footprint(w.ghost).position.z
+			check((w.ghost.transform*back).distance_to(wall*Vector3(0,1.5,.29*side))<.002,"Flush and centered")
+			check(w.ghost.basis.z.dot(wall.basis.z.normalized()*side)>.999,"Outward facing")
+			w.commit_edit()
+			w.cancel()
+			check(w.actors.size()==2 and w.hit_index()==1,"Pick hanging before wall")
+			w.history(true)
+			check(w.actors.size()==1,"Undo")
+			w.history(false)
+			check(w.actors.size()==2,"Redo")
+			w.history(true)
 	w.layout.items=[["Low wall / Timber",wall]]
 	w.redraw()
 	w.cam.position=wall*Vector3(0,.5,4)
