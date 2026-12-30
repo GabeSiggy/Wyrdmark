@@ -8,6 +8,18 @@ var clock := 0.0
 var remaining := 0.0
 var target := Vector3.ZERO
 var flash := OmniLight3D.new()
+var embers := PackedVector3Array()
+var impact_age := 1.0
+var strong_hit := false
+var impact_axis := Vector3.FORWARD
+
+
+func clear_strike() -> void:
+	remaining = 0.0
+	impact_age = 1.0
+	flash.light_energy = 0.0
+	lines.clear_surfaces()
+	hide()
 
 
 func _ready() -> void:
@@ -28,9 +40,34 @@ func _ready() -> void:
 	add_child(flash)
 
 
-func strike(at: Vector3) -> void:
+func strike(at: Vector3, strong: bool = false) -> void:
 	target = at
 	remaining = 0.18
+	impact_age = 0.0
+	strong_hit = strong
+	impact_axis = target.direction_to((get_parent() as Node3D).global_position)
+	embers.clear()
+	if strong:
+		# Cosmetic sampling is independent of charge duration and simulation RNG.
+		rng.seed = hash(at)
+		for i in 16:
+			var a := TAU*(i+rng.randf_range(-0.3,0.3))/16.0
+			embers.append(Vector3(cos(a),sin(a)+0.28,rng.randf_range(0.1,0.5))*rng.randf_range(2.1,5.2))
+
+
+func _residue(eye: Vector3) -> void:
+	# One shared strip mesh. Stable initial velocities keep the trails continuous.
+	var toward := impact_axis
+	var right := Vector3.UP.cross(toward).normalized()
+	var origin := target+toward*0.45
+	var t := impact_age
+	var prev := maxf(0,t-0.043)
+	var width := 0.044*(1.0-smoothstep(0.095,0.36,t))
+	for v in embers:
+		var velocity := right*v.x+Vector3.UP*v.y+toward*v.z
+		var tail := origin+velocity*prev+Vector3.DOWN*6.5*prev*prev
+		var tip := origin+velocity*t+Vector3.DOWN*6.5*t*t
+		HitLook._strip(lines,PackedVector3Array([tip,tail]),eye,width,0.08,ICE)
 
 
 func draw_relic(grip: Node3D, eye: Vector3, binder: bool, delta: float) -> void:
@@ -66,7 +103,8 @@ func draw_relic(grip: Node3D, eye: Vector3, binder: bool, delta: float) -> void:
 func draw(left: Arm, grip: Node3D, eye: Vector3, lift: float, delta: float) -> void:
 	clock += delta
 	var charging := left.visible and lift > 0.18
-	if not charging and remaining <= 0:
+	var residue := strong_hit and impact_age>0.0 and impact_age<0.36
+	if not charging and remaining <= 0 and not residue:
 		flash.light_energy = 0.0
 		if visible:
 			hide()
@@ -83,28 +121,33 @@ func draw(left: Arm, grip: Node3D, eye: Vector3, lift: float, delta: float) -> v
 			var tip := left.bones.to_global(digit.origin)
 			_arc(tip,palm,eye,0.00053,0.0023,7)
 	if remaining > 0:
-		flash.global_position = target+Vector3.UP*0.38
-		flash.light_energy = 2.0*smoothstep(0,0.17,remaining)
+		flash.global_position = target+impact_axis*0.58+Vector3.UP*0.18
+		flash.light_energy = (4.2 if strong_hit else 1.8)*smoothstep(0,0.17,remaining)
 		var start := grip.to_global(Vector3.UP*0.72)
 		var near := eye+(start-eye)*6.0
 		var bend := near.lerp(target,0.065)
 		# Keep the short segment bright against sunlit terrain as the staff moves.
-		var width := 0.019*minf(1,remaining*12)
+		var width := (0.032 if strong_hit else 0.019)*minf(1,remaining*12)
 		_arc(start,bend,eye,width*0.18,0.003,7)
-		_arc(bend,target,eye,width,0.11,19)
+		var trunk := _arc(bend,target,eye,width,0.22 if strong_hit else 0.11,19)
 		for i in 3:
-			var fork := bend.lerp(target,0.43+i*0.15)
-			_arc(fork,fork+Vector3(rng.randf_range(-0.42,0.42),0.29,-0.18),eye,width*0.44,0.05,5)
+			var fork := trunk[8+i*3]
+			var branch := fork.lerp(target,0.26)+Vector3(rng.randf_range(-0.46,0.46),0.35 if i!=1 else -0.38,0)
+			_arc(fork,branch,eye,width*0.64,0.075,5)
 		remaining = maxf(0,remaining-delta)
 	else:
 		flash.light_energy = 0.0
+	if residue:
+		_residue(eye)
+	impact_age += delta
 	lines.surface_end()
 
 
-func _arc(a: Vector3, b: Vector3, eye: Vector3, width: float, scatter: float, count: int) -> void:
+func _arc(a: Vector3, b: Vector3, eye: Vector3, width: float, scatter: float, count: int) -> PackedVector3Array:
 	var points := PackedVector3Array([a])
 	for i in range(1,count):
 		var jitter := Vector3(rng.randf()-0.5,rng.randf()-0.5,rng.randf()-0.5)
 		points.append(a.lerp(b,float(i)/count)+jitter*scatter)
 	points.append(b)
 	HitLook._strip(lines,points,eye,width,0.55,ICE)
+	return points

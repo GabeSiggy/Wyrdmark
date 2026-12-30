@@ -182,7 +182,7 @@ func _on_relic_hit(hit: HitInfo, target: EnemyBase) -> void:
 		relic_age = 0.0
 		relic_side *= -1.0
 		relic_finish = actor.current_pose==&"sling"
-		discharge(target.center())
+		discharge(target.center(),false)
 
 
 func _relic_pose(field: float, delta: float) -> float:
@@ -211,13 +211,13 @@ func _relic_pose(field: float, delta: float) -> float:
 func _on_spark(hit: HitInfo, target: EnemyBase) -> void:
 	if visible and hit.amount > 0 and hit.ability_id == &"" and hit.ability_name == (actor.host as Player).basic.CONFIG.get_meta(&"stormcaller").title:
 		storm.spark(actor.current_pose == &"hurl")
-		discharge(target.center())
+		discharge(target.center(),storm.finisher)
 
 
-func discharge(target: Vector3) -> void:
+func discharge(target: Vector3, strong: bool = true) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
-	arcs.strike(target)
+	arcs.strike(target,strong)
 
 
 func _release_gesture(ability: AbilityData) -> void:
@@ -250,7 +250,9 @@ func _shoulder_carry(field: float, delta: float, action: float) -> void:
 
 
 func _process(_delta: float) -> void:
-	if not visible or not is_instance_valid(actor):
+	if not is_visible_in_tree() or not is_instance_valid(actor):
+		if arcs and arcs.visible:
+			arcs.clear_strike()
 		if impact_nod and knight and get_parent() is Camera3D:
 			(get_parent() as Camera3D).v_offset = 0.0
 		kick = 0.0
@@ -258,6 +260,8 @@ func _process(_delta: float) -> void:
 			gesture.reset()
 		return
 	if gesture and (actor.host as Player).is_dead:
+		if arcs and arcs.visible:
+			arcs.clear_strike()
 		gesture.reset()
 		return
 	var field := tan(deg_to_rad(Settings.eye_fov * 0.5)) / tan(deg_to_rad(35.0))

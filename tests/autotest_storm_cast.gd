@@ -57,6 +57,8 @@ func run() -> void:
 	await wait(0.35)
 	check(motion.elapsed == 1 and p.eye_weapon.grip.position.is_equal_approx(rest),"cancel without throw")
 	check(not p.eye_weapon.free_arm.visible,"free hand rests on cancel")
+	if filming:
+		check(not p.eye_weapon.arcs.visible and p.eye_weapon.arcs.flash.light_energy==0,"no impact after interruption")
 	await wait(0.8)
 	check(p.combat.try_use(slot),"cast again")
 	await wait(p.combat.cast_total - 0.2)
@@ -67,6 +69,8 @@ func run() -> void:
 	check(motion.elapsed < 0.3 and p.eye_weapon.grip.position.z < rest.z - 0.15,"extend on release")
 	var projected := p.camera.unproject_position(grip.to_global(crown))
 	check(projected.x > screen.x*0.56 and projected.x < screen.x,"crown clears aim on release")
+	if filming:
+		check(p.eye_weapon.arcs.strong_hit and p.eye_weapon.arcs.flash.light_energy>0,"charged hit lights contact")
 	await wait(1.1)
 	check(p.eye_weapon.grip.position.is_equal_approx(rest),"return to rest")
 	var initial_side := motion.side
@@ -80,14 +84,52 @@ func run() -> void:
 	check(motion.side == -initial_side and not p.eye_weapon.free_arm.visible,"opening Spark sweep")
 	await wait(0.62)
 	check(motion.side == initial_side,"opposite Spark sweep")
-	await wait(0.8)
+	# Sample the third hit about 0.26 s after its scheduled release.
+	await wait(0.65)
+	if filming:
+		var arcs := p.eye_weapon.arcs
+		check(arcs.visible and arcs.strong_hit and arcs.remaining==0 and arcs.flash.light_energy==0,"finisher residue outlasts bolt and light")
+	await wait(0.15)
 	hold(false)
 	check(motion.finisher,"third Spark has a heavier release")
 	await wait(0.8)
+	if filming:
+		check(not p.eye_weapon.arcs.visible and p.eye_weapon.arcs.lines.get_surface_count()==0,"residue clears before Drench")
 	check(p.combat.try_use(p.combat.slot_of(&"drench")),"cast Drench")
 	await wait(0.22)
 	check(p.eye_weapon.free_arm.visible and grip.position.is_equal_approx(rest),"independent Drench hand")
 	await wait(1.0)
+	var verify_overlap := filming
 	filming = false
+	if verify_overlap:
+		_check_overlap()
 	print("Storm cast failures ",failed)
 	get_tree().quit(1 if failed else 0)
+
+
+func _check_overlap() -> void:
+	# Isolate five local renderers from combat. Remove one during the flash.
+	var eye := p.camera.global_position
+	var hit := eye-p.camera.global_basis.z*9.0
+	var effects := []
+	for i in 5:
+		var fx := preload("res://scripts/player/hand_arcs.gd").new()
+		p.eye_weapon.add_child(fx)
+		fx.strike(hit,true)
+		effects.append(fx)
+	for tick in 24:
+		if tick==4:
+			effects[1].clear_strike()
+			effects.reverse()
+		for fx in effects:
+			fx.draw(p.eye_weapon.free_arm,p.eye_weapon.grip,eye,0.0,1.0/60.0)
+		if tick==5:
+			check(not effects[3].visible and effects[3].flash.light_energy==0 and effects[0].flash.light_energy>0,"independent overlapping lights")
+		if tick==14:
+			check(effects[0].visible and effects[0].target==hit and effects[0].flash.light_energy==0,"overlap preserves residue without light")
+	var clean := true
+	for fx in effects:
+		if fx.visible or fx.lines.get_surface_count()!=0 or fx.flash.light_energy!=0:
+			clean = false
+		fx.queue_free()
+	check(clean,"all five effects clear")
