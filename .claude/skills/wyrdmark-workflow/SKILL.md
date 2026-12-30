@@ -1,32 +1,15 @@
 ---
 name: wyrdmark-workflow
-description: How work goes from idea to pull request in the Wyrdmark repo, and which tool (specs, pstack, gstack) to use at each stage. Use before starting any feature, fix, refactor or design change in this repo.
+description: Plan, implement, review and checkpoint Wyrdmark changes across tools and accounts.
 ---
 
 # Wyrdmark workflow
 
-`CLAUDE.md` and `specs/` always win. pstack gives the engineering principles and gstack gives the idea and review questions. Neither replaces a Wyrdmark rule.
+Use the current assignment, [project guidance](../../../AGENTS.md), [decisions](../../../docs/decisions.md) and [handoff protocol](../../../docs/handover/protocol.md). Treat earlier playtests and planning examples as historical when they conflict.
 
-## One tool per stage
-
-| Stage | Do this | If the plugin is installed |
-| --- | --- | --- |
-| 1. Idea is vague | Ask who enjoys it, what the smallest fun version is, and what it replaces. Put the answers in the spec's Overview. | gstack `/office-hours` |
-| 2. Spec | Write or change `specs/<feature>/spec.md` (rules in `CLAUDE.md`). | None. The spec is ours. |
-| 3. Plan a big change (new system, co-op, saves) | Name the data shape first. List what co-op, saves, the 3 classes and party size do to it. | gstack `/plan-eng-review` |
-| 4. Build one task | Read [principles.md](principles.md) and use the ones that fit. | pstack `/pstack:poteto-mode` |
-| 5. Prove it | Use the `verify-wyrdmark` skill. | None. The checks are ours. |
-| 6. Review the diff | Look for broken requirements, co-op differences (host or friend), and numbers in scripts. | gstack `/review` |
-| 7. Pull request | Follow `CLAUDE.md`. Say which requirement IDs it covers and what you ran. | None. Don't use `/gstack-ship`: it edits a VERSION file and a changelog we don't have. |
-| 8. Same mistake twice | Make it impossible: one owner, then a type, then a check. Write a rule last. Update the table in `docs/engineering.md`. | pstack `/pstack:correct` |
-
-Small fixes start at stage 4. If a fix changes behaviour a spec describes, start at 2.
-
-## Where the toolkits disagree with us
-
-- **Where plans go.** gstack and pstack save plans in their own folders. Copy the decisions into the spec or `docs/decisions.md`, or the next session won't see them.
-- **Helpers cost money.** Many skills in both start several AI helpers at once. Work in one session unless the owner asks for more.
-- **Asking or deciding.** Decide anything that can be undone, and mark it **[Guess]** or add it to `docs/ASSUMPTIONS.md`. Ask about the game's direction.
-- **Plain language** (`CLAUDE.md`) beats either toolkit's writing style.
-
-A plugin may be missing, and always is in cloud sessions. Then do the middle column. Don't install anything to continue.
+1. Check the worktree, current base and related PRs. Identify dependencies and file ownership. For vague goals identify the player, the intended outcome and a useful first test. Decide reversible details and record **[Guess]**. Ask when the choice would materially change the owner's intent.
+2. Follow [the reuse process](../../../.agents/skills/wyrdmark-reuse/SKILL.md) for relevant work. Use multiple available tools when useful. pstack principles and gstack review prompts are optional aids. Discover available skills in the current session. A missing plugin need not stop work.
+3. Capture the baseline. Match planning depth to risk. For new systems include data shape, compatibility, host and guest behaviour, solo and party scaling, rollback and acceptance checks. For small changes extend existing specs. Use the applicable [principles](principles.md).
+4. Build, verify, inspect the actual result and iterate. Continue through related tasks. Keep one writer per topic. Use separate reviewable branches for independent work. Respect the owner's preferences and runtime permissions for delegation and installations.
+5. At meaningful milestones publish the branch checkpoint and draft PR. Name the actual base, scope, unresolved failures, evidence, assumptions and follow-up. Use [verification](../verify-wyrdmark/SKILL.md). Preserve comparison builds. Require a full green candidate before merge. Never ship or merge on your own.
+6. For a recurring mistake prefer a targeted check. Update the relevant spec or guidance where it caused the problem.
