@@ -9,6 +9,9 @@ test ! -e ../test-sources
 mv tests ../test-sources
 mkdir tests
 cp ../test-sources/autotest_{action,visits,glass_party}.gd* tests/
+if [[ "${CAMERA_REVIEW:-0}" == 1 ]]; then
+  cp ../test-sources/autotest_{eye_route,party_camera,route_input_check,knight_contact}.gd* tests/
+fi
 test ! -e ../tool-sources
 mv tools ../tool-sources
 mkdir -p tools/creative/widow

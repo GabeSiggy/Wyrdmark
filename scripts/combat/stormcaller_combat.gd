@@ -368,7 +368,12 @@ func lightning_hit(primary: EnemyBase, base: float, max_jumps: int, a: AbilityDa
 	var last := from
 	for i in order:
 		var e := enemies[i]
-		Fx.lightning(player.get_parent(), last, e.center())
+		if last == from and a.id == &"lightning_bolt" and player.first_person and player.eye_weapon != null and player.eye_weapon.visible and player.eye_weapon.storm != null:
+			# Keep the world socket on peers. Only the local eye sees the close arc.
+			Net.mirror_fx(&"lightning", [last, e.center(), Fx.LIGHTNING_COLOR, 0.09])
+			player.eye_weapon.discharge(e.center())
+		else:
+			Fx.lightning(player.get_parent(), last, e.center())
 		deal_damage(e, base, &"lightning", a, ability_name)
 		if _eye_of_storm and not e.is_dead:
 			deal_damage(e, base, &"lightning", a, "Eye of the storm")

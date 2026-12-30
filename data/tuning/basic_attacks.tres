@@ -3,6 +3,7 @@
 [resource]
 metadata/recovery = 0.35
 metadata/reset_seconds = 1.55
+metadata/knight_contacts = [0.36, 0.39, 0.50]
 metadata/barrow_knight = {"interval": 0.68, "reach": 3.0, "school": "physical", "title": "Guard's Edge", "moves": ["swing_a", "swing_b", "swing_c"], "damage": [85.0, 90.0, 130.0]}
 metadata/stormcaller = {"interval": 0.62, "reach": 28.0, "school": "lightning", "title": "Spark", "moves": ["thrust", "thrust", "hurl"], "damage": [90.0, 95.0, 140.0]}
 metadata/ogham_seer = {"interval": 0.72, "reach": 24.0, "school": "nature", "title": "Briar Flick", "moves": ["throw", "throw", "sling"], "damage": [70.0, 75.0, 110.0]}

@@ -76,6 +76,13 @@ var _aim_camera_was_on: bool = false
 var pivot: Node3D
 var spring: SpringArm3D
 var camera: Camera3D
+var first_person := false
+var _orbit_near := 0.05
+const EYE_HEIGHT := 1.65
+const EYE_PITCH := 1.43
+const EyeWeapon := preload("res://scripts/player/eye_weapon.gd")
+var eye_weapon: EyeWeapon
+var gait := preload("res://scripts/player/eye_gait.gd").new()
 var combat: ClassCombat
 var targeting: TargetSelector
 var _gravity: float = 20.0
@@ -102,6 +109,8 @@ var _carry_mat: StandardMaterial3D
 
 
 func _ready() -> void:
+	if Settings.first_person:
+		camera_pitch = 0.0
 	add_to_group(&"player")
 	# Every party member, local or not, is in "party" (group roles spec: threat, party buffs).
 	add_to_group(&"party")
@@ -243,6 +252,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"interact"):
 		if nearby_interactable != null and is_instance_valid(nearby_interactable) and not is_dead:
 			nearby_interactable.use(self)
+	elif event.is_action_pressed(&"toggle_perspective"):
+		if not _keys_are_taken() and not GameWindow.open_count and not Settings.is_menu_open() and camera.current:
+			Settings.first_person = not Settings.first_person
+			Game.announce("First person" if Settings.first_person else "Third person", Color(0.7, 0.9, 1.0))
 	elif event.is_action_pressed(&"toggle_action_camera"):
 		basic.stop()
 		action_camera = not action_camera
@@ -258,10 +271,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## True while the action camera uses its cinematic framing (action camera spec AC1, AC2).
 func cinematic() -> bool:
-	return action_camera and Settings.data.cinematic_action_camera
+	return not first_person and action_camera and Settings.data.cinematic_action_camera
 
 
 func _zoom_by(metres: float) -> void:
+	if first_person:
+		return
 	if cinematic():
 		framing.zoom_by(metres)
 	else:
@@ -278,7 +293,7 @@ func _cancel_primary() -> void:
 func _left_button(mb: InputEventMouseButton) -> void:
 	left_mouse_held = mb.pressed
 	if not mb.pressed:
-		basic.stop()
+		basic.stop(false) # Finish an already committed practice swing.
 	elif action_camera and GameWindow.open_count == 0 and not Settings.is_menu_open() and can_act():
 		basic.held = true
 	if not mb.pressed:
@@ -310,7 +325,7 @@ func _pitch_by_mouse(mm: InputEventMouseMotion) -> void:
 	if absf(mm.relative.y) > 1.0:
 		framing.settling_pitch = false
 	var y_sign := -1.0 if Settings.data.invert_mouse_y else 1.0
-	camera_pitch = clampf(camera_pitch - mm.relative.y * Settings.mouse_turn_per_pixel() * y_sign, -1.3, 0.6)
+	_pitch_by(-mm.relative.y * Settings.mouse_turn_per_pixel() * y_sign)
 
 
 ## Turns the character to where the camera looks, without moving the view (S30).
@@ -665,6 +680,23 @@ func _refresh_party_buffs() -> void:
 
 ## Puts the camera where the framing wants it: normal view or cinematic action camera (AC1 to AC5).
 func _place_camera(delta: float) -> void:
+	if Settings.first_person != first_person and camera.current:
+		_set_perspective(Settings.first_person)
+	if first_person:
+		pivot.global_position = global_position + Vector3.UP * EYE_HEIGHT
+		pivot.rotation = Vector3(camera_pitch, camera_yaw + look_offset, 0.0)
+		camera.fov = Settings.eye_fov
+		model.visible = not camera.current
+		if eye_weapon == null or eye_weapon.actor != model:
+			if eye_weapon:
+				eye_weapon.queue_free()
+			var held := EyeWeapon.new()
+			camera.add_child(held)
+			held.setup(model)
+			eye_weapon = held
+		eye_weapon.visible = camera.current and not is_dead
+		gait.update(self,delta)
+		return
 	framing.update(delta, cinematic())
 	if framing.settling_pitch:
 		camera_pitch = framing.pitch_toward_rest(camera_pitch, delta)
@@ -698,7 +730,34 @@ func _controller_look(delta: float) -> void:
 	var rate := Settings.pad_turn_per_second() * delta
 	var y_sign := -1.0 if Settings.data.invert_pad_y else 1.0
 	camera_yaw -= look.x * rate
-	camera_pitch = clampf(camera_pitch - look.y * rate * y_sign, -1.3, 0.6)
+	_pitch_by(-look.y * rate * y_sign)
+
+
+func _pitch_by(amount: float) -> void:
+	camera_pitch = clampf(camera_pitch + amount, -EYE_PITCH if first_person else -1.3, EYE_PITCH if first_person else 0.6)
+
+
+func _set_perspective(eyes: bool) -> void:
+	gait.reset(self)
+	first_person = eyes
+	_face_camera()
+	framing.settling_pitch = false
+	camera.reparent(pivot if eyes else spring, false)
+	camera.make_current()
+	camera.transform = Transform3D.IDENTITY
+	camera.h_offset = 0.0
+	camera.v_offset = 0.0
+	if eyes:
+		_orbit_near = camera.near
+		camera.near = 0.012 # Keep the near edge of the raised gauntlet intact.
+	else:
+		camera.near = _orbit_near
+		camera_pitch = clampf(camera_pitch, -1.3, 0.6)
+		camera.position.z = spring.get_hit_length()
+		model.show()
+		if eye_weapon:
+			eye_weapon.hide()
+		pivot.global_position = global_position + Vector3.UP * framing.pivot_height()
 
 
 func gear_power() -> float:

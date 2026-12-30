@@ -73,9 +73,25 @@ func _find_reticle_target() -> EnemyBase:
 		# Allow a wider angle for big or close enemies.
 		var size_allow := rad_to_deg(atan2(e.body_radius + 0.3, to.length()))
 		if ang <= best_angle + size_allow and (best == null or ang < best_angle) and e.can_tab_to() and e.sees(player):
+			if player.first_person and not _clear_eye_ray(origin, fwd, e):
+				continue
 			best = e
 			best_angle = ang
 	return best
+
+
+## AX1: the enemy can see our head even when the reticle is on a parapet.
+## Keep the existing aim tolerance, but test the aimed height on the target.
+func _clear_eye_ray(origin: Vector3, forward: Vector3, enemy: EnemyBase) -> bool:
+	var depth := (enemy.center() - origin).dot(forward)
+	if depth <= 0.0:
+		return false
+	var point := origin + forward * depth
+	var offset := point - enemy.global_position
+	var side := Vector3(offset.x, 0, offset.z).limit_length(enemy.body_radius)
+	point = enemy.global_position + side + Vector3.UP * clampf(offset.y, 0.05, enemy.body_height)
+	var ray := PhysicsRayQueryParameters3D.create(origin, point, EnemyBase.LAYER_WORLD)
+	return player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 
 ## Sample on fire, not just once per rendered frame.

@@ -62,6 +62,17 @@ spenders-knight|$YARD|--autotest=spenders --class=barrow_knight
 balance-knight|$YARD|--autotest=balance_knight --class=barrow_knight
 spenders-seer|$YARD|--autotest=spenders --class=ogham_seer
 controls|$YARD|--autotest=controls
+eye-view|$YARD|--autotest=eye_view --class=barrow_knight
+eye-route-first|$YARD|--autotest=eye_route --class=barrow_knight --first-person
+eye-route-third|$YARD|--autotest=eye_route --class=barrow_knight
+eye-route-input|$YARD|--autotest=route_input_check --drive --first-person --class=barrow_knight
+eye-action-knight|$YARD|--autotest=action --class=barrow_knight --first-person
+eye-action-storm|$YARD|--autotest=action --class=stormcaller --first-person
+storm-sight|$YARD|--autotest=storm_sight --class=stormcaller --first-person
+storm-cast|$YARD|--autotest=storm_cast --class=stormcaller --first-person
+knight-contact|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact
+eye-start|$YARD|--autotest=eye_view --class=stormcaller --first-person
+eye-gait|$YARD|--autotest=eye_gait --class=stormcaller --first-person
 group-knight|$YARD|--autotest=group --class=barrow_knight
 group-seer|$YARD|--autotest=group --class=ogham_seer
 mana|$YARD|--autotest=mana
@@ -159,6 +170,9 @@ want unit && run_one unit "$GODOT" --headless --path . -s tests/run_tests.gd
 while IFS='|' read -r name scene args; do
   [ -n "$name" ] && want "$name" && printf '%s\0' "run_one $name \"\$GODOT\" --headless --fixed-fps 60 --path . $scene -- $args"
 done <<< "$TESTS" | xargs -0 -r -P "$JOBS" -I{} bash -c '{}'
+
+# Five camera clients also need exclusive use of their own test port.
+want coop-camera && run_one coop-camera bash tests/coop_test.sh camera
 
 # These start several copies of the game that talk to each other in real time, so they run alone.
 want coop-departures && run_one coop-departures bash tests/departures.sh
