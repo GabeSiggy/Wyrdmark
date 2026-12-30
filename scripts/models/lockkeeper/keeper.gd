@@ -349,16 +349,33 @@ func carry(e:Enemy,sink:Vector3,duration:float) -> void:
 	e.hide()
 	var wake:=Wake.new()
 	raft.add_child(wake)
+	var bend:Curve3D
+	if channel and "--keeper-nav" in OS.get_cmdline_user_args():
+		var room:=host.get_parent_node_3d()
+		var local:=room.to_local(at)
+		# Spiral back through the open channel north of the solid east deck.
+		if local.x>14.5 and local.z>-15.85:
+			bend=Curve3D.new()
+			bend.add_point(at)
+			var edge:=maxf(local.x,15.75)
+			bend.add_point(room.to_global(Vector3(edge,0,-16.5)),Vector3(0,0,.5),Vector3(-.5,0,0))
+			bend.add_point(room.to_global(Vector3(5.75,0,-16.5)),Vector3(.5,0,0),Vector3(-.5,0,0))
+			bend.add_point(sink)
 	wake.begin(at,sink)
 	var tw:=raft.create_tween()
-	tw.tween_method(_wash_frame.bind(raft,at,sink,wake),0.0,1.0,duration)
+	tw.tween_method(_wash_frame.bind(raft,at,sink,wake,bend),0.0,1.0,duration)
 	tw.tween_callback(func() -> void:
 		carriers.erase(raft)
 		raft.queue_free())
 
-func _wash_frame(t:float,raft:Node3D,at:Vector3,sink:Vector3,wake:Wake) -> void:
+func _wash_frame(t:float,raft:Node3D,at:Vector3,sink:Vector3,wake:Wake,bend:Curve3D) -> void:
 	var lift:=sin(PI*t)
-	var pos:=at.lerp(sink,smoothstep(0,.94,t))
+	var u:=smoothstep(0,.94,t)
+	var pos:=at.lerp(sink,u)
+	if bend:
+		var distance:=u*bend.get_baked_length()
+		pos=bend.sample_baked(distance)
+		wake.turn(bend.sample_baked(distance+.35)-pos,distance)
 	var water:=wake.advance(t,pos,sink.y)
 	pos.y=lerpf(at.y,water-.16,smoothstep(0,.21,t))+lift*.25-2.35*smoothstep(.78,1,t)
 	raft.global_position=pos

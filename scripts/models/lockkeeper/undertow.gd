@@ -69,11 +69,19 @@ func begin(at:Vector3,sink:Vector3) -> void:
 	add_child(fan)
 	drops=spray(self,at,false)
 
+var curved_travel:=-1.0
+
+func turn(tangent:Vector3,distance:float) -> void:
+	curved_travel=distance
+	var heading:=tangent.slide(Vector3.UP)
+	if heading.length_squared()>.0001:
+		global_basis=Basis.looking_at(heading.normalized(),Vector3.UP)
+
 func advance(t:float,point:Vector3,floor_y:float) -> float:
 	var level:=floor_y+.035
 	if is_instance_valid(zone): level=maxf(level,zone.global_position.y+zone.level)
 	global_position=Vector3(point.x,level+.033,point.z)
-	var travel:=maxf(0,(point-origin).dot(along))
+	var travel:=curved_travel if curved_travel>=0 else maxf(0,(point-origin).dot(along))
 	surface.set_shader_parameter("strength",smoothstep(0,.16,t)*(1-smoothstep(.69,1,t)))
 	surface.set_shader_parameter("travel",travel)
 	if t>.79: drops.emitting=false

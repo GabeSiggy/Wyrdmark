@@ -22,10 +22,17 @@ var minimum_clearance := INF
 var sweep_from := Vector3.ZERO
 var sweep_to := Vector3.ZERO
 
+# The trial builds its stairs after entering the tree. Bake once the room is complete.
+func _trial_navigation() -> void:
+	if is_inside_tree() and not is_puppet() and not WalkMap.of(self):
+		WalkMap.make(get_parent_node_3d())
+
 func _make_model() -> CharacterModel:
 	rig = Keeper.new()
 	rig.channel=channel
 	if channel:
+		if "--keeper-nav" in OS.get_cmdline_user_args():
+			_trial_navigation.call_deferred()
 		tide=ChannelTide.new()
 		add_child(tide)
 	# The shaft, three teeth, and the outer envelope of the ring handle.
@@ -405,7 +412,10 @@ var guarded:Array[Enemy]=[]
 func _send_brute() -> void:
 	sent_brute=true
 	if is_instance_valid(brute) and not brute.is_dead: return
-	for z in [-2.5,-10.0,2.5]:
+	var outlets:=[-2.5,-10.0,2.5]
+	if outlet_side>0 and "--keeper-nav" in OS.get_cmdline_user_args() and "--keeper-north" in OS.get_cmdline_user_args():
+		outlets.push_front(float(BRUTE.get_meta("north_z")))
+	for z in outlets:
 		var at:=get_parent_node_3d().to_global(Vector3(outlet_side*4.8,.1,z))
 		if _flat(at,global_position)<body_radius+BRUTE.body_radius: continue
 		if not Party.within(get_tree(),at,float(BRUTE.get_meta("clearance"))).is_empty(): continue
