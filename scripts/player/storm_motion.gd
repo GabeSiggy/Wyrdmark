@@ -7,6 +7,9 @@ var lift := 0.0
 var elapsed := 1.0
 var thrust := 0.0
 var side := -1
+var spark_age := 1.0
+var finisher := false
+var release_lead := 0.0
 var gesture := 1.0
 var ward := false
 var focus: Array[StandardMaterial3D] = []
@@ -25,7 +28,14 @@ func bind_staff(tool: MeshInstance3D) -> void:
 		focus.append(local)
 
 
+func spark(heavy: bool) -> void:
+	side *= -1
+	spark_age = 0.0
+	finisher = heavy
+
+
 func release(id: StringName) -> void:
+	spark_age = 1.0
 	if id == &"lightning_bolt":
 		elapsed = 0.0
 	else:
@@ -33,18 +43,24 @@ func release(id: StringName) -> void:
 		ward = id in [&"rain_ward",&"tide_barrier",&"storm_mantle"]
 
 
-func pose(grip: Node3D, left: Arm, combat: ClassCombat, swing: float, field: float, delta: float) -> void:
+func pose(grip: Node3D, left: Arm, combat: ClassCombat, field: float, delta: float) -> void:
 	var charging := combat.casting != null and combat.casting.id == &"lightning_bolt"
 	var scale_xy := Vector3(field,field,1)
 	if charging:
+		spark_age = 1.0
+		# Begin bringing the crown back into view before the damage event.
+		release_lead = 0.78*(1.0-smoothstep(0.0,0.18,combat.cast_remaining))
 		var phase := 1.0-combat.cast_remaining/maxf(0.001,combat.cast_total)
 		lift = 0.57*smoothstep(0,0.42,phase)+0.43*smoothstep(0.42,0.91,phase)
 		elapsed = 1.0
 	elif elapsed > 0.15:
 		lift = move_toward(lift,0.0,delta*4.1)
+		release_lead = move_toward(release_lead,0.0,delta*6.0)
 	var at := CARRY
 	var angle := REST
-	var push := smoothstep(0,0.105,elapsed)*(1.0-smoothstep(0.14,0.66,elapsed))
+	var push := lerpf(release_lead,1.0,smoothstep(0,0.085,elapsed))*(1.0-smoothstep(0.14,0.66,elapsed))
+	if charging or elapsed>=1.0:
+		push = release_lead
 	var draw := lift*(1.0-push)
 	thrust = push
 	if charging or draw+push > 0:
@@ -53,14 +69,17 @@ func pose(grip: Node3D, left: Arm, combat: ClassCombat, swing: float, field: flo
 		angle += Vector3(-10,-21,-32)*draw+Vector3(-24,15,14)*sweep
 		at += Vector3(-0.105,0.263,-0.30)*push
 		angle += Vector3(-33,10,16)*push
-	elif gesture > 0.65 and swing < 0.60:
-		var wind := smoothstep(0,0.085,swing)*(1.0-smoothstep(0.085,0.19,swing))
-		var cut := smoothstep(0.075,0.21,swing)*(1.0-smoothstep(0.245,0.59,swing))
-		var follow := smoothstep(0.2,0.34,swing)*(1.0-smoothstep(0.34,0.6,swing))
-		at += Vector3(0.15,0.07*side,0.03)*wind+Vector3(-0.15,0.25,-0.22)*cut
-		at += Vector3(-0.13,-0.06*side,0.0)*follow
-		angle += Vector3(-4,-16,-29)*wind+Vector3(-33+side*13,14,24)*cut
-		angle += Vector3(-12*side,7,17)*follow
+	elif spark_age < 0.60:
+		# Spark is instant. Drive the grip first, then let the crown overtake it.
+		var t := spark_age
+		var cut := smoothstep(0,0.09,t)*(1.0-smoothstep(0.15,0.53,t))
+		var tip := smoothstep(0.018,0.14,t)*(1.0-smoothstep(0.20,0.58,t))
+		var recoil := smoothstep(0.12,0.23,t)*(1.0-smoothstep(0.23,0.54,t))
+		at += Vector3(-0.14,0.20,-0.18)*cut+Vector3(-0.04,-0.07,0.09)*recoil
+		angle += Vector3(-27+side*9,12,19)*tip+Vector3(-6,side*8,4)*recoil
+		if finisher:
+			at += Vector3(-0.05,0.08,-0.09)*cut
+			angle += Vector3(-13,6,3)*tip
 		thrust = cut
 	grip.position = at*scale_xy
 	grip.rotation_degrees = angle
@@ -80,4 +99,5 @@ func pose(grip: Node3D, left: Arm, combat: ClassCombat, swing: float, field: flo
 		var inv := left.transform.affine_inverse()
 		left.solve(inv*(Vector3(-0.54,-0.48,-0.18)*scale_xy),inv*Vector3(-0.3,-0.25,0),0.99-0.32*draw+0.19*palm)
 	elapsed = minf(1.0,elapsed+delta)
+	spark_age = minf(1.0,spark_age+delta)
 	gesture = minf(1.0,gesture+delta)

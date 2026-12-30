@@ -22,6 +22,9 @@ var heavy := ""
 var held_item: Node3D
 var socket_bind: Transform3D
 var travel := 0.0
+var relic_age := 1.0
+var relic_side := -1.0
+var relic_finish := false
 var carry_blend := 1.0
 const Gesture := preload("res://scripts/player/cast_gesture.gd")
 var gesture: Gesture
@@ -79,6 +82,9 @@ func setup(rig: ClassModel) -> void:
 	if study and rig.host is Player and (rig.host as Player).class_id in [&"ogham_seer",&"grief_binder"]:
 		staff = true
 		_equip(_part(Armory.new().relic((rig.host as Player).class_id == &"grief_binder")))
+		(rig.host as Player).combat.dealt_damage.connect(_on_relic_hit)
+		arcs = HandArcs.new()
+		add_child(arcs)
 		return
 	var tool := _part(item.mesh)
 	tool.material_override = item.material_override
@@ -170,9 +176,41 @@ func _on_damage(hit: HitInfo, _target: EnemyBase) -> void:
 		knight.pending = 0.45
 
 
+func _on_relic_hit(hit: HitInfo, target: EnemyBase) -> void:
+	var player := actor.host as Player
+	if visible and hit.ability_id==&"" and hit.ability_name==player.basic.CONFIG.get_meta(player.class_id).title:
+		relic_age = 0.0
+		relic_side *= -1.0
+		relic_finish = actor.current_pose==&"sling"
+		discharge(target.center())
+
+
+func _relic_pose(field: float, delta: float) -> float:
+	var player := actor.host as Player
+	var binder := player.class_id==&"grief_binder"
+	var t := relic_age
+	var drive := smoothstep(0,0.105,t)*(1.0-smoothstep(0.13,0.43,t))
+	var trail := smoothstep(0.055,0.21,t)*(1.0-smoothstep(0.24,0.58,t))
+	var weight := 1.18 if relic_finish else 1.0
+	var at := Vector3(0.37,-0.40,-0.47)
+	var angle := Vector3(-39,-10,-9)
+	if binder:
+		# Cast the thread, then close the hand back toward the ribs.
+		at += (Vector3(-0.14,0.26,-0.20)*drive+Vector3(0.09,0.05,0.12)*trail)*weight
+		angle += Vector3(-29,9,16)*drive+Vector3(8,6*relic_side,5)*trail
+	else:
+		# Briar Flick sweeps laterally, with the tip trailing the hand.
+		at += (Vector3(-0.18,0.21,-0.105)*drive+Vector3(-0.06,0.065*relic_side,0)*trail)*weight
+		angle += Vector3(-21,5,11)*drive+Vector3(-12*relic_side,8,7)*trail
+	grip.position = at*Vector3(field,field,1)
+	grip.rotation_degrees = angle
+	relic_age = minf(1.0,t+delta)
+	return maxf(drive,trail)
+
+
 func _on_spark(hit: HitInfo, target: EnemyBase) -> void:
 	if visible and hit.amount > 0 and hit.ability_id == &"" and hit.ability_name == (actor.host as Player).basic.CONFIG.get_meta(&"stormcaller").title:
-		storm.side *= -1
+		storm.spark(actor.current_pose == &"hurl")
 		discharge(target.center())
 
 
@@ -256,7 +294,7 @@ func _process(_delta: float) -> void:
 	var turn := 10.0 if staff else 54.0
 	grip.rotation_degrees = Vector3((-43 if staff else -38) - 32 * arc, -12, -5 + side * turn * arc)
 	if storm:
-		storm.pose(grip,free_arm,(actor.host as Player).combat,actor.weapon.since_swing,field,_delta)
+		storm.pose(grip,free_arm,(actor.host as Player).combat,field,_delta)
 		_shoulder_carry(field,_delta,maxf(storm.thrust,storm.lift))
 		if gesture:
 			gesture.pose(grip,(actor.host as Player).combat,field,_delta)
@@ -264,7 +302,11 @@ func _process(_delta: float) -> void:
 		if DisplayServer.get_name() != "headless":
 			arcs.draw(free_arm,grip,global_position,storm.lift,_delta)
 		return
+	if study and staff and actor.host is Player and (actor.host as Player).class_id in [&"ogham_seer",&"grief_binder"]:
+		arc = _relic_pose(field,_delta)
 	_shoulder_carry(field,_delta,arc)
 	if gesture:
 		gesture.pose(grip,(actor.host as Player).combat,field,_delta)
 	_solve(field,arc)
+	if arcs and DisplayServer.get_name()!="headless":
+		arcs.draw_relic(grip,global_position,(actor.host as Player).class_id==&"grief_binder",_delta)

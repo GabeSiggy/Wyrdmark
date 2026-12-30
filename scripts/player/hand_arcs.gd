@@ -33,10 +33,41 @@ func strike(at: Vector3) -> void:
 	remaining = 0.18
 
 
+func draw_relic(grip: Node3D, eye: Vector3, binder: bool, delta: float) -> void:
+	if remaining<=0:
+		if visible:
+			hide()
+			lines.clear_surfaces()
+		return
+	show()
+	var phase := 1.0-remaining/0.18
+	var origin := grip.to_global(Vector3.UP*0.69)
+	var span := target-origin
+	var lateral := span.normalized().cross(Vector3.UP)
+	var tint := Color(0.72,0.32,0.82) if binder else Color(0.62,0.91,0.28)
+	lines.clear_surfaces()
+	lines.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	# The hit already resolved. Draw the full connection, then reel in the
+	# Binder thread or let the Seer's trailing end flick away from the crown.
+	var fade := smoothstep(0.25,1.0,phase)
+	for strand in [-1.0,1.0]:
+		var points := PackedVector3Array()
+		for i in 21:
+			var t := i/20.0
+			t = t*(1.0-fade) if binder else lerpf(fade,1.0,t)
+			var bow := sin(PI*t)*minf(0.16,span.length()*0.035)
+			var wave := sin(4.0*PI*t+phase*5.0) if binder else 0.5
+			points.append(origin+span*t+bow*(Vector3.UP+lateral*wave*float(strand)))
+		HitLook._strip(lines,points,eye,0.009*(1.0-fade),0.65,tint)
+	lines.surface_end()
+	remaining = maxf(0.0,remaining-delta)
+
+
 func draw(left: Arm, grip: Node3D, eye: Vector3, lift: float, delta: float) -> void:
 	clock += delta
 	var charging := left.visible and lift > 0.18
 	if not charging and remaining <= 0:
+		flash.light_energy = 0.0
 		if visible:
 			hide()
 			lines.clear_surfaces()
@@ -57,8 +88,9 @@ func draw(left: Arm, grip: Node3D, eye: Vector3, lift: float, delta: float) -> v
 		var start := grip.to_global(Vector3.UP*0.72)
 		var near := eye+(start-eye)*6.0
 		var bend := near.lerp(target,0.065)
-		var width := 0.008*minf(1,remaining*12)
-		_arc(start,bend,eye,width*0.14,0.003,7)
+		# Keep the short segment bright against sunlit terrain as the staff moves.
+		var width := 0.019*minf(1,remaining*12)
+		_arc(start,bend,eye,width*0.18,0.003,7)
 		_arc(bend,target,eye,width,0.11,19)
 		for i in 3:
 			var fork := bend.lerp(target,0.43+i*0.15)

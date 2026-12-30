@@ -91,6 +91,8 @@ armory-storm|$YARD|--autotest=storm_cast --class=stormcaller --first-person --ar
 armory-captain|$YARD|--autotest=captain --class=wreck_captain --first-person --armory
 armory-seer|$YARD|--autotest=action --class=ogham_seer --first-person --armory
 armory-binder|$YARD|--autotest=action --class=grief_binder --first-person --armory
+relic-seer|$YARD|--autotest=storm_cast --class=ogham_seer --first-person --armory --cast-gestures
+relic-binder|$YARD|--autotest=storm_cast --class=grief_binder --first-person --armory --cast-gestures
 gesture-storm|$YARD|--autotest=storm_cast --class=stormcaller --first-person --armory --cast-gestures
 gesture-captain|$YARD|--autotest=captain --class=wreck_captain --first-person --armory --cast-gestures
 gesture-library|$YARD|--autotest=eye_view --class=wreck_captain --first-person --armory --cast-gestures --gesture-library
