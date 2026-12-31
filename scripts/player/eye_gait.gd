@@ -9,6 +9,7 @@ var fall_speed := 0.0
 var landing := 0.0
 var land_age := 1.0
 var active := false
+var breath := 0.0
 
 
 func reset(p: Player) -> void:
@@ -71,5 +72,7 @@ func update(p: Player, dt: float) -> void:
 	var quiet := 0.32 if p.combat.casting != null or p.basic.held else 1.0
 	var hand_x := (-0.024*side-0.024*lean+0.04*turn)*sway
 	var hand_y := (0.017*weight*cos(phase*2.0-0.7)-0.033*settle)*bob
-	p.eye_weapon.position = Vector3(hand_x,hand_y,0)*0.15*quiet
+	breath = fmod(breath+dt*1.53,TAU)
+	var ease := (1.0-weight)*sway*quiet
+	p.eye_weapon.position = Vector3(hand_x+0.006*sin(breath)*ease,hand_y+0.012*cos(breath)*ease,0.005*sin(breath)*ease)*0.15*quiet
 	p.eye_weapon.rotation.z = deg_to_rad((1.4*side+1.5*turn)*sway*quiet)

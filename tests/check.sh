@@ -20,12 +20,14 @@ YARD=res://scenes/training_yard.tscn
 HOLLOW=res://scenes/wispmire_hollow.tscn
 # name | scene | test and its settings
 TESTS="
+street-watch|res://prototypes/street_watch/watch.tscn|--autotest=street_watch --first-person --class=barrow_knight
+watch-routes|res://prototypes/street_watch/watch.tscn|--autotest=watch_routes --start=shingle
+forge-court|res://tools/creative/workshop.tscn|--autotest=workshop --forge=glassmere --verify-court
+forge-arena-edit|res://tools/creative/workshop.tscn|--autotest=workshop --forge=glassmere --verify-arena-edit
+forge-dressings|res://tools/creative/workshop.tscn|--autotest=workshop --forge=dressings --verify-dressings
 action-binder|$YARD|--autotest=action --class=grief_binder
 binder|$YARD|--autotest=binder --class=grief_binder
 forge-combat|res://tools/creative/workshop.tscn|--autotest=workshop --forge=glassmere --verify-combat
-forge-dressings|res://tools/creative/workshop.tscn|--autotest=workshop --forge=dressings --verify-dressings
-forge-arena-edit|res://tools/creative/workshop.tscn|--autotest=workshop --forge=glassmere --verify-arena-edit
-forge-court|res://tools/creative/workshop.tscn|--autotest=workshop --forge=glassmere --verify-court
 action-captain|$YARD|--autotest=action --class=wreck_captain
 captain|$YARD|--autotest=captain --class=wreck_captain
 action-knight|$YARD|--autotest=action --class=barrow_knight
@@ -66,14 +68,44 @@ balance-knight|$YARD|--autotest=balance_knight --class=barrow_knight
 spenders-seer|$YARD|--autotest=spenders --class=ogham_seer
 controls|$YARD|--autotest=controls
 eye-view|$YARD|--autotest=eye_view --class=barrow_knight
+eye-seer|$YARD|--autotest=eye_view --class=ogham_seer
+eye-captain|$YARD|--autotest=eye_view --class=wreck_captain
+eye-binder|$YARD|--autotest=eye_view --class=grief_binder
 eye-route-first|$YARD|--autotest=eye_route --class=barrow_knight --first-person
 eye-route-third|$YARD|--autotest=eye_route --class=barrow_knight
 eye-route-input|$YARD|--autotest=route_input_check --drive --first-person --class=barrow_knight
 eye-action-knight|$YARD|--autotest=action --class=barrow_knight --first-person
 eye-action-storm|$YARD|--autotest=action --class=stormcaller --first-person
 storm-sight|$YARD|--autotest=storm_sight --class=stormcaller --first-person
+storm-book|$YARD|--autotest=storm_cast --class=stormcaller --first-person --armory --cast-gestures --spellbook
 storm-cast|$YARD|--autotest=storm_cast --class=stormcaller --first-person
 knight-contact|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact
+armory-knight|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --armory
+heavy-hammer|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --heavy=hammer
+lab-moon|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --heavy=moon --armory --cast-gestures --impact-nod
+wide-hammer|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --heavy=hammer --armory --cast-gestures --impact-nod --wide-cuts
+wide-sword|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --heavy=sword --armory --cast-gestures --impact-nod --wide-cuts
+lab-thorn|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --heavy=thorn --armory --cast-gestures --impact-nod
+trace-sword|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --contact-trace
+trace-close|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --contact-trace --trace-close
+trace-close-hammer|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --heavy=hammer --contact-trace --trace-close
+trace-hammer|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --heavy=hammer --contact-trace
+heavy-axe|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --heavy=axe
+heavy-sword|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --heavy=sword
+heavy-glaive|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --heavy=glaive
+armory-storm|$YARD|--autotest=storm_cast --class=stormcaller --first-person --armory
+armory-captain|$YARD|--autotest=captain --class=wreck_captain --first-person --armory
+armory-seer|$YARD|--autotest=action --class=ogham_seer --first-person --armory
+armory-binder|$YARD|--autotest=action --class=grief_binder --first-person --armory
+relic-wight|$YARD|--autotest=storm_cast --class=ogham_seer --first-person --armory --cast-gestures --relic-wight
+relic-seer|$YARD|--autotest=storm_cast --class=ogham_seer --first-person --armory --cast-gestures
+relic-binder|$YARD|--autotest=storm_cast --class=grief_binder --first-person --armory --cast-gestures
+gesture-storm|$YARD|--autotest=storm_cast --class=stormcaller --first-person --armory --cast-gestures
+gesture-captain|$YARD|--autotest=captain --class=wreck_captain --first-person --armory --cast-gestures
+gesture-library|$YARD|--autotest=eye_view --class=wreck_captain --first-person --armory --cast-gestures --gesture-library
+gesture-seer|$YARD|--autotest=action --class=ogham_seer --first-person --armory --cast-gestures
+gesture-binder|$YARD|--autotest=action --class=grief_binder --first-person --armory --cast-gestures
+gesture-knight|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --heavy=hammer --cast-gestures
 keeper-lab|res://scenes/salt_court_trial.tscn|--autotest=keeper_lab --first-person --room=senan --lockkeeper --channel-keeper --class=barrow_knight
 keeper-counter|res://scenes/salt_court_trial.tscn|--autotest=keeper_counter --first-person --room=senan --lockkeeper --channel-keeper --class=barrow_knight --knight-contact
 keeper-low|res://scenes/salt_court_trial.tscn|--autotest=keeper_counter --first-person --room=senan --lockkeeper --channel-keeper --class=barrow_knight --knight-contact --low-aim
@@ -182,7 +214,7 @@ want coop-camera && run_one coop-camera bash tests/coop_test.sh camera
 
 # These start several copies of the game that talk to each other in real time, so they run alone.
 want coop-departures && run_one coop-departures bash tests/departures.sh
-for mode in keeper glass tidebound duo full boss bog moor exit oran dahan slow fetch restart salt salt2; do
+for mode in keeper watch glass tidebound duo full boss bog moor exit oran dahan slow fetch restart salt salt2; do
   want "coop-$mode" && run_one "coop-$mode" bash tests/coop_test.sh $mode
 done
 

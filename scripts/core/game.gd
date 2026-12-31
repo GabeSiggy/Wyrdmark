@@ -15,6 +15,7 @@ const BOG_YARD := "res://scenes/bog_yard.tscn"
 const WISPMIRE := "res://scenes/wispmire_hollow.tscn"
 ## Saltgrave as a mega dungeon (specs/salt-court), first playable version.
 const SALT_COURT := "res://scenes/salt_court.tscn"
+const STREET_WATCH := "res://prototypes/street_watch/watch.tscn"
 ## The hub town (specs/hub-town): every session starts here and every run ends here.
 const RUNEWICK := "res://scenes/runewick.tscn"
 const CAIRNMOOR := "res://scenes/cairnmoor.tscn"
@@ -506,7 +507,7 @@ func change_level(path: String, p_mark: int = -1, start: StringName = &"") -> bo
 	if p_mark >= 0:
 		mark = p_mark
 		active_affixes = _forced_affixes.duplicate() if not _forced_affixes.is_empty() else ladder.affixes_for(mark, current_week())
-	if path != SALT_COURT:
+	if path not in [SALT_COURT, STREET_WATCH]:
 		pretend_party = 0
 	if not Net.is_client():  # A friend who loads the level again must build the leader's level.
 		level_seed = randi()

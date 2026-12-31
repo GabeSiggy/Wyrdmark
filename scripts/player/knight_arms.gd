@@ -31,7 +31,7 @@ func _boss(at: Vector3, size: float) -> void:
 	s.tube(rim, size * 0.075, size * 0.075, GILT, 8)
 
 
-func sword() -> ArrayMesh:
+func sword(leaf: bool = false) -> ArrayMesh:
 	s.cyl(0.021, 0.024, 0.268, Vector3(0,-0.128,0), DARK, 16)
 	for i in 18:
 		s.cyl(0.024,0.023,0.013, Vector3(0,-0.128 + i * 0.014,0), WRAP, 16)
@@ -48,10 +48,15 @@ func sword() -> ArrayMesh:
 			arc[i] += Vector3(0,0,0.029 - i * 0.001)
 		s.tube(arc, 0.004, 0.002, GILT, 7)
 		s.ball(Vector3(0.017,0.024,0.019), arc[-1] - Vector3.BACK * 0.013, GILT)
+		if leaf:
+			s.tube([arc[3],Vector3(sign_x*0.084,0.225,0),Vector3(sign_x*0.154,0.212,0),arc[16]],0.012,0.005,GILT,10)
 	# Paired bevels and recessed dark fuller. Leave the polished edges uninterrupted.
 	var rows := [Vector2(0.056,0.145), Vector2(0.051,0.26), Vector2(0.039,0.82), Vector2(0.028,1.02), Vector2(0.001,1.17)]
 	var cross := [Vector2(-1,0), Vector2(-0.78,0.53), Vector2(-0.32,1), Vector2(-0.24,0.6), Vector2(0.24,0.6), Vector2(0.32,1), Vector2(0.78,0.53), Vector2(1,0)]
 	var colors := [EDGE, STEEL, EDGE, BLUE, EDGE, STEEL, EDGE]
+	if leaf:
+		rows = [Vector2(0.046,0.145),Vector2(0.038,0.31),Vector2(0.062,0.71),Vector2(0.049,0.89),Vector2(0.001,1.17)]
+		colors = [EDGE,BLUE,GILT,STEEL,GILT,BLUE,EDGE]
 	for side: float in [-1,1]:
 		for i in rows.size()-1:
 			var a: Vector2 = rows[i]
