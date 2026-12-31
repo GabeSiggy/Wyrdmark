@@ -304,7 +304,7 @@ func _process(_delta: float) -> void:
 			gesture.pose(grip,(actor.host as Player).combat,field,_delta)
 		_solve(field,storm.thrust)
 		if DisplayServer.get_name() != "headless":
-			arcs.draw(free_arm,grip,global_position,storm.lift,_delta)
+			arcs.draw(free_arm,grip,global_position,storm.lift,_delta,storm)
 		return
 	if study and staff and actor.host is Player and (actor.host as Player).class_id in [&"ogham_seer",&"grief_binder"]:
 		arc = _relic_pose(field,_delta)

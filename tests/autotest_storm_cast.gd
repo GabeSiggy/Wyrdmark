@@ -39,6 +39,9 @@ func run() -> void:
 	if filming:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.godot/staff-film"))
 		get_tree().current_scene.hud._help.hide()
+	if "--spellbook" in OS.get_cmdline_user_args():
+		await _spellbook()
+		return
 	await wait(0.55)
 	var rest := p.eye_weapon.grip.position
 	var grip := p.eye_weapon.grip
@@ -116,17 +119,20 @@ func run() -> void:
 	check(projected.x > screen.x*0.56 and projected.x < screen.x,"crown clears aim on release")
 	if filming:
 		check(p.eye_weapon.arcs.strong_hit and p.eye_weapon.arcs.flash.light_energy>0,"charged hit lights contact")
+		_check_palm("Lightning Bolt")
 	await wait(1.1)
 	check(p.eye_weapon.grip.position.is_equal_approx(rest),"return to rest")
 	var initial_side := motion.side
 	hold(true)
 	await wait(0.12)
+	if filming:
+		_check_palm("Spark")
 	check(motion.thrust>0.65 and grip.position.z<rest.z-0.10,"Spark drives forward during the arc")
 	var spark := p.camera.unproject_position(grip.to_global(crown))
 	print("Spark lateral travel in screen widths ",absf(spark.x-before.x)/screen.x)
 	check(absf(grip.position.x-rest.x)<0.06 and absf(spark.x-before.x)<screen.x*0.15,"Spark stays near the shoulder line")
 	await wait(0.11)
-	check(motion.side == -initial_side and not p.eye_weapon.free_arm.visible,"opening Spark sweep")
+	check(motion.side == -initial_side and p.eye_weapon.free_arm.visible,"left hand follows opening Spark")
 	await wait(0.62)
 	check(motion.side == initial_side,"opposite Spark sweep")
 	# Sample the third hit about 0.26 s after its scheduled release.
@@ -149,6 +155,74 @@ func run() -> void:
 	if verify_overlap:
 		_check_overlap()
 	print("Storm cast failures ",failed)
+	get_tree().quit(1 if failed else 0)
+
+
+func _check_palm(label: String) -> void:
+	var left := p.eye_weapon.free_arm
+	var point := p.eye_weapon.arcs.last_origin
+	var offset := left.to_local(point)
+	check(left.visible and offset.length()<0.16 and p.camera.to_local(point).x<0,label+" originates at left hand")
+
+
+func _spellbook() -> void:
+	var c := p.combat
+	var motion := p.eye_weapon.storm
+	var ids := ["drench","brine_lance","tidal_surge","static_arc","lightning_bolt","thunder_fist","hammerfall","breaker","rain_ward","tide_barrier","fog_bank","storm_mantle","undertow","waterspout","skyspear","thunderclap","call_the_thunderhead","riptide","squall_step","ball_lightning","hanging_storm","downpour","maelstrom","thunderbird_form"]
+	var label := Label.new()
+	var overlay := CanvasLayer.new()
+	overlay.layer = 110
+	add_child(overlay)
+	overlay.add_child(label)
+	label.position = Vector2(38,85)
+	label.add_theme_font_size_override("font_size",28)
+	label.add_theme_constant_override("outline_size",8)
+	var events := []
+	c.ability_used.connect(func(a: AbilityData): events.append(a.id))
+	var original := c.abilities[0]
+	var dummy := p.targeting.aimed_enemy()
+	if dummy==null:
+		check(false,"spellbook target")
+		get_tree().quit(1)
+		return
+	for id in ids:
+		var a := c.ability(id)
+		check(a!=null and (id=="lightning_bolt" or motion.RELEASES.has(StringName(id))),"profile "+id)
+		if a==null:
+			continue
+		label.text = a.display_name
+		p.global_position = Vector3(-22,0.05,-6.2 if id in ["hammerfall","breaker","thunder_fist"] else 0.0)
+		p.camera_yaw = 0.0
+		p.rotation.y = 0.0
+		p.camera_pitch = -0.13 if id=="downpour" or p.global_position.z<0 else -0.055
+		dummy.global_position = dummy.spawn_position
+		p.auras.clear()
+		c.abilities[0] = a
+		c.cooldowns.reset_all()
+		c._set_resource(c.resource_max())
+		c.slate.clear()
+		if a.is_spender():
+			for i in 3:
+				c.slate.carve(&"spark")
+		await wait(0.25)
+		var count := events.size()
+		check(c.try_use(0),"start "+id)
+		if c.casting!=null:
+			await wait(c.cast_total)
+		await wait(0.12)
+		if filming and id in ["drench","brine_lance","static_arc","lightning_bolt","thunder_fist","thunderclap","skyspear"]:
+			_check_palm(id)
+		await wait(0.06)
+		check(events.size()==count+1 and events.back()==a.id,"release "+id)
+		if id!="lightning_bolt":
+			check(motion.spell==a.id and p.eye_weapon.free_arm.visible,"hand "+id)
+			if filming:
+				check(p.eye_weapon.arcs.visible and p.eye_weapon.arcs.lines.get_surface_count()==1,"effect "+id)
+		await wait(0.89)
+		check(not p.eye_weapon.free_arm.visible,"settled "+id)
+	c.abilities[0] = original
+	filming = false
+	print("BOOK frames ",frame," releases ",events.size()," failures ",failed)
 	get_tree().quit(1 if failed else 0)
 
 
