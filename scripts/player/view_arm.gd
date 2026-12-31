@@ -1,25 +1,56 @@
 extends Node3D
 ## FP5. Skin in grip space. Imported bind transforms retain Blender's bone rolls.
-const ARM := preload("res://assets/models/view_arm.glb")
-const SLEEVE := preload("res://assets/models/storm_arm.glb")
-var storm_sleeve := false
+const SKINS := {
+	&"barrow_knight": preload("res://assets/models/view_arm.glb"),
+	&"stormcaller": preload("res://assets/models/storm_arm.glb"),
+	&"ogham_seer": preload("res://assets/models/seer_arm.glb"),
+	&"wreck_captain": preload("res://assets/models/captain_arm.glb"),
+	&"grief_binder": preload("res://assets/models/binder_arm.glb")
+}
+var style: StringName = &"barrow_knight"
+const FINISH := {
+	"Blued steel":"Plate", "Pewter":"Metal", "Silver":"Crown", "Bronze":"Crown",
+	"Rose gold":"Crown", "Old gold":"Crown", "Salvage":"Crown", "Inlay":"Metal",
+	"Slate linen":"Cloth", "Sailcloth":"Cloth", "Lichen wool":"Main", "Velvet":"Main",
+	"Hemp":"Rope", "Brocade":"Trim", "Antler":"Bone"
+}
 var bones: Skeleton3D
 var socket: BoneAttachment3D
 var elbow := Vector3.ZERO
+var limit_flex := false
 var wrist := Vector3.ZERO
 var forearm := -1
 var shoulder := -1
 var hand := -1
 var digits: Array[int] = []
+var sleeve: MeshInstance3D
 
 
 func _ready() -> void:
-	var skin := (SLEEVE if storm_sleeve else ARM).instantiate()
+	var scene: PackedScene = SKINS.get(style,SKINS[&"barrow_knight"])
+	var skin := scene.instantiate()
 	add_child(skin)
+	if style == &"barrow_knight":
+		# Extend only the cloth beyond the shoulder seam, outside the bone hierarchy.
+		sleeve = MeshInstance3D.new()
+		var tube := CylinderMesh.new()
+		tube.bottom_radius = 0.093
+		tube.top_radius = 0.11
+		tube.height = 1.0
+		tube.radial_segments = 16
+		sleeve.mesh = tube
+		sleeve.material_override = RealSurfaces.dress("Cloth",Color(0.085,0.067,0.054),true)
+		sleeve.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(sleeve)
 	bones = skin.find_child("*Skeleton*",true,false) as Skeleton3D
 	for mesh in skin.find_children("*","MeshInstance3D",true,false):
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mesh.extra_cull_margin = 2.0
+		for i in mesh.mesh.get_surface_count():
+			var mat := mesh.mesh.surface_get_material(i) as StandardMaterial3D
+			if mat and mat.resource_name != "Garnet":
+				var finish: String = FINISH.get(mat.resource_name,"Skin")
+				mesh.set_surface_override_material(i,RealSurfaces.dress(finish,mat.albedo_color,true))
 	forearm = bones.find_bone("Elbow")
 	shoulder = bones.find_bone("Shoulder")
 	hand = bones.find_bone("Wrist")
@@ -44,10 +75,19 @@ func solve(pole: Vector3, shoulder_at: Vector3, spread: float = 0.0) -> void:
 	axis.x = maxf(axis.x,0.30)
 	axis.y = clampf(axis.y,-0.57,0.57)
 	axis = axis.normalized()
+	if limit_flex:
+		var bend := Vector3(0,axis.y,axis.z).limit_length(0.60)
+		axis = Vector3(sqrt(1.0-bend.length_squared()),bend.y,bend.z)
 	elbow = wrist + axis*0.336
 	var upper := (shoulder_at-elbow).normalized()
 	var root := elbow + upper*0.33
 	_pose(shoulder,root,upper)
+	if sleeve:
+		var length := elbow.distance_to(shoulder_at)-0.308
+		sleeve.visible = length>0.025
+		if sleeve.visible:
+			sleeve.position = shoulder_at-upper*length*0.5
+			sleeve.basis = Basis(Quaternion(Vector3.UP,upper))*Basis.from_scale(Vector3(1,length,1))
 	_pose(forearm,elbow,axis)
 	bones.set_bone_global_pose(hand,bones.get_bone_global_rest(hand))
 	if spread > 0:

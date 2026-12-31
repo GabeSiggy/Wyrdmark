@@ -5,6 +5,7 @@ extends GameWindow
 
 static var _size_picked: int = 0
 
+var street_watch := CheckBox.new()
 var _list: VBoxContainer
 var _sizes: HBoxContainer
 
@@ -25,6 +26,9 @@ func _on_open() -> void:
 	box.add_child(GameWindow.label("The Salt Court: where do you start?", 20, Color(0.7, 0.95, 0.9)))
 	_sizes = HBoxContainer.new()
 	box.add_child(_sizes)
+	street_watch.text = "Street Watch • Maze, Warden and tide gates"
+	street_watch.button_pressed = "--street-watch" in OS.get_cmdline_user_args()
+	box.add_child(street_watch)
 	_list = VBoxContainer.new()
 	box.add_child(_list)
 	var hint := "Enemy groups come as they do for this many players. Their health and damage, and the bosses, stay at your real party size."
@@ -64,4 +68,4 @@ func pick_size(n: int) -> void:
 func go(start_id: StringName) -> void:
 	Game.pretend_party = 0 if Net.is_online() or _size_picked == Game.party_size else _size_picked
 	close()
-	Game.change_level(Game.SALT_COURT, 0, start_id)
+	Game.change_level(Game.STREET_WATCH if street_watch.button_pressed else Game.SALT_COURT, 0, start_id)

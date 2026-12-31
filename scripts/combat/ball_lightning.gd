@@ -13,7 +13,8 @@ var damage_per_tick: float = 200.0
 var tick_seconds: float = 1.0
 var duration: float = 8.0
 var _tick: float = 0.0
-var _mat: StandardMaterial3D
+var _visual := Node3D.new()
+var _launch_age := 0.0
 ## The ground under it, for the ring that shows its reach (combat look spec CL1).
 var floor_y: float = 0.0
 var _mark: ZoneMark
@@ -23,14 +24,26 @@ func _ready() -> void:
 	_tick = tick_seconds
 	var mi := MeshInstance3D.new()
 	var sphere := SphereMesh.new()
-	sphere.radius = 0.45
-	sphere.height = 0.9
+	sphere.radius = 0.105
+	sphere.height = 0.21
 	mi.mesh = sphere
-	_mat = StandardMaterial3D.new()
-	_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_mat.albedo_color = Fx.LIGHTNING_COLOR
-	mi.material_override = _mat
-	add_child(mi)
+	var core := StandardMaterial3D.new()
+	core.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	core.albedo_color = Color(1.2,1.6,2.0)
+	mi.material_override = core
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_visual)
+	_visual.add_child(mi)
+	var shell := MeshInstance3D.new()
+	var glass := SphereMesh.new()
+	glass.radius = 0.39
+	glass.height = 0.78
+	shell.mesh = glass
+	shell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://scripts/combat/storm_orb.gdshader")
+	shell.material_override = mat
+	_visual.add_child(shell)
 	_mark = ZoneMark.make(AbilityZone.circle(radius, AbilityZone.Anchor.SELF), &"lightning", Fx.LIGHTNING_COLOR, ZoneMark.Mode.LIVE)
 	# The orb pulses in size, its reach doesn't.
 	_mark.top_level = true
@@ -46,6 +59,17 @@ func _process(delta: float) -> void:
 	_mark.global_position = Vector3(global_position.x, floor_y, global_position.z)
 	var pulse := 0.85 + 0.15 * sin(Game.time * 12.0)
 	scale = Vector3.ONE * pulse
+	# Offset only the picture. The zone, movement and zap origin stay authoritative.
+	if _launch_age<0.30:
+		_launch_age += delta
+		_visual.transform = Transform3D.IDENTITY
+		if combat!=null and is_instance_valid(combat.player) and combat.player.first_person:
+			var view := combat.player.eye_weapon
+			if view!=null and view.storm!=null and view.free_arm.visible:
+				var u := smoothstep(0.04,0.30,_launch_age)
+				var palm := preload("res://scripts/player/hand_arcs.gd").palm_point(view.free_arm)
+				_visual.position = to_local(palm)*(1.0-u)
+				_visual.scale = Vector3.ONE*lerpf(0.034,1.0,u)
 	_tick -= delta
 	if _tick <= 0.0:
 		_tick += tick_seconds
