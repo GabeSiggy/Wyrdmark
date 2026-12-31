@@ -20,6 +20,11 @@ YARD=res://scenes/training_yard.tscn
 HOLLOW=res://scenes/wispmire_hollow.tscn
 # name | scene | test and its settings
 TESTS="
+street-watch|res://prototypes/street_watch/watch.tscn|--autotest=street_watch --first-person --class=barrow_knight
+watch-routes|res://prototypes/street_watch/watch.tscn|--autotest=watch_routes --start=shingle
+forge-court|res://tools/creative/workshop.tscn|--autotest=workshop --forge=glassmere --verify-court
+forge-arena-edit|res://tools/creative/workshop.tscn|--autotest=workshop --forge=glassmere --verify-arena-edit
+forge-dressings|res://tools/creative/workshop.tscn|--autotest=workshop --forge=dressings --verify-dressings
 action-binder|$YARD|--autotest=action --class=grief_binder
 binder|$YARD|--autotest=binder --class=grief_binder
 forge-combat|res://tools/creative/workshop.tscn|--autotest=workshop --forge=glassmere --verify-combat
@@ -212,7 +217,7 @@ want coop-camera && run_one coop-camera bash tests/coop_test.sh camera
 
 # These start several copies of the game that talk to each other in real time, so they run alone.
 want coop-departures && run_one coop-departures bash tests/departures.sh
-for mode in keeper glass tidebound duo full boss bog moor exit oran dahan slow fetch restart salt salt2; do
+for mode in keeper watch glass tidebound duo full boss bog moor exit oran dahan slow fetch restart salt salt2; do
   want "coop-$mode" && run_one "coop-$mode" bash tests/coop_test.sh $mode
 done
 

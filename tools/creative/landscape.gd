@@ -3,6 +3,7 @@ extends Control
 const AXES := [Vector3.RIGHT,Vector3.UP,Vector3.BACK]
 const COLORS := [Color("ff826e"),Color("90edb5"),Color("89c8ff")]
 var w
+var mix:=preload("undergrowth.gd").new()
 var mode:=OptionButton.new()
 var panel:=PanelContainer.new()
 var radius:=HSlider.new()
@@ -23,6 +24,7 @@ var anchor:=Vector3.ZERO
 var handles:=[]
 var tilt:=Vector3.ZERO
 var locked:=false
+var edit:=preload("manipulator.gd").new()
 var seed_rng:=RandomNumberGenerator.new()
 var samples:=[]
 var plant_boxes:={}
@@ -51,7 +53,7 @@ func setup(host:Node) -> void:
 	panel.add_child(body)
 	var head:=HBoxContainer.new()
 	body.add_child(head)
-	for text in ["Place","Move XYZ","Raise","Lower","Smooth","Path","Restore","Paint scenery"]:
+	for text in ["Place","Move XYZ","Raise","Lower","Smooth","Path","Restore","Paint scenery","Foliage mix"]:
 		mode.add_item(text)
 	mode.focus_mode=Control.FOCUS_NONE
 	mode.custom_minimum_size.x=156
@@ -61,6 +63,19 @@ func setup(host:Node) -> void:
 	stack.focus_mode=Control.FOCUS_NONE
 	stack.tooltip_text="Rest on the top of a draft object's bounding box."
 	head.add_child(stack)
+	for box:CheckBox in [w.assembly.seams,w.assembly.guides]:
+		box.text="Join" if box==w.assembly.seams else "Grid"
+		box.tooltip_text="Connect nearby edges of kit floors, bridges, walls and steps" if box==w.assembly.seams else "Show the grid under the active piece. G toggles snapping."
+		box.focus_mode=Control.FOCUS_NONE
+		head.add_child(box)
+	var spacing:=OptionButton.new()
+	var steps:=[.1,.25,.5,1.,2.,4.]
+	for n in steps:spacing.add_item(str(n)+" m")
+	spacing.select(2)
+	spacing.focus_mode=Control.FOCUS_NONE
+	spacing.item_selected.connect(func(i):w.assembly.step=steps[i];w.snap=true)
+	head.add_child(spacing)
+	w.assembly.guides.toggled.connect(func(on):if on:w.snap=true)
 	rotations=HBoxContainer.new()
 	body.add_child(rotations)
 	for i in 3:
@@ -74,6 +89,7 @@ func setup(host:Node) -> void:
 	hint.add_theme_font_size_override("font_size",14)
 	hint.add_theme_color_override("font_color",Color("94e2cd"))
 	body.add_child(hint)
+	mix.setup(w)
 	mode.item_selected.connect(change_tool)
 	change_tool(0)
 
@@ -100,11 +116,15 @@ func change_tool(i:int) -> void:
 	finish()
 	w.cancel()
 	mode.select(i)
+	if mix.box.visible or i==8:
+		mix.box.visible=i==8
+		w.forge.panel.visible=i!=8
+	if i==8:w.forge.brush.select(0)
 	settings.visible=i>=2
 	rotations.visible=i<2
 	stack.visible=i==0
 	if i!=0: w.studio.stamp_mode.button_pressed=false
-	hint.text=["Pick a piece. Rotate here or use R. Shift gives 1° steps.","Pick a draft prop, drag a coloured arrow, then Apply. G toggles snap.","Drag on open ground. Streets and work zones stay fixed.","Drag on open ground. Streets and work zones stay fixed.","Drag over a slope to soften it.","Drag to blend a dirt path into grass.","Brush back to the original ground.","Pick a plant, tree or rock, then drag. Strength controls density."][i]
+	hint.text=["Hold F/V for height   •   R turns   •   Click a placed piece for handles","Drag arrows or ring   •   Hold arrows + F/V   •   R turns   •   Enter applies","Drag on open ground. Streets and work zones stay fixed.","Drag on open ground. Streets and work zones stay fixed.","Drag over a slope to soften it.","Drag to blend a dirt path into grass.","Brush back to the original ground.","Pick a plant, tree or rock, then drag. Strength controls density.","Drag to paint the mix   •   Zero excludes a plant   •   Ctrl+Z undoes a stroke"][i]
 
 func rotate_piece(i:int,direction:int) -> void:
 	if not w.ghost: return
@@ -119,19 +139,20 @@ func basis() -> Basis:
 	return Basis.from_euler(Vector3(tilt.x,w.spin,tilt.z)).scaled(Vector3.ONE*w.size_factor)
 
 func apply() -> void:
-	if locked and w.moving>=0:
+	if locked and (w.moving>=0 or not w.assembly.indices.is_empty()):
 		w.commit_edit()
 	elif tool()=="Place":
 		w.notify("Click in the world to place. Use Move XYZ for handles.",w.GOLD)
 
 func check_position() -> void:
 	if not w.ghost: return
-	var issue:String=w.layout.conflict(w.ghost.transform*w.footprint(w.ghost))
+	var issue:String=w.assembly.issue(w) if not w.assembly.indices.is_empty() else w.layout.conflict(w.ghost.transform*w.footprint(w.ghost))
 	w.allowed=issue.is_empty()
 	w.Palette.fade(w.ghost,.12 if w.allowed else .76)
-	w.notify("Drag X / Y / Z   •   Apply to save   •   Esc cancels" if w.allowed else issue,w.TEAL if w.allowed else w.RED)
+	w.notify("Drag arrows or gold ring   •   Enter applies   •   Esc cancels" if w.allowed else issue,w.TEAL if w.allowed else w.RED)
 
 func reset() -> void:
+	edit.reset()
 	axis=-1
 	tilt=Vector3.ZERO
 	locked=false
@@ -139,13 +160,14 @@ func reset() -> void:
 
 func tick(dt:float,cursor:Vector2) -> void:
 	brush=null
+	edit.tick(w,dt,cursor)
 	queue_redraw()
 	if w.preview_only or w.studio.capturing or w.looking: return
 	if locked:
 		if axis>=0:
 			var v:Vector2=handles[axis]
 			var offset:float=(cursor-start).dot(v)/maxf(1,v.length_squared())
-			if w.snap: offset=snappedf(offset,.5)
+			if w.snap: offset=snappedf(offset,w.assembly.step)
 			w.ghost.position=anchor+AXES[axis]*offset
 		check_position()
 		return
@@ -160,8 +182,10 @@ func tick(dt:float,cursor:Vector2) -> void:
 func press(cursor:Vector2) -> void:
 	if locked:
 		var middle:Vector2=w.cam.unproject_position(w.ghost.to_global(w.footprint(w.ghost).get_center()))
+		if edit.grab(w,cursor,middle):return
 		var best:=20.0
 		for i in handles.size():
+			if handles[i].length()<3.:continue
 			var end:Vector2=middle+handles[i].normalized()*84
 			var distance:=cursor.distance_to(Geometry2D.get_closest_point_to_segment(cursor,middle,end))
 			if distance<best:
@@ -186,9 +210,12 @@ func press(cursor:Vector2) -> void:
 	delay=.085
 
 func stamp(at:Vector3) -> void:
-	if tool()=="Paint scenery":
-		if not w.ghost or last.distance_to(at)<radius.value*.32: return
+	if mode.selected>=7:
+		if (mode.selected==7 and not w.ghost) or last.distance_to(at)<radius.value*.32: return
 		last=at
+		if mode.selected==8 and mix.erase.button_pressed:
+			mix.clear_patch(self,at)
+			return
 		plant(at)
 		return
 	if w.ground.dab(w.layout,edits,at,radius.value,strength.value*.06,tool()):
@@ -203,7 +230,12 @@ func plant(at:Vector3) -> void:
 	for i in ceili(strength.value):
 		var key:String=w.asset
 		var picker:OptionButton=w.forge.brush
-		if picker.selected>0:
+		if mode.selected==8:
+			key=mix.pick(seed_rng)
+			if key=="":
+				w.notify("Raise a foliage slider to paint",w.GOLD)
+				return
+		elif picker.selected>0:
 			var pool:Array=w.forge.BIOMES[picker.get_item_text(picker.selected)]
 			key=pool[seed_rng.randi_range(0,pool.size()-1)]
 		if not plant_boxes.has(key):
@@ -212,7 +244,7 @@ func plant(at:Vector3) -> void:
 			probe.free()
 		var box:AABB=plant_boxes[key]
 		var p:=at+Vector3.RIGHT.rotated(Vector3.UP,seed_rng.randf()*TAU)*sqrt(seed_rng.randf())*spread
-		var scale_factor:float=w.size_factor*seed_rng.randf_range(.78,1.22)
+		var scale_factor:float=(1. if mode.selected==8 else w.size_factor)*seed_rng.randf_range(.78,1.22)
 		var gap:=clampf(maxf(box.size.x,box.size.z)*scale_factor*.52,.24,4)
 		var close:=false
 		for other:Vector3 in samples:
@@ -251,6 +283,8 @@ func follow_surface() -> void:
 
 func finish(abort:=false) -> void:
 	axis=-1
+	edit.turning=false
+	edit.sliding=false
 	if not drawing: return
 	drawing=false
 	if changed:
@@ -260,7 +294,7 @@ func finish(abort:=false) -> void:
 			w.redraw()
 			w.notify("Stroke cancelled. Check work areas.",w.GOLD)
 		else:
-			if tool()!="Paint scenery":
+			if mode.selected<7:
 				follow_surface()
 			w.layout.change(rows,edits)
 			w.persist()
@@ -269,6 +303,8 @@ func finish(abort:=false) -> void:
 
 func _draw() -> void:
 	if w==null or w.preview_only or w.studio.capturing: return
+	w.assembly.draw(self,w)
+	edit.draw(self,w)
 	if locked and w.ghost:
 		var center:Vector3=w.ghost.to_global(w.footprint(w.ghost).get_center())
 		if w.cam.is_position_behind(center): return
@@ -278,12 +314,16 @@ func _draw() -> void:
 			for dir:Vector3 in AXES:
 				handles.append(w.cam.unproject_position(center+dir)-middle)
 		for i in handles.size():
+			if handles[i].length()<3.:continue
 			var v:Vector2=handles[i].normalized()
 			var end:=middle+v*84
 			var side:=v.orthogonal()*7
 			draw_line(middle,end,COLORS[i],4,true)
 			draw_colored_polygon(PackedVector2Array([end+v*10,end-v*6+side,end-v*6-side]),COLORS[i])
 			draw_string(ThemeDB.fallback_font,end+v*18,["X","Y","Z"][i],HORIZONTAL_ALIGNMENT_LEFT,-1,17,COLORS[i])
+		draw_circle(middle,13.,Color("112a32"))
+		draw_arc(middle,13.,0,TAU,32,w.TEAL,2.,true)
+		draw_string(ThemeDB.fallback_font,middle+Vector2(-8,4),"XZ",HORIZONTAL_ALIGNMENT_LEFT,-1,12,w.TEAL)
 	if brush!=null:
 		var line:=PackedVector2Array()
 		for i in 65:

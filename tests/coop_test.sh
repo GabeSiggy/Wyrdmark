@@ -26,6 +26,11 @@ if [ "$1" = "keeper" ]; then
   NAME=host run --autotest=keeper_guest --host --name=Host --class=barrow_knight
   sleep 2
   NAME=friend run --autotest=keeper_guest --join=127.0.0.1 --name=Friend --class=barrow_knight
+elif [ "$1" = "watch" ]; then
+  PORT=24977
+  NAME=host run --autotest=watch_party --street-watch --host --name=Host
+  sleep 3
+  NAME=friend run --autotest=watch_party --join=127.0.0.1 --name=Friend
 elif [ "$1" = "glass" ]; then
   NAME=host run --autotest=glass_party --host --name=Host --class=wreck_captain
   sleep 2

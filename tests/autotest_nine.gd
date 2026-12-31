@@ -45,9 +45,18 @@ func go() -> void:
 	check(player.auras.has(&"stunned"), "and at the end you fall asleep")
 	player.auras.remove(&"stunned")
 	one(&"low").sing()
-	for i in 100:
-		put(room.to_global(Vector3(2.0 + sin(i * 0.4) * 2.0, 0, 2)))
-		await wait(0.104)
+	# Lullaby totals stationary time each frame. Exercise actual strafing
+	# instead of teleporting once every seven frames and standing between.
+	player.camera_yaw = room.rotation.y
+	var start := player.global_position
+	var farthest := 0.0
+	for i in 20:
+		var action := &"move_left" if i % 2 == 0 else &"move_right"
+		Input.action_press(action)
+		await wait(0.5)
+		Input.action_release(action)
+		farthest = maxf(farthest, player.global_position.distance_to(start))
+	check(farthest > 1.0 and b.singing(&"low").is_empty(), "the player strafed through the full cast")
 	check(not player.auras.has(&"stunned"), "moving keeps you awake")
 	# Serenade: everyone walks.
 	var siren := one(&"middle")

@@ -219,8 +219,8 @@ Add `--mark=N` to any dungeon run to start at Mark N, and `--affixes=a,b` to for
 
 ## How we work (Spec Driven Development)
 
-1. A feature starts as a spec in `specs/` (requirements, design, tasks), written and agreed before code.
-2. Code is written one task at a time, and each task names the requirement IDs it covers (C1, D5 and so on).
+1. Record intended behaviour and test cases in the relevant spec. Use small experiments to resolve open design questions.
+2. Work through related tasks with focused checks and reviewable checkpoints. See [current decisions](docs/decisions.md) and [tool reuse](docs/tool-reuse.md).
 3. Numbers live in `data/`, not in specs or code.
 4. Anything decided without you is marked **[Guess]** in specs or logged in `docs/ASSUMPTIONS.md`, so you can confirm or change it.
 

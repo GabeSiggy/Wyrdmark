@@ -13,16 +13,26 @@ var moving:=false
 var pressed:=false
 var safe:=false
 var target:EnemyBase
+# Shingle landmarks on the lower floor from prototypes/saltgrave_layouts/layout.gd.
+var via:Array[Vector3]=[
+	Vector3(7,-23.5,84), Vector3(-7,-23.5,84), Vector3(-7,-23.5,35),
+	Vector3(56,-23.5,35), Vector3(56,-23.5,-21), Vector3(161,-23.5,-21)]
+var recent:=Vector3.INF
+var chapter:=""
 var args:=OS.get_cmdline_user_args()
+var lower:=args.has("--lower-drain")
 var doors:=0
 var marks:={}
 var clip:=""
 var frames:=0
 
 func mark(name_id:String)->void:
-	if marks.has(name_id):return
+	if marks.has(name_id) or (chapter!="" and name_id!=chapter):return
 	marks[name_id]=ticks
 	print("MARK ",name_id," tick ",ticks," pos ",p.global_position," FOV ",p.camera.fov)
+	if chapter!="" and args.has("--tour-film"):
+		# Reduce distant geometry for software-rendered chapter samples only.
+		p.camera.far=58.0
 	clip=name_id
 	frames=0
 
@@ -46,6 +56,17 @@ func begin()->void:
 	await get_tree().create_timer(.6).timeout
 	run=get_tree().current_scene.run
 	p=Net.local_player()
+	for arg in args:
+		if arg.begins_with("--chapter="):
+			chapter=arg.trim_prefix("--chapter=")
+	if lower and (not args.has("--start=shingle") or args.has("--doors") or args.has("--tour-rescue") or chapter!=""):
+		push_error("Use --lower-drain with --start=shingle and no door shortcuts")
+		get_tree().quit(1)
+		return
+	if chapter!="" and (not args.has("--doors") or not SaltCourtRun.ORDER.has(StringName(chapter))):
+		push_error("Use --doors and a valid chapter")
+		get_tree().quit(1)
+		return
 	if not p.first_person or p.class_id!=&"barrow_knight" or Net.is_client() or Net.is_host():
 		push_error("Use solo first-person Barrow Knight")
 		get_tree().quit(1)
@@ -58,6 +79,7 @@ func begin()->void:
 	for id in SaltCourtRun.ORDER:
 		print("GOAL ",id," door ",run.entries[id]," boss ",run.by_id[id].arena_center," path ",map.path(p.global_position,run.entries[id]).size())
 	for id in SaltCourtRun.ORDER:
+		if chapter!="" and str(id)!=chapter:continue
 		var b:=run.by_id[id]
 		print("NEXT ",id," ",ticks)
 		var at_door:=false
@@ -74,6 +96,10 @@ func begin()->void:
 			print("DOOR ",id," ",ticks)
 			await get_tree().create_timer(.6).timeout
 		while not b.is_dead and ticks-start<43200:
+			if chapter!="" and marks.has(chapter) and ticks-int(marks[chapter])>=252:
+				print("EXCERPT ",chapter," tick ",ticks," frames ",frames)
+				get_tree().quit(0 if frames==60 or not args.has("--tour-film") else 5)
+				return
 			if p.is_dead:
 				print("DEATH ",id," ",ticks," ",p.global_position)
 				get_tree().quit(2)
@@ -103,6 +129,17 @@ func begin()->void:
 				target=pick(b)
 			if not at_door and p.global_position.distance_to(run.entries[id])<3: at_door=true
 			var goal:Vector3=b.arena_center if at_door else run.entries[id]
+			if lower and id==&"senan" and not at_door and not via.is_empty():
+				if p.global_position.distance_to(via[0])<2.75:
+					print("VIA ",via.pop_front()," tick ",ticks)
+					if via.size()==1:mark("long_drain")
+				if not via.is_empty():goal=via[0]
+			if lower and ticks%90==0:
+				if moving and p.global_position.distance_to(recent)<.38 and not b.is_engaged:
+					print("JUMP ",ticks," ",p.global_position)
+					Input.action_press(&"jump")
+				recent=p.global_position
+			if lower and ticks%90==7:Input.action_release(&"jump")
 			if is_instance_valid(target) and not target.is_dead:
 				goal=target.global_position
 				var dist:=goal.distance_to(p.global_position)
@@ -128,6 +165,11 @@ func begin()->void:
 			return
 		button(false)
 		motion(false)
+	if chapter!="":
+		print("DONE chapter ",chapter," tick ",ticks)
+		get_tree().quit(0 if marks.has(chapter) else 5)
+		return
+	if lower:Input.action_release(&"jump")
 	print("DONE seven ",ticks," flood ",run.flooded," door assists ",doors)
 	await get_tree().create_timer(4.1).timeout
 	get_tree().quit()

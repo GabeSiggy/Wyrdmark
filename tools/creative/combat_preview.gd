@@ -8,6 +8,11 @@ var previous_trial: bool
 var previous_input: bool
 var previous_mode: Input.MouseMode
 var shapes := {}
+var flags:=[]
+var pending:=[]
+var elapsed:=0.
+const BRUTE=preload("res://data/dungeons/salt_court/lockkeeper/drowned_brute.tres")
+const THRALL=preload("res://data/dungeons/salt_court/lockkeeper/drowned_thrall.tres")
 
 func begin(w, id: StringName) -> void:
 	previous_class = Game.player_class
@@ -35,11 +40,25 @@ func begin(w, id: StringName) -> void:
 	player.rotation.y = yaw
 	add_child(player)
 	player.camera_pitch = -.15
-	dummy = TrainingDummy.new()
-	dummy.display_name = "Practice Dummy"
-	dummy.position = _feet(w, start + forward * 2.8)
-	dummy.spawn_position = dummy.position
-	add_child(dummy)
+	for i in w.actors.size():
+		var key:String=w.layout.items[i][0]
+		if not key in w.Palette.GROUPS["Arena"]:continue
+		var marker:MeshInstance3D=w.actors[i]
+		if key=="Arena edge":
+			_edge(marker.transform)
+			continue
+		flags.append(marker)
+		marker.hide()
+		var when:=0. if key=="Boss spawn" else (3. if key=="Wave one" else 10.)
+		pending.append([when,_feet(w,marker.position),key])
+	if pending.is_empty():
+		dummy = TrainingDummy.new()
+		dummy.display_name = "Practice Dummy"
+		dummy.position = _feet(w, start + forward * 2.8)
+		dummy.spawn_position = dummy.position
+		add_child(dummy)
+	else:
+		release_wave(0.)
 	partner = TrainingAlly.new()
 	partner.position = _feet(w, start + forward * 3.5 + side * 3)
 	add_child(partner)
@@ -77,12 +96,40 @@ func _feet(w, point: Vector3) -> Vector3:
 			point.y = maxf(point.y, bounds.end.y)
 	return point + Vector3.UP * .12
 
+func _edge(pose:Transform3D)->void:
+	var body:=StaticBody3D.new()
+	body.collision_layer=EnemyBase.LAYER_WORLD
+	var shape:=BoxShape3D.new()
+	shape.size=Vector3(4.,3.,.14)*pose.basis.get_scale().abs()
+	var wall:=CollisionShape3D.new()
+	wall.shape=shape
+	wall.position.y=shape.size.y*.5
+	body.transform=pose.orthonormalized()
+	body.add_child(wall)
+	add_child(body)
+
+func release_wave(dt:float)->void:
+	elapsed+=dt
+	for i in range(pending.size()-1,-1,-1):
+		var row:Array=pending[i]
+		if row[0]>elapsed:continue
+		pending.remove_at(i)
+		var boss:bool=row[2]=="Boss spawn"
+		var mob:=Enemy.from_data(BRUTE if boss else THRALL)
+		mob.is_boss=boss
+		mob.position=row[1]
+		mob.spawn_position=mob.position
+		add_child(mob)
+		mob.engage()
+
 func _physics_process(_dt: float) -> void:
+	if not pending.is_empty():release_wave(_dt)
 	if player and player.position.y < -15:
 		player.position = player.respawn_point
 		player.velocity = Vector3.ZERO
 
 func finish(w) -> void:
+	for marker in flags:marker.show()
 	Game.player_class = previous_class
 	Game.class_trial = previous_trial
 	Game.set_process_unhandled_input(previous_input)

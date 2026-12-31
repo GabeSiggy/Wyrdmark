@@ -2,9 +2,20 @@
 
 Use **Launch Glassmere Forge.cmd** from a separate extraction with Godot 4.8 stable. The launcher creates the standard WyrdmarkWorkshop profile setting if missing. This shares the existing local Forge drafts. Close older Forge windows first so only one editor writes them.
 
-In Glassmere, Autumn Pass or Blank Meadow, finish placement and move the camera above an open floor facing into the room. Press **F7 for Wreck Captain** or **F8 for Grief Binder**. A temporary dummy and injured partner appear ahead. Press **F9** to return to the same build view. F5 still walks and F6 still previews the Glassmere overlook. Trials use the actual player, combat scripts and HUD. Practice actors never become draft items.
+In Glassmere, Autumn Pass or Blank Meadow, finish placement and move the camera above an open floor facing into the room. Press **F7 for Wreck Captain** or **F8 for Grief Binder**. Without spawn flags a temporary dummy and injured partner appear ahead. Press **F9** to return to the same build view. F5 still walks and F6 still previews the Glassmere overlook. Trials use the actual player, combat scripts and HUD. Practice actors never become draft items.
 
-Try 2 in melee to recruit, 1 twice to load Shot, then 4 and Q aimed at the ground for a reinforced volley. For Binder, face the partner and press 2, face the dummy and press 3, then 1 and 5. Practice collision covers terrain and structural kit meshes. Decorative props can be passable. This mode has no dungeon AI, loot, or multiplayer. Town stays in editing mode.
+Try 2 in melee to recruit, 1 twice to load Shot, then 4 and Q aimed at the ground for a reinforced volley. For Binder, face the partner and press 2, face the dummy and press 3, then 1 and 5. Practice collision covers terrain and structural kit meshes. Decorative props can be passable. This local rehearsal has no loot or multiplayer. Town stays in editing mode.
+
+## Build an arena
+
+Make a named copy first. A copy loaded from Saved Copies replaces the working layout. Previous versions may reject keys such as Tall grass and Boss spawn.
+
+1. Pick a **Floor / Stone**. Enable **Grid** for local guides and pick a spacing from 10 cm to 4 m. G toggles snapping. Grid changes affect placement, drags and arrow movements. F/V still adjust height continuously.
+2. Enable **Join**. Bring one kit edge within 96 cm horizontally and 2.6 m vertically of another. A gold circle shows the joined point. Floors and bridges use the deck height. Walls use their ends. Steps connect at the top or bottom. R orients the piece first. Join takes priority over the grid. Disable Join to fine-tune a gap. Stack is for resting on a top face.
+3. Ctrl-click a column and brazier. J moves them, Shift+J copies them. Drag the centre pad, arrows or gold ring. R or X/Y/Z turn the whole selection. Enter applies one undo step. Esc restores the originals. I or middle click samples a placed piece with its rotation and scale. Alt + wheel cycles crowded picks before sampling.
+4. Choose **Foliage mix** in the bottom Place menu. Raise the sliders for plants you want. They set relative odds. Radius sets area and Strength controls attempts per dab. To remove only bushes, choose Zero all, raise Hedge and Gorse, turn on Erase enabled types and brush. Only nearby matching plants within 1.6 m of brush height are erased, including matching hand-placed plants. Release to save. Ctrl+Z reverses the stroke. Done returns to placement.
+5. Choose **Arena** from the library filter. Place an orange Boss spawn for a Drowned Brute, teal Wave one flags for Thralls at 3 seconds and purple Wave two flags for Thralls at 10 seconds. Every flag creates one actor. Place Arena edge rails to create physical barriers 4 m wide and 3 m tall at normal scale. Edges are separate segments. They do not automatically close a perimeter.
+6. Esc, position your camera over the deck and face the boss before F7 or F8. The encounter uses floor height at each marker. Timers start on entry. F9 exits the rehearsal. The Brute is a prototype opponent. Campaign encounters stay untouched.
 
 # Wyrdmark Forge • Glassmere preview
 
@@ -59,7 +70,7 @@ In Glassmere the wind stops for 2.2 seconds every 10 seconds. The camera stays f
 1. Press F5 to walk the room. Move with WASD and turn with the mouse. F5 or Esc returns to building. This is a camera at eye level that follows ground, module floors, steps and bridges. Walls are passable. It does not run the character, fights or dungeon logic.
 2. Tab opens the large library. Glassmere initially filters to its 25 kit pieces. Choose All scenery for everything. Middle-click a draft object to sample it. Shift+1 through Shift+9 assign the held piece to the hotbar. Number keys recall it. Ctrl+F toggles a held favorite.
 3. Start with 4 m floors on the half-metre grid. Stack walls, step pieces and pillars. Ctrl+click several modules, then choose Stone, Timber or Bronze to swap the full pieces. Textures use the existing [CC0 scan library](../../assets/scans/SOURCES.md) with color, normals and surface maps. Special sculptures have fixed materials.
-4. Ctrl+click pieces to select or deselect. Choose Move or Copy, rotate with R, then click ground to set the group relative to the first piece. Delete removes the selection. Save group stores an assembly shared by all maps. Optionally enter its name in the Save copy field and click Save group without pressing Enter. Choose it from the dropdown and click Place saved group.
+4. Ctrl+click pieces to select or deselect. Choose Move (J) or Copy (Shift+J). Drag or rotate about the selection centre, then press Enter. Delete removes the selection. Save group stores an assembly shared by all maps. Optionally enter its name in the Save copy field and click Save group without pressing Enter. Choose it from the dropdown and click Place saved group.
 5. Draw curved path takes three ground clicks for start, bend and finish. The biome menu mixes plants from one of three palettes. Switch back to Single species to paint just the selected plant. Mist pool is an 8 m visual sheet. The climate menu previews sky, haze and rain. Climate resets when switching maps. Winter fog affects the sky and mist only.
 6. Confirmed edits autosave. Use Save copy before experiments. Switch to Blank Meadow to try new designs. Nothing is submitted or merged automatically.
 
@@ -74,7 +85,7 @@ A local, offline set-dressing tool for Godot 4.8. This checkout has its own view
 1. Double-click **Launch Hawmoor Workshop.cmd** at the top of the dedicated checkout. Keep just one window open.
 2. Hold the right mouse button over the world and move the mouse to look. Fly with WASD. Use Space or E to rise and Q to descend. Shift speeds you up. Hold Alt for precise movement. Home returns to the square.
 3. Search for **barrel**. Click its thumbnail, then move the mouse over open ground. A ghost follows your pointer. Left-click to place one. Click again for another, or press Esc to finish.
-4. With nothing in hand, click a placed prop to pick it up. Press R to turn it, then click the new location. Esc cancels without changing the saved position.
+4. Hover a placed prop for a gold box and name. Alt + wheel cycles overlapping bounds. Click for the in-place controls, drag the XZ centre pad or an axis arrow and spin the gold ring. Enter or Apply confirms, Esc cancels. M switches to the old cursor-following move.
 5. Type a short label such as **Market Row** below **Save copy**, press Enter, then **Open folder**. Keep the timestamped copy whose name appears at the top of the screen. Tell the art team its filename and where to look. A screenshot from the intended play angle helps.
 
 ![Workshop with a test barrel](start.jpg)
@@ -85,7 +96,7 @@ A local, offline set-dressing tool for Godot 4.8. This checkout has its own view
 2. Click **Landscape view** on the bottom toolbar to fly to the east field. Open the **Place** dropdown. Pick **Raise** and drag over open grass. Try a radius of 4 m and strength 2. Release the mouse to save one stroke. Ctrl+Z undoes it, Ctrl+Y redoes it. Esc cancels a stroke in progress.
 3. **Lower** digs, **Smooth** softens slopes, **Path** blends in dirt and **Restore** brushes back the original ground. Streets, reserved areas and the perimeter are protected. Carve before building. Permanent town scenery and buildings stay at their original elevation. Check foundations from the side. Grass and painted plants follow the ground.
 4. Choose **Paint scenery** first, then select a tree, plant, stone or scanned boulder from the library. Drag to plant. Try Copper birch at strength 1 and Wild daisies at 6. The wheel changes size. The brush varies size and heading automatically. For another pass, release and drag again. Avoid drawing through buildings.
-5. Esc returns to **Place**. Use **Stack** for placing pieces on draft furniture. This uses the top of its bounding box, so adjust irregular shapes by hand. For a precise edit choose **Move XYZ**, click a draft piece and drag a coloured arrow. G switches the half-metre snap off or on. Rotate with X, Y or Z buttons, holding Shift for 1° increments. Click **Apply** to keep the change or Esc to cancel.
+5. Esc returns to **Place**. Use **Stack** for placing pieces on draft furniture. This uses the top of its bounding box, so adjust irregular shapes by hand. For a precise edit choose **Move XYZ**, click a draft piece and drag a coloured arrow. G switches the current grid snap off or on. Rotate with X, Y or Z buttons, holding Shift for 1° increments. Click **Apply** to keep the change or Esc to cancel.
 6. Press **L** and choose **After rain**. Ground wetness changes the material on the ground and cobbles. Screen reflections adjust the ray step budget. A reflected object can disappear when it leaves the camera view. B compares the original lighting. Save lighting separately from layout copies.
 
 ## Find a piece
@@ -102,12 +113,14 @@ For small objects, slow down with Alt and toggle G for finer positioning. Try a 
 | Fly vertically | Space or E up, Q down |
 | Return to square or view the gates | Home / T |
 | Leave the search box | Enter or Esc |
-| Select, place or confirm | Left-click |
+| Select or place | Left-click |
+| Confirm handles or switch to cursor placement | Enter or Apply, M to switch |
+| Nudge or hold along world X and Z | Left/right and up/down arrows while selected |
 | Cancel a held piece or leave preview | Esc |
-| Turn 15 degrees | R, or Shift+R for reverse |
+| Turn around X, Y or Z | Hold X, Y or Z. R also turns Y. Shift reverses. Alt gives fine control |
 | Scale a held piece | Mouse wheel over the world |
-| Raise or lower the piece by 10 cm | F / V |
-| Toggle 50 cm horizontal grid | G |
+| Raise or lower | F / V. Tap for 10 cm, hold to accelerate, Alt for 1 cm taps |
+| Toggle current horizontal grid snap | G |
 | Copy an existing piece | Pick it up, press C, click to place |
 | Remove your own piece | Pick it up, press Delete |
 | Undo or redo | Ctrl+Z / Ctrl+Y, or the buttons |
@@ -206,3 +219,17 @@ In Glassmere build mode, put down any held prop, close the library and press **F
 Changes last only for this visit. The gallery is a camera study, with no gameplay collision or editable layout pieces. The controls do not affect F5 or the separate F7 trials.
 
 [Side-by-side film](overlook-media/comparison.mp4) · [Measurements](../../docs/handover/active/glassmere-overlook.md)
+
+## Prop Gallery
+
+Run **Launch Glassmere Forge.cmd**, then use the map menu at the top right to choose **Prop Gallery**. New galleries include a quay, a study, a burial niche, a locked room, two markets, a ferry, a shelter and an ossuary. Existing layouts stay as saved. Search for Seated ferryman, Kneeling mourner, Stripped ribs, Chained wrist, Ossuary box, Stag skull, Bone chimes, Iron skull cage, Crossed bones or Burial wreath to use the new pieces in any draft. Walk with F5 or middle-click a piece to sample it. Every piece can be moved separately. The gallery gets a separate draft and a Starter copy on first use. Restoring that copy replaces the current gallery layout, so save a copy first if you want to keep your changes.
+
+On any map, choose **Ground clutter** or **Wall hangings** in the library. Search for barrel, skeleton, book, keys or another name. With normal placement and scatter off, point at the broad face of a Wall or Low wall. The hanging turns to face you and stays under the top cap. Use the wheel to shrink a large item to fit. Click to hang. For other surfaces use the ordinary placement and adjustment tools. Move the wall and hanging together with group selection if you want both to travel. Decorations are passable. The candles do not add lights.
+
+Use this branch or a newer compatible editor for drafts containing these new keys. Older editors do not know the keys.
+
+## Dressed streets
+
+On any map search **Wall hangings** for Herb balcony, Rope balcony, Fish awning, Wine awning, Drying rail, Alley clothesline and Running gutter. Aim at a wall with Stack off. The rail runs along the wall and the alley line projects out from it. The animated water falls a fixed distance inside the gutter mesh. Place the splash at ground level with F/V. A tilted gutter tilts the water too.
+
+The four-metre fronts are Quay ashlar, Chapel gable, Tide bricks, Guild timbers and Harbour arch. The Ground clutter menu includes Offset paving, Basket paving, Runner paving, Patch paving and Diamond paving. At scale 1 space paving centres four metres apart with the same orientation for continuous curbs. All are decorative. Use a structural platform for playable collision. Existing gallery layouts keep their original pieces.
