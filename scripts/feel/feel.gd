@@ -65,6 +65,8 @@ func _process(delta: float) -> void:
 	var cam := player.camera
 	if cam == null:
 		return
+	if player.first_person:
+		shake = 0.0
 	if shake > 0.001:
 		cam.h_offset = randf_range(-shake, shake)
 		cam.v_offset = randf_range(-shake, shake)

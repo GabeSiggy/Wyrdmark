@@ -71,23 +71,23 @@ static func grove(root: Node3D, sites: Array, chosen: int) -> Node3D:
 	lid.position = sites[chosen]+Vector3(0,0,1.6)
 	return lid
 
-static func cellar(root: Node3D) -> void:
-	edge(root,13)
+static func cellar(root: Node3D, half := 13) -> void:
+	edge(root,half)
 	var s := Sculpt.new(328)
 	s.stuff = Sculpt.Stuff.FLAGS
-	for i in 13:
-		for j in 13:
-			s.box(Vector3(1.98,.28,1.98),Vector3(i*2-12,-.14,j*2-12),s.vary(Color("535354"),.18))
+	for i in half:
+		for j in half:
+			s.box(Vector3(1.98,.28,1.98),Vector3(i*2-half+1,-.14,j*2-half+1),s.vary(Color("535354"),.18))
 	for side in [-1,1]:
 		s.stuff = Sculpt.Stuff.STONE
 		for j in 4:
 			var y := j*2+1
-			for i in 13:
-				var x := i*2-12
-				s.box(Vector3(2.01,2,.8),Vector3(x,y,side*13),s.vary(STONE,.13))
-				s.box(Vector3(.8,2,2.01),Vector3(side*13,y,x),s.vary(STONE,.13))
+			for i in half:
+				var x := i*2-half+1
+				s.box(Vector3(2.01,2,.8),Vector3(x,y,side*half),s.vary(STONE,.13))
+				s.box(Vector3(.8,2,2.01),Vector3(side*half,y,x),s.vary(STONE,.13))
 		for j in 5:
-			var p := Vector3(side*11.7,0,j*5-10)
+			var p := Vector3(side*(half-1.3),0,j*5-10)
 			s.stuff = Sculpt.Stuff.BARK
 			s.tube([p,p+Vector3(-side,5,0),p+Vector3(-side*7,8,0)],.72,.44,WOOD,9)
 			s.stuff = Sculpt.Stuff.ROPE
@@ -95,9 +95,9 @@ static func cellar(root: Node3D) -> void:
 				s.tube([p+Vector3(0,2+k*.5,0),p+Vector3(-side*3,5+k*.23,1),p+Vector3(-side*7,7,k*.37)],.016,.013,THREAD,4)
 			if j%2==0: Scenery.lamp(root,p+Vector3(-side*1.3,3,0),Color("e89045"),5.,12.)
 	s.stuff = Sculpt.Stuff.PLANKS
-	s.box(Vector3(27,.65,27),Vector3(0,8.7,0),WOOD)
-	for j in 6: s.box(Vector3(26,.5,.5),Vector3(0,8,j*4-10),WOOD)
-	for j in 9: s.box(Vector3(3.,.24,.51),Vector3(0,j*.23,8.5+j*.5),WOOD)
+	s.box(Vector3(half*2+1,.65,half*2+1),Vector3(0,8.7,0),WOOD)
+	for j in 6: s.box(Vector3(half*2,.5,.5),Vector3(0,8,j*4-10),WOOD)
+	for j in 9: s.box(Vector3(3.,.24,.51),Vector3(0,j*.23,half-4.5+j*.5),WOOD)
 	s.commit(root)
 	Scenery.lamp(root,Vector3(0,5,0),Color("7399b7"),6.,19.)
 	Scenery.mist(root,Vector3(0,.45,0),Vector3(10,.2,10),25,Color(.51,.55,.61,.21),Vector2(2.,5.))

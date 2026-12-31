@@ -1,0 +1,182 @@
+extends "res://tests/autotest_action.gd"
+## Real input through the existing action harness. --blade-film is optional.
+var contacts: Array[float] = []
+var poses: Array[StringName] = []
+var filming := false
+var frame := 0
+var clearance := 1.0
+var samples := 0
+var guard_resets := 0
+var errors: Array[float] = []
+var spans: Array[float] = []
+var contact_frame := -1
+var edge_film := false
+
+
+func _process(_delta: float) -> void:
+	if p != null and p.eye_weapon != null and p.eye_weapon.arm != null:
+		var rig := p.eye_weapon.arm
+		if contact_frame >= 0:
+			var blade := rig.socket.get_child(0) as Node3D
+			var base := p.camera.unproject_position(blade.to_global(Vector3.UP*0.16))
+			var tip := p.camera.unproject_position(blade.to_global(Vector3.UP*1.17))
+			var size := get_viewport().get_visible_rect().size
+			var center := size*0.5
+			var nearest := Geometry2D.get_closest_point_to_segment(center,base,tip)
+			var error := nearest.distance_to(center)*720.0/size.y
+			errors.append(error)
+			spans.append(base.distance_to(tip)*720.0/size.y)
+			print("BLADE damage frame ",contact_frame," sample ",Engine.get_physics_frames()," error at 720p ",error," span ",base.distance_to(tip)*720.0/size.y)
+			contact_frame = -1
+		# Sample the cuff envelope against the shaft and pommel in grip space.
+		for i in 17:
+			var t := i/16.0
+			var at := rig.wrist.lerp(rig.elbow,t)
+			var radius := 0.056+0.038*t
+			var shaft := Vector3(0,clampf(at.y,-0.128,0.114),0)
+			clearance = minf(clearance,at.distance_to(shaft)-radius-0.028)
+			clearance = minf(clearance,at.distance_to(Vector3(0,-0.151,0))-radius-0.043)
+		samples += 1
+		if contacts.size() in [1,2] and p.eye_weapon.grip.position.distance_to(p.eye_weapon.knight.REST) < 0.015:
+			guard_resets += 1
+	if not filming:
+		return
+	var index := frame
+	frame += 1
+	if index % 2 != 0:
+		return
+	await RenderingServer.frame_post_draw
+	var folder := "fp5-knight" if "--m3" in OS.get_cmdline_user_args() else "knight-frames"
+	if "--melee-before" in OS.get_cmdline_user_args():
+		folder = "fp8-before"
+	elif "--melee-after" in OS.get_cmdline_user_args():
+		folder = "fp8-edges" if edge_film else "fp8-after"
+	get_viewport().get_texture().get_image().save_jpg("res://../%s/%04d.jpg" % [folder,index / 2],0.96)
+
+
+func run() -> void:
+	seed(82041)
+	process_priority = 80
+	await wait(0.8)
+	p = get_tree().get_first_node_in_group(&"player") as Player
+	p.global_position = Vector3(-22,0.1,-0.4)
+	p.camera_yaw = 0.0
+	p.camera_pitch = -0.135
+	await wait(0.45)
+	var profile: Dictionary = p.basic.CONFIG.get_meta(p.class_id)
+	check(p.first_person and p.eye_weapon.knight != null,"Knight equipped")
+	p.combat.dealt_damage.connect(func(hit: HitInfo, _enemy: EnemyBase):
+		contact_frame = Engine.get_physics_frames()
+		contacts.append(p.model.weapon.since_swing)
+		poses.append(p.model.current_pose)
+		print("CONTACT ",p.model.current_pose, " at ",p.model.weapon.since_swing, " damage ",hit.amount," target ",_enemy.display_name))
+	filming = "--blade-film" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless"
+	if filming:
+		get_tree().current_scene.hud._help.hide()
+	await wait(0.65)
+	Input.action_press(&"move_forward")
+	await wait(1.07)
+	Input.action_release(&"move_forward")
+	await wait(0.38)
+	var target := p.targeting.aimed_enemy()
+	check(target != null and target.display_name == "Lone Dummy","walk into reach of lone dummy")
+	hold(true)
+	await wait(0.15)
+	check(contacts.is_empty(),"no damage during windup")
+	await wait(0.17)
+	check(p.eye_weapon.knight.recoil > 0,"resistance on confirmed hit")
+	await wait(1.61)
+	hold(false)
+	await wait(0.42)
+	check(contacts.size() == 3,"one contact per swing")
+	check(errors.size() == 3 and errors.max() < 8.0,"blade crosses reticle at damage")
+	check(spans.size() == 3 and spans.min() > 180.0,"blade stays readable through contact")
+	print("Minimum grip space clearance ",clearance," samples ",samples)
+	check(samples > 10 and clearance > 0,"shaft and pommel clear cuff")
+	check(guard_resets == 0,"no neutral reset between cuts")
+	for i in mini(3,contacts.size()):
+		var expected: float = p.basic.contact_fractions[i] * float(profile.interval)
+		check(poses[i] == StringName(profile.moves[i]),"correct action %d" % i)
+		check(contacts[i] >= expected and contacts[i] < expected + 0.035,"contact window %d" % i)
+	await wait(0.3)
+	hold(true)
+	await wait(0.06)
+	hold(false)
+	await wait(0.64)
+	check(contacts.size() == 4,"tap completes exactly one committed swing")
+	hold(true)
+	await wait(1.93)
+	hold(false)
+	await wait(0.55)
+	check(contacts.size() == 7, "second three-beat chain")
+	filming = false
+	await wait(0.1)
+	hold(true)
+	await wait(0.08)
+	p.camera_yaw = 1.5
+	hold(false)
+	await wait(0.32)
+	check(p.eye_weapon.knight.recoil == 0,"no kick on a miss")
+	await wait(0.38)
+	check(contacts.size() == 7,"turning away before contact misses")
+	p.camera_yaw = 0.0
+	await wait(0.12)
+	hold(true)
+	await wait(0.08)
+	p.basic.stop()
+	hold(false)
+	await wait(0.4)
+	check(contacts.size() == 7,"focus cancellation discards contact")
+	await _edges(target)
+	print("Knight check failures ",failed)
+	get_tree().quit(1 if failed else 0)
+
+
+func _edges(target: EnemyBase) -> void:
+	if "--melee-after" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://../fp8-edges"))
+		edge_film = true
+		frame = 0
+		filming = true
+	await wait(0.5)
+	var before := contacts.size()
+	var distance := p.camera.global_position.distance_to(target.center())
+	var edge := deg_to_rad(p.targeting.RETICLE_ANGLE+1.5)+atan2(target.body_radius+0.3,distance)
+	hold(true)
+	await wait(0.08)
+	hold(false)
+	check(p.model.weapon.since_swing < 0.15,"near miss swing has begun")
+	p.camera_yaw = edge
+	await wait(0.35)
+	check(p.targeting.aimed_enemy() != target and contacts.size() == before,"near miss after commitment")
+	p.camera_yaw = 0
+	var scene := get_tree().current_scene
+	var wall := Scenery.block(scene,Vector3(4,1.68,0.2),Vector3(-22,-3,-8.65))
+	await wait(0.55)
+	hold(true)
+	await wait(0.08)
+	hold(false)
+	check(p.model.weapon.since_swing < 0.15,"swing started before parapet rose")
+	wall.global_position.y = 0.84
+	await wait(0.27)
+	var origin := p.camera.global_position
+	var ray := PhysicsRayQueryParameters3D.create(origin,origin-p.camera.global_basis.z*distance,EnemyBase.LAYER_WORLD)
+	var block := p.get_world_3d().direct_space_state.intersect_ray(ray)
+	print("COVER frame ",Engine.get_physics_frames()," origin ",origin," ray ",-p.camera.global_basis.z," first obstruction ",block.get("position"))
+	check(not block.is_empty() and contacts.size() == before,"rising parapet stops committed hit")
+	wall.queue_free()
+	var stairs := LayoutKit.new(scene)
+	stairs.stairs(Vector3(-22,0,-4.5),Vector3(-22,0.65,-7.4),3.0)
+	stairs.deck(Vector3(-22,0.65,-7.95),Vector2(3,1.1))
+	stairs.commit()
+	p.global_position = Vector3(-22,0.76,-7.4)
+	await wait(0.52)
+	p.camera_pitch = asin((target.center()-p.camera.global_position).normalized().y)
+	await wait(0.22)
+	check(p.is_on_floor() and p.global_position.y > 0.58 and p.targeting.aimed_enemy() == target,"stable at stair seam")
+	hold(true)
+	await wait(0.08)
+	hold(false)
+	await wait(0.67)
+	check(contacts.size() == before+1,"one downhill hit from stair seam")
+	filming = false

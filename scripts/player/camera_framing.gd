@@ -56,11 +56,17 @@ func pitch_toward_rest(pitch: float, delta: float) -> float:
 	return lerpf(pitch, rest, _step(delta, tuning.cine_blend_seconds))
 
 
-## The camera trails a little behind the character, but jumps after a teleport (AC4).
-func follow(from: Vector3, to: Vector3, delta: float) -> Vector3:
+## Keep the reticle over the actual lateral position. Soften small terrain steps
+## without letting a jump or landing pull the character far from the sightline.
+func follow(from: Vector3, to: Vector3, delta: float, airborne := false) -> Vector3:
 	if blend <= 0.0 or from.distance_to(to) > tuning.follow_snap_distance:
 		return to
-	return from.lerp(to, _step(delta, tuning.cine_follow_seconds * blend))
+	var seconds := tuning.cine_follow_seconds * blend
+	var limit := tuning.max_vertical_lag
+	if airborne:
+		seconds *= 0.55
+	var y := lerpf(from.y, to.y, _step(delta, seconds))
+	return Vector3(to.x, clampf(y, to.y - limit, to.y + limit), to.z)
 
 
 ## One frame of drifting back behind the character: at most `degrees_per_second`, softer at the end.

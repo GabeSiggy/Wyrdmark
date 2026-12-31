@@ -41,7 +41,7 @@ func run() -> void:
 			var ok := dressed(Net.local_player(),host) and dressed(friend,not host)
 			print("ok  " if ok else "FAIL ", "host=",host," local ",Net.local_player().class_id," remote ",friend.class_id," new gear on both rigs")
 			await get_tree().create_timer(2.0 if host else 1.0).timeout
-			Net.leave(false)
+			await Net.leave_party(false)
 			get_tree().quit(0 if ok else 1)
 			return
 	print("FAIL timed out joining the two classes")

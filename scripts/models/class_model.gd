@@ -416,7 +416,11 @@ func _process(delta: float) -> void:
 		return
 	var v := Vector3.ZERO
 	if host is CharacterBody3D:
-		v = (host as CharacterBody3D).velocity
+		var body := host as CharacterBody3D
+		v = body.velocity
+		if host is Player and not host is RemotePlayer and body.is_on_floor() and not (host as Player).flying:
+			# After slide resolution, a player pushing a wall has no stride.
+			v = body.get_real_velocity()
 	var flat := Vector3(v.x, 0, v.z)
 	var speed := flat.length()
 	var want := Vector2.ZERO
@@ -425,7 +429,7 @@ func _process(delta: float) -> void:
 		want = Vector2(local.x, -local.z) * clampf(speed / 2.0, 0.3, 1.0)
 	_heading = _heading.move_toward(want, delta * (SETTLE if want == Vector2.ZERO else SET_OFF))
 	tree.set("parameters/run/blend_position", _heading)
-	tree.set("parameters/pace/scale", clampf(speed / RUN_SPEED, 0.7, 1.9) if speed > 0.4 else 1.0)
+	tree.set("parameters/pace/scale", clampf(speed / RUN_SPEED, 0.3, 1.9) if speed > 0.4 else 1.0)
 	_ease(&"air", _in_air(v), delta * 8.0)
 	_ease(&"rest", p != null and speed < 0.4 and p.auras.has(&"resting"), delta * 3.0)
 	_ease(&"cast", _casting, delta * 6.0)
@@ -441,7 +445,7 @@ func _process(delta: float) -> void:
 		_ease(&"overload", _charge >= 1.0, delta * (4.0 if _charge < 1.0 else 2.2))
 	# A blow that lands sticks for a moment, so it feels like it bit into something.
 	_stuck = maxf(0.0, _stuck - delta)
-	tree.advance(delta * (0.08 if _stuck > 0.0 else 1.0))
+	tree.advance(delta * (0.08 if _stuck > 0.0 and speed <= 0.4 and not _in_air(v) else 1.0))
 	if can_overload():
 		_dissolve()
 	if weapon.tick(delta, _amount[&"cast"]):

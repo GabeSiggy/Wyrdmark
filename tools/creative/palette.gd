@@ -6,6 +6,10 @@ const WINE := Color("933929")
 const LEAF := Color("51613b")
 const O := Vector3.ZERO
 const FX := ["Fireflies","Ghost lights","Embers","Smoke","Low mist","Rain","Amber light","Cold light"]
+const Ossuary = preload("ossuary.gd")
+const Eaves = preload("eaves.gd")
+const Courses = preload("courses.gd")
+const Dressings = preload("dressings.gd")
 const GROUPS := {
 	"Buildings": [
 		"Round house",
@@ -32,7 +36,9 @@ const GROUPS := {
 		"Old oak",
 		"Autumn oak"
 	],
+	"Arena": ["Boss spawn","Wave one","Wave two","Arena edge"],
 	"Plants": [
+		"Tall grass",
 		"Hedge",
 		"Gorse",
 		"Heather",
@@ -79,6 +85,8 @@ const GROUPS := {
 		"Pillar",
 		"Oath post"
 	],
+	"Ground clutter": Dressings.GROUND+Ossuary.GROUND+Courses.ROAD,
+	"Wall hangings": Dressings.WALL+Ossuary.WALL+Eaves.KEYS+Courses.WALL,
 	"Light & fire": [
 		"Camp fire",
 		"Brazier",
@@ -89,6 +97,12 @@ const GROUPS := {
 }
 
 static func build(key: String, parent: Node) -> MeshInstance3D:
+	if key in Courses.ROAD or key in Courses.WALL:return Courses.build(key,parent)
+	if key in Eaves.KEYS:return Eaves.build(key,parent)
+	if key in Ossuary.GROUND or key in Ossuary.WALL:
+		return Ossuary.build(key,parent)
+	if key in Dressings.GROUND or key in Dressings.WALL:
+		return Dressings.build(key,parent)
 	if key in preload("kit.gd").keys():
 		return preload("kit.gd").build(key,parent)
 	if key in FX:
@@ -133,6 +147,17 @@ static func build(key: String, parent: Node) -> MeshInstance3D:
 		"White heath": Props.heather(s, O, .7, Color('cfc6b7'))
 		"Rushes": Props.reeds(s, O, 1.4, 24)
 		"Reed bed": Props.reeds(s, O, 2, 60, 1.4)
+		"Tall grass": Props.grass_tuft(s,O,1.3,Color("818342"),48)
+		"Arena edge":
+			s.box(Vector3(4,.08,.14),Vector3.UP*.04,GOLD)
+			for x in [-1.95,1.95]:s.cyl(.06,.04,.9,Vector3.RIGHT*x,GOLD,8)
+		"Boss spawn","Wave one","Wave two":
+			var hue:Color=[Color("f09355"),ICE,Color("b593fa")][GROUPS["Arena"].find(key)]
+			s.cyl(.6,.6,.10,O,hue,16)
+			s.cyl(.05,.04,1.55,O,hue,8)
+			s.box(Vector3(.74,.46,.06),Vector3(.37,1.28,0),hue)
+			for j in GROUPS["Arena"].find(key)+1:
+				s.box(Vector3(.07,.26,.08),Vector3(.18+.16*j,1.28,0),Color("332832"))
 		"Grass": Props.grass_tuft(s, O, .5, LEAF, 32)
 		"Dry grass": Props.grass_tuft(s, O, .7, GOLD, 28)
 		"Toadstool": Props.mushroom(s, O, .55, WINE)

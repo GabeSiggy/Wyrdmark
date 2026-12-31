@@ -23,6 +23,9 @@ TESTS="
 action-binder|$YARD|--autotest=action --class=grief_binder
 binder|$YARD|--autotest=binder --class=grief_binder
 forge-combat|res://tools/creative/workshop.tscn|--autotest=workshop --forge=glassmere --verify-combat
+forge-dressings|res://tools/creative/workshop.tscn|--autotest=workshop --forge=dressings --verify-dressings
+forge-arena-edit|res://tools/creative/workshop.tscn|--autotest=workshop --forge=glassmere --verify-arena-edit
+forge-court|res://tools/creative/workshop.tscn|--autotest=workshop --forge=glassmere --verify-court
 action-captain|$YARD|--autotest=action --class=wreck_captain
 captain|$YARD|--autotest=captain --class=wreck_captain
 action-knight|$YARD|--autotest=action --class=barrow_knight
@@ -62,6 +65,20 @@ spenders-knight|$YARD|--autotest=spenders --class=barrow_knight
 balance-knight|$YARD|--autotest=balance_knight --class=barrow_knight
 spenders-seer|$YARD|--autotest=spenders --class=ogham_seer
 controls|$YARD|--autotest=controls
+eye-view|$YARD|--autotest=eye_view --class=barrow_knight
+eye-route-first|$YARD|--autotest=eye_route --class=barrow_knight --first-person
+eye-route-third|$YARD|--autotest=eye_route --class=barrow_knight
+eye-route-input|$YARD|--autotest=route_input_check --drive --first-person --class=barrow_knight
+eye-action-knight|$YARD|--autotest=action --class=barrow_knight --first-person
+eye-action-storm|$YARD|--autotest=action --class=stormcaller --first-person
+storm-sight|$YARD|--autotest=storm_sight --class=stormcaller --first-person
+storm-cast|$YARD|--autotest=storm_cast --class=stormcaller --first-person
+knight-contact|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact
+keeper-lab|res://scenes/salt_court_trial.tscn|--autotest=keeper_lab --first-person --room=senan --lockkeeper --channel-keeper --class=barrow_knight
+keeper-counter|res://scenes/salt_court_trial.tscn|--autotest=keeper_counter --first-person --room=senan --lockkeeper --channel-keeper --class=barrow_knight --knight-contact
+keeper-low|res://scenes/salt_court_trial.tscn|--autotest=keeper_counter --first-person --room=senan --lockkeeper --channel-keeper --class=barrow_knight --knight-contact --low-aim
+eye-start|$YARD|--autotest=eye_view --class=stormcaller --first-person
+eye-gait|$YARD|--autotest=eye_gait --class=stormcaller --first-person
 group-knight|$YARD|--autotest=group --class=barrow_knight
 group-seer|$YARD|--autotest=group --class=ogham_seer
 mana|$YARD|--autotest=mana
@@ -160,8 +177,12 @@ while IFS='|' read -r name scene args; do
   [ -n "$name" ] && want "$name" && printf '%s\0' "run_one $name \"\$GODOT\" --headless --fixed-fps 60 --path . $scene -- $args"
 done <<< "$TESTS" | xargs -0 -r -P "$JOBS" -I{} bash -c '{}'
 
+# Five camera clients also need exclusive use of their own test port.
+want coop-camera && run_one coop-camera bash tests/coop_test.sh camera
+
 # These start several copies of the game that talk to each other in real time, so they run alone.
-for mode in glass tidebound duo full boss bog moor exit oran dahan slow fetch restart salt salt2; do
+want coop-departures && run_one coop-departures bash tests/departures.sh
+for mode in keeper glass tidebound duo full boss bog moor exit oran dahan slow fetch restart salt salt2; do
   want "coop-$mode" && run_one "coop-$mode" bash tests/coop_test.sh $mode
 done
 

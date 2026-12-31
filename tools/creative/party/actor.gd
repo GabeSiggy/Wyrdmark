@@ -56,9 +56,16 @@ func _build_body() -> void:
 		var glow := Color("ffac49")
 		if kind == 2:
 			s.tube([Vector3.ZERO,Vector3.UP*1.9],.085,.04,gold,8)
-			for i in 4:
-				var v := Vector3.RIGHT.rotated(Vector3.BACK,i*PI*.5)
-				s.tube([Vector3.UP*1.2,Vector3.UP*1.2+v*.46,Vector3.UP*1.2+v*.72+v.cross(Vector3.BACK)*.32],.06,.17,ivory,6)
+			# A single gilded feather with a split tail, readable from either side.
+			var root := Vector3.UP*1.7
+			s.tube([root-Vector3.RIGHT*.84,root,root+Vector3(1,.24,0)],.058,.018,gold,8)
+			for i in 9:
+				var t := i/9.
+				var shaft := root+Vector3(t,.24*t,0)
+				for side in [-1.,1.]:
+					s.tube([shaft,shaft+Vector3(-.21,side*.28*(1.-t)+.04,0)],.063,.015,ivory,7)
+			for side in [-1.,1.]:
+				s.tube([root-Vector3.RIGHT*.5,root+Vector3(-.91,side*.24,0)],.09,.022,gold,7)
 		elif kind == 3:
 			for j in 8:
 				var v := Vector3.RIGHT.rotated(Vector3.UP,j*TAU/8)

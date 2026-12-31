@@ -73,9 +73,57 @@ func _find_reticle_target() -> EnemyBase:
 		# Allow a wider angle for big or close enemies.
 		var size_allow := rad_to_deg(atan2(e.body_radius + 0.3, to.length()))
 		if ang <= best_angle + size_allow and (best == null or ang < best_angle) and e.can_tab_to() and e.sees(player):
+			if player.first_person and not _clear_eye_ray(origin, fwd, e):
+				continue
 			best = e
 			best_angle = ang
+	if best == null and player.basic._can_rehearse(player):
+		return _lower_body_contact(origin, fwd)
 	return best
+
+
+## FP9. At sword distance the chest can be above the entire view.
+## Require a direct, unobstructed line through the lower body, without aim assist.
+func _lower_body_contact(origin: Vector3, forward: Vector3) -> EnemyBase:
+	var horizontal := forward.slide(Vector3.UP)
+	if horizontal.length_squared() < 0.0001:
+		return null
+	var reach := float(player.basic.CONFIG.get_meta(player.class_id).reach)
+	var nearest := INF
+	var candidate: EnemyBase
+	for enemy in alive_enemies():
+		if player.global_position.distance_to(enemy.global_position) > reach + enemy.body_radius:
+			continue
+		var offset := enemy.global_position - origin
+		var depth := offset.dot(horizontal) / horizontal.length_squared()
+		if depth <= 0.0 or depth >= nearest:
+			continue
+		var point := origin + forward * depth
+		if point.y <= enemy.global_position.y or point.y >= enemy.center().y:
+			continue
+		if (point - enemy.global_position).slide(Vector3.UP).length() > enemy.body_radius:
+			continue
+		if not enemy.can_tab_to() or not can_see(enemy) or not enemy.sees(player):
+			continue
+		var ray := PhysicsRayQueryParameters3D.create(origin, point, EnemyBase.LAYER_WORLD)
+		if player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+			nearest = depth
+			candidate = enemy
+	return candidate
+
+
+## AX1: the enemy can see our head even when the reticle is on a parapet.
+## Keep the existing aim tolerance, but test the aimed height on the target.
+func _clear_eye_ray(origin: Vector3, forward: Vector3, enemy: EnemyBase) -> bool:
+	var depth := (enemy.center() - origin).dot(forward)
+	if depth <= 0.0:
+		return false
+	var point := origin + forward * depth
+	var offset := point - enemy.global_position
+	var side := Vector3(offset.x, 0, offset.z).limit_length(enemy.body_radius)
+	point = enemy.global_position + side + Vector3.UP * clampf(offset.y, 0.05, enemy.body_height)
+	var ray := PhysicsRayQueryParameters3D.create(origin, point, EnemyBase.LAYER_WORLD)
+	return player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 
 ## Sample on fire, not just once per rendered frame.

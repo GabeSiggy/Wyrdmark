@@ -2635,7 +2635,13 @@ func test_camera_framing() -> void:
 	f.zoom_by(-50.0)
 	check(f.cine_zoom == t.cine_distance_min, "AC3 the cinematic zoom stops at its limit")
 	var near := f.follow(Vector3.ZERO, Vector3(1, 0, 0), 1.0 / 60.0)
-	check(near.x > 0.0 and near.x < 1.0, "AC4 the camera trails behind")
+	check(near.x == 1.0, "AC4 camera follows horizontal movement immediately")
+	for fps in [30.,60.,144.]:
+		var step := f.follow(Vector3.ZERO, Vector3(1,.10,-1), 1./fps)
+		var jump := f.follow(Vector3.ZERO, Vector3(1,.10,-1), 1./fps, true)
+		check(step.z == -1 and step.y > 0 and step.y < jump.y and jump.y <= .10, "AC4 soften steps and track jumps")
+		var landing := f.follow(Vector3.UP, Vector3.ZERO, 1./fps)
+		check(landing.y <= t.max_vertical_lag + .0001, "AC4 landing error is bounded")
 	check(f.follow(Vector3.ZERO, Vector3(50, 0, 0), 1.0 / 60.0).x == 50.0, "AC4 a teleport jumps")
 
 

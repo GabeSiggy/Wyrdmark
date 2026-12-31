@@ -21,10 +21,24 @@ mkdir -p $LOGS
 rm -f $LOGS/*.log
 run() { "$GODOT" --headless --path . -- --port=$PORT "$@" > "$LOGS/$NAME.log" 2>&1 & PIDS+=($!); }
 PIDS=()
-if [ "$1" = "glass" ]; then
+if [ "$1" = "keeper" ]; then
+  PORT=24842
+  NAME=host run --autotest=keeper_guest --host --name=Host --class=barrow_knight
+  sleep 2
+  NAME=friend run --autotest=keeper_guest --join=127.0.0.1 --name=Friend --class=barrow_knight
+elif [ "$1" = "glass" ]; then
   NAME=host run --autotest=glass_party --host --name=Host --class=wreck_captain
   sleep 2
   NAME=friend run --autotest=glass_party --join=127.0.0.1 --name=Friend --class=stormcaller
+elif [ "$1" = "camera" ]; then
+  PORT=24849
+  NAME=host run --autotest=party_camera --host --name=Host --class=barrow_knight --first-person --knight-contact
+  sleep 3
+  for c in wreck_captain stormcaller ogham_seer grief_binder; do
+    options=()
+    if [[ $c == stormcaller || $c == grief_binder ]]; then options+=(--first-person); fi
+    NAME="$c" run --autotest=party_camera --join=127.0.0.1 --name="$c" --class="$c" "${options[@]}"
+  done
 elif [ "$1" = "tidebound" ]; then
   NAME=host run --autotest=coop_tidebound --host --name=Host --class=wreck_captain
   sleep 2
@@ -98,5 +112,6 @@ for p in "${PIDS[@]}"; do wait $p || FAIL=1; done
 # RS8: and the same numbers on the results screen.
 [ "$(grep -h "^results: " $LOGS/*.log | sort -u | wc -l)" -le 1 ] || { echo "  FAIL the results differ between players"; FAIL=1; }
 grep -hE "ok  |FAIL|failed|timed out|enemies in|SCRIPT ERROR|^ERROR" $LOGS/*.log
+if grep -q 'ERROR: Unable to send packet on channel' "$LOGS"/*.log; then FAIL=1; fi
 [ $FAIL -eq 0 ] && echo "ALL PASSED" || echo "SOMETHING FAILED (logs in $LOGS)"
 exit $FAIL

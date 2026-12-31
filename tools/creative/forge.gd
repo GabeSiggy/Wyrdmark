@@ -1,7 +1,7 @@
 extends Node
 ## Workspace controls. Saved groups use the same closed placement format as drafts.
-const MAPS:=["Hawmoor","Glassmere","Autumn Pass","Blank Meadow"]
-const IDS:=["town","glassmere","pass","blank"]
+const MAPS:=["Hawmoor","Glassmere","Autumn Pass","Blank Meadow","Prop Gallery"]
+const IDS:=["town","glassmere","pass","blank","dressings"]
 const BIOMES:={
 	"Autumn":["Copper birch","Leaf drift","Dry grass","Gold birch","Heather"],
 	"Woodland":["Tall pine","Young pine","Hedge","Grass","Wild daisies"],
@@ -94,11 +94,11 @@ func setup() -> void:
 	climate.item_selected.connect(weather)
 	col.add_child(climate)
 	w.button(col,"Draw curved path",begin_path)
-	w.label(col,"SELECTION   /   CTRL + CLICK",w.GOLD,13)
+	w.label(col,"CTRL + CLICK    /    J move   Shift+J copy",w.GOLD,13)
 	row=HBoxContainer.new()
 	col.add_child(row)
-	w.button(row,"Move",carry.bind(true))
-	w.button(row,"Copy",carry.bind(false))
+	w.button(row,"Move",w.assembly.begin.bind(w,false))
+	w.button(row,"Copy",w.assembly.begin.bind(w,true))
 	w.button(row,"Save group",save_group)
 	row=HBoxContainer.new()
 	col.add_child(row)
@@ -109,7 +109,7 @@ func setup() -> void:
 	col.add_child(presets)
 	refresh_groups()
 	w.button(col,"Place saved group",load_group)
-	w.label(col,"Middle click   Sample piece\nShift + 1–9   Assign slot\nCtrl+F   Favorite held piece\nEsc   Cancel   /   Ctrl+Z   Undo",Color("c5d1d0"),14)
+	w.label(col,"I or middle click   Sample pose\nShift + 1–9   Assign slot\nCtrl+F   Favorite held piece\nEsc   Cancel   /   Ctrl+Z   Undo",Color("c5d1d0"),14)
 	col.add_child(foot)
 	foot.add_theme_color_override("font_color",w.TEAL)
 	foot.text="Private draft"
@@ -169,7 +169,7 @@ func store_settings() -> void:
 
 func slot(i:int,assign:bool) -> void:
 	if assign:
-		if w.asset.is_empty():
+		if not w.library.has(w.asset):
 			w.notify("Hold a piece first",w.GOLD)
 			return
 		slots[i]=w.asset
@@ -180,7 +180,7 @@ func slot(i:int,assign:bool) -> void:
 		w.choose(slots[i])
 
 func favorite() -> void:
-	if w.asset.is_empty(): return
+	if not w.library.has(w.asset): return
 	if w.asset in favorites: favorites.erase(w.asset)
 	else: favorites.append(w.asset)
 	store_settings()
@@ -244,7 +244,7 @@ func walk() -> void:
 	Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 
 func tick() -> void:
-	panel.visible=not w.lighting.body.visible and not w.studio.body.visible
+	panel.visible=w.land_tools.mode.selected!=8 and not w.lighting.body.visible and not w.studio.body.visible
 	if climate_fx: climate_fx.position=w.cam.position
 	if walking:
 		var p:Vector3=w.cam.position
@@ -351,7 +351,7 @@ func drop(p:Vector3) -> void:
 		if not relocate or i not in selected: rows.append(w.layout.items[i])
 	var origin:Vector3=carried[0][1].origin
 	var rot:=Basis(Vector3.UP,angle)
-	var base:Vector3=p.snapped(Vector3(.5,0,.5)) if w.snap else p
+	var base:Vector3=p.snapped(Vector3(w.assembly.step,0,w.assembly.step)) if w.snap else p
 	base.y=w.ground.height(base.x,base.z)
 	for row:Array in carried:
 		var old:Transform3D=row[1]
@@ -400,6 +400,9 @@ func key_input(e:InputEventKey) -> bool:
 	if e.keycode>=KEY_1 and e.keycode<=KEY_9 and not e.ctrl_pressed and not e.alt_pressed:
 		slot(e.keycode-KEY_1,e.shift_pressed)
 		return true
+	if e.keycode==KEY_J and not selected.is_empty():
+		w.assembly.begin(w,e.shift_pressed)
+		return true
 	if e.keycode==KEY_R and not carried.is_empty():
 		angle+=PI/12
 		w.notify("Group turn   %d°" % roundi(rad_to_deg(angle)),w.TEAL)
@@ -421,8 +424,7 @@ func click(e:InputEventMouseButton) -> bool:
 	if e.button_index==MOUSE_BUTTON_MIDDLE:
 		var i:int=w.hit_index()
 		if i>=0:
-			w.land_tools.change_tool(0)
-			w.choose(w.layout.items[i][0])
+			w.assembly.sample(w,i)
 		return true
 	if e.button_index!=MOUSE_BUTTON_LEFT: return false
 	if paths or carried.size()>0:
@@ -431,7 +433,7 @@ func click(e:InputEventMouseButton) -> bool:
 			if paths: path_point(p)
 			else: drop(p)
 		return true
-	if e.ctrl_pressed:
+	if e.ctrl_pressed and w.land_tools.mode.selected<2:
 		if w.ghost or w.land_tools.mode.selected!=0: w.land_tools.change_tool(0)
 		mark(w.hit_index())
 		return true

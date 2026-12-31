@@ -463,7 +463,7 @@ func go_to_hub() -> void:
 ## A friend can't move the party, so they leave it and go to Runewick on their own.
 func exit_to_hub() -> void:
 	if Net.is_client():
-		Net.leave(true)
+		Net.leave_party(true)
 	else:
 		go_to_hub()
 

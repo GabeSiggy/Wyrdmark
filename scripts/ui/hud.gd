@@ -518,7 +518,7 @@ func help_bbcode() -> String:
 		["WASD", "Move"], ["Space", "Jump"],
 		["Mouse", "Aim"], ["LMB", "Hold to attack"],
 		["Wheel", "Zoom"], [k.call(&"toggle_action_camera"), "Free cursor"],
-		["Esc", "Menu"],
+		["Esc", "Menu"], [k.call(&"toggle_perspective"), "Change view"],
 		[k.call(&"interact"), "Interact"], [k.call(&"rest"), "Rest"],
 	])
 	t += "\n[color=#ffd770][b]WINDOWS[/b][/color]\n"

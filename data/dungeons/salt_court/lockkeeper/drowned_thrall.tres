@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="1_enemy"]
+
+[ext_resource type="PackedScene" path="res://assets/models/wispmire/peat_thrall.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"drowned_thrall"
+display_name = "Drowned Thrall"
+family = "Drowned"
+role = &"melee"
+max_health = 950.0
+move_speed = 3.4
+attack_range = 1.65
+attack_damage = 120.0
+attack_interval = 2.0
+aggro_radius = 14.0
+body_color = Color(0.36, 0.26, 0.18, 1)
+body_height = 2.05
+body_radius = 0.5
+rigged_model = ExtResource("2_model")
+weapon_tip = 0.5
+model_height = 2.05
+metadata/caps = [2, 3, 4, 5, 6]
+metadata/warning_lead = 4.5
+metadata/release_leads = [3.1, 1.5]
+metadata/clearance = 3.5
+metadata/wash_seconds = 1.5
