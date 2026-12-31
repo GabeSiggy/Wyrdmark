@@ -88,6 +88,9 @@ heavy-hammer|$YARD|--autotest=knight_contact --class=barrow_knight --first-perso
 lab-moon|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --heavy=moon --armory --cast-gestures --impact-nod
 wide-hammer|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --heavy=hammer --armory --cast-gestures --impact-nod --wide-cuts
 wide-sword|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --heavy=sword --armory --cast-gestures --impact-nod --wide-cuts
+relic-gallery|res://tools/review/relic_gallery.tscn|--relic-plates
+relic-knells|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --relic=3 --armory --cast-gestures --impact-nod --wide-cuts
+relic-autumn|$YARD|--autotest=storm_cast --class=stormcaller --first-person --armory --cast-gestures --relic=10
 lab-thorn|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --heavy=thorn --armory --cast-gestures --impact-nod
 trace-sword|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --contact-trace
 trace-close|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --contact-trace --trace-close

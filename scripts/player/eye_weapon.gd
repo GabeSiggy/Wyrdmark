@@ -16,6 +16,9 @@ const HandArcs := preload("res://scripts/player/hand_arcs.gd")
 var arcs: HandArcs
 var tracer: HandArcs
 const Armory := preload("res://scripts/player/armory.gd")
+const Relics := preload("res://scripts/player/relic_armory.gd")
+var relic_id := -1
+var relic_light: ShaderMaterial
 var study := "--armory" in OS.get_cmdline_user_args()
 var paired := false
 var kick := 0.0
@@ -33,6 +36,8 @@ var gesture: Gesture
 
 func setup(rig: ClassModel) -> void:
 	actor = rig
+	if study:
+		relic_id = Relics.selection()
 	var item := rig.find_child("weapon_*", true, false) as MeshInstance3D
 	var anchor := rig.find_child("DredgeAnchor", true, false) as MeshInstance3D
 	if anchor != null:
@@ -51,10 +56,21 @@ func setup(rig: ClassModel) -> void:
 		for flag in OS.get_cmdline_user_args():
 			if flag in ["--heavy=hammer","--heavy=axe","--heavy=glaive","--heavy=sword","--heavy=moon","--heavy=thorn"]:
 				heavy = flag.get_slice("=",1)
+		if relic_id>=0 and relic_id%5!=4:
+			heavy = Relics.FAMILIES[relic_id%5]
+			# Let the long working end lean away from the shoulder at rest.
+			# The same axis is used for recovery and the next windup.
+			knight.guard_axis = Vector3(0.33,0.72,-0.61).normalized()
+			if heavy=="glaive":
+				knight.guard_axis = Vector3(0.37,0.65,-0.66).normalized()
+			elif heavy=="hammer":
+				knight.guard_axis = Vector3(0.27,0.79,-0.54).normalized()
+		else:
+			relic_id = -1
 		if heavy.is_empty():
 			_equip(_part(KnightArms.new().sword(study)))
 		else:
-			_equip(_part(Armory.new().heavy(heavy)))
+			_equip(_part(Relics.new().forge(relic_id) if relic_id>=0 else Armory.new().heavy(heavy)))
 			knight.hammer = heavy=="hammer"
 			knight.greatsword = knight.wide and heavy in ["sword","thorn"]
 			knight.inertia = {"hammer":1.0,"axe":0.78,"sword":0.55,"glaive":0.38}.get(heavy,0.75)
@@ -117,7 +133,10 @@ func setup(rig: ClassModel) -> void:
 		tool.position *= 0.82
 		tool.scale *= 0.82
 		storm.bind_staff(tool)
-		if study and not storm.focus.is_empty():
+		if relic_id>=0 and relic_id%5==4:
+			tool.queue_free()
+			tool = _part(Relics.new().forge(relic_id))
+		elif study and not storm.focus.is_empty():
 			tool.queue_free()
 			tool = _part(Armory.new().staff())
 			tool.set_surface_override_material(tool.mesh.get_surface_count()-1,storm.focus[0])
@@ -133,6 +152,8 @@ func setup(rig: ClassModel) -> void:
 
 
 func _equip(item: Node3D) -> void:
+	if relic_id>=0 and item is MeshInstance3D and item.mesh.resource_name==Relics.NAMES[relic_id]:
+		relic_light = item.mesh.surface_get_material(item.mesh.get_surface_count()-1) as ShaderMaterial
 	arm = ViewArm.new()
 	# The Captain and Binder borrow other classes' world skeletons.
 	arm.style = (actor.host as Player).class_id if actor.host is Player else actor.player_class
@@ -290,6 +311,8 @@ func _process(_delta: float) -> void:
 		free_arm.solve(inv*Vector3(-0.55*field,-0.48*field,-0.15),inv*Vector3(-0.53*field,-0.54*field,0.025))
 	if knight:
 		knight.pose(grip,actor,field,_delta)
+		if relic_light:
+			relic_light.set_shader_parameter("charge",maxf(knight.drive,knight.recoil))
 		_shoulder_carry(field,_delta,0.0)
 		if gesture:
 			var base := grip.transform
@@ -319,6 +342,8 @@ func _process(_delta: float) -> void:
 	grip.rotation_degrees = Vector3((-43 if staff else -38) - 32 * arc, -12, -5 + side * turn * arc)
 	if storm:
 		storm.pose(grip,free_arm,(actor.host as Player).combat,field,_delta)
+		if relic_light:
+			relic_light.set_shader_parameter("charge",maxf(storm.lift,storm.thrust))
 		_shoulder_carry(field,_delta,storm.thrust)
 		_solve(field,storm.thrust)
 		if DisplayServer.get_name() != "headless":

@@ -96,6 +96,10 @@ func run() -> void:
 		get_tree().quit(1 if failed else 0)
 		return
 	var motion := p.eye_weapon.storm
+	if p.eye_weapon.Relics.selection()>=0:
+		var id := p.eye_weapon.Relics.selection()
+		var equipped := p.eye_weapon.arm.socket.get_child(0) as MeshInstance3D
+		check(equipped.mesh.resource_name==p.eye_weapon.Relics.NAMES[id],"equipped "+equipped.mesh.resource_name)
 	check(not motion.focus.is_empty() and motion.focus[0] != motion.sources[0],"independent first-person staff glow")
 	var slot := p.combat.slot_of(&"lightning_bolt")
 	check(p.combat.try_use(slot),"start charge")
