@@ -13,8 +13,21 @@ if errorlevel 1 (
 if errorlevel 1 exit /b 1
 echo 1. Start directly on Ring Street as the Knight in a disposable solo run
 echo 2. Launch the game with Street Watch preselected for the Salt Court
-choice /C 12 /N /M "Choose 1 or 2 "
-if errorlevel 2 (
+echo Combined weapon preview on Ring Street - disposable solo run
+echo 3. Hammer Knight   4. Stormcaller   5. Ogham Seer   6. Wreck Captain
+choice /C 123456 /N /M "Choose 1 to 6 "
+set "pick=%errorlevel%"
+if %pick% GTR 6 exit /b 1
+if %pick% LSS 1 exit /b 1
+if %pick% EQU 3 set "kit=--class=barrow_knight --knight-contact --heavy=hammer --wide-cuts --impact-nod"
+if %pick% EQU 4 set "kit=--class=stormcaller"
+if %pick% EQU 5 set "kit=--class=ogham_seer"
+if %pick% EQU 6 set "kit=--class=wreck_captain"
+if %pick% GEQ 3 (
+ "%ENGINE%" --path . res://prototypes/street_watch/watch.tscn -- --first-person --armory --cast-gestures %kit% --autotest=street_watch --explore-watch
+ exit /b
+)
+if %pick% EQU 2 (
  "%ENGINE%" --path . -- --first-person --street-watch
 ) else (
  "%ENGINE%" --path . res://prototypes/street_watch/watch.tscn -- --first-person --class=barrow_knight --knight-contact --autotest=street_watch --explore-watch

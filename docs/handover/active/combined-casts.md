@@ -1,0 +1,3 @@
+# Street Watch with the weapon previews
+
+Review on chatgpt/combined-casts. The owner requested integration into the shared playtest. Merge 06a176e combines sandbox 7282064 (#178) and gestures 04c548d (#177). Earlier weapon work through #176 was already present. Generated untracked UID files excluded. Godot 4.8 unit, Street Watch, routes, Forge court, Senan, casting and wide-cut checks passed locally. Use the launcher kit arguments with --autotest=street_watch and omit --explore-watch for the automated rig checks. See PR checks for full candidate results. Real Steam party play and human animation feedback remain outstanding.
