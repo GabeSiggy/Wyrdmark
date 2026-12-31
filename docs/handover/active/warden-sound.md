@@ -1,0 +1,6 @@
+# Street Watch • hearing the patrol
+- ACTIVE, 2026-12-31. [Spec](../../../specs/street-watch/atmosphere.md). Branch chatgpt/warden-sound stacked on chatgpt/street-refuges at 6112a56979061cf93a465d2ea05dd67b3f797677 (#182). Merge that dependency first.
+- Solo Knight, Street Watch only. A low boot and loose links travel from ground contact positions. Upper bronze bell tones, water and cloth are separate. All are original synthesized mono sources through AudioStreamPlayer3D. Master volume is inherited. Timing and animation are local to each client.
+- Assumptions to review include a 48 m falloff, one step per 2.1 m, a 3.1 s cooldown across hanging bells, audible steps through walls, and no changes to patrol AI. Cloth and bell motion is cosmetic. No changes to collision, saves or release packages.
+- Headless Godot 4.8 watch-sound first pass at fixed 60 FPS logged 4.5 s from first cue to a clear frustum ray. The real-time staged capture used immunity and cuts between trades. Audio was recorded through the Godot master with no dropped samples. Offline visuals are a reconstruction. Repeat with native lighting, speakers and a full Steam party before final mix tuning.
+- Pending targeted suite and video review. Run bash tests/check.sh unit watch-sound watch-routes street-watch coop-watch.

@@ -22,6 +22,7 @@ HOLLOW=res://scenes/wispmire_hollow.tscn
 TESTS="
 street-watch|res://prototypes/street_watch/watch.tscn|--autotest=street_watch --first-person --class=barrow_knight
 watch-routes|res://prototypes/street_watch/watch.tscn|--autotest=watch_routes --start=shingle
+watch-sound|res://prototypes/street_watch/watch.tscn|--autotest=watch_sound --first-person --class=barrow_knight --knight-contact
 forge-court|res://tools/creative/workshop.tscn|--autotest=workshop --forge=glassmere --verify-court
 forge-arena-edit|res://tools/creative/workshop.tscn|--autotest=workshop --forge=glassmere --verify-arena-edit
 forge-dressings|res://tools/creative/workshop.tscn|--autotest=workshop --forge=dressings --verify-dressings
