@@ -355,7 +355,7 @@ func _execute_ability(a: AbilityData, _target: EnemyBase) -> void:
 		&"stones_silence":
 			var hit := player.targeting.first_on_line(a.max_range, st.shot_width, false, true) as EnemyBase
 			var end := _line_end(a.max_range, hit)
-			Fx.streak(parent, player.hand_position(), end, Fx.STONE_COLOR, 0.1)
+			_shot_trace(a, end, Fx.STONE_COLOR, 0.1)
 			if hit != null:
 				deal_damage(hit, a.damage, a.school, a)
 				if not interrupt_target(hit) and hit.is_casting():
@@ -408,9 +408,19 @@ func _line_end(range_m: float, hit: Node3D) -> Vector3:
 
 
 ## Pebble Shot: the first ally on the line is healed (Birch), the first enemy is hurt (Hawthorn).
+func _shot_trace(a: AbilityData, at: Vector3, tint: Color, width: float, seconds := 0.25) -> void:
+	var eye := player.eye_weapon
+	if player.first_person and eye!=null and eye.visible and eye.tracer:
+		Net.mirror_fx(&"streak",[player.hand_position(),at,tint,width,seconds])
+		eye.tracer.trace_spell = a.id
+		eye.tracer.link_palm(at,tint)
+	else:
+		Fx.streak(player.get_parent(),player.hand_position(),at,tint,width,seconds)
+
+
 func _pebble_shot(a: AbilityData) -> void:
 	var hit := player.targeting.first_on_line(a.max_range, st.shot_width, true, true)
-	Fx.streak(player.get_parent(), player.hand_position(), _line_end(a.max_range, hit), Fx.STONE_COLOR, 0.1)
+	_shot_trace(a, _line_end(a.max_range, hit), Fx.STONE_COLOR, 0.1)
 	if hit == null:
 		return
 	if hit is EnemyBase:
@@ -582,7 +592,7 @@ func _fallen_ally() -> Node3D:
 ## An enemy hit gets a seed that blooms for damage.
 func _seed_pebble(a: AbilityData) -> void:
 	var hit := player.targeting.first_on_line(a.max_range, st.shot_width, true, true)
-	Fx.streak(player.get_parent(), player.hand_position(), _line_end(a.max_range, hit), Color(0.75, 0.95, 0.6), 0.1)
+	_shot_trace(a, _line_end(a.max_range, hit), Color(0.75, 0.95, 0.6), 0.1)
 	var who: Node3D = hit if hit != null else player
 	seeds.append({"unit": who, "left": lt.seed_bloom_seconds, "ability": a})
 	Fx.burst(player.get_parent(), unit_center(who), Color(0.75, 0.95, 0.6), 0.5, 0.4)
@@ -635,7 +645,7 @@ func _process_gravel(delta: float) -> void:
 func _gravel_shot(a: AbilityData) -> void:
 	var shot := ability(&"pebble_shot")
 	var hit := player.targeting.first_on_line(a.max_range, st.shot_width, true, true)
-	Fx.streak(player.get_parent(), player.hand_position(), _line_end(a.max_range, hit), Fx.STONE_COLOR, 0.06)
+	_shot_trace(a, _line_end(a.max_range, hit), Fx.STONE_COLOR, 0.06)
 	if hit == null:
 		return
 	# Stone storm: fired from inside your own stone, each pebble splits into three.
@@ -717,7 +727,7 @@ func max_stones() -> int:
 ## Blackthorn Staff: a melee strike that heals the most hurt allies for the damage dealt.
 func _blackthorn_staff(a: AbilityData, target: EnemyBase) -> void:
 	var parent := player.get_parent()
-	Fx.streak(parent, player.hand_position(), target.center(), Color(0.45, 0.6, 0.3), 0.08, 0.3)
+	_shot_trace(a, target.center(), Color(0.45, 0.6, 0.3), 0.08, 0.3)
 	var hit := deal_damage(target, a.damage, a.school, a)
 	if hit == null:
 		return
@@ -785,7 +795,7 @@ func in_own_stone() -> bool:
 ## Thorn Sling: the first enemy where you face takes a hit and bleeds.
 func _thorn_sling(a: AbilityData) -> void:
 	var hit := player.targeting.first_on_line(a.max_range, st.shot_width, false, true) as EnemyBase
-	Fx.streak(player.get_parent(), player.hand_position(), _line_end(a.max_range, hit), RUNE_COLORS[&"hawthorn"], 0.1)
+	_shot_trace(a, _line_end(a.max_range, hit), RUNE_COLORS[&"hawthorn"], 0.1)
 	if hit == null:
 		return
 	deal_damage(hit, a.damage, a.school, a, "", true)
@@ -811,7 +821,7 @@ func _cairn_burst() -> void:
 ## Rootbind: root the first enemy where you face.
 func _rootbind(a: AbilityData) -> void:
 	var hit := player.targeting.first_on_line(a.max_range, st.shot_width, false, true) as EnemyBase
-	Fx.streak(player.get_parent(), player.hand_position(), _line_end(a.max_range, hit), Color(0.5, 0.4, 0.25), 0.12)
+	_shot_trace(a, _line_end(a.max_range, hit), Color(0.5, 0.4, 0.25), 0.12)
 	if hit == null:
 		return
 	if hit.is_boss:
