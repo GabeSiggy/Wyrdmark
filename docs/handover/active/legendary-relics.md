@@ -2,6 +2,8 @@
 
 ## Caster staff and Pirate correction
 
+The earlier PR run flagged V18 for three heroes because the Blender inventory omitted generated looks. The test now builds each generated mesh and counts its triangles. Local heroes-knight, heroes-stormcaller and heroes-seer passed. The 17-case suite including coop-bog and coop-tidebound passed, followed by eight focused checks after trimming the hat.
+
 PR #183 includes #181. Weapon Lab R then 7 or 8 previews The Last Light on Stormcaller or Seer. Old Lanthorn unlocks it in Wispmire for both. The other four trophies still require their Salt Court kills. The remaining 17 looks are starter cosmetics so friends can try them with U. No changes to damage or loot rolls.
 
 Godot passed unit, cosmetics, all six drop cases, both lantern casting tests, the gallery, Captain gestures, Nine Knells and Still Autumn. Recorded all three pistol shots with no sword swing. The gallery includes the underside of the boss hat for first person. Live Steam verification is outstanding.
