@@ -7,10 +7,10 @@ Condensed from [pstack](https://github.com/cursor/plugins/tree/main/pstack) by L
 - **Foundational thinking.** Decide the data first: which `Resource` holds it, who owns it, what a friend's copy of the game needs.
 - **Model the domain.** The same `match class_id` in two files means a missing field. Put it in `data/classes/*.tres` and read it through `ClassData`.
 - **Redesign from first principles.** Fit a new need in as if it had always been there. Don't bolt on a special case.
-- **Subtract before you add.** Remove the old way first.
+- **Subtract before you add.** Keep a working control during comparisons. Retire superseded paths only after review and a compatibility check.
 - **Laziness.** The smallest change that meets the requirement. No layers for later.
 - **Experience first.** When easy to build and fun to play disagree, fun wins.
-- **Exhaust the design space.** For something new to players, compare 2 or 3 quick versions before choosing.
+- **Exhaust the design space.** Compare alternatives when the result is uncertain. Respect a direction the owner has chosen.
 - **Outcome-oriented.** In a planned rewrite, build towards the end state. Don't polish steps you will throw away.
 
 ## While writing code
@@ -29,7 +29,7 @@ Condensed from [pstack](https://github.com/cursor/plugins/tree/main/pstack) by L
 - **Test behaviour, not implementation.** Check what a player would notice. A test that can't fail is worse than none.
 - **Fix root causes.** Find the first place it went wrong. For a test that fails at random, find out why instead of running it again.
 - **Attack the premise.** Two fixes failed for the same reason? Test the belief behind both.
-- **Explain the number.** Before trusting a measured number, say what limits it and compare it with `main`.
+- **Explain the number.** Before trusting a measured number, say what limits it and compare it with the actual recorded baseline SHA.
 - **Sequence verifiable units.** Small commits that each pass the checks.
 
 ## Working together

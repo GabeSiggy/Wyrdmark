@@ -6,7 +6,7 @@ This is for everyone working on Wyrdmark, on any account or computer. The owner 
 
 ## 1. Start or resume (before changing files)
 
-1. Read the latest remote `main` versions of [AGENTS.md](../../AGENTS.md), [CLAUDE.md](../../CLAUDE.md), [README.md](README.md), and [decisions.md](../decisions.md). Check the relevant spec and design notes.
+1. Read [AGENTS.md](../../AGENTS.md), [CLAUDE.md](../../CLAUDE.md), [handover](README.md) and [decisions](../decisions.md) on the assigned base and topic. Compare current main for overlapping work. Read relevant specs and the [reuse guide](../tool-reuse.md).
 2. Open the [live pull requests](https://github.com/GabeSiggy/Wyrdmark/pulls) and recently closed PRs. Look for the requested topic, including draft PRs and branches that have not yet opened a PR. Read the current PR base and head, recent commits, comments, linked checkpoint, and CI for the exact head. Do not rely on titles alone. The recovery snapshot is a dated fallback, not a live queue.
 3. If using a local checkout, inspect state before switching or synchronizing:
 
@@ -19,7 +19,7 @@ This is for everyone working on Wyrdmark, on any account or computer. The owner 
    ```
 
    Review any tracked, staged, untracked and unpushed work for the relevant topic. Do not print secrets. If this is a GitHub-only session, explicitly record that local state is not accessible.
-4. Resume the existing branch for that topic, after the owner confirms the previous worker is paused or the checkpoint is marked available and no newer writer/conflict is evident. Check whether the head moved since the checkpoint. If it did, inspect the newer commits and checkpoint. For a genuinely new topic, use the newest remote `main` and a new `chatgpt/<topic>` branch.
+4. Resume the assigned work after checking for overlapping writers and newer commits. For a new sandbox topic use a separate `chatgpt/<topic>` branch from fetched `chatgpt/sandbox`. For stacked work record the actual parent and merge order. A more specific owner assignment controls the base and target.
 5. Keep separate tasks in separate branches and, when local, separate worktrees/checkouts. A topic has one writer at a time. If a live PR/checkpoint says another worker is active or state is unclear, ask the owner before taking over that branch. The owner can still request an independent read-only review. An old timestamp alone is not proof that work stopped.
 6. Report the recovered task, branch, last published commit, tests and blockers. If a requested design or task is not published, ask the owner for the missing details or inspect authorized local work. Never reconstruct an absent brief from guesswork.
 

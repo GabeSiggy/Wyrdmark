@@ -1,5 +1,13 @@
 # Decision log
 
+## Current direction • 2026-12-30
+
+Gabe wants first-person action, classes with flexible build paths and viable solo and group play. A group should not need assigned tank, healer and damage slots. Large bosses can favour ranged attacks and abilities. Keep melee useful for adds and deliberate openings such as Senan kneeling after the drain reversal. Keep the gallery separate from campaign Senan. Preserve third-person support and comparison builds pending review.
+
+These goals supersede conflicting early role quotas, target-lock assumptions and class or dungeon counts below. They describe design direction, not a claim that every system is migrated. Preserve data compatibility. Use [the shared workflow](../AGENTS.md) and [tool comparisons](tool-reuse.md). Keep existing work and drafts safe. Draft PRs target `chatgpt/sandbox`. No release or merge authorization is implied.
+
+## Earlier decisions
+
 Short notes on choices already made, so they aren't argued again. Newest at the bottom. Each one was confirmed by Gabriel in the project chat unless marked otherwise.
 
 | Date | Decision |

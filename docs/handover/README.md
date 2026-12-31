@@ -25,7 +25,7 @@ Use [Forge](../../tools/creative/README.md) on chatgpt/sandbox for the playable 
 ## Read in this order
 
 1. [`AGENTS.md`](../../AGENTS.md): who does what, file rules, tools.
-2. [`CLAUDE.md`](../../CLAUDE.md): the rules of the project. They count for every helper, despite the name. One line is out of date: art is made for a gaming PC, not for a weak laptop.
+2. [Project guidance](../../CLAUDE.md) applies to every helper.
 3. This page: where things stand and what comes next.
 4. [`design-intent.md`](design-intent.md): what the owner is going for. [`code-map.md`](code-map.md): where things live and how to start each place.
 5. [`lessons.md`](lessons.md): traps we already fell into. Read the part you are about to work on.
@@ -34,9 +34,9 @@ Use [Forge](../../tools/creative/README.md) on chatgpt/sandbox for the playable 
 
 Also useful: [`boss-rundown.md`](boss-rundown.md) (all ten bosses, every ability numbered), [`outside-github.md`](outside-github.md) (files that aren't in this repo), and `docs/ASSUMPTIONS.md` (every guess the owner hasn't confirmed).
 
-## Always work from `main`
+## Current branch and review path
 
-`main` is the default branch on GitHub since 2026-12-27. A copy that was downloaded before that may be on a very old branch, `claude/project-thread-bs7b8b`. If the game looks old, run `git checkout main` and `git pull`.
+Inspect local work before changing anything. Fetch both the live sandbox and topic branch. Use the [handoff protocol](protocol.md), [current decisions](../decisions.md) and [reuse guide](../tool-reuse.md). Older release descriptions below are historical. Choose tasks by active assignment.
 
 ## How the owner likes to work
 
@@ -45,9 +45,9 @@ Also useful: [`boss-rundown.md`](boss-rundown.md) (all ten bosses, every ability
 - Show choices with pictures or video, and recommend one.
 - Keep working on anything that doesn't need them. **Ask before you merge.** A yes counts for the pull requests it was about, not for later ones.
 - The bar is a high-end indie game that impresses the friends they play with.
-- Plan first: a spec, then the code, one task at a time.
+- Plan by risk. Continue through related tasks and checkpoint progress.
 
-## What the game has today (in `main`)
+## Historical main snapshot, December 27
 
 | Part | State | Spec |
 | --- | --- | --- |
