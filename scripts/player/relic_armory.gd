@@ -318,6 +318,9 @@ func _lanthorn() -> void:
 				continue
 			var center := Vector3.UP*0.705
 			var face := Vector3(-.73,.73,-.73)
+			if part=="Hairy":
+				# Keep the silhouette while clearing the Seer's sightline.
+				face *= Vector3(.64,1,.64)
 			var b := center+(verts[indices[i+2]]-pivot)*face
 			var c := center+(verts[indices[i+1]]-pivot)*face
 			s.tri(center+a*face,b,c,color)
