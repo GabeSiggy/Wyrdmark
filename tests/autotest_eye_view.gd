@@ -83,11 +83,23 @@ func _ready() -> void:
 			check(p.eye_weapon.free_arm.style == arm.style, "casting hand matches")
 	await shot("after")
 	var profile: Dictionary = p.basic.CONFIG.get_meta(p.class_id)
-	p.model.play_action(profile.moves[0])
+	# Spark starts on confirmed damage. A world pose alone cannot trigger it.
+	if p.eye_weapon.storm:
+		p.global_position = Vector3(-22,0.05,0)
+		p.camera_yaw = 0
+		p.camera_pitch = -0.055
+		await get_tree().create_timer(0.25).timeout
+		check(p.targeting.aimed_enemy()!=null,"Spark practice target")
+		_spark_input(true)
+	else:
+		p.model.play_action(profile.moves[0])
 	var moment := 0.2
 	if p.eye_weapon.knight:
 		moment = p.basic.contact_fractions[0] * float(profile.interval)
 	await get_tree().create_timer(moment).timeout
+	if p.eye_weapon.storm:
+		_spark_input(false)
+		check(p.eye_weapon.storm.spark_age<0.25,"Spark reacts to a confirmed attack")
 	check(p.eye_weapon.grip.position.z < -0.55, "attack follows world action")
 	await shot("swing")
 	Settings.open_menu()
@@ -124,6 +136,15 @@ func _ready() -> void:
 			await shot("keeper")
 	print("Eye view failures: ", failures)
 	get_tree().quit(1 if failures else 0)
+
+
+func _spark_input(down: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = down
+	event.position = get_viewport().get_visible_rect().size * 0.5
+	event.global_position = event.position
+	Input.parse_input_event(event)
 
 
 func _check_library(p: Player) -> void:
