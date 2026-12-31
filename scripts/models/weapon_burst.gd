@@ -16,6 +16,10 @@ const PIECES: Dictionary[int, Array] = {
 	WeaponLook.Style.BONE: [12, Vector3(0.035, 0.12, 0.035), 4.2, -9.0, 0.5, false, 600.0],
 	WeaponLook.Style.INK: [12, Vector3(0.025, 0.18, 0.025), 3.4, 0.8, 0.55, true, 160.0],
 	WeaponLook.Style.STORM: [14, Vector3(0.018, 0.22, 0.018), 6.5, -3.0, 0.3, true, 900.0],
+	WeaponLook.Style.LOCK: [9, Vector3(0.024, 0.13, 0.024), 4.8, -8.0, 0.35, true, 540.0],
+	WeaponLook.Style.BALANCE: [8, Vector3(0.08, 0.014, 0.08), 2.4, 0.9, 0.5, true, 220.0],
+	WeaponLook.Style.KNELL: [12, Vector3.ZERO, 3.5, 0.2, 0.55, true, 0.0],
+	WeaponLook.Style.GALE: [14, Vector3(0.016, 0.24, 0.016), 5.8, 1.8, 0.32, true, 600.0],
 }
 const BONE_WHITE := Color(0.86, 0.82, 0.7)
 
@@ -154,7 +158,7 @@ func _build(look: WeaponLook, way: Vector3, big: bool) -> void:
 	var along := (way - view * way.dot(view)).normalized()
 	if along.length() < 0.5:
 		along = Vector3.UP.cross(view).normalized()
-	var melee := look.style in [WeaponLook.Style.GHOST, WeaponLook.Style.SCRAP, WeaponLook.Style.WATER]
+	var melee := look.style in [WeaponLook.Style.GHOST, WeaponLook.Style.SCRAP, WeaponLook.Style.WATER, WeaponLook.Style.LOCK, WeaponLook.Style.KNELL]
 	var rays := [[0.0, 0.8, 0.10], [0.5, 0.4, 0.05]] if melee else [[0.0, 0.75, 0.10], [PI * 0.5, 0.75, 0.10], [PI * 0.25, 0.42, 0.07], [PI * 0.75, 0.42, 0.07]]
 	var clear := Color(look.glow, 0.0)
 	for r: Array in rays:

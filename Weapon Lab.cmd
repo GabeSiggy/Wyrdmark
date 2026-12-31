@@ -9,7 +9,7 @@ echo Wyrdmark - solo practice. Hold left click to attack. Close the game to chan
 echo 1 Hammer    2 Axe    3 Greatsword    4 Glaive    5 Leaf sword
 echo 6 Captain   7 Stormcaller   8 Seer   9 Binder    Q Quit
 echo M Hollow Moon poleaxe   T Thornwake greatsword
-echo R Relic Armory - 15 oversized weapons and rotating gallery
+echo R Relic Armory - 21 loadouts and rotating gallery
 choice /c 123456789MTQR /n /m "Choose a loadout "
 set "n=%errorlevel%"
 if %n%==13 goto relics
@@ -37,9 +37,12 @@ echo               Sword   Axe   Hammer   Polearm   Staff
 echo Salt Court      A      B      C        D        E
 echo Glassmere       F      G      H        I        J
 echo Cairnmoor       K      L      M        N        O
-choice /c ABCDEFGHIJKLMNOPQ /n /m "A-O equip, P rotating gallery, Q back "
+echo Pirate   1 Locksplitter    2 Briar Corsair     3 Ashen Mutiny
+echo Seer     4 Scales of Oran  5 Gloaming Bough    6 Widow Lantern
+choice /c ABCDEFGHIJKLMNOPQ123456 /n /m "A-O or 1-6 equip, P gallery, Q back "
 set "id=%errorlevel%"
-if %id% GEQ 17 goto choose
+if %id% EQU 17 goto choose
+if %id% GTR 23 goto choose
 if %id% EQU 0 exit /b
 if %id% EQU 16 (
  "%GODOT%" --path . --windowed --resolution 1600x900 res://tools/review/relic_gallery.tscn
@@ -47,6 +50,9 @@ if %id% EQU 16 (
 )
 set "hero=barrow_knight"
 for %%i in (5 10 15) do if %id%==%%i set "hero=stormcaller"
+if %id% GEQ 18 set "hero=wreck_captain"
+if %id% GEQ 21 set "hero=ogham_seer"
+if %id% GEQ 18 set /a id-=2
 choice /c YSQ /n /m "Y Training Yard, S Ring Street, Q back "
 if errorlevel 3 goto relics
 if errorlevel 2 (

@@ -70,6 +70,8 @@ var _focus_mats: Array[StandardMaterial3D] = []
 var _arc_mats: Array[StandardMaterial3D] = []
 var _next_flash: float = FLICKER
 var weapon: WeaponFx
+const RelicKit := preload("res://scripts/player/relic_armory.gd")
+var relic_index := -1
 ## Seconds the swing still sticks in what it hit.
 var _stuck: float = 0.0
 var _volt: StandardMaterial3D
@@ -109,6 +111,14 @@ func build(p_class: StringName, look: Dictionary) -> ClassModel:
 	skeleton = body.find_children("*", "Skeleton3D")[0] as Skeleton3D
 	player = body.find_child("AnimationPlayer") as AnimationPlayer
 	var carried: StringName = look.get("weapon", &"class")
+	relic_index = RelicKit.LOOKS.get(carried,-1)
+	if relic_index>=0:
+		# Retain the rig and grip source used by the first-person arms.
+		look = look.duplicate()
+		look["weapon"] = &"class"
+		if RelicKit.hero(relic_index)!=original:
+			relic_index = -1
+			carried = &"class"
 	weapon = WeaponFx.new()
 	add_child(weapon)
 	weapon.setup(skeleton, WeaponLook.of(original, carried), String(p_class if carried == &"class" else carried))
@@ -120,11 +130,18 @@ func build(p_class: StringName, look: Dictionary) -> ClassModel:
 			clothes["head"] = &"bare"
 			clothes["hair_style"] = 0
 			clothes["beard"] = 0
-		if is_captain and carried == &"class":
+		if is_captain and look.get("weapon",&"class") == &"class":
 			clothes["weapon"] = &"bare"
 	_dress(clothes, original)
 	if is_captain or is_binder:
 		preload("res://scripts/models/tidebound.gd").new().dress(skeleton, is_captain, look, weapon)
+	if relic_index>=0:
+		var old := skeleton.find_child("DredgeAnchor" if is_captain else "weapon_"+String(p_class),true,false) as MeshInstance3D
+		if old:
+			old.hide()
+		_mount_relic("weapon",false)
+		if is_captain:
+			_mount_relic("hand_l",true)
 	ShadowTwin.give(skeleton)
 	_add_idles()
 	_make_movement()
@@ -140,6 +157,18 @@ func build(p_class: StringName, look: Dictionary) -> ClassModel:
 		_ball.position = BALL_AT
 		add_child(_ball)
 	return self
+
+
+func _mount_relic(bone: String, offhand: bool) -> void:
+	if skeleton.find_bone(bone)<0:
+		return
+	var socket := BoneAttachment3D.new()
+	skeleton.add_child(socket)
+	socket.bone_name = bone
+	var part := MeshInstance3D.new()
+	part.name = "RelicPistol" if offhand else "RelicWeapon"
+	part.mesh = RelicKit.new().forge(relic_index,offhand)
+	socket.add_child(part)
 
 
 # ------------------------------------------------------------ the look

@@ -3,6 +3,7 @@ extends Node3D
 const Vault := preload("res://scripts/player/relic_armory.gd")
 var pieces: Array[MeshInstance3D] = []
 var labels: Array[Label] = []
+var kinds: Array[Label] = []
 var title: Label
 var index := 0
 var spin := false
@@ -54,10 +55,10 @@ func _ready() -> void:
 		add_child(piece)
 		pieces.append(piece)
 		labels.append(_label(770,22,Color("efdfbb"),j*304+40,304))
-		_label(806,14,Color("9db0c6"),j*304+40,304).text = ["GREATSWORD","AXE","HAMMER","POLEARM","STAFF"][j]
+		kinds.append(_label(806,14,Color("9db0c6"),j*304+40,304))
 	var args := OS.get_cmdline_user_args()
 	if "--relic-plates" in args or DisplayServer.get_name()=="headless":
-		for i in 3:
+		for i in 6:
 			_display(i)
 			if DisplayServer.get_name()!="headless":
 				for j in 10:
@@ -65,7 +66,7 @@ func _ready() -> void:
 				var path := "res://.godot/relic-%d.png" % i
 				if get_viewport().get_texture().get_image().save_png(path)!=OK:
 					failures += 1
-		print("RELICS 15   failures ",failures)
+		print("RELICS ",Vault.NAMES.size(),"   failures ",failures)
 		get_tree().quit(1 if failures else 0)
 	else:
 		_display(0)
@@ -73,12 +74,19 @@ func _ready() -> void:
 
 
 func _display(which: int) -> void:
-	index = posmod(which,3)
-	title.text = "%02d   /   %s" % [index+1,Vault.SETS[index].to_upper()]
+	index = posmod(which,6)
+	var page := index-3
+	title.text = "%02d   /   %s" % [index+1,Vault.SETS[index].to_upper() if page<0 else ["WRECK CAPTAIN","MATCHING FLINTLOCKS","OGHAM SEER"][page]]
+	var count := 5 if page<0 else 3
 	for j in 5:
-		var id := index*5+j
 		var piece := pieces[j]
-		var mesh := Vault.new().forge(id)
+		piece.visible = j<count
+		labels[j].visible = piece.visible
+		kinds[j].visible = piece.visible
+		if not piece.visible:
+			continue
+		var id := index*5+j if page<0 else (18 if page==2 else 15)+j
+		var mesh := Vault.new().forge(id,page==1)
 		piece.mesh = mesh
 		var bounds := mesh.get_aabb()
 		var center := bounds.get_center()
@@ -86,12 +94,19 @@ func _display(which: int) -> void:
 		for k in mesh.get_surface_count():
 			triangles += mesh.surface_get_array_len(k)/3
 		print(id+1," ",mesh.resource_name,"  triangles ",triangles," size ",bounds.size)
-		if not bounds.is_finite() or bounds.size.y<1.3 or bounds.size.z<0.04 or triangles<500:
+		if not bounds.is_finite() or bounds.size.y<(0.2 if page==1 else 1.3) or bounds.size.z<0.04 or triangles<500:
 			failures += 1
 		piece.rotation_degrees = Vector3(-6,-16,0)
 		piece.scale = Vector3.ONE*minf(2.32/bounds.size.y,1.04/bounds.size.x)
-		piece.position = Vector3((j-2)*1.108,0.04,0)-piece.basis*center
-		labels[j].text = "%02d   %s" % [id+1,mesh.resource_name]
+		if page==1:
+			piece.rotation_degrees = Vector3(-18,67,29)
+			piece.scale = Vector3.ONE*3.6
+		var x := (j-(count-1)*0.5)*(1.108 if count==5 else 1.78)
+		piece.position = Vector3(x,0.04,0)-piece.basis*center
+		labels[j].position.x = 648+x*900/3.28
+		kinds[j].position.x = labels[j].position.x
+		kinds[j].text = ["GREATSWORD","AXE","HAMMER","POLEARM","STAFF"][j] if page<0 else Vault.SETS[j].to_upper()
+		labels[j].text = "%s   %s" % [char(65+id) if page<0 else str(id-14),mesh.resource_name]
 
 
 func _process(delta: float) -> void:

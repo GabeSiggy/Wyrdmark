@@ -5,7 +5,20 @@ const SETS := ["Salt Court","Glassmere","Cairnmoor"]
 const NAMES := [
 	"The Keelbreaker","Widow's Sound","Nine Knells","The Drowned Choir","Eye of the Gale",
 	"Amberwake","Antler Crown","Orchard of Hours","The Last Harvest","Still Autumn",
-	"Gravetithe","Cinder Maw","The Black Belfry","Pike of the Pyre","Saint of Ash"]
+	"Gravetithe","Cinder Maw","The Black Belfry","Pike of the Pyre","Saint of Ash",
+	"Locksplitter","Briar Corsair","Ashen Mutiny","Scales of Oran","Gloaming Bough","Widow Lantern"]
+const BOSS_IDS := {&"senan":15,&"oran":18,&"nine":2,&"dahan":4}
+const LOOKS := {&"locksplitter":15,&"orans_scales":18,&"nine_knells":2,&"gale_eye":4}
+
+
+static func court_of(index: int) -> int:
+	return index%3 if index>=15 else floori(index/5.0)
+
+
+static func hero(index: int) -> StringName:
+	if index>=18: return &"ogham_seer"
+	if index>=15: return &"wreck_captain"
+	return &"stormcaller" if index%5==4 else &"barrow_knight"
 const PALETTE := [
 	["132f3d","26838d","dbaf68","b7f5ed","42ffea"],
 	["30202d","9e3b24","f0ad46","ffe5a0","ff9f28"],
@@ -27,15 +40,23 @@ static func selection() -> int:
 	return -1
 
 
-func forge(index: int) -> ArrayMesh:
+func forge(index: int, offhand := false) -> ArrayMesh:
 	assert(index>=0 and index<NAMES.size())
-	court = floori(index/5.0)
+	court = court_of(index)
 	var palette: Array = PALETTE[court]
 	body = Color(Color(palette[0]),2+Sculpt.Stuff.IRON)
 	enamel = Color(Color(palette[1]),2+Sculpt.Stuff.IRON)
 	filigree = Color(Color(palette[2]),2+Sculpt.Stuff.BRONZE)
 	edge = Color(Color(palette[3]),2+Sculpt.Stuff.IRON)
 	fire = Color(palette[4])
+	if index>=15:
+		if index>=18:
+			_crook()
+		elif offhand:
+			_flintlock()
+		else:
+			_duelist()
+		return _finish(index)
 	var kind := index%5
 	var foot: float = [-0.34,-0.34,-0.34,-0.61,-0.68][kind]
 	var neck: float = [0.32,0.95,0.94,1.04,0.56][kind]
@@ -61,6 +82,10 @@ func forge(index: int) -> ArrayMesh:
 		2: _hammer()
 		3: _pole()
 		4: _staff()
+	return _finish(index)
+
+
+func _finish(index: int) -> ArrayMesh:
 	var result := s.mesh(0.18,1.55)
 	var glow := ShaderMaterial.new()
 	glow.shader = preload("res://scripts/player/relic_light.gdshader")
@@ -317,3 +342,88 @@ func _staff() -> void:
 				s.ball(Vector3.ONE*0.009,focus+v*0.153+Vector3.BACK*0.024,edge)
 			for d: float in [-1,1]:
 				s.tube([Vector3(0,0.41,0),Vector3(0.1*d,0.59,0)],0.038,0.011,enamel,7)
+
+
+func _duelist() -> void:
+	_wrap(-0.118,0.12)
+	s.ball(Vector3(0.038,0.043,0.038),Vector3.DOWN*0.15,filigree,0,2)
+	_blade([Vector3(0,0.11,0.038),Vector3(0,0.26,0.058),Vector3(0,0.44,0.032),Vector3(0,1.02,0.014),Vector3(0,1.21,0.001)],1,0.019,enamel)
+	for side: float in [-1,1]:
+		var loop := []
+		for i in 26:
+			var a := PI*i/25.0
+			loop.append(Vector3(-sin(a)*0.109,0.138*cos(a),side*0.061*sin(a)))
+		s.tube(loop,0.016,0.006,filigree,8)
+		_jewel(Vector3(0,0.16,0.035*side),0.047)
+		match court:
+			0:
+				_halo(Vector3(0.093*side,0.135,0),0.07,0.014,filigree)
+				s.tube([Vector3(0.08*side,0.07,0),Vector3(0.19*side,0.23,0)],0.018,0.003,edge)
+			1:
+				for j in 4:
+					var x := 0.05+j*0.035
+					_blade([Vector3(x,0.111,0.045),Vector3(x+0.038,0.18,0.034),Vector3(x,0.35-j*0.04,0.001)],side,0.015,filigree if j%2 else enamel)
+			2:
+				_blade([Vector3(0.19,-0.045,0.001),Vector3(0.125,0.105,0.061),Vector3(0.055,0.18,0.053),Vector3(0.145,0.45,0.001)],side,0.033,body)
+	if court==0:
+		for i in 3:
+			s.box(Vector3(0.076 if i!=1 else 0.044,0.026,0.02),Vector3(0.028,0.8+i*0.063,0),filigree)
+
+
+func _flintlock() -> void:
+	_pistol_frame()
+	for side: float in [-1,1]:
+		var path := []
+		for j in 18:
+			var t := j/17.0
+			path.append(Vector3(side*0.025,0.122+0.014*sin(t*TAU*2),-0.296*t))
+		s.tube(path,0.006,0.002,filigree,6)
+		for j in 3:
+			var at := Vector3(side*0.021,0.135,-0.09-j*0.055)
+			var tip := at+Vector3(side*0.031,0.062,0.075-j*0.017)
+			if court==0:
+				s.box(Vector3(0.015,0.035,0.035),at,enamel)
+			elif court==1:
+				s.ball(Vector3(0.014,0.017,0.042),at+Vector3(0,0.017,0),enamel,0,1,Vector3(-38,0,0))
+			else:
+				s.tube([at,tip],0.016,0.001,edge,7)
+			s.layer = Sculpt.Layer.GLOW
+			s.ball(Vector3.ONE*0.005,at+Vector3(side*0.01,0.012,0),fire)
+			s.layer = Sculpt.Layer.SOLID
+	_jewel(Vector3(0,0.127,0.049),0.024,6)
+
+
+func _crook() -> void:
+	_wrap(-0.13,0.13)
+	s.cyl(0.019,0.024,1.11,Vector3.DOWN*0.65,WOOD,16)
+	for i in 3:
+		var vine := []
+		for j in 44:
+			var a := TAU*(i/3.0+j/40.0)
+			vine.append(Vector3(0.023*cos(a),0.135+j*0.008,0.023*sin(a)))
+		s.tube(vine,0.005,0.012,filigree if i==0 else body,8)
+	var center := Vector3.UP*0.69
+	for side: float in [-1,1]:
+		match court:
+			0:
+				s.tube([Vector3.UP*0.44,center,Vector3(side*0.23,0.75,0)],0.034,0.013,filigree,10)
+				_halo(center,0.12,0.009,edge,side*PI,PI)
+				for j: float in [-1,1]:
+					s.tube([Vector3(side*0.213,0.744,0),Vector3(side*0.213+j*0.068,0.539,0)],0.004,0.003,filigree)
+				s.lathe([Vector2(0.001,0),Vector2(0.073,0.04),Vector2(0.077,0.052)],Vector3(side*0.213,0.49,0),filigree,16)
+				s.ball(Vector3.ONE*0.033,Vector3(side*0.213,0.55,0),enamel)
+			1:
+				_halo(center,0.216,0.032,WOOD,-PI*0.5,side*5.1)
+				for j in 7:
+					var a := side*(0.33+j*0.37)-PI*0.5
+					var at := center+Vector3(cos(a),sin(a),0)*0.205
+					s.ball(Vector3(0.086,0.03,0.01),at,filigree if j%2 else enamel,0.04,1,Vector3(0,0,rad_to_deg(a)+32*side))
+					s.ball(Vector3.ONE*0.015,at+Vector3.BACK*0.025,edge)
+			2:
+				for j in 3:
+					var w := 0.115+j*0.035
+					var z := (j-1)*0.066
+					s.tube([Vector3.UP*0.44,Vector3(w*side,0.57,z),Vector3(w*0.67*side,0.82,z),Vector3.UP*0.93],0.018,0.004,filigree if j==1 else body,7)
+				s.tube([Vector3.UP*0.87,Vector3(side*0.11,1.06,0)],0.03,0.001,edge)
+	_jewel(center,0.081)
+	_blade([Vector3(0,0.42,0.032),Vector3(0,0.51,0.067),Vector3(0,0.63,0.004)],1,0.025,enamel)

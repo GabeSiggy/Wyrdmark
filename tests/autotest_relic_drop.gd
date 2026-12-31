@@ -1,0 +1,47 @@
+extends "res://tests/autotest_action.gd"
+
+const CASES := {
+	&"wreck_captain": [&"senan", &"weapon_locksplitter", 15],
+	&"ogham_seer": [&"oran", &"weapon_orans_scales", 18],
+	&"barrow_knight": [&"nine", &"weapon_nine_knells", 2],
+	&"stormcaller": [&"dahan", &"weapon_gale_eye", 4],
+}
+
+func run() -> void:
+	await wait(1)
+	p = Net.local_player()
+	var row: Array = CASES[p.class_id]
+	Cosmetics.record_boss_kill(&"morrigh")
+	check(not Cosmetics.is_unlocked(row[1]), "unrelated kill leaves trophy locked")
+	Cosmetics.run_unlocks.clear()
+	Cosmetics.record_boss_kill(row[0])
+	Cosmetics.record_boss_kill(row[0])
+	check(Cosmetics.run_unlocks.size()==1, "first kill unlocks once")
+	check(CosmeticCollection.from_save(Cosmetics.collection.to_save()).is_unlocked(row[1]), "save retains trophy")
+	Cosmetics.equip("weapon", row[1])
+	await wait(.5)
+	check(p.model.relic_index==row[2] and p.model.find_child("RelicWeapon",true,false)!=null, "world rig has trophy")
+	if p.class_id==&"wreck_captain":
+		check(p.model.find_child("RelicPistol",true,false)!=null, "matching pistol mounted")
+	check(p.eye_weapon.relic_id==row[2], "first person matches world rig")
+	p.global_position = Vector3(-22,.1,-7.4 if p.class_id in [&"barrow_knight",&"wreck_captain"] else 0.0)
+	p.camera_yaw = 0
+	p.camera_pitch = -.15
+	await wait(1)
+	hold(true)
+	await wait(.28)
+	hold(false)
+	var fx := p.eye_weapon.effects
+	var visible_hit := false
+	for i in 90:
+		await get_tree().physics_frame
+		if fx!=null and fx.hits>0 and fx.lines.get_surface_count()>0:
+			visible_hit = true
+			break
+	check(visible_hit, "real attack produces an impact mesh")
+	await wait(1.4)
+	check(fx!=null and fx.strikes.is_empty(), "impact expires")
+	Cosmetics.equip("weapon", &"weapon_class")
+	await wait(.5)
+	check(p.eye_weapon.relic_id==-1 and p.model.relic_index==-1, "normal equipment restored")
+	get_tree().quit(1 if failed else 0)

@@ -39,6 +39,10 @@ void fragment() {
 	else if (style == 3) { body *= 0.4 + 0.8 * fine * n; }                                     // leaf: soft strands
 	else if (style == 4) { body *= smoothstep(0.35 + age * 0.5, 0.75, n) * 1.3; }              // bone: smoke
 	else if (style == 5) { body *= step(0.5 + 0.35 * age, noise(vec2(UV2.x * 16.0, UV.y * 7.0))); } // ink: broken strokes
+	else if (style == 9) { body *= 0.3 + step(0.55,fract(UV2.x*10.0)); }
+	else if (style == 10) { body *= 0.6 + 0.5*cos(UV.y*12.57); }
+	else if (style == 11) { body *= 0.55 + 0.55*sin(UV.y*19.0-age*12.0); }
+	else if (style == 12) { body *= 0.45 + 0.8*step(0.58,fine+age*0.15); }
 	else { body *= 0.2 + 1.6 * step(0.66, noise(vec2(UV2.x * 7.0 + TIME * 30.0, UV.y * 11.0))); } // storm: forks
 	float tip = smoothstep(0.80, 0.98, UV.y) * (1.0 - age);
 	float lead = smoothstep(0.15, 0.0, age);
