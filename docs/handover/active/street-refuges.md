@@ -1,7 +1,9 @@
 # Street refuges
-- Status ACTIVE, 2026-12-31 06:23 UTC
-- Topic [Street Watch refuges](../../../specs/street-watch/refuges.md)
-- Branch `chatgpt/street-refuges` from sandbox 204a8065338e216bdfaa228e44345c529fe67307. No dependency on Weapon Lab.
-- Scope is the opt-in Street Watch version of Salt Court. Original procedural geometry, no additional asset packs. Three two-exit passages use physical walls. Use the existing timed pursuit loss. No immunity granted for standing in cover.
-- Assumptions include 4.55 m screens, the timber and sea-glass shelter motif, teal market, brass foundry and violet dye court. Keep direct party testing for crowding and visual review.
-- Initial compile caught an untyped loop variable. Corrected and rerunning `bash tests/check.sh watch-routes street-watch coop-watch`. Next verify all passages and capture Knight views.
+- Status REVIEW, 2026-12-31 06:28 UTC
+- [Spec](../../../specs/street-watch/refuges.md) • [PR 182](https://github.com/GabeSiggy/Wyrdmark/pull/182)
+- Branch `chatgpt/street-refuges` from sandbox 204a8065338e216bdfaa228e44345c529fe67307. No Weapon Lab dependency.
+- Opt-in Street Watch only. Original procedural geometry, no additional asset packs. Three two-exit shutters use real walls. No stealth flag or change to the pursuit timer. District landmarks include the net lane, hanging bells and drying lines.
+- Assumptions include 4.55 m screens, sea-glass strips marking cover, single-file turns, a teal fish market, brass repair yard and violet dye court. Standing inside the passage alone does not conceal you. Move through the outer lane, turn sideways behind the inner shutter and keep the whole party out of sight.
+- Repro west entrance, street floor y=-14. Stand at (-42,8) in XZ as the Warden approaches from the south. Go to (-49.68,7), walk north to (-49.68,-2), turn into (-47.35,-2). Leave through the north exit. Straight passages and then a single screen failed as the Warden reacquired the Knight. With the return walls, sight broke at 3.48 s, pursuit at 6.48 s. The replay used a staged patrol start, scripted movement and immunity, with cuts to each district. Remote render is a reconstruction, not Forward+ footage.
+- Godot 4.8. `LOGS=/tmp/lastdistrict JOBS=2 bash tests/check.sh watch-routes street-watch coop-watch` passed including two local ENet peers. Re-ran the extended test with `godot --headless --fixed-fps 60 --path . res://prototypes/street_watch/watch.tscn -- --autotest=watch_routes --start=shingle` after adding the live pursuit regression. Zero failures. Static tests cover both sight rays, entrances, exits, 720 patrol samples and alternate routes to every seal.
+- Next playtest the turns with a full party, look for crowding at stall ends, and review materials under native lighting. Steam and GPU performance untested. Default Salt Court, saves and packages untouched.

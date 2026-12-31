@@ -8,9 +8,32 @@ const CLOTH := [Color(.06,.56,.51,2 + Sculpt.Stuff.CLOTH), Color(.68,.13,.075,2 
 # Centre of the alley, rotation about Y. Open at both ends.
 const REFUGES := [Vector3(-48.5,0,-2), Vector3(15,90,-48.5), Vector3(15,90,48.5)]
 
+const EXIT_OFFSET := 1.18
+const TURN := 3.35
+
+static func inward(p: Vector3) -> Vector3:
+	return Vector3.RIGHT if p.y==0 else Vector3.FORWARD * signf(p.z)
+
+
 static func build(kit: LayoutKit, seals: Array) -> void:
 	for p: Vector3 in REFUGES:
-		_alley(kit,Vector3(p.x,-14,p.z),p.y,5.,11.,-1)
+		var centre := Vector3(p.x,-14,p.z)
+		_alley(kit,centre,p.y,5.,11.,-1)
+		# Turn behind the shutter. A straight tunnel leaves the player in sight.
+		var along := Vector3.BACK.rotated(Vector3.UP,deg_to_rad(p.y))
+		for side: float in [-1.,1.]:
+			var end := centre + along * side * TURN
+			kit.wall(end - inward(p)*.31, end + inward(p)*2.1, 4.15, .48,0)
+			# A return wall masks the inner recess from a pursuer at the mouth.
+			var corner := end - inward(p)*.13
+			kit.wall(corner,corner-along*side*2.,4.15,.36,0)
+			kit.s.begin(end + inward(p)*.9,p.y)
+			for h in [.35,2.85,4.1]:
+				kit.s.box(Vector3(2.45,.18,.53),Vector3.UP*h,TIMBER)
+			for j in [-1.,1.]:
+				kit.s.box(Vector3(.15,3.9,.54),Vector3(float(j)*1.11,2.,0.),TIMBER)
+			kit.s.box(Vector3(1.5,.18,.51),Vector3.UP*1.85,Color("7ee6cd"))
+			kit.s.end()
 	# Narrow the approach to the market and the open northern cloth walk.
 	_alley(kit,Vector3(-91,-14,29),-45.,5.8,10.,0)
 	_alley(kit,Vector3(42,-14,-98),90.,5.6,15.,2)
@@ -49,7 +72,7 @@ static func _alley(kit: LayoutKit, at: Vector3, yaw: float, width: float, length
 					s.box(Vector3(.1,1.7,.34),Vector3(0,2.,(k-2.5)*.36),TIMBER.lightened(k*.022))
 				s.box(Vector3(.13,.21,2.4),Vector3(.1,2,0),IRON,Vector3(28,0,0))
 			else:
-				_stall(s,district,j)
+				_stall(s,district,j,side)
 			s.end()
 		# A striped, sloping canopy overhangs the lane above head height.
 		var strips := ceili(length/.72)
@@ -65,10 +88,33 @@ static func _alley(kit: LayoutKit, at: Vector3, yaw: float, width: float, length
 		_span(s,at,yaw,width,district,true)
 
 
-static func _stall(s: Sculpt, district: int, j: int) -> void:
+static func _stall(s: Sculpt, district: int, j: int, side: float) -> void:
 	s.box(Vector3(1.05,.14,2.25),Vector3(.38,1.,0),TIMBER)
 	for z in [-.95,.95]:
 		s.box(Vector3(.12,1.,.12),Vector3(.78,.5,z),TIMBER)
+	# One interrupted job on each side breaks the rhythm of stocked stalls.
+	if (side<0 and j==2) or (side>0 and j==0):
+		if district==0:
+			# An empty drying frame and a crate abandoned on its side.
+			s.begin(Vector3(.42,1.48,0),14.,1.,Vector2(0.,90.))
+			for i in 4:
+				s.box(Vector3(.75,.13,1.15),Vector3(0,i*.18,0),TIMBER.lightened(.17))
+			s.end()
+			for k in 3:
+				s.tube([Vector3(.3,3.,-.6+k*.6),Vector3(.3,2.1+k*.19,-.6+k*.6)],.035,.035,ROPE)
+		elif district==1:
+			# A broken bell awaiting its replacement clapper.
+			s.begin(Vector3(.36,1.48,-.2),0.,.42,Vector2(90.,0.))
+			_bell(s,Vector3.ZERO,1.)
+			s.end()
+			s.tube([Vector3(.33,1.19,-.9),Vector3(.33,1.19,-.22)],.05,.05,IRON)
+			s.ball(Vector3.ONE*.17,Vector3(.33,1.22,-.81),BRASS)
+		else:
+			# Rolled bolts in the colours of the drying line.
+			for k in 4:
+				var at := Vector3(.12+(k%2)*.37,1.25+floorf(k*.5)*.37,-.79)
+				s.cyl(.18,.18,1.58,at,CLOTH[2].lightened(k*.13),10,Vector3(90,0,0))
+		return
 	match district:
 		0:
 			# A deserted fish counter. Split baskets and hanging silver catch.
@@ -76,8 +122,8 @@ static func _stall(s: Sculpt, district: int, j: int) -> void:
 				var z := (i-1.5)*.48
 				var y := 1.95+.15*((i+j)%3)
 				s.tube([Vector3(.34,3.12,z),Vector3(.34,y+.42,z)],.02,.02,ROPE)
-				s.ball(Vector3(.11,.34,.15),Vector3(.34,y,z),Color("89c8c5"))
-				s.cyl(.04,.17,.19,Vector3(.34,y+.27,z),Color("337f86"),4)
+				s.ball(Vector3(.13,.34,.17),Vector3(.34,y,z),Color("89c8c5"))
+				s.cyl(.04,.20,.21,Vector3(.34,y+.27,z),Color("337f86"),4)
 				s.ball(Vector3.ONE*.036,Vector3(.443,y-.16,z),IRON)
 			_tub(s,Vector3(.39,1.07,.6),.31,Color("42655e"))
 		1:
