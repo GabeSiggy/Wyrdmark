@@ -1,0 +1,11 @@
+# Party camera review · REVIEW
+
+FP1.6 and N9. The director requested a shareable camera playtest alongside the multiplayer fixes. Branch chatgpt/party-camera-review stacks on #138 (8d212db), after #128 and #131. Independent of encounter design experiments. No merge authorized.
+
+The private Windows candidate uses the #136 package (8bc5a6e including #135 and the floor script from #134 at 23d8b05), plus the scripts and data changes from 1c2083b to 8d212db, and the camera review tests and launcher from 4e371bd. Version wyrdmark-coop-24. Distribute one identical build. Do not mix with the earlier v24 ZIP. No multiplayer timing changes. #137 and experimental encounter branches are excluded.
+
+To rebuild, combine those inputs in disposable staging, use the private GodotSteam package and Windows template from party-night, and set CAMERA_REVIEW=1 for packaging/stage.sh. Retain tests/autotest_keeper_guest.gd from #136 in the staged tests for the guest check. Copy Camera Practice.cmd and Camera Review.txt from packaging alongside the EXE and both DLLs. Keep the private ZIP, binaries and logs outside Git.
+
+Windows Godot 4.8, 4e371bd with the above overlay. Verified five real processes in the Yard with alternating starting views and all five classes. X twice on each client preserved all four remote bodies. Knight retained standard online timing even with the rehearsal flag. Both first-person peers passed keeper_guest, glass_party and Great Sluice entry. The release passed Knight action, Steam extension presence, knight_contact, route_input_check and eye_route with solo timing. All five first-person action tests passed from staged source after correcting the test's orbit-specific reverse aim. One Captain source run logged an exit resource warning which did not recur in verbose first- or third-person reruns. Run bash tests/coop_test.sh camera to repeat the camera test.
+
+Live Steam, close-range readability, safe input deadlines on the real eye camera, and human comfort remain open. Next compare the two attacks from floor and gallery at matched distances and near the rail. Prepare Knight grip and Stormcaller aim experiments independently. Keep the party hit rules unchanged until that feedback.

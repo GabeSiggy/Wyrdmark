@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"chain_shot"
+color = Color(0.22, 0.86, 0.78, 1)
+display_name = "Chain Shot"
+tooltip = "Interrupt a distant enemy."
+key_label = "R"
+slot_kind = "interrupt"
+targeting = 0
+school = "physical"
+is_builder_or_filler = false
+snaps_action_camera = true
+max_range = 30.0
+damage = 110.0
+interrupts = true
+cooldown = 14.0
+on_gcd = false

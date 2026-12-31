@@ -21,21 +21,40 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--room="):
 			which = a.trim_prefix("--room=")
+	if Game.forced_start == &"party_sluice":
+		which = "senan"
 	Scenery.stage(self, Scenery.mood("saltgrave_cove"))
 	if which == "dahan":
 		Scenery.sea(self, Vector3(0, -5, 0), Vector2(160, 160), Color(0.03, 0.12, 0.18), Color(0.1, 0.3, 0.36), false)
 	Game.set_meta(&"raftman_saved", true)
 	room = ROOMS[which].new()
+	if room is SenanRoom and (Game.forced_start == &"party_sluice" or ("--lockkeeper" in OS.get_cmdline_user_args() and SaveFile.is_test_run())):
+		(room as SenanRoom).trial = true
 	add_child(room)
 	room.build()
 	player = Player.new()
 	player.name = "Player"
 	player.rescue_below = -30.0
 	add_child(player)
-	Net.setup_level(self, player, [room.to_global(room.entry)] as Array[Vector3])
+	var starts: Array[Vector3] = [room.to_global(room.entry)]
+	if Game.forced_start == &"party_sluice":
+		for z in [-2,2,-4,4]:
+			starts.append(starts[0] + Vector3(0,0,z))
+	Net.setup_level(self, player, starts)
+	if room is SenanRoom and (room as SenanRoom).trial:
+		player.camera_yaw = PI*.5
+		player.camera_pitch = .045
 	var hud := Hud.new()
 	add_child(hud)
 	hud.bind(player, false)
+	if Game.forced_start == &"party_sluice":
+		Game.announce("Great Sluice    •    F6 returns the party to the Yard.", Color.WHITE)
+
+
+func _input(event: InputEvent) -> void:
+	if Game.forced_start == &"party_sluice" and Net.is_authority() and event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_F6,KEY_F12]:
+		get_viewport().set_input_as_handled()
+		Game.change_level(Game.TRAINING_YARD,0)
 
 
 func _process(delta: float) -> void:

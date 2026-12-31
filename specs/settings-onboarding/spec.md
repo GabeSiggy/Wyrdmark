@@ -186,3 +186,6 @@ Every telegraph has a **kind**, and the kind decides colour and symbol:
 2. Should rebinding allow two keys per action (WoW allows a primary and a secondary)?
 3. Are the controller defaults OK? Fellowship and most action games put abilities on the face buttons and bumpers like this.
 4. Should the tutorial be in the Training Yard (as built) or a separate small "first steps" area?
+
+## Action input revision (AX1–5)
+Action steering starts on. V releases the cursor. Left drag and two-button travel apply only with the cursor free. Left clicks never lock targets. Escape opens the menu. These rules supersede earlier camera and binding defaults.

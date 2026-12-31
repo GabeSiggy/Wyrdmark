@@ -1,7 +1,6 @@
 class_name Feel
 extends Node
-## Game feel for the local player (game feel spec G2, G3): hit sounds, a tiny hit stop and pop
-## on the enemy you hit, screen shake on big hits and when you get hurt, and cast sounds.
+## Local hit sounds, directional reactions, boss hit stop, screen shake and cast sounds.
 ## It only listens to signals, so combat code doesn't need to know it exists.
 
 var player: Player
@@ -37,7 +36,9 @@ func _on_dealt_damage(hit: HitInfo, target: EnemyBase) -> void:
 	Sfx.play(target.get_parent(), Sfx.hit_id(hit.school), target.center(), tuning.hit_volume_db)
 	if hit.is_crit:
 		Sfx.play(target.get_parent(), "crit", target.center(), tuning.hit_volume_db - 4.0)
-	if target.model != null:
+	if target.model != null and not target.is_boss and not target.model is BarrowPropModel and hit.amount>0 and not target.is_dead:
+		target.model.lean_from_hit(target.global_position-player.global_position,big,tuning.hit_pop)
+	elif target.model != null and target.is_boss:
 		target.model.hit_react(tuning.big_hit_freeze_seconds if big else tuning.hit_freeze_seconds, tuning.hit_pop * (1.5 if big else 1.0))
 	if big:
 		add_shake(tuning.big_hit_shake + player.model.weapon.look.shake)
@@ -65,6 +66,8 @@ func _process(delta: float) -> void:
 	var cam := player.camera
 	if cam == null:
 		return
+	if player.first_person:
+		shake = 0.0
 	if shake > 0.001:
 		cam.h_offset = randf_range(-shake, shake)
 		cam.v_offset = randf_range(-shake, shake)

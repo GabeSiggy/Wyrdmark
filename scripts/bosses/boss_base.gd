@@ -148,9 +148,19 @@ func track(n: Node) -> Node:
 	return n
 
 
+# A client has no authoritative timers. Losing the connection during
+# teardown must not promote its ongoing fight to a local simulation.
+var _remote_fight := false
+
+
+func is_puppet() -> bool:
+	return (is_engaged and _remote_fight) or super.is_puppet()
+
+
 func engage() -> void:
 	if is_engaged or is_dead:
 		return
+	_remote_fight = super.is_puppet()
 	is_engaged = true
 	in_combat = true
 	_engage_time = Game.time

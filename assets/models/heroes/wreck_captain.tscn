@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/heroes/barrow_knight.glb" id="1"]
+
+[node name="WreckCaptain" type="Node3D"]
+[node name="SwordRig" parent="." instance=ExtResource("1")]

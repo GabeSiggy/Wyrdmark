@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"mourning_veil"
+color = Color(0.76, 0.46, 0.98, 1)
+display_name = "Mourning Veil"
+tooltip = "Shield yourself from 35% damage for 5s and recover health."
+key_label = "F"
+slot_kind = "guard"
+targeting = 2
+school = "shadow"
+is_builder_or_filler = false
+snaps_action_camera = false
+heal = 1800.0
+damage_reduction = 0.35
+buff_duration = 5.0
+cooldown = 24.0
+on_gcd = false

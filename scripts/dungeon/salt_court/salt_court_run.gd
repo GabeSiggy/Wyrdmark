@@ -203,6 +203,9 @@ func skip_section() -> void:
 
 ## Dahan needs the sea in. The three street bosses need it out.
 func go_to_boss(boss: BossBase) -> void:
+	if not entries.has(boss.data.id):
+		Game.announce("The tide gates are sealed. Read the posts on Ring Street.", Color.ORANGE)
+		return
 	_use_help()
 	_leave_fights()
 	var id := boss.data.id

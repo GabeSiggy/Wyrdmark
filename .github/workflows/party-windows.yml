@@ -1,0 +1,79 @@
+name: Party Windows smoke
+on:
+  pull_request:
+    types: [opened, synchronize]
+    branches: [chatgpt/sandbox]
+permissions:
+  contents: read
+jobs:
+  windows:
+    if: github.head_ref == 'chatgpt/party-night' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: windows-2025
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - name: Stage Windows export in a fresh temporary folder
+        run: |
+          set -euo pipefail
+          temp=$(cygpath -u "$RUNNER_TEMP")/party
+          mkdir -p "$temp/game" "$temp/play"
+          git archive HEAD | tar -xf - -C "$temp/game"
+          cd "$temp"
+          base=https://github.com/godotengine/godot-builds/releases/download/4.8-stable
+          curl -fsSL --retry 3 "$base/Godot_v4.8-stable_win64.exe.zip" -o editor.zip
+          curl -fsSL --retry 3 "$base/Godot_v4.8-stable_export_templates.tpz" -o templates.zip
+          echo "77434f7784af1cdec189904028a8ba1fe491c101d95eed480f9fe09d960eb33c06bd1115b03f5ad70a644315973b869296eb1cc9b8be45940b0acce4a0dd9b7a  editor.zip" | sha512sum -c -
+          echo "1a9f118018565249d83751c9278940b08c1c00bf5c02951a55741a122cefed497fe7178832ec3818b3887f7adab03b0e4f07b0526080325292d2a08679f7e307  templates.zip" | sha512sum -c -
+          python -m zipfile -e editor.zip .
+          python -c 'import os,zipfile,pathlib; p=pathlib.Path(os.environ["APPDATA"])/"Godot/export_templates/4.8.stable"; p.mkdir(parents=True,exist_ok=True); z=zipfile.ZipFile("templates.zip"); [(p/n).write_bytes(z.read("templates/"+n)) for n in ("windows_release_x86_64.exe","version.txt")]'
+          cd game
+          curl -fsSL --retry 3 https://store.godotengine.org/asset/godotsteam/godotsteam-gdextension/download/8276/ -o ../steam.zip
+          echo "d4358888959a03f4df0c71aafbcdca8f34b8cb9d4522aa5c8454f0e9e3debbf7  ../steam.zip" | sha256sum -c -
+          python -c 'import zipfile; z=zipfile.ZipFile("../steam.zip"); z.extractall(members=[p for p in z.namelist() if p.startswith("addons/godotsteam/win64/") or p.endswith("godotsteam.gdextension")])'
+          bash packaging/stage.sh
+          ../Godot_v4.8-stable_win64_console.exe --headless --import > ../import.log 2>&1 || { tail -80 ../import.log; exit 1; }
+          ../Godot_v4.8-stable_win64_console.exe --headless --export-release "Windows Desktop" ../play/Wyrdmark.exe > ../export.log 2>&1 || { tail -80 ../export.log; exit 1; }
+          cd ../play
+          test -s steam_api64.dll && test -s libgodotsteam.windows.template_release.x86_64.dll
+          ./Wyrdmark.exe --headless --fixed-fps 60 --quit-after 120 --log-file first.log
+          test -s first.log
+          if grep -Ei "SCRIPT ERROR|^ERROR: (Failed|Cannot|Could not|Unable|Error loading)" first.log; then exit 1; fi
+          for hero in wreck_captain grief_binder barrow_knight ogham_seer stormcaller; do
+            ./Wyrdmark.exe --headless --fixed-fps 60 --quit-after 1600 --log-file "$hero.log" -- --class="$hero" --autotest=action --verify-steam || { tail -50 "$hero.log"; exit 1; }
+            grep -F "ACTION $hero failures 0" "$hero.log" || { tail -50 "$hero.log"; exit 1; }
+            grep -F "ok Steam extension" "$hero.log"
+          done
+          ./Wyrdmark.exe --headless --fixed-fps 60 --quit-after 300 --log-file visits.log -- --autotest=visits || { tail -50 visits.log; exit 1; }
+          grep -F "PASS Hawmoor arrival 3" visits.log
+          if grep -E "SCRIPT ERROR|Failed loading resource" visits.log; then exit 1; fi
+  crossings:
+    if: github.head_ref == 'chatgpt/party-night' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    env:
+      GODOT_VERSION: 4.8-stable
+      GODOT_SHA512: 3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b
+    steps:
+      - uses: actions/checkout@v5
+      - name: Download Godot
+        run: |
+          name="Godot_v${GODOT_VERSION}_linux.x86_64"
+          curl -fsSL --retry 3 -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/${name}.zip"
+          echo "${GODOT_SHA512}  /tmp/godot.zip" | sha512sum --check
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          echo "GODOT=/tmp/godot/${name}" >> "$GITHUB_ENV"
+      - name: Check both Forge crossings with a rendering device
+        run: |
+          if ! command -v xvfb-run || ! ls /usr/share/vulkan/icd.d/lvp* >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends xvfb xauth mesa-vulkan-drivers libgl1-mesa-dri
+          fi
+          printf '[application]\nconfig/name="WyrdmarkWorkshop"\n[rendering]\nscaling_3d/scale=0.4\n' > override.cfg
+          "$GODOT" --headless --path . --import
+          for bank in glassmere hawmoor; do
+            timeout 1000 xvfb-run -a "$GODOT" --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --path . --windowed --resolution 480x270 --fixed-fps 24 res://tools/creative/workshop.tscn -- --autotest=workshop --forge="$bank" --verify-crossings
+          done
+          "$GODOT" --headless --fixed-fps 60 res://tools/creative/workshop.tscn -- --autotest=workshop --forge=glassmere --check-widow --widow-roundtrip

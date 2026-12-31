@@ -2,10 +2,30 @@
 
 Written 2026-12-27 by Claude, who built the game with the owner until now. **From here on, ChatGPT (Codex) runs the whole project**, code and art. The owner decided this on 2026-12-27.
 
+## Party night
+
+[Shared integration and group test](active/party-night.md) • [Handoff protocol](protocol.md) • [Sky research](active/sky-vistas.md) • [Class design](../../specs/crew-and-hexes/spec.md)
+
+## Party models
+
+Wreck Captain and Grief Binder share the class builder across previews and network peers. See scripts/models/tidebound.gd. Run bash tests/check.sh tidebound coop-tidebound cosmetics captain binder. Review the default slots and switch back to a saved weapon. The two-process check covers party appearance in Saltgrave, not matchmaking over the internet.
+
+## Lockkeeper trial
+
+LK8 adds trial-only pours, foam, mist and pier variations. Run bash tests/check.sh sluice-flow sluice-weather. The Great Sluice film workflow records a scripted swap, with the boss held still for inspection.
+
+LK7 adds weathering to the trial only. Review the entry, wheel, stairs and gallery with either bank wet. Run bash tests/check.sh sluice-weather lockkeeper lockkeeper-reverse lockkeeper-live salt-senan salt-senan-three salt-art. Sluice views captures eight angles/states on the weathering PR. The first frame hides growth and vein shading but retains the west facing fix.
+
+[Senan, design A](../../specs/lockkeeper/spec.md) has a separate Launch Lockkeeper.cmd. Keep the dungeon and gallery trial distinct until the movement and reach have had a player review. Glassmere entrance and cinematic work belong to the other agent.
+
+## Shared sandbox • December 28
+
+Use [Forge](../../tools/creative/README.md) on chatgpt/sandbox for the playable dungeon editor. Owner wants tested additions available there. Start future integration candidates from the current sandbox, run the full suite including forge-combat, and advance the sandbox only after success. Preserve draft keys, Workshop profile and prior features. No direct main commits. This snapshot combines Glassmere Overlook 2db8e59 with action combat and class gameplay from fb2695f. It excludes the recording workflow and the separate Captain launcher.
+
 ## Read in this order
 
 1. [`AGENTS.md`](../../AGENTS.md): who does what, file rules, tools.
-2. [`CLAUDE.md`](../../CLAUDE.md): the rules of the project. They count for every helper, despite the name. One line is out of date: art is made for a gaming PC, not for a weak laptop.
+2. [Project guidance](../../CLAUDE.md) applies to every helper.
 3. This page: where things stand and what comes next.
 4. [`design-intent.md`](design-intent.md): what the owner is going for. [`code-map.md`](code-map.md): where things live and how to start each place.
 5. [`lessons.md`](lessons.md): traps we already fell into. Read the part you are about to work on.
@@ -14,9 +34,9 @@ Written 2026-12-27 by Claude, who built the game with the owner until now. **Fro
 
 Also useful: [`boss-rundown.md`](boss-rundown.md) (all ten bosses, every ability numbered), [`outside-github.md`](outside-github.md) (files that aren't in this repo), and `docs/ASSUMPTIONS.md` (every guess the owner hasn't confirmed).
 
-## Always work from `main`
+## Current branch and review path
 
-`main` is the default branch on GitHub since 2026-12-27. A copy that was downloaded before that may be on a very old branch, `claude/project-thread-bs7b8b`. If the game looks old, run `git checkout main` and `git pull`.
+Inspect local work before changing anything. Fetch both the live sandbox and topic branch. Use the [handoff protocol](protocol.md), [current decisions](../decisions.md) and [reuse guide](../tool-reuse.md). Older release descriptions below are historical. Choose tasks by active assignment.
 
 ## How the owner likes to work
 
@@ -25,9 +45,9 @@ Also useful: [`boss-rundown.md`](boss-rundown.md) (all ten bosses, every ability
 - Show choices with pictures or video, and recommend one.
 - Keep working on anything that doesn't need them. **Ask before you merge.** A yes counts for the pull requests it was about, not for later ones.
 - The bar is a high-end indie game that impresses the friends they play with.
-- Plan first: a spec, then the code, one task at a time.
+- Plan by risk. Continue through related tasks and checkpoint progress.
 
-## What the game has today (in `main`)
+## Historical main snapshot, December 27
 
 | Part | State | Spec |
 | --- | --- | --- |

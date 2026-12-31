@@ -96,18 +96,35 @@ var watching: Node3D
 
 
 func build(p_class: StringName, look: Dictionary) -> ClassModel:
+	var original := p_class
+	if p_class == &"wreck_captain":
+		p_class = &"barrow_knight" # Trial uses the sword rig and equipment.
+	if original == &"grief_binder":
+		p_class = &"stormcaller"
 	player_class = p_class
 	var knight := p_class == &"barrow_knight"
 	_stance = "sword" if knight else "staff"
-	var body := (load(ClassData.of(p_class).model) as PackedScene).instantiate() as Node3D
+	var body := (load(ClassData.of(original).model) as PackedScene).instantiate() as Node3D
 	add_child(body)
 	skeleton = body.find_children("*", "Skeleton3D")[0] as Skeleton3D
 	player = body.find_child("AnimationPlayer") as AnimationPlayer
 	var carried: StringName = look.get("weapon", &"class")
 	weapon = WeaponFx.new()
 	add_child(weapon)
-	weapon.setup(skeleton, WeaponLook.of(p_class, carried), String(p_class if carried == &"class" else carried))
-	_dress(look)
+	weapon.setup(skeleton, WeaponLook.of(original, carried), String(p_class if carried == &"class" else carried))
+	var is_captain := original == &"wreck_captain"
+	var is_binder := original == &"grief_binder"
+	var clothes := look.duplicate()
+	if is_captain or is_binder:
+		if look.get("head", &"class") == &"class":
+			clothes["head"] = &"bare"
+			clothes["hair_style"] = 0
+			clothes["beard"] = 0
+		if is_captain and carried == &"class":
+			clothes["weapon"] = &"bare"
+	_dress(clothes, original)
+	if is_captain or is_binder:
+		preload("res://scripts/models/tidebound.gd").new().dress(skeleton, is_captain, look, weapon)
 	ShadowTwin.give(skeleton)
 	_add_idles()
 	_make_movement()
@@ -154,7 +171,7 @@ static func parts_for(p_class: StringName, look: Dictionary) -> Array[String]:
 	return out
 
 
-func _dress(look: Dictionary) -> void:
+func _dress(look: Dictionary, original: StringName) -> void:
 	var worn := ClassModel.parts_for(player_class, look)
 	var mats: Dictionary[String, Material] = {}
 	var trim: Color = look["trim"]
@@ -187,6 +204,8 @@ func _dress(look: Dictionary) -> void:
 					g.albedo_color = Color.BLACK
 					g.emission_enabled = true
 					g.emission = {"GlowStorm": Color(0.10, 0.45, 1.0), "GlowLeaf": Color(0.30, 0.8, 0.10)}.get(id, Color(0.02, 0.62, 0.44))
+					if original == &"grief_binder" and id == "GlowStorm":
+						g.emission = Color(0.62,0.17,0.92)
 					g.emission_energy_multiplier = 5.0
 					real = g
 			piece.set_surface_override_material(i, real if real != null else mats[id])
@@ -397,7 +416,11 @@ func _process(delta: float) -> void:
 		return
 	var v := Vector3.ZERO
 	if host is CharacterBody3D:
-		v = (host as CharacterBody3D).velocity
+		var body := host as CharacterBody3D
+		v = body.velocity
+		if host is Player and not host is RemotePlayer and body.is_on_floor() and not (host as Player).flying:
+			# After slide resolution, a player pushing a wall has no stride.
+			v = body.get_real_velocity()
 	var flat := Vector3(v.x, 0, v.z)
 	var speed := flat.length()
 	var want := Vector2.ZERO
@@ -406,11 +429,11 @@ func _process(delta: float) -> void:
 		want = Vector2(local.x, -local.z) * clampf(speed / 2.0, 0.3, 1.0)
 	_heading = _heading.move_toward(want, delta * (SETTLE if want == Vector2.ZERO else SET_OFF))
 	tree.set("parameters/run/blend_position", _heading)
-	tree.set("parameters/pace/scale", clampf(speed / RUN_SPEED, 0.7, 1.9) if speed > 0.4 else 1.0)
+	tree.set("parameters/pace/scale", clampf(speed / RUN_SPEED, 0.3, 1.9) if speed > 0.4 else 1.0)
 	_ease(&"air", _in_air(v), delta * 8.0)
 	_ease(&"rest", p != null and speed < 0.4 and p.auras.has(&"resting"), delta * 3.0)
 	_ease(&"cast", _casting, delta * 6.0)
-	var foe: Node3D = p.targeting.current_target if p != null and p.targeting != null else null
+	var foe: Node3D = p.targeting.resolve_enemy() if p != null and p.targeting != null else null
 	var busy: bool = speed > 0.4 or _casting or _amount[&"air"] > 0.0 or _amount[&"rest"] > 0.0 or _amount[&"overload"] > 0.0 or tree.get("parameters/act/active")
 	_fidget_now_and_then(delta, not busy and foe == null)
 	head_look.target = foe if foe != null else watching
@@ -422,7 +445,7 @@ func _process(delta: float) -> void:
 		_ease(&"overload", _charge >= 1.0, delta * (4.0 if _charge < 1.0 else 2.2))
 	# A blow that lands sticks for a moment, so it feels like it bit into something.
 	_stuck = maxf(0.0, _stuck - delta)
-	tree.advance(delta * (0.08 if _stuck > 0.0 else 1.0))
+	tree.advance(delta * (0.08 if _stuck > 0.0 and speed <= 0.4 and not _in_air(v) else 1.0))
 	if can_overload():
 		_dissolve()
 	if weapon.tick(delta, _amount[&"cast"]):

@@ -6,6 +6,7 @@ extends Player
 ## Anything that would change them (damage, heals, knockbacks, stuns, Soaked, auras) is sent to
 ## their machine, where their shields, defensives and cheat-deaths apply (spec N14, N16).
 
+var crew := -1
 var display_name: String = "Friend"
 ## Their character's saved look (CharacterLook.to_save), sent with the party list.
 var look_save: Dictionary = {}
@@ -38,6 +39,7 @@ func _ready() -> void:
 	_label.position.y = 2.55
 	_label.modulate = Game.base_class_look(class_id)["ui"]
 	add_child(_label)
+	add_child(preload("res://scripts/ui/overhead_effects.gd").new(_label))
 	_target_pos = global_position
 	respawn_point = global_position
 	max_health = tuning.max_health
@@ -59,6 +61,7 @@ func _forward_aura(kind: StringName, args: Array) -> void:
 
 ## Takes a state dictionary from NetCodec.decode_player.
 func apply_state(s: Dictionary) -> void:
+	crew = int(s.get("crew", -1))
 	_target_pos = s["pos"]
 	_target_yaw = s["yaw"]
 	if not _has_state:
@@ -221,7 +224,7 @@ func cancel_pull() -> void:
 # ------------------------------------------------- group roles (threat, party buffs)
 
 func threat_multiplier() -> float:
-	if class_id == &"barrow_knight":
+	if class_id in [&"barrow_knight", &"wreck_captain"]:
 		return (load("res://data/tuning/barrow_knight_tuning.tres") as BarrowKnightTuning).threat_multiplier
 	return 1.0
 

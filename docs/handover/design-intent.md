@@ -1,5 +1,7 @@
 # What the owner is going for
 
+> Historical reference. Use the [current direction](../decisions.md) for combat, roster and workflow. Older examples do not impose party roles or stop work after one task.
+
 The feel behind the rules, so new work fits. All of it comes from the owner unless a line says [Guess]. Exact decisions are in `docs/decisions.md`.
 
 ## The game

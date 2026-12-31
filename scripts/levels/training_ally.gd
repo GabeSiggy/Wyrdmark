@@ -43,6 +43,7 @@ func _ready() -> void:
 	_label.position.y = 2.4
 	_label.modulate = Color(0.7, 1.0, 0.7)
 	add_child(_label)
+	add_child(preload("res://scripts/ui/overhead_effects.gd").new(_label))
 
 
 func center() -> Vector3:

@@ -34,6 +34,11 @@ func _ready() -> void:
 	hud = Hud.new()
 	add_child(hud)
 	hud.bind(player)
+	# The party export includes the practice rooms. Earlier exports may omit them.
+	var practice_menu := "res://tools/creative/party/menu.gd"
+	if ResourceLoader.exists(practice_menu):
+		add_child(load(practice_menu).new())
+		Game.announce("Glassmere practice    •    Host presses F6 for five fights and the Great Sluice.", Color(0.77,0.95,0.89))
 	player.died.connect(_on_player_died)
 	# First-time tutorial (settings spec S16); it hides itself once done or skipped.
 	var tutorial := TrainingTutorial.new()
@@ -58,7 +63,7 @@ func _build_ground() -> void:
 	for p in [Vector3(-14, 0, -14), Vector3(14, 0, -14), Vector3(-18, 0, 6), Vector3(18, 0, 6)]:
 		Scenery.block_round(self, 0.8, 3.5, p)
 	Greybox.label(self, "TRAINING YARD", Vector3(0, 5, -16), 96)
-	Greybox.label(self, "Lone dummy: chains need Soaked\nenemies within 10m of each other", Vector3(-22, 3.6, -6), 40)
+	Greybox.label(self, "Lone dummy: chains need Soaked\nenemies within 10m of each other", Vector3(-22, 4.4, -13), 32).visibility_range_begin = 13.0
 	# A tide pool: standing in it Soaks you (and dummies pulled into it).
 	var pool := WaterZone.new()
 	pool.foam = 0.3

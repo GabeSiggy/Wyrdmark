@@ -1,5 +1,13 @@
 # Decision log
 
+## Current direction • 2026-12-30
+
+Gabe wants first-person action, classes with flexible build paths and viable solo and group play. A group should not need assigned tank, healer and damage slots. Large bosses can favour ranged attacks and abilities. Keep melee useful for adds and deliberate openings such as Senan kneeling after the drain reversal. Keep the gallery separate from campaign Senan. Preserve third-person support and comparison builds pending review.
+
+These goals supersede conflicting early role quotas, target-lock assumptions and class or dungeon counts below. They describe design direction, not a claim that every system is migrated. Preserve data compatibility. Use [the shared workflow](../AGENTS.md) and [tool comparisons](tool-reuse.md). Keep existing work and drafts safe. Draft PRs target `chatgpt/sandbox`. No release or merge authorization is implied.
+
+## Earlier decisions
+
 Short notes on choices already made, so they aren't argued again. Newest at the bottom. Each one was confirmed by Gabriel in the project chat unless marked otherwise.
 
 | Date | Decision |
@@ -49,3 +57,21 @@ Short notes on choices already made, so they aren't argued again. Newest at the 
 | 2026-12-27 | The three shared vow slots should leave every class and be kept for a future class about vows. Each class gets its own way to build power: water and lightning charges on enemies (Stormcaller), saplings and things you build and break (Seer), Blood and Grave (Knight). There is no minimum to spend. The details are open. Direction: `specs/class-mechanics/spec.md`. |
 | 2026-12-27 | Being considered, not decided: action combat for everything, so every ability is aimed. |
 | 2026-12-27 | The version with the sunken city (the Salt Court) is the baseline of the game from now on. |
+
+2026-12-28 • Gabriel wants new work that passes checks in the dungeon sandbox so it can be tested while building. Keep main separate.
+
+2026-12-28 • Gabriel chose A, the Lockkeeper, for Senan. Preserve the huge key and have him lift it over the rail. See specs/lockkeeper/spec.md for temporary measurements and trial limits.
+
+2026-12-28 • Keep both attacks. Senan must clear the gallery guard and sweep left to right above the walkway as well as performing the overhead strike. Ask about ambiguous changes to attack intent before implementing them.
+
+2026-12-28 • The key turns sideways when Senan slices. The overhead slam retains its upright teeth.
+
+2026-12-28 • For the Lockkeeper trial Gabriel chose cursed ruins with faintly luminous veins, huge cracks and seaweed. [Guess] Sea-green light, paired outfalls, tide marks and barnacles. Attack fluidity still needs review.
+
+2026-12-28 • LK8. Gabriel wants the outfalls pouring, mist at the surface and less repetitive pillars. [Guess] Pressure follows the flooded side. The dry bank keeps a small leak. East throw is limited by the raised gallery.
+
+2026-12-28 • Gabriel picked a barnacle-armoured anchor wielder for the Captain and a gold mask with a halo of cards for the Binder. [Guess] Keep the current base bodies and clips for tonight. Shared mesh parts are attached to individual players’ bones. Alternate wardrobe slots win. The spectral crew remains separate.
+
+2026-12-28 • Combine compatible checked work on chatgpt/sandbox only. Use the [handoff protocol](handover/protocol.md) to keep shared work visible across accounts. Release the Steam party ZIP privately. All classes start with action steering. Preserve the choice when leaving a vendor. [Guess] Distinguish tonight's build as wyrdmark-coop-22 so incompatible older parties do not connect.
+
+2026-12-28 • Include the Glassmere party arenas and entrances in the same playable Steam build. Use wyrdmark-coop-23 to distinguish it from the other agent’s -22 trial. [Guess] F6 in the Yard opens the host's selection. F6–F9 in town replay four local entrance scenes. No forced party-wide cutscene. Keep action aiming in all fights.

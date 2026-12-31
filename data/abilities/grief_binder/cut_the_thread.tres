@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"cut_the_thread"
+color = Color(0.76, 0.46, 0.98, 1)
+display_name = "Cut the Thread"
+tooltip = "Consume Mercy on the ally ahead or yourself for an urgent heal."
+key_label = "6"
+slot_kind = "spender"
+targeting = 4
+school = "shadow"
+is_builder_or_filler = false
+snaps_action_camera = true
+radius = 1.4
+max_range = 30.0
+heal = 4300.0
+cooldown = 9.0

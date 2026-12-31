@@ -1,16 +1,10 @@
 class_name TargetSelector
 extends Node
-## Hybrid targeting (classes spec C2): a locked (tab or clicked) target plus a reticle target under
-## the screen centre. Targeted spells hit the locked target and fall back to the reticle when nothing
-## is locked. Aimed spells (cones, lines) always go where you face. Y flips the default.
-
-enum Mode { RETICLE_FIRST, TAB_FIRST }
-
+## Reticle aiming. Test bots can supply an explicit aim without a camera.
 const MAX_RANGE := 45.0
 ## How far from the screen centre (in degrees) the reticle still "sees" an enemy.
 const RETICLE_ANGLE := 4.0
 
-var mode: Mode = Mode.TAB_FIRST
 var current_target: EnemyBase = null
 var reticle_target: EnemyBase = null
 var player: Player
@@ -20,17 +14,8 @@ func _ready() -> void:
 	player = get_parent() as Player
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"tab_target"):
-		tab_target()
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed(&"toggle_target_mode"):
-		mode = Mode.TAB_FIRST if mode == Mode.RETICLE_FIRST else Mode.RETICLE_FIRST
-		Game.announce("Targeting: " + mode_name(), Color(0.7, 0.9, 1.0))
-
-
 func mode_name() -> String:
-	return "reticle first" if mode == Mode.RETICLE_FIRST else "locked target first"
+	return "aim with the crosshair"
 
 
 func _process(_delta: float) -> void:
@@ -81,21 +66,75 @@ func _find_reticle_target() -> EnemyBase:
 		var to := e.center() - origin
 		if player.global_position.distance_to(e.global_position) > MAX_RANGE or not can_see(e):
 			continue
+		# The camera sits behind the character. Never select a foe behind their back.
+		if (e.global_position - player.global_position).dot(player.facing()) < -e.body_radius:
+			continue
 		var ang := rad_to_deg(fwd.angle_to(to.normalized()))
 		# Allow a wider angle for big or close enemies.
 		var size_allow := rad_to_deg(atan2(e.body_radius + 0.3, to.length()))
-		if ang <= best_angle + size_allow and (best == null or ang < best_angle):
+		if ang <= best_angle + size_allow and (best == null or ang < best_angle) and e.can_tab_to() and e.sees(player):
+			if player.first_person and not _clear_eye_ray(origin, fwd, e):
+				continue
 			best = e
 			best_angle = ang
+	if best == null and player.basic._can_rehearse(player):
+		return _lower_body_contact(origin, fwd)
 	return best
 
 
-## The enemy a Targeted ability will hit.
+## FP9. At sword distance the chest can be above the entire view.
+## Require a direct, unobstructed line through the lower body, without aim assist.
+func _lower_body_contact(origin: Vector3, forward: Vector3) -> EnemyBase:
+	var horizontal := forward.slide(Vector3.UP)
+	if horizontal.length_squared() < 0.0001:
+		return null
+	var reach := float(player.basic.CONFIG.get_meta(player.class_id).reach)
+	var nearest := INF
+	var candidate: EnemyBase
+	for enemy in alive_enemies():
+		if player.global_position.distance_to(enemy.global_position) > reach + enemy.body_radius:
+			continue
+		var offset := enemy.global_position - origin
+		var depth := offset.dot(horizontal) / horizontal.length_squared()
+		if depth <= 0.0 or depth >= nearest:
+			continue
+		var point := origin + forward * depth
+		if point.y <= enemy.global_position.y or point.y >= enemy.center().y:
+			continue
+		if (point - enemy.global_position).slide(Vector3.UP).length() > enemy.body_radius:
+			continue
+		if not enemy.can_tab_to() or not can_see(enemy) or not enemy.sees(player):
+			continue
+		var ray := PhysicsRayQueryParameters3D.create(origin, point, EnemyBase.LAYER_WORLD)
+		if player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+			nearest = depth
+			candidate = enemy
+	return candidate
+
+
+## AX1: the enemy can see our head even when the reticle is on a parapet.
+## Keep the existing aim tolerance, but test the aimed height on the target.
+func _clear_eye_ray(origin: Vector3, forward: Vector3, enemy: EnemyBase) -> bool:
+	var depth := (enemy.center() - origin).dot(forward)
+	if depth <= 0.0:
+		return false
+	var point := origin + forward * depth
+	var offset := point - enemy.global_position
+	var side := Vector3(offset.x, 0, offset.z).limit_length(enemy.body_radius)
+	point = enemy.global_position + side + Vector3.UP * clampf(offset.y, 0.05, enemy.body_height)
+	var ray := PhysicsRayQueryParameters3D.create(origin, point, EnemyBase.LAYER_WORLD)
+	return player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+
+## Sample on fire, not just once per rendered frame.
+func aimed_enemy() -> EnemyBase:
+	return _find_reticle_target()
+
+
 func resolve_enemy() -> EnemyBase:
-	var tab := current_target if (current_target != null and is_instance_valid(current_target) and not current_target.is_dead) else null
-	if mode == Mode.RETICLE_FIRST:
-		return reticle_target if reticle_target != null else tab
-	return tab if tab != null else reticle_target
+	if SaveFile.is_test_run() and is_instance_valid(current_target) and not current_target.is_dead:
+		return current_target
+	return aimed_enemy()
 
 
 func set_target(e: EnemyBase) -> void:
@@ -110,13 +149,10 @@ func clear_target() -> void:
 	set_target(null)
 
 
-func target_reticle() -> void:
-	if reticle_target != null:
-		set_target(reticle_target)
-
-
-## Tab: nearest enemy in front, cycling through them by distance.
+## Direct selection for automated scenarios without a camera operator.
 func tab_target() -> void:
+	if not SaveFile.is_test_run():
+		return
 	var candidates: Array[EnemyBase] = []
 	var fwd := player.facing()
 	for e in alive_enemies():
@@ -136,18 +172,6 @@ func tab_target() -> void:
 	var idx := candidates.find(current_target)
 	set_target(candidates[(idx + 1) % candidates.size()])
 
-
-func click_target(screen_pos: Vector2) -> void:
-	var cam := player.camera
-	var from := cam.project_ray_origin(screen_pos)
-	var to := from + cam.project_ray_normal(screen_pos) * 200.0
-	var query := PhysicsRayQueryParameters3D.create(from, to, EnemyBase.LAYER_ENEMY | EnemyBase.LAYER_WORLD)
-	var hit := player.get_world_3d().direct_space_state.intersect_ray(query)
-	if hit.is_empty():
-		return
-	var e := hit.collider as EnemyBase
-	if e != null and can_see(e):
-		set_target(e)
 
 
 ## Tests and bots can set this to place ground abilities without aiming the camera.

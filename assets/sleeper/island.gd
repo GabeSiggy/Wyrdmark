@@ -4,6 +4,7 @@ extends Node3D
 const STONE := preload("res://assets/sleeper/basalt.gdshader")
 const MIST := preload("res://assets/sleeper/spray.gdshader")
 const GRAIN := preload("res://assets/scenery/grain.png")
+var distant := false
 var noise := FastNoiseLite.new()
 
 
@@ -12,18 +13,18 @@ func _ready() -> void:
 	noise.frequency = 0.08
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	const LENGTH := 420
-	const STEPS := 104
-	for i: int in LENGTH + 1:
-		var x := lerpf(-144.0, 110.0, float(i) / LENGTH)
-		for j: int in STEPS + 1:
-			var angle := TAU * j / STEPS
+	var length_steps := 164 if distant else 420
+	var ring_steps := 44 if distant else 104
+	for i: int in length_steps + 1:
+		var x := lerpf(-144.0, 110.0, float(i) / length_steps)
+		for j: int in ring_steps + 1:
+			var angle := TAU * j / ring_steps
 			var p := _coast(x, angle)
 			surface.set_uv(Vector2(x, p.y))
 			surface.add_vertex(p)
 			if j and i:
-				var k := i * (STEPS + 1) + j
-				for index: int in [k - STEPS - 2, k - 1, k, k, k - STEPS - 1, k - STEPS - 2]:
+				var k := i * (ring_steps + 1) + j
+				for index: int in [k - ring_steps - 2, k - 1, k, k, k - ring_steps - 1, k - ring_steps - 2]:
 					surface.add_index(index)
 	surface.generate_normals()
 	var island := MeshInstance3D.new()

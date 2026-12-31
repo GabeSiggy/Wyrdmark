@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"batten_down"
+color = Color(0.22, 0.86, 0.78, 1)
+display_name = "Batten Down"
+tooltip = "Guard for 4s. All Hands adds 22 percentage points of protection."
+key_label = "F"
+slot_kind = "guard"
+targeting = 2
+school = "physical"
+is_builder_or_filler = false
+snaps_action_camera = false
+damage_reduction = 0.22
+buff_duration = 4.0
+cooldown = 24.0
+on_gcd = false

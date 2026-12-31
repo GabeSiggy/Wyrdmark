@@ -16,12 +16,39 @@
 GODOT="${GODOT:-godot}"
 # Each check has its own port and log folder, so they can run at the same time.
 LOGS=/tmp/wyrdmark_coop_${1:-duo}
-case "$1" in full) PORT=24681 ;; moor) PORT=24682 ;; exit) PORT=24683 ;; boss) PORT=24684 ;; bog) PORT=24685 ;; oran) PORT=24686 ;; dahan) PORT=24687 ;; run) PORT=24688 ;; slow) PORT=24689 ;; salt) PORT=24690 ;; salt2) PORT=24691 ;; fetch) PORT=24692 ;; restart) PORT=24693 ;; *) PORT=24680 ;; esac
+case "$1" in glass) PORT=24751 ;; tidebound) PORT=24694 ;; full) PORT=24681 ;; moor) PORT=24682 ;; exit) PORT=24683 ;; boss) PORT=24684 ;; bog) PORT=24685 ;; oran) PORT=24686 ;; dahan) PORT=24687 ;; run) PORT=24688 ;; slow) PORT=24689 ;; salt) PORT=24690 ;; salt2) PORT=24691 ;; fetch) PORT=24692 ;; restart) PORT=24693 ;; *) PORT=24680 ;; esac
 mkdir -p $LOGS
 rm -f $LOGS/*.log
 run() { "$GODOT" --headless --path . -- --port=$PORT "$@" > "$LOGS/$NAME.log" 2>&1 & PIDS+=($!); }
 PIDS=()
-if [ "$1" = "full" ]; then
+if [ "$1" = "keeper" ]; then
+  PORT=24842
+  NAME=host run --autotest=keeper_guest --host --name=Host --class=barrow_knight
+  sleep 2
+  NAME=friend run --autotest=keeper_guest --join=127.0.0.1 --name=Friend --class=barrow_knight
+elif [ "$1" = "watch" ]; then
+  PORT=24977
+  NAME=host run --autotest=watch_party --street-watch --host --name=Host
+  sleep 3
+  NAME=friend run --autotest=watch_party --join=127.0.0.1 --name=Friend
+elif [ "$1" = "glass" ]; then
+  NAME=host run --autotest=glass_party --host --name=Host --class=wreck_captain
+  sleep 2
+  NAME=friend run --autotest=glass_party --join=127.0.0.1 --name=Friend --class=stormcaller
+elif [ "$1" = "camera" ]; then
+  PORT=24849
+  NAME=host run --autotest=party_camera --host --name=Host --class=barrow_knight --first-person --knight-contact
+  sleep 3
+  for c in wreck_captain stormcaller ogham_seer grief_binder; do
+    options=()
+    if [[ $c == stormcaller || $c == grief_binder ]]; then options+=(--first-person); fi
+    NAME="$c" run --autotest=party_camera --join=127.0.0.1 --name="$c" --class="$c" "${options[@]}"
+  done
+elif [ "$1" = "tidebound" ]; then
+  NAME=host run --autotest=coop_tidebound --host --name=Host --class=wreck_captain
+  sleep 2
+  NAME=friend run --autotest=coop_tidebound --join=127.0.0.1 --name=Friend --class=grief_binder
+elif [ "$1" = "full" ]; then
   # --start=roll: the start is rolled as in a real run, instead of the beach that tests use.
   NAME=host run --autotest=coop_full --start=roll --host --name=Host
   sleep 2
@@ -90,5 +117,6 @@ for p in "${PIDS[@]}"; do wait $p || FAIL=1; done
 # RS8: and the same numbers on the results screen.
 [ "$(grep -h "^results: " $LOGS/*.log | sort -u | wc -l)" -le 1 ] || { echo "  FAIL the results differ between players"; FAIL=1; }
 grep -hE "ok  |FAIL|failed|timed out|enemies in|SCRIPT ERROR|^ERROR" $LOGS/*.log
+if grep -q 'ERROR: Unable to send packet on channel' "$LOGS"/*.log; then FAIL=1; fi
 [ $FAIL -eq 0 ] && echo "ALL PASSED" || echo "SOMETHING FAILED (logs in $LOGS)"
 exit $FAIL

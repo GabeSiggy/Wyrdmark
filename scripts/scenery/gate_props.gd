@@ -238,14 +238,4 @@ static func _strands(s: Sculpt, at: Vector3, length: float, count: int, spread: 
 
 ## A weeping willow that leans over the water.
 static func willow(s: Sculpt, at: Vector3, height: float) -> void:
-	var lean := Vector3(1.3, 0, -1.6)
-	s.tube([at + Vector3(0, -0.2, 0), at + Vector3(0.1, height * 0.3, 0.1), at + lean * 0.5 + Vector3(0, height * 0.62, 0), at + lean + Vector3(0, height * 0.85, 0)], 0.42, 0.16, CourtProps.BARK, 8)
-	var crown := at + lean + Vector3(0, height * 0.85, 0)
-	for i in 11:
-		var a := TAU * i / 11.0
-		var reach := s.rng.randf_range(1.5, 2.9)
-		var tip := crown + Vector3(cos(a) * reach, s.rng.randf_range(-0.2, 0.7), sin(a) * reach)
-		s.tube([crown - lean * 0.2 - Vector3(0, 0.6, 0), crown.lerp(tip, 0.5) + Vector3(0, 0.55, 0), tip], 0.1, 0.03, CourtProps.BARK, 5)
-		for k in 3:
-			var p := crown.lerp(tip, 0.45 + k * 0.27) + Vector3(0, 0.3 - k * 0.12, 0)
-			_strands(s, p, minf(p.y - 1.9, s.rng.randf_range(2.2, 3.8)), 13, 0.55, Color(0.33, 0.4, 0.2))
+	s.tree(preload("res://assets/hawmoor_trees/willow.res"), at, height, CourtProps.BARK, Color("61703a"))

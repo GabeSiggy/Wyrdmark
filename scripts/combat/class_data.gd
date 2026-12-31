@@ -7,7 +7,7 @@ extends Resource
 ## and `default_loadout` is what a new character starts with (C23).
 
 ## Every playable class, in the order menus and class stones show them.
-const IDS: Array[StringName] = [&"stormcaller", &"barrow_knight", &"ogham_seer"]
+const IDS: Array[StringName] = [&"stormcaller", &"barrow_knight", &"ogham_seer", &"wreck_captain", &"grief_binder"]
 ## Role names, in the order of the `role` setting below.
 const ROLES: Array[StringName] = [&"tank", &"healer", &"dps"]
 

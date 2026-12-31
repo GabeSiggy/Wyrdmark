@@ -132,6 +132,42 @@ func vary(c: Color, amount: float = -1.0) -> Color:
 
 # ------------------------------------------------------------ faces
 
+## Opt-in for Forge trees. Keep authored alpha and wind weights.
+var crown_contrast := false
+
+## Expand a baked tree into the current batch so mesh(), commit() and Forge agree.
+func tree(model: ArrayMesh, at: Vector3, height: float, bark: Color, leaf: Color, spread: float = 1.0) -> void:
+	var size := height / model.get_aabb().size.y
+	var rotation := pen.basis * Basis(Vector3.UP, rng.randf()*TAU)
+	var pose := Transform3D(rotation.scaled_local(Vector3(spread, 1, spread)*size), pen*at)
+	var normal_basis := pose.basis.inverse().transposed()
+	var previous := layer
+	for surface in (2 if leaf.a > 0 else 1):
+		layer = Layer.SOLID if surface == 0 else Layer.LEAF
+		var buf := _bucket(Color(bark, 2.0+Stuff.BARK))
+		var arrays := model.surface_get_arrays(surface)
+		var points: PackedVector3Array = pose * (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		var wind: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
+		for j in points.size():
+			normals[j] = (normal_basis*normals[j]).normalized()
+			colors[j] = Color(bark, 0.0) if surface == 0 else Color(leaf.lightened(.06*sin(float(j >> 2))), colors[j].a)
+			if crown_contrast and surface == 1:
+				var relative_height := (points[j].y - pose.origin.y) / height
+				var tone := smoothstep(0.38, 0.96, relative_height)
+				var tint := leaf.darkened(0.21).lerp(leaf.lightened(0.13), tone)
+				colors[j] = Color(tint.lightened(0.04 * sin(float(j >> 2))), colors[j].a)
+		for i in arrays[Mesh.ARRAY_INDEX]:
+			buf.points.append(points[i])
+			buf.normals.append(normals[i])
+			buf.colors.append(colors[i])
+			buf.spots.append(uv[i])
+			buf.sizes.append(wind[i])
+	layer = previous
+
+
 ## The buffer for a colour: its alpha may name a material (2 + Stuff).
 func _bucket(color: Color) -> Buffer:
 	if layer != Layer.SOLID:
@@ -824,7 +860,36 @@ func commit(parent: Node, wet: float = 0.0, energy: float = 1.8, shadows: bool =
 				wall.visibility_range_end = PLAIN_FROM
 			mi.add_child(wall)
 			wall.transform = p[0]
+	# Batch repeated scans with identical material, dye and distance class.
+	var batches := {}
 	for p in _models:
+		var variants := parts(p[0])
+		var source: Mesh = variants[posmod(p[1], variants.size())]
+		var pose: Transform3D = p[2]
+		var metres := source.get_aabb().get_longest_axis_size()*pose.basis.get_scale().x
+		var key := [p[0], source, p[3], floori(metres*2) if metres < 1.6 else -1]
+		if not batches.has(key):
+			batches[key] = []
+		batches[key].append(p)
+	for key in batches:
+		var group: Array = batches[key]
+		if group.size() > 1:
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = key[1]
+			mm.instance_count = group.size()
+			for i in group.size():
+				mm.set_instance_transform(i, group[i][2])
+			var batch := MultiMeshInstance3D.new()
+			batch.multimesh = mm
+			batch.material_override = model_material(key[0], wet)
+			batch.set_instance_shader_parameter(&"colour", key[2])
+			batch.cast_shadow = casts
+			if key[3] >= 0:
+				batch.visibility_range_end = 45.0 + (key[3]+1)*20.0
+			mi.add_child(batch)
+			continue
+		var p: Array = group[0]
 		var prop := MeshInstance3D.new()
 		var set_name: StringName = p[0]
 		var choices := parts(set_name)

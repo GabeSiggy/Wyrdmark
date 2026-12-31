@@ -180,7 +180,7 @@ func damage_taken_multiplier() -> float:
 func skin_active() -> bool:
 	if not has_passive(&"stormcharged_skin"):
 		return false
-	var t := player.targeting.current_target
+	var t := player.targeting.resolve_enemy()
 	return t != null and is_instance_valid(t) and not t.is_dead and player.global_position.distance_to(t.global_position) <= lt.skin_range + t.body_radius
 
 
@@ -238,12 +238,33 @@ func help_notes() -> String:
 Lightning arcs to Soaked enemies near your target"""
 
 
+func _eye_cast() -> bool:
+	return player.first_person and player.eye_weapon!=null and player.eye_weapon.visible and player.eye_weapon.storm!=null
+
+
+func _cast_ray(at: Vector3, tint: Color, width: float) -> void:
+	# Keep the full-size hand socket effect for world cameras and peers.
+	if _eye_cast():
+		Net.mirror_fx(&"lightning",[player.hand_position(),at,tint,width])
+		player.eye_weapon.arcs.link_palm(at,tint)
+	else:
+		Fx.lightning(player.get_parent(),player.hand_position(),at,tint,width)
+
+
+func _self_burst(at: Vector3, tint: Color, size: float, seconds: float) -> void:
+	# The local palm already signals this buff. Avoid expanding through the lens.
+	if _eye_cast():
+		Net.mirror_fx(&"burst",[at,tint,size,seconds])
+	else:
+		Fx.burst(player.get_parent(),at,tint,size,seconds)
+
+
 func _execute_ability(a: AbilityData, target: EnemyBase) -> void:
 	match a.id:
 		&"drench":
 			_hit(target, a.damage, &"water", a)
 			target.apply_soaked(tuning.soaked_duration)
-			Fx.lightning(player.get_parent(), player.hand_position(), target.center(), Fx.WATER_COLOR, 0.15)
+			_cast_ray(target.center(),Fx.WATER_COLOR,0.15)
 			impact(target.center(), Fx.WATER_COLOR, 1.2)
 		&"lightning_bolt":
 			var hits := 1
@@ -276,11 +297,11 @@ func _execute_ability(a: AbilityData, target: EnemyBase) -> void:
 			_waterspout(a, target)
 		&"fog_bank":
 			player.auras.apply(&"fog_bank", a.buff_duration, lt.fog_bank_speed)
-			Fx.burst(player.get_parent(), player.center(), Color(0.8, 0.85, 0.9), 3.0, 1.0)
+			_self_burst(player.center(),Color(0.8,0.85,0.9),3.0,1.0)
 			Game.log_text("Fog Bank: enemies lose track of you.")
 		&"thunderbird_form":
 			player.auras.apply(&"thunderbird_form", a.buff_duration)
-			Fx.burst(player.get_parent(), player.center() + Vector3(0, 1.5, 0), Fx.LIGHTNING_COLOR, 3.5, 0.7)
+			_self_burst(player.center()+Vector3(0,1.5,0),Fx.LIGHTNING_COLOR,3.5,0.7)
 			Game.announce("Thunderbird Form! Cast on the move; lightning swears free Sparks.", Fx.LIGHTNING_COLOR)
 		&"downpour":
 			_downpour(a)
@@ -305,11 +326,11 @@ func _execute_ability(a: AbilityData, target: EnemyBase) -> void:
 			_hanging_storm(a, target)
 		&"maelstrom":
 			player.auras.apply(&"maelstrom", a.buff_duration)
-			Fx.burst(player.get_parent(), player.center(), Fx.LIGHTNING_COLOR, 3.0, 0.6)
+			_self_burst(player.center(),Fx.LIGHTNING_COLOR,3.0,0.6)
 			Game.announce("Maelstrom! Lightning arcs to every Soaked enemy next to your target.", Fx.LIGHTNING_COLOR)
 		&"thunderclap":
 			_hit(target, a.damage, &"lightning", a)
-			Fx.lightning(player.get_parent(), player.hand_position(), target.center())
+			_cast_ray(target.center(),Fx.LIGHTNING_COLOR,0.09)
 			if not interrupt_target(target) and target.is_casting():
 				error.emit("That cast can't be interrupted")
 			if not target.is_boss:
@@ -319,10 +340,10 @@ func _execute_ability(a: AbilityData, target: EnemyBase) -> void:
 		&"tide_barrier":
 			var shield := player.max_health * a.absorb_fraction * (1.0 + player.lone_path_heal_bonus())
 			player.auras.apply(&"tide_barrier", a.buff_duration, shield)
-			Fx.burst(player.get_parent(), player.center(), Fx.WATER_COLOR, 1.4, 0.5)
+			_self_burst(player.center(),Fx.WATER_COLOR,1.4,0.5)
 		&"rain_ward":
 			player.auras.apply(&"rain_ward", a.buff_duration)
-			Fx.burst(player.get_parent(), player.center() + Vector3(0, 2, 0), Fx.WATER_COLOR, 2.0, 0.8)
+			_self_burst(player.center()+Vector3(0,2,0),Fx.WATER_COLOR,2.0,0.8)
 	# Thunderbird Form: each lightning ability also carves a free Spark.
 	if a.school == &"lightning" and not a.is_spender() and player.auras.has(&"thunderbird_form"):
 		slate.carve(&"spark")
@@ -368,7 +389,14 @@ func lightning_hit(primary: EnemyBase, base: float, max_jumps: int, a: AbilityDa
 	var last := from
 	for i in order:
 		var e := enemies[i]
-		Fx.lightning(player.get_parent(), last, e.center())
+		if last==from and a.id in [&"static_arc",&"thunder_fist"]:
+			_cast_ray(e.center(),Fx.LIGHTNING_COLOR,0.09)
+		elif last == from and a.id == &"lightning_bolt" and _eye_cast():
+			# Keep the world socket on peers. Only the local eye sees the close arc.
+			Net.mirror_fx(&"lightning", [last, e.center(), Fx.LIGHTNING_COLOR, 0.09])
+			player.eye_weapon.discharge(e.center())
+		else:
+			Fx.lightning(player.get_parent(), last, e.center())
 		deal_damage(e, base, &"lightning", a, ability_name)
 		if _eye_of_storm and not e.is_dead:
 			deal_damage(e, base, &"lightning", a, "Eye of the storm")
@@ -554,7 +582,7 @@ func _ball_lightning(a: AbilityData, target: EnemyBase) -> void:
 
 ## Brine Lance: hit, strip one buff from a data list, Soak.
 func _brine_lance(a: AbilityData, target: EnemyBase) -> void:
-	Fx.lightning(player.get_parent(), player.hand_position(), target.center(), Fx.WATER_COLOR, 0.2)
+	_cast_ray(target.center(),Fx.WATER_COLOR,0.2)
 	_hit(target, a.damage, &"water", a)
 	for id in lt.brine_strip_auras:
 		if target.auras.has(id):
@@ -686,8 +714,12 @@ func _skyspear(a: AbilityData) -> void:
 		Fx.wave(parent, from, dir, minf(reach, a.max_range * 0.6), a.radius + 0.6, sp.tidal_bore_seconds)
 		Fx.sound(parent, "wave", from)
 	else:
-		Fx.hurl(parent, &"spear", player.hand_position(), end + Vector3(0, 1.2, 0), Fx.LIGHTNING_COLOR, 0.22, 1.6)
-		Fx.lightning(parent, player.hand_position(), end + Vector3(0, 1.2, 0), Fx.LIGHTNING_COLOR, 0.2)
+		var tip := end+Vector3(0,1.2,0)
+		if _eye_cast():
+			Net.mirror_fx(&"hurl",[&"spear",player.hand_position(),tip,Fx.LIGHTNING_COLOR,0.22,1.6])
+		else:
+			Fx.hurl(parent,&"spear",player.hand_position(),tip,Fx.LIGHTNING_COLOR,0.22,1.6)
+		_cast_ray(tip,Fx.LIGHTNING_COLOR,0.2)
 		Fx.flash(parent, player.center() + dir * 2.0, Fx.LIGHTNING_COLOR, 6.0, 10.0)
 		Fx.sound(parent, "thunder", from, -4.0)
 	for e in hit:

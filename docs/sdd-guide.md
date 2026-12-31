@@ -1,5 +1,7 @@
 > Copied from the Claude Doc https://claude.ai/artifact/FMvxhXim6eb35UDY6TjFvG on 2026-12-16. From now on this file in the repo is the source of truth: change it here (or in a pull request) and code follows it.
 
+> Historical reference. Use the [current direction](decisions.md) for combat, roster and workflow. Older examples do not impose party roles or stop work after one task.
+
 # Spec Driven Development for our MMO: a beginner's guide
 
 Dec 15, 2026 · Gabriel Sigman

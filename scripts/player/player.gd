@@ -67,7 +67,8 @@ var _left_travel: float = 0.0
 ## True while the player's own keys, stick or mouse run are moving the character.
 var _steering_feet: bool = false
 var framing := CameraFraming.new(load("res://data/tuning/camera_tuning.tres") as CameraTuning)
-var action_camera: bool = false
+var action_camera: bool = true
+var basic := preload("res://scripts/combat/basic_attack.gd").new()
 ## Game.time until which an aimed ability keeps the action camera on.
 var _aim_camera_until: float = 0.0
 var _aim_camera_was_on: bool = false
@@ -75,6 +76,13 @@ var _aim_camera_was_on: bool = false
 var pivot: Node3D
 var spring: SpringArm3D
 var camera: Camera3D
+var first_person := false
+var _orbit_near := 0.05
+const EYE_HEIGHT := 1.65
+const EYE_PITCH := 1.43
+const EyeWeapon := preload("res://scripts/player/eye_weapon.gd")
+var eye_weapon: EyeWeapon
+var gait := preload("res://scripts/player/eye_gait.gd").new()
 var combat: ClassCombat
 var targeting: TargetSelector
 var _gravity: float = 20.0
@@ -101,6 +109,10 @@ var _carry_mat: StandardMaterial3D
 
 
 func _ready() -> void:
+	if Settings.first_person:
+		camera_pitch = 0.0
+	# Hold descending ramps and shallow treads. Godot releases snap on ascent.
+	floor_snap_length = 0.22
 	add_to_group(&"player")
 	# Every party member, local or not, is in "party" (group roles spec: threat, party buffs).
 	add_to_group(&"party")
@@ -130,6 +142,8 @@ func _ready() -> void:
 	_apply_gear()
 	health = max_health
 	Game.gear_changed.connect(_apply_gear)
+	Settings.menu_opened.connect(_cancel_primary)
+	_update_mouse_mode.call_deferred()
 
 
 ## Colours, body and wardrobe for the model. A friend's copy (RemotePlayer) uses their look, not yours.
@@ -240,52 +254,56 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"interact"):
 		if nearby_interactable != null and is_instance_valid(nearby_interactable) and not is_dead:
 			nearby_interactable.use(self)
+	elif event.is_action_pressed(&"toggle_perspective"):
+		if not _keys_are_taken() and not GameWindow.open_count and not Settings.is_menu_open() and camera.current:
+			Settings.first_person = not Settings.first_person
+			Game.announce("First person" if Settings.first_person else "Third person", Color(0.7, 0.9, 1.0))
 	elif event.is_action_pressed(&"toggle_action_camera"):
+		basic.stop()
 		action_camera = not action_camera
 		if action_camera:
 			_face_camera()
 			framing.settling_pitch = Settings.data.cinematic_action_camera
 		_update_mouse_mode()
-		Game.announce("Action camera " + ("on: the mouse steers, aim with the reticle" if action_camera else "off"), Color(0.7, 0.9, 1.0))
+		Game.announce("Aim with the crosshair. Hold left click to attack." if action_camera else "Cursor free. Press V to steer and attack.", Color(0.7, 0.9, 1.0))
 	elif event.is_action_pressed(&"clear_target"):
-		if action_camera:
-			action_camera = false
-			_update_mouse_mode()
-		elif targeting.current_target != null:
-			targeting.clear_target()
-		else:
-			# Nothing left to clear: Esc opens the settings menu (settings spec S1).
-			Settings.open_menu()
+		basic.stop()
+		Settings.open_menu()
 
 
 ## True while the action camera uses its cinematic framing (action camera spec AC1, AC2).
 func cinematic() -> bool:
-	return action_camera and Settings.data.cinematic_action_camera
+	return not first_person and action_camera and Settings.data.cinematic_action_camera
 
 
 func _zoom_by(metres: float) -> void:
+	if first_person:
+		return
 	if cinematic():
 		framing.zoom_by(metres)
 	else:
 		zoom = clampf(zoom + metres, 2.5, 20.0)
 
 
+func _cancel_primary() -> void:
+	basic.stop()
+	left_mouse_held = false
+	free_looking = false
+	mouselook = false
+
+
 func _left_button(mb: InputEventMouseButton) -> void:
 	left_mouse_held = mb.pressed
+	if not mb.pressed:
+		basic.stop(false) # Finish an already committed practice swing.
+	elif action_camera and GameWindow.open_count == 0 and not Settings.is_menu_open() and can_act():
+		basic.held = true
 	if not mb.pressed:
 		free_looking = false
 		_update_mouse_mode()
 		return
 	_left_press_at = mb.position
 	_left_travel = 0.0
-	if mouselook:
-		# With the right button held, left means "run": it must not change your target (S22).
-		return
-	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		targeting.target_reticle()
-	else:
-		targeting.click_target(mb.position)
-
 
 func _pointer_hidden_by_free_look() -> bool:
 	return free_looking and _left_travel >= Settings.tuning.free_look_drag_pixels
@@ -309,7 +327,7 @@ func _pitch_by_mouse(mm: InputEventMouseMotion) -> void:
 	if absf(mm.relative.y) > 1.0:
 		framing.settling_pitch = false
 	var y_sign := -1.0 if Settings.data.invert_mouse_y else 1.0
-	camera_pitch = clampf(camera_pitch - mm.relative.y * Settings.mouse_turn_per_pixel() * y_sign, -1.3, 0.6)
+	_pitch_by(-mm.relative.y * Settings.mouse_turn_per_pixel() * y_sign)
 
 
 ## Turns the character to where the camera looks, without moving the view (S30).
@@ -334,7 +352,8 @@ func _settle_free_look(delta: float, aiming: bool) -> void:
 
 func _notification(what: int) -> void:
 	# Alt-tabbing away swallows the button release, so let go of the mouse here (S23).
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready() and (mouselook or left_mouse_held):
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready() and (mouselook or left_mouse_held or basic.held):
+		basic.stop()
 		mouselook = false
 		left_mouse_held = false
 		_update_mouse_mode()
@@ -355,11 +374,11 @@ func _free_swallowed_pointer() -> void:
 		_update_mouse_mode()
 
 
-## True while both mouse buttons are held: run forward, steering with the mouse (S21).
+## Two-button travel belongs to free-cursor mode. Steering mode reserves left for attacks.
 func mouse_running() -> bool:
 	_free_swallowed_pointer()
 	_drop_released_buttons()
-	return mouselook and left_mouse_held
+	return not action_camera and mouselook and left_mouse_held
 
 
 ## Which way the player wants to go, from keys, stick and mouse together: x is right, y is back.
@@ -388,6 +407,10 @@ static func combine_move(keys: Vector2, run_forward: bool) -> Vector2:
 
 
 func _update_mouse_mode() -> void:
+	if GameWindow.open_count > 0 or Settings.is_menu_open():
+		basic.stop()
+		MousePointer.show(get_viewport())
+		return
 	_drop_released_buttons()
 	var wants := mouselook or _pointer_hidden_by_free_look() or ((action_camera or aim_camera_active()) and GameWindow.open_count == 0)
 	if wants:
@@ -561,6 +584,7 @@ func _process(delta: float) -> void:
 	_controller_look(delta)
 	_settle_free_look(delta, aim_on)
 	_place_camera(delta)
+	basic.tick(self)
 	_party_check -= delta
 	if _party_check <= 0.0:
 		_party_check = 0.5
@@ -658,12 +682,29 @@ func _refresh_party_buffs() -> void:
 
 ## Puts the camera where the framing wants it: normal view or cinematic action camera (AC1 to AC5).
 func _place_camera(delta: float) -> void:
+	if Settings.first_person != first_person and camera.current:
+		_set_perspective(Settings.first_person)
+	if first_person:
+		pivot.global_position = global_position + Vector3.UP * EYE_HEIGHT
+		pivot.rotation = Vector3(camera_pitch, camera_yaw + look_offset, 0.0)
+		camera.fov = Settings.eye_fov
+		model.visible = not camera.current
+		if eye_weapon == null or eye_weapon.actor != model:
+			if eye_weapon:
+				eye_weapon.queue_free()
+			var held := EyeWeapon.new()
+			camera.add_child(held)
+			held.setup(model)
+			eye_weapon = held
+		eye_weapon.visible = camera.current and not is_dead
+		gait.update(self,delta)
+		return
 	framing.update(delta, cinematic())
 	if framing.settling_pitch:
 		camera_pitch = framing.pitch_toward_rest(camera_pitch, delta)
 	camera.fov = framing.fov(Settings.data.fov)
 	camera.rotation.x = framing.tilt()
-	pivot.global_position = framing.follow(pivot.global_position, global_position + Vector3(0, framing.pivot_height(), 0), delta)
+	pivot.global_position = framing.follow(pivot.global_position, global_position + Vector3(0, framing.pivot_height(), 0), delta, not is_on_floor())
 	pivot.rotation = Vector3(camera_pitch, camera_yaw + look_offset, 0.0)
 	spring.spring_length = lerpf(spring.spring_length, framing.cine_zoom if cinematic() else zoom, 10.0 * delta)
 	camera.position.x = _clear_shoulder(framing.shoulder())
@@ -691,7 +732,34 @@ func _controller_look(delta: float) -> void:
 	var rate := Settings.pad_turn_per_second() * delta
 	var y_sign := -1.0 if Settings.data.invert_pad_y else 1.0
 	camera_yaw -= look.x * rate
-	camera_pitch = clampf(camera_pitch - look.y * rate * y_sign, -1.3, 0.6)
+	_pitch_by(-look.y * rate * y_sign)
+
+
+func _pitch_by(amount: float) -> void:
+	camera_pitch = clampf(camera_pitch + amount, -EYE_PITCH if first_person else -1.3, EYE_PITCH if first_person else 0.6)
+
+
+func _set_perspective(eyes: bool) -> void:
+	gait.reset(self)
+	first_person = eyes
+	_face_camera()
+	framing.settling_pitch = false
+	camera.reparent(pivot if eyes else spring, false)
+	camera.make_current()
+	camera.transform = Transform3D.IDENTITY
+	camera.h_offset = 0.0
+	camera.v_offset = 0.0
+	if eyes:
+		_orbit_near = camera.near
+		camera.near = 0.012 # Keep the near edge of the raised gauntlet intact.
+	else:
+		camera.near = _orbit_near
+		camera_pitch = clampf(camera_pitch, -1.3, 0.6)
+		camera.position.z = spring.get_hit_length()
+		model.show()
+		if eye_weapon:
+			eye_weapon.hide()
+		pivot.global_position = global_position + Vector3.UP * framing.pivot_height()
 
 
 func gear_power() -> float:
@@ -887,6 +955,7 @@ func revive(fraction: float) -> void:
 func die(source_name: String) -> void:
 	if is_dead:
 		return
+	_cancel_primary()
 	is_dead = true
 	Game.announce("You were slain by %s." % source_name, Color(1.0, 0.3, 0.3))
 	if combat:

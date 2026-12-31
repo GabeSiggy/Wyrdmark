@@ -69,7 +69,7 @@ func go() -> void:
 		check(await wait_until(func() -> bool: return _run().gates.values().all(func(g: RouteGate) -> bool: return g.is_open), 15.0), "D43 the gates the host opened are open here too")
 	print("[%s] %d failed" % [_role, _failures])
 	await wait(0.5)
-	Net.leave(false)
+	await Net.leave_party(false)
 	get_tree().quit(1 if _failures > 0 else 0)
 
 

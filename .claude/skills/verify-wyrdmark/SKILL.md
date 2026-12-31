@@ -1,6 +1,6 @@
 ---
 name: verify-wyrdmark
-description: How to prove a Wyrdmark change works by running the real game without a window, with self-playing tests and screenshots. Use after any change to scripts, data or scenes, and before opening a pull request.
+description: How to prove a Wyrdmark change works by running the real game without a window, with self-playing tests and screenshots. Use after any change to scripts, data or scenes, and to evaluate candidate builds.
 ---
 
 # Verify Wyrdmark
@@ -17,7 +17,14 @@ bash tests/check.sh dungeon hub   # only these self-playing tests
 bash tests/check.sh               # everything, 15 to 20 minutes
 ```
 
-Run the tests for what you changed while you work, and everything once before the pull request. If some fail, run only those again after each fix. Full logs are in `/tmp/wyrdmark_checks/`.
+Run relevant checks during development. Open drafts with pending checks clearly labelled. Run the full suite on the candidate before merge, locally or through GitHub Checks. Retest affected cases after fixes. Keep exact SHAs, commands, environment, first failures and logs. Use separate LOGS paths and reduce JOBS under memory pressure.
+
+Check test names against the current branch's `tests/check.sh`. Some runners silently skip unknown names. Look for each actual result. When a name is absent inspect the feature branch, use its documented direct command or mark coverage missing. Never treat an empty selection as proof.
+
+- For the gallery check lockkeeper, lockkeeper-reverse, lockkeeper-live, salt-senan and salt-senan-three. Include keeper-lab, keeper-counter and coop-keeper where present. Compare the same seed and range in both views.
+- For Forge use forge-combat and, where present, forge-dressings in isolated profiles. Check selection, transforms, protection, undo and draft round trips. Keep real drafts untouched.
+- Inspect relevant class data and tests for every affected class, including captain, binder and tidebound. Exercise first-person cover and third-person compatibility. For multiplayer distinguish solo, local host/client and actual Steam.
+- For [tool trials](../../../docs/tool-reuse.md), record the baseline and measured alternative. Use normal-speed Forward+ footage for visual review. A headless simulation, software render or Blender preview does not establish gameplay frame rate.
 
 | You changed | Run |
 | --- | --- |
@@ -41,7 +48,7 @@ Run the tests for what you changed while you work, and everything once before th
 
 ## Look at it
 
-Tests can't judge looks. To take pictures of a place (the camera spots are in `tests/scenery_shots.json`; add `--tells` to draw test warnings on the floor):
+The OpenGL examples below are fallback checks. Label the renderer. Inspect the intended view and lighting in Forward+ before approving visual parity. To take pictures of a place (the camera spots are in `tests/scenery_shots.json`; add `--tells` to draw test warnings on the floor):
 
 ```
 xvfb-run -a godot --path . --rendering-driver opengl3 res://scenes/runewick.tscn -- --autotest=scenery --out=/tmp/pics
@@ -57,5 +64,5 @@ xvfb-run -a godot --path . --rendering-driver opengl3 res://scenes/saltgrave_bar
 
 - Unit test: add a `test_...` function to `tests/unit_tests.gd`. It is found by its name.
 - Self-playing test: add `tests/autotest_<name>.gd` and one line to the list in `tests/check.sh`. End with `get_tree().quit(1 if _failures > 0 else 0)`.
-- Break the feature on purpose once and see the test fail.
+- Use a known failing case or isolated negative control to show that the test can fail.
 - Packs and loot are random. Clear anything random out of the way of what you check.

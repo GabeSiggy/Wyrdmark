@@ -516,10 +516,9 @@ func help_bbcode() -> String:
 	var t := "[color=#ffd770][b]CONTROLS[/b][/color]   [color=#8a93a6]%s hides this[/color]\n" % k.call(&"toggle_help")
 	t += _help_table([
 		["WASD", "Move"], ["Space", "Jump"],
-		["RMB", "Turn"], ["Both mouse", "Run"],
-		["Wheel", "Zoom"], [k.call(&"toggle_target_mode"), "Crosshair"],
-		[k.call(&"tab_target"), "Target"], ["LMB", "Lock, look"],
-		[k.call(&"toggle_action_camera"), "Aim cam"], ["Esc", "Menu"],
+		["Mouse", "Aim"], ["LMB", "Hold to attack"],
+		["Wheel", "Zoom"], [k.call(&"toggle_action_camera"), "Free cursor"],
+		["Esc", "Menu"], [k.call(&"toggle_perspective"), "Change view"],
 		[k.call(&"interact"), "Interact"], [k.call(&"rest"), "Rest"],
 	])
 	t += "\n[color=#ffd770][b]WINDOWS[/b][/color]\n"
@@ -874,6 +873,12 @@ func _update_party() -> void:
 		var nm := r["name"] as Label
 		nm.text = String(m.get(&"display_name")) if m.get(&"display_name") != null else Game.class_title(cid)
 		nm.add_theme_color_override("font_color", Game.class_look(cid)["ui"])
+		if m is RemotePlayer and cid == &"wreck_captain" and m.crew >= 0:
+			nm.text = ("EXPOSED " if m.crew == 0 else "Crew %d " % m.crew) + nm.text
+			if m.crew == 0:
+				nm.add_theme_color_override("font_color", Color("ffa279"))
+		if combat is GriefBinderCombat and (combat as GriefBinderCombat).linked(m):
+			nm.text = "◆ " + nm.text
 		var hp: float = m.get(&"health")
 		var mhp: float = maxf(m.get(&"max_health"), 1.0)
 		(r["bar"] as ProgressBar).value = hp / mhp
@@ -969,6 +974,22 @@ func _update_slate() -> void:
 		for box in _slate_boxes:
 			box.visible = false
 		_slate_hint.visible = false
+		return
+	if combat is GriefBinderCombat:
+		var grief := combat.resource_value()
+		for i in _slate_boxes.size():
+			var plate := _slate_boxes[i].get_theme_stylebox("panel") as StyleBoxFlat
+			plate.bg_color = Color("773d88") if i < grief else Color("2b1831")
+			_slate_letters[i].text = "◆" if i < grief else "–"
+		_slate_hint.text = combat.extra_resource_text()
+		return
+	if combat is WreckCaptainCombat:
+		var captain := combat as WreckCaptainCombat
+		for i in _slate_boxes.size():
+			var plate := _slate_boxes[i].get_theme_stylebox("panel") as StyleBoxFlat
+			plate.bg_color = Color("176057") if i < captain.crew else Color("351b1a")
+			_slate_letters[i].text = "◆" if i < captain.crew else "–"
+		_slate_hint.text = "EXPOSED" if captain.crew == 0 else ("ALL HANDS" if captain.armed else "CREW")
 		return
 	var runes := combat.slate.runes
 	for i in RuneSlate.SIZE:

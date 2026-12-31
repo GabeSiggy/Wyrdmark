@@ -1,8 +1,18 @@
 # Instructions for ChatGPT (Codex) and other AI helpers
 
-**New here? Read [`docs/handover/README.md`](docs/handover/README.md) first:** where the project stands, what is open and what comes next. Then read `CLAUDE.md`. Its rules count for every helper, whatever its name. The one exception: art is made for a gaming PC, so the "weak laptop" rule doesn't limit models.
+Read [handover](docs/handover/README.md), [project guidance](CLAUDE.md) and [current decisions](docs/decisions.md). The owner's latest explicit direction supersedes conflicting older project guidance. Keep unrelated decisions and preserve work by others. Update the affected rule at its source.
 
-**Your job: the whole project.** Graphics, models, UI and effects as before, and now also code, rules, combat, co-op, saves, specs and tests. The owner decided on Dec 27, 2026 to move from Claude to ChatGPT full time. Where an older page says "Claude's turn" or "ask Claude", it is now your turn. When a choice changes the game, ask the owner.
+**Current direction.** First-person class action for solo and groups. Preserve the playable comparison and third-person option. Keep building and testing related work within the assignment. Separate reversible experiments from changes to defaults. Ask about consequential unresolved choices, especially incompatible saves, public releases or changing the game direction.
+
+## Shared development handoffs (required)
+
+GitHub is the shared memory for all helpers, even when they run in different accounts or on different machines. Follow [the handoff protocol](docs/handover/protocol.md) at the start and throughout every task.
+
+- On arrival, check the current remote `main`, open and recently closed pull requests, and the latest checkpoint on the relevant feature branch. Read the task's spec and decisions before editing. Do not rely on this checkout's age or the previous chat's memory.
+- Start new sandbox work in a separate worktree from the fetched `chatgpt/sandbox`. Use a compatible feature head for a dependent change and record its exact SHA. Check the assigned target and any active writer before resuming. Do not silently retarget existing PRs.
+- Use one checkpoint per topic: `docs/handover/active/<topic>.md`, from the [template](docs/handover/active/TEMPLATE.md). Push it with the first meaningful checkpoint, after each completed spec task or meaningful verified milestone, before long builds/tests, and before pausing or transferring. Link it in the draft PR. Record incomplete work and actual test results; never mark guesses or unrun tests as done.
+- Never push to `main`, force-push, overwrite uncommitted changes, or merge without the owner. Keep secrets, personal chat logs, real saves and private/local drafts out of the public repo. If prior local work cannot be checked, say so; do not invent or overwrite it.
+- The [recovery snapshot](docs/handover/active/recovered-2026-12-28.md) records the initial cross-account handoff; refresh from GitHub rather than treating that dated snapshot as current.
 
 ## The look, in short
 
@@ -13,17 +23,17 @@
 - Letters are **vow marks** (`specs/hollow-courts/vow-marks.png`) or Ogham. Take the shapes from `specs/hollow-courts/vow-marks.json`. Never add real runes. Some are used as hate symbols.
 - **Design notes: `art/design-notes/README.md`.** The mood of the game, and for every character and weapon: the idea, the feel, what to keep and what is unfinished, with pictures. Read the note of a design before you change it.
 - Semi-realistic people and materials, at the level of a high-end indie game. Pretty things have something wrong with them. Nothing cute, plastic or doll-like.
-- Every character must be told apart by its outline from 8 metres away, the normal camera distance.
+- Check silhouettes at 8 m and from the actual first-person camera at melee range. Verify action and recovery even when a weapon, ally or railing obscures the body.
 - The owner likes the skies, the layouts, the class outlines and the Stormcaller's robe. Keep them.
 
 ## Who may change what
 
-**Where things are.** The left column was written when Claude still did the code, so ignore "Start once" and "handed over" notes.
+Use this table as a file map. Follow current ownership in the assignment or active handoff. Historical staffing and scheduling notes are not prerequisites.
 
 | What | Where |
 | --- | --- |
 | Concept pictures, paint-overs and reviews | `art/<topic>/`, answers to review requests in `art/feedback/` |
-| Graphic design, concept art and styling for every new place, starting with Hawmoor. Claude's requests are in `art/requests/`: take the first one that isn't done | `art/<topic>/`, new props and textures in `assets/` |
+| Graphic design, concept art and styling for new places. Historical requests live in `art/requests/` | `art/<topic>/`, new props and textures in `assets/` |
 | New props, characters, textures and materials, under new file names | `assets/` and `tools/blender/` |
 | Rebuilding the three old Saltgrave bosses, which still look Norse | `assets/models/{brannoc,morrigh,hrafnkel}.glb` and their scripts in `tools/blender/` |
 | The 12 Wispmire creatures (finished by Claude, handed over Dec 26). Review them first, then improve | `assets/models/wispmire/`, `tools/blender/wispmire*.py` |
@@ -32,7 +42,7 @@
 | Muirne, Cathal and Goban, the townsfolk (handed over Dec 26). Review them first, then improve | `assets/models/npcs/`, `npc*.py`, `bodies/npc_*`, `scripts/models/npc_model.gd` |
 | What every model shares. A change here changes them all, so photograph one of each kind before and after | `assets/real/`, `assets/pbr/`, `scripts/models/real_surfaces.gd`, `kit.py`, `figure.py`, `flesh.py`, `anatomy.py` |
 | Rebuilding Saltgrave's old-style enemies: the Ebbwalker Raider, the raid captain and the small creatures | `ebbwalker_raider.glb`, `ebbwalker_raider.py`, `scripts/models/trash_model.gd` |
-| Menus, bars and other screens: how they look, not what they do. **Start once [pull request 37](https://github.com/GabeSiggy/Wyrdmark/pull/37) is in `main`, from `main`**: it changes the words in many of these files | `scripts/ui/`, `data/ui/` |
+| Menus, bars and screens | `scripts/ui/`, `data/ui/` |
 | Ability icons: one square PNG per ability, named after its id, such as `lightning_bolt.png`. The rules are in `specs/ability-screen/spec.md` (U23, U24). Every `.jpg` there is Claude's stand-in: add your `.png` and delete the `.jpg` with the same name | `assets/ui/abilities/` |
 | Visual effects of abilities: how they look, not what they hit | `scripts/core/fx.gd`, `scripts/combat/zone_look.gd` |
 
@@ -48,17 +58,17 @@ A new model doesn't appear in the game by itself. Some places load a finished fi
 
 ## Your list of work
 
-1. Get the newest `main`. Then look at the open pull requests.
-2. What comes next is in `docs/handover/README.md`. The full art list is in `art/requests/README.md`, in order.
+1. Fetch the assigned base and inspect live topic heads and PRs. Check the [reuse guide](docs/tool-reuse.md) and use relevant available skills and repos before rebuilding anything.
+2. Follow the active assignment and its dependencies. Use the backlog for unassigned work.
 3. Read `art/proposals/picks.md`: what the owner has picked. To let them choose between looks, show pictures of each option and say which one you would take.
 4. Finish with a few lines for the owner: what you did, the pull request, and anything they have to pick.
 5. Keep `docs/handover/README.md` and `docs/decisions.md` up to date, so the next helper can start from them too.
 
 ## How to hand work back
 
-1. Start from the newest `main`. GitHub may show another branch first, so always name `main`.
-2. Make a branch called `chatgpt/<topic>`. One topic per branch.
-3. Push it and open a pull request into `main`. A written review needs no pull request. Never push to `main` or to a `claude/` branch. Never merge. The owner decides.
+1. Use the shared handoff protocol and the assigned base above.
+2. Make or resume a branch called `chatgpt/<topic>`. One topic per branch. Keep the per-topic checkpoint on that branch.
+3. Publish the topic and open a draft against `chatgpt/sandbox` unless the owner specifies a different target. Call out dependencies, failing checks and missing evidence. Never merge or update shared branches without explicit approval.
 4. In the pull request, say in plain words what changed and why. Add before and after pictures of any model.
 
 ## Rules for files
@@ -91,4 +101,4 @@ godot --path . res://tests/empty_room.tscn -- --autotest=studio --model=folk/bar
 
 Other names for `--model`: `npcs/goban`, `ogham_seer`, `brannoc`.
 
-If you touched anything outside `art/`, run `bash tests/check.sh` before the pull request (on Windows, in Git Bash). If you can't run it, say so in the pull request.
+Run targeted checks during development. A draft can start CI and renders. Require the full suite before merge as described in [verification](.claude/skills/verify-wyrdmark/SKILL.md).

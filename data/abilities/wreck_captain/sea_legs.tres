@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AbilityData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"sea_legs"
+color = Color(0.22, 0.86, 0.78, 1)
+display_name = "Sea Legs"
+tooltip = "Each ready sailor reduces incoming damage by 8%."
+key_label = "-"
+slot_kind = "passive"
+targeting = 2
+school = "physical"
+is_builder_or_filler = false
+snaps_action_camera = false

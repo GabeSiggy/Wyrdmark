@@ -51,7 +51,34 @@ func _ready() -> void:
 ## D59: stand in the drains right under packs in the streets, close enough for their old senses.
 ## Nobody on another floor may join in.
 func _floors() -> void:
+	# A running player can clear a gap that drops someone who pauses at the door.
+	var space := level.get_world_3d().direct_space_state
+	var door := (level.rooms[&"senan"] as SenanRoom)
+	var edge := door.to_global(Vector3(0, 0, door.size.y * 0.5))
+	for lane: float in [-3.0, -1.5, 0.0, 1.5, 3.0]:
+		var missing := 0
+		for i in 40:
+			var at := edge + Vector3(-1.375 + i * 0.05, 0, lane)
+			var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.15, at - Vector3.UP * 0.15, EnemyBase.LAYER_WORLD)
+			if space.intersect_ray(ray).is_empty():
+				missing += 1
+		_check(missing == 0, "Great Sluice lane %.1f m: %d missing floor samples" % [lane, missing])
+
 	var start := me.global_position
+	# Use the player's normal collision and gravity, including a stop on the seam.
+	me.global_position = edge + Vector3(-1.5, 0.05, 0)
+	await _wait(0.25)
+	for offset: float in [-0.45, 0.6, -0.45, -1.5]:
+		var target := edge + Vector3.RIGHT * offset
+		me.drift_toward(target, 0.65, 0.02, 2.0)
+		var supported := true
+		for frame in Engine.physics_ticks_per_second * 2:
+			await get_tree().physics_frame
+			if absf(me.global_position.y - edge.y) > 0.12 or not me.is_on_floor():
+				supported = false
+		me.stop_drift()
+		_check(supported and me.global_position.distance_to(target) < 0.08, "slow crossing and stop at %.2f m (at %s, target %s)" % [offset, me.global_position, target])
+	me.global_position = start
 	var map := WalkMap.of(level).get_navigation_map()
 	var spots: Dictionary[Pack, Vector3] = {}
 	for p: Pack in get_tree().get_nodes_in_group(&"packs"):

@@ -1,0 +1,4 @@
+[application]
+config/name="WyrdmarkWorkshop"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="WyrdmarkWorkshop"

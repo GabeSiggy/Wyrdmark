@@ -1,0 +1,7 @@
+# SC • ACTIVE • Knight city recording
+
+Gabe asked for a first-person solo Knight run after the combined combat lab. [Recording instructions](../../../specs/lockkeeper/knight-city.md). This is a recording branch on chatgpt/combat-lab-integration at 3e9c9f1e53757268758eb3d2c528bc526318bd1a. Target chatgpt/sandbox for draft review only. Keep the trial distinct from the existing campaign.
+
+The first automated unprotected test on Godot 4.8 died in the cove on driving tick 3097 at (-1.23, -6, 126.41), level seed 745430983. The last selected enemy was an Ebbwalker Wrecker. No kill attribution recorded. With protection a repeated block occurred at the drain entrance. In scenes/salt_court.tscn walk east from the long drain toward the Great Sluice door (168.4, -23.3, -21). With forward input held and yaw -1.48 the Knight stopped at (153.53, -14.03, -19.67), velocity zero. On seed 1678892144 the route also stopped at (34.22, -6.50, -43.72) heading toward the Bells, yaw 2.03. These are bot route reproductions. Check manually before changing collision. The player and route owner should review. No threshold, route harness, room or gameplay edits.
+
+A staged Corran-only check got past his first raised stone by steering to its right and defeated him using damage protection and 5x damage. The seven-fight pass using those assists and --tour-rescue is running. Use the log's actual level seed. Do not count the RNG seed in the driver as a fixed world. No Steam or hardware performance test. Capture review pending.
