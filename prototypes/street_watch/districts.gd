@@ -15,10 +15,10 @@ static func inward(p: Vector3) -> Vector3:
 	return Vector3.RIGHT if p.y==0 else Vector3.FORWARD * signf(p.z)
 
 
-static func build(kit: LayoutKit, seals: Array) -> void:
+static func build(kit: LayoutKit, seals: Array, weather) -> void:
 	for p: Vector3 in REFUGES:
 		var centre := Vector3(p.x,-14,p.z)
-		_alley(kit,centre,p.y,5.,11.,-1)
+		_alley(weather,kit,centre,p.y,5.,11.,-1)
 		# Turn behind the shutter. A straight tunnel leaves the player in sight.
 		var along := Vector3.BACK.rotated(Vector3.UP,deg_to_rad(p.y))
 		for side: float in [-1.,1.]:
@@ -35,16 +35,16 @@ static func build(kit: LayoutKit, seals: Array) -> void:
 			kit.s.box(Vector3(1.5,.18,.51),Vector3.UP*1.85,Color("7ee6cd"))
 			kit.s.end()
 	# Narrow the approach to the market and the open northern cloth walk.
-	_alley(kit,Vector3(-91,-14,29),-45.,5.8,10.,0)
-	_alley(kit,Vector3(42,-14,-98),90.,5.6,15.,2)
+	_alley(weather,kit,Vector3(-91,-14,29),-45.,5.8,10.,0)
+	_alley(weather,kit,Vector3(42,-14,-98),90.,5.6,15.,2)
 	for i in 3:
-		_alley(kit,seals[i],0. if i==0 else 90.,6.9,13.,i)
+		_alley(weather,kit,seals[i],0. if i==0 else 90.,6.9,13.,i)
 	# Existing tenements already enclose this cut. Only dress the span overhead.
 	for z in [-77.,-86.,-95.]:
-		_span(kit.s,Vector3(-70,-14,z),0.,6.2,1,false)
+		_span(weather,kit.s,Vector3(-70,-14,z),0.,6.2,1,false)
 
 
-static func _alley(kit: LayoutKit, at: Vector3, yaw: float, width: float, length: float, district: int) -> void:
+static func _alley(weather,kit: LayoutKit, at: Vector3, yaw: float, width: float, length: float, district: int) -> void:
 	var s := kit.s
 	var basis := Basis(Vector3.UP,deg_to_rad(yaw))
 	var half := length*.5
@@ -75,6 +75,10 @@ static func _alley(kit: LayoutKit, at: Vector3, yaw: float, width: float, length
 				_stall(s,district,j,side)
 			s.end()
 		# A striped, sloping canopy overhangs the lane above head height.
+		if district>=0:
+			for k in 5:
+				var lip := foot - basis.x*side*1.77 + basis.z*((k-2)*length*.185)
+				weather.gutter(lip + Vector3.UP*3.08)
 		var strips := ceili(length/.72)
 		for j in strips:
 			var z := (j+.5)*length/strips-half
@@ -83,9 +87,9 @@ static func _alley(kit: LayoutKit, at: Vector3, yaw: float, width: float, length
 			s.box(Vector3(.08,.30+.07*(j%3),length/strips),Vector3(1.71,3.27,z),canvas)
 		s.end()
 	for z in [-half+.4,half-.4]:
-		_span(s,at + basis.z*z,yaw,width,district,false)
+		_span(weather,s,at + basis.z*z,yaw,width,district,false)
 	if district>=0:
-		_span(s,at,yaw,width,district,true)
+		_span(weather,s,at,yaw,width,district,true)
 
 
 static func _stall(s: Sculpt, district: int, j: int, side: float) -> void:
@@ -155,14 +159,21 @@ static func _bell(s: Sculpt, at: Vector3, size: float) -> void:
 	s.end()
 
 
-static func _span(s: Sculpt, at: Vector3, yaw: float, width: float, district: int, centre: bool) -> void:
+static func _span(weather,s: Sculpt, at: Vector3, yaw: float, width: float, district: int, centre: bool) -> void:
 	s.begin(at,yaw)
 	var h := 4.28 if not centre or district!=1 else 4.7
 	s.box(Vector3(width+.5,.26,.34),Vector3.UP*h,TIMBER)
 	if district==1:
 		var size := 1.22 if centre else .69
 		s.tube([Vector3.UP*h,Vector3.UP*(h-.35)],.08,.08,IRON)
-		_bell(s,Vector3.UP*(h-.3-1.5*size),size)
+		var hinge := Node3D.new()
+		weather.add_child(hinge)
+		hinge.position = at + Vector3.UP*(h-.3)
+		hinge.rotation_degrees.y = yaw
+		var casting := Sculpt.new(382)
+		_bell(casting, Vector3.DOWN*1.5*size, size)
+		casting.commit(hinge)
+		weather.chimes.append(hinge)
 	elif district==0:
 		for k in 2:
 			var path := []
@@ -178,8 +189,21 @@ static func _span(s: Sculpt, at: Vector3, yaw: float, width: float, district: in
 		for j in 11:
 			var length := .85+.47*cos(j*1.19)
 			var cloth: Color = CLOTH[2] if j%3 else Color(.83,.19,.47,2+Sculpt.Stuff.CLOTH)
-			s.box(Vector3(.42,length,.055),Vector3((j-5)*.45,h-length*.5,.1*sin(j)),cloth)
-			s.box(Vector3(.43,.085,.07),Vector3((j-5)*.45,h-length+.14,.1*sin(j)),BRASS)
+			var pivot := Node3D.new()
+			var tip := Node3D.new()
+			weather.add_child(pivot)
+			pivot.position = at + Vector3.UP*h + Vector3((j-5)*.45,0,.1*sin(j)).rotated(Vector3.UP,deg_to_rad(yaw))
+			pivot.rotation_degrees.y = yaw
+			pivot.add_child(tip)
+			tip.position.y = -length*.52
+			var upper := Sculpt.new(j+15)
+			upper.box(Vector3(.42,length*.53,.042),Vector3.DOWN*length*.26,cloth)
+			upper.commit(pivot,0.,1.,false)
+			var lower := Sculpt.new(j+15)
+			lower.box(Vector3(.42,length*.48,.042),Vector3.DOWN*length*.24,cloth)
+			lower.box(Vector3(.43,.075,.05),Vector3.UP*(.105-length*.48),BRASS)
+			lower.commit(tip,0.,1.,false)
+			weather.hems.append(pivot)
 	else:
 		for i: float in [-1.,1.]:
 			var x := i*(width*.5-.64)
