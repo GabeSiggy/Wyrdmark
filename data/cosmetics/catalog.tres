@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CosmeticCatalog" load_steps=47 format=3]
+[gd_resource type="Resource" script_class="CosmeticCatalog" load_steps=65 format=3]
 
 [ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_item.gd" id="1_item"]
 [ext_resource type="Script" path="res://scripts/cosmetics/cosmetic_catalog.gd" id="2_cat"]
@@ -495,6 +495,152 @@ source = 4
 source_id = ""
 source_count = 1
 
+[sub_resource type="Resource" id="weapon_the_keelbreaker"]
+script = ExtResource("1_item")
+id = &"weapon_the_keelbreaker"
+slot = &"weapon"
+classes = Array[StringName]([&"barrow_knight"])
+display_name = "The Keelbreaker"
+model_key = &"the_keelbreaker"
+
+[sub_resource type="Resource" id="weapon_widows_sound"]
+script = ExtResource("1_item")
+id = &"weapon_widows_sound"
+slot = &"weapon"
+classes = Array[StringName]([&"barrow_knight"])
+display_name = "Widow's Sound"
+model_key = &"widows_sound"
+
+[sub_resource type="Resource" id="weapon_the_drowned_choir"]
+script = ExtResource("1_item")
+id = &"weapon_the_drowned_choir"
+slot = &"weapon"
+classes = Array[StringName]([&"barrow_knight"])
+display_name = "The Drowned Choir"
+model_key = &"the_drowned_choir"
+
+[sub_resource type="Resource" id="weapon_amberwake"]
+script = ExtResource("1_item")
+id = &"weapon_amberwake"
+slot = &"weapon"
+classes = Array[StringName]([&"barrow_knight"])
+display_name = "Amberwake"
+model_key = &"amberwake"
+
+[sub_resource type="Resource" id="weapon_antler_crown"]
+script = ExtResource("1_item")
+id = &"weapon_antler_crown"
+slot = &"weapon"
+classes = Array[StringName]([&"barrow_knight"])
+display_name = "Antler Crown"
+model_key = &"antler_crown"
+
+[sub_resource type="Resource" id="weapon_orchard_of_hours"]
+script = ExtResource("1_item")
+id = &"weapon_orchard_of_hours"
+slot = &"weapon"
+classes = Array[StringName]([&"barrow_knight"])
+display_name = "Orchard of Hours"
+model_key = &"orchard_of_hours"
+
+[sub_resource type="Resource" id="weapon_the_last_harvest"]
+script = ExtResource("1_item")
+id = &"weapon_the_last_harvest"
+slot = &"weapon"
+classes = Array[StringName]([&"barrow_knight"])
+display_name = "The Last Harvest"
+model_key = &"the_last_harvest"
+
+[sub_resource type="Resource" id="weapon_still_autumn"]
+script = ExtResource("1_item")
+id = &"weapon_still_autumn"
+slot = &"weapon"
+classes = Array[StringName]([&"stormcaller"])
+display_name = "Still Autumn"
+model_key = &"still_autumn"
+
+[sub_resource type="Resource" id="weapon_gravetithe"]
+script = ExtResource("1_item")
+id = &"weapon_gravetithe"
+slot = &"weapon"
+classes = Array[StringName]([&"barrow_knight"])
+display_name = "Gravetithe"
+model_key = &"gravetithe"
+
+[sub_resource type="Resource" id="weapon_cinder_maw"]
+script = ExtResource("1_item")
+id = &"weapon_cinder_maw"
+slot = &"weapon"
+classes = Array[StringName]([&"barrow_knight"])
+display_name = "Cinder Maw"
+model_key = &"cinder_maw"
+
+[sub_resource type="Resource" id="weapon_the_black_belfry"]
+script = ExtResource("1_item")
+id = &"weapon_the_black_belfry"
+slot = &"weapon"
+classes = Array[StringName]([&"barrow_knight"])
+display_name = "The Black Belfry"
+model_key = &"the_black_belfry"
+
+[sub_resource type="Resource" id="weapon_pike_of_the_pyre"]
+script = ExtResource("1_item")
+id = &"weapon_pike_of_the_pyre"
+slot = &"weapon"
+classes = Array[StringName]([&"barrow_knight"])
+display_name = "Pike of the Pyre"
+model_key = &"pike_of_the_pyre"
+
+[sub_resource type="Resource" id="weapon_saint_of_ash"]
+script = ExtResource("1_item")
+id = &"weapon_saint_of_ash"
+slot = &"weapon"
+classes = Array[StringName]([&"stormcaller"])
+display_name = "Saint of Ash"
+model_key = &"saint_of_ash"
+
+[sub_resource type="Resource" id="weapon_briar_corsair"]
+script = ExtResource("1_item")
+id = &"weapon_briar_corsair"
+slot = &"weapon"
+classes = Array[StringName]([&"wreck_captain"])
+display_name = "Briar Corsair"
+model_key = &"briar_corsair"
+
+[sub_resource type="Resource" id="weapon_ashen_mutiny"]
+script = ExtResource("1_item")
+id = &"weapon_ashen_mutiny"
+slot = &"weapon"
+classes = Array[StringName]([&"wreck_captain"])
+display_name = "Ashen Mutiny"
+model_key = &"ashen_mutiny"
+
+[sub_resource type="Resource" id="weapon_gloaming_bough"]
+script = ExtResource("1_item")
+id = &"weapon_gloaming_bough"
+slot = &"weapon"
+classes = Array[StringName]([&"ogham_seer"])
+display_name = "Gloaming Bough"
+model_key = &"gloaming_bough"
+
+[sub_resource type="Resource" id="weapon_widow_lantern"]
+script = ExtResource("1_item")
+id = &"weapon_widow_lantern"
+slot = &"weapon"
+classes = Array[StringName]([&"ogham_seer"])
+display_name = "Widow Lantern"
+model_key = &"widow_lantern"
+
+[sub_resource type="Resource" id="weapon_last_light"]
+script = ExtResource("1_item")
+id = &"weapon_last_light"
+slot = &"weapon"
+classes = Array[StringName]([&"stormcaller", &"ogham_seer"])
+display_name = "The Last Light"
+model_key = &"last_light"
+source = 5
+source_id = "lanthorn"
+
 [sub_resource type="Resource" id="weapon_locksplitter"]
 script = ExtResource("1_item")
 id = &"weapon_locksplitter"
@@ -537,4 +683,4 @@ source_id = "dahan"
 
 [resource]
 script = ExtResource("2_cat")
-items = Array[ExtResource("1_item")]([SubResource("head_class"), SubResource("head_bare"), SubResource("head_circlet"), SubResource("head_jarl"), SubResource("head_crown"), SubResource("outfit_class"), SubResource("outfit_traveller"), SubResource("outfit_wreckwalker"), SubResource("outfit_mantle"), SubResource("outfit_hauberk"), SubResource("weapon_class"), SubResource("weapon_witchbone"), SubResource("weapon_unwritten"), SubResource("weapon_cleaver"), SubResource("weapon_tideforged"), SubResource("weapon_locksplitter"), SubResource("weapon_orans_scales"), SubResource("weapon_nine_knells"), SubResource("weapon_gale_eye"),  SubResource("dye_class"), SubResource("dye_ash"), SubResource("dye_peat"), SubResource("dye_woad"), SubResource("dye_heather"), SubResource("dye_moss"), SubResource("dye_bone"), SubResource("dye_drowned_teal"), SubResource("dye_rune_eater"), SubResource("dye_barrow_gold"), SubResource("dye_brine_silver"), SubResource("dye_saltgrave_black"), SubResource("title_shipshape"), SubResource("title_seers_path"), SubResource("title_starved"), SubResource("title_unbroken_hunt"), SubResource("title_restless"), SubResource("title_grounded"), SubResource("title_written"), SubResource("title_low_tide"), SubResource("title_clear_1"), SubResource("title_clear_10"), SubResource("title_clear_50"), SubResource("title_clear_100"), SubResource("title_hard_1")])
+items = Array[ExtResource("1_item")]([SubResource("head_class"), SubResource("head_bare"), SubResource("head_circlet"), SubResource("head_jarl"), SubResource("head_crown"), SubResource("outfit_class"), SubResource("outfit_traveller"), SubResource("outfit_wreckwalker"), SubResource("outfit_mantle"), SubResource("outfit_hauberk"), SubResource("weapon_class"), SubResource("weapon_witchbone"), SubResource("weapon_unwritten"), SubResource("weapon_cleaver"), SubResource("weapon_tideforged"), SubResource("weapon_locksplitter"), SubResource("weapon_orans_scales"), SubResource("weapon_nine_knells"), SubResource("weapon_gale_eye"), SubResource("weapon_last_light"), SubResource("weapon_the_keelbreaker"), SubResource("weapon_widows_sound"), SubResource("weapon_the_drowned_choir"), SubResource("weapon_amberwake"), SubResource("weapon_antler_crown"), SubResource("weapon_orchard_of_hours"), SubResource("weapon_the_last_harvest"), SubResource("weapon_still_autumn"), SubResource("weapon_gravetithe"), SubResource("weapon_cinder_maw"), SubResource("weapon_the_black_belfry"), SubResource("weapon_pike_of_the_pyre"), SubResource("weapon_saint_of_ash"), SubResource("weapon_briar_corsair"), SubResource("weapon_ashen_mutiny"), SubResource("weapon_gloaming_bough"), SubResource("weapon_widow_lantern"), SubResource("dye_class"), SubResource("dye_ash"), SubResource("dye_peat"), SubResource("dye_woad"), SubResource("dye_heather"), SubResource("dye_moss"), SubResource("dye_bone"), SubResource("dye_drowned_teal"), SubResource("dye_rune_eater"), SubResource("dye_barrow_gold"), SubResource("dye_brine_silver"), SubResource("dye_saltgrave_black"), SubResource("title_shipshape"), SubResource("title_seers_path"), SubResource("title_starved"), SubResource("title_unbroken_hunt"), SubResource("title_restless"), SubResource("title_grounded"), SubResource("title_written"), SubResource("title_low_tide"), SubResource("title_clear_1"), SubResource("title_clear_10"), SubResource("title_clear_50"), SubResource("title_clear_100"), SubResource("title_hard_1")])

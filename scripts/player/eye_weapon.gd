@@ -43,7 +43,7 @@ func setup(rig: ClassModel) -> void:
 		relic_id = Relics.selection()
 	if relic_id<0:
 		relic_id = rig.relic_index
-	if relic_id>=0 and (not rig.host is Player or Relics.hero(relic_id)!=(rig.host as Player).class_id):
+	if relic_id>=0 and (not rig.host is Player or not Relics.fits(relic_id,(rig.host as Player).class_id)):
 		relic_id = -1
 	if relic_id>=0:
 		study = true
@@ -66,6 +66,7 @@ func setup(rig: ClassModel) -> void:
 			if flag in ["--heavy=hammer","--heavy=axe","--heavy=glaive","--heavy=sword","--heavy=moon","--heavy=thorn"]:
 				heavy = flag.get_slice("=",1)
 		if relic_id>=0 and relic_id%5!=4:
+			knight.wide = true
 			heavy = Relics.FAMILIES[relic_id%5]
 			# Let the long working end lean away from the shoulder at rest.
 			# The same axis is used for recovery and the next windup.
@@ -145,7 +146,7 @@ func setup(rig: ClassModel) -> void:
 		tool.position *= 0.82
 		tool.scale *= 0.82
 		storm.bind_staff(tool)
-		if relic_id>=0 and relic_id%5==4:
+		if relic_id>=0 and (relic_id%5==4 or relic_id==Relics.LANTHORN):
 			tool.queue_free()
 			tool = _part(Relics.new().forge(relic_id))
 		elif study and not storm.focus.is_empty():
@@ -272,7 +273,7 @@ func _release_gesture(ability: AbilityData) -> void:
 
 
 func _on_use(ability: AbilityData) -> void:
-	if visible and paired and ability.id in [&"powder_run",&"chain_shot",&"dead_reckoning"]:
+	if visible and paired and ability.id in AbilityData.PISTOL_SHOTS:
 		kick = 1.0
 	elif visible and storm:
 		storm.release(ability.id)

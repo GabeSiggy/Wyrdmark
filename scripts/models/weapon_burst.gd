@@ -7,6 +7,23 @@ const MOST := 8
 const LIFE := 0.55
 ## style -> [pieces, box size (zero = a soft glow), speed, gravity, lifetime, solid colour or glow, spin]
 const PIECES: Dictionary[int, Array] = {
+	WeaponLook.Style.THE_KEELBREAKER: [9, Vector3.ZERO, 2.70, 1.5, 0.48, true, 120.0],
+	WeaponLook.Style.WIDOWS_SOUND: [10, Vector3.ZERO, 2.83, 1.5, 0.48, true, 146.0],
+	WeaponLook.Style.THE_DROWNED_CHOIR: [11, Vector3.ZERO, 2.96, 1.5, 0.48, true, 172.0],
+	WeaponLook.Style.AMBERWAKE: [12, Vector3(0.065, 0.012, 0.11), 3.09, -3.1, 0.48, true, 198.0],
+	WeaponLook.Style.ANTLER_CROWN: [13, Vector3(0.065, 0.012, 0.11), 3.22, -3.1, 0.48, true, 224.0],
+	WeaponLook.Style.ORCHARD_OF_HOURS: [9, Vector3(0.065, 0.012, 0.11), 3.35, -3.1, 0.48, true, 250.0],
+	WeaponLook.Style.THE_LAST_HARVEST: [10, Vector3(0.065, 0.012, 0.11), 3.48, -3.1, 0.48, true, 276.0],
+	WeaponLook.Style.STILL_AUTUMN: [11, Vector3(0.065, 0.012, 0.11), 3.61, -3.1, 0.48, true, 302.0],
+	WeaponLook.Style.GRAVETITHE: [12, Vector3(0.018, 0.13, 0.018), 3.74, 2.2, 0.48, true, 328.0],
+	WeaponLook.Style.CINDER_MAW: [13, Vector3(0.018, 0.13, 0.018), 3.87, 2.2, 0.48, true, 354.0],
+	WeaponLook.Style.THE_BLACK_BELFRY: [9, Vector3(0.018, 0.13, 0.018), 4.00, 2.2, 0.48, true, 380.0],
+	WeaponLook.Style.PIKE_OF_THE_PYRE: [10, Vector3(0.018, 0.13, 0.018), 4.13, 2.2, 0.48, true, 406.0],
+	WeaponLook.Style.SAINT_OF_ASH: [11, Vector3(0.018, 0.13, 0.018), 4.26, 2.2, 0.48, true, 432.0],
+	WeaponLook.Style.BRIAR_CORSAIR: [12, Vector3(0.065, 0.012, 0.11), 4.39, -3.1, 0.48, true, 458.0],
+	WeaponLook.Style.ASHEN_MUTINY: [13, Vector3(0.018, 0.13, 0.018), 4.52, 2.2, 0.48, true, 484.0],
+	WeaponLook.Style.GLOAMING_BOUGH: [9, Vector3(0.065, 0.012, 0.11), 4.65, -3.1, 0.48, true, 510.0],
+	WeaponLook.Style.WIDOW_LANTERN: [10, Vector3(0.018, 0.13, 0.018), 4.78, 2.2, 0.48, true, 536.0],
 	WeaponLook.Style.GHOST: [12, Vector3.ZERO, 2.6, 1.8, 0.5, true, 0.0],
 	WeaponLook.Style.THREAD: [11, Vector3(0.014, 0.19, 0.018), 3.1, 0.8, 0.4, true, 220.0],
 	WeaponLook.Style.BRINE: [14, Vector3(0.028, 0.14, 0.028), 4.0, -6.0, 0.45, true, 300.0],
@@ -19,6 +36,7 @@ const PIECES: Dictionary[int, Array] = {
 	WeaponLook.Style.LOCK: [9, Vector3(0.024, 0.13, 0.024), 4.8, -8.0, 0.35, true, 540.0],
 	WeaponLook.Style.BALANCE: [8, Vector3(0.08, 0.014, 0.08), 2.4, 0.9, 0.5, true, 220.0],
 	WeaponLook.Style.KNELL: [12, Vector3.ZERO, 3.5, 0.2, 0.55, true, 0.0],
+	WeaponLook.Style.WISP: [9, Vector3.ZERO, 2.8, 3.6, 0.54, true, 0.0],
 	WeaponLook.Style.GALE: [14, Vector3(0.016, 0.24, 0.016), 5.8, 1.8, 0.32, true, 600.0],
 }
 const BONE_WHITE := Color(0.86, 0.82, 0.7)

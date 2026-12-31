@@ -223,6 +223,7 @@ func _class_reel() -> void:
 		if id in ["powder_run","chain_shot","dead_reckoning"]:
 			var muzzle := eye.free_arm.to_global(Vector3(0,0.127,-0.319))
 			check(eye.kick>0 and eye.tracer.visible and eye.tracer.last_origin.distance_to(muzzle)<0.01,"pistol "+id)
+			check(p.model.weapon.since_swing>0.54 and not eye.gesture.released,"no rapier swing "+id)
 		if id in ["seed_pebble","pebble_shot","thorn_sling","rootbind","blackthorn_staff","gravel_storm"]:
 			var point := eye.tracer.last_origin
 			var right: bool = id in ["rootbind","blackthorn_staff","gravel_storm"]

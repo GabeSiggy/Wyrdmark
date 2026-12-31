@@ -78,7 +78,9 @@ func step(delta: float, tip: Vector3, swinging: bool) -> void:
 	for strike in strikes:
 		var at := to_local(strike.at)
 		var t: float = (age-strike.start)/0.63
-		if id==Vault.BOSS_IDS[&"senan"]:
+		if id==Vault.LANTHORN:
+			_wisps(at,t)
+		elif id==Vault.BOSS_IDS[&"senan"]:
 			_split_lock(at,t)
 		elif id==Vault.BOSS_IDS[&"oran"]:
 			_balance(at,t)
@@ -91,6 +93,17 @@ func step(delta: float, tip: Vector3, swinging: bool) -> void:
 		else:
 			_embers(at,t)
 	lines.surface_end()
+
+
+func _wisps(at: Vector3, t: float) -> void:
+	# The false lights separate and then return to a single point.
+	for i in 3:
+		var pts := PackedVector3Array()
+		for j in 10:
+			var u := maxf(0,t-j*0.018)
+			var a := TAU*(i/3.0+u*0.56)
+			pts.append(at+Vector3.UP*3.8*u+Vector3(cos(a),sin(a),0)*sin(PI*u)*3.0)
+		HitLook._strip(lines,pts,Vector3.ZERO,0.23*(1.0-smoothstep(.8,1,t)),0.03,tint)
 
 
 func _split_lock(at: Vector3, t: float) -> void:

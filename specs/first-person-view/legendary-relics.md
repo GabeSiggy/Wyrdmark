@@ -1,6 +1,6 @@
 # Legendary relics
 
-The Weapon Lab offers 21 loadouts. The Wreck Captain gets a matched rapier and flintlock for each court. The Ogham Seer gets three crooks. Reuse the existing combat rigs, contact timing, cooldowns, damage and range.
+The Weapon Lab offers 22 loadouts. The Wreck Captain gets a matched rapier and flintlock for each court. The Ogham Seer gets three crooks. Reuse the existing combat rigs, contact timing, cooldowns, damage and range. Pistol shots leave the rapier at rest. The 17 non-trophy looks are available from the start in the Wardrobe.
 
 ## First-kill Wardrobe rewards
 
@@ -10,8 +10,11 @@ The Weapon Lab offers 21 loadouts. The Wreck Captain gets a matched rapier and f
 | Oran | Scales of Oran | Ogham Seer | Rocking scales |
 | The Nine | Nine Knells | Barrow Knight | Three expanding bell waves |
 | Dahan | Eye of the Gale | Stormcaller | Spiraling gust |
+| Old Lanthorn | The Last Light | Stormcaller and Ogham Seer | Three golden wisps converge |
 
-These are account cosmetics. A recorded kill qualifies on collection refresh, regardless of the class that earned it. Equip on the listed class through the Wardrobe. Repeat kills keep the same unlock. The other three bosses retain their gear rolls.
+These are account cosmetics. A recorded kill qualifies on collection refresh, regardless of the class that earned it. Equip on the listed class through the Wardrobe. Repeat kills keep the same unlock. Existing gear rolls remain unchanged.
+
+The Last Light is a caster staff. Keep the yellow light, split horn panes, bronze cage and rush hat from the boss. Its geometry comes from the Iron, Horn, Eyes and Hairy surfaces of old_lanthorn.glb. Verify the gallery plate and both casting poses after changing the boss mesh.
 
 ## Readability
 

@@ -6,23 +6,50 @@ const NAMES := [
 	"The Keelbreaker","Widow's Sound","Nine Knells","The Drowned Choir","Eye of the Gale",
 	"Amberwake","Antler Crown","Orchard of Hours","The Last Harvest","Still Autumn",
 	"Gravetithe","Cinder Maw","The Black Belfry","Pike of the Pyre","Saint of Ash",
-	"Locksplitter","Briar Corsair","Ashen Mutiny","Scales of Oran","Gloaming Bough","Widow Lantern"]
-const BOSS_IDS := {&"senan":15,&"oran":18,&"nine":2,&"dahan":4}
-const LOOKS := {&"locksplitter":15,&"orans_scales":18,&"nine_knells":2,&"gale_eye":4}
+	"Locksplitter","Briar Corsair","Ashen Mutiny","Scales of Oran","Gloaming Bough","Widow Lantern",
+	"The Last Light"]
+const LANTHORN := 21
+const BOSS_IDS := {&"senan":15,&"oran":18,&"nine":2,&"dahan":4,&"lanthorn":LANTHORN}
+const LOOKS := {&"locksplitter":15,&"orans_scales":18,&"nine_knells":2,&"gale_eye":4,&"last_light":LANTHORN,
+	&"the_keelbreaker":0,
+	&"widows_sound":1,
+	&"the_drowned_choir":3,
+	&"amberwake":5,
+	&"antler_crown":6,
+	&"orchard_of_hours":7,
+	&"the_last_harvest":8,
+	&"still_autumn":9,
+	&"gravetithe":10,
+	&"cinder_maw":11,
+	&"the_black_belfry":12,
+	&"pike_of_the_pyre":13,
+	&"saint_of_ash":14,
+	&"briar_corsair":16,
+	&"ashen_mutiny":17,
+	&"gloaming_bough":19,
+	&"widow_lantern":20,
+}
 
 
 static func court_of(index: int) -> int:
+	if index==LANTHORN: return 3
 	return index%3 if index>=15 else floori(index/5.0)
 
 
-static func hero(index: int) -> StringName:
+static func fits(index: int, hero: StringName) -> bool:
+	if index==LANTHORN: return hero in [&"stormcaller",&"ogham_seer"]
+	return hero==_hero(index)
+
+
+static func _hero(index: int) -> StringName:
 	if index>=18: return &"ogham_seer"
 	if index>=15: return &"wreck_captain"
 	return &"stormcaller" if index%5==4 else &"barrow_knight"
 const PALETTE := [
 	["132f3d","26838d","dbaf68","b7f5ed","42ffea"],
 	["30202d","9e3b24","f0ad46","ffe5a0","ff9f28"],
-	["201a30","67203a","ad8292","eacbcd","ff355c"]]
+	["201a30","67203a","ad8292","eacbcd","ff355c"],
+	["172629","287967","c49149","c4e2be","ffda43"]]
 var body: Color
 var enamel: Color
 var filigree: Color
@@ -49,7 +76,7 @@ func forge(index: int, offhand := false) -> ArrayMesh:
 	filigree = Color(Color(palette[2]),2+Sculpt.Stuff.BRONZE)
 	edge = Color(Color(palette[3]),2+Sculpt.Stuff.IRON)
 	fire = Color(palette[4])
-	if index>=15:
+	if index>=15 and index!=LANTHORN:
 		if index>=18:
 			_crook()
 		elif offhand:
@@ -57,7 +84,7 @@ func forge(index: int, offhand := false) -> ArrayMesh:
 		else:
 			_duelist()
 		return _finish(index)
-	var kind := index%5
+	var kind := 4 if index==LANTHORN else index%5
 	var foot: float = [-0.34,-0.34,-0.34,-0.61,-0.68][kind]
 	var neck: float = [0.32,0.95,0.94,1.04,0.56][kind]
 	_wrap(-0.337,0.108)
@@ -81,7 +108,11 @@ func forge(index: int, offhand := false) -> ArrayMesh:
 		1: _axe()
 		2: _hammer()
 		3: _pole()
-		4: _staff()
+		4:
+			if index==LANTHORN:
+				_lanthorn()
+			else:
+				_staff()
 	return _finish(index)
 
 
@@ -253,6 +284,50 @@ func _hammer() -> void:
 		s.lathe([Vector2(0.108,0),Vector2(0.095,0.036),Vector2(0.061,0.066),Vector2(0.053,0.155)],Vector3.UP*0.66,filigree,20)
 	else:
 		_blade([Vector3(0,1.01,0.085),Vector3(0,1.19,0.065),Vector3(0,1.4,0.002)],1,0.065,enamel)
+
+
+func _lanthorn() -> void:
+	# Old Lanthorn's head is part of one skinned mesh. The horn bounds locate
+	# the bronze cage and separate its wisp from those on the shepherd's crook.
+	var boss := (load("res://assets/models/wispmire/old_lanthorn.glb") as PackedScene).instantiate()
+	var source := (boss.find_children("*","MeshInstance3D",true,false)[0] as MeshInstance3D).mesh
+	var parts := {}
+	for i in source.get_surface_count():
+		parts[source.surface_get_material(i).resource_name] = i
+	var horn: PackedVector3Array = source.surface_get_arrays(parts["Horn"])[Mesh.ARRAY_VERTEX]
+	var bounds := AABB(horn[0],Vector3.ZERO)
+	for p in horn:
+		bounds = bounds.expand(p)
+	var pivot := bounds.get_center()
+	for part in ["Iron","Hairy","Horn","Eyes"]:
+		var data := source.surface_get_arrays(parts[part])
+		var verts: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+		var indices: PackedInt32Array = data[Mesh.ARRAY_INDEX]
+		var color := Color(.31,.19,.085,2+Sculpt.Stuff.BRONZE)
+		if part in ["Horn","Eyes"]:
+			s.layer = Sculpt.Layer.GLOW
+			color = Color("ffcf44",0.0) if part=="Horn" else Color("fffad3",0.0)
+		for i in range(0,indices.size(),3):
+			var a := verts[indices[i]]-pivot
+			if part=="Hairy":
+				# The cape ends well below the rush hat.
+				if a.y<0.06:
+					continue
+				color = Color(.22,.14,.065,2+Sculpt.Stuff.WOOD)
+			elif absf(a.x)>0.20 or absf(a.z)>0.20 or a.y< -0.24:
+				continue
+			var center := Vector3.UP*0.705
+			var face := Vector3(-.73,.73,-.73)
+			var b := center+(verts[indices[i+2]]-pivot)*face
+			var c := center+(verts[indices[i+1]]-pivot)*face
+			s.tri(center+a*face,b,c,color)
+			if part=="Hairy":
+				# In first person we see the underside of the rushes.
+				s.tri(center+a*face,c,b,color)
+	boss.free()
+	s.layer = Sculpt.Layer.SOLID
+	# Splayed bronze ferrule under the lantern foot.
+	s.lathe([Vector2(.033,0),Vector2(.048,.04),Vector2(.099,.08),Vector2(.107,.094)],Vector3.UP*.48,filigree,12)
 
 
 func _pole() -> void:

@@ -58,7 +58,7 @@ func _ready() -> void:
 		kinds.append(_label(806,14,Color("9db0c6"),j*304+40,304))
 	var args := OS.get_cmdline_user_args()
 	if "--relic-plates" in args or DisplayServer.get_name()=="headless":
-		for i in 6:
+		for i in 7:
 			_display(i)
 			if DisplayServer.get_name()!="headless":
 				for j in 10:
@@ -74,10 +74,10 @@ func _ready() -> void:
 
 
 func _display(which: int) -> void:
-	index = posmod(which,6)
+	index = posmod(which,7)
 	var page := index-3
-	title.text = "%02d   /   %s" % [index+1,Vault.SETS[index].to_upper() if page<0 else ["WRECK CAPTAIN","MATCHING FLINTLOCKS","OGHAM SEER"][page]]
-	var count := 5 if page<0 else 3
+	title.text = "%02d   /   %s" % [index+1,Vault.SETS[index].to_upper() if page<0 else ["WRECK CAPTAIN","MATCHING FLINTLOCKS","OGHAM SEER","WISPMIRE   /   OLD LANTHORN"][page]]
+	var count := 1 if page==3 else (5 if page<0 else 3)
 	for j in 5:
 		var piece := pieces[j]
 		piece.visible = j<count
@@ -86,6 +86,8 @@ func _display(which: int) -> void:
 		if not piece.visible:
 			continue
 		var id := index*5+j if page<0 else (18 if page==2 else 15)+j
+		if page==3:
+			id = Vault.LANTHORN
 		var mesh := Vault.new().forge(id,page==1)
 		piece.mesh = mesh
 		var bounds := mesh.get_aabb()
@@ -105,8 +107,8 @@ func _display(which: int) -> void:
 		piece.position = Vector3(x,0.04,0)-piece.basis*center
 		labels[j].position.x = 648+x*900/3.28
 		kinds[j].position.x = labels[j].position.x
-		kinds[j].text = ["GREATSWORD","AXE","HAMMER","POLEARM","STAFF"][j] if page<0 else Vault.SETS[j].to_upper()
-		labels[j].text = "%s   %s" % [char(65+id) if page<0 else str(id-14),mesh.resource_name]
+		kinds[j].text = ["GREATSWORD","AXE","HAMMER","POLEARM","STAFF"][j] if page<0 else ("STORMCALLER  /  SEER" if page==3 else Vault.SETS[j].to_upper())
+		labels[j].text = "%s   %s" % [char(65+id) if page<0 else ("7/8" if page==3 else str(id-14)),mesh.resource_name]
 
 
 func _process(delta: float) -> void:

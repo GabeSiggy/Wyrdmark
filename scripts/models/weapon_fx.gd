@@ -43,6 +43,12 @@ void fragment() {
 	else if (style == 10) { body *= 0.6 + 0.5*cos(UV.y*12.57); }
 	else if (style == 11) { body *= 0.55 + 0.55*sin(UV.y*19.0-age*12.0); }
 	else if (style == 12) { body *= 0.45 + 0.8*step(0.58,fine+age*0.15); }
+	else if (style >= 14) {
+		float bands = 2.0 + mod(float(style), 5.0);
+		float speed = float(style) * 0.6;
+		body *= 0.32 + 0.78 * pow(0.5 + 0.5*cos(UV.y*6.283*bands - age*speed + n), 2.0);
+	}
+	else if (style == 13) { body *= 0.22 + pow(0.5 + 0.5*cos(UV.y*18.85 + sin(age*9.0)*2.0), 3.0); }
 	else { body *= 0.2 + 1.6 * step(0.66, noise(vec2(UV2.x * 7.0 + TIME * 30.0, UV.y * 11.0))); } // storm: forks
 	float tip = smoothstep(0.80, 0.98, UV.y) * (1.0 - age);
 	float lead = smoothstep(0.15, 0.0, age);

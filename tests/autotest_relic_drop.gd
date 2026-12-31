@@ -11,6 +11,16 @@ func run() -> void:
 	await wait(1)
 	p = Net.local_player()
 	var row: Array = CASES[p.class_id]
+	for item in Cosmetics.catalog.looks_for(&"weapon",p.class_id):
+		var index: int = p.eye_weapon.Relics.LOOKS.get(item.model_key,-1)
+		if index<0 or item.source!=CosmeticItem.Source.STARTER:
+			continue
+		check(Cosmetics.is_unlocked(item.id), "available in Wardrobe "+item.display_name)
+		Cosmetics.equip("weapon",item.id)
+		await wait(.18)
+		check(p.model.relic_index==index and p.eye_weapon.relic_id==index and p.eye_weapon.effects!=null, "equipped "+item.display_name)
+	if "--lanthorn" in OS.get_cmdline_user_args():
+		row = [&"lanthorn", &"weapon_last_light", 21]
 	Cosmetics.record_boss_kill(&"morrigh")
 	check(not Cosmetics.is_unlocked(row[1]), "unrelated kill leaves trophy locked")
 	Cosmetics.run_unlocks.clear()

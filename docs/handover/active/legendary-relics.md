@@ -1,5 +1,13 @@
 # Legendary relics
 
+## Caster staff and Pirate correction
+
+PR #183 includes #181. Weapon Lab R then 7 or 8 previews The Last Light on Stormcaller or Seer. Old Lanthorn unlocks it in Wispmire for both. The other four trophies still require their Salt Court kills. The remaining 17 looks are starter cosmetics so friends can try them with U. No changes to damage or loot rolls.
+
+Godot passed unit, cosmetics, all six drop cases, both lantern casting tests, the gallery, Captain gestures, Nine Knells and Still Autumn. Recorded all three pistol shots with no sword swing. The gallery includes the underside of the boss hat for first person. Live Steam verification is outstanding.
+
+## Earlier Salt Court pass
+
 Branch `chatgpt/legendary-relics` builds on `chatgpt/relic-armory` (#181). Keep the armory underneath this change when integrating. The reward assignments and guaranteed cosmetic unlocks are provisional design choices.
 
 Open Weapon Lab.cmd, press R, choose 1–3 for the Captain or 4–6 for the Seer, then Y for the yard. C selects Nine Knells, E selects Eye of the Gale and I selects The Last Harvest. P opens the gallery. Lab selections are local previews. In a normal run use U after a qualifying boss kill.

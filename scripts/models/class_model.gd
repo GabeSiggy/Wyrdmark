@@ -116,7 +116,7 @@ func build(p_class: StringName, look: Dictionary) -> ClassModel:
 		# Retain the rig and grip source used by the first-person arms.
 		look = look.duplicate()
 		look["weapon"] = &"class"
-		if RelicKit.hero(relic_index)!=original:
+		if not RelicKit.fits(relic_index,original):
 			relic_index = -1
 			carried = &"class"
 	weapon = WeaponFx.new()
@@ -619,6 +619,10 @@ func _next_of(motions: Array[StringName]) -> StringName:
 
 ## An ability fired. Play a short motion from how it is aimed.
 func use_ability(a: AbilityData) -> void:
+	# The Captain borrows the Knight rig. Don't send a sword swing to peers
+	# or restart the main-hand swing clock for an offhand discharge.
+	if a.id in AbilityData.PISTOL_SHOTS:
+		return
 	var id := action_for(a)
 	play_action(id)
 	Net.mirror_fx(&"action", [String(id)])

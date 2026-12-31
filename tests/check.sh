@@ -89,6 +89,10 @@ lab-moon|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --
 wide-hammer|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --heavy=hammer --armory --cast-gestures --impact-nod --wide-cuts
 wide-sword|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --heavy=sword --armory --cast-gestures --impact-nod --wide-cuts
 relic-gallery|res://tools/review/relic_gallery.tscn|--relic-plates
+drop-lanthorn|$YARD|--autotest=relic_drop --first-person --class=stormcaller --lanthorn
+drop-lanthorn-seer|$YARD|--autotest=relic_drop --first-person --class=ogham_seer --lanthorn
+relic-lanthorn|$YARD|--autotest=storm_cast --class=stormcaller --first-person --relic=22 --armory --cast-gestures
+relic-lanthorn-seer|$YARD|--autotest=storm_cast --class=ogham_seer --first-person --relic=22 --armory --cast-gestures
 drop-captain|$YARD|--autotest=relic_drop --first-person --class=wreck_captain
 drop-seer|$YARD|--autotest=relic_drop --first-person --class=ogham_seer
 drop-knight|$YARD|--autotest=relic_drop --first-person --class=barrow_knight
