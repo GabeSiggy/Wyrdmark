@@ -43,5 +43,7 @@ func source_text() -> String:
 		Source.HARD_CLEARS:
 			return "Clear Saltgrave Barrow at any Mark %d time%s" % [source_count, "" if source_count == 1 else "s"]
 		Source.BOSS_KILL:
+			if source_id=="lanthorn":
+				return "Defeat Old Lanthorn in Wispmire Hollow"
 			return "Defeat %s" % ShownNames.of(source_id.capitalize())
 	return "?"

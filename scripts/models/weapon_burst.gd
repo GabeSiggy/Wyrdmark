@@ -7,6 +7,23 @@ const MOST := 8
 const LIFE := 0.55
 ## style -> [pieces, box size (zero = a soft glow), speed, gravity, lifetime, solid colour or glow, spin]
 const PIECES: Dictionary[int, Array] = {
+	WeaponLook.Style.THE_KEELBREAKER: [9, Vector3.ZERO, 2.70, 1.5, 0.48, true, 120.0],
+	WeaponLook.Style.WIDOWS_SOUND: [10, Vector3.ZERO, 2.83, 1.5, 0.48, true, 146.0],
+	WeaponLook.Style.THE_DROWNED_CHOIR: [11, Vector3.ZERO, 2.96, 1.5, 0.48, true, 172.0],
+	WeaponLook.Style.AMBERWAKE: [12, Vector3(0.065, 0.012, 0.11), 3.09, -3.1, 0.48, true, 198.0],
+	WeaponLook.Style.ANTLER_CROWN: [13, Vector3(0.065, 0.012, 0.11), 3.22, -3.1, 0.48, true, 224.0],
+	WeaponLook.Style.ORCHARD_OF_HOURS: [9, Vector3(0.065, 0.012, 0.11), 3.35, -3.1, 0.48, true, 250.0],
+	WeaponLook.Style.THE_LAST_HARVEST: [10, Vector3(0.065, 0.012, 0.11), 3.48, -3.1, 0.48, true, 276.0],
+	WeaponLook.Style.STILL_AUTUMN: [11, Vector3(0.065, 0.012, 0.11), 3.61, -3.1, 0.48, true, 302.0],
+	WeaponLook.Style.GRAVETITHE: [12, Vector3(0.018, 0.13, 0.018), 3.74, 2.2, 0.48, true, 328.0],
+	WeaponLook.Style.CINDER_MAW: [13, Vector3(0.018, 0.13, 0.018), 3.87, 2.2, 0.48, true, 354.0],
+	WeaponLook.Style.THE_BLACK_BELFRY: [9, Vector3(0.018, 0.13, 0.018), 4.00, 2.2, 0.48, true, 380.0],
+	WeaponLook.Style.PIKE_OF_THE_PYRE: [10, Vector3(0.018, 0.13, 0.018), 4.13, 2.2, 0.48, true, 406.0],
+	WeaponLook.Style.SAINT_OF_ASH: [11, Vector3(0.018, 0.13, 0.018), 4.26, 2.2, 0.48, true, 432.0],
+	WeaponLook.Style.BRIAR_CORSAIR: [12, Vector3(0.065, 0.012, 0.11), 4.39, -3.1, 0.48, true, 458.0],
+	WeaponLook.Style.ASHEN_MUTINY: [13, Vector3(0.018, 0.13, 0.018), 4.52, 2.2, 0.48, true, 484.0],
+	WeaponLook.Style.GLOAMING_BOUGH: [9, Vector3(0.065, 0.012, 0.11), 4.65, -3.1, 0.48, true, 510.0],
+	WeaponLook.Style.WIDOW_LANTERN: [10, Vector3(0.018, 0.13, 0.018), 4.78, 2.2, 0.48, true, 536.0],
 	WeaponLook.Style.GHOST: [12, Vector3.ZERO, 2.6, 1.8, 0.5, true, 0.0],
 	WeaponLook.Style.THREAD: [11, Vector3(0.014, 0.19, 0.018), 3.1, 0.8, 0.4, true, 220.0],
 	WeaponLook.Style.BRINE: [14, Vector3(0.028, 0.14, 0.028), 4.0, -6.0, 0.45, true, 300.0],
@@ -16,6 +33,11 @@ const PIECES: Dictionary[int, Array] = {
 	WeaponLook.Style.BONE: [12, Vector3(0.035, 0.12, 0.035), 4.2, -9.0, 0.5, false, 600.0],
 	WeaponLook.Style.INK: [12, Vector3(0.025, 0.18, 0.025), 3.4, 0.8, 0.55, true, 160.0],
 	WeaponLook.Style.STORM: [14, Vector3(0.018, 0.22, 0.018), 6.5, -3.0, 0.3, true, 900.0],
+	WeaponLook.Style.LOCK: [9, Vector3(0.024, 0.13, 0.024), 4.8, -8.0, 0.35, true, 540.0],
+	WeaponLook.Style.BALANCE: [8, Vector3(0.08, 0.014, 0.08), 2.4, 0.9, 0.5, true, 220.0],
+	WeaponLook.Style.KNELL: [12, Vector3.ZERO, 3.5, 0.2, 0.55, true, 0.0],
+	WeaponLook.Style.WISP: [9, Vector3.ZERO, 2.8, 3.6, 0.54, true, 0.0],
+	WeaponLook.Style.GALE: [14, Vector3(0.016, 0.24, 0.016), 5.8, 1.8, 0.32, true, 600.0],
 }
 const BONE_WHITE := Color(0.86, 0.82, 0.7)
 
@@ -154,7 +176,7 @@ func _build(look: WeaponLook, way: Vector3, big: bool) -> void:
 	var along := (way - view * way.dot(view)).normalized()
 	if along.length() < 0.5:
 		along = Vector3.UP.cross(view).normalized()
-	var melee := look.style in [WeaponLook.Style.GHOST, WeaponLook.Style.SCRAP, WeaponLook.Style.WATER]
+	var melee := look.style in [WeaponLook.Style.GHOST, WeaponLook.Style.SCRAP, WeaponLook.Style.WATER, WeaponLook.Style.LOCK, WeaponLook.Style.KNELL]
 	var rays := [[0.0, 0.8, 0.10], [0.5, 0.4, 0.05]] if melee else [[0.0, 0.75, 0.10], [PI * 0.5, 0.75, 0.10], [PI * 0.25, 0.42, 0.07], [PI * 0.75, 0.42, 0.07]]
 	var clear := Color(look.glow, 0.0)
 	for r: Array in rays:

@@ -165,7 +165,15 @@ func _roll_loot(boss: BossBase) -> void:
 	if boss.data.id in HAS_LOOT:
 		super._roll_loot(boss)
 	else:
-		hud.show_loot("[b]%s is beaten![/b]\nNo loot yet: the new bosses get theirs in a later build." % boss.display_name)
+		var rewards := PackedStringArray()
+		for item in Cosmetics.catalog.items:
+			if item.source==CosmeticItem.Source.BOSS_KILL and item.slot==&"weapon" and item.source_id==String(boss.data.id) and Cosmetics.is_unlocked(item.id):
+				var hero := ClassData.of(item.classes[0]).title if not item.classes.is_empty() else "All classes"
+				rewards.append("%s  ·  %s" % [item.display_name,hero])
+		var note := "No equipment dropped."
+		if not rewards.is_empty():
+			note = "In your Wardrobe (%s)\n%s" % [Settings.key_for(&"toggle_wardrobe"),"\n".join(rewards)]
+		hud.show_loot("[b]%s is beaten![/b]\n%s" % [boss.display_name,note])
 
 
 ## The name of the boss room F11 took you to last.

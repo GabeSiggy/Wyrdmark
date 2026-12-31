@@ -140,7 +140,8 @@ func wardrobe(p: Player) -> void:
 	var health := p.max_health
 	var speed := Player.SPEED
 	# Unlock everything through the real events: loot, feats, boss kills.
-	for b in ["brannoc", "morrigh", "hrafnkel"]:
+	Cosmetics.record_boss_kill(&"lanthorn")
+	for b in SaltCourtRun.ORDER:
 		Cosmetics.record_boss_kill(StringName(b))
 	for f in SaltgraveFeats.FEATS:
 		Cosmetics.record_feat(f)
