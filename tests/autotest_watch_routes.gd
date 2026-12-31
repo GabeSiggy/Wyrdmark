@@ -2,6 +2,7 @@ extends Node
 ## Check the real trial's closed streets, with no help from drains or roofs.
 ## godot --headless --fixed-fps 60 res://prototypes/street_watch/watch.tscn -- --autotest=watch_routes --start=shingle
 const Lanes = preload("res://prototypes/street_watch/lanes.gd")
+const Districts = preload("res://prototypes/street_watch/districts.gd")
 const START := Vector2i(0, 44)
 const Y := -14.0
 var space: PhysicsDirectSpaceState3D
@@ -33,7 +34,9 @@ func _ready() -> void:
 				break
 		check(found, "pack at %s" % p)
 	check_patrol(city.watchman)
+	check_cover(city)
 	check_streets()
+	await check_pursuit(city)
 	print("WATCH ROUTES END ",bad," failed")
 	get_tree().quit(0 if bad == 0 else 1)
 
@@ -106,3 +109,52 @@ func search(cells: Dictionary[Vector2i, bool], avoid := Rect2i()) -> Dictionary[
 				previous[next] = p
 				queue.append(next)
 	return previous
+
+
+func check_cover(city) -> void:
+	var player := Net.local_player()
+	var guard = city.watchman
+	var start := player.global_position
+	var patrol: Vector3 = guard.global_position
+	capsule.height = 1.92
+	capsule.radius = .48
+	for spot: Vector3 in Districts.REFUGES:
+		var pocket := Vector3(spot.x,Y,spot.z)
+		var along := Vector3.BACK.rotated(Vector3.UP, deg_to_rad(spot.y))
+		var inward := Districts.inward(spot)
+		var road := pocket + inward*10.
+		guard.global_position = road
+		player.global_position = road - inward*5.
+		check(guard.sees(player),"visible before entering %s" % pocket)
+		for k in range(-7,8):
+			var step := pocket+along*k-inward*Districts.EXIT_OFFSET
+			check(clear_at(step),"two unobstructed exits %s" % step)
+		player.global_position = pocket + inward
+		for k in range(-5,6):
+			check(clear_at(pocket+inward*k*.24),"cross into recess %s" % pocket)
+		for side in [-1.,1.]:
+			guard.global_position = pocket - inward*1.15 + along*float(side)*4.5
+			check(not guard.sees(player),"mouth hides the recess %s" % pocket)
+		for delta in [-3.,0.,3.]:
+			guard.global_position = road + along*float(delta)
+			check(not guard.sees(player),"both sight rays blocked %s" % pocket)
+	guard.global_position = patrol
+	player.global_position = start
+
+
+# Reproduce the failure of the original straight passage. A pursuing Warden
+# could walk around the corner and regain sight before the three seconds elapsed.
+func check_pursuit(city) -> void:
+	var guard = city.watchman
+	var player := Net.local_player()
+	Game.debug_god_mode = true
+	guard.global_position = Vector3(-42.75,Y,11.25)
+	player.global_position = Vector3(-45,Y,8)
+	check(guard.sees(player),"Warden sees the approach")
+	guard.engage()
+	player.global_position = Vector3(-47.58,Y,-1.93)
+	player.velocity = Vector3.ZERO
+	await get_tree().create_timer(2.5).timeout
+	check(guard.in_combat and not guard.sees(player),"Warden searches outside the inner shutter")
+	await get_tree().create_timer(.9).timeout
+	check(not guard.in_combat and not guard.sees(player),"Warden disengages after losing sight")
