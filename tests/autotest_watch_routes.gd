@@ -33,6 +33,7 @@ func _ready() -> void:
 				break
 		check(found, "pack at %s" % p)
 	check_patrol(city.watchman)
+	check_cover(city)
 	check_streets()
 	print("WATCH ROUTES END ",bad," failed")
 	get_tree().quit(0 if bad == 0 else 1)
@@ -106,3 +107,29 @@ func search(cells: Dictionary[Vector2i, bool], avoid := Rect2i()) -> Dictionary[
 				previous[next] = p
 				queue.append(next)
 	return previous
+
+
+func check_cover(city) -> void:
+	var player := Net.local_player()
+	var guard = city.watchman
+	var start := player.global_position
+	var patrol: Vector3 = guard.global_position
+	capsule.height = 1.92
+	capsule.radius = .48
+	for spot: Vector3 in preload("res://prototypes/street_watch/districts.gd").REFUGES:
+		var pocket := Vector3(spot.x,Y,spot.z)
+		var along := Vector3.BACK.rotated(Vector3.UP, deg_to_rad(spot.y))
+		var inward := Vector3.RIGHT if spot.y==0 else Vector3.FORWARD*signf(spot.z)
+		var road := pocket + inward*10.
+		guard.global_position = road
+		player.global_position = road - inward*5.
+		check(guard.sees(player),"visible before entering %s" % pocket)
+		for k in range(-7,8):
+			var step := pocket+along*k
+			check(clear_at(step),"two unobstructed exits %s" % step)
+		player.global_position = pocket
+		for delta in [-3.,0.,3.]:
+			guard.global_position = road + along*float(delta)
+			check(not guard.sees(player),"both sight rays blocked %s" % pocket)
+	guard.global_position = patrol
+	player.global_position = start

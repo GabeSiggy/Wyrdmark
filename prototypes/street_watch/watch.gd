@@ -9,6 +9,7 @@ func _houses() -> void:
 	super._houses()
 	var before := _pack_spots.size()
 	Lanes.build(self)
+	preload("districts.gd").build(kit,Lanes.SEALS)
 	extra_packs = _pack_spots.size() - before
 
 func _start_play() -> void:

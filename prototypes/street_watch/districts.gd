@@ -1,0 +1,142 @@
+extends RefCounted
+## Street Watch only. Build solids before WalkMap and batch the trim with the street.
+const TIMBER := Color(.29,.16,.095,2 + Sculpt.Stuff.WOOD)
+const ROPE := Color(.64,.48,.29,2 + Sculpt.Stuff.ROPE)
+const BRASS := Color(.91,.54,.19,2 + Sculpt.Stuff.BRONZE)
+const IRON := Color(.16,.21,.22,2 + Sculpt.Stuff.IRON)
+const CLOTH := [Color(.06,.56,.51,2 + Sculpt.Stuff.CLOTH), Color(.68,.13,.075,2 + Sculpt.Stuff.CLOTH), Color(.53,.17,.74,2 + Sculpt.Stuff.CLOTH)]
+# Centre of the alley, rotation about Y. Open at both ends.
+const REFUGES := [Vector3(-48.5,0,-2), Vector3(15,90,-48.5), Vector3(15,90,48.5)]
+
+static func build(kit: LayoutKit, seals: Array) -> void:
+	for p: Vector3 in REFUGES:
+		_alley(kit,Vector3(p.x,-14,p.z),p.y,5.,11.,-1)
+	# Narrow the approach to the market and the open northern cloth walk.
+	_alley(kit,Vector3(-91,-14,29),-45.,5.8,10.,0)
+	_alley(kit,Vector3(42,-14,-98),90.,5.6,15.,2)
+	for i in 3:
+		_alley(kit,seals[i],0. if i==0 else 90.,6.9,13.,i)
+	# Existing tenements already enclose this cut. Only dress the span overhead.
+	for z in [-77.,-86.,-95.]:
+		_span(kit.s,Vector3(-70,-14,z),0.,6.2,1,false)
+
+
+static func _alley(kit: LayoutKit, at: Vector3, yaw: float, width: float, length: float, district: int) -> void:
+	var s := kit.s
+	var basis := Basis(Vector3.UP,deg_to_rad(yaw))
+	var half := length*.5
+	var cloth: Color = CLOTH[maxi(0,district)]
+	for side: float in [-1.,1.]:
+		var foot := at + basis.x * side * width*.5
+		var extent := basis.z*half
+		kit.wall(foot-extent,foot+extent,4.55,.8,0)
+		if district>=0:
+			var shelf := foot - basis.x * side * .83
+			kit.wall(shelf-extent,shelf+extent,1.,.95,0)
+		s.begin(foot,yaw if side<0 else yaw+180.)
+		for h in [.25,1.1,3.1,4.42]:
+			s.box(Vector3(1.,.21,length),Vector3(0,h,0),TIMBER)
+		for j in 5:
+			var z := lerpf(.25-half,half-.25,j*.25)
+			s.box(Vector3(1.,4.8,.24),Vector3(0,2.4,z),TIMBER)
+			s.box(Vector3(1.06,.18,.27),Vector3(0,2.85,z),BRASS)
+		for j in 4:
+			var z := (j-1.5)*(length-.5)*.25
+			s.begin(Vector3(.41,0,z))
+			if district<0:
+				# Shutters from the old toll booths, barred from the inside.
+				for k in 6:
+					s.box(Vector3(.1,1.7,.34),Vector3(0,2.,(k-2.5)*.36),TIMBER.lightened(k*.022))
+				s.box(Vector3(.13,.21,2.4),Vector3(.1,2,0),IRON,Vector3(28,0,0))
+			else:
+				_stall(s,district,j)
+			s.end()
+		# A striped, sloping canopy overhangs the lane above head height.
+		var strips := ceili(length/.72)
+		for j in strips:
+			var z := (j+.5)*length/strips-half
+			var canvas := TIMBER if district<0 else (cloth if j%3 else cloth.lightened(.33))
+			s.box(Vector3(2.15,.12,length/strips+.01),Vector3(.72,3.76,z),canvas,Vector3(0,0,-19))
+			s.box(Vector3(.08,.30+.07*(j%3),length/strips),Vector3(1.71,3.27,z),canvas)
+		s.end()
+	for z in [-half+.4,half-.4]:
+		_span(s,at + basis.z*z,yaw,width,district,false)
+	if district>=0:
+		_span(s,at,yaw,width,district,true)
+
+
+static func _stall(s: Sculpt, district: int, j: int) -> void:
+	s.box(Vector3(1.05,.14,2.25),Vector3(.38,1.,0),TIMBER)
+	for z in [-.95,.95]:
+		s.box(Vector3(.12,1.,.12),Vector3(.78,.5,z),TIMBER)
+	match district:
+		0:
+			# A deserted fish counter. Split baskets and hanging silver catch.
+			for i in 4:
+				var z := (i-1.5)*.48
+				var y := 1.95+.15*((i+j)%3)
+				s.tube([Vector3(.34,3.12,z),Vector3(.34,y+.42,z)],.02,.02,ROPE)
+				s.ball(Vector3(.11,.34,.15),Vector3(.34,y,z),Color("89c8c5"))
+				s.cyl(.04,.17,.19,Vector3(.34,y+.27,z),Color("337f86"),4)
+				s.ball(Vector3.ONE*.036,Vector3(.443,y-.16,z),IRON)
+			_tub(s,Vector3(.39,1.07,.6),.31,Color("42655e"))
+		1:
+			# Spare clappers and bells awaiting repair.
+			_bell(s,Vector3(.46,1.09,.4),.43)
+			for i in 3:
+				s.tube([Vector3(.27,3.,-.42-i*.19),Vector3(.27,1.45+i*.12,-.42-i*.19)],.038,.038,ROPE)
+				s.ball(Vector3.ONE*.11,Vector3(.27,1.45+i*.12,-.42-i*.19),BRASS)
+		2:
+			var dye: Color = [Color("cc4062"),Color("5624aa"),Color("2767b5"),Color("9b36af")][j]
+			_tub(s,Vector3(.43,1.07,0),.45,dye)
+			for k in 6:
+				s.box(Vector3(.1,1.65+.08*k,.30),Vector3(.13+.08*sin(k*2.),2.54,(k-2.5)*.29),dye.lightened(.05*(k%2)))
+
+
+static func _tub(s: Sculpt, at: Vector3, r: float, pigment: Color) -> void:
+	s.cyl(r*.84,r,.46,at,TIMBER,12)
+	for h in [.07,.37]:
+		s.cyl(r,r,.05,at+Vector3.UP*h,IRON,12)
+	s.cyl(.85*r,.85*r,.02,at+Vector3.UP*.46,pigment,12)
+
+
+static func _bell(s: Sculpt, at: Vector3, size: float) -> void:
+	s.begin(at,0,size)
+	s.lathe([Vector2(.98,0),Vector2(1.04,.14),Vector2(.77,.42),Vector2(.62,1.23),Vector2(.45,1.44),Vector2(.08,1.5)],Vector3.ZERO,BRASS,14)
+	s.cyl(.8,.76,.08,Vector3.UP*.36,IRON,14)
+	s.cyl(.69,.69,.08,Vector3.UP*1.02,BRASS,14)
+	s.ball(Vector3.ONE*.19,Vector3.DOWN*.09,IRON)
+	s.end()
+
+
+static func _span(s: Sculpt, at: Vector3, yaw: float, width: float, district: int, centre: bool) -> void:
+	s.begin(at,yaw)
+	var h := 4.28 if not centre or district!=1 else 4.7
+	s.box(Vector3(width+.5,.26,.34),Vector3.UP*h,TIMBER)
+	if district==1:
+		var size := 1.22 if centre else .69
+		s.tube([Vector3.UP*h,Vector3.UP*(h-.35)],.08,.08,IRON)
+		_bell(s,Vector3.UP*(h-.3-1.5*size),size)
+	elif district==0:
+		for k in 2:
+			var path := []
+			for j in 13:
+				var t := j/12.
+				var point := Vector3((t-.5)*width,h-.78*sin(t*PI)-.26*k,0)
+				path.append(point)
+				if k and j%2:
+					s.ball(Vector3(.13,.21,.13),point,Color("dc8543"))
+				if j: s.tube([point,point+Vector3(-width/12.,.26 if k else -.26,0)],.018,.018,ROPE)
+			s.tube(path,.035,.035,ROPE)
+	elif district==2:
+		for j in 11:
+			var length := .85+.47*cos(j*1.19)
+			var cloth: Color = CLOTH[2] if j%3 else Color(.83,.19,.47,2+Sculpt.Stuff.CLOTH)
+			s.box(Vector3(.42,length,.055),Vector3((j-5)*.45,h-length*.5,.1*sin(j)),cloth)
+			s.box(Vector3(.43,.085,.07),Vector3((j-5)*.45,h-length+.14,.1*sin(j)),BRASS)
+	else:
+		for i: float in [-1.,1.]:
+			var x := i*(width*.5-.64)
+			s.box(Vector3(.3,.58,.32),Vector3(x,2.22,0),IRON)
+			s.box(Vector3(.34,.34,.36),Vector3(x,2.25,0),Color("7ee6cd"))
+	s.end()
