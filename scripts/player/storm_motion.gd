@@ -11,7 +11,6 @@ var thrust := 0.0
 var side := -1
 var spark_age := 1.0
 var finisher := false
-var release_lead := 0.0
 var gesture := 1.0
 var spell: StringName = &""
 var palm_power := 0.0
@@ -80,28 +79,17 @@ func pose(grip: Node3D, left: Arm, combat: ClassCombat, field: float, delta: flo
 	var scale_xy := Vector3(field,field,1)
 	if charging:
 		spark_age = 1.0
-		# Begin bringing the crown back into view before the damage event.
-		release_lead = 0.78*(1.0-smoothstep(0.0,0.18,combat.cast_remaining))
 		var phase := 1.0-combat.cast_remaining/maxf(0.001,combat.cast_total)
 		lift = 0.57*smoothstep(0,0.42,phase)+0.43*smoothstep(0.42,0.91,phase)
 		elapsed = 1.0
 	elif elapsed > 0.15:
 		lift = move_toward(lift,0.0,delta*4.1)
-		release_lead = move_toward(release_lead,0.0,delta*6.0)
 	var at := CARRY
 	var angle := REST
-	var push := lerpf(release_lead,1.0,smoothstep(0,0.085,elapsed))*(1.0-smoothstep(0.14,0.66,elapsed))
-	if charging or elapsed>=1.0:
-		push = release_lead
-	var draw := lift*(1.0-push)
-	thrust = push
-	if charging or draw+push > 0:
-		# Lift along the shoulder, then pitch forward without circling the sight.
-		at += Vector3(0.04,0.19,0.08)*draw
-		angle += Vector3(8,-7,-12)*draw
-		at += Vector3(-0.045,0.263,-0.30)*push
-		angle += Vector3(-33,4,2)*push
-	elif spark_age < 0.60:
+	# The left shoulder drives Lightning Bolt. Only staff attacks move this grip.
+	var draw := lift
+	thrust = 0.0
+	if spark_age < 0.60:
 		# Spark is instant. Drive the grip first, then let the crown overtake it.
 		var t := spark_age
 		var cut := smoothstep(0,0.09,t)*(1.0-smoothstep(0.15,0.53,t))

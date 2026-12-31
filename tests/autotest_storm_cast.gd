@@ -40,6 +40,9 @@ func run() -> void:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.godot/staff-film"))
 		get_tree().current_scene.hud._help.hide()
 	if "--spellbook" in OS.get_cmdline_user_args():
+		if p.class_id!=&"stormcaller":
+			await _class_reel()
+			return
 		await _spellbook()
 		return
 	await wait(0.55)
@@ -97,10 +100,10 @@ func run() -> void:
 	var slot := p.combat.slot_of(&"lightning_bolt")
 	check(p.combat.try_use(slot),"start charge")
 	await wait(1.1)
-	check(motion.lift > 0.3 and p.eye_weapon.grip.position.y > rest.y,"lift staff")
+	check(motion.lift > 0.3 and p.eye_weapon.free_arm.position.y > -0.17,"lift casting hand")
 	var travel := before.distance_to(p.camera.unproject_position(grip.to_global(crown)))/get_viewport().get_visible_rect().size.y
 	print("Crown travel in screen heights ",travel)
-	check(travel > 0.10 and p.eye_weapon.free_arm.visible,"crown sweeps and left hand gathers")
+	check(travel < 0.01 and p.eye_weapon.free_arm.visible,"crown steady while left hand gathers")
 	p.combat.interrupt_own_cast("practice")
 	await wait(0.35)
 	check(motion.elapsed == 1 and p.eye_weapon.grip.position.is_equal_approx(rest),"cancel without throw")
@@ -112,11 +115,11 @@ func run() -> void:
 	await wait(p.combat.cast_total - 0.2)
 	var screen := get_viewport().get_visible_rect().size
 	var drawn := p.camera.unproject_position(grip.to_global(crown))
-	check(drawn.x > screen.x,"staff clears right edge before release")
+	check(drawn.distance_to(before)<screen.y*0.01,"crown stays at shoulder before release")
 	await wait(0.32)
-	check(motion.elapsed < 0.3 and p.eye_weapon.grip.position.z < rest.z - 0.15,"extend on release")
+	check(motion.elapsed < 0.3 and grip.position.is_equal_approx(rest) and p.eye_weapon.free_arm.position.z < -0.7,"only left hand extends on release")
 	var projected := p.camera.unproject_position(grip.to_global(crown))
-	check(projected.x > screen.x*0.56 and projected.x < screen.x,"crown clears aim on release")
+	check(projected.x > screen.x*0.56 and projected.distance_to(before)<screen.y*0.01,"crown stays clear of aim at carry position on release")
 	if filming:
 		check(p.eye_weapon.arcs.strong_hit and p.eye_weapon.arcs.flash.light_energy>0,"charged hit lights contact")
 		_check_palm("Lightning Bolt")
@@ -174,6 +177,64 @@ func _check_palm(label: String) -> void:
 	var point := p.eye_weapon.arcs.last_origin
 	var offset := left.to_local(point)
 	check(left.visible and offset.length()<0.16 and p.camera.to_local(point).x<0,label+" originates at left hand")
+
+
+func _class_reel() -> void:
+	var ids := ["pebble_shot","seed_pebble","rootbind","blackthorn_staff","grind","dust_scatter","rowan_ward","raise_ogham_stone","thorn_sling","gravel_storm"]
+	if p.class_id==&"barrow_knight":
+		ids = ["barrow_cleave","marrow_rend","hollow_bash","bone_wall","barrow_chains","cairn_slam"]
+	elif p.class_id==&"wreck_captain":
+		ids = ["powder_run","chain_shot","dead_reckoning","press_gang","all_hands","black_broadside","batten_down","weigh_anchor"]
+	var c := p.combat
+	var eye := p.eye_weapon
+	var overlay := CanvasLayer.new()
+	overlay.layer = 110
+	add_child(overlay)
+	var label := Label.new()
+	overlay.add_child(label)
+	label.position = Vector2(38,85)
+	label.add_theme_font_size_override("font_size",28)
+	label.add_theme_constant_override("outline_size",8)
+	var events := []
+	c.ability_used.connect(func(a: AbilityData): events.append(a.id))
+	var original := c.abilities[0]
+	for id in ids:
+		var a := c.ability(id)
+		label.text = a.display_name
+		p.global_position = Vector3(-22,0.05,-6.2 if a.range_style=="melee" else 0.0)
+		p.camera_pitch = -0.13 if p.global_position.z<0 or a.targeting==AbilityData.Targeting.GROUND else -0.055
+		c.abilities[0] = a
+		c.cooldowns.reset_all()
+		c._set_resource(c.resource_max())
+		if c is OghamSeerCombat:
+			c.pebbles = c.pebble_cap()
+			c.dust = 1
+		await wait(0.31)
+		var count := events.size()
+		check(c.try_use(0),"start "+id)
+		if c.casting!=null:
+			await wait(c.cast_total)
+		await wait(0.12)
+		check(events.size()==count+1 and events.back()==a.id,"release "+id)
+		if id in ["powder_run","chain_shot","dead_reckoning"]:
+			var muzzle := eye.free_arm.to_global(Vector3(0,0.127,-0.319))
+			check(eye.kick>0 and eye.tracer.visible and eye.tracer.last_origin.distance_to(muzzle)<0.01,"pistol "+id)
+		if id in ["seed_pebble","pebble_shot","thorn_sling","rootbind","blackthorn_staff","gravel_storm"]:
+			var point := eye.tracer.last_origin
+			var right: bool = id in ["rootbind","blackthorn_staff","gravel_storm"]
+			var expected := eye.grip.to_global(Vector3.UP*0.69) if right else eye.tracer.palm_point(eye.free_arm)
+			check(eye.tracer.visible and point.distance_to(expected)<0.01,"source "+id)
+		if p.class_id==&"barrow_knight" and eye.knight.CUTS.has(a.id):
+			await wait(0.19)
+			check(eye.grip.basis.y.z< -0.45 and eye.grip.transform.is_finite(),"cut "+id)
+			await wait(0.82)
+		else:
+			await wait(1.01)
+	c.abilities[0] = original
+	filming = false
+	print("CLASS frames ",frame," releases ",events.size()," failures ",failed)
+	await wait(2.5)
+	get_tree().quit(1 if failed else 0)
 
 
 func _spellbook() -> void:

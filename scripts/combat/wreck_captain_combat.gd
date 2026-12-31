@@ -120,6 +120,17 @@ func _class_process(_delta: float) -> void:
 		Fx.streak(player.get_parent(), hand.global_position + Vector3.UP, _focus.center(), SEA, 0.045, 0.2)
 	deal_damage(_focus, order.damage * crew, order.school, order)
 
+func _pistol(a: AbilityData, target: EnemyBase, tint: Color, width: float, seconds: float) -> void:
+	var eye := player.eye_weapon
+	if player.first_person and eye!=null and eye.visible and eye.paired:
+		Net.mirror_fx(&"streak",[player.center(),target.center(),tint,width,seconds])
+		eye.tracer.trace_spell = a.id
+		eye.tracer.link_palm(target.center(),tint)
+		eye.tracer.link_left = minf(seconds,0.21)
+	else:
+		Fx.streak(player.get_parent(),player.center(),target.center(),tint,width,seconds)
+
+
 func _execute_ability(a: AbilityData, target: EnemyBase) -> void:
 	var world := player.get_parent()
 	var reinforced := armed and crew > 0 and a.id in [&"black_broadside", &"dead_reckoning", &"batten_down"]
@@ -127,7 +138,7 @@ func _execute_ability(a: AbilityData, target: EnemyBase) -> void:
 		_change_crew(-1)
 	match a.id:
 		&"powder_run", &"chain_shot":
-			Fx.streak(world, player.center(), target.center(), Color("ffbc62"), 0.065, 0.18)
+			_pistol(a,target,Color("ffbc62"),0.065,0.18)
 			if a.interrupts:
 				interrupt_target(target)
 			var hit := deal_damage(target, a.damage, a.school, a)
@@ -178,7 +189,7 @@ func _blast(a: AbilityData, at: Vector3) -> void:
 func _bomb(a: AbilityData, target: EnemyBase, follows: bool, life: int) -> void:
 	var at := target.global_position
 	var delay := float(RULES.get_meta("blast_delay"))
-	Fx.streak(player.get_parent(), player.center(), target.center(), Color("ffb955"), 0.18, 0.3)
+	_pistol(a,target,Color("ffb955"),0.18,0.3)
 	await get_tree().create_timer(delay).timeout
 	if life != _life or not is_inside_tree() or player.is_dead:
 		return

@@ -20,6 +20,21 @@ func begin() -> void:
 		Game.announce("Seek the three basins. Read the posts on Ring Street.",Color.GOLD)
 		return
 	Game.debug_god_mode = true
+	if "--armory" in OS.get_cmdline_user_args():
+		var eye := p.eye_weapon
+		check(p.first_person and eye!=null and eye.visible and eye.gesture!=null,"first-person weapon preview")
+		for arg in OS.get_cmdline_user_args():
+			if arg.begins_with("--class="):
+				check(p.class_id==StringName(arg.trim_prefix("--class=")),"requested class loaded")
+		match p.class_id:
+			&"barrow_knight":
+				check(eye.knight.hammer and eye.knight.wide and p.basic._can_rehearse(p),"solo two-handed contact")
+			&"stormcaller":
+				check(eye.storm!=null and eye.free_arm.visible,"ready hand and staff")
+			&"ogham_seer":
+				check(eye.tracer!=null and eye.free_arm.visible,"crook and throwing hand")
+			&"wreck_captain":
+				check(eye.paired and eye.tracer!=null,"rapier and pistol")
 	check(city.extra_packs >= 9,"added patrol-side packs")
 	check(lock.switches.size()==3 and not lock.is_open,"three locks")
 	var initial: Vector3 = guard.position

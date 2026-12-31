@@ -14,6 +14,7 @@ var arm: ViewArm
 var free_arm: ViewArm
 const HandArcs := preload("res://scripts/player/hand_arcs.gd")
 var arcs: HandArcs
+var tracer: HandArcs
 const Armory := preload("res://scripts/player/armory.gd")
 var study := "--armory" in OS.get_cmdline_user_args()
 var paired := false
@@ -70,6 +71,8 @@ func setup(rig: ClassModel) -> void:
 		return
 	if study and anchor != null and rig.host is Player and (rig.host as Player).class_id == &"wreck_captain":
 		paired = true
+		tracer = HandArcs.new()
+		add_child(tracer)
 		if gesture:
 			gesture.paired = true
 		_equip(_part(Armory.new().rapier()))
@@ -83,6 +86,12 @@ func setup(rig: ClassModel) -> void:
 		staff = true
 		_equip(_part(Armory.new().relic((rig.host as Player).class_id == &"grief_binder")))
 		(rig.host as Player).combat.dealt_damage.connect(_on_relic_hit)
+		if gesture and (rig.host as Player).class_id == &"ogham_seer":
+			free_arm = ViewArm.new()
+			free_arm.style = &"ogham_seer"
+			add_child(free_arm)
+			tracer = HandArcs.new()
+			add_child(tracer)
 		arcs = HandArcs.new()
 		add_child(arcs)
 		return
@@ -227,7 +236,7 @@ func _release_gesture(ability: AbilityData) -> void:
 
 
 func _on_use(ability: AbilityData) -> void:
-	if visible and paired and ability.id == &"powder_run":
+	if visible and paired and ability.id in [&"powder_run",&"chain_shot",&"dead_reckoning"]:
 		kick = 1.0
 	elif visible and storm:
 		storm.release(ability.id)
@@ -252,6 +261,8 @@ func _shoulder_carry(field: float, delta: float, action: float) -> void:
 
 func _process(_delta: float) -> void:
 	if not is_visible_in_tree() or not is_instance_valid(actor):
+		if tracer:
+			tracer.clear_strike()
 		if arcs and arcs.visible:
 			arcs.clear_strike()
 		if impact_nod and knight and get_parent() is Camera3D:
@@ -261,6 +272,8 @@ func _process(_delta: float) -> void:
 			gesture.reset()
 		return
 	if gesture and (actor.host as Player).is_dead:
+		if tracer:
+			tracer.clear_strike()
 		if arcs and arcs.visible:
 			arcs.clear_strike()
 		gesture.reset()
@@ -268,7 +281,9 @@ func _process(_delta: float) -> void:
 	var field := tan(deg_to_rad(Settings.eye_fov * 0.5)) / tan(deg_to_rad(35.0))
 	if paired:
 		kick = move_toward(kick,0.0,_delta*3.5)
-		var impulse := kick*kick
+		var impulse := kick*kick*(1.0-smoothstep(0.72,1.0,kick))
+		if tracer.trace_spell == &"chain_shot":
+			impulse *= 1.35
 		free_arm.position = Vector3(-0.32*field,(-0.315+0.055*impulse)*field,-0.56+0.085*impulse)
 		free_arm.basis = Basis.from_euler(Vector3(0.085+impulse*0.36,-0.12,0.1))*Basis.from_scale(Vector3(-1,1,1))
 		var inv := free_arm.transform.affine_inverse()
@@ -277,7 +292,11 @@ func _process(_delta: float) -> void:
 		knight.pose(grip,actor,field,_delta)
 		_shoulder_carry(field,_delta,0.0)
 		if gesture:
+			var base := grip.transform
 			gesture.pose(grip,(actor.host as Player).combat,field,_delta)
+			if gesture.released and knight.hammer and knight.wide and knight.CUTS.has(gesture.spell):
+				grip.transform = base
+				knight.ability_cut(grip,gesture.spell,gesture.elapsed)
 		if held_item:
 			# Let both palms turn around the haft independently of the cap roll.
 			# Counter-rotate at the socket to preserve the original striking face.
@@ -300,9 +319,7 @@ func _process(_delta: float) -> void:
 	grip.rotation_degrees = Vector3((-43 if staff else -38) - 32 * arc, -12, -5 + side * turn * arc)
 	if storm:
 		storm.pose(grip,free_arm,(actor.host as Player).combat,field,_delta)
-		_shoulder_carry(field,_delta,maxf(storm.thrust,storm.lift))
-		if gesture:
-			gesture.pose(grip,(actor.host as Player).combat,field,_delta)
+		_shoulder_carry(field,_delta,storm.thrust)
 		_solve(field,storm.thrust)
 		if DisplayServer.get_name() != "headless":
 			arcs.draw(free_arm,grip,global_position,storm.lift,_delta,storm)
@@ -313,5 +330,9 @@ func _process(_delta: float) -> void:
 	if gesture:
 		gesture.pose(grip,(actor.host as Player).combat,field,_delta)
 	_solve(field,arc)
+	if tracer:
+		if not paired:
+			gesture.seer_pose(free_arm,field)
+		tracer.draw_trace(free_arm,grip,global_position,_delta)
 	if arcs and DisplayServer.get_name()!="headless":
 		arcs.draw_relic(grip,global_position,(actor.host as Player).class_id==&"grief_binder",_delta)

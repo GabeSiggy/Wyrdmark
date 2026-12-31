@@ -16,6 +16,7 @@ var link_left := 0.0
 var link_target := Vector3.ZERO
 var link_color := Color.WHITE
 var staff_hit := false
+var trace_spell: StringName
 var last_origin := Vector3.ZERO
 
 
@@ -36,6 +37,36 @@ func clear_strike() -> void:
 	flash.light_energy = 0.0
 	lines.clear_surfaces()
 	hide()
+
+
+func draw_trace(left: Arm, grip: Node3D, eye: Vector3, delta: float) -> void:
+	if link_left<=0:
+		if visible:
+			clear_strike()
+		return
+	show()
+	var staff := trace_spell in [&"rootbind",&"blackthorn_staff",&"gravel_storm"]
+	last_origin = grip.to_global(Vector3.UP*0.69) if staff else palm_point(left)
+	var gun := trace_spell in [&"powder_run",&"chain_shot",&"dead_reckoning"]
+	if gun:
+		last_origin = left.to_global(Vector3(0,0.127,-0.319))
+	var fade := smoothstep(0,0.15,link_left)
+	var points := PackedVector3Array()
+	for i in 15:
+		var u := i/14.0
+		var bow := 0.0 if gun else sin(PI*u)*(0.18 if staff else 0.09)
+		points.append(last_origin.lerp(link_target,u)+Vector3(0,bow,0))
+	lines.clear_surfaces()
+	lines.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	HitLook._strip(lines,points.slice(0,2),eye,0.0012*fade,1.0,link_color)
+	HitLook._strip(lines,points.slice(1),eye,0.016*fade,0.3,link_color)
+	if gun and link_left>0.14:
+		for i in 7:
+			var a := TAU*i/7
+			var tip := left.to_global(Vector3(0,0.127,-0.319)+Vector3(cos(a)*0.055,sin(a)*0.055,-0.12-0.06*(i%2)))
+			HitLook._strip(lines,PackedVector3Array([last_origin,tip]),eye,0.0024,0.02,Color(1.6,0.71,0.18))
+	lines.surface_end()
+	link_left = maxf(0,link_left-delta)
 
 
 func _ready() -> void:

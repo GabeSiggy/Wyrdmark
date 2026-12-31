@@ -26,6 +26,21 @@ const Armory := preload("res://scripts/player/armory.gd")
 var hammer := false
 var greatsword := false
 var prior_basis := Basis.IDENTITY
+const CUTS := {&"barrow_cleave":0,&"marrow_rend":1,&"leeching_strike":1,&"cairn_slam":2,&"headsmans_due":2,&"bonewhirl":0}
+
+
+func ability_cut(grip: Node3D, spell: StringName, age: float) -> bool:
+	if not hammer or not wide or not CUTS.has(spell) or age>=0.85:
+		return false
+	# Layer over the live grip. Keep both hand sockets and the existing cap roll.
+	var index: int = CUTS[spell]
+	var time := age/(0.85 if index==2 else 0.73)
+	var offset := (time-0.38)*0.93
+	var weight := smoothstep(0,0.22,time)*(1.0-smoothstep(0.64,1.0,time))
+	var cut := hammer_pose(offset,index)
+	cut.origin += _carry(offset,index)
+	grip.transform = grip.transform.interpolate_with(cut,weight)
+	return true
 
 
 func sweep_angle(offset: float, index: int) -> float:

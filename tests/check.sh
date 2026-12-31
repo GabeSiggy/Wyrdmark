@@ -78,6 +78,9 @@ eye-action-knight|$YARD|--autotest=action --class=barrow_knight --first-person
 eye-action-storm|$YARD|--autotest=action --class=stormcaller --first-person
 storm-sight|$YARD|--autotest=storm_sight --class=stormcaller --first-person
 storm-book|$YARD|--autotest=storm_cast --class=stormcaller --first-person --armory --cast-gestures --spellbook
+seer-casts|$YARD|--autotest=storm_cast --class=ogham_seer --first-person --armory --cast-gestures --spellbook
+hammer-casts|$YARD|--autotest=storm_cast --class=barrow_knight --first-person --armory --cast-gestures --spellbook --knight-contact --heavy=hammer --wide-cuts --impact-nod
+captain-casts|$YARD|--autotest=storm_cast --class=wreck_captain --first-person --armory --cast-gestures --spellbook
 storm-cast|$YARD|--autotest=storm_cast --class=stormcaller --first-person
 knight-contact|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact
 armory-knight|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --armory
