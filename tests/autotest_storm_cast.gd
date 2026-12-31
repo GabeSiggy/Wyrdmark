@@ -104,7 +104,7 @@ func run() -> void:
 	p.combat.interrupt_own_cast("practice")
 	await wait(0.35)
 	check(motion.elapsed == 1 and p.eye_weapon.grip.position.is_equal_approx(rest),"cancel without throw")
-	check(not p.eye_weapon.free_arm.visible,"free hand rests on cancel")
+	check(_ready_hand(),"free hand rests on cancel")
 	if filming:
 		check(not p.eye_weapon.arcs.visible and p.eye_weapon.arcs.flash.light_energy==0,"no impact after interruption")
 	await wait(0.8)
@@ -126,13 +126,13 @@ func run() -> void:
 	hold(true)
 	await wait(0.12)
 	if filming:
-		_check_palm("Spark")
+		_check_crown("Spark")
 	check(motion.thrust>0.65 and grip.position.z<rest.z-0.10,"Spark drives forward during the arc")
 	var spark := p.camera.unproject_position(grip.to_global(crown))
 	print("Spark lateral travel in screen widths ",absf(spark.x-before.x)/screen.x)
 	check(absf(grip.position.x-rest.x)<0.06 and absf(spark.x-before.x)<screen.x*0.15,"Spark stays near the shoulder line")
 	await wait(0.11)
-	check(motion.side == -initial_side and p.eye_weapon.free_arm.visible,"left hand follows opening Spark")
+	check(motion.side == -initial_side and _ready_hand(),"free hand rests during opening Spark")
 	await wait(0.62)
 	check(motion.side == initial_side,"opposite Spark sweep")
 	# Sample the third hit about 0.26 s after its scheduled release.
@@ -156,6 +156,17 @@ func run() -> void:
 		_check_overlap()
 	print("Storm cast failures ",failed)
 	get_tree().quit(1 if failed else 0)
+
+
+func _ready_hand() -> bool:
+	var left := p.eye_weapon.free_arm
+	var at := p.camera.unproject_position(left.global_position)
+	return left.visible and get_viewport().get_visible_rect().has_point(at) and absf(left.position.z+0.54)<0.01
+
+
+func _check_crown(label: String) -> void:
+	var offset := p.eye_weapon.grip.to_local(p.eye_weapon.arcs.last_origin)
+	check(offset.distance_to(Vector3.UP*0.72)<0.025,label+" originates at crown")
 
 
 func _check_palm(label: String) -> void:
@@ -211,7 +222,10 @@ func _spellbook() -> void:
 			await wait(c.cast_total)
 		await wait(0.12)
 		if filming and id in ["drench","brine_lance","static_arc","lightning_bolt","thunder_fist","thunderclap","skyspear"]:
-			_check_palm(id)
+			if id in ["skyspear","brine_lance"]:
+				_check_crown(id)
+			else:
+				_check_palm(id)
 		await wait(0.06)
 		check(events.size()==count+1 and events.back()==a.id,"release "+id)
 		if id!="lightning_bolt":
@@ -219,7 +233,7 @@ func _spellbook() -> void:
 			if filming:
 				check(p.eye_weapon.arcs.visible and p.eye_weapon.arcs.lines.get_surface_count()==1,"effect "+id)
 		await wait(0.89)
-		check(not p.eye_weapon.free_arm.visible,"settled "+id)
+		check(_ready_hand(),"settled "+id)
 	c.abilities[0] = original
 	filming = false
 	print("BOOK frames ",frame," releases ",events.size()," failures ",failed)

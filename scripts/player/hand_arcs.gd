@@ -15,6 +15,7 @@ var impact_axis := Vector3.FORWARD
 var link_left := 0.0
 var link_target := Vector3.ZERO
 var link_color := Color.WHITE
+var staff_hit := false
 var last_origin := Vector3.ZERO
 
 
@@ -55,7 +56,8 @@ func _ready() -> void:
 	add_child(flash)
 
 
-func strike(at: Vector3, strong: bool = false) -> void:
+func strike(at: Vector3, strong: bool = false, from_staff := false) -> void:
+	staff_hit = from_staff
 	target = at
 	remaining = 0.18
 	impact_age = 0.0
@@ -153,10 +155,8 @@ func draw_relic(grip: Node3D, eye: Vector3, binder: bool, delta: float) -> void:
 	remaining = maxf(0.0,remaining-delta)
 
 
-func _palm_effect(left: Arm, eye: Vector3, spell: StringName, t: float, power: float) -> void:
-	# All paths originate just beyond the palm. No targeting or collision here.
+func _cast_effect(left: Arm, center: Vector3, eye: Vector3, spell: StringName, t: float, power: float) -> void:
 	var frame := (left.get_parent() as Node3D).global_basis
-	var center := palm_point(left)
 	var water := Color(0.12,0.66,0.85)
 	var width := 0.00052*power
 	match spell:
@@ -215,7 +215,7 @@ func _palm_effect(left: Arm, eye: Vector3, spell: StringName, t: float, power: f
 				_arc(center,center+frame*ray,eye,width*0.82,0.003,7)
 
 
-func draw(left: Arm, _grip: Node3D, eye: Vector3, lift: float, delta: float, motion = null) -> void:
+func draw(left: Arm, grip: Node3D, eye: Vector3, lift: float, delta: float, motion = null) -> void:
 	clock += delta
 	var charging := left.visible and lift > 0.18
 	var casting: bool = motion!=null and left.visible and motion.palm_power>0.01
@@ -231,8 +231,9 @@ func draw(left: Arm, _grip: Node3D, eye: Vector3, lift: float, delta: float, mot
 	lines.clear_surfaces()
 	lines.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 	var palm := palm_point(left)
+	var crown := grip.to_global(Vector3.UP*0.72)
+	var source := crown if motion!=null and motion.spell in motion.STAFF else palm
 	if link_left>0:
-		var source := palm
 		last_origin = source
 		var bend := source.lerp(link_target,0.10)
 		var width := 0.018*smoothstep(0,0.12,link_left)
@@ -241,7 +242,7 @@ func draw(left: Arm, _grip: Node3D, eye: Vector3, lift: float, delta: float, mot
 		_arc(bend,link_target,eye,width,scatter,17,link_color)
 		link_left = maxf(0,link_left-delta)
 	if casting:
-		_palm_effect(left,eye,motion.spell,motion.palm_time,motion.palm_power)
+		_cast_effect(left,source,eye,motion.spell,motion.palm_time,motion.palm_power)
 	if charging:
 		for i in [0,2,4]:
 			var digit := left.bones.get_bone_global_pose(left.digits[i*3+2])
@@ -250,7 +251,7 @@ func draw(left: Arm, _grip: Node3D, eye: Vector3, lift: float, delta: float, mot
 	if remaining > 0:
 		flash.global_position = target+impact_axis*0.58+Vector3.UP*0.18
 		flash.light_energy = (4.2 if strong_hit else 1.8)*smoothstep(0,0.17,remaining)
-		var start := palm
+		var start := crown if staff_hit else palm
 		last_origin = start
 		var near := eye+(start-eye)*6.0
 		var bend := near.lerp(target,0.065)

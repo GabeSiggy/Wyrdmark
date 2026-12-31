@@ -211,7 +211,8 @@ func _relic_pose(field: float, delta: float) -> float:
 func _on_spark(hit: HitInfo, target: EnemyBase) -> void:
 	if visible and hit.amount > 0 and hit.ability_id == &"" and hit.ability_name == (actor.host as Player).basic.CONFIG.get_meta(&"stormcaller").title:
 		storm.spark(actor.current_pose == &"hurl")
-		discharge(target.center(),storm.finisher)
+		if DisplayServer.get_name()!="headless":
+			arcs.strike(target.center(),storm.finisher,true)
 
 
 func discharge(target: Vector3, strong: bool = true) -> void:

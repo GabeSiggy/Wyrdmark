@@ -3,6 +3,8 @@ extends RefCounted
 const Arm := preload("res://scripts/player/view_arm.gd")
 const CARRY := Vector3(0.47,-0.35,-0.49)
 const REST := Vector3(-48,-18,-8)
+const READY := Vector3(-0.35,-0.245,-0.54)
+const STAFF := [&"brine_lance",&"skyspear",&"downpour",&"hammerfall",&"call_the_thunderhead",&"hanging_storm",&"maelstrom",&"waterspout",&"tidal_surge"]
 var lift := 0.0
 var elapsed := 1.0
 var thrust := 0.0
@@ -111,6 +113,11 @@ func pose(grip: Node3D, left: Arm, combat: ClassCombat, field: float, delta: flo
 			at += Vector3(0,0.08,-0.09)*cut
 			angle += Vector3(-13,0,0)*tip
 		thrust = cut
+	if spell in STAFF and gesture < 0.65:
+		var cast := smoothstep(0,0.12,gesture)*(1.0-smoothstep(0.18,0.65,gesture))
+		thrust = maxf(thrust,cast)
+		at += Vector3(-0.06,0.135,-0.15)*cast
+		angle += Vector3(-16,3,0)*cast
 	grip.position = at*scale_xy
 	grip.rotation_degrees = angle
 	for i in focus.size():
@@ -124,39 +131,31 @@ func pose(grip: Node3D, left: Arm, combat: ClassCombat, field: float, delta: flo
 	palm_power = palm
 	var gather := smoothstep(0.08,0.62,lift)*(1.0-smoothstep(0,0.23,elapsed) if not charging else 1.0)
 	var bolt := 1.0-smoothstep(0.19,0.46,elapsed)
-	var spark := 1.0-smoothstep(0.18,0.43,spark_age)
-	var amount := maxf(maxf(palm,gather),maxf(bolt,spark))
-	left.visible = amount > 0.01
-	if left.visible:
-		var hand := Vector3(-0.46,-0.5,-0.42)
-		if gesture<0.12 and spell in [&"drench",&"brine_lance",&"static_arc",&"thunder_fist",&"thunderclap",&"skyspear",&"ball_lightning"]:
-			# Instant spells need a visible source on the first damage frame.
-			hand = Vector3(-0.36,-0.26,-0.53).lerp(hand,smoothstep(0.04,0.12,gesture))
-		var profile: Array = RELEASES.get(spell,RELEASES[&"drench"])
-		var reach: Vector3 = profile[0]+profile[1]*follow
-		var spread := lerpf(0.99-0.32*draw,float(profile[3]),palm)
-		if spell==&"undertow":
-			spread *= 1.0-0.84*follow*palm
-		elif spell==&"ball_lightning":
-			spread += 0.40*follow*palm
-		elif spell==&"maelstrom":
-			reach += Vector3(0.08*cos(TAU*t),0.08*sin(TAU*t),0)
-		hand = hand.lerp(Vector3(-0.29,-0.09,-0.54),gather).lerp(reach,palm)
-		# Keep the palm extended until the lightning connection fades.
-		if bolt>0:
-			var drive := smoothstep(0,0.10,elapsed)
-			hand = hand.lerp(Vector3(-0.29,-0.09,-0.54).lerp(Vector3(-0.17,-0.045,-0.78),drive),bolt)
-			spread = lerpf(spread,0.76+0.42*drive,bolt)
-		if spark>0:
-			var flick := smoothstep(0,0.095,spark_age)
-			var launch := Vector3(-0.19,-0.09+0.04*side,-0.80 if finisher else -0.69)
-			hand = hand.lerp(Vector3(-0.36,-0.32,-0.52).lerp(launch,flick),spark)
-			spread = lerpf(spread,0.82+0.32*flick,spark)
-		left.position = hand*scale_xy
-		var roll := 0.54+0.38*gather*(1.0-palm)+float(profile[2])*palm
-		left.basis = Basis.from_euler(Vector3(-0.21,0.23-0.54*palm,roll))*Basis.from_scale(Vector3(-1,1,1))
-		var inv := left.transform.affine_inverse()
-		left.solve(inv*(Vector3(-0.54,-0.48,-0.18)*scale_xy),inv*Vector3(-0.3,-0.25,0),spread)
+	if spell in STAFF:
+		palm = 0.0
+	left.visible = true
+	var hand := READY
+	var profile: Array = RELEASES.get(spell,RELEASES[&"drench"])
+	var reach: Vector3 = profile[0]+profile[1]*follow
+	var spread := lerpf(0.99-0.32*draw,float(profile[3]),palm)
+	if spell==&"undertow":
+		spread *= 1.0-0.84*follow*palm
+	elif spell==&"ball_lightning":
+		spread += 0.40*follow*palm
+	elif spell==&"maelstrom":
+		reach += Vector3(0.08*cos(TAU*t),0.08*sin(TAU*t),0)
+	hand = hand.lerp(Vector3(-0.29,-0.09,-0.54),gather).lerp(reach,palm)
+	# Keep the palm extended until the lightning connection fades.
+	if bolt>0:
+		var drive := smoothstep(0,0.10,elapsed)
+		hand = hand.lerp(Vector3(-0.29,-0.09,-0.54).lerp(Vector3(-0.17,-0.045,-0.78),drive),bolt)
+		spread = lerpf(spread,0.76+0.42*drive,bolt)
+	spread = lerpf(0.51,spread,maxf(palm,maxf(gather,bolt)))
+	left.position = hand*scale_xy
+	var roll := 0.54+0.38*gather*(1.0-palm)+float(profile[2])*palm
+	left.basis = Basis.from_euler(Vector3(-0.21,0.23-0.54*palm,roll))*Basis.from_scale(Vector3(-1,1,1))
+	var inv := left.transform.affine_inverse()
+	left.solve(inv*(Vector3(-0.54,-0.48,-0.18)*scale_xy),inv*Vector3(-0.3,-0.25,0),spread)
 	elapsed = minf(1.0,elapsed+delta)
 	spark_age = minf(1.0,spark_age+delta)
 	gesture = minf(1.0,gesture+delta)
