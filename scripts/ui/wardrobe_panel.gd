@@ -8,7 +8,7 @@ const ROWS: Array[Array] = [
 	["dye_main", "Main dye"], ["dye_trim", "Trim dye"], ["title", "Title"],
 ]
 
-var _panel: PanelContainer
+var _panel: GameWindow
 var _pickers: Dictionary = {}       # slot -> OptionButton
 var _ids: Dictionary = {}           # slot -> Array[StringName] matching the picker items
 var _count: Label
@@ -18,7 +18,7 @@ var _hint: Label
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_panel = PanelContainer.new()
+	_panel = GameWindow.new()
 	add_child(_panel)
 	_panel.anchor_left = 1.0
 	_panel.anchor_right = 1.0
@@ -53,7 +53,6 @@ func _ready() -> void:
 		_pickers[row[0]] = ob
 	_hint = _label("Looks only: nothing here changes your stats. Locked items show how to earn them.  U closes.", 12, Color(0.65, 0.7, 0.75))
 	box.add_child(_hint)
-	_panel.visible = false
 	Cosmetics.unlocked.connect(func(_it: CosmeticItem) -> void: refresh())
 
 
@@ -71,16 +70,13 @@ func is_open() -> bool:
 
 
 func toggle() -> void:
-	_panel.visible = not _panel.visible
+	_panel.toggle()
 	if _panel.visible:
 		refresh()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"toggle_wardrobe"):
-		toggle()
-		get_viewport().set_input_as_handled()
-	elif is_open() and event.is_action_pressed(&"clear_target"):
 		toggle()
 		get_viewport().set_input_as_handled()
 

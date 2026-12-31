@@ -237,9 +237,67 @@ func find_player() -> void:
 	p = get_tree().get_first_node_in_group(&"player") as Player
 
 
+func tap_key(code: Key) -> void:
+	for down in [true, false]:
+		var event := InputEventKey.new()
+		event.physical_keycode = code
+		event.keycode = code
+		event.pressed = down
+		Input.parse_input_event(event)
+	await wait(.15)
+
+
+func wardrobe_pointer() -> void:
+	var panel := get_tree().root.find_children("*", "WardrobePanel", true, false)[0] as WardrobePanel
+	var windowed := DisplayServer.get_name() != "headless"
+	expect(p.first_person and p.action_camera, "first-person aiming active")
+	mouse(MOUSE_BUTTON_LEFT, true)
+	await wait(.05)
+	await tap_key(KEY_U)
+	expect(panel.is_open() and GameWindow.open_count == 1 and not p.basic.held, "U opens Wardrobe and cancels held fire")
+	mouse(MOUSE_BUTTON_LEFT, false)
+	await wait(.1)
+	if windowed:
+		expect(Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "Wardrobe releases cursor")
+	var yaw := p.camera_yaw
+	drag(Vector2(120,0))
+	await wait(.1)
+	expect(is_equal_approx(yaw,p.camera_yaw), "browsing leaves aim alone")
+	var picker := panel._pickers["weapon"] as OptionButton
+	var at := picker.get_global_rect().get_center()
+	mouse(MOUSE_BUTTON_LEFT,true,at)
+	await wait(.06)
+	mouse(MOUSE_BUTTON_LEFT,false,at)
+	await wait(.15)
+	expect(picker.get_popup().visible and not p.basic.held, "click opens the weapon list without attacking")
+	var popup := picker.get_popup()
+	var index: int = panel._ids["weapon"].find(&"weapon_still_autumn")
+	if index>=0 and popup.visible:
+		popup.set_focused_item(index)
+		await tap_key(KEY_ENTER)
+		await wait(.25)
+	expect(picker.selected==index and Cosmetics.look.get_slot(p.class_id,"weapon")==&"weapon_still_autumn", "selected weapon equips")
+	if windowed:
+		expect(Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "cursor stays free after changing equipment")
+	expect(not popup.visible,"selection closes only the dropdown")
+	popup.hide()
+	await wait(.1)
+	await tap_key(KEY_U)
+	expect(not panel.is_open() and GameWindow.open_count == 0, "U closes Wardrobe")
+	if windowed:
+		expect(Input.mouse_mode == Input.MOUSE_MODE_CAPTURED, "aim recaptured")
+	await tap_key(KEY_U)
+	await tap_key(KEY_ESCAPE)
+	expect(not panel.is_open() and GameWindow.open_count == 0, "Escape closes Wardrobe")
+
+
 func run() -> void:
 	await wait(1.0)
 	find_player()
+	if "--wardrobe-pointer" in OS.get_cmdline_user_args():
+		await wardrobe_pointer()
+		get_tree().quit(1 if fails else 0)
+		return
 	expect(p.action_camera, "AX2 action steering starts enabled")
 	press_v()
 	await wait(0.1)
