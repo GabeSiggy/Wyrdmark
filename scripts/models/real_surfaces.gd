@@ -13,6 +13,10 @@ const AVERAGE: Dictionary[String, Color] = {"steel": Color(.376, .382, .383), "b
 	"rock": Color(.513, .412, .315), "bronze": Color(.557, .484, .419), "ashlar": Color(.244, .18, .116)}
 ## scan, tiles per metre, metal, least and most rough, bump, wear, dirt, fuzz, brightness
 const WEARS: Dictionary[String, Array] = {
+	"CaptainGlove": ["leather", 3.5, 0.0, .38, .71, 1.5, .55, .44, .04, 1.12],
+	"CaptainCuff": ["hide", 4.8, 0.0, .38, .73, .86, .43, .42, .04, .88],
+	"CaptainBrass": ["bronze", 5.0, 1.0, .23, .52, .68, .46, .35, 0.0, 1.0],
+	"CaptainHemp": ["linen", 11.0, 0.0, .62, .91, 1.1, .08, .36, .12, .72],
 	"Plate": ["steel", 2.2, 1.0, 0.2, 0.62, 1.7, 1.1, 0.9, 0.0, 1.0],
 	"Metal": ["steel", 2.6, 1.0, 0.24, 0.7, 1.5, 1.0, 1.0, 0.0, 0.7],
 	"Iron": ["steel", 2.6, 1.0, 0.3, 0.7, 1.2, 0.8, 1.0, 0.0, 0.6],

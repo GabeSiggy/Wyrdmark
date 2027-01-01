@@ -160,7 +160,7 @@ func _thorn(root: Vector3) -> void:
 		s.ball(Vector3(0.012,0.038,0.01),p+Vector3.BACK*0.023,Color(0.99,0.073,0.018))
 
 
-func _wrap(lo: float, hi: float) -> void:
+func _wrap(lo: float, hi: float, cord := WOOD) -> void:
 	s.cyl(0.022,0.021,hi-lo,Vector3.UP*lo,HIDE,16)
 	for sign_x: float in [-1,1]:
 		var braid := []
@@ -168,7 +168,7 @@ func _wrap(lo: float, hi: float) -> void:
 			var t := i/144.0
 			var a := sign_x*t*TAU*7.0
 			braid.append(Vector3(cos(a)*0.022,lerpf(lo,hi,t),sin(a)*0.022))
-		s.tube(braid,0.0017,0.0017,WOOD,5)
+		s.tube(braid,0.0017,0.0017,cord,5)
 	for y: float in [lo,hi]:
 		s.cyl(0.026,0.026,0.009,Vector3.UP*y,BRASS,18)
 
@@ -198,9 +198,14 @@ func pistol() -> ArrayMesh:
 	return s.mesh(0.08)
 
 
-func _pistol_frame() -> void:
-	_wrap(-0.09,0.08)
-	s.tube([Vector3(0,-0.11,0.032),Vector3(0,-0.08,0),Vector3(0,0.088,0),Vector3(0,0.106,-0.23)],0.026,0.019,WOOD,14)
+func _pistol_frame(cord := WOOD) -> void:
+	_wrap(-0.09,0.08,cord)
+	if cord==WOOD:
+		s.tube([Vector3(0,-0.11,0.032),Vector3(0,-0.08,0),Vector3(0,0.088,0),Vector3(0,0.106,-0.23)],0.026,0.019,WOOD,14)
+	else:
+		# Keep the stock inside the wrap and seat its nose against the barrel.
+		s.tube([Vector3(0,-.11,.032),Vector3(0,-.089,.004),Vector3(0,-.077,0),Vector3(0,.064,0)],.020,.018,WOOD,18)
+		s.tube([Vector3(0,.068,0),Vector3(0,.091,-.022),Vector3(0,.097,-.104),Vector3(0,.106,-.235)],.022,.018,WOOD,18)
 	s.ball(Vector3(0.033,0.024,0.039),Vector3(0,-0.11,0.032),BRASS,0,2)
 	s.tube([Vector3(0,0.127,0.045),Vector3(0,0.127,-0.31)],0.025,0.018,IRON,12)
 	for z: float in [0.03,-0.047,-0.205,-0.291,-0.31]:

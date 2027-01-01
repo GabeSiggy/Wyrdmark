@@ -8,6 +8,8 @@ const SKINS := {
 	&"grief_binder": preload("res://assets/models/binder_arm.glb")
 }
 var style: StringName = &"barrow_knight"
+const CaptainFinish := preload("res://scripts/player/captain_finish.gd")
+const CAPTAIN := {"Tar":"CaptainGlove","Boot leather":"CaptainCuff","Salvage":"CaptainBrass","Hemp":"CaptainHemp"}
 const FINISH := {
 	"Blued steel":"Plate", "Pewter":"Metal", "Silver":"Crown", "Bronze":"Crown",
 	"Rose gold":"Crown", "Old gold":"Crown", "Salvage":"Crown", "Inlay":"Metal",
@@ -50,7 +52,15 @@ func _ready() -> void:
 			var mat := mesh.mesh.surface_get_material(i) as StandardMaterial3D
 			if mat and mat.resource_name != "Garnet":
 				var finish: String = FINISH.get(mat.resource_name,"Skin")
-				mesh.set_surface_override_material(i,RealSurfaces.dress(finish,mat.albedo_color,true))
+				var captain := style==&"wreck_captain" and CaptainFinish.selected()!=CaptainFinish.Pass.ORIGINAL
+				if captain:
+					finish = CAPTAIN.get(mat.resource_name,finish)
+				var surface := RealSurfaces.dress(finish,mat.albedo_color,true)
+				if captain and CaptainFinish.selected()==CaptainFinish.Pass.CLEAN:
+					surface = surface.duplicate()
+					surface.set_shader_parameter("worn_amount",0.0)
+					surface.set_shader_parameter("dirt_amount",0.0)
+				mesh.set_surface_override_material(i,surface)
 	forearm = bones.find_bone("Elbow")
 	shoulder = bones.find_bone("Shoulder")
 	hand = bones.find_bone("Wrist")

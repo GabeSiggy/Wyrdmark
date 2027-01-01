@@ -89,6 +89,16 @@ func _display(which: int) -> void:
 		if page==3:
 			id = Vault.LANTHORN
 		var mesh := Vault.new().forge(id,page==1)
+		if id==Vault.BOSS_IDS[&"senan"] and Vault.Finish.selected()!=Vault.Finish.Pass.ORIGINAL:
+			var slots := []
+			for k in mesh.get_surface_count()-1:
+				var mat := mesh.surface_get_material(k) as ShaderMaterial
+				if mat:
+					slots.append(mat.get_shader_parameter("slot"))
+			for slot in [Vault.Finish.WRAP,Vault.Finish.CORD,Vault.Finish.ENAMEL,Vault.Finish.BRASS,Vault.Finish.STOCK if page==1 else Vault.Finish.HONED]:
+				if slot not in slots:
+					push_error("Locksplitter missing material ",slot)
+					failures += 1
 		piece.mesh = mesh
 		var bounds := mesh.get_aabb()
 		var center := bounds.get_center()

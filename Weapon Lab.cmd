@@ -10,8 +10,10 @@ echo 1 Hammer    2 Axe    3 Greatsword    4 Glaive    5 Leaf sword
 echo 6 Captain   7 Stormcaller   8 Seer   9 Binder    Q Quit
 echo M Hollow Moon poleaxe   T Thornwake greatsword
 echo R Relic Armory - 22 loadouts and rotating gallery
-choice /c 123456789MTQR /n /m "Choose a loadout "
+echo L Locksplitter lighting study
+choice /c 123456789MTQRL /n /m "Choose a loadout "
 set "n=%errorlevel%"
+if %n%==14 goto materials
 if %n%==13 goto relics
 if %n% GEQ 12 exit /b
 if %n% EQU 0 exit /b
@@ -30,6 +32,18 @@ if %n%==11 set "weapon=--heavy=thorn"
 "%GODOT%" --path . res://scenes/training_yard.tscn -- --autotest=action --practice --first-person --armory --knight-contact --wide-cuts --cast-gestures --impact-nod --class=%hero% %weapon%
 if errorlevel 1 pause
 goto choose
+
+:materials
+echo A Original   B Clean   C Worn   Q Back
+choice /c ABCQ /n /m "Choose a finish "
+set "mode=%errorlevel%"
+if %mode% GEQ 4 goto choose
+set "finish="
+if %mode%==1 set "finish=--captain-original"
+if %mode%==2 set "finish=--captain-clean"
+echo Left/Right changes lighting. Esc returns here.
+"%GODOT%" --path . --windowed --resolution 1600x900 res://tools/review/captain_light.tscn -- %finish%
+goto materials
 
 :relics
 echo A-E   Salt Court    F-J   Glassmere    K-O   Cairnmoor

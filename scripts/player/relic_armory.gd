@@ -9,6 +9,8 @@ const NAMES := [
 	"Locksplitter","Briar Corsair","Ashen Mutiny","Scales of Oran","Gloaming Bough","Widow Lantern",
 	"The Last Light"]
 const LANTHORN := 21
+const Finish := preload("res://scripts/player/captain_finish.gd")
+var binding := WOOD
 const BOSS_IDS := {&"senan":15,&"oran":18,&"nine":2,&"dahan":4,&"lanthorn":LANTHORN}
 const LOOKS := {&"locksplitter":15,&"orans_scales":18,&"nine_knells":2,&"gale_eye":4,&"last_light":LANTHORN,
 	&"the_keelbreaker":0,
@@ -76,6 +78,17 @@ func forge(index: int, offhand := false) -> ArrayMesh:
 	filigree = Color(Color(palette[2]),2+Sculpt.Stuff.BRONZE)
 	edge = Color(Color(palette[3]),2+Sculpt.Stuff.IRON)
 	fire = Color(palette[4])
+	if index==BOSS_IDS[&"senan"] and Finish.selected()!=Finish.Pass.ORIGINAL:
+		var gear := Finish.new(411)
+		gear.pistol = offhand
+		gear.worn = Finish.selected()==Finish.Pass.WORN
+		gear.floor_dark = 0.0
+		gear.worn_edges = false
+		gear.continuous_tubes = true
+		s = gear
+		binding = Color(WOOD,2+Finish.CORD)
+		enamel.a = 2+Finish.ENAMEL
+		edge.a = 2+Finish.HONED
 	if index>=15 and index!=LANTHORN:
 		if index>=18:
 			_crook()
@@ -423,7 +436,7 @@ func _staff() -> void:
 
 
 func _duelist() -> void:
-	_wrap(-0.118,0.12)
+	_wrap(-0.118,0.12,binding)
 	s.ball(Vector3(0.038,0.043,0.038),Vector3.DOWN*0.15,filigree,0,2)
 	_blade([Vector3(0,0.11,0.038),Vector3(0,0.26,0.058),Vector3(0,0.44,0.032),Vector3(0,1.02,0.014),Vector3(0,1.21,0.001)],1,0.019,enamel)
 	for side: float in [-1,1]:
@@ -431,11 +444,19 @@ func _duelist() -> void:
 		for i in 26:
 			var a := PI*i/25.0
 			loop.append(Vector3(-sin(a)*0.109,0.138*cos(a),side*0.061*sin(a)))
-		s.tube(loop,0.016,0.006,filigree,8)
+		s.tube(loop,0.016,0.006,filigree,14 if s is Finish else 8)
 		_jewel(Vector3(0,0.16,0.035*side),0.047)
 		match court:
 			0:
-				_halo(Vector3(0.093*side,0.135,0),0.07,0.014,filigree)
+				var center := Vector3(0.093*side,0.135,0)
+				_halo(center,0.07,0.014,filigree)
+				if s is Finish:
+					for face: float in [-1,1]:
+						_halo(center+Vector3.BACK*.012*face,.07,.003,body)
+						for i in 9:
+							var a := (i-4)*.32
+							var pos := center+Vector3(cos(a)*side,sin(a),0)*.07
+							s.ball(Vector3(.003,.005,.0026),pos+Vector3.BACK*.014*face,filigree,0,1,Vector3(0,0,rad_to_deg(a*side)))
 				s.tube([Vector3(0.08*side,0.07,0),Vector3(0.19*side,0.23,0)],0.018,0.003,edge)
 			1:
 				for j in 4:
@@ -449,7 +470,16 @@ func _duelist() -> void:
 
 
 func _flintlock() -> void:
-	_pistol_frame()
+	_pistol_frame(binding)
+	if s is Finish:
+		# The lock plate, pan and barrel bands sit on the existing frame.
+		for side: float in [-1,1]:
+			s.ball(Vector3(.008,.022,.067),Vector3(.022*side,.109,-.019),body,0,2)
+			for z: float in [.018,-.044]:
+				s.cyl(.006,.006,.006,Vector3(.027*side,.11,z),filigree,16,Vector3(0,0,-90*side))
+				s.box(Vector3(.001,.0018,.009),Vector3(.033*side,.11,z),body,Vector3(32,0,0))
+		for z: float in [-.06,-.192,-.275]:
+			s.cyl(.024,.024,.003,Vector3(0,.127,z),filigree,24,Vector3(-90,0,0))
 	for side: float in [-1,1]:
 		var path := []
 		for j in 18:
@@ -460,13 +490,23 @@ func _flintlock() -> void:
 			var at := Vector3(side*0.021,0.135,-0.09-j*0.055)
 			var tip := at+Vector3(side*0.031,0.062,0.075-j*0.017)
 			if court==0:
-				s.box(Vector3(0.015,0.035,0.035),at,enamel)
+				if s is Finish:
+					# Small inlaid bezels, with the light recessed inside.
+					var turn := Vector3(0,0,-90*side)
+					s.lathe([Vector2(.019,0),Vector2(.018,.006),Vector2(.015,.009)],at,filigree,12,turn)
+					s.cyl(.014,.013,.002,at+Vector3.RIGHT*side*.009,enamel,18,turn)
+					s.cyl(.008,.006,.002,at+Vector3.RIGHT*side*.011,filigree,12,turn)
+				else:
+					s.box(Vector3(0.015,0.035,0.035),at,enamel)
 			elif court==1:
 				s.ball(Vector3(0.014,0.017,0.042),at+Vector3(0,0.017,0),enamel,0,1,Vector3(-38,0,0))
 			else:
 				s.tube([at,tip],0.016,0.001,edge,7)
 			s.layer = Sculpt.Layer.GLOW
-			s.ball(Vector3.ONE*0.005,at+Vector3(side*0.01,0.012,0),fire)
+			if s is Finish:
+				s.ball(Vector3(.002,.004,.004),at+Vector3.RIGHT*side*.013,fire,0,1)
+			else:
+				s.ball(Vector3.ONE*0.005,at+Vector3(side*0.01,0.012,0),fire)
 			s.layer = Sculpt.Layer.SOLID
 	_jewel(Vector3(0,0.127,0.049),0.024,6)
 

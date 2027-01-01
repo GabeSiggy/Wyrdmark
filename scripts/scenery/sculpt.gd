@@ -81,6 +81,8 @@ var rng := RandomNumberGenerator.new()
 var _dice := RandomNumberGenerator.new()
 ## Slides the picture along, so two planks side by side never look the same.
 var _shift: float = 0.0
+## Parallel transport for close-up bent wire and guards.
+var continuous_tubes := false
 ## SOLID shapes by Stuff, then the other layers.
 var _solids: Dictionary[int, Buffer] = {}
 var _buffers: Array[Buffer] = [null, Buffer.new(), Buffer.new(), Buffer.new()]
@@ -397,12 +399,18 @@ func tube(path: Array, from_radius: float, to_radius: float, color: Color, sides
 	var rings: Array[Array] = []
 	var ways: Array[Array] = []
 	var reach: Array[float] = [0.0]
+	var previous_side := Vector3.ZERO
 	for i in path.size():
 		var here: Vector3 = path[i]
 		var ahead: Vector3 = path[mini(i + 1, path.size() - 1)]
 		var behind: Vector3 = path[maxi(i - 1, 0)]
 		var dir := (ahead - behind).normalized()
 		var side := dir.cross(Vector3.UP if absf(dir.y) < 0.95 else Vector3.RIGHT).normalized()
+		if continuous_tubes:
+			var candidate := previous_side.slide(dir)
+			if candidate.length_squared()>.0001:
+				side = candidate.normalized()
+			previous_side = side
 		var up := side.cross(dir).normalized()
 		var r := lerpf(from_radius, to_radius, float(i) / maxi(path.size() - 1, 1))
 		var ring: Array[Vector3] = []
