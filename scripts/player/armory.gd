@@ -194,6 +194,11 @@ func rapier() -> ArrayMesh:
 
 
 func pistol() -> ArrayMesh:
+	_pistol_frame()
+	return s.mesh(0.08)
+
+
+func _pistol_frame() -> void:
 	_wrap(-0.09,0.08)
 	s.tube([Vector3(0,-0.11,0.032),Vector3(0,-0.08,0),Vector3(0,0.088,0),Vector3(0,0.106,-0.23)],0.026,0.019,WOOD,14)
 	s.ball(Vector3(0.033,0.024,0.039),Vector3(0,-0.11,0.032),BRASS,0,2)
@@ -204,7 +209,7 @@ func pistol() -> ArrayMesh:
 	s.tube([Vector3(0.021,0.105,-0.02),Vector3(0.028,0.171,0.025),Vector3(0.028,0.18,-0.02)],0.012,0.008,BRASS,9)
 	s.box(Vector3(0.025,0.018,0.03),Vector3(0.028,0.18,-0.025),IRON)
 	s.tube([Vector3(0,0.08,-0.084),Vector3(0,0.014,-0.08),Vector3(0,0.014,-0.026)],0.005,0.006,BRASS,8)
-	return s.mesh(0.08)
+
 
 
 func staff() -> ArrayMesh:

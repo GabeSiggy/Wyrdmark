@@ -143,8 +143,10 @@ func tick(p: Player) -> void:
 		step = (step+1)%profile.damage.size()
 		return
 	var foe := p.targeting.aimed_enemy()
-	next_at = now + float(profile.interval)
-	if foe == null or p.global_position.distance_to(foe.global_position) > float(profile.reach) + foe.body_radius:
+	var caster := c as StormcallerCombat
+	var staff: Dictionary = caster.kit.weapon if caster != null and caster.kit != null else {}
+	next_at = now + float(staff.get("interval", profile.interval))
+	if foe == null or p.global_position.distance_to(foe.global_position) > float(staff.get("reach", profile.reach)) + foe.body_radius:
 		step = 0
 		last_enemy = 0
 		return

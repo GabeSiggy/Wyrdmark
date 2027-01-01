@@ -82,3 +82,9 @@ Keep the current game playable while testing lower ordinary enemy health
 and a revised Stormcaller side by side. See [Ring Street trials](../specs/street-watch/tempo.md).
 Exact numbers are experimental. Boss tuning, group balance and the default
 experience remain open until the owner compares the builds.
+
+## 2027-01-01 • Equipment identity
+
+The owner wants weapon choice to change Stormcaller gameplay and armor to
+shape each build. Test the [first equipment pass](../specs/gearing/storm-gear.md)
+in the solo comparison. Item numbers and bonuses are provisional.

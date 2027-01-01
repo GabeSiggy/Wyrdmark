@@ -591,13 +591,17 @@ func _cost_word(a: AbilityData) -> String:
 	return resource_name()
 
 
+func cooldown_for(a: AbilityData) -> float:
+	return a.cooldown
+
+
 func _execute(a: AbilityData, target: EnemyBase) -> void:
 	if not can_afford(a):
 		error.emit("Not enough " + _cost_word(a))
 		return
 	_pay(a)
 	if not Game.debug_no_cooldowns:
-		cooldowns.start(a.id, a.cooldown)
+		cooldowns.start(a.id, cooldown_for(a))
 	_last_attack_time = now()
 	player.basic.after_ability(now())
 	var zone := zone_of(a)

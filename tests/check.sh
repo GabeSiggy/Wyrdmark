@@ -22,6 +22,7 @@ HOLLOW=res://scenes/wispmire_hollow.tscn
 TESTS="
 street-watch|res://prototypes/street_watch/watch.tscn|--autotest=street_watch --first-person --class=barrow_knight
 storm-tempo|res://prototypes/street_watch/watch.tscn|--autotest=storm_tempo --first-person --armory --cast-gestures --class=stormcaller --street-trial --storm-tempo
+gear-keys|res://prototypes/street_watch/watch.tscn|--autotest=gear_keys --first-person --armory --cast-gestures --class=stormcaller --street-trial --storm-tempo --storm-gear --explore-watch
 watch-routes|res://prototypes/street_watch/watch.tscn|--autotest=watch_routes --start=shingle
 watch-sound|res://prototypes/street_watch/watch.tscn|--autotest=watch_sound --first-person --class=barrow_knight --knight-contact
 forge-court|res://tools/creative/workshop.tscn|--autotest=workshop --forge=glassmere --verify-court
@@ -36,6 +37,7 @@ action-knight|$YARD|--autotest=action --class=barrow_knight
 action-seer|$YARD|--autotest=action --class=ogham_seer
 action-storm|$YARD|--autotest=action --class=stormcaller
 spark-tempo|$YARD|--autotest=spark_tempo --class=stormcaller --first-person --armory --cast-gestures
+storm-gear|$YARD|--autotest=storm_gear --class=stormcaller --first-person --armory --cast-gestures --storm-gear
 dungeon|$BARROW|--autotest=dungeon
 dungeon-knight|$BARROW|--autotest=dungeon --class=barrow_knight
 dungeon-seer|$BARROW|--autotest=dungeon --class=ogham_seer
