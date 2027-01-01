@@ -133,6 +133,8 @@ func forge(index: int, offhand := false) -> ArrayMesh:
 
 
 func _finish(index: int) -> ArrayMesh:
+	if s is Finish and not s.pistol:
+		_ferrule(s.family)
 	var result := s.mesh(0.18,1.55)
 	var glow := ShaderMaterial.new()
 	glow.shader = preload("res://scripts/player/relic_light.gdshader")
@@ -140,6 +142,24 @@ func _finish(index: int) -> ArrayMesh:
 	result.surface_set_material(result.get_surface_count()-1,glow)
 	result.resource_name = NAMES[index]
 	return result
+
+
+# A raised lip and recessed lozenges where the binding meets the shaft.
+func _ferrule(kind: int) -> void:
+	var h := .135 if kind==4 else .129
+	var radius := .039 if kind==5 else .034
+	var count: int = [6,8,10,6][court]
+	s.lathe([Vector2(radius+.004,0),Vector2(radius,.006),Vector2(radius,.033),Vector2(radius+.004,.039)],Vector3.UP*h,body,24)
+	for offset: float in [.002,.036]:
+		s.cyl(radius+.005,radius+.005,.003,Vector3.UP*(h+offset),filigree,24)
+	for i in count:
+		var a := TAU*i/count
+		var n := Vector3(cos(a),0,sin(a))
+		var p := n*radius+Vector3.UP*(h+.020)
+		var x := n.cross(Vector3.UP)*.008
+		var y := Vector3.UP*.013
+		s.tube([p-y,p+x,p+y,p-x,p-y],.0018,.0018,filigree,6)
+		s.ball(Vector3.ONE*.004,p,enamel)
 
 
 # Paired cross sections describe a solid, double-bevelled blade. Width can vary
@@ -275,6 +295,13 @@ func _hammer() -> void:
 		var spin := Vector3(0,0,-90*d)
 		s.lathe([Vector2(0.115,0),Vector2(0.15,0.11),Vector2(0.136,0.17),Vector2(0.192,0.212),Vector2(0.172,FACE_X-0.02)],center,body,sides,spin)
 		s.cyl(0.17,0.155,0.02,center+axis*(FACE_X-0.02),edge,sides,spin)
+		if s is Finish:
+			# Countersunk pins sit behind the striking plane.
+			for i in sides:
+				var a := TAU*(i+.5)/sides
+				var p := center+axis*(FACE_X-.004)+Vector3(0,cos(a),sin(a))*.116
+				s.cyl(.012,.010,.003,p,body,10,spin)
+				s.cyl(.006,.006,.0035,p,filigree,8,spin)
 		for x: float in [0.097,0.161,0.21,0.237]:
 			var r := 0.155 if x<0.2 else 0.194
 			s.cyl(r,r,0.012,center+axis*x,filigree,sides,spin)

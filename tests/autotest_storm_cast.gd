@@ -223,6 +223,9 @@ func _class_reel() -> void:
 			await wait(c.cast_total)
 		await wait(0.12)
 		check(events.size()==count+1 and events.back()==a.id,"release "+id)
+		if eye.flourish and eye.cast_light.visible:
+			check(eye.flourish.spell==a.id and eye.flourish.visible,"active release accent "+id)
+			check(eye.flourish.global_position.distance_to(eye.cast_light.global_position)<.002,"accent tracks light "+id)
 		if id in ["powder_run","chain_shot","dead_reckoning"]:
 			var muzzle := eye.free_arm.to_global(Vector3(0,0.127,-0.319))
 			check(eye.cast_light and eye.cast_light.global_position.distance_to(muzzle)<.001,"muzzle light "+id)
@@ -240,6 +243,7 @@ func _class_reel() -> void:
 			check(eye.grip.position.y>0 and eye.grip.basis.y.y>.93,"raised rapier "+id)
 			await wait(.77)
 			check(not eye.cast_light.visible,"rally light cleared "+id)
+			check(not eye.flourish.visible and not eye.flourish.is_processing(),"accent stopped "+id)
 			check(eye.grip.position.y<0 and not eye.gesture.released,"recovered rapier "+id)
 		elif p.class_id==&"barrow_knight" and eye.knight.CUTS.has(a.id):
 			await wait(0.19)

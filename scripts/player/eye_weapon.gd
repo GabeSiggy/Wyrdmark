@@ -26,6 +26,8 @@ var study := "--armory" in OS.get_cmdline_user_args()
 var paired := false
 var kick := 0.0
 var cast_light: OmniLight3D
+const Flourish := preload("res://scripts/player/cast_flourish.gd")
+var flourish: Flourish
 var flash_left := 0.0
 var flash_length := 0.0
 var heavy := ""
@@ -340,6 +342,10 @@ func _flash(ability: AbilityData) -> void:
 	cast_light.light_energy = 0
 	flash_length = duration
 	flash_left = duration
+	if not flourish:
+		flourish = Flourish.new()
+		add_child(flourish)
+	flourish.start(cast_light,(actor.host as Player).class_id,ability.id)
 
 
 func _process(_delta: float) -> void:
@@ -349,6 +355,7 @@ func _process(_delta: float) -> void:
 			flash_left = 0
 		cast_light.visible = flash_left>0
 		var phase := 1.0-flash_left/flash_length
+		flourish.phase = phase
 		cast_light.light_energy = .32*smoothstep(0,.12,phase)*(1.0-smoothstep(.12,1.0,phase))
 	if not is_visible_in_tree() or not is_instance_valid(actor):
 		if effects:
