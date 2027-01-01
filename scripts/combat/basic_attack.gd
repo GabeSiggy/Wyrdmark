@@ -161,7 +161,11 @@ func tick(p: Player) -> void:
 		_victim = foe
 		step = (step + 1) % profile.damage.size()
 		return
-	var amount: float = profile.damage[step]
+	var storm := c as StormcallerCombat
+	var trial := storm != null and not storm.trial_spark.is_empty()
+	var amount: float = storm.trial_spark[step] if trial else profile.damage[step]
 	step = (step + 1) % profile.damage.size()
 	beats += 1
 	c.deal_damage(foe, amount, StringName(profile.school), null, profile.title, true)
+	if trial and step == 0:
+		storm.finish_spark(foe)
