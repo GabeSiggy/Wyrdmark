@@ -696,6 +696,9 @@ func _place_camera(delta: float) -> void:
 			camera.add_child(held)
 			held.setup(model)
 			eye_weapon = held
+			var caster := combat as StormcallerCombat
+			if caster and caster.kit:
+				caster.kit.bind_view(held)
 		eye_weapon.visible = camera.current and not is_dead
 		gait.update(self,delta)
 		return

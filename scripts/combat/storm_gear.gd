@@ -10,17 +10,23 @@ var guard := 0.0
 var recovery := 0.0
 var marked: EnemyBase
 var expires := 0.0
+const Arms := preload("res://scripts/player/storm_arms.gd")
+var style := preload("res://scripts/combat/storm_style.gd").new()
 var mesh_cache := {}
+
+
+func weapon_name(profile: Dictionary) -> String:
+	return profile.title if profile.has("title") else Relics.NAMES[profile.look]
 
 
 func piece(slot: String, id: String) -> Dictionary:
 	var staff := slot == "Weapon"
 	var profile: Dictionary = weapons[id] if staff else armor[id]
-	var title: String = Relics.NAMES[profile.look] if staff else profile.name + " " + slot
+	var title: String = weapon_name(profile) if staff else profile.name + " " + slot
 	var note: String
 	if staff:
 		note = "Spark %d / %d / %d • %.2fs • %dm. " % [profile.spark[0], profile.spark[1], profile.spark[2], profile.interval, profile.reach]
-		note += profile.tip
+		note = note.replace("Spark", profile.get("title", "Spark")) + profile.tip
 	else:
 		note = "%.1f%% protection • %.1f%% shorter spell cooldowns" % [100 * profile.guard, 100 * profile.recovery]
 	return {"kind":"gear", "slot":slot, "name":title, "rarity":"Blue", "item_level":DATA.get_meta("level"),
@@ -44,13 +50,12 @@ func refresh(p: Player) -> void:
 	var next := String(Game.equipment.item_in("Weapon").get("storm_id", "")) if worn else ""
 	if next != weapon_id:
 		marked = null
+		style.reset()
 		p.basic.stop()
 		weapon_id = next
 		weapon = weapons.get(next, {})
-		if p.eye_weapon != null:
-			if next != "" and not mesh_cache.has(next):
-				mesh_cache[next] = Relics.new().forge(weapon.look)
-			p.eye_weapon.show_storm_staff(mesh_cache.get(next))
+		if p.eye_weapon:
+			bind_view(p.eye_weapon)
 	guard = 0.0
 	recovery = 0.0
 	if worn:
@@ -59,6 +64,12 @@ func refresh(p: Player) -> void:
 			if slot != "Weapon" and armor.has(id):
 				guard += armor[id].guard
 				recovery += armor[id].recovery
+
+
+func bind_view(view: Node3D) -> void:
+	if weapon_id != "" and not mesh_cache.has(weapon_id):
+		mesh_cache[weapon_id] = Arms.new().build(weapon_id) if weapon.has("title") else Relics.new().forge(weapon.look)
+	view.show_storm_staff(mesh_cache.get(weapon_id), weapon_id)
 
 
 func active_mark() -> bool:
@@ -84,8 +95,8 @@ func strike(foe: EnemyBase, base: float) -> float:
 
 func status() -> String:
 	if weapon.is_empty():
-		return "Staff inactive • F7 to Worn Gear"
-	return "%s  •  %dm  •  %.2fs" % [Relics.NAMES[weapon.look], weapon.reach, weapon.interval]
+		return "Weapon inactive • F7 to Worn Gear"
+	return "%s  •  %dm  •  %.2fs" % [weapon_name(weapon), weapon.reach, weapon.interval] + style.hint(weapon_id, weapon)
 
 
 func _index(slot: String, id: String) -> int:

@@ -129,6 +129,7 @@ func setup(rig: ClassModel) -> void:
 		original_focus = tool.get_surface_override_material(tool.mesh.get_surface_count()-1)
 		_equip(tool)
 		free_arm = ViewArm.new()
+		storm_bind = storm_tool.transform
 		free_arm.style = &"stormcaller"
 		add_child(free_arm)
 		free_arm.hide()
@@ -138,9 +139,38 @@ func setup(rig: ClassModel) -> void:
 	_equip(tool)
 
 
-func show_storm_staff(mesh: Mesh) -> void:
+const StormArms := preload("res://scripts/player/storm_arms.gd")
+var cutting_edge: MeshInstance3D
+var family := ""
+var off_tool: MeshInstance3D
+var storm_bind: Transform3D
+
+
+func show_storm_staff(mesh: Mesh, id := "") -> void:
 	if storm_tool == null:
 		return
+	family = id if id in ["wand","hammer","blades"] else ""
+	if cutting_edge:
+		cutting_edge.hide()
+	if off_tool:
+		off_tool.hide()
+		off_tool.queue_free()
+		off_tool = null
+	if free_arm.get_parent() != self:
+		free_arm.reparent(self, false)
+	free_arm.transform = Transform3D.IDENTITY
+	arm.transform = Transform3D.IDENTITY
+	storm_tool.transform = storm_bind
+	arm.limit_flex = family == "hammer"
+	free_arm.limit_flex = arm.limit_flex
+	free_arm.visible = not family.is_empty()
+	arcs.clear_strike()
+	if family == "hammer":
+		free_arm.reparent(grip, false)
+		free_arm.position = Vector3.DOWN*0.24
+	elif family != "":
+		off_tool = _part(mesh if family == "blades" else StormArms.new().build("book"))
+		free_arm.equip(off_tool)
 	storm_tool.set_surface_override_material(storm_tool.mesh.get_surface_count()-1, null)
 	storm_tool.mesh = mesh if mesh != null else original_staff
 	if mesh == null:
@@ -294,6 +324,9 @@ func _process(_delta: float) -> void:
 		gesture.reset()
 		return
 	var field := tan(deg_to_rad(Settings.eye_fov * 0.5)) / tan(deg_to_rad(35.0))
+	if family != "":
+		_family_pose(field,_delta)
+		return
 	if paired:
 		kick = move_toward(kick,0.0,_delta*3.5)
 		var impulse := kick*kick*(1.0-smoothstep(0.72,1.0,kick))
@@ -351,3 +384,47 @@ func _process(_delta: float) -> void:
 		tracer.draw_trace(free_arm,grip,global_position,_delta)
 	if arcs and DisplayServer.get_name()!="headless":
 		arcs.draw_relic(grip,global_position,(actor.host as Player).class_id==&"grief_binder",_delta)
+
+
+func _family_pose(field: float, delta: float) -> void:
+	var p := actor.host as Player
+	var kit := (p.combat as StormcallerCombat).kit
+	var style := kit.style
+	var age := Game.time-style.started
+	var t := clampf(age/kit.weapon.interval,0.0,1.0)
+	var wave := sin(PI*t)
+	var bob := sin(Game.time*10.0)*0.014 if p.is_moving else sin(Game.time*2.0)*0.006
+	if family == "hammer":
+		var rise := smoothstep(0,0.33,age)
+		var hit := smoothstep(0.33,kit.weapon.windup,age)
+		var recover := smoothstep(kit.weapon.windup+0.09,kit.weapon.interval,age)
+		var up := rise-hit
+		var down := hit-recover
+		grip.position = Vector3((0.23-0.16*down)*field,(-0.285+bob+0.27*up-0.07*down)*field,-0.54+0.13*up-0.23*down)
+		grip.rotation_degrees = Vector3(-42+47*up-61*down, -8, -21+13*up+32*down)
+		_two_hand_arm(arm,1.0,field)
+		_two_hand_arm(free_arm,-1.0,field)
+		storm_tool.transform = storm_bind*Transform3D(arm.basis.inverse(),Vector3.ZERO)
+	else:
+		var r := wave if style.swing%2==0 else 0.0
+		var l := wave-r
+		if family == "wand":
+			grip.position = Vector3(0.36*field,(-0.32+bob+wave*0.08)*field,-0.56-wave*0.14)
+			grip.rotation_degrees = Vector3(-40-24*wave,-9,7+8*wave)
+			free_arm.position = Vector3(-0.405*field,(-0.345+bob)*field,-0.57)
+			free_arm.basis = Basis.from_euler(Vector3(-0.67,0.22,-0.12))*Basis.from_scale(Vector3(-1,1,1))
+		else:
+			if DisplayServer.get_name() != "headless":
+				if not cutting_edge:
+					cutting_edge = StormArms.trail(self)
+				cutting_edge.show()
+				StormArms.draw_cut(cutting_edge,t,1.0 if style.swing%2==0 else -1.0,field,bob)
+			grip.position = Vector3((0.42-0.4*r)*field,(-0.35+bob+0.19*r)*field,-0.57-0.23*r)
+			grip.rotation_degrees = Vector3(-41-34*r,6, -4+88*r)
+			free_arm.position = Vector3((-0.42+0.4*l)*field,(-0.35-bob+0.19*l)*field,-0.57-0.23*l)
+			free_arm.basis = Basis.from_euler(Vector3(-0.72-0.59*l,-0.105,0.07-1.54*l))*Basis.from_scale(Vector3(-1,1,1))
+		var local := free_arm.transform.affine_inverse()
+		free_arm.solve(local*Vector3(-0.55*field,-0.54*field,-0.2),local*Vector3(-0.55*field,-0.54*field,0.025))
+		_solve(field,r)
+	if DisplayServer.get_name() != "headless":
+		arcs.draw(free_arm,grip,global_position,0.0,delta)

@@ -13,7 +13,7 @@ func run() -> void:
 	await wait(1.2)
 	var dummy := p.targeting.aimed_enemy()
 	check(dummy != null and p.gear_power() == 0.75, "Real equipped Blue gear")
-	check(Game.bag.used() >= 17 and k.weapon_id == "gale", "Spare equipment in bag")
+	check(Game.bag.used() >= 20 and k.weapon_id == "gale", "Spare equipment in bag")
 	check(is_equal_approx(k.recovery, 0.175), "Mistweave recovery")
 	var surge: AbilityData = c.pool["tidal_surge"]
 	check(is_equal_approx(c.cooldown_for(surge), 9.9), "Shorter Surge cooldown")
@@ -48,10 +48,10 @@ func run() -> void:
 	Game.gear_changed.emit()
 	check(is_equal_approx(k.guard, 0.172) and is_equal_approx(k.recovery, 0.025), "Mix armor one piece at a time")
 	check(k.mesh_cache.size() == 4 and p.eye_weapon.storm_tool.mesh.resource_name == "The Last Light", "Four first-person models")
-	for i in 12:
+	for i in 21:
 		k.cycle(true)
-		if i % 4 == 0:
+		if i % 7 == 0:
 			k.cycle(false)
-		check(is_equal_approx(Game.gear_score(), 105.0) and Game.bag.used() == 17, "Stable inventory across swaps")
+		check(is_equal_approx(Game.gear_score(), 105.0) and Game.bag.used() == 20, "Stable inventory across swaps")
 	print("STORM GEAR failures ", failed)
 	get_tree().quit(1 if failed else 0)
