@@ -17,6 +17,9 @@ func begin() -> void:
 	p.respawn_point = p.global_position
 	p.camera_yaw = PI*.5
 	if "--explore-watch" in OS.get_cmdline_user_args():
+		if "--storm-gear" in OS.get_cmdline_user_args():
+			Game.announce("[ Weapon    ] Armor    B Bag    V Cursor", Color.AQUAMARINE)
+			return
 		Game.announce("Seek the three basins. Read the posts on Ring Street.",Color.GOLD)
 		return
 	Game.debug_god_mode = true

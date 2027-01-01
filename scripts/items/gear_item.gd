@@ -81,6 +81,8 @@ static func rolls_text(item: Dictionary) -> String:
 ## The enchant and vows on a piece, or "" (R22.1).
 static func extras_text(item: Dictionary) -> String:
 	var parts: Array[String] = []
+	if item.has("storm_note"):
+		parts.append("[color=#8fe6da]%s[/color]" % item.storm_note)
 	var enchant := String(item.get("enchant", ""))
 	if enchant != "":
 		parts.append("[color=#7fe0ff]%s[/color]" % ShownNames.of(enchant))

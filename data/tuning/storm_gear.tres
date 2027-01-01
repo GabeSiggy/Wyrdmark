@@ -1,0 +1,15 @@
+[gd_resource type="Resource" format=3]
+
+[resource]
+metadata/level = 105
+metadata/weapons = {
+"gale": {"look": 4, "rolls": {"Haste": 52, "Mastery": 40}, "interval": 0.42, "reach": 24.0, "spark": [190.0, 220.0, 360.0], "extra_static": 1, "tip": "Spark finishers and successful chains each give 1 extra Static. Spend it on Overload."},
+"autumn": {"look": 9, "rolls": {"Haste": 44, "Stamina": 48}, "interval": 0.60, "reach": 26.0, "spark": [280.0, 310.0, 480.0], "refund": 3.0, "surge": 2.5, "tip": "Drench cuts 3s off Tidal Surge. Surge hits Soaked enemies for 2.5x damage."},
+"ash": {"look": 14, "rolls": {"Crit": 52, "Might": 40}, "interval": 0.78, "reach": 36.0, "spark": [390.0, 450.0, 740.0], "mark_seconds": 5.0, "marked_bolt": 2.0, "tip": "Third Spark marks one foe for 5s. Bolt on that foe consumes the mark for double damage on its first direct strike."},
+"light": {"look": 21, "rolls": {"Stamina": 52, "Versatility": 40}, "interval": 0.68, "reach": 10.0, "spark": [400.0, 460.0, 820.0], "heal": 0.04, "barrier": 2.0, "tip": "Third Spark heals 4% of max HP and cuts 2s off Tide Barrier. Close to 10m to use Spark."}
+}
+metadata/armor = {
+"silk": {"name": "Mistweave", "rolls": {"Haste": 48, "Mastery": 40}, "guard": 0.004, "recovery": 0.025},
+"hide": {"name": "Thornhide", "rolls": {"Crit": 48, "Might": 40}, "guard": 0.014, "recovery": 0.01},
+"mail": {"name": "Breakwater", "rolls": {"Stamina": 48, "Versatility": 40}, "guard": 0.028, "recovery": 0.0}
+}

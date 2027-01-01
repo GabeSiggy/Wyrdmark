@@ -21,6 +21,8 @@ func _start_play() -> void:
 	super._start_play()
 	if tempo and player.combat is StormcallerCombat:
 		(player.combat as StormcallerCombat).enable_street_trial(TEMPO)
+		if "--storm-gear" in OS.get_cmdline_user_args():
+			(player.combat as StormcallerCombat).enable_gear_trial()
 	add_child(tide_lock)
 	tide_lock.build(self, Lanes.SEALS)
 	watchman.prepare()
@@ -48,3 +50,18 @@ func _packs() -> void:
 			for foe: EnemyBase in child.members():
 				foe.max_health *= float(TEMPO.get_meta("health_share"))
 				foe.health = foe.max_health
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not tempo or not player or not player.combat is StormcallerCombat:
+		return
+	var caster := player.combat as StormcallerCombat
+	if not caster.kit or Settings.is_menu_open() or GameWindow.open_count > 0:
+		return
+	if not event.is_pressed() or event.is_echo() or event.keycode not in [KEY_BRACKETLEFT, KEY_BRACKETRIGHT]:
+		return
+	get_viewport().set_input_as_handled()
+	if player.in_combat() or player.is_dead or caster.casting != null:
+		Game.announce("Change equipment between fights.", Color.ORANGE)
+		return
+	caster.kit.cycle(event.keycode == KEY_BRACKETLEFT)

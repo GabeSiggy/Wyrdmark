@@ -216,6 +216,11 @@ func gear_score() -> float:
 
 ## WG2.1: wear the gear at this bag index. Returns false if it isn't gear you can wear.
 func equip_from_bag(index: int) -> bool:
+	if "--storm-gear" in OS.get_cmdline_user_args() and SaveFile.is_test_run():
+		var wearer := Net.local_player()
+		if wearer != null and (wearer.in_combat() or wearer.is_dead or wearer.combat.casting != null):
+			announce("Change equipment between fights.", Color.ORANGE)
+			return false
 	var item: Dictionary = bag.items[index] if index >= 0 and index < bag.items.size() else {}
 	if not equipment.equip_from_bag(bag, index):
 		return false

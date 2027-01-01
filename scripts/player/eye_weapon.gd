@@ -3,6 +3,9 @@ extends Node3D
 var actor: ClassModel
 var grip := Node3D.new()
 var staff := false
+var storm_tool: MeshInstance3D
+var original_staff: Mesh
+var original_focus: Material
 var impact_nod := "--impact-nod" in OS.get_cmdline_user_args()
 const KnightArms := preload("res://scripts/player/knight_arms.gd")
 const KnightMotion := preload("res://scripts/player/knight_motion.gd")
@@ -121,6 +124,9 @@ func setup(rig: ClassModel) -> void:
 			tool.queue_free()
 			tool = _part(Armory.new().staff())
 			tool.set_surface_override_material(tool.mesh.get_surface_count()-1,storm.focus[0])
+		storm_tool = tool
+		original_staff = tool.mesh
+		original_focus = tool.get_surface_override_material(tool.mesh.get_surface_count()-1)
 		_equip(tool)
 		free_arm = ViewArm.new()
 		free_arm.style = &"stormcaller"
@@ -130,6 +136,15 @@ func setup(rig: ClassModel) -> void:
 		add_child(arcs)
 		return
 	_equip(tool)
+
+
+func show_storm_staff(mesh: Mesh) -> void:
+	if storm_tool == null:
+		return
+	storm_tool.set_surface_override_material(storm_tool.mesh.get_surface_count()-1, null)
+	storm_tool.mesh = mesh if mesh != null else original_staff
+	if mesh == null:
+		storm_tool.set_surface_override_material(original_staff.get_surface_count()-1, original_focus)
 
 
 func _equip(item: Node3D) -> void:

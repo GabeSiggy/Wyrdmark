@@ -4,6 +4,8 @@ extends ClassCombat
 ## Shared rules (GCD, casting, queue, Slate, meter) live in ClassCombat.
 ## Numbers come from res://data/abilities/stormcaller/*.tres and res://data/tuning/combat_tuning.tres.
 
+const StormGear := preload("res://scripts/combat/storm_gear.gd")
+var kit: StormGear
 var trial_spark: Array = []
 var mana: float = 200.0
 var meter_chain_hits: int = 0
@@ -53,11 +55,34 @@ func _spread_water(primary: EnemyBase) -> void:
 
 
 func finish_spark(foe: EnemyBase) -> void:
+	if kit != null:
+		kit.finish(player, foe)
 	if has_passive(&"static"):
-		static_stacks = mini(lt.static_max_stacks, static_stacks + 1)
+		static_stacks = mini(lt.static_max_stacks, static_stacks + 1 + _extra_static())
 	if not foe.is_dead:
 		foe.apply_soaked(tuning.soaked_duration)
 		impact(foe.center(), Fx.WATER_COLOR, 0.7)
+
+
+func enable_gear_trial() -> void:
+	if kit != null or trial_spark.is_empty() or not SaveFile.is_test_run() or Net.is_online() or Game.group_size() != 1:
+		return
+	kit = StormGear.new()
+	kit.stock()
+	Game.gear_changed.connect(_refresh_kit)
+	Game.gear_changed.emit()
+
+
+func _refresh_kit() -> void:
+	var old := kit.weapon_id
+	kit.refresh(player)
+	if old != kit.weapon_id:
+		static_stacks = 0
+	trial_spark = kit.weapon.get("spark", preload("res://data/tuning/street_tempo.tres").get_meta("spark_damage"))
+
+
+func cooldown_for(a: AbilityData) -> float:
+	return a.cooldown * (1.0 - kit.recovery) if kit != null else a.cooldown
 
 
 func _class_ready() -> void:
@@ -88,6 +113,10 @@ func resource_name() -> String:
 
 func _set_resource(v: float) -> void:
 	mana = v
+
+
+func _extra_static() -> int:
+	return int(kit.weapon.get("extra_static", 0)) if kit != null else 0
 
 
 func static_full() -> bool:
@@ -210,6 +239,8 @@ func damage_taken_multiplier() -> float:
 	var m := 1.0 - 0.3 if player.auras.has(&"rain_ward") else 1.0
 	if skin_active():
 		m *= 1.0 - lt.skin_damage_reduction
+	if kit != null:
+		m *= 1.0 - kit.guard
 	return m
 
 
@@ -267,7 +298,13 @@ func rune_color(r: StringName) -> Color:
 
 
 func meter_lines() -> Array[String]:
-	return ["Chain jumps: %d   Longest chain: %d" % [meter_chain_hits, meter_best_chain]]
+	var lines: Array[String] = ["Chain jumps: %d   Longest chain: %d" % [meter_chain_hits, meter_best_chain]]
+	if kit != null:
+		lines.append(kit.status())
+		lines.append("Guard %.1f%%   Cooldowns -%.1f%%" % [kit.guard * 100, kit.recovery * 100])
+		if kit.active_mark():
+			lines.append("Ash mark • %s  %.1fs" % [kit.marked.display_name, kit.expires - Game.time])
+	return lines
 
 
 func help_notes() -> String:
@@ -299,6 +336,8 @@ func _self_burst(at: Vector3, tint: Color, size: float, seconds: float) -> void:
 func _execute_ability(a: AbilityData, target: EnemyBase) -> void:
 	match a.id:
 		&"drench":
+			if kit != null and kit.weapon_id == "autumn":
+				cooldowns.reduce(&"tidal_surge", kit.weapon.refund)
 			_hit(target, a.damage, &"water", a)
 			target.apply_soaked(tuning.soaked_duration)
 			if not trial_spark.is_empty():
@@ -438,13 +477,14 @@ func lightning_hit(primary: EnemyBase, base: float, max_jumps: int, a: AbilityDa
 			player.eye_weapon.discharge(e.center())
 		else:
 			Fx.lightning(player.get_parent(), last, e.center())
-		deal_damage(e, base, &"lightning", a, ability_name)
+		var direct := kit.strike(e, base) if kit != null and e == primary and a.id == &"lightning_bolt" else base
+		deal_damage(e, direct, &"lightning", a, ability_name)
 		if _eye_of_storm and not e.is_dead:
 			deal_damage(e, base, &"lightning", a, "Eye of the storm")
 		# Arc to Soaked: every arc starts at the first target. Chain rule: hop from the last one.
 		last = arc_from if tuning.chain_rule == 0 else e.center()
 	if order.size() > 1 and has_passive(&"static"):
-		static_stacks = mini(lt.static_max_stacks, static_stacks + order.size() - 1)
+		static_stacks = mini(lt.static_max_stacks, static_stacks + order.size() - 1 + _extra_static())
 	if order.size() > 1:
 		meter_chain_hits += order.size() - 1
 		meter_best_chain = maxi(meter_best_chain, order.size())
@@ -462,7 +502,10 @@ func _tidal_surge(a: AbilityData) -> void:
 			continue
 		if to.length() > 0.8 and rad_to_deg(fwd.angle_to(to.normalized())) > a.cone_angle_degrees * 0.5:
 			continue
-		deal_damage(e, a.damage, &"water", a, "", true)
+		var surge := a.damage
+		if kit != null and kit.weapon_id == "autumn" and e.is_soaked():
+			surge *= kit.weapon.surge
+		deal_damage(e, surge, &"water", a, "", true)
 		e.apply_soaked(tuning.soaked_duration)
 		impact(e.center(), Fx.WATER_COLOR, 1.0)
 
