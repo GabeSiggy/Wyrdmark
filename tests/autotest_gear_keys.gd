@@ -16,7 +16,7 @@ func begin() -> void:
 	var caster := hero.combat as StormcallerCombat
 	var kit := caster.kit
 	check(kit != null and kit.weapon_id == "gale", "Gear launcher starts with Gale")
-	for id in ["autumn", "ash", "light", "gale"]:
+	for id in ["autumn", "ash", "light", "wand", "hammer", "blades", "gale"]:
 		await press(KEY_BRACKETLEFT)
 		check(kit.weapon_id == id, "Selected " + id)
 	for id in ["hide", "mail", "silk"]:

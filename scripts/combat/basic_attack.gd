@@ -116,6 +116,10 @@ func _sweep(p: Player, profile: Dictionary) -> void:
 
 
 func tick(p: Player) -> void:
+	var caller := p.combat as StormcallerCombat
+	if caller and caller.kit and caller.kit.weapon.has("title"):
+		caller.kit.style.tick(p, caller, caller.kit, self)
+		return
 	if sweeping or is_instance_valid(_victim):
 		_contact(p)
 	if not held:

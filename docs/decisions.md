@@ -1,5 +1,9 @@
 # Decision log
 
+## Stormcaller weapons • 2027-01-01
+
+The owner chose wand and spellbook, two-handed stormhammer and twin lightning blades for the [solo gear trial](../specs/gearing/storm-weapons.md). Keep the four staff options. The charge, windup and streak rules are playtest proposals pending feedback.
+
 ## Current direction • 2026-12-30
 
 Gabe wants first-person action, classes with flexible build paths and viable solo and group play. A group should not need assigned tank, healer and damage slots. Large bosses can favour ranged attacks and abilities. Keep melee useful for adds and deliberate openings such as Senan kneeling after the drain reversal. Keep the gallery separate from campaign Senan. Preserve third-person support and comparison builds pending review.

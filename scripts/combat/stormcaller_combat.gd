@@ -69,6 +69,11 @@ func enable_gear_trial() -> void:
 		return
 	kit = StormGear.new()
 	kit.stock()
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--equip="):
+			var slot := kit._index("Weapon", arg.trim_prefix("--equip="))
+			if slot >= 0:
+				Game.equipment.equip_from_bag(Game.bag, slot)
 	Game.gear_changed.connect(_refresh_kit)
 	Game.gear_changed.emit()
 
@@ -129,7 +134,7 @@ func charge() -> float:
 
 
 func cast_time_for(a: AbilityData) -> float:
-	if a.id == &"lightning_bolt" and static_full():
+	if a.id == &"lightning_bolt" and (static_full() or (kit and kit.style.ready(kit, "wand"))):
 		return 0.0
 	return a.cast_time
 
@@ -159,6 +164,8 @@ func has_maelstrom() -> bool:
 
 
 func slot_highlighted(a: AbilityData) -> bool:
+	if kit and ((a.id == &"lightning_bolt" and kit.style.ready(kit, "wand")) or (a.id == &"static_arc" and kit.style.ready(kit, "blades"))):
+		return true
 	return (a.id == &"maelstrom" and has_maelstrom()) or (a.id == &"lightning_bolt" and static_full()) \
 		or (a.id == &"thunderbird_form" and player.auras.has(&"thunderbird_form"))
 
@@ -257,6 +264,8 @@ func _is_water_builder(a: AbilityData) -> bool:
 
 
 func resource_cost_of(a: AbilityData) -> float:
+	if kit and kit.style.ready(kit, "wand") and a.id == &"lightning_bolt":
+		return 0.0
 	if has_passive(&"tidecaller") and _is_water_builder(a):
 		return 0.0
 	if (a.id == &"thunder_fist" or a.id == &"static_arc") and skin_active():
@@ -355,6 +364,10 @@ func _execute_ability(a: AbilityData, target: EnemyBase) -> void:
 				if has_maelstrom():
 					_eye_of_storm = true
 					Game.log_text("Eye of the storm!")
+			if kit and kit.style.ready(kit, "wand"):
+				kit.style.charges = 0
+				hits += 1
+				Game.log_text("Codex echo")
 			var pd := puddle_under(target)
 			for i in hits:
 				if not target.is_dead:
@@ -363,7 +376,12 @@ func _execute_ability(a: AbilityData, target: EnemyBase) -> void:
 			if pd != null:
 				_grounded(a, target, pd)
 		&"static_arc":
-			lightning_hit(target, a.damage, a.chain_targets, a, player.hand_position())
+			var arc_damage := a.damage
+			if kit and kit.style.ready(kit, "blades"):
+				kit.style.charges = 0
+				arc_damage *= kit.weapon.arc
+				Game.log_text("Forked Skies discharge")
+			lightning_hit(target, arc_damage, a.chain_targets, a, player.hand_position())
 			_live_wire(target)
 		&"ball_lightning":
 			_ball_lightning(a, target)
