@@ -4,6 +4,7 @@ extends ClassCombat
 ## Shared rules (GCD, casting, queue, Slate, meter) live in ClassCombat.
 ## Numbers come from res://data/abilities/stormcaller/*.tres and res://data/tuning/combat_tuning.tres.
 
+var trial_spark: Array = []
 var mana: float = 200.0
 var meter_chain_hits: int = 0
 var meter_best_chain: int = 0
@@ -21,6 +22,42 @@ var _eye_of_storm: bool = false
 
 func _init() -> void:
 	class_id = &"stormcaller"
+
+
+func enable_street_trial(profile: Resource) -> void:
+	# Keep edits local to this player, including the text seen on the bar.
+	trial_spark = profile.get_meta("spark_damage")
+	tuning = tuning.duplicate()
+	tuning.base_gcd = profile.get_meta("global_seconds")
+	lt = lt.duplicate()
+	lt.static_max_stacks = profile.get_meta("static_limit")
+	lt.gale_runner_cast_multiplier = 1.0
+	for key in ["lightning_bolt", "static", "drench", "gale_runner"]:
+		pool[key] = pool[key].duplicate()
+	pool["lightning_bolt"].cast_time = profile.get_meta("bolt_seconds")
+	pool["lightning_bolt"].tooltip = "Cast in %.2fs. Arcs to nearby Soaked foes in combat. Swears Spark." % pool["lightning_bolt"].cast_time
+	pool["static"].tooltip = "Arcs and third Spark hits build Static. At %d your next Bolt is instant and strikes twice." % lt.static_max_stacks
+	pool["drench"].tooltip = "Soak the target and nearby fighting enemies in sight. Grants Tide and mana."
+	pool["gale_runner"].tooltip = "Cast Lightning Bolt at full speed while moving."
+	apply_loadout(loadout)
+
+
+func _spread_water(primary: EnemyBase) -> void:
+	for foe in player.targeting.alive_enemies():
+		if foe == primary or not foe.can_take_arcs() or primary.global_position.distance_to(foe.global_position) > tuning.chain_radius:
+			continue
+		if not primary.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(primary.center(), foe.center(), EnemyBase.LAYER_WORLD)).is_empty():
+			continue
+		foe.apply_soaked(tuning.soaked_duration)
+		impact(foe.center(), Fx.WATER_COLOR, 0.7)
+
+
+func finish_spark(foe: EnemyBase) -> void:
+	if has_passive(&"static"):
+		static_stacks = mini(lt.static_max_stacks, static_stacks + 1)
+	if not foe.is_dead:
+		foe.apply_soaked(tuning.soaked_duration)
+		impact(foe.center(), Fx.WATER_COLOR, 0.7)
 
 
 func _class_ready() -> void:
@@ -264,6 +301,8 @@ func _execute_ability(a: AbilityData, target: EnemyBase) -> void:
 		&"drench":
 			_hit(target, a.damage, &"water", a)
 			target.apply_soaked(tuning.soaked_duration)
+			if not trial_spark.is_empty():
+				_spread_water(target)
 			_cast_ray(target.center(),Fx.WATER_COLOR,0.15)
 			impact(target.center(), Fx.WATER_COLOR, 1.2)
 		&"lightning_bolt":
@@ -382,6 +421,8 @@ func lightning_hit(primary: EnemyBase, base: float, max_jumps: int, a: AbilityDa
 		for i in enemies.size():
 			rolls.append(randf())
 		var chance := 1.0 if has_maelstrom() else tuning.arc_chance + (lt.conductor_arc_bonus if has_passive(&"conductor") else 0.0)
+		if not trial_spark.is_empty() and a.id == &"lightning_bolt":
+			chance = 1.0
 		order = ChainLogic.pick_arcs(positions, soaked, idx, jumps, tuning.chain_radius, chance, rolls, grounded)
 	else:
 		order = ChainLogic.pick_chain(positions, soaked, idx, jumps, tuning.chain_radius, grounded)

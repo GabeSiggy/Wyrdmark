@@ -1,0 +1,8 @@
+[gd_resource type="Resource" format=3]
+
+[resource]
+metadata/health_share = 0.45
+metadata/spark_damage = [300.0, 350.0, 550.0]
+metadata/bolt_seconds = 0.65
+metadata/static_limit = 3
+metadata/global_seconds = 0.95
