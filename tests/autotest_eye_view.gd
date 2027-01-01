@@ -168,6 +168,8 @@ func _check_library(p: Player) -> void:
 				passive += 1
 				check(not gesture.released,"passive "+file)
 				continue
+			if folder in ["barrow_knight","ogham_seer","wreck_captain","stormcaller"]:
+				check(preload("res://scripts/player/cast_flourish.gd").PATTERNS.has(a.id),"release pattern "+file)
 			if a.id in [&"powder_run",&"chain_shot",&"dead_reckoning"]:
 				probe.transform = Transform3D.IDENTITY
 				gesture.pose(probe,p.combat,1.0,0.125)

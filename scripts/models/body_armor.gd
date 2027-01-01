@@ -12,9 +12,12 @@ const BARK := Color(.28,.17,.09,2+Sculpt.Stuff.BARK)
 static var library := {}
 var s: Sculpt
 
-func fit(rig: Skeleton3D, hero: StringName, look: Dictionary) -> void:
+func fit(rig: Skeleton3D, hero: StringName, look: Dictionary) -> MeshInstance3D:
 	if look.get("outfit",&"class")!=&"class" or hero==&"grief_binder":
-		return
+		return null
+	var garment: MeshInstance3D
+	if hero in [&"wreck_captain",&"stormcaller",&"ogham_seer"]:
+		garment = preload("res://scripts/models/court_tailor.gd").new().dress(rig,hero,look)
 	match hero:
 		&"barrow_knight":
 			_undercoat(rig)
@@ -22,17 +25,20 @@ func fit(rig: Skeleton3D, hero: StringName, look: Dictionary) -> void:
 			for side in ["l","r"]:
 				_mount(rig,"pauldron_"+side,"BarrowShoulder_"+side,_shoulder.bind(1.0 if side=="r" else -1.0),true)
 		&"wreck_captain":
-			_undercoat(rig)
 			_mount(rig,"chest","SalvageBaldric",_captain)
 		&"stormcaller": _mount(rig,"chest","StormMantle",_storm)
-		&"ogham_seer": _mount(rig,"chest","BriarMantle",_seer)
-		_: return
+		&"ogham_seer":
+			_mount(rig,"chest","BriarMantle",_seer)
+			if look.get("head",&"class")==&"class":
+				_mount(rig,"head","WinterRuff",_ruff,true)
+		_: return null
 	_mount(rig,"hips",String(hero)+"Belt",_belt.bind(hero))
 	if hero in [&"wreck_captain",&"barrow_knight"]:
 		for side in ["l","r"]:
 			_mount(rig,"shin_"+side,String(hero)+"Greave",_greave.bind(hero==&"wreck_captain"),true)
+	return garment
 
-# Both classes share the Knight base. Tuck only its rigid, fully weighted
+# Tuck only the Knight's rigid, fully weighted
 # shoulder pieces underneath the new shells. Leave the shared rig and sockets alone.
 func _undercoat(rig: Skeleton3D) -> void:
 	var outfit := rig.find_child("outfit_barrow_knight",true,false) as MeshInstance3D
@@ -129,6 +135,12 @@ func _knight() -> void:
 			_stud(rim[j]+Vector3.FORWARD*.008)
 
 func _captain() -> void:
+	for side: float in [-1,1]:
+		var lapel := [Vector3(side*.135,1.754,-.084),Vector3(side*.222,1.622,-.119),Vector3(side*.163,1.516,-.177),Vector3(side*.071,1.318,-.208)]
+		_band(lapel,Vector3(.038,0,side*.021),RUSSET,BRASS,.003)
+		for i in 5:
+			var y := 1.235+.073*i
+			_stud(Vector3(.078*side,y,-.187-.028*sin(i*.63)),.012)
 	var strap := [Vector3(-.18,1.686,-.116),Vector3(-.16,1.595,-.193),Vector3(-.096,1.49,-.212),Vector3(0,1.389,-.228),Vector3(.087,1.302,-.189),Vector3(.19,1.205,-.135)]
 	_band(strap,Vector3(.041,.033,0),HIDE,WELT,.007)
 	_brooch(strap[2]+Vector3.FORWARD*.02,.055,BRASS)
@@ -144,6 +156,17 @@ func _captain() -> void:
 
 func _storm() -> void:
 	for side: float in [-1,1]:
+		for j in 4:
+			var arc := []
+			for i in 17:
+				var t := i/16.0
+				arc.append(Vector3(side*(.087+.127*t+.009*sin(PI*3*t+j)),1.48+.15*t-.019*j,-.238+.066*t*t))
+			s.tube(arc,.0028,.004,BRASS if j==2 else EDGE,6)
+		for j in 6:
+			var x := side*(.172+.018*j)
+			var at := Vector3(x,1.56-.017*j,-.178+.011*j)
+			s.tube([at,at+Vector3(.024*side,-.098-.011*j,-.022)],.006,.001,EDGE,6)
+			_stud(at,.008,BRASS)
 		# Fan the mantle back from the raised collar, leaving the arms clear.
 		for j in 4:
 			var a := Vector3(.113*side,1.75-.026*j,-.109)
@@ -168,8 +191,24 @@ func _storm() -> void:
 		s.tube(links,.004,.004,EDGE,7)
 	_brooch(Vector3(0,1.421,-.247),.033,BRASS)
 
+func _ruff() -> void:
+	# Cheek guard hairs swept back from the muzzle, shorter along the jaw.
+	for side: float in [-1,1]:
+		for i in 72:
+			var t := i/72.0
+			var at := Vector3(side*(.068+.031*sin(PI*t)),-.045-.079*s.rng.randf(),-.174+.175*t)
+			var length := s.rng.randf_range(.047,.112)
+			var end := at+Vector3(side*length*.42,-length,.055)
+			s.tube([at,at.lerp(end,.5)+Vector3(side*.008,0,.008),end],.009,.0004,BARK if i%4 else HIDE,4)
+
 func _seer() -> void:
 	for side: float in [-1,1]:
+		for i in 4:
+			var a := Vector3(side*(.166+i*.034),1.558-i*.013,-.16+i*.012)
+			var b := a+Vector3(side*.075,.075-.019*i,.10)
+			var tip := b+Vector3(.067*side,.135-.036*i,.051)
+			s.tube([a,b,tip],.042,.004,BARK,8)
+			s.tube([a+Vector3.FORWARD*.036,b+Vector3.FORWARD*.02,tip],.009,.002,LEAF,6)
 		var branch := [Vector3(.165*side,1.43,-.142),Vector3(.285*side,1.536,-.063),Vector3(.357*side,1.635,.013),Vector3(.439*side,1.677,.09)]
 		s.tube(branch,.029,.004,BARK,9)
 		for i in [1,2]:
@@ -212,6 +251,7 @@ func _belt(hero: StringName) -> void:
 	for j in 33:
 		var a := TAU*j/32
 		var back := .162 if hero==&"ogham_seer" else .183
+		if hero==&"wreck_captain": back = .225
 		path.append(Vector3(.241*sin(a),y+.02*sin(a),-(.215 if cos(a)>0 else back)*cos(a)))
 	_band(path,Vector3.UP*.031,RUSSET if hero==&"wreck_captain" else HIDE,WELT,.005)
 	var buckle := Vector3(0,y,-.228)

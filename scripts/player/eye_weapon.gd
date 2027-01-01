@@ -28,6 +28,7 @@ var kick := 0.0
 var cast_light: OmniLight3D
 const Flourish := preload("res://scripts/player/cast_flourish.gd")
 var flourish: Flourish
+var contact_fx: Flourish
 var flash_left := 0.0
 var flash_length := 0.0
 var heavy := ""
@@ -64,6 +65,7 @@ func setup(rig: ClassModel) -> void:
 	add_child(grip)
 	if rig.host is Player:
 		(rig.host as Player).combat.ability_used.connect(_flash)
+		(rig.host as Player).combat.dealt_damage.connect(_contact)
 	if ("--cast-gestures" in OS.get_cmdline_user_args() or relic_id>=0 or captain) and rig.host is Player:
 		gesture = Gesture.new()
 		(rig.host as Player).combat.ability_used.connect(_release_gesture)
@@ -304,12 +306,27 @@ func _shoulder_carry(field: float, delta: float, action: float) -> void:
 	grip.basis = Basis(Vector3.BACK,-0.30*weight)*Basis(Vector3.RIGHT,0.24*weight)*grip.basis
 
 
+func _contact(hit: HitInfo, target: EnemyBase) -> void:
+	if hit.amount<=0 or not is_visible_in_tree() or not is_instance_valid(target):
+		return
+	if not Flourish.PATTERNS.has(hit.ability_id) or HitLook.style()!=HitLook.Style.TODAY:
+		return
+	if contact_fx and contact_fx.is_processing():
+		return
+	if not contact_fx:
+		contact_fx = Flourish.new()
+		add_child(contact_fx)
+	contact_fx.land(hit.ability_id,target.center(),hit.is_crit)
+
+
 func _flash(ability: AbilityData) -> void:
 	if not is_visible_in_tree() or (actor.host as Player).is_dead:
 		return
+	if not Flourish.PATTERNS.has(ability.id):
+		return
 	var source: Node3D = grip
 	var point := Vector3(0,.21,.08)
-	var color := Color("ffb556")
+	var color: Color = Flourish.PATTERNS[ability.id][4]
 	var duration := .32
 	if paired:
 		if ability.id in AbilityData.PISTOL_SHOTS:
@@ -319,17 +336,18 @@ func _flash(ability: AbilityData) -> void:
 		elif ability.id in Gesture.ORDERS:
 			duration = .62
 		else:
-			return
+			duration = .21
 	elif storm or (actor.host as Player).class_id==&"ogham_seer":
-		color = Color("76bdff") if storm else Color("ade976")
 		var palm := ability.id not in storm.STAFF if storm else ability.id in Gesture.SEER_HAND
 		if palm and free_arm:
 			source = free_arm
 			point = Vector3(-.102,.03,.018)
 		else:
 			point = Vector3.UP*(.72 if storm else .69)
-	elif not knight or knight.CUTS.has(ability.id):
+	elif not knight:
 		return
+	elif knight.CUTS.has(ability.id):
+		duration = .24
 	if not cast_light:
 		cast_light = OmniLight3D.new()
 		cast_light.omni_range = .15

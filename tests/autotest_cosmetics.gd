@@ -107,6 +107,16 @@ func lineup(cc: Node3D) -> void:
 			m["weapon"] = StringName(weapons[i % 3])
 			var model := ClassModel.new().build(c, m)
 			root.add_child(model)
+			var fabrics := {&"wreck_captain":"OfficerCoat",&"stormcaller":"RainCape",&"ogham_seer":"LeafSkirt"}
+			if fabrics.has(c):
+				var cloth := model.find_child(fabrics[c],true,false) as MeshInstance3D
+				expect((cloth!=null)==(outfits[i]=="class"),"Only default outfits use "+fabrics[c])
+				if cloth:
+					expect(cloth.skin!=null and cloth.get_node(cloth.skeleton)==model.skeleton,"Cloth follows "+String(c))
+					expect(cloth.mesh.get_aabb().size.y>.25,"Garment has height "+String(c))
+					if c==&"wreck_captain":
+						var limbs := model.find_child("OfficerLimbs",true,false) as MeshInstance3D
+						expect(limbs!=null and limbs.mesh.get_surface_count()>0,"Captain retains animated limbs")
 			var kits := {&"barrow_knight":"BarrowCuirass",&"wreck_captain":"SalvageBaldric",&"stormcaller":"StormMantle",&"ogham_seer":"BriarMantle"}
 			if kits.has(c):
 				var armor := model.find_child(kits[c],true,false) as MeshInstance3D

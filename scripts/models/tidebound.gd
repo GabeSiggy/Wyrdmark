@@ -89,7 +89,12 @@ func _captain() -> void:
 		edge.append(brim)
 		last = brim
 		inner = base
-	s.tube(edge,0.014,0.014,BRASS,5)
+	s.tube(edge,.008,.008,BRASS,8)
+	for i in 3:
+		s.cyl(.159,.162,.018,Vector3.UP*(.119+.016*i),WINE,28)
+	for i in 11:
+		var a := i*.17
+		s.tube([Vector3(-.12,.156,.03),Vector3(-.198,.22+.024*sin(a),.084),Vector3(-.234-.054*cos(a),.277+.059*sin(a),.155+.011*i)],.009,.001,WINE if i%3 else BRASS,6)
 	s.ball(Vector3(0.123,0.157,0.138),Vector3(0,-0.019,0),IRON)
 	for side: float in [-1,1]:
 		# A broken brass brow and cheek plates frame the drowned face.
@@ -103,13 +108,14 @@ func _captain() -> void:
 			if i%2==0:
 				s.cyl(.021,.019,.014,bend,BRASS,10)
 	s.tube([Vector3(0,.044,-.132),Vector3(0,-.026,-.164),Vector3(0,-.049,-.155)],.016,.022,IRON,7)
-	for i in 7:
-		_shell(Vector3(-0.15+0.027*i,0.156,-0.162),Vector3(0,0.55,-1),s.rng.randf_range(0.013,0.032))
+	for i in 9:
+		var x := -.142+.018*i
+		_shell(Vector3(x,.15+.009*sin(i*2.4),-.168+.046*absf(x/.15)),Vector3(.16*sin(i),.29,-1),s.rng.randf_range(.007,.017))
 
 func _guard(side: float) -> void:
 	# Overlapping spaulders. The rim rolls back under the plate instead of
 	# leaving a paper edge. A shorter inner lip clears the neck.
-	for tier in 3:
+	for tier in (3 if side<0 else 1):
 		var ring := []
 		var previous := []
 		for row: Vector3 in [Vector3(.84,-.012,0),Vector3(1,0,0),Vector3(1.015,.009,0),Vector3(.99,.019,0),Vector3(.89,.074,0),Vector3(.68,.113,0),Vector3(.06,.135,0)]:
@@ -133,6 +139,10 @@ func _guard(side: float) -> void:
 			var dir := Vector3(-.5+.18*i,.8,-.34)
 			_shell(Vector3(-.132+.018*i,.054+.005*i,-.082),dir,.014+.004*(i%3))
 	else:
+		for i in 19:
+			var a := -.9+i*.139
+			var base := Vector3(.072+.164*sin(a),-.04-.048*sin(a),-.202*cos(a))
+			s.tube([base,base+Vector3(.011,-.049,-.012),base+Vector3(.016,-.129+.024*cos(4*a),-.024*cos(a))],.01,.005,BRASS if i%3 else WINE,7)
 		for i in 7:
 			var a := i*.31
 			_ring(Vector3(.025+.031*i,-.046-.047*sin(a),-.211+.079*pow(i/6.0,2)),.019,.004,BRASS if i%2==0 else IRON,Vector3.BACK if i%2==0 else Vector3(.6,0,.8))

@@ -37,3 +37,17 @@ The earlier 25 checks plus characters and tidebound passed. After a final cape m
 Gabe prefers the original imported helmet. Keep it and replace the upward shoulder blades with three overlapping plates per side. The armor follows the outfit and the original helmet follows the head slot. The earlier lineup above predates this change. Use both `--turntable --knight-only` after the argument separator for the focused review. Cosmetics, heroes-knight, tidebound, drop-knight, relic-knells and wide-sword passed.
 
 ![Superseded design left, restored helmet and lowered shoulders right](../../../specs/first-person-view/knight-shoulders.jpg)
+
+## Officer, Stormcaller and Seer • 2027-01-01
+
+Continues f6dd7f1c04e03c776330a66eb069a940b28291a5 on the same branch. Keep the approved Knight. The Ring Street timing work in #187 owns combat tuning.
+
+![Default wardrobe before and after, top to bottom](../../../specs/first-person-view/court-garments.jpg)
+
+The Captain now wears a separate skinned torso and split officer coat with two different shoulders. CourtTailor extracts the animated limbs from the Knight mesh once. This replaces the previous trick of shrinking borrowed shoulder binds for the Captain. The Knight still uses that technique. Keep the shared skeleton, legacy external anchor and gameplay sockets. The Stormcaller has a separate face shader, an embroidered cape and silver trim. The Seer has a cheek ruff, branching mantle and second hem. The garments share immutable patterns and follow the existing bones. Local velocity and action impulses move their edges. This is approximate cloth, so deep crouches and extreme body sizes need clipping checks. Recheck bone IDs, skin bindings, triangle indices and garment seams if replacing the GLBs. No new downloads.
+
+The reuse scan against 56ab11e pointed to the existing Godot tools. Retained ClassModel, SurfaceTool, Sculpt, scans, sway chains, animation tree, HitLook and the local light and damage signals. The 84 active abilities for these four classes each have a release profile. Related abilities share drawing routines. One short accent at a time follows confirmed local hits with the default hit setting. Existing hit preferences, world telegraphs and network messages remain intact. No Grief Binder work.
+
+Capture body_armor.tscn at 1920 × 1080 with --fixed-fps 60 and -- --turntable --motion to see in-place running, action and recovery. Encode the 300 frames at 60 fps. Use cast_atlas.tscn at the same resolution to draw all active releases in isolation in .godot/cast-atlas. Encode its 360 frames at 30 fps. The atlas is a slowed inspection aid and does not test ability execution. The separate training-yard videos exercise live casts.
+
+The same 27 checks from the armor review passed. After the face and outfit assertions, nine focused tests passed. After the hem response, seven final checks passed including the three hero checks, cosmetics, tidebound, gesture-library and coop-tidebound. Atlas rendered 84 of 84. The yard recorded 10 Captain, 10 Seer and 6 Knight releases and passed the Stormcaller casting sequence. No live Steam session, low-light performance benchmark or exhaustive in-combat playthrough of all 84 abilities. Next verify garment clearance with alternate character proportions and quick turns. Videos remain local.

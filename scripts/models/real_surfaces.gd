@@ -65,7 +65,7 @@ static func scan_picture(scan: String, kind: String) -> Texture2D:
 
 const HERO_SURFACES := {
 	&"barrow_knight": {"Metal":"BluePlate","Plate":"BluePlate","Leather":"Saddle","Trim":"MossWool"},
-	&"stormcaller": {"Metal":"BrightSilver","Leather":"Saddle","Cloth":"FineLinen","Main":"FineLinen"},
+	&"stormcaller": {"Skin":"Complexion","Metal":"BrightSilver","Leather":"Saddle","Cloth":"FineLinen","Main":"FineLinen"},
 	&"ogham_seer": {"Metal":"OldGold","Leather":"Suede","Main":"MossWool","Cloth":"MossWool"},
 	&"wreck_captain": {"Metal":"CaptainBrass","Leather":"CaptainCuff","Rope":"CaptainHemp","Cloth":"FineLinen"}
 }
@@ -75,13 +75,20 @@ static func hero_finish(hero: StringName, id: String) -> String:
 
 
 static func dress(name: String, tint: Color, masked: bool) -> ShaderMaterial:
-	if not WEARS.has(name):
+	if not WEARS.has(name) and name!="Complexion":
 		return null
 	var key := "%s%s%s" % [name, tint, masked]
 	if _made.has(key):
 		return _made[key]
-	var w: Array = WEARS[name]
 	var m := ShaderMaterial.new()
+	if name=="Complexion":
+		m.shader = preload("res://scripts/models/complexion.gdshader")
+		m.set_shader_parameter("dye",tint)
+		m.set_shader_parameter("masked",masked)
+		m.set_shader_parameter("pores",preload("res://assets/scenery/grain.png"))
+		_made[key] = m
+		return m
+	var w: Array = WEARS[name]
 	if name in ["Hair", "Hairy", "Mane"]:
 		if name == "Mane":  # deer brown, never pink in firelight
 			tint = Color(tint.r * 0.92, tint.g, tint.b * 0.64)

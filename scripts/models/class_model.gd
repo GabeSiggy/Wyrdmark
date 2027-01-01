@@ -82,6 +82,9 @@ var _sway: SpringBoneSimulator3D
 var _casting: bool = false
 var _glow_tween: Tween
 var _heading: Vector2 = Vector2.ZERO
+var _garment: MeshInstance3D
+var _hem_drag := Vector2.ZERO
+var _hem_impulse := 0.0
 var _amount: Dictionary[StringName, float] = {&"air": 0.0, &"rest": 0.0, &"cast": 0.0, &"overload": 0.0}
 var _last_position: Vector3
 var _fallen: bool = false
@@ -133,7 +136,7 @@ func build(p_class: StringName, look: Dictionary) -> ClassModel:
 		if is_captain and look.get("weapon",&"class") == &"class":
 			clothes["weapon"] = &"bare"
 	_dress(clothes, original)
-	preload("res://scripts/models/body_armor.gd").new().fit(skeleton,original,look)
+	_garment = preload("res://scripts/models/body_armor.gd").new().fit(skeleton,original,look)
 	if is_captain or is_binder:
 		preload("res://scripts/models/tidebound.gd").new().dress(skeleton, is_captain, look, weapon)
 	if relic_index>=0:
@@ -452,6 +455,12 @@ func _process(delta: float) -> void:
 			# After slide resolution, a player pushing a wall has no stride.
 			v = body.get_real_velocity()
 	var flat := Vector3(v.x, 0, v.z)
+	if _garment:
+		var local_wind := global_basis.orthonormalized().inverse()*(-flat)
+		var goal := Vector2(local_wind.x,local_wind.z).limit_length(6.0)*.017
+		_hem_drag = _hem_drag.lerp(goal,1.0-exp(-delta*6.5))
+		_hem_impulse *= exp(-delta*5.5)
+		_garment.set_instance_shader_parameter("hem_motion",Vector3(_hem_drag.x,_hem_impulse,_hem_drag.y))
 	var speed := flat.length()
 	var want := Vector2.ZERO
 	if speed > 0.4:
@@ -634,6 +643,8 @@ func play_action(id: StringName) -> void:
 	if _fallen or not player.has_animation(_clip(id)):
 		return
 	current_pose = id
+	if _garment:
+		_hem_impulse = .032
 	(_mix.get_node(&"act_clip") as AnimationNodeAnimation).animation = _clip(id)
 	tree.set("parameters/act/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 	for m in _focus_mats:
