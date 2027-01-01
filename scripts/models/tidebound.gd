@@ -17,6 +17,7 @@ func dress(rig: Skeleton3D, captain: bool, look: Dictionary, weapon: WeaponFx) -
 		if captain:
 			hat.position = Vector3(0,.052,-.031)
 			hat.scale = Vector3(.82,.83,.86)
+			_full_beard(rig)
 		else:
 			var halo := _fit(rig, "chest", "CardHalo", _cards)
 			halo.position = Vector3(0,0.53,0.14)
@@ -38,6 +39,23 @@ func dress(rig: Skeleton3D, captain: bool, look: Dictionary, weapon: WeaponFx) -
 			weapon.take(mat)
 			jewel.material_override = mat
 			anchor.add_child(jewel)
+
+func _full_beard(rig: Skeleton3D) -> void:
+	# Widen the hanging locks below the cheeks, keeping the moustache on
+	# the lip. Duplicate only the binding so the shared Knight stays intact.
+	var beard := rig.find_child("beard_2",true,false) as MeshInstance3D
+	if not beard or not beard.skin: return
+	var skin := beard.skin.duplicate() as Skin
+	for i in skin.get_bind_count():
+		var joint := skin.get_bind_name(i)
+		if joint==&"" and skin.get_bind_bone(i)>=0:
+			joint = rig.get_bone_name(skin.get_bind_bone(i))
+		if joint==&"beard":
+			var root := Vector3(0,1.80,-.14)
+			var stretch := Basis.from_scale(Vector3(1.46,1.18,1.13))
+			var fit := Transform3D(stretch,root-stretch*root+Vector3.FORWARD*.054)
+			skin.set_bind_pose(i,skin.get_bind_pose(i)*fit)
+	beard.skin = skin
 
 func _fit(rig: Skeleton3D, bone: String, id: String, draw: Callable) -> MeshInstance3D:
 	var socket := BoneAttachment3D.new()

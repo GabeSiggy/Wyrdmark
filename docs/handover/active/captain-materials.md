@@ -61,3 +61,7 @@ Run tools/review/hall_portraits.tscn at 1600x900 with --fixed-fps 60 and -- --mo
 ## Human Captain
 
 Supersedes the mask in earlier captures. [Daylight and Great Sluice](../../../specs/first-person-view/human-captain.jpg). The smaller, raised tricorn leaves the face exposed. Adapted the Stormcaller human geometry to the sword rig with natural blinking eyes, a broader jaw and light stubble. Preserves selected hair and beard. No weapon or combat changes. Recheck binding and eye coordinates after any hero re-export. Body armor review accepts -- --captain for daylight angles. Hall portraits view 3 is the Great Sluice close-up. Same eight checks passed again including wardrobe and local co-op. Alternate hair, beard and marking combinations still need visual inspection.
+
+## Tricorn and full beard
+
+[Captain front and profile](../../../specs/first-person-view/captain-beard.jpg). Default tricorn now treats beard 0 as the full beard. Other headwear and explicit beard styles keep their selection. A private skin binding widens and lengthens the hanging hair on the Captain only. Reviewed daylight angles and Great Sluice turn with hall_portraits.tscn -- --motion --captain at 60 fps. Dark hair loses definition in this hall. Cosmetics, heroes-knight, tidebound and coop-tidebound passed. Check other collars during combat.

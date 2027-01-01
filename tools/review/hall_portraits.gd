@@ -40,16 +40,17 @@ func _ready() -> void:
 		var target := Node3D.new()
 		add_child(target)
 		DirAccess.make_dir_recursive_absolute("res://.godot/hall-turn")
-		for k in [2,3]:
-			var m := models[k]
+		var captain := "--captain" in OS.get_cmdline_user_args()
+		for k in ([1] if captain else [2,3]):
+			var m := models[int(k)]
 			m.process_mode = Node.PROCESS_MODE_INHERIT
 			m.head_look.active = true
 			m.watching = target
 			m._face.timer = .99
-			camera.position = m.skeleton.to_global(m.skeleton.get_bone_global_pose(m.skeleton.find_bone("head")).origin)+Vector3(0,0,1.02)
+			camera.position = m.skeleton.to_global(m.skeleton.get_bone_global_pose(m.skeleton.find_bone("head")).origin)+(Vector3(0,-.12,1.39) if captain else Vector3(0,0,1.02))
 			for frame in 150:
 				target.position = m.position+Vector3(2.9 if frame>=30 and frame<105 else -.6,.33,3.)
 				await get_tree().process_frame
 				await RenderingServer.frame_post_draw
-				get_viewport().get_texture().get_image().save_jpg("res://.godot/hall-turn/%04d.jpg"%((k-2)*150+frame),.96)
+				get_viewport().get_texture().get_image().save_jpg("res://.godot/hall-turn/captain-%04d.jpg"%frame if captain else "res://.godot/hall-turn/%04d.jpg"%((k-2)*150+frame),.96)
 	get_tree().quit()

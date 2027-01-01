@@ -109,6 +109,8 @@ func lineup(cc: Node3D) -> void:
 			root.add_child(model)
 			if c==&"wreck_captain" and m["head"]==&"class":
 				expect(model.skeleton.find_child("body_head",true,false)!=null,"Tricorn keeps the human face")
+				expect(model.skeleton.find_child("beard_2",true,false)!=null,"Default tricorn includes the full beard")
+				expect(look.beard==0,"Captain beard leaves saved appearance unchanged")
 				expect(model._face!=null and model._face.iris.get_shader_parameter("human")==true,"Captain uses natural eyes")
 			if c in [&"stormcaller",&"ogham_seer",&"wreck_captain"] and model.skeleton.find_child("body_head",true,false):
 				var eyes := model._face

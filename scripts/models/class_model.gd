@@ -133,6 +133,8 @@ func build(p_class: StringName, look: Dictionary) -> ClassModel:
 	if is_captain or is_binder:
 		if look.get("head", &"class") == &"class":
 			clothes["head"] = &"bare"
+			if is_captain and int(clothes.get("beard",0)) == 0:
+				clothes["beard"] = 2
 			if is_binder:
 				clothes["hair_style"] = 0
 				clothes["beard"] = 0
