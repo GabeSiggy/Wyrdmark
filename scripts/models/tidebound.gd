@@ -13,8 +13,11 @@ var s: Sculpt
 
 func dress(rig: Skeleton3D, captain: bool, look: Dictionary, weapon: WeaponFx) -> void:
 	if look.get("head", &"class") == &"class":
-		_fit(rig, "head", "SaltTricorn" if captain else "OracleMask", _captain if captain else _mask)
-		if not captain:
+		var hat := _fit(rig, "head", "SaltTricorn" if captain else "OracleMask", _captain if captain else _mask)
+		if captain:
+			hat.position = Vector3(0,.052,-.031)
+			hat.scale = Vector3(.82,.83,.86)
+		else:
 			var halo := _fit(rig, "chest", "CardHalo", _cards)
 			halo.position = Vector3(0,0.53,0.14)
 	if look.get("outfit", &"class") == &"class":
@@ -73,7 +76,7 @@ func _shell(at: Vector3, normal: Vector3, r: float) -> void:
 
 func _captain() -> void:
 	# Fold the brim into three raised points around a weathered crown.
-	s.ball(Vector3(0.164,0.132,0.179), Vector3(0,0.139,0), IRON)
+	s.ball(Vector3(0.154,0.11,0.167), Vector3(0,0.139,0), IRON)
 	var edge := []
 	var last := Vector3.ZERO
 	var inner := Vector3.ZERO
@@ -91,28 +94,10 @@ func _captain() -> void:
 		inner = base
 	s.tube(edge,.008,.008,BRASS,8)
 	for i in 3:
-		s.cyl(.159,.162,.018,Vector3.UP*(.119+.016*i),WINE,28)
+		s.cyl(.154,.155,.018,Vector3.UP*(.119+.016*i),WINE,28)
 	for i in 11:
 		var a := i*.17
 		s.tube([Vector3(-.12,.156,.03),Vector3(-.198,.22+.024*sin(a),.084),Vector3(-.234-.054*cos(a),.277+.059*sin(a),.155+.011*i)],.009,.001,WINE if i%3 else BRASS,6)
-	s.ball(Vector3(0.123,0.157,0.138),Vector3(0,-0.019,0),IRON)
-	for side: float in [-1,1]:
-		# A broken brass brow and cheek plates frame the drowned face.
-		s.tube([Vector3(0,.021,-.152),Vector3(.064*side,.047,-.131),Vector3(.119*side,.026,-.070)],.013,.006,BRASS,9)
-		s.tube([Vector3(.013*side,-.031,-.145),Vector3(.075*side,-.013,-.122),Vector3(.115*side,-.051,-.057)],.010,.018,IRON,8)
-		var eye := Vector3(.049*side,.009,-.132)
-		_eye(eye,SEA)
-		# Recessed pupil and a salt-polished rim under the tricorn.
-		s.ball(Vector3(.005,.006,.003),eye+Vector3.FORWARD*.009,SHADE)
-		s.tube([Vector3(.023*side,.005,-.141),Vector3(.053*side,-.003,-.136),Vector3(.081*side,.011,-.114)],.003,.001,GOLD,7)
-		s.tube([Vector3(.011*side,.024,-.152),Vector3(.017*side,-.022,-.148),Vector3(.036*side,-.046,-.137)],.004,.002,BRASS,7)
-		for i in 4:
-			var start := Vector3(side*(0.019+0.022*i),-0.054,-0.123+0.009*i)
-			var bend := start+Vector3(.014*side,-.095,-.044)
-			s.tube([start,bend,start+Vector3(-.027*side,-.208+.024*i,-.026),start+Vector3(.012*side,-.255+.034*i,.011)],.023,.003,IRON,10)
-			if i%2==0:
-				s.cyl(.021,.019,.014,bend,BRASS,10)
-	s.tube([Vector3(0,.044,-.132),Vector3(0,-.026,-.164),Vector3(0,-.049,-.155)],.016,.022,IRON,7)
 	for i in 9:
 		var x := -.142+.018*i
 		_shell(Vector3(x,.15+.009*sin(i*2.4),-.168+.046*absf(x/.15)),Vector3(.16*sin(i),.29,-1),s.rng.randf_range(.007,.017))

@@ -47,6 +47,16 @@ func _ready() -> void:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("res://.godot/body-%d.png"%view)
+	if "--captain" in OS.get_cmdline_user_args():
+		var captain := models[1]
+		captain.visible = true
+		camera.position = captain.skeleton.to_global(captain.skeleton.get_bone_global_pose(captain.skeleton.find_bone("head")).origin)+Vector3(0,0,1.01)
+		for angle in [0,55,140]:
+			captain.rotation_degrees.y = 180+angle
+			for n in 5:
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png("res://.godot/captain-face-%d.png"%angle)
 	if "--turntable" in OS.get_cmdline_user_args():
 		var knight_only := "--knight-only" in OS.get_cmdline_user_args()
 		var moving := "--motion" in OS.get_cmdline_user_args()

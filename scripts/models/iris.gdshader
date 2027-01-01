@@ -1,5 +1,6 @@
 shader_type spatial;
 uniform bool storm;
+uniform bool human;
 uniform float lid = 0.;
 
 uniform float focus_energy = 1.6;
@@ -26,5 +27,10 @@ void fragment(){
 		ALBEDO = mix(storm ? vec3(.22,.105,.062) : vec3(.075,.031,.009),vec3(.022),rim);
 		EMISSION = rim*(tint*(.17+iris*.86)*(1.-.98*pupil)+vec3(catchlight*2.));
 		ROUGHNESS = mix(.58,.23,rim);
+		if (human) {
+			vec3 eye_color = mix(vec3(.53,.48,.41),vec3(.042,.09,.072),iris)*(1.-pupil);
+			ALBEDO = mix(vec3(.16,.068,.04),eye_color,rim);
+			EMISSION = vec3(.32*catchlight*rim);
+		}
 	}
 }

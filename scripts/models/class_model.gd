@@ -133,16 +133,17 @@ func build(p_class: StringName, look: Dictionary) -> ClassModel:
 	if is_captain or is_binder:
 		if look.get("head", &"class") == &"class":
 			clothes["head"] = &"bare"
-			clothes["hair_style"] = 0
-			clothes["beard"] = 0
+			if is_binder:
+				clothes["hair_style"] = 0
+				clothes["beard"] = 0
 		if is_captain and look.get("weapon",&"class") == &"class":
 			clothes["weapon"] = &"bare"
 	_dress(clothes, original)
-	if original in [&"stormcaller",&"ogham_seer"]:
+	if is_captain or original in [&"stormcaller",&"ogham_seer"]:
 		var head := skeleton.find_child("body_head",true,false) as MeshInstance3D
 		if head:
 			_face = LivingFace.new()
-			_face.fit(head,original==&"stormcaller")
+			_face.fit(head,is_captain or original==&"stormcaller",is_captain)
 	_garment = preload("res://scripts/models/body_armor.gd").new().fit(skeleton,original,look)
 	if is_captain or is_binder:
 		preload("res://scripts/models/tidebound.gd").new().dress(skeleton, is_captain, look, weapon)

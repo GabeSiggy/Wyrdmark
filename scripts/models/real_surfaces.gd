@@ -67,7 +67,7 @@ const HERO_SURFACES := {
 	&"barrow_knight": {"Metal":"BluePlate","Plate":"BluePlate","Leather":"Saddle","Trim":"MossWool"},
 	&"stormcaller": {"Skin":"Complexion","Metal":"BrightSilver","Leather":"Saddle","Cloth":"FineLinen","Main":"FineLinen"},
 	&"ogham_seer": {"Metal":"OldGold","Leather":"Suede","Main":"MossWool","Cloth":"MossWool"},
-	&"wreck_captain": {"Metal":"CaptainBrass","Leather":"CaptainCuff","Rope":"CaptainHemp","Cloth":"FineLinen"}
+	&"wreck_captain": {"Skin":"Complexion","Metal":"CaptainBrass","Leather":"CaptainCuff","Rope":"CaptainHemp","Cloth":"FineLinen"}
 }
 
 static func hero_finish(hero: StringName, id: String) -> String:
