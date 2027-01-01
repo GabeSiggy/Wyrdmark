@@ -6,4 +6,10 @@ Use Weapon Lab → L. A preserves the original, B adds new construction and clea
 
 Judge the honed bevel, teal enamel, brass guard, oiled stock, compressed wrap and waxed binding at idle and mid-cast. Look for highlights that travel, fixed surface marks, a continuous guard and control of stray glitter. The pistol gets powder staining, a stock dent and rubbed hardware. The rapier gets a polished finger zone, salt in protected areas and a nick. Compare with the Captain glove, cuff, hemp and metal profiles. No new external assets.
 
-Approval is for this pair and the Captain's gloves. The next comparison should put the Knight gauntlet beside Nine Knells before committing to wider changes.
+![Original on the left and weathered Locksplitter on the right](locksplitter-comparison.jpg)
+
+## Armory rollout
+
+Keep each court's palette and the yellow light of Old Lanthorn. Review faces on hammers, cutting edges on blades and touch wear below caster crowns. Match shared armor scans to the Knight's plate, Captain's leather, Seer's suede and wool, and Stormcaller's silver and linen. Keep original dye inputs.
+
+The Captain signals orders with a raised rapier. Watch the point leave the frame, the fist hold high, then the wrist settle. Press Gang remains a melee attack. Powder Run, Chain Shot and Dead Reckoning fire from the pistol. Verify the flash moves with the source and fades before the next order. Test the Seer's palm and crook independently and watch for unwanted staff thrust on Lightning Bolt.

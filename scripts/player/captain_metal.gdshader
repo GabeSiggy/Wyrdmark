@@ -10,6 +10,8 @@ uniform float metal;
 uniform float rough;
 uniform float depth;
 uniform int slot;
+uniform int family;
+uniform bool standard_kit;
 uniform bool pistol;
 uniform bool worn;
 varying vec3 p;
@@ -42,6 +44,9 @@ void fragment() {
 	vec3 base = tint.rgb * clamp(0.64 + g.g*1.1 + (o.r-.8)*.7,.34,1.38);
 	float r = rough + (o.g-0.5)*.34;
 	float m = metal;
+	if (standard_kit && (slot==44 || slot==45)) {
+		base = mix(base,pow(max(COLOR.rgb,vec3(.001)),vec3(2.2)),.6);
+	}
 	// Ground along the tool axis. Fade the finest striations at gameplay distance.
 	if (slot==41 || slot==44) {
 		float cut = (p.x+(pistol?p.y:p.z)*.8)*3100.0;
@@ -90,6 +95,20 @@ void fragment() {
 			r -= .18*rub;
 			base *= 1.0+.4*rub;
 		}
+	} else if (worn && family!=5) {
+		float rub = patch_at(vec3(.008,.035,.014),vec3(.046,.082,.045));
+		float seam = (1.0-smoothstep(.002,.019,abs(p.y-.108)))*patches;
+		float contact = 0.0;
+		if (family==2) {
+			contact = smoothstep(.225,.268,abs(p.x))*abs(axis.x);
+		} else if (family==4) {
+			contact = patch_at(vec3(.016,.55,.025),vec3(.065,.048,.045));
+		} else if (slot==41) {
+			contact = smoothstep(.34,.84,p.y)*(.3+.7*patches);
+		}
+		base *= 1.0+.17*rub+.34*contact-.44*seam;
+		r += .24*seam-.13*rub-.14*contact;
+		m *= 1.0-.45*seam;
 	} else if (worn) {
 		float thumb = patch_at(vec3(-.014,.088,.016),vec3(.05,.066,.031));
 		r -= .16*thumb;

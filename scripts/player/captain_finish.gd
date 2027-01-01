@@ -1,5 +1,5 @@
 extends Sculpt
-## Local material slots for Locksplitter. Do not change shared scenery materials.
+## Local material slots for the armory, independent of shared scenery.
 enum Pass { ORIGINAL, CLEAN, WORN }
 const ENAMEL := 40
 const HONED := 41
@@ -21,6 +21,9 @@ const PROFILES := {
 static var cache := {}
 var pistol := false
 var worn := true
+var design := 15
+var family := 5
+var palette: Array = []
 
 static func selected() -> Pass:
 	var args := OS.get_cmdline_user_args()
@@ -30,8 +33,20 @@ static func selected() -> Pass:
 		return Pass.CLEAN
 	return Pass.WORN
 
+static func standard(seed_value: int, kind: int, gun := false) -> Sculpt:
+	var gear := new(seed_value)
+	gear.design = -1-kind
+	gear.family = kind
+	gear.pistol = gun
+	gear.worn = selected()==Pass.WORN
+	gear.floor_dark = 0
+	gear.worn_edges = false
+	gear.continuous_tubes = true
+	return gear
+
+
 func _material(slot: int) -> ShaderMaterial:
-	var key := Vector3i(slot,int(pistol),int(worn))
+	var key := Vector3i(slot,design,int(pistol)+2*int(worn))
 	if cache.has(key):
 		return cache[key]
 	var profile: Array = PROFILES[slot]
@@ -45,7 +60,16 @@ func _material(slot: int) -> ShaderMaterial:
 	mat.set_shader_parameter("metal",profile[2])
 	mat.set_shader_parameter("rough",profile[3])
 	mat.set_shader_parameter("depth",profile[4])
-	mat.set_shader_parameter("tint",Color(profile[5]))
+	var tint := Color(profile[5])
+	if design!=15 and not palette.is_empty():
+		match slot:
+			BLUED: tint = tint.lerp(Color(palette[0]),.47)
+			ENAMEL: tint = Color(palette[1]).darkened(.25)
+			BRASS: tint = tint.lerp(Color(palette[2]),.72)
+			HONED: tint = tint.lerp(Color(palette[3]),.38)
+	mat.set_shader_parameter("tint",tint)
+	mat.set_shader_parameter("family",family)
+	mat.set_shader_parameter("standard_kit",design<0)
 	mat.set_shader_parameter("slot",slot)
 	mat.set_shader_parameter("pistol",pistol)
 	mat.set_shader_parameter("worn",worn)
@@ -56,6 +80,9 @@ func mesh(_wet: float = 0.0, _energy: float = 1.8) -> ArrayMesh:
 	var result := ArrayMesh.new()
 	for kind in _solids:
 		var slot: int = {Stuff.IRON:BLUED,Stuff.BRONZE:BRASS,Stuff.WOOD:STOCK,Stuff.CLOTH:WRAP}.get(kind,kind)
-		_surface(result,_solids[kind],_material(slot))
-	_surface(result,_buffers[Layer.GLOW],material(Layer.GLOW))
+		if PROFILES.has(slot):
+			_surface(result,_solids[kind],_material(slot))
+		else:
+			_surface(result,_solids[kind],solid_material(kind as Stuff,_wet))
+	_surface(result,_buffers[Layer.GLOW],material(Layer.GLOW,_energy))
 	return result

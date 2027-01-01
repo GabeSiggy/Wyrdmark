@@ -78,8 +78,11 @@ func forge(index: int, offhand := false) -> ArrayMesh:
 	filigree = Color(Color(palette[2]),2+Sculpt.Stuff.BRONZE)
 	edge = Color(Color(palette[3]),2+Sculpt.Stuff.IRON)
 	fire = Color(palette[4])
-	if index==BOSS_IDS[&"senan"] and Finish.selected()!=Finish.Pass.ORIGINAL:
+	if Finish.selected()!=Finish.Pass.ORIGINAL:
 		var gear := Finish.new(411)
+		gear.design = index
+		gear.family = index%5 if index<15 else (5 if index<18 else 4)
+		gear.palette = palette
 		gear.pistol = offhand
 		gear.worn = Finish.selected()==Finish.Pass.WORN
 		gear.floor_dark = 0.0
@@ -100,7 +103,7 @@ func forge(index: int, offhand := false) -> ArrayMesh:
 	var kind := 4 if index==LANTHORN else index%5
 	var foot: float = [-0.34,-0.34,-0.34,-0.61,-0.68][kind]
 	var neck: float = [0.32,0.95,0.94,1.04,0.56][kind]
-	_wrap(-0.337,0.108)
+	_wrap(-0.337,0.108,binding)
 	if foot < -0.35:
 		s.cyl(0.019,0.025,-0.33-foot,Vector3.UP*foot,body,12)
 	s.cyl(0.026,0.036,neck-0.107,Vector3.UP*0.107,body,16)
@@ -512,7 +515,7 @@ func _flintlock() -> void:
 
 
 func _crook() -> void:
-	_wrap(-0.13,0.13)
+	_wrap(-0.13,0.13,binding)
 	s.cyl(0.019,0.024,1.11,Vector3.DOWN*0.65,WOOD,16)
 	for i in 3:
 		var vine := []

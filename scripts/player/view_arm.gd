@@ -11,9 +11,11 @@ var style: StringName = &"barrow_knight"
 const CaptainFinish := preload("res://scripts/player/captain_finish.gd")
 const CAPTAIN := {"Tar":"CaptainGlove","Boot leather":"CaptainCuff","Salvage":"CaptainBrass","Hemp":"CaptainHemp"}
 const FINISH := {
-	"Blued steel":"Plate", "Pewter":"Metal", "Silver":"Crown", "Bronze":"Crown",
-	"Rose gold":"Crown", "Old gold":"Crown", "Salvage":"Crown", "Inlay":"Metal",
-	"Slate linen":"Cloth", "Sailcloth":"Cloth", "Lichen wool":"Main", "Velvet":"Main",
+	"Blued steel":"BluePlate", "Pewter":"Metal", "Silver":"BrightSilver", "Bronze":"OldGold",
+	"Rose gold":"Crown", "Old gold":"OldGold", "Salvage":"Crown", "Inlay":"BrightSilver",
+	"Slate linen":"FineLinen", "Sailcloth":"FineLinen", "Lichen wool":"MossWool", "Velvet":"Main",
+	"Hide":"Saddle", "Oxblood":"Saddle", "Weathered leather":"Saddle", "Binding":"FineLinen",
+	"Buckskin":"Suede", "Myrtle":"MossWool",
 	"Hemp":"Rope", "Brocade":"Trim", "Antler":"Bone"
 }
 var bones: Skeleton3D

@@ -222,7 +222,7 @@ func _dress(look: Dictionary, original: StringName) -> void:
 				mats[id] = weapon.water() if id == "Water" else _own_material(source, colors)
 			var real: Material = null
 			if true:
-				real = RealSurfaces.dress(id, colors.get(id, Color.WHITE), piece.mesh.surface_get_format(i) & Mesh.ARRAY_FORMAT_TEX_UV2 != 0)
+				real = RealSurfaces.dress(RealSurfaces.hero_finish(original,id), colors.get(id, Color.WHITE), piece.mesh.surface_get_format(i) & Mesh.ARRAY_FORMAT_TEX_UV2 != 0)
 				if id == "Veil":
 					var w := ShaderMaterial.new()
 					w.shader = RealSurfaces.WISP

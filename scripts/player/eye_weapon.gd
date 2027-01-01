@@ -25,6 +25,9 @@ var pistol_light: ShaderMaterial
 var study := "--armory" in OS.get_cmdline_user_args()
 var paired := false
 var kick := 0.0
+var cast_light: OmniLight3D
+var flash_left := 0.0
+var flash_length := 0.0
 var heavy := ""
 var held_item: Node3D
 var socket_bind: Transform3D
@@ -47,6 +50,7 @@ func setup(rig: ClassModel) -> void:
 		relic_id = -1
 	if relic_id>=0:
 		study = true
+	var captain := rig.host is Player and (rig.host as Player).class_id==&"wreck_captain"
 	var item := rig.find_child("weapon_*", true, false) as MeshInstance3D
 	var anchor := rig.find_child("DredgeAnchor", true, false) as MeshInstance3D
 	if anchor != null:
@@ -56,7 +60,9 @@ func setup(rig: ClassModel) -> void:
 	# Compress the entire assembly about the lens, keeping its apparent size.
 	scale = Vector3.ONE * 0.15
 	add_child(grip)
-	if ("--cast-gestures" in OS.get_cmdline_user_args() or relic_id>=0) and rig.host is Player:
+	if rig.host is Player:
+		(rig.host as Player).combat.ability_used.connect(_flash)
+	if ("--cast-gestures" in OS.get_cmdline_user_args() or relic_id>=0 or captain) and rig.host is Player:
 		gesture = Gesture.new()
 		(rig.host as Player).combat.ability_used.connect(_release_gesture)
 	if item.name == &"weapon_barrow_knight" and rig.host is Player and (rig.host as Player).class_id == &"barrow_knight":
@@ -95,7 +101,7 @@ func setup(rig: ClassModel) -> void:
 				arm.limit_flex = true
 				free_arm.limit_flex = true
 		return
-	if study and anchor != null and rig.host is Player and (rig.host as Player).class_id == &"wreck_captain":
+	if captain and anchor != null:
 		paired = true
 		tracer = HandArcs.new()
 		add_child(tracer)
@@ -296,7 +302,54 @@ func _shoulder_carry(field: float, delta: float, action: float) -> void:
 	grip.basis = Basis(Vector3.BACK,-0.30*weight)*Basis(Vector3.RIGHT,0.24*weight)*grip.basis
 
 
+func _flash(ability: AbilityData) -> void:
+	if not is_visible_in_tree() or (actor.host as Player).is_dead:
+		return
+	var source: Node3D = grip
+	var point := Vector3(0,.21,.08)
+	var color := Color("ffb556")
+	var duration := .32
+	if paired:
+		if ability.id in AbilityData.PISTOL_SHOTS:
+			source = free_arm
+			point = Vector3(0,.127,-.319)
+			duration = .17
+		elif ability.id in Gesture.ORDERS:
+			duration = .62
+		else:
+			return
+	elif storm or (actor.host as Player).class_id==&"ogham_seer":
+		color = Color("76bdff") if storm else Color("ade976")
+		var palm := ability.id not in storm.STAFF if storm else ability.id in Gesture.SEER_HAND
+		if palm and free_arm:
+			source = free_arm
+			point = Vector3(-.102,.03,.018)
+		else:
+			point = Vector3.UP*(.72 if storm else .69)
+	elif not knight or knight.CUTS.has(ability.id):
+		return
+	if not cast_light:
+		cast_light = OmniLight3D.new()
+		cast_light.omni_range = .15
+		cast_light.light_indirect_energy = 0
+		source.add_child(cast_light)
+	elif cast_light.get_parent()!=source:
+		cast_light.reparent(source,false)
+	cast_light.position = point
+	cast_light.light_color = color
+	cast_light.light_energy = 0
+	flash_length = duration
+	flash_left = duration
+
+
 func _process(_delta: float) -> void:
+	if cast_light and flash_left>0:
+		flash_left = maxf(0,flash_left-_delta)
+		if not is_visible_in_tree() or not is_instance_valid(actor) or (actor.host as Player).is_dead:
+			flash_left = 0
+		cast_light.visible = flash_left>0
+		var phase := 1.0-flash_left/flash_length
+		cast_light.light_energy = .32*smoothstep(0,.12,phase)*(1.0-smoothstep(.12,1.0,phase))
 	if not is_visible_in_tree() or not is_instance_valid(actor):
 		if effects:
 			effects.reset_fx()
@@ -366,6 +419,8 @@ func _process(_delta: float) -> void:
 		return
 	var beat := clampf(actor.weapon.since_swing / 0.54, 0.0, 1.0)
 	var arc := sin(PI * beat)
+	if paired and gesture.rallying():
+		arc = 0.0
 	var side := -1.0 if actor.current_pose == &"swing_b" else 1.0
 	grip.position = Vector3(0.43 * field - arc * 0.28, -0.39 * field + arc * 0.25, -0.48 - arc * 0.25)
 	var turn := 10.0 if staff else 54.0

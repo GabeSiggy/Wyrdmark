@@ -17,6 +17,7 @@ const BRASS := Color(0.62,0.36,0.13,2 + Sculpt.Stuff.BRONZE)
 const WOOD := Color(0.22,0.075,0.034,2 + Sculpt.Stuff.WOOD)
 const HIDE := Color(0.065,0.035,0.021,2 + Sculpt.Stuff.CLOTH)
 var s := Sculpt.new(411)
+const KitFinish := preload("res://scripts/player/captain_finish.gd")
 
 
 func _init() -> void:
@@ -25,6 +26,7 @@ func _init() -> void:
 
 
 func heavy(kind: String) -> ArrayMesh:
+	s = KitFinish.standard(411,2 if kind=="hammer" else 0)
 	_wrap(-0.337,0.108)
 	s.ball(Vector3(0.038,0.04,0.038),Vector3.DOWN*0.367,BRASS,0,2)
 	var h := 0.345 if kind in ["sword","thorn"] else HAMMER_HEIGHT
@@ -174,6 +176,7 @@ func _wrap(lo: float, hi: float, cord := WOOD) -> void:
 
 
 func rapier() -> ArrayMesh:
+	s = KitFinish.standard(411,5)
 	_wrap(-0.116,0.112)
 	s.ball(Vector3(0.032,0.042,0.032),Vector3.DOWN*0.14,BRASS,0,2)
 	s.cyl(0.02,0.001,0.98,Vector3.UP*0.115,SILVER,4)
@@ -194,6 +197,7 @@ func rapier() -> ArrayMesh:
 
 
 func pistol() -> ArrayMesh:
+	s = KitFinish.standard(411,5,true)
 	_pistol_frame()
 	return s.mesh(0.08)
 
@@ -218,6 +222,7 @@ func _pistol_frame(cord := WOOD) -> void:
 
 
 func staff() -> ArrayMesh:
+	s = KitFinish.standard(411,4)
 	# Keep the focus centred on HandArcs' launch point.
 	s.cyl(0.018,0.026,1.25,Vector3.DOWN*0.69,WOOD,16)
 	_wrap(-0.13,0.13)
@@ -248,6 +253,8 @@ func staff() -> ArrayMesh:
 
 
 func relic(binder: bool) -> ArrayMesh:
+	if not binder:
+		s = KitFinish.standard(411,4)
 	var bark := Color(0.27,0.15,0.072,2+Sculpt.Stuff.BARK)
 	var red := Color(0.47,0.032,0.046,2+Sculpt.Stuff.CLOTH)
 	var leaf := Color(0.16,0.33,0.066,2+Sculpt.Stuff.CLOTH)

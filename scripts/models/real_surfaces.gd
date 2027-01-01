@@ -13,6 +13,13 @@ const AVERAGE: Dictionary[String, Color] = {"steel": Color(.376, .382, .383), "b
 	"rock": Color(.513, .412, .315), "bronze": Color(.557, .484, .419), "ashlar": Color(.244, .18, .116)}
 ## scan, tiles per metre, metal, least and most rough, bump, wear, dirt, fuzz, brightness
 const WEARS: Dictionary[String, Array] = {
+	"BluePlate": ["steel", 3.1, 1.0, .22, .49, .92, .68, .41, 0.0, 1.09],
+	"BrightSilver": ["brushed", 3.7, 1.0, .18, .39, .54, .34, .2, 0.0, 1.05],
+	"OldGold": ["bronze", 4.1, 1.0, .28, .54, .74, .52, .32, 0.0, .98],
+	"Saddle": ["leather", 4.0, 0.0, .34, .68, 1.16, .58, .38, .02, .96],
+	"Suede": ["hide", 5.2, 0.0, .57, .87, 1.02, .27, .34, .16, 1.04],
+	"FineLinen": ["linen", 8.0, 0.0, .62, .88, .93, .12, .23, .09, .87],
+	"MossWool": ["wool", 6.4, 0.0, .74, .95, 1.12, .09, .32, .23, .78],
 	"CaptainGlove": ["leather", 3.5, 0.0, .38, .71, 1.5, .55, .44, .04, 1.12],
 	"CaptainCuff": ["hide", 4.8, 0.0, .38, .73, .86, .43, .42, .04, .88],
 	"CaptainBrass": ["bronze", 5.0, 1.0, .23, .52, .68, .46, .35, 0.0, 1.0],
@@ -54,6 +61,17 @@ static var _made: Dictionary = {}
 ## kind: color, normal (the bumps) or orm (shade, roughness and metal in one picture).
 static func scan_picture(scan: String, kind: String) -> Texture2D:
 	return load("%s%s/%s.jpg" % [FOLDER if scan in OWN else SCANS, scan, kind])
+
+
+const HERO_SURFACES := {
+	&"barrow_knight": {"Metal":"BluePlate","Plate":"BluePlate","Leather":"Saddle","Trim":"OldGold"},
+	&"stormcaller": {"Metal":"BrightSilver","Leather":"Saddle","Cloth":"FineLinen","Main":"FineLinen"},
+	&"ogham_seer": {"Metal":"OldGold","Leather":"Suede","Main":"MossWool","Cloth":"MossWool"},
+	&"wreck_captain": {"Metal":"CaptainBrass","Leather":"CaptainCuff","Rope":"CaptainHemp","Cloth":"FineLinen"}
+}
+
+static func hero_finish(hero: StringName, id: String) -> String:
+	return HERO_SURFACES.get(hero,{}).get(id,id)
 
 
 static func dress(name: String, tint: Color, masked: bool) -> ShaderMaterial:
