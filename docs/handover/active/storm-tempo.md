@@ -10,3 +10,11 @@ Seed 29 Blue gear. First fixed 15 fps headless run took 13.67s from first
 cast to both kills, 6966 of 8750 HP left. Original died with both alive.
 Uses the existing Pack, reticle, resource copies and ChainLogic. No
 change to save format or network protocol. Follow-up checks and video pending.
+
+At 15 fixed fps the health-only control cleared in 31.33s with 682 HP.
+At 60 fixed fps the revised kit cleared in 9.20s with 7153 HP.
+Critical rolls, reticle timing and interrupts vary between runs.
+Godot 4.8 unit checks (2480), street-watch, action-storm,
+eye-action-storm, combos-stormcaller, storm-book and the new Spark
+held-mouse check passed. The new replay checks the scaled packs and
+unchanged Bell Warden health. No full suite, online or human playtest yet.

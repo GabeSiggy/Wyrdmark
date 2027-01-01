@@ -75,3 +75,10 @@ Short notes on choices already made, so they aren't argued again. Newest at the 
 2026-12-28 • Combine compatible checked work on chatgpt/sandbox only. Use the [handoff protocol](handover/protocol.md) to keep shared work visible across accounts. Release the Steam party ZIP privately. All classes start with action steering. Preserve the choice when leaving a vendor. [Guess] Distinguish tonight's build as wyrdmark-coop-22 so incompatible older parties do not connect.
 
 2026-12-28 • Include the Glassmere party arenas and entrances in the same playable Steam build. Use wyrdmark-coop-23 to distinguish it from the other agent’s -22 trial. [Guess] F6 in the Yard opens the host's selection. F6–F9 in town replay four local entrance scenes. No forced party-wide cutscene. Keep action aiming in all fights.
+
+## 2027-01-01 • Solo street combat comparison
+
+Keep the current game playable while testing lower ordinary enemy health
+and a revised Stormcaller side by side. See [Ring Street trials](../specs/street-watch/tempo.md).
+Exact numbers are experimental. Boss tuning, group balance and the default
+experience remain open until the owner compares the builds.
