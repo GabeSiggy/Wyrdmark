@@ -26,8 +26,14 @@ The same 25 checks passed again. Additional source and cleanup assertions passed
 
 ![Previous lineup above, revised lineup below](../../../specs/first-person-view/body-armor-comparison.jpg)
 
-ClassModel now mounts original Godot meshes on existing bones. BodyArmor builds the closed Knight helm, cuirass, Captain baldric, Stormcaller and Seer mantles, belts and greaves. Tidebound builds the Captain's sea-worn mask and articulated-looking shells. The Captain still borrows the Knight base. The Captain's private Skin tucks the underlying shoulder geometry into the new guards. Check bind names and rest dimensions after any GLB replacement. All new fittings are rigid attachments. They inherit body scale but do not simulate cloth. Their fixed metal and leather colors complement the existing dyed surfaces.
+ClassModel now mounts original Godot meshes on existing bones. BodyArmor builds the Knight shoulders, cuirass, Captain baldric, Stormcaller and Seer mantles, belts and greaves. Tidebound builds the Captain's sea-worn mask and articulated-looking shells. The Captain still borrows the Knight base. Each heavy class's private Skin tucks the underlying shoulder geometry into the new guards. Check bind names and rest dimensions after any GLB replacement. All new fittings are rigid attachments. They inherit body scale but do not simulate cloth. Their fixed metal and leather colors complement the existing dyed surfaces.
 
 Capture with Godot 4.8 in a rendering window at 1920 × 1080, fixed 60 fps, scene `res://tools/review/body_armor.tscn`. Append `-- --turntable` to write 300 frames into .godot/body-turn for 30 fps playback. The four stills in .godot/body-0.png through body-3.png show team distance, lineup and pairs. The review scene uses controlled lighting and frozen poses. Check actual running, crouching, extreme proportions, overlapping weapons and dungeon lighting next.
 
 The earlier 25 checks plus characters and tidebound passed. After a final cape material, belt, chain and folded leaf adjustment, cosmetics, heroes-knight, heroes-seer, heroes-stormcaller and tidebound passed again. The cosmetics test checks default outfit and helmet attachment swaps. No live Steam party or frame-time benchmark. Review video remains local. No downloaded model or texture. [Reference for armor and leather construction](https://80.lv/articles/crafting-lies-of-p-inspired-mysterious-knight-with-zbrush-substance-3d).
+
+## Knight shoulder revision
+
+Gabe prefers the original imported helmet. Keep it and replace the upward shoulder blades with three overlapping plates per side. The armor follows the outfit and the original helmet follows the head slot. The earlier lineup above predates this change. Use both `--turntable --knight-only` after the argument separator for the focused review. Cosmetics, heroes-knight, tidebound, drop-knight, relic-knells and wide-sword passed.
+
+![Superseded design left, restored helmet and lowered shoulders right](../../../specs/first-person-view/knight-shoulders.jpg)

@@ -114,7 +114,13 @@ func lineup(cc: Node3D) -> void:
 				if armor:
 					expect(armor.get_parent() is BoneAttachment3D and armor.mesh.get_surface_count()>0,"%s armor mounted"%c)
 			if c==&"barrow_knight":
-				expect((model.find_child("BurialHelm",true,false)!=null)==(heads[i]=="class"),"Knight helm follows head slot")
+				var helm := model.find_child("head_barrow_knight",true,false) as MeshInstance3D
+				expect((helm!=null and helm.visible)==(heads[i]=="class"),"Original Knight helm follows head slot")
+				for side in ["l","r"]:
+					var plate := model.find_child("BarrowShoulder_"+side,true,false)
+					expect((plate!=null)==(outfits[i]=="class"),"Knight shoulder follows outfit "+side)
+					if plate:
+						expect(plate.get_parent().bone_name=="pauldron_"+side,"Knight shoulder follows bone "+side)
 			model.position = Vector3(-4.0 + i * 2.0 + row * 0.5, 0, -3.0 * row)
 			model.rotation_degrees.y = 180.0
 		row += 1

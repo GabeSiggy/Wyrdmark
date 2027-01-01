@@ -13,15 +13,14 @@ static var library := {}
 var s: Sculpt
 
 func fit(rig: Skeleton3D, hero: StringName, look: Dictionary) -> void:
-	if hero==&"barrow_knight" and look.get("head",&"class")==&"class":
-		var old := rig.find_child("head_barrow_knight",true,false)
-		if old:
-			old.hide()
-			_mount(rig,"head","BurialHelm",_helm,true)
 	if look.get("outfit",&"class")!=&"class" or hero==&"grief_binder":
 		return
 	match hero:
-		&"barrow_knight": _mount(rig,"chest","BarrowCuirass",_knight)
+		&"barrow_knight":
+			_undercoat(rig)
+			_mount(rig,"chest","BarrowCuirass",_knight)
+			for side in ["l","r"]:
+				_mount(rig,"pauldron_"+side,"BarrowShoulder_"+side,_shoulder.bind(1.0 if side=="r" else -1.0),true)
 		&"wreck_captain":
 			_undercoat(rig)
 			_mount(rig,"chest","SalvageBaldric",_captain)
@@ -33,7 +32,7 @@ func fit(rig: Skeleton3D, hero: StringName, look: Dictionary) -> void:
 		for side in ["l","r"]:
 			_mount(rig,"shin_"+side,String(hero)+"Greave",_greave.bind(hero==&"wreck_captain"),true)
 
-# The Captain borrows the Knight outfit. Tuck only its rigid, fully weighted
+# Both classes share the Knight base. Tuck only its rigid, fully weighted
 # shoulder pieces underneath the new shells. Leave the shared rig and sockets alone.
 func _undercoat(rig: Skeleton3D) -> void:
 	var outfit := rig.find_child("outfit_barrow_knight",true,false) as MeshInstance3D
@@ -96,34 +95,23 @@ func _brooch(p: Vector3, r: float, metal: Color) -> void:
 		_stud(loop[i],.19*r,metal)
 	s.tube([p+Vector3(-.52,.92,-.63)*r,p+Vector3(.39,-1.36,-.69)*r],.115*r,.026*r,metal,7)
 
-func _helm() -> void:
-	# The visor overhangs the recessed slit. A pointed comb replaces the horns.
-	s.ball(Vector3(.127,.159,.147),Vector3(0,.022,0),WELT,0,2)
-	for top in [true,false]:
-		var last := []
-		var rows := [[.026,.148,.186],[.038,.155,.192],[.064,.149,.174],[.139,.127,.139],[.193,.071,.089],[.216,.008,.010]] if top else [[-.168,.084,.122],[-.155,.109,.139],[-.058,.135,.178],[-.014,.142,.182]]
-		for row: Array in rows:
-			var ring := []
-			for i in 41:
-				var a := TAU*i/40
-				var keel := pow(maxf(0,cos(a)),14)
-				var p := Vector3(sin(a)*row[1],row[0]-.017*keel,-cos(a)*row[2]-.033*keel)
-				ring.append(p)
-				if i>0 and not last.is_empty():
-					s.quad(last[i-1],ring[i-1],p,last[i],STEEL)
-			if row==rows.front() or row==rows.back():
-				s.tube(ring,.006,.006,BRASS,8)
-			last = ring
-	s.tube([Vector3(0,-.175,-.155),Vector3(0,-.028,-.218),Vector3(0,.023,-.229),Vector3(0,.126,-.184),Vector3(0,.231,-.016),Vector3(0,.143,.129)],.008,.016,EDGE,9)
-	for side: float in [-1,1]:
-		for i in 4:
-			var x := .03+.019*i
-			var p := Vector3(side*x,-.055+.005*i,-.181+.005*i+.003*i*i)
-			s.tube([p,p+Vector3(-.008*side,-.066+.008*i,.021)],.005,.003,WELT,6)
-			_stud(p+Vector3(0,.013,0),.0045)
-		s.layer = Sculpt.Layer.GLOW
-		s.tube([Vector3(.018*side,-.003,-.162),Vector3(.088*side,.012,-.123)],.004,.002,Color(.27,.83,.77))
-		s.layer = Sculpt.Layer.SOLID
+func _shoulder(side: float) -> void:
+	# The outer lip falls over the next plate. Keep the crown below the visor.
+	for i in 3:
+		var pivot := Vector3(side*(.064+.038*i),-.043-.068*i,0)
+		var tilt := Basis(Vector3.BACK,-side*(.38+.066*i))
+		s.pen = Transform3D(tilt.scaled_local(Vector3(.90,1,1.07)),pivot)
+		var r := .184-.018*i
+		var h := .135 if i==0 else .089
+		s.lathe([Vector2(r-.018,-.008),Vector2(r,.001),Vector2(r,.013),
+			Vector2(.94*r,.037),Vector2(.74*r,h*.70),Vector2(.43*r,h*.93),Vector2(.012,h)],Vector3.ZERO,STEEL,20)
+		s.lathe([Vector2(r-.006,-.004),Vector2(r+.003,.001),Vector2(r+.002,.008),
+			Vector2(r-.001,.011)],Vector3.ZERO,EDGE if i>0 else BRASS,20)
+		for j in 9:
+			var a := PI*j/8
+			_stud(Vector3(side*sin(a),0,-cos(a))*(r-.004)+Vector3.UP*.021,.0065)
+	s.pen = Transform3D.IDENTITY
+	_brooch(Vector3(side*.071,.001,-.174),.037,BRASS)
 
 func _knight() -> void:
 	for side: float in [-1,1]:

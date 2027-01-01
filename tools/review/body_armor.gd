@@ -48,10 +48,11 @@ func _ready() -> void:
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("res://.godot/body-%d.png"%view)
 	if "--turntable" in OS.get_cmdline_user_args():
-		camera.position = Vector3(0,1.03,4.94)
+		var knight_only := "--knight-only" in OS.get_cmdline_user_args()
+		camera.position = Vector3(models[0].position.x,1.43,1.92) if knight_only else Vector3(0,1.03,4.94)
 		DirAccess.make_dir_recursive_absolute("res://.godot/body-turn")
 		for model in models:
-			model.visible = true
+			model.visible = not knight_only or model==models[0]
 		for frame in 300:
 			for model in models:
 				model.rotation_degrees.y = 193+frame*1.2
