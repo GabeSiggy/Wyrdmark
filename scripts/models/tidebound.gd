@@ -100,7 +100,12 @@ func _captain() -> void:
 		# A broken brass brow and cheek plates frame the drowned face.
 		s.tube([Vector3(0,.021,-.152),Vector3(.064*side,.047,-.131),Vector3(.119*side,.026,-.070)],.013,.006,BRASS,9)
 		s.tube([Vector3(.013*side,-.031,-.145),Vector3(.075*side,-.013,-.122),Vector3(.115*side,-.051,-.057)],.010,.018,IRON,8)
-		_eye(Vector3(0.049*side,0.009,-0.132),SEA)
+		var eye := Vector3(.049*side,.009,-.132)
+		_eye(eye,SEA)
+		# Recessed pupil and a salt-polished rim under the tricorn.
+		s.ball(Vector3(.005,.006,.003),eye+Vector3.FORWARD*.009,SHADE)
+		s.tube([Vector3(.023*side,.005,-.141),Vector3(.053*side,-.003,-.136),Vector3(.081*side,.011,-.114)],.003,.001,GOLD,7)
+		s.tube([Vector3(.011*side,.024,-.152),Vector3(.017*side,-.022,-.148),Vector3(.036*side,-.046,-.137)],.004,.002,BRASS,7)
 		for i in 4:
 			var start := Vector3(side*(0.019+0.022*i),-0.054,-0.123+0.009*i)
 			var bend := start+Vector3(.014*side,-.095,-.044)

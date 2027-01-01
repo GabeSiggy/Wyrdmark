@@ -107,6 +107,17 @@ func lineup(cc: Node3D) -> void:
 			m["weapon"] = StringName(weapons[i % 3])
 			var model := ClassModel.new().build(c, m)
 			root.add_child(model)
+			if c in [&"stormcaller",&"ogham_seer"] and model.skeleton.find_child("body_head",true,false):
+				var eyes := model._face
+				expect(eyes!=null and eyes.iris.shader!=null,"Visible eyes have lids on "+String(c))
+				if eyes:
+					eyes.timer = .01
+					eyes.advance(.08)
+					expect(eyes.iris.get_shader_parameter("lid")==1.0,"Blink closes "+String(c))
+					eyes.advance(.16)
+					expect(eyes.iris.get_shader_parameter("lid")==0.0,"Blink opens "+String(c))
+					if c==&"ogham_seer":
+						expect(eyes.focus!=null,"Seer retains casting glow")
 			var fabrics := {&"wreck_captain":"OfficerCoat",&"stormcaller":"RainCape",&"ogham_seer":"LeafSkirt"}
 			if fabrics.has(c):
 				var cloth := model.find_child(fabrics[c],true,false) as MeshInstance3D

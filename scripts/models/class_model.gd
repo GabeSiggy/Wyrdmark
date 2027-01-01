@@ -96,6 +96,8 @@ var _last_fidget: StringName = &""
 var _fidget_in: float = 6.0
 var _fidget_left: float = 0.0
 var head_look: HeadLook
+const LivingFace := preload("res://scripts/models/living_face.gd")
+var _face: LivingFace
 ## Something to look at when there is no enemy to watch.
 var watching: Node3D
 
@@ -136,6 +138,11 @@ func build(p_class: StringName, look: Dictionary) -> ClassModel:
 		if is_captain and look.get("weapon",&"class") == &"class":
 			clothes["weapon"] = &"bare"
 	_dress(clothes, original)
+	if original in [&"stormcaller",&"ogham_seer"]:
+		var head := skeleton.find_child("body_head",true,false) as MeshInstance3D
+		if head:
+			_face = LivingFace.new()
+			_face.fit(head,original==&"stormcaller")
 	_garment = preload("res://scripts/models/body_armor.gd").new().fit(skeleton,original,look)
 	if is_captain or is_binder:
 		preload("res://scripts/models/tidebound.gd").new().dress(skeleton, is_captain, look, weapon)
@@ -447,6 +454,8 @@ func _process(delta: float) -> void:
 	if _fallen:
 		player.advance(delta)
 		return
+	if _face:
+		_face.advance(delta)
 	var v := Vector3.ZERO
 	if host is CharacterBody3D:
 		var body := host as CharacterBody3D
@@ -656,6 +665,8 @@ func play_action(id: StringName) -> void:
 ## Fall over and stay down until stand_up().
 func fall_down() -> float:
 	_fallen = true
+	if _face:
+		_face.shut(true)
 	_casting = false
 	head_look.active = false
 	if can_overload():
@@ -669,6 +680,8 @@ func fall_down() -> float:
 
 func stand_up() -> void:
 	_fallen = false
+	if _face:
+		_face.shut(false)
 	head_look.active = true
 	player.stop()
 	tree.active = true
