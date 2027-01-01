@@ -77,8 +77,37 @@ static func _dot(color: Color, size: float) -> Mesh:
 	return q
 
 
+static func _leaf(tint: Color, size: float) -> Mesh:
+	# Two folded halves taper into a single point. Keep the old particle bounds.
+	var leaf := SurfaceTool.new()
+	leaf.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for side: float in [-1,1]:
+		var mid := Vector3(0,.004,.012)
+		var root := Vector3(0,0,-.085)
+		var tip := Vector3(.009,0,.085)
+		var wide := Vector3(side*.05,-.004,-.014)
+		var upper := Vector3(side*.033,-.002,.047)
+		var vertices := [root,mid,wide,wide,mid,upper,upper,mid,tip]
+		if side<0:
+			vertices.reverse()
+		for p: Vector3 in vertices:
+			leaf.set_color(tint.darkened(.12 if p==mid else .48))
+			leaf.add_vertex(p*size)
+	leaf.generate_normals()
+	var material := StandardMaterial3D.new()
+	material.vertex_color_use_as_albedo = true
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	material.emission_enabled = true
+	material.emission = tint
+	material.emission_energy_multiplier = .12
+	leaf.set_material(material)
+	return leaf.commit()
+
+
 static func _piece(look: WeaponLook, size: float) -> Mesh:
 	var p: Array = PIECES[look.style]
+	if look.style == WeaponLook.Style.LEAF:
+		return _leaf(look.glow,size)
 	if p[1] == Vector3.ZERO:
 		return _dot(look.glow, 0.2 * size)
 	var b := BoxMesh.new()
@@ -88,7 +117,7 @@ static func _piece(look: WeaponLook, size: float) -> Mesh:
 	else:
 		var m := StandardMaterial3D.new()
 		m.albedo_color = BONE_WHITE if look.style == WeaponLook.Style.BONE else look.glow.darkened(0.25)
-		# Leaves and bone chips stay readable in a dark room.
+		# Bone chips stay readable in a dark room.
 		m.emission_enabled = true
 		m.emission = m.albedo_color
 		m.emission_energy_multiplier = 0.45

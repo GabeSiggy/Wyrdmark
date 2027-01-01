@@ -64,7 +64,7 @@ static func scan_picture(scan: String, kind: String) -> Texture2D:
 
 
 const HERO_SURFACES := {
-	&"barrow_knight": {"Metal":"BluePlate","Plate":"BluePlate","Leather":"Saddle","Trim":"OldGold"},
+	&"barrow_knight": {"Metal":"BluePlate","Plate":"BluePlate","Leather":"Saddle","Trim":"MossWool"},
 	&"stormcaller": {"Metal":"BrightSilver","Leather":"Saddle","Cloth":"FineLinen","Main":"FineLinen"},
 	&"ogham_seer": {"Metal":"OldGold","Leather":"Suede","Main":"MossWool","Cloth":"MossWool"},
 	&"wreck_captain": {"Metal":"CaptainBrass","Leather":"CaptainCuff","Rope":"CaptainHemp","Cloth":"FineLinen"}

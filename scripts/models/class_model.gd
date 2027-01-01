@@ -26,8 +26,8 @@ const GLOW_CASTING := 5.0
 const FLICKER := 0.07
 ## The colour of hands and feet that are made of lightning, and how much they glow without and with
 ## a full charge.
-const VOLT := Color(0.02, 0.16, 0.75)
-const VOLT_GLOW := Vector2(0.9, 2.2)
+const VOLT := Color(0.07, 0.27, 0.54)
+const VOLT_GLOW := Vector2(0.58, 2.2)
 ## Limbs that dissolve into the ball during an Overload (V32), and the middle of the ball.
 const LIMBS: Array[String] = ["fore_r", "fore_l", "shin_r", "shin_l"]
 const BALL_AT := Vector3(0, 1.72, 0)
@@ -133,6 +133,7 @@ func build(p_class: StringName, look: Dictionary) -> ClassModel:
 		if is_captain and look.get("weapon",&"class") == &"class":
 			clothes["weapon"] = &"bare"
 	_dress(clothes, original)
+	preload("res://scripts/models/body_armor.gd").new().fit(skeleton,original,look)
 	if is_captain or is_binder:
 		preload("res://scripts/models/tidebound.gd").new().dress(skeleton, is_captain, look, weapon)
 	if relic_index>=0:

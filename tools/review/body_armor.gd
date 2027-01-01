@@ -1,0 +1,60 @@
+extends Node3D
+## Fixed camera for comparing the same four Wardrobe defaults under matched light.
+func _ready() -> void:
+	if DisplayServer.get_name()=="headless":
+		get_tree().quit(1)
+		return
+	var camera := Camera3D.new()
+	add_child(camera)
+	camera.fov = 32
+	var env := Environment.new()
+	camera.environment = env
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color("24292e")
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("bccbde")
+	env.ambient_light_energy = .57
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	env.sky = Sky.new()
+	env.sky.sky_material = ProceduralSkyMaterial.new()
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	get_viewport().msaa_3d = Viewport.MSAA_4X
+	var sun := DirectionalLight3D.new()
+	add_child(sun)
+	sun.rotation_degrees = Vector3(-38,-37,0)
+	sun.light_color = Color("ffe4c7")
+	sun.light_energy = 2.1
+	sun.shadow_enabled = true
+	var models: Array[ClassModel] = []
+	for hero: StringName in [&"barrow_knight",&"wreck_captain",&"stormcaller",&"ogham_seer"]:
+		var look := CharacterLook.new().model_look(hero,Game.base_class_look(hero),Cosmetics.options,Cosmetics.catalog)
+		var model := ClassModel.new().build(hero,look)
+		model.head_look.active = false
+		add_child(model)
+		model.position.x = (models.size()-1.5)*1.06
+		model.rotation_degrees.y = 193
+		models.append(model)
+	await get_tree().create_timer(.5).timeout
+	for model in models:
+		model.process_mode = Node.PROCESS_MODE_DISABLED
+	for view in 4:
+		camera.position = Vector3(0,.98,7.1 if view==0 else 4.45)
+		if view>=2:
+			camera.position = Vector3(-1.06 if view==2 else 1.06,1.25,2.28)
+		for i in 4:
+			models[i].visible = view<2 or (i<2)==(view==2)
+		for n in 4:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("res://.godot/body-%d.png"%view)
+	if "--turntable" in OS.get_cmdline_user_args():
+		camera.position = Vector3(0,1.03,4.94)
+		DirAccess.make_dir_recursive_absolute("res://.godot/body-turn")
+		for model in models:
+			model.visible = true
+		for frame in 300:
+			for model in models:
+				model.rotation_degrees.y = 193+frame*1.2
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_jpg("res://.godot/body-turn/%04d.jpg"%frame,.95)
+	get_tree().quit()

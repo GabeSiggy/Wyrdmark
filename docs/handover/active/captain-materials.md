@@ -21,3 +21,13 @@ The cached cuff meshes follow the forearm solution in ViewArm. Their spacing com
 CastFlourish reuses one local mesh per active rig and reads the moving light after pose updates. It draws short accents grouped by spell, without changing world or network effects. The original world impact and coverage shapes remain. This pass covers first-person wrist details and release effects. Individual full-body armor sculpts and a bespoke effect for every ability remain outside this pass.
 
 The same 25 checks passed again. Additional source and cleanup assertions passed on Captain, Knight and Seer. Four 1280 × 720 yard captures passed with Locksplitter, Scales of Oran, Nine Knells and Eye of the Gale. Repeat with --relic=16, 19, 3 and 5 respectively, using the class spellbook tests for the first three and storm-cast for the last. Test low-light readability and network play with a real party next.
+
+## Default body armor • 2027-01-01
+
+![Previous lineup above, revised lineup below](../../../specs/first-person-view/body-armor-comparison.jpg)
+
+ClassModel now mounts original Godot meshes on existing bones. BodyArmor builds the closed Knight helm, cuirass, Captain baldric, Stormcaller and Seer mantles, belts and greaves. Tidebound builds the Captain's sea-worn mask and articulated-looking shells. The Captain still borrows the Knight base. The Captain's private Skin tucks the underlying shoulder geometry into the new guards. Check bind names and rest dimensions after any GLB replacement. All new fittings are rigid attachments. They inherit body scale but do not simulate cloth. Their fixed metal and leather colors complement the existing dyed surfaces.
+
+Capture with Godot 4.8 in a rendering window at 1920 × 1080, fixed 60 fps, scene `res://tools/review/body_armor.tscn`. Append `-- --turntable` to write 300 frames into .godot/body-turn for 30 fps playback. The four stills in .godot/body-0.png through body-3.png show team distance, lineup and pairs. The review scene uses controlled lighting and frozen poses. Check actual running, crouching, extreme proportions, overlapping weapons and dungeon lighting next.
+
+The earlier 25 checks plus characters and tidebound passed. After a final cape material, belt, chain and folded leaf adjustment, cosmetics, heroes-knight, heroes-seer, heroes-stormcaller and tidebound passed again. The cosmetics test checks default outfit and helmet attachment swaps. No live Steam party or frame-time benchmark. Review video remains local. No downloaded model or texture. [Reference for armor and leather construction](https://80.lv/articles/crafting-lies-of-p-inspired-mysterious-knight-with-zbrush-substance-3d).

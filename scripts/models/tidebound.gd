@@ -92,23 +92,50 @@ func _captain() -> void:
 	s.tube(edge,0.014,0.014,BRASS,5)
 	s.ball(Vector3(0.123,0.157,0.138),Vector3(0,-0.019,0),IRON)
 	for side: float in [-1,1]:
+		# A broken brass brow and cheek plates frame the drowned face.
+		s.tube([Vector3(0,.021,-.152),Vector3(.064*side,.047,-.131),Vector3(.119*side,.026,-.070)],.013,.006,BRASS,9)
+		s.tube([Vector3(.013*side,-.031,-.145),Vector3(.075*side,-.013,-.122),Vector3(.115*side,-.051,-.057)],.010,.018,IRON,8)
 		_eye(Vector3(0.049*side,0.009,-0.132),SEA)
 		for i in 4:
 			var start := Vector3(side*(0.019+0.022*i),-0.054,-0.123+0.009*i)
-			s.tube([start,start+Vector3(0,-0.108,-0.035),start+Vector3(0,-0.27+0.034*i,0.011)],0.024,0.004,IRON)
+			var bend := start+Vector3(.014*side,-.095,-.044)
+			s.tube([start,bend,start+Vector3(-.027*side,-.208+.024*i,-.026),start+Vector3(.012*side,-.255+.034*i,.011)],.023,.003,IRON,10)
+			if i%2==0:
+				s.cyl(.021,.019,.014,bend,BRASS,10)
+	s.tube([Vector3(0,.044,-.132),Vector3(0,-.026,-.164),Vector3(0,-.049,-.155)],.016,.022,IRON,7)
 	for i in 7:
 		_shell(Vector3(-0.15+0.027*i,0.156,-0.162),Vector3(0,0.55,-1),s.rng.randf_range(0.013,0.032))
 
 func _guard(side: float) -> void:
-	var center := Vector3(side*0.115,-0.045,0)
-	var size := Vector3(0.221,0.203 if side < 0 else 0.155,0.25)
-	s.ball(size,center,IRON,0.045)
-	for i in 3:
-		var p := center + Vector3(side*0.044*i,-0.09*i,0)
-		s.ball(Vector3(0.216-i*0.024,0.044,0.251-i*0.019),p,BRASS if i == 0 else IRON,0.03)
-	for i in (32 if side < 0 else 12):
-		var dir := Vector3(side*s.rng.randf(),s.rng.randf_range(0.18,1),s.rng.randf_range(-1,1)).normalized()
-		_shell(center + dir*size*0.92,dir,s.rng.randf_range(0.022,0.055))
+	# Overlapping spaulders. The rim rolls back under the plate instead of
+	# leaving a paper edge. A shorter inner lip clears the neck.
+	for tier in 3:
+		var ring := []
+		var previous := []
+		for row: Vector3 in [Vector3(.84,-.012,0),Vector3(1,0,0),Vector3(1.015,.009,0),Vector3(.99,.019,0),Vector3(.89,.074,0),Vector3(.68,.113,0),Vector3(.06,.135,0)]:
+			ring = []
+			for j in 33:
+				var a := TAU*j/32
+				var outer := side*sin(a)
+				var x := side*(.072+.029*tier)+(.178-.018*tier)*sin(a)*row.x
+				var y := -.039-.072*tier+row.y-.048*outer*row.x-.022*absf(cos(a))
+				var z := -(.213-.019*tier)*cos(a)*row.x
+				ring.append(Vector3(x,y,z))
+				if j>0 and not previous.is_empty():
+					s.quad(previous[j-1],ring[j-1],ring[j],previous[j],BRASS if row.y==.009 else IRON)
+			if row.y==.019:
+				for j in range(0,32,4):
+					s.ball(Vector3.ONE*.008,ring[j],BRASS)
+			previous = ring
+		s.ball(Vector3(.033,.013,.036),Vector3(side*(.072+.029*tier),.083-.072*tier,0),IRON)
+	if side<0:
+		for i in 6:
+			var dir := Vector3(-.5+.18*i,.8,-.34)
+			_shell(Vector3(-.132+.018*i,.054+.005*i,-.082),dir,.014+.004*(i%3))
+	else:
+		for i in 7:
+			var a := i*.31
+			_ring(Vector3(.025+.031*i,-.046-.047*sin(a),-.211+.079*pow(i/6.0,2)),.019,.004,BRASS if i%2==0 else IRON,Vector3.BACK if i%2==0 else Vector3(.6,0,.8))
 
 func _anchor() -> void:
 	s.cyl(0.043,0.07,1.69,Vector3(0,-0.32,0),IRON,9)

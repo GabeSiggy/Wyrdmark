@@ -107,6 +107,14 @@ func lineup(cc: Node3D) -> void:
 			m["weapon"] = StringName(weapons[i % 3])
 			var model := ClassModel.new().build(c, m)
 			root.add_child(model)
+			var kits := {&"barrow_knight":"BarrowCuirass",&"wreck_captain":"SalvageBaldric",&"stormcaller":"StormMantle",&"ogham_seer":"BriarMantle"}
+			if kits.has(c):
+				var armor := model.find_child(kits[c],true,false) as MeshInstance3D
+				expect((armor!=null)==(outfits[i]=="class"),"%s armor follows outfit %s"%[c,outfits[i]])
+				if armor:
+					expect(armor.get_parent() is BoneAttachment3D and armor.mesh.get_surface_count()>0,"%s armor mounted"%c)
+			if c==&"barrow_knight":
+				expect((model.find_child("BurialHelm",true,false)!=null)==(heads[i]=="class"),"Knight helm follows head slot")
 			model.position = Vector3(-4.0 + i * 2.0 + row * 0.5, 0, -3.0 * row)
 			model.rotation_degrees.y = 180.0
 		row += 1
