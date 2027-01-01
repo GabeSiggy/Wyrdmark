@@ -127,3 +127,8 @@ Steps, size limits and traps: "Windows copies" in [`lessons.md`](lessons.md). Th
 
 [Ring Street combat trial](active/storm-tempo.md) covers Play Street Watch.cmd
 options 7–9, the original and revised kits, and the health-only comparison.
+
+## Stormcaller gear trial
+
+[Weapon and armor comparison](active/storm-gear.md) covers the separate
+Stormcaller Gear.cmd launcher. Start here to test the four staves and mixed armor.
