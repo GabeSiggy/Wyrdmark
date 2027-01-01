@@ -48,6 +48,26 @@ func run() -> void:
 	Game.gear_changed.emit()
 	check(is_equal_approx(k.guard, 0.172) and is_equal_approx(k.recovery, 0.025), "Mix armor one piece at a time")
 	check(k.mesh_cache.size() == 4 and p.eye_weapon.storm_tool.mesh.resource_name == "The Last Light", "Four first-person models")
+	k.cycle(true)
+	var bolt: AbilityData = c.pool["lightning_bolt"]
+	check(k.weapon_id == "wand" and p.eye_weapon.family == "wand", "Codex in both hands")
+	k.style.charges = 3
+	check(c.cast_time_for(bolt) == 0 and c.resource_cost_of(bolt) == 0, "Codex readies a free instant Bolt")
+	c._execute_ability(bolt, dummy)
+	check(k.style.charges == 0, "Bolt consumes the Codex charge")
+	k.style.charges = 2
+	k.cycle(true)
+	check(k.weapon_id == "hammer" and k.style.charges == 0, "Hammer clears Codex progress")
+	k.style.contact = Game.time + 0.58
+	k.cycle(true)
+	check(k.weapon_id == "blades" and k.style.contact < 0, "Swap cancels pending slam")
+	k.style.charges = 4
+	k.style.expires = Game.time + 1.65
+	check(c.slot_highlighted(c.pool["static_arc"]), "Full cuts light up Arc")
+	k.style.expires = Game.time
+	check(not k.style.ready(k, "blades"), "Expired cuts cannot empower Arc")
+	k.cycle(true)
+	check(k.weapon_id == "gale" and p.eye_weapon.family == "" and k.mesh_cache.size() == 7, "Restore staff pose")
 	for i in 21:
 		k.cycle(true)
 		if i % 7 == 0:
