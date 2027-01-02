@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="1_enemy"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"mudjaw"
+display_name = "Mudjaw"
+family = "Bog beasts"
+role = &"melee"
+max_health = 16000.0
+move_speed = 5.6
+attack_range = 3.0
+attack_damage = 420.0
+attack_interval = 2.2
+aggro_radius = 14.0
+body_color = Color(0.16, 0.18, 0.11, 1)
+body_height = 0.9
+body_radius = 0.7
+brain = &"ambusher"
+ambush_reach = 6.0
+ambush_tell = 0.4
+ambush_speed = 15.0
+ambush_damage = 900.0
+ambush_hold = 1.0
+ambush_dive_after = 0.0
+ambush_way = &"lunge"
+ambush_sound = "ambush_hiss"

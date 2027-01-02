@@ -79,6 +79,15 @@ static func any_contains(tree: SceneTree, p: Vector3) -> bool:
 	return false
 
 
+## Where a warning drawn at `p` can be seen: on the water, if `p` lies well under it (Wispmire OM1).
+static func on_top(tree: SceneTree, p: Vector3) -> Vector3:
+	for n in tree.get_nodes_in_group(&"water"):
+		var w := n as WaterZone
+		if w != null and w.contains(p) and w.global_position.y + w.level - p.y > 0.3:
+			return Vector3(p.x, w.global_position.y + w.level, p.z)
+	return p
+
+
 ## Friends' water rises and falls with the host's.
 func net_info() -> Dictionary:
 	return {"level": _target_level, "seconds": _rise_seconds}

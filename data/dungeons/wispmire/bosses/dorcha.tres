@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/bosses/boss_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"dorcha"
+display_name = "Dorcha, the Black Mare"
+max_health = 130000.0
+body_color = Color(0.06, 0.07, 0.08, 1)
+body_height = 3.2
+body_radius = 1.1
+hidden_warnings = Array[StringName]([&"hooves", &"kick", &"mane", &"run"])
+values = {
+"arena": 26.4,
+"come_cast": 1.5,
+"come_lock": 0.35,
+"come_speed": 27.0,
+"deep_damage": 0.08,
+"deep_from": 15.0,
+"deep_seconds": 1.4,
+"dive_damage": 0.35,
+"fight_seconds": [11.0, 14.0],
+"first_mane": [9.0, 12.0],
+"first_run": [4.0, 6.0],
+"fog_sight": 15.0,
+"hooves_angle": 110.0,
+"hooves_cast": 0.5,
+"hooves_damage": 420.0,
+"hooves_interval": 2.4,
+"hooves_range": 5.5,
+"kick_angle": 100.0,
+"kick_cast": 0.7,
+"kick_damage": 1800.0,
+"kick_patience": 2.0,
+"kick_push": 14.0,
+"kick_range": 6.0,
+"mane_angle": 130.0,
+"mane_cast": 1.6,
+"mane_gap": [22.0, 26.0],
+"mane_range": 10.0,
+"move_speed": 5.5,
+"phase_three": 0.3,
+"phase_two": 0.65,
+"reach": 4.0,
+"rein_damage": 0.1,
+"rein_seconds": 1.2,
+"ride_seconds": 8.0,
+"ride_speed": 13.0,
+"ride_turn": 110.0,
+"run_cast": 1.5,
+"run_damage": 2600.0,
+"run_gap": [10.0, 14.0],
+"run_length": 34.0,
+"run_lock": 0.4,
+"run_push": 11.0,
+"run_rest": 1.1,
+"run_speed": 25.0,
+"run_width": 3.2,
+"runs_in_fog": 2,
+"shy_rest": 1.8,
+"stalk_gap": [4.0, 6.0],
+"stalk_speed": 9.0,
+"stones": 8,
+"stones_out": 18.5,
+"stun_bonus": 0.3,
+"stun_seconds": 5.0,
+"turn_degrees": 150.0
+}

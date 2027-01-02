@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MarshNumbers" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://prototypes/wispmire/marsh_numbers.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+sight = 19.0
+vow_health = 0.2
+lamp_clear = 9.0
+great_lamp_clear = 14.0
+wake_seconds = 3.0

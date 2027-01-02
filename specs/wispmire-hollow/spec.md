@@ -4,6 +4,8 @@ Draft, 2026-12-18. Merged 2026-12-19, and Gabriel asked to start building it (WT
 
 **Status, 2026-12-26:** the enemies, the Lost Wake and all three boss fights are built (WT3 to WT8), for 1 to 5 players. What the build decided where this spec was silent is under "How it was built". Feats, the Orange and Cyan items and the enchants (WT9) are not built. Nobody has played it by hand yet (WT10).
 
+**Proposal, 2027-01-02:** an open map with any boss first, in place of the one straight route, and new bosses. A rough version can be walked: [layout.md](layout.md), [bosses.md](bosses.md). This page still describes the dungeon behind the portal.
+
 ## Overview
 
 Wispmire Hollow is a Celtic fairy mound (a *sídhe*, the hills where the fair folk live in Irish myth) that sank into a peat bog. It is foggy, dark and full of false lights. 3 bosses, about 25 minutes per clear \[Guess\], built for 1 to 5 players, Normal and Hard, like Saltgrave.
