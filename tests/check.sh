@@ -41,6 +41,7 @@ hollow|$HOLLOW|--autotest=wispmire
 hollow-knight|$HOLLOW|--autotest=wispmire --class=barrow_knight
 hollow-seer|$HOLLOW|--autotest=wispmire --class=ogham_seer
 hollow-five|$HOLLOW|--autotest=wispmire --party=5
+marsh|res://prototypes/wispmire/marsh.tscn|--autotest=marsh --check
 bog-moves|$HOLLOW|--autotest=bog_moves
 bog-moves-three|$HOLLOW|--autotest=bog_moves --party=3
 group-moves|$BARROW|--autotest=group_moves --party=3
