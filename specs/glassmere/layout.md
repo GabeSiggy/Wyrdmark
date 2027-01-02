@@ -92,7 +92,7 @@ There are nine stone houses: five in Hush, and the Falconer's House, Cider House
 - Every so often, something taps three times under the floor.
 - Pull the shuttle of the ruined loom, and the hearthstone slides aside.
 
-The cellar is 26 m across and 8 m high, under the house, with its own short tunnel out. In the rough version the houses are there, but not the cellar.
+The cellar is 26 m across and 8 m high, under the house, with its own short tunnel out. In the rough version the houses are there, and a stand-in light at Burnt Row takes you down into the cellar.
 
 ## Walk through it yourself
 
