@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="StageMood" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/scenery/stage_mood.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+price = "Gave up their tears to carry yours."
+mark = 8
+accent = Color(0.86, 0.48, 1, 1)
+aurora_low = Color(0.75, 0.25, 0.9, 1)
+aurora_high = Color(0.95, 0.3, 0.45, 1)
+aurora = 0.75
+moon = Color(1, 0.88, 0.94, 1)
+air = 5
+arrive_action = &"guard"
+enter_action = &"slam"

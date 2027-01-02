@@ -35,6 +35,15 @@ func shot(shot_name: String) -> void:
 	get_viewport().get_texture().get_image().save_png("user://screenshots/characters_%s.png" % shot_name)
 
 
+## Entering the world takes a walk through the gate (title-screen spec T7), so wait for the place itself.
+func arrive(path: String) -> void:
+	for i in 1200:
+		if in_scene(path) and scene() != null:
+			break
+		await get_tree().process_frame
+	await wait(0.5)
+
+
 func scene() -> Node:
 	return get_tree().current_scene
 
@@ -82,7 +91,7 @@ func run() -> void:
 	expect(in_scene(Game.CHARACTER_SELECT) and scene().characters.size() == 1, "CH5 the old save is the only character")
 	expect(scene().characters[0]["look"].char_name == "Gabe" and scene().characters[0]["class"] == &"stormcaller", "CH5 it kept its name and class")
 	scene().play()
-	await wait(1.0)
+	await arrive(Game.RUNEWICK)
 	expect(in_scene(Game.RUNEWICK) and Game.gold == 777 and Game.bag.count_of("Rune Dust") == 9, "CH2 CH5 it plays with its old gold and bag")
 
 	Settings.open_menu()
@@ -92,7 +101,7 @@ func run() -> void:
 	expect(in_scene(Game.CHARACTER_SELECT) and not get_tree().paused, "CH6 one click in town opens the select screen")
 
 	scene()._new.pressed.emit()
-	await wait(0.5)
+	await arrive(Cosmetics.CREATION_SCENE)
 	expect(in_scene(Cosmetics.CREATION_SCENE) and scene().look.char_name == "" and scene()._begin.disabled, "CH3 New character starts with an empty name")
 	expect(scene().find_children("*", "Button", true, false).any(func(b: Button) -> bool: return b.text == "Back"), "CH3 there is a Back button")
 	scene().set_char_name("Sigrun")
@@ -102,7 +111,7 @@ func run() -> void:
 	scene().set_class(created)
 	await shot("create")
 	scene().begin()
-	await wait(1.0)
+	await arrive(Game.RUNEWICK)
 	var p := get_tree().get_first_node_in_group(&"player") as Player
 	expect(in_scene(Game.RUNEWICK) and p.class_id == created and Cosmetics.look.char_name == "Sigrun", "CH3 the new character arrives in Runewick")
 	expect(Game.gold == 0 and Game.bag.used() == 0, "CH2 nothing came over from the first character")
@@ -136,13 +145,13 @@ func run() -> void:
 
 	scene().pick(1)
 	scene().play()
-	await wait(1.0)
+	await arrive(Game.RUNEWICK)
 	expect(Game.gold == 777 and Game.player_class == &"stormcaller" and Cosmetics.look.char_name == "Gabe", "CH2 switching back brings the first character back whole")
 	Game.go_to_character_select()
 	await wait(0.5)
 	scene().pick(2)
 	scene().play()
-	await wait(1.0)
+	await arrive(Game.RUNEWICK)
 	expect(Game.gold == 55 and Game.player_class == &"ogham_seer", "CH2 and the second one too")
 
 	# CH7: delete the loaded character. A later save must not bring it back.

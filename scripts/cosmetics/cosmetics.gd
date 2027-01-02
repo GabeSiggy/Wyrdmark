@@ -35,7 +35,8 @@ func _ready() -> void:
 ## K1, CH4: with no characters the creation screen opens, whatever scene the game started in.
 func _open_creation_first() -> void:
 	var scene := get_tree().current_scene
-	if scene != null and scene.scene_file_path == CREATION_SCENE:
+	# The select screen does this itself, after the title (title-screen spec T4).
+	if scene != null and scene.scene_file_path in [CREATION_SCENE, Game.CHARACTER_SELECT]:
 		return
 	open_creation()
 

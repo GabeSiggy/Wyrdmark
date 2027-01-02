@@ -18,7 +18,11 @@ var options: CreationOptions
 
 var _name_edit: LineEdit
 var _name_error: Label
-var _begin: Button
+var _begin: CourtButton
+var _ui: Control
+var _class_name: Label
+var _class_line: Label
+var _leaving: bool = false
 var _class_buttons: Dictionary = {}
 var _value_labels: Dictionary = {}
 var _swatches: Dictionary = {}
@@ -43,6 +47,8 @@ func _ready() -> void:
 	stage = CharacterStage.new()
 	add_child(stage)
 	_build_ui()
+	if not Cosmetics.edit_mode:
+		TitleMusic.begin(get_tree())
 	_rebuild()
 	_refresh_ui()
 
@@ -56,111 +62,139 @@ func _rebuild() -> void:
 func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
-	var panel := PanelContainer.new()
-	layer.add_child(panel)
-	panel.position = Vector2(24, 24)
-	panel.custom_minimum_size = Vector2(380, 0)
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.05, 0.07, 0.1, 0.85)
-	style.set_corner_radius_all(6)
-	style.set_content_margin_all(14)
-	panel.add_theme_stylebox_override(&"panel", style)
+	_ui = Control.new()
+	_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(_ui)
+	var side := Control.new()
+	side.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+	side.offset_right = 660
+	side.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ui.add_child(side)
+	var dark := CourtStyle.shade(Vector2(0, 0), Vector2(1, 0), 0.88)
+	dark.set_anchors_preset(Control.PRESET_FULL_RECT)
+	side.add_child(dark)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override(&"separation", 6)
-	panel.add_child(box)
-	box.add_child(_label("The Mirror" if Cosmetics.edit_mode else "Create your character", 24, Color(1, 0.88, 0.55)))
-	box.add_child(_label("Name", 15))
-	_name_edit = LineEdit.new()
-	_name_edit.placeholder_text = "Type a name"
-	_name_edit.max_length = options.name_max_length + 4
-	_name_edit.text = look.char_name
-	_name_edit.text_changed.connect(func(t: String) -> void:
-		look.char_name = t
-		_refresh_ui())
-	box.add_child(_name_edit)
-	_name_error = _label("", 13, Color(1, 0.5, 0.45))
-	box.add_child(_name_error)
-	box.add_child(_label("Class" + ("  (change it at Hawmoor's class stones)" if Cosmetics.edit_mode else ""), 15))
-	var classes := GridContainer.new()
-	classes.columns = 2
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	box.offset_left = 44
+	box.offset_top = 40
+	box.offset_right = -150
+	box.offset_bottom = -30
+	box.add_theme_constant_override(&"separation", 7)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	side.add_child(box)
+	box.add_child(CourtStyle.heading("The Mirror" if Cosmetics.edit_mode else "Swear your vow", 47))
+	var classes := HBoxContainer.new()
+	classes.add_theme_constant_override(&"separation", 4)
 	box.add_child(classes)
 	for c: StringName in ClassData.IDS:
-		var b := Button.new()
-		b.text = Game.class_title(c)
-		b.toggle_mode = true
+		var b := VowBadge.new().setup(c)
 		b.disabled = Cosmetics.edit_mode
 		b.pressed.connect(set_class.bind(c))
 		classes.add_child(b)
 		_class_buttons[c] = b
-	box.add_child(HSeparator.new())
+	_class_name = CourtStyle.heading("", 34)
+	box.add_child(_class_name)
+	_class_line = CourtStyle.plain("", 16, CourtStyle.PALE)
+	box.add_child(_class_line)
+	_space(box, 10)
 	for row in ROWS:
 		box.add_child(_choice_row(row[0], row[1], row[2]))
-	box.add_child(HSeparator.new())
+	_space(box, 10)
+	box.add_child(CourtStyle.heading("Name", 24, CourtStyle.DIM))
+	_name_edit = LineEdit.new()
+	_name_edit.placeholder_text = "Type a name"
+	_name_edit.max_length = options.name_max_length + 4
+	_name_edit.text = look.char_name
+	_name_edit.add_theme_font_override(&"font", CourtStyle.letters())
+	_name_edit.add_theme_font_size_override(&"font_size", 34)
+	_name_edit.add_theme_color_override(&"font_color", CourtStyle.GOLD)
+	_name_edit.add_theme_color_override(&"font_placeholder_color", Color(CourtStyle.DIM, 0.6))
+	var line := StyleBoxFlat.new()
+	line.bg_color = Color(CourtStyle.NIGHT, 0.55)
+	line.border_color = Color(CourtStyle.GOLD, 0.6)
+	line.border_width_bottom = 2
+	line.content_margin_left = 10
+	line.content_margin_top = 2
+	line.content_margin_bottom = 4
+	_name_edit.add_theme_stylebox_override(&"normal", line)
+	_name_edit.add_theme_stylebox_override(&"focus", StyleBoxEmpty.new())
+	_name_edit.text_changed.connect(func(t: String) -> void:
+		look.char_name = t
+		_refresh_ui())
+	box.add_child(_name_edit)
+	_name_error = CourtStyle.plain("", 15, CourtStyle.RED)
+	box.add_child(_name_error)
+	var fill := Control.new()
+	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(fill)
+	var hint := CourtStyle.plain("Drag or hold Q / E to turn. Everything here is free to change later at the Mirror.", 14, CourtStyle.DIM)
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(hint)
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override(&"separation", 8)
 	box.add_child(buttons)
-	var rnd := Button.new()
-	rnd.text = "Random"
-	rnd.pressed.connect(randomize_look)
-	buttons.add_child(rnd)
+	buttons.add_child(CourtButton.make("Random", 27, randomize_look))
 	if Cosmetics.edit_mode:
-		var cancel := Button.new()
-		cancel.text = "Cancel"
-		cancel.pressed.connect(Cosmetics.cancel_edit)
-		buttons.add_child(cancel)
+		buttons.add_child(CourtButton.make("Cancel", 27, Cosmetics.cancel_edit))
 	elif Game.store != null and not Game.store.ids().is_empty():
 		# CH3: with other characters saved you can change your mind.
-		var back := Button.new()
-		back.text = "Back"
-		back.pressed.connect(func() -> void: get_tree().change_scene_to_file(Game.CHARACTER_SELECT))
-		buttons.add_child(back)
-	_begin = Button.new()
-	_begin.text = "Save" if Cosmetics.edit_mode else "Begin"
-	_begin.pressed.connect(begin)
-	buttons.add_child(_begin)
-	box.add_child(_label("Drag or hold Q / E to turn. Everything here is free to change later at the Mirror.", 12, Color(0.65, 0.7, 0.75)))
+		buttons.add_child(CourtButton.make("Back", 27, _go_back))
+	_begin = CourtButton.make("Save" if Cosmetics.edit_mode else "Begin", 32, begin, true)
+	_begin.custom_minimum_size.x = 430
+	_begin.anchor_left = 0.635
+	_begin.anchor_right = 0.635
+	_begin.anchor_top = 1.0
+	_begin.anchor_bottom = 1.0
+	_begin.offset_left = -215
+	_begin.offset_right = 215
+	_begin.offset_top = -112
+	_begin.offset_bottom = -34
+	_ui.add_child(_begin)
+
+
+func _space(box: Control, height: float) -> void:
+	var gap := Control.new()
+	gap.custom_minimum_size.y = height
+	box.add_child(gap)
 
 
 func _choice_row(field: String, title: String, list_name: String) -> Control:
 	var row := HBoxContainer.new()
-	var t := _label(title, 15)
-	t.custom_minimum_size.x = 120
+	var t := CourtStyle.plain(title, 18, CourtStyle.DIM)
+	t.custom_minimum_size.x = 140
 	row.add_child(t)
-	var prev := Button.new()
-	prev.text = "<"
-	prev.pressed.connect(step.bind(field, -1))
-	row.add_child(prev)
-	var val := _label("", 15, Color(1, 1, 1))
-	val.custom_minimum_size.x = 150
+	row.add_child(_arrow("<", field, -1))
+	var val := CourtStyle.plain("", 18, CourtStyle.PALE)
+	val.custom_minimum_size.x = 190
 	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if options.get(list_name) is PackedColorArray:
 		var sw := ColorRect.new()
-		sw.custom_minimum_size = Vector2(150, 22)
+		sw.custom_minimum_size = Vector2(190, 18)
 		sw.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(sw)
 		_swatches[field] = sw
 	else:
 		row.add_child(val)
 	_value_labels[field] = val
-	var next := Button.new()
-	next.text = ">"
-	next.pressed.connect(step.bind(field, 1))
-	row.add_child(next)
+	row.add_child(_arrow(">", field, 1))
 	return row
 
 
-func _label(text: String, size: int, color: Color = Color(0.85, 0.88, 0.92)) -> Label:
-	var l := Label.new()
-	l.text = text
-	l.add_theme_font_size_override(&"font_size", size)
-	l.add_theme_color_override(&"font_color", color)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	return l
+func _arrow(sign_text: String, field: String, by: int) -> CourtButton:
+	var b := CourtButton.make(sign_text, 20, step.bind(field, by))
+	b.custom_minimum_size = Vector2(44, 34)
+	return b
 
 
 func _refresh_ui() -> void:
 	for c in _class_buttons:
-		_class_buttons[c].button_pressed = c == player_class
+		_class_buttons[c].set_pressed_no_signal(c == player_class)
+	var mood := StageMood.of(player_class)
+	_class_name.text = Game.class_title(player_class)
+	_class_name.add_theme_color_override(&"font_color", mood.accent.lerp(CourtStyle.PALE, 0.25))
+	_class_line.text = "Change it at Hawmoor's class stones" if Cosmetics.edit_mode else "%s  •  %s" % [ClassData.ROLE_TITLES[ClassData.of(player_class).role], mood.price]
+	_begin.accent = mood.accent
 	for row in ROWS:
 		var idx := int(look.get(row[0]))
 		var list = options.get(row[2])
@@ -193,8 +227,10 @@ func set_choice(field: String, index: int) -> void:
 
 
 func set_class(c: StringName) -> void:
-	if Cosmetics.edit_mode:
+	if Cosmetics.edit_mode or _leaving:
 		return
+	if c != player_class:
+		TitleMusic.cue(get_tree(), "title_choose", -14.0)
 	player_class = c
 	if not _touched:
 		look.start_as(c)
@@ -216,8 +252,19 @@ func randomize_look() -> void:
 	_refresh_ui()
 
 
+func _go_back() -> void:
+	if not _leaving:
+		_leaving = true
+		Curtain.cover(get_tree(), CourtStyle.NIGHT, 0.3, get_tree().change_scene_to_file.bind(Game.CHARACTER_SELECT), 0.5)
+
+
 ## K5 / K6: save and enter the world (or go back from the Mirror).
 func begin() -> void:
-	if CharacterLook.name_problem(look.char_name, options.name_min_length, options.name_max_length) != "":
+	if _leaving or CharacterLook.name_problem(look.char_name, options.name_min_length, options.name_max_length) != "":
 		return
-	Cosmetics.finish_creation(look, player_class)
+	if Cosmetics.edit_mode:
+		Cosmetics.finish_creation(look, player_class)
+		return
+	_leaving = true
+	CourtStyle.appear(_ui, false, 0.35)
+	CharacterSelect.walk_in(stage, Cosmetics.finish_creation.bind(look, player_class))

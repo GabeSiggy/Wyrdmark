@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GuestList" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/scenery/guest_list.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/scenery/mountain_guest.gd" id="2"]
+[ext_resource type="Resource" path="res://data/stage/guests/lanthorn.tres" id="lanthorn"]
+[ext_resource type="Resource" path="res://data/stage/guests/siofra.tres" id="siofra"]
+[ext_resource type="Resource" path="res://data/stage/guests/senan.tres" id="senan"]
+[ext_resource type="Resource" path="res://data/stage/guests/brannoc.tres" id="brannoc"]
+[ext_resource type="Resource" path="res://data/stage/guests/fiachra.tres" id="fiachra"]
+[ext_resource type="Resource" path="res://data/stage/guests/morrigh.tres" id="morrigh"]
+
+[resource]
+script = ExtResource("1")
+first_wait = 40.0
+gap = Vector2(35, 75)
+guests = Array[ExtResource("2")]([ExtResource("lanthorn"), ExtResource("siofra"), ExtResource("senan"), ExtResource("brannoc"), ExtResource("fiachra"), ExtResource("morrigh")])

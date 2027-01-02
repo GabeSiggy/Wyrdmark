@@ -2843,3 +2843,49 @@ func test_tc4_not_too_much() -> void:
 	check(CompassMath.in_range(30.0, 20.0, 0.0) and not CompassMath.in_range(10.0, 20.0, 0.0), "TC4 the shared icon shows from afar")
 	check(CompassMath.in_range(10.0, 0.0, 20.0) and not CompassMath.in_range(20.0, 0.0, 20.0), "TC4 its places show close by")
 	check(CompassMath.covered([100.0, 110.0, 130.0], 24.0) == [false, true, false], "TC4 a nearer icon covers a farther one, and a covered one covers nothing")
+
+
+# ---------------------------------------------------------------- title screen (specs/title-screen)
+
+func test_t6_every_class_has_a_mood() -> void:
+	var marks: Dictionary = {}
+	for id: StringName in ClassData.IDS:
+		var mood := ClassData.of(id).stage
+		check(mood != null, "T6 %s has a mood for the character screen" % id)
+		if mood == null:
+			continue
+		check(mood.price != "" and mood.mark >= 0 and mood.mark < VowMarks.all.size(), "T6 %s has its price and its mark" % id)
+		marks[mood.mark] = true
+	check(marks.size() == ClassData.IDS.size(), "T6 no two classes share a mark")
+
+
+func test_t11_guests() -> void:
+	var list := load(MountainGuests.LIST) as GuestList
+	check(list.guests.size() >= 2 and list.first_wait > 0.0 and list.gap.y >= list.gap.x, "T11 there are guests, a wait and a gap")
+	for g in list.guests:
+		var scene := load(g.model) as PackedScene
+		check(scene != null, "T11 %s has a model" % g.id)
+		if scene == null:
+			continue
+		var body := scene.instantiate()
+		var player := body.find_child("AnimationPlayer") as AnimationPlayer
+		check(player != null and player.has_animation(&"idle") and player.has_animation(g.move) and (g.halfway == &"" or player.has_animation(g.halfway)), "T11 %s can make its moves" % g.id)
+		body.free()
+	var guests := MountainGuests.new()
+	guests.list = list
+	var seen: Dictionary = {}
+	for i in list.guests.size():
+		seen[guests.next_guest().id] = true
+	check(seen.size() == list.guests.size(), "T11 everybody comes once before anybody comes again")
+	guests.free()
+
+
+func test_t8_letters_and_t9_music_are_there() -> void:
+	var font := CourtStyle.letters()
+	var missing := ""
+	for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .,'-":
+		if not font.has_char(c.unicode_at(0)):
+			missing += c
+	check(missing == "", "T8 the court letters have every letter and number (missing: %s)" % missing)
+	for file: String in ["title_theme", "title_flight", "title_choose", "title_enter"]:
+		check(ResourceLoader.exists("res://assets/sounds/music/%s.ogg" % file), "T9 %s is there" % file)

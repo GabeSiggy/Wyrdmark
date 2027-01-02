@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MountainGuest" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/scenery/mountain_guest.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"morrigh"
+model = "res://assets/models/morrigh.glb"
+model_height = 2.12
+height = 110.0
+from_degrees = 35.0
+to_degrees = 13.0
+distance = 600.0
+sunk = -50.0
+seconds = 34.0
+move = &"drift"
+move_speed = 0.3
+halfway = &""
+halfway_speed = 0.3
+pause = 0.2
+eyes = Color(0.8, 0.55, 1.0, 1)

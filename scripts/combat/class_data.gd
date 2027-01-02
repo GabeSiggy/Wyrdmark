@@ -10,6 +10,8 @@ extends Resource
 const IDS: Array[StringName] = [&"stormcaller", &"barrow_knight", &"ogham_seer", &"wreck_captain", &"grief_binder"]
 ## Role names, in the order of the `role` setting below.
 const ROLES: Array[StringName] = [&"tank", &"healer", &"dps"]
+## The same roles as a player reads them.
+const ROLE_TITLES: Array[String] = ["Tank", "Healer", "Damage"]
 
 @export var id: StringName
 @export var title: String = ""
@@ -22,6 +24,8 @@ const ROLES: Array[StringName] = [&"tank", &"healer", &"dps"]
 @export var trial_title: String = ""
 ## What the Training Yard suggests while the trial is on.
 @export var trial_hint: String = ""
+## Light, air and words for this class on the title and character screens (null = made from its colour).
+@export var stage: StageMood
 @export_enum("Tank", "Healer", "DPS") var role: int = 2
 ## Folder under res://data/abilities/ holding this class's ability files.
 @export var ability_dir: String = ""

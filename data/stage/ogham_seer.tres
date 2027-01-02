@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="StageMood" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/scenery/stage_mood.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+price = "Gave up their face to hear the trees."
+mark = 11
+accent = Color(0.72, 1, 0.38, 1)
+aurora_low = Color(0.5, 0.9, 0.2, 1)
+aurora_high = Color(0.9, 0.55, 0.2, 1)
+aurora = 0.6
+moon = Color(1, 0.94, 0.74, 1)
+air = 3
+arrive_action = &"guard"
+enter_action = &"slam"

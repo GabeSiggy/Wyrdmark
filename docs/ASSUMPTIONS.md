@@ -535,3 +535,8 @@ These replace the slot parts of A160 and A169.
 | A401 | An enemy notices you if it can see you, you are at most 4 m above or below it, and the walk to you is at most three times its range. | `scripts/combat/combat_tuning.gd` `notice_*` (D59) | New |
 | A402 | A pack gives up after 10 s without seeing you or being hit, or 50 m from home. It walks home healed and can't be hurt on the way. | `scripts/combat/combat_tuning.gd` `lose_sight_seconds`, `leash_metres`, `go_home_*` (D61) | New |
 | A403 | Enemy health bars show within 40 m, also at full health, and stop shrinking after 12 m. Your own bar turns red below 35% health. | `data/tuning/feel_tuning.tres` `enemy_bar_*`, `low_health_share` (specs/health-bars) | New |
+| A404 | "Login screen" means the title you see when the game starts. There are no accounts. | `specs/title-screen/spec.md` | New |
+| A405 | The title is a night lake with a giant hawthorn and a door of light, and the line "Every vow has a price". | `scripts/scenery/vow_lake.gd`, `scripts/ui/title_overlay.gd` (T1, T2) | New |
+| A406 | The Wreck Captain "gave up the shore to keep their crew" and the Grief Binder "gave up their tears to carry yours". The other three prices are from the Hollow Courts pitch. Each class also has its own vow mark here. | `data/stage/*.tres` (T6) | New |
+| A407 | Up to four other characters wait behind the one you picked. | `scripts/ui/character_stage.gd` (T5) | New |
+| A408 | The first boss passes by behind the mountains after 40 quiet seconds, the next ones 35 to 75 seconds apart. Old Lanthorn, Síofra, Senan, Brannoc, Fiachra and Morrigh may come. Silent, without a name. | `data/stage/guests.tres` (T11) | New |
