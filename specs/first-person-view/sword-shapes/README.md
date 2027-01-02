@@ -1,6 +1,6 @@
 # Greatswords | grey review
 
-Step 3 of the weapon audit. Original procedural designs in tools/blender/sword_studies.py, with shared centimetre geometry in clay_forms.py. The reference direction is a damaged, open double blade and a dragon with a solar heart. No third-party meshes, images or textures are included. This review changes no equipped items outside the opt-in test.
+Step 3 of the weapon audit. Original procedural designs in tools/blender/sword_studies.py, with shared centimetre geometry in clay_forms.py. The reference direction is a damaged, open double blade and a dragon with a solar heart. No third-party meshes, images or textures are included. The grey meshes remain opt-in. Both sword IDs now use an upright guard in normal play as well. The Knight raises his forearm and keeps the blade out to his right. The pose fades out for the existing attack, with no changes to damage or timing.
 
 ## Ember Sentence
 
@@ -28,7 +28,7 @@ The owner approved the balanced profile. Both flares now reach 31 cm from center
 | Layered structure | Added locking teeth, proud pins and two raised lips around the open spine | Cinder needs heat and a less regular rhythm |
 | A creature biting the blade | Deepened the orbital cut, built up brows and added swept gill plates | Horns overlap the face at rest in first person. Check facial contrast with the materials applied |
 | A connected solar guard | Extended the rays into the throat and crystal and set the pins deeper | Separate the crystal from the jaws in material and light |
-| Clear combat view | Trialled a wider ready axis for both and backed up the external camera to include the tips | Review the lower right obstruction during recovery |
+| Clear combat view | Raised the world and first-person guards, removed the preview-only angle and added vertical alignment checks | Review the lower right obstruction during recovery |
 
 The Knight uses the existing greatsword attack and trail. Nothing here measures production mesh cost or changes collision. If approved, finish Ember first with dark iron, heat inside the open spine and heavy settling motion. Then fit the solar crystal, gold and molten pulse to Sunshard. Bake from high detail onto separate game meshes. Check idle, swing, contact and recovery again in dungeon light before shipping.
 

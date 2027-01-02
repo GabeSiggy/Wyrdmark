@@ -19,6 +19,7 @@ const Armory := preload("res://scripts/player/armory.gd")
 const Relics := preload("res://scripts/player/relic_armory.gd")
 const Wake := preload("res://scripts/models/marrow_wake.gd")
 var wake: Wake
+var sword_rest := 1.0
 var marrow_rest := 1.0
 var marrow_roll := PI-.44
 var marrow_blade: Node3D
@@ -89,6 +90,8 @@ func setup(rig: ClassModel) -> void:
 			knight.guard_axis = Vector3(0.33,0.72,-0.61).normalized()
 			if relic_id==Relics.MARROW:
 				knight.guard_axis = Vector3(.31,.66,-.66).normalized()
+			elif relic_id in [Relics.LOOKS[&"sunshard"],Relics.LOOKS[&"ember_sentence"]]:
+				knight.guard_axis = Vector3(.13,.97,-.21).normalized()
 			elif heavy=="glaive":
 				knight.guard_axis = Vector3(0.37,0.65,-0.66).normalized()
 			elif heavy=="hammer":
@@ -427,6 +430,9 @@ func _process(_delta: float) -> void:
 			marrow_rest = move_toward(marrow_rest,smoothstep(.68,1.16,actor.weapon.since_swing),_delta*5.0)
 			var settle := smoothstep(0.,1.,marrow_rest)
 			grip.position += Vector3(.025,-.185*field,-.045)*settle
+		elif relic_id in [Relics.LOOKS[&"sunshard"],Relics.LOOKS[&"ember_sentence"]]:
+			sword_rest = move_toward(sword_rest,smoothstep(.68,1.16,actor.weapon.since_swing),_delta*6.0)
+			grip.position += Vector3(.16*field,-.08*field,-.09)*smoothstep(0.,1.,sword_rest)
 		_shoulder_carry(field,_delta,0.0)
 		if gesture:
 			var base := grip.transform

@@ -46,8 +46,6 @@ func run() -> void:
 	for mount in [item,w]:
 		mount.mesh=mesh
 		mount.material_override=clay
-	# Test a wider ready position so the horns leave the reticle clear.
-	p.eye_weapon.knight.guard_axis=Vector3(.48,.63,-.65).normalized()
 	if target: folder+="target/"
 	DirAccess.make_dir_recursive_absolute(folder)
 	for layer in get_tree().root.find_children("*","CanvasLayer",true,false):
@@ -58,6 +56,8 @@ func run() -> void:
 	p.camera_yaw=0 if target else 1.04
 	p.camera_pitch=-.15 if target else -.04
 	await wait(.7)
+	print("Eye axis ",p.eye_weapon.grip.basis.y.normalized())
+	check(p.eye_weapon.grip.basis.y.normalized().y>.92,"upright first person guard")
 	await snap("eye")
 	if movie or target:
 		for i in 120:
@@ -72,23 +72,25 @@ func run() -> void:
 	for label in get_tree().root.find_children("*","Label3D",true,false):
 		label.hide()
 	await wait(.7)
+	print("World axis ",w.global_basis.y.normalized()," grip ",w.global_position-p.global_position)
+	check(w.global_basis.y.normalized().y>.92,"upright world guard")
 	var cam := Camera3D.new()
 	add_child(cam)
 	cam.near=.02
 	cam.fov=51
 	cam.make_current()
 	for id in ["front","side","guard","blade"]:
-		var point := p.global_position+Vector3.UP*1.23
+		var point := p.global_position+Vector3.UP*1.58
 		var dir := p.facing()
 		if id=="side": dir=dir.rotated(Vector3.UP,1.28)
 		if id=="front": dir=dir.rotated(Vector3.UP,-.32)
 		if id in ["guard","blade"]:
 			point=w.global_transform*(Vector3.UP*(.34 if id=="guard" else 1.28))
 			dir=(w.global_basis.z+.15*w.global_basis.x).normalized()
-			if dir.y<0: dir=-dir
-			dir*=1.12 if id=="guard" else 1.57
+			if dir.dot(p.facing())<0: dir=-dir
+			dir*=1.18 if id=="guard" else 1.57
 		else:
-			dir*=4.15
+			dir*=4.4
 		cam.global_position=point+dir
 		cam.look_at(point,Vector3.UP)
 		await wait(.1)

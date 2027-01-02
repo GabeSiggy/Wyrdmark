@@ -99,6 +99,34 @@ var _fidget_in: float = 6.0
 var _fidget_left: float = 0.0
 const OfficerArms := preload("res://scripts/models/officer_arms.gd")
 var officer: OfficerArms
+var sword_guard: SwordGuard
+
+# Lift the forearm and its attached hand together. Leave the authored swing alone.
+class SwordGuard extends SkeletonModifier3D:
+	var raised_guard := true
+	var weight := 1.0
+
+	func _process_modification_with_delta(delta: float) -> void:
+		weight = move_toward(weight, 1.0 if raised_guard else 0.0, delta * (4.0 if raised_guard else 10.0))
+		var rig := get_skeleton()
+		if weight <= 0.0:
+			return
+		var upper := rig.find_bone("upper_r")
+		var fore := rig.find_bone("fore_r")
+		var weapon_bone := rig.find_bone("weapon")
+		if upper < 0 or fore < 0 or weapon_bone < 0:
+			return
+		# Move the elbow clear of the breastplate before raising the long guard.
+		var shoulder := rig.get_bone_global_pose(upper)
+		shoulder.basis = Basis(Vector3.RIGHT,.58*weight)*Basis(Vector3.BACK,.55*weight)*shoulder.basis
+		rig.set_bone_global_pose(upper,shoulder)
+		var blade := rig.get_bone_global_pose(weapon_bone).basis.y.normalized()
+		var raised := Vector3(.16,.98,-.12).normalized()
+		var lift := Quaternion.IDENTITY.slerp(Quaternion(blade,raised),weight)
+		var elbow := rig.get_bone_global_pose(fore)
+		elbow.basis = Basis(lift)*elbow.basis
+		rig.set_bone_global_pose(fore,elbow)
+
 var head_look: HeadLook
 const LivingFace := preload("res://scripts/models/living_face.gd")
 var _face: LivingFace
@@ -174,6 +202,9 @@ func build(p_class: StringName, look: Dictionary) -> ClassModel:
 	# Before the springs, so that hair and beard feel the head turn.
 	head_look = HeadLook.new()
 	skeleton.add_child(head_look)
+	if relic_index in [RelicKit.LOOKS[&"sunshard"],RelicKit.LOOKS[&"ember_sentence"]]:
+		sword_guard = SwordGuard.new()
+		skeleton.add_child(sword_guard)
 	if officer:
 		skeleton.add_child(officer)
 	# Only some weapons have a chain.
@@ -510,6 +541,8 @@ func _process(delta: float) -> void:
 	var foe: Node3D = p.targeting.resolve_enemy() if p != null and p.targeting != null else null
 	var busy: bool = speed > 0.4 or _casting or _amount[&"air"] > 0.0 or _amount[&"rest"] > 0.0 or _amount[&"overload"] > 0.0 or tree.get("parameters/act/active")
 	_fidget_now_and_then(delta, not busy and foe == null)
+	if sword_guard:
+		sword_guard.raised_guard = not _casting and not tree.get("parameters/act/active") and _amount[&"rest"] == 0.0 and _fidget_left <= 0.0
 	head_look.target = foe if foe != null else watching
 	head_look.wander = not busy
 	head_look.amount = 0.0 if _fidget_left > 0.0 else 1.0
@@ -706,6 +739,7 @@ func play_action(id: StringName) -> void:
 
 ## Fall over and stay down until stand_up().
 func fall_down() -> float:
+	if sword_guard: sword_guard.raised_guard = false
 	_fallen = true
 	if officer: officer.down = true
 	if _face:
