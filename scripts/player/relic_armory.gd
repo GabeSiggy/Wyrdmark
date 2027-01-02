@@ -40,6 +40,7 @@ const LOOKS := {&"locksplitter":15,&"orans_scales":18,&"nine_knells":2,&"gale_ey
 }
 
 
+const Marrow := preload("res://scripts/models/marrow.gd")
 const MARROW := 22
 const JADE := 27
 const NEW_FAMILIES := [3,0,0,0,1,5,5]
@@ -92,6 +93,7 @@ static func selection() -> int:
 
 func forge(index: int, offhand := false) -> ArrayMesh:
 	assert(index>=0 and index<NAMES.size())
+	if index==MARROW: return Marrow.forge()
 	court = court_of(index)
 	var palette: Array = PALETTE[court]
 	body = Color(Color(palette[0]),2+Sculpt.Stuff.IRON)
@@ -613,46 +615,12 @@ func _leaf(rows: Array, tint: Color, side := 1.0, depth := .036) -> void:
 	_blade(sections,side,depth,tint)
 
 
-func _coal(at: Vector3, radius: float, tint: Color) -> void:
-	s.layer = Sculpt.Layer.GLOW
-	s.ball(Vector3.ONE*radius,at,Color(tint,0),0,2)
-	s.layer = Sculpt.Layer.SOLID
-
-
 func _legend(index: int) -> void:
 	match index:
-		MARROW: _marrow()
 		23: _sentence()
 		24: _sunshard()
 		25: _tidewing()
 		26: _regents()
-
-
-func _marrow() -> void:
-	var ivory := Color("d4bd90",2+Sculpt.Stuff.BONE)
-	body = Color("223240",2+Sculpt.Stuff.IRON)
-	fire = Color("ff9b26")
-	_leaf([[0,1,.035],[0,1.21,.126],[.032,1.32,.169],[.053,1.41,.136],[.033,1.54,.114],[-.017,1.69,.09],[-.067,1.77,.073],[-.113,1.84,.052],[-.252,1.985,0]],body,1,.055)
-	_leaf([[0,1.2,.055],[.04,1.33,.115],[.042,1.42,.08],[.018,1.55,.071],[-.035,1.69,.052],[-.072,1.768,.039],[-.11,1.82,.023],[-.205,1.94,0]],ivory,1,.067)
-	for i in 3:
-		var x := -.073-.024*i
-		var y := 1.32+.147*i
-		_leaf([[x+.073,y-.064,.032],[x+.017,y,.092],[x-.08,y+.034,.034],[x-.134,y+.103,0]],ivory,1,.048)
-	# Open jaws bridge the collar and the blade. The eye sits under the brow.
-	_coal(Vector3(0,1.147,0),.072,fire)
-	_coal(Vector3(0,-.64,0),.048,fire)
-	for face: float in [-1,1]:
-		var z := face*.074
-		for side: float in [-1,1]:
-			s.tube([Vector3(0,1,.018*face),Vector3(.082*side,1.088,z*.7),Vector3(.105*side,1.18,z*.78),Vector3(.069*side,1.293,z)],.015,.026,ivory,12)
-			s.tube([Vector3(0,1.022,.022*face),Vector3(.038*side,1.11,z),Vector3(.061*side,1.197,z),Vector3(.02*side,1.245,z)],.009,.014,filigree,9)
-		s.tube([Vector3(-.122,1.38,0),Vector3(-.048,1.343,z),Vector3(.042,1.316,z),Vector3(.113,1.278,z*.82),Vector3(.171,1.225,z*.49),Vector3(.183,1.167,z*.27),Vector3(.152,1.096,0)],.054,.002,ivory,16)
-		s.tube([Vector3(-.079,1.258,z),Vector3(-.028,1.225,z*1.23),Vector3(.09,1.248,z)],.023,.012,ivory,12)
-		s.ball(Vector3(.045,.032,.019),Vector3(.012,1.27,z*1.32),body,0,2)
-		_coal(Vector3(.014,1.27,z*1.54),.009,Color("55ffff"))
-		for i in 4:
-			var p := Vector3(.048+.026*i,1.248-.017*i,z*.78)
-			s.tube([p,p+Vector3(-.014,-.045,0)],.012,.001,ivory,8)
 
 
 func _sentence() -> void:

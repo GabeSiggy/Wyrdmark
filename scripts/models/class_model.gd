@@ -72,6 +72,8 @@ var _next_flash: float = FLICKER
 var weapon: WeaponFx
 const RelicKit := preload("res://scripts/player/relic_armory.gd")
 var relic_index := -1
+const MarrowWake := preload("res://scripts/models/marrow_wake.gd")
+var marrow_wake: MarrowWake
 ## Seconds the swing still sticks in what it hit.
 var _stuck: float = 0.0
 var _volt: StandardMaterial3D
@@ -194,6 +196,12 @@ func _mount_relic(bone: String, offhand: bool) -> void:
 	var part := MeshInstance3D.new()
 	part.name = "RelicPistol" if offhand else "RelicWeapon"
 	part.mesh = RelicKit.new().forge(relic_index,offhand)
+	if relic_index==RelicKit.MARROW:
+		part.rotate_x(.48)
+		if DisplayServer.get_name()!="headless":
+			marrow_wake = MarrowWake.new()
+			marrow_wake.world_mount = true
+			part.add_child(marrow_wake)
 	socket.add_child(part)
 
 
@@ -516,6 +524,15 @@ func _process(delta: float) -> void:
 		_dissolve()
 	if weapon.tick(delta, _amount[&"cast"]):
 		_stuck = weapon.look.hit_stop_seconds
+		if marrow_wake:
+			marrow_wake.impact = 1.0
+	if marrow_wake and marrow_wake.is_visible_in_tree():
+		var part := marrow_wake.get_parent() as MeshInstance3D
+		var metal := part.mesh.surface_get_material(0) as ShaderMaterial
+		var flare := 1.0-smoothstep(.1,.53,weapon.since_swing)
+		marrow_wake.impact = move_toward(marrow_wake.impact,0.,3.6*delta)
+		metal.set_shader_parameter("charge",flare)
+		marrow_wake.step(delta,Transform3D.IDENTITY,flare>.25,marrow_wake.impact,metal)
 	_blow(delta)
 	# A respawn or a skip moves the model across the map: don't whip the cape after it.
 	if is_inside_tree():

@@ -1,0 +1,68 @@
+extends Node3D
+## Particle history stays in world space when the weapon turns.
+const Forge := preload("res://scripts/models/marrow.gd")
+var world_mount := false
+var impact := 0.0
+var haze: CPUParticles3D
+var sparks: CPUParticles3D
+var edge: CPUParticles3D
+var last := Vector3.ZERO
+var lag := 0.0
+
+func _plume(count: int, smoke: bool, life: float) -> CPUParticles3D:
+	var fx := CPUParticles3D.new()
+	fx.emitting = false
+	fx.amount = count
+	fx.lifetime = life
+	fx.local_coords = false
+	fx.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	fx.emission_sphere_radius = .016
+	fx.direction = Vector3.UP
+	fx.spread = 38
+	fx.gravity = Vector3(0,.065,0)
+	fx.initial_velocity_min = .075 if smoke else .19
+	fx.initial_velocity_max = .19 if smoke else .37
+	fx.randomness = .54
+	fx.scale_amount_min = .05 if smoke else .002
+	fx.scale_amount_max = .105 if smoke else .006
+	fx.color_ramp = Gradient.new()
+	fx.color_ramp.colors = PackedColorArray([Color(.42,.38,.31,.14) if smoke else Color(1,.81,.39), Color(.15,.13,.12,0) if smoke else Color(.99,.17,.01,0)])
+	var quad := QuadMesh.new()
+	var surface := StandardMaterial3D.new()
+	surface.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	surface.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	surface.billboard_keep_scale = true
+	surface.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	surface.vertex_color_use_as_albedo = true
+	var falloff := GradientTexture2D.new()
+	falloff.fill = GradientTexture2D.FILL_RADIAL
+	falloff.fill_from = Vector2(.5,.5)
+	falloff.fill_to = Vector2(.99,.5)
+	falloff.gradient = Gradient.new()
+	falloff.gradient.colors = PackedColorArray([Color.WHITE, Color(1,1,1,0)])
+	surface.albedo_texture = falloff
+	if not smoke:
+		surface.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	quad.material = surface
+	fx.mesh = quad
+	fx.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(fx)
+	return fx
+
+func _ready() -> void:
+	haze = _plume(9,true,.91)
+	sparks = _plume(5,false,.68)
+	edge = _plume(30,false,.32)
+
+func step(dt: float, pose: Transform3D, active_cut: bool, flash: float, mat: ShaderMaterial) -> void:
+	var core: Vector3 = pose*(Forge.CORE+Vector3.BACK*.07)
+	var tip: Vector3 = pose*Vector3(.118,1.82,0)
+	var offset := global_transform*tip if world_mount else tip
+	lag = lerpf(lag,clampf((last.x-offset.x)/maxf(dt,.001)*.12,-1,1),1.0-exp(-9*dt))
+	last = offset
+	mat.set_shader_parameter("hit",flash*flash)
+	mat.set_shader_parameter("drag",lag)
+	for plume in [haze,sparks,edge]:
+		var pos: Vector3 = tip if plume==edge else core
+		plume.position = pos
+		plume.emitting = (world_mount or pos.z<-.25) and (active_cut if plume==edge else not active_cut)
