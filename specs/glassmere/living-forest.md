@@ -70,7 +70,15 @@ Nobody stands in a line and waits. Each pack is doing something when you find it
 ## The flip: a trial of the Final Stand
 
 - **LF30** GIVEN the queen's last phase begins, WHEN she turns the world over, THEN you fall up into the other forest and land on its lake. The forest you walked through now hangs above you. The owner would like to see if it works. It is a trial, not a decision.
+- **It works** as a trial: in the test the picture doesn't jump in the frame in which the world turns, and you land standing. Whether it feels good is for the owner to say.
+- The rough fight after it: her foot can be hit, splinters of the old forest fall on red circles, and every third time a Stillness holds fourteen of them in the air. Walk out from under them before time goes on. **[Guess]**
 - How the trick works: you don't turn over, the whole forest does, in one frame, while you fall. So walking, aiming and jumping stay as they are.
+
+## Checked by
+
+`glassmere.tscn -- --autotest=glassmere --life`: a hidden player walks up to everything and checks LF11, LF12, LF14 to LF20, LF23 and LF27 to LF30. Short film scenes: `--clip=stare` and the names in `prototypes/glassmere/life_film.gd`. LF1 to LF9 were judged by eye.
+
+**Not there yet:** online co-op (fire, falling Reflections, the look and the flip only happen on one machine), sounds, and the boss fights themselves.
 
 ## What performance asks for
 

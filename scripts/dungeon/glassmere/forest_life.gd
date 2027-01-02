@@ -56,6 +56,12 @@ extends Resource
 @export var fall_seconds: float = 6.5
 @export var final_health: float = 60000.0
 @export var shard_damage: float = 1600.0
+@export var final_shard_radius: float = 3.2
+## Seconds between two falls of splinters.
+@export var final_pause_seconds: float = 4.5
+## How long a Stillness lasts, and how many splinters hang over you in it.
+@export var final_still_seconds: float = 5.0
+@export var final_shards: int = 14
 
 
 static func load_default() -> ForestLife:

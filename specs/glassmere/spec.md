@@ -60,18 +60,18 @@ That leaves getting lost **[Owner]** intact: there is no arrow and no marker, an
 | The Hollow Kiln | Dusk | Smoke clears, and the eastern caves are lit |
 | The Last Orchardist | Midnight | The frozen branches fall. The orchard's gates stand open |
 
-**Three or four? [Guess]** You may leave one boss alive. Then you have one Hour less, and the queen borrows one of that boss's attacks. Killing all four is easier at the end and gives more loot, but takes longer.
+**Any three of the five.** The owner decided this on 2027-01-02. So you may leave an outer boss alive, or two if you find the Widow. **[Guess]** for the rest: Then you have one Hour less, and the queen borrows one of that boss's attacks. Killing all four is easier at the end and gives more loot, but takes longer.
 
 **How long:** about 45 to 60 minutes for a party that knows the way. Measured on the rough map: 3.6 km of paths, and 250 m on foot from the Arch to the lake.
 
 ## What lives here
 
-Six kinds of enemy, so each quarter feels different.
+Six kinds of enemy, so each quarter feels different. They fight in the rough version since 2027-01-02. How they act, how many there are, and the animals between them: [the rules for a living forest](living-forest.md).
 
 | Enemy | Where | What it does | What you do |
 | --- | --- | --- | --- |
 | **The Stilled** | Hush and the lone houses | Villagers frozen in the middle of a step. They move only while nobody in the party looks at them, and grab from behind | Keep one pair of eyes on them. Walls and friends' backs help. Alone you meet two at most, and they are slow |
-| **Briar hounds** | West | Fast pack of three. They drive you towards thorns | Put your back to a clear wall |
+| **Briar hounds** | West | Fast pack of two or three. They drive you towards thorns | Put your back to a clear wall |
 | **Kite-crows** | North ridges | Dive in a straight line, then climb out of reach | Hit them as they pass, or bring them down with a ranged hit |
 | **Cinder folk** | East caves | Slow burners. They leave fire where they fall, and fire runs along dry leaves | Kill them on bare stone, or let the fire run into the next pack |
 | **Pickers** | Orchard | Stilt-walkers, 3.5 m tall, with long hooks. They strike over your guard | Get in close, between the stilts |
@@ -101,7 +101,7 @@ Every class can still win alone, maybe slower (I3).
 - **GM6 The sky is the map.** GIVEN any place, THEN what hangs over it is the same place. GIVEN a living boss, THEN a lantern burns over its room. WHEN it dies, THEN the lantern goes out and those trees are bare, for everyone in the party.
 - **GM7 Open sky at every fork.** GIVEN a fork or a room that isn't a cave, THEN a gap in the leaves shows the forest above.
 - **GM8 Lost, not stuck.** GIVEN the party makes no progress for 5 minutes, THEN falling leaves begin to drift towards the nearest living boss. No text, no arrow.
-- **GM9 The lake opens.** GIVEN three of the four outer bosses are dead, THEN all four jetties open. GIVEN one is alive, THEN the queen has one of its attacks.
+- **GM9 The lake opens.** GIVEN any three of the five other bosses are dead, the Widow included, THEN all four jetties open. **[Owner, 2027-01-02]** You know it because the queen in the sky turns her head and looks at you, and everything stops (LF27 to LF29 in `living-forest.md`). GIVEN an outer boss is still alive, THEN the queen has one of its attacks.
 - **GM10 The Hours.** GIVEN an outer boss dies, THEN the party holds its Hour until the run ends, also after a wipe.
 - **GM11 The secret house.** GIVEN a run starts, THEN one of nine houses hides the cellar. It stays the same after a wipe. Nothing on the map, in text or in the sky gives it away.
 - **GM12 The Stilled.** GIVEN one of the Stilled, WHEN any living player has it in view with nothing between, THEN it doesn't move or attack. The host decides, so it is the same for everyone.
@@ -151,6 +151,6 @@ ChatGPT made these between December 28 and 31. This plan keeps them and puts the
 
 ## Open questions for the owner
 
-1. Must all four outer bosses die before the queen, or any three? (Claude's pick: three.)
+1. ~~All four or any three?~~ Answered 2027-01-02: any three, the secret spider boss included.
 2. Is the daughter's story right, or too sad?
-3. Should the last part of the queen's fight happen up in the other forest? It is the biggest moment we could build, and the most work. See phase 3 in [bosses.md](bosses.md).
+3. Should the last part of the queen's fight happen up in the other forest? The owner wanted to see it tried first. The trial is built (LF30 in `living-forest.md`): try it, then decide. See phase 3 in [bosses.md](bosses.md).

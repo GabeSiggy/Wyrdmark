@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="1_enemy"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"queen_foot"
+display_name = "Queen Aerona"
+family = "Queen Aerona"
+role = &"melee"
+max_health = 60000.0
+move_speed = 7.2
+attack_range = 1.8
+attack_damage = 620.0
+attack_interval = 1.8
+aggro_radius = 15.0
+body_color = Color(0.36, 0.34, 0.33, 1)
+body_height = 9.0
+body_radius = 3.0
+special = &"none"

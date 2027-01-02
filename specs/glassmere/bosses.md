@@ -269,7 +269,7 @@ Her vow gives way, and all the time she stole runs out at once. Snow falls. **Th
 
 **The end.** She kneels, and her face comes back. Snow settles on the lake. The reflection above turns to water and falls as rain, and for the first time you see the sky.
 
-**The big version of phase 3 (open question).** At 30% she turns the world over. Everyone falls upward, and you fight the last part on the floor of the other forest, in the snow, with the autumn forest hanging above you. It can be built as a second lake floor the party is moved to while the screen is white, so nobody's controls ever turn upside down. It would be the moment people talk about. It also costs a second arena.
+**The big version of phase 3 (a trial is built, see LF30 in `living-forest.md`).** The owner, 2027-01-02: "i would love to see if its possible! maybe a Phase 3 Final Stand kinda thing." The trial needs no white screen: the forest turns over in one frame while you fall, so nobody notices the change. The first idea was: At 30% she turns the world over. Everyone falls upward, and you fight the last part on the floor of the other forest, in the snow, with the autumn forest hanging above you. It can be built as a second lake floor the party is moved to while the screen is white, so nobody's controls ever turn upside down. It would be the moment people talk about. It also costs a second arena.
 
 ### Party size
 

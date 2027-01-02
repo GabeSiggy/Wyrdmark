@@ -6,6 +6,7 @@ extends Node3D
 ## Not sent to friends' machines yet: the rough forest is solo.
 
 const GROUND := &"forest_ground"
+const FIRES := &"leaf_fires"
 var life: ForestLife
 ## Where it is or was, in metres from here.
 var spots: Array[Vector3] = []
@@ -15,6 +16,7 @@ var _burning: Array[Dictionary] = []
 static func start(parent: Node, at: Vector3, p_life: ForestLife) -> LeafFire:
 	var f := LeafFire.new()
 	f.life = p_life
+	f.add_to_group(FIRES)
 	parent.add_child(f)
 	f.global_position = at
 	f._light(at)

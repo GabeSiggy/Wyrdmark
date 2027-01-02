@@ -100,7 +100,7 @@ With Godot 4.8, from the project folder:
 
     godot --path . res://prototypes/glassmere/glassmere.tscn -- --autotest=glassmere
 
-Add `--at=hush` to start somewhere else. The names are the short ones in `tools/glassmere_map.py`, such as `hart`, `kiln`, `under` or `tree`. Nothing fights yet. The bosses stand still in the bodies from ChatGPT's practice fights, and villagers, hounds, crows and Pickers are simple stand-ins.
+Add `--at=hush` to start somewhere else. The names are the short ones in `tools/glassmere_map.py`, such as `hart`, `kiln`, `under` or `tree`. The six kinds of enemy fight and the animals live there (`living-forest.md`). The bosses still stand still in the bodies from ChatGPT's practice fights. At each of them a glowing hourglass stands in for the fight: use it and that boss counts as dead. After any three the queen looks at you. Then walk down a jetty to the lake and use the light beside her: that starts the flip trial.
 
 | | |
 | --- | --- |

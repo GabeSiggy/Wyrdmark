@@ -22,11 +22,16 @@ func _post(p: Dictionary) -> Vector3:
 	if p.has("way"):
 		var way := _way(p.way[0], p.way[1])
 		return way[way.size() / 2]
-	var at: Vector3 = w.spot(p.place)
-	var r: float = w.places[p.place].radius
+	return free_spot(p.place, 0.45)
+
+
+## A place to stand in a room, this far out from the middle (0 to 1).
+func free_spot(id: String, out: float) -> Vector3:
+	var at: Vector3 = w.spot(id)
+	var r: float = w.places[id].radius
 	# Off the middle, where the landmark is, and out of anything solid.
 	for turn in 24:
-		var try := at + Vector3(cos(turn * 2.4), 0, sin(turn * 2.4)) * r * 0.45
+		var try := at + Vector3(cos(turn * 2.4), 0, sin(turn * 2.4)) * r * out
 		if _is_free(try, 1.6):
 			return Vector3(try.x, w.ground_at(try.x, try.z), try.z)
 	return at

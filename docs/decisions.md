@@ -77,3 +77,7 @@ Short notes on choices already made, so they aren't argued again. Newest at the 
 2026-12-28 • Include the Glassmere party arenas and entrances in the same playable Steam build. Use wyrdmark-coop-23 to distinguish it from the other agent’s -22 trial. [Guess] F6 in the Yard opens the host's selection. F6–F9 in town replay four local entrance scenes. No forced party-wide cutscene. Keep action aiming in all fights.
 
 2026-12-27 • Gabriel's brief for Glassmere: a towering forest stuck in autumn forever, with a second massive forest high in the sky above it. Winding, easy to get lost in, any path you want. Caves, creeks and abandoned stone houses instead of one open area with trees. Five difficult bosses with phases, perhaps a secret one in a basement, and the faceless queen of the poster last, who stops time for everyone. Design draft, everything else in it is a guess: `specs/glassmere/spec.md`.
+
+2027-01-02 • Glassmere: any three of the five other bosses, the secret spider boss included, open the way to the queen. The sign is the queen in the sky, who turns and looks at you, and all leaves and everything else stop in place. Spec: `specs/glassmere/living-forest.md` LF27 to LF29.
+
+2027-01-02 • Being tried, not decided: in the queen's last phase you fall up into the forest in the sky, as a Final Stand. Gabriel wants to see if it is possible. Trial: LF30.

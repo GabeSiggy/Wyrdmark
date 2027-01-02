@@ -165,8 +165,8 @@ Everything here is **[Guess]** until the owner says yes. Boss numbers such as 11
 ## The lake
 
 ### 26. A jetty
-- **When three bosses are dead,** the planks of all four jetties grow back out of the lake bed. Until then they end in the air.
-- **Above you,** the reflection opens its hand.
+- **When three bosses are dead,** everything stops, the queen in the sky turns her head and looks at you, and the thorns in front of all four jetties sink into the ground. The Widow counts as one of the three.
+- **Above you,** her face keeps following you from then on.
 
 ### 27. The Mere: Queen Aerona
 
@@ -181,4 +181,4 @@ Everything here is **[Guess]** until the owner says yes. Boss numbers such as 11
 
 ## What is only in the film so far
 
-The looks of every place above are in the rough version. Nothing attacks, and the villagers, hounds, crows and Pickers are simple stand-ins. The four outer bosses and the Widow use the bodies from ChatGPT's practice fights. Touching, climbing, drinking, lanterns that react and everything under "You do" is not built.
+The looks of every place above are in the rough version. Since 2027-01-02 the enemies fight, the animals live there, any three bosses open the lake, and there is a trial of the last phase (`living-forest.md`). The film is older than that. The four outer bosses and the Widow stand still in the bodies from ChatGPT's practice fights. Climbing, drinking and most of what stands under "You do" is not built.

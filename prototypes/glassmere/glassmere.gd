@@ -14,6 +14,10 @@ const Leaves := preload("res://tools/creative/autumn.gd")
 const STEP := 1.5
 const SIDE := 316
 const HALF := STEP * (SIDE - 1) * 0.5
+const QUEEN_BODY := preload("res://assets/models/glassmere/queen_body.res")
+const QUEEN_HEAD := preload("res://assets/models/glassmere/queen_head.res")
+## Creeks end at the edge of these places.
+const DRY: Array[String] = ["house", "boss", "village", "fork", "shore"]
 ## The lake floor, and where it starts.
 const LAKE_FLOOR := -9.0
 const LAKE_FLAT := 34.0
@@ -53,6 +57,23 @@ var rng := RandomNumberGenerator.new()
 var clusters: GlassmereClusters
 var people: GlassmerePopulation
 var wildlife: GlassmereWildlife
+## Players stand on this, so they stay upright when the forest turns over (LF30).
+var stage: Node3D
+var awakening: GlassmereAwakening
+var flip: GlassmereFlip
+var drop_watch: SkyDrop
+## The leaves that fall round the player.
+var falling: Leaves
+## The queen on the lake bed, the one in the sky, and that one's neck.
+var queen_below: Node3D
+var queen_above: Node3D
+var queen_neck: Node3D
+## The lantern over each boss, in the forest above.
+var lanterns: Dictionary[String, Array] = {}
+var sun: DirectionalLight3D
+var bounce: DirectionalLight3D
+## Where a film camera stands, so the queen looks into it. INF: she looks at the player.
+var camera_eye := Vector3.INF
 
 
 func _ready() -> void:
@@ -84,10 +105,17 @@ func _ready() -> void:
 		_build_sky_forest()
 		_air()
 	add_to_group(LeafFire.GROUND)
+	stage = Node3D.new()
+	stage.top_level = true
+	add_child(stage)
 	if "--check" in OS.get_cmdline_user_args():
 		await _check()
 	elif _arg("film") != "":
 		await GlassmereWalkFilm.new(self).run(_arg("film"))
+	elif "--life" in OS.get_cmdline_user_args():
+		await GlassmereLifeCheck.new(self).run()
+	elif _arg("clip") != "":
+		await GlassmereLifeFilm.new(self).run(_arg("clip"), out)
 	elif _arg("shots") != "":
 		await _snap(_arg("shots"))
 	elif out != "":
@@ -214,7 +242,7 @@ func _build_ground() -> void:
 	water.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for w: Dictionary in ways:
 		if w.kind == "creek":
-			_ribbon(water, w, func(side: float) -> Vector2: return Vector2(side * 4.0, 0.35))
+			_ribbon(water, _creek(w), func(side: float) -> Vector2: return Vector2(side * 4.0, 0.35))
 	water.generate_normals()
 	var look := StandardMaterial3D.new()
 	look.albedo_color = Color(0.05, 0.11, 0.1, 0.78)
@@ -223,6 +251,19 @@ func _build_ground() -> void:
 	look.metallic = 0.55
 	look.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_show_mesh(water.commit(), look)
+
+
+## A creek seeps away at the edge of a house, a fork or a boss room, so nobody lives or fights in a strip of water.
+func _creek(way: Dictionary) -> Dictionary:
+	var pts: Array = way.points.duplicate(true)
+	for id: String in [way.from, way.to]:
+		var p: Dictionary = places[id]
+		if not p.kind in DRY:
+			continue
+		pts = pts.filter(func(q: Array) -> bool: return Vector2(q[0] - p.x, q[1] - p.z).length() > float(p.radius) - 1.0)
+		var last := 0 if id == way.from else pts.size() - 1
+		pts[last][2] = float(pts[last][2]) - 1.2
+	return {"points": pts}
 
 
 func _ground_color(x: float, z: float) -> Color:
@@ -415,40 +456,76 @@ func _window(at: Vector3, turn: float) -> void:
 # ------------------------------------------------------------ stand-in figures
 
 func _build_figures() -> void:
-	var s := Sculpt.new(21)
-	# The queen, 20 m tall: robe, one bare foot, one raised hand, a face with nothing on it.
-	var q := Vector3.ZERO
-	s.begin(Vector3(0, LAKE_FLOOR, -14), 0.0, 20.0 / 15.3)
-	s.stuff = Sculpt.Stuff.CLOTH if "CLOTH" in Sculpt.Stuff else Sculpt.Stuff.WOOD
-	s.lathe([Vector2(4.6, 0), Vector2(3.9, 2.5), Vector2(2.6, 6), Vector2(1.25, 9), Vector2(1.6, 11), Vector2(1.9, 12.1), Vector2(0.5, 12.9), Vector2(0.42, 13.4)], q, ROBE, 28)
-	var skin := Color("cfc4b4")
-	s.stuff = Sculpt.Stuff.STONE
-	s.ball(Vector3(0.78, 1.1, 0.8), q + Vector3(0, 14.2, 0.1), skin, 0.0, 4)
-	s.tube([q + Vector3(-1.5, 11.8, 0), q + Vector3(-3.4, 11.4, 2.2), q + Vector3(-3.7, 13.4, 4.4)], 0.62, 0.34, ROBE, 10)
-	s.ball(Vector3(0.52, 0.66, 0.2), q + Vector3(-3.75, 14.2, 4.6), skin, 0.0, 3)
-	for finger in 5:
-		var lean := (finger - 2) * 0.24
-		s.tube([q + Vector3(-3.75 + lean, 14.6, 4.6), q + Vector3(-3.75 + lean * 2.3, 15.6 - absf(lean) * 0.8, 4.75)], 0.12, 0.05, skin, 7)
-	s.tube([q + Vector3(1.7, 11.8, 0), q + Vector3(2.9, 8.6, 0.6), q + Vector3(3.1, 6.2, 1.5)], 0.6, 0.3, ROBE, 10)
-	s.tube([q + Vector3(0.9, 5.4, 3.0), q + Vector3(1.0, 2.6, 4.9), q + Vector3(1.0, 0.25, 4.8), q + Vector3(1.0, 0.1, 6.4)], 0.66, 0.34, skin, 12)
-	s.stuff = Sculpt.Stuff.BARK
-	for thorn in 22:
-		var turn := TAU * thorn / 22.0
-		var out := Vector3(cos(turn), 0, sin(turn))
-		var high := rng.randf_range(0.9, 2.3)
-		s.tube([q + Vector3(0, 14.9, 0) + out * 0.75, q + Vector3(0, 14.9 + high * 0.6, 0) + out * 1.15, q + Vector3(rng.randf_range(-0.3, 0.3), 14.9 + high, 0) + out * 1.2], 0.09, 0.02, Color("2c211a"), 5)
-	s.end()
-	var standing := s.commit(self)
+	queen_below = _queen(Transform3D(Basis.from_scale(Vector3.ONE * 20.0 / 15.3), Vector3(0, LAKE_FLOOR, -14)))
 	# Her reflection, asleep: she hangs over the lake from the forest above, three times as big.
-	var hanging := standing.duplicate() as Node3D
-	add_child(hanging)
-	hanging.layers |= ABOVE
-	hanging.transform = Transform3D(Basis(Vector3.RIGHT, PI).scaled(Vector3.ONE * 3.0), Vector3(0, SKY - 12.0 + LAKE_FLOOR * 3.0, -42))
+	queen_above = _queen(Transform3D(Basis(Vector3.RIGHT, PI).scaled(Vector3.ONE * 3.0 * 20.0 / 15.3), Vector3(0, SKY - 12.0, -42)))
+	queen_neck = queen_above.get_node("Neck")
+	queen_neck.rotation.x = 0.5
+	for part: GeometryInstance3D in queen_above.find_children("*", "GeometryInstance3D", true, false):
+		part.layers |= ABOVE
 	# A player-sized mark beside her foot: 1.8 m.
 	var you := Sculpt.new(5)
 	you.cyl(0.34, 0.2, 1.5, Vector3(-5, LAKE_FLOOR, 4), Color("2a2521"), 10)
 	you.ball(Vector3.ONE * 0.2, Vector3(-5, LAKE_FLOOR + 1.6, 4), Color("2a2521"), 0.0, 2)
 	you.commit(self)
+
+
+## The queen, 15.3 m tall before scaling: robe, one bare foot, one raised hand, a face with nothing on it.
+## Her head turns by itself, so it hangs on "Neck".
+func _queen(at: Transform3D) -> Node3D:
+	var whole := Node3D.new()
+	add_child(whole)
+	whole.transform = at
+	_hang(QUEEN_BODY, whole)
+	var neck := Node3D.new()
+	neck.name = "Neck"
+	neck.position = Vector3(0, 13.2, 0)
+	whole.add_child(neck)
+	_hang(QUEEN_HEAD, neck)
+	# Bark that grew over her like armour: shoulders and waist.
+	var s := Sculpt.new(21)
+	s.stuff = Sculpt.Stuff.BARK
+	for k in 30:
+		var side := 1.0 if k % 2 == 0 else -1.0
+		var i := k / 2
+		var down := i / 15.0
+		s.ball(Vector3(0.3 - down * 0.1, 0.07, 0.42 - down * 0.14), Vector3(side * (0.85 + down * 0.95), 12.5 - down * 1.1 + 0.06 * (i % 3), 0.34 * sin(i * 2.1)), s.vary(Color("33261d"), 0.25), 0.35, 2, Vector3(i * 31.0 - 40.0, i * 47.0, side * (-24.0 - down * 48.0)))
+	for k in 26:
+		var a := TAU * k / 26.0
+		var out := Vector3(cos(a), 0, sin(a) * 0.82)
+		var high := s.rng.randf_range(0.5, 1.5)
+		s.tube([out * 0.84 + Vector3.UP * 8.7, out * 0.8 + Vector3.UP * (9.1 + high * 0.3), out * (0.86 + high * 0.1) + Vector3.UP * (9.2 + high)], 0.11, 0.015, s.vary(Color("33261d"), 0.25), 6)
+	s.commit(whole)
+	# The crown: thorn boughs that grow out of the back of her head and reach up.
+	s = Sculpt.new(22)
+	s.stuff = Sculpt.Stuff.BARK
+	for thorn in 17:
+		var turn := PI * (thorn / 16.0)
+		var out := Vector3(cos(turn), 0, -0.35 - 0.3 * sin(turn))
+		var high := 1.3 + 1.7 * sin(turn) + s.rng.randf_range(-0.35, 0.35)
+		var root := Vector3(out.x * 0.62, 1.45 + 0.3 * sin(turn), out.z * 0.7)
+		var bend := root + Vector3(out.x * 0.75, high * 0.42, out.z * 0.5)
+		var tip := root + Vector3(out.x * (0.75 + high * 0.28), high, out.z * 0.35)
+		s.tube([root, root.lerp(bend, 0.55) + Vector3(out.x * 0.16, 0, 0), bend, bend.lerp(tip, 0.55) + Vector3(out.x * 0.1, 0, 0), tip], 0.085, 0.01, s.vary(Color("2c211a"), 0.2), 7)
+		for i in 5:
+			var from := bend.lerp(tip, i / 5.0)
+			var way := Vector3(s.rng.randf_range(-1, 1), s.rng.randf_range(0.1, 1), s.rng.randf_range(-0.7, 0.7)).normalized()
+			s.tube([from, from + way * 0.2, from + way * s.rng.randf_range(0.3, 0.55) + Vector3.UP * 0.12], 0.032, 0.004, Color("2c211a"), 5)
+	# Hair like wet roots, down over her back.
+	for k in 46:
+		var a := PI + PI * (k + 0.5) / 46.0
+		var out := Vector3(cos(a), 0, sin(a) * 1.05)
+		var long := s.rng.randf_range(3.2, 6.6)
+		var sway := s.rng.randf_range(-0.25, 0.25)
+		s.tube([Vector3(out.x * 0.35, 1.9, out.z * 0.3), Vector3(out.x * 0.74, 1.4, out.z * 0.76), Vector3(out.x * 0.78, 0.5, out.z * 0.84), Vector3(out.x * 1.0 + sway, -1.1, out.z * 1.25), Vector3(out.x * 1.05 + sway, 0.4 - long, out.z * 1.35 - 0.2)], 0.13, 0.02, s.vary(Color("15100e"), 0.3), 5)
+	s.commit(neck)
+	return whole
+
+
+func _hang(mesh: Mesh, parent: Node3D) -> void:
+	var shown := MeshInstance3D.new()
+	shown.mesh = mesh
+	parent.add_child(shown)
 
 
 # ------------------------------------------------------------ trees, below and above
@@ -531,8 +608,10 @@ func _build_sky_forest() -> void:
 		var ball := SphereMesh.new()
 		ball.radius = 3.2
 		ball.height = 9.0
-		_show_mesh(ball, glow).position = Vector3(places[id].x, SKY - 58.0, places[id].z)
-		Scenery.halo(self, Vector3(places[id].x, SKY - 58.0, places[id].z), Color("ffb04a"), 26.0, 0.9)
+		var lit := _show_mesh(ball, glow)
+		lit.position = Vector3(places[id].x, SKY - 58.0, places[id].z)
+		Scenery.halo(self, lit.position, Color("ffb04a"), 26.0, 0.9)
+		lanterns[id] = [lit, get_child(-1)]
 
 
 func _air() -> void:
@@ -553,7 +632,7 @@ func _air() -> void:
 	air.ambient_light_energy = 0.85
 	for light in find_children("*", "DirectionalLight3D", true, false):
 		light.queue_free()
-	var sun := DirectionalLight3D.new()
+	sun = DirectionalLight3D.new()
 	sun.light_color = Color("ffbf78")
 	sun.light_energy = 2.3
 	sun.light_specular = 0.15
@@ -562,7 +641,7 @@ func _air() -> void:
 	sun.directional_shadow_max_distance = 120.0
 	add_child(sun)
 	# Light from below, so the forest above isn't a black lid.
-	var bounce := DirectionalLight3D.new()
+	bounce = DirectionalLight3D.new()
 	bounce.light_color = Color("d98a4a")
 	bounce.light_energy = 0.9
 	bounce.light_specular = 0.0
@@ -575,7 +654,18 @@ func _air() -> void:
 
 ## Fire runs over leaves: not in creeks or caves, and not up a bank (LF18).
 func is_leafy(at: Vector3) -> bool:
-	return edge_at(at.x, at.z) < 0.3 and not way_kind(at) in ["creek", "cave"]
+	return edge_at(at.x, at.z) < 0.3 and not way_kind(at) in ["creek", "cave"] and not _in_water(at)
+
+
+## Creeks run on through the places they cross.
+func _in_water(at: Vector3) -> bool:
+	for way: Dictionary in ways:
+		if way.kind != "creek":
+			continue
+		for q: Array in _creek(way).points:
+			if Vector2(at.x - q[0], at.z - q[1]).length() < 4.6:
+				return true
+	return false
 
 
 ## The kind of the place or way someone stands in.
@@ -607,10 +697,27 @@ func _bring_to_life() -> void:
 	wildlife = GlassmereWildlife.new(self)
 	add_child(wildlife)
 	wildlife.settle(people.posts)
-	var drop := SkyDrop.new()
-	drop.life = people.life
-	drop.clearing_at = clearing_at
-	add_child(drop)
+	drop_watch = SkyDrop.new()
+	drop_watch.life = people.life
+	drop_watch.clearing_at = clearing_at
+	add_child(drop_watch)
+	awakening = GlassmereAwakening.new(self)
+	add_child(awakening)
+
+
+## The reflection on the lake bed gets up: from now on she is only in the sky.
+func queen_wakes() -> void:
+	var tw := create_tween()
+	tw.tween_property(queen_below, "position:y", LAKE_FLOOR - 24.0, 6.0).set_trans(Tween.TRANS_SINE)
+	tw.tween_callback(queen_below.hide)
+	var heart := GlassmereSpot.make(self, Vector3(4, LAKE_FLOOR, 2), "Look up (trial: the world turns over)", Color("cfe6e2"), func(p: Player) -> void: turn_over(p))
+	heart.is_ready = func() -> bool: return awakening.looking <= 0.0 and flip == null
+
+
+func turn_over(p: Player) -> void:
+	if flip == null:
+		flip = GlassmereFlip.new(self, p)
+		stage.add_child(flip)
 
 
 # ------------------------------------------------------------ walking, checking, pictures
@@ -621,14 +728,14 @@ func _add_player() -> void:
 	var start := _arg("at") if places.has(_arg("at")) else "gate"
 	var player := Player.new()
 	player.name = "Player"
-	add_child(player)
-	player.rescue_below = -40.0
+	stage.add_child(player)
+	player.rescue_below = -90.0
 	player.position = spot(start) + Vector3(3, 0.4, 3)
 	player.respawn_point = player.position
 	var hud := Hud.new()
 	add_child(hud)
 	hud.bind(player)
-	var falling := Leaves.new()
+	falling = Leaves.new()
 	falling.mode = 2
 	player.add_child(falling)
 
@@ -716,8 +823,8 @@ func _stand_in() -> Player:
 	Game.debug_god_mode = true
 	var someone := Player.new()
 	someone.name = "Player"
-	add_child(someone)
-	someone.rescue_below = -40.0
+	stage.add_child(someone)
+	someone.rescue_below = -90.0
 	someone.position = Vector3(0, 300, 0)
 	someone.model.visible = false
 	return someone
