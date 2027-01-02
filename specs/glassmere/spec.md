@@ -6,6 +6,7 @@
 
 - The map, every place, and how to walk through it: [layout.md](layout.md)
 - Every boss, phase and ability: [bosses.md](bosses.md)
+- The whole dungeon told place by place, with the film: [walkthrough.md](walkthrough.md)
 
 ![The two forests](layout/rough-8-above.jpg)
 
@@ -143,6 +144,10 @@ ChatGPT made these between December 28 and 31. This plan keeps them and puts the
 **Hardest part:** GT6. Stopping time for five players over the internet can feel like lag if it isn't clearly shown. Try that first if you want to know early whether the queen works.
 
 **Watch the cost:** two forests are a lot of trees. The rough version draws about 2,300 trees below and 1,500 above from one shared model. Nobody has measured its frame rate on a real graphics card. The forest above never needs collisions or shadows.
+
+## What the owner said (2027-01-02)
+
+- **[Owner]** "that looks absolutely insane... Let's flesh this out and get a walkthrough of the whole dungeon". So every place got its own look in the rough version, and there is now a film and a written walkthrough.
 
 ## Open questions for the owner
 

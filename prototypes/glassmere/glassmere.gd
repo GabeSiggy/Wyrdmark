@@ -5,7 +5,8 @@ extends Node3D
 ##   godot --path . res://prototypes/glassmere/glassmere.tscn -- --autotest=glassmere
 ##
 ## Extra: --at=hush starts at a place, --check (with --headless) asks the game's own path finder for
-## a way from the Arch to every place, --out=DIR saves the pictures used in the spec.
+## a way from the Arch to every place, --out=DIR saves the pictures used in the spec, --film=DIR
+## films the walk past every place (walk_film.gd).
 
 const MAP := "res://specs/glassmere/layout/glassmere.json"
 const TREES := preload("res://assets/hawmoor_trees/wood.res")
@@ -21,6 +22,8 @@ const SKY := 150.0
 const SKY_SCALE := 1.8
 ## How high the banks beside each kind of way stand.
 const BANKS := {"path": 4.5, "sunken": 8.0, "thorn": 5.0, "ridge": 2.6, "creek": 5.0, "cave": 9.5, "shore": 4.0, "jetty": 3.5}
+## The light from below reaches only what carries this layer: the forest above.
+const ABOVE := 1 << 5
 const LEAF_TINTS: Array[Color] = [Color("a63d16"), Color("c96a1c"), Color("d99a2e"), Color("8c2c17")]
 const ROCK := Color("4a4640")
 const STONE := Color("77716a")
@@ -42,6 +45,8 @@ var ways: Array = []
 var heights := PackedFloat32Array()
 ## How far each grid point is from the edge of the nearest way or place. Below 0 you stand on it.
 var edge := PackedFloat32Array()
+## Round things nobody can walk through: x, z, radius.
+var solids: Array[Vector3] = []
 var rng := RandomNumberGenerator.new()
 
 
@@ -60,13 +65,17 @@ func _ready() -> void:
 	_build_caves()
 	_build_houses()
 	_build_figures()
+	var full := not "--check" in OS.get_cmdline_user_args()
+	GlassmereDressing.new(self).dress(full)
 	var out := _arg("out")
-	if not "--check" in OS.get_cmdline_user_args():
+	if full:
 		_build_trees()
 		_build_sky_forest()
 		_air()
 	if "--check" in OS.get_cmdline_user_args():
 		await _check()
+	elif _arg("film") != "":
+		await GlassmereWalkFilm.new(self).run(_arg("film"))
 	elif out != "":
 		await _take_pictures(out)
 	else:
@@ -194,10 +203,10 @@ func _build_ground() -> void:
 			_ribbon(water, w, func(side: float) -> Vector2: return Vector2(side * 4.0, 0.35))
 	water.generate_normals()
 	var look := StandardMaterial3D.new()
-	look.albedo_color = Color(0.12, 0.3, 0.3, 0.72)
+	look.albedo_color = Color(0.05, 0.11, 0.1, 0.78)
 	look.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	look.roughness = 0.06
-	look.metallic = 0.3
+	look.roughness = 0.04
+	look.metallic = 0.55
 	look.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_show_mesh(water.commit(), look)
 
@@ -253,8 +262,8 @@ func _build_caves() -> void:
 		_ribbon(st, w, func(side: float) -> Vector2: return Vector2(side * 5.4, 2.0 + 4.6 * sqrt(maxf(0.0, 1.0 - side * side))), 10)
 		_ribbon(st, w, func(side: float) -> Vector2: return Vector2(side * 7.5, 10.5 - 2.0 * side * side), 4)
 		var pts: Array = w.points
-		for i in range(2, pts.size() - 1, 4):
-			Scenery.lamp(self, Vector3(pts[i][0], pts[i][2] + 2.4, pts[i][1]), Color("ffae5c"), 1.6, 11.0, 0.5)
+		for i in range(2, pts.size() - 1, 5):
+			Scenery.lamp(self, Vector3(pts[i][0], pts[i][2] + 2.4, pts[i][1]), Color("ffae5c"), 4.5, 15.0, 0.5)
 	for id: String in places:
 		if places[id].kind != "cave":
 			continue
@@ -270,12 +279,31 @@ func _build_caves() -> void:
 				for corner in corners:
 					st.add_vertex(corner)
 		Scenery.lamp(self, p + Vector3.UP * 4.0, Color("7fd6c6"), 3.0, r * 2.2, 0.8)
-	st.generate_normals()
+	# Push the shell in and out so it reads as rock. The same point always moves the same way: no cracks.
+	var shell := st.commit_to_arrays()
+	var points: PackedVector3Array = shell[Mesh.ARRAY_VERTEX]
+	var noise := FastNoiseLite.new()
+	noise.seed = 8
+	noise.frequency = 0.16
+	for i in points.size():
+		var q := points[i]
+		points[i] = q + Vector3(noise.get_noise_3dv(q), noise.get_noise_3dv(q + Vector3.ONE * 90.0) * 1.3, noise.get_noise_3dv(q - Vector3.ONE * 90.0)) * 1.5
+	var bumpy := SurfaceTool.new()
+	bumpy.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for q in points:
+		bumpy.add_vertex(q)
+	bumpy.index()
+	bumpy.generate_normals()
 	var look := StandardMaterial3D.new()
-	look.albedo_color = ROCK
+	look.albedo_color = ROCK.lightened(0.25)
+	look.albedo_texture = load("res://assets/scans/rock/color.jpg")
+	look.normal_enabled = true
+	look.normal_texture = load("res://assets/scans/rock/normal.jpg")
+	look.uv1_triplanar = true
+	look.uv1_scale = Vector3.ONE * 0.3
 	look.roughness = 0.95
 	look.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_show_mesh(st.commit(), look)
+	_show_mesh(bumpy.commit(), look)
 
 
 ## The stretch of a way outside the two places it joins, so a cave's roof stops at the village's edge.
@@ -316,6 +344,7 @@ func _build_houses() -> void:
 
 func _house(s: Sculpt, at: Vector3, index: int) -> void:
 	var turn := Basis(Vector3.UP, index * 1.3)
+	solids.append(Vector3(at.x, at.z, 4.6))
 	s.begin(at, rad_to_deg(index * 1.3))
 	s.stuff = Sculpt.Stuff.STONE
 	for wall: Array in [[Vector3(0, 1.5, -3), Vector3(7, 3.4, 0.6)], [Vector3(-3.3, 1.3, 0), Vector3(0.6, 3.0, 6)], [Vector3(3.3, 1.3, 0), Vector3(0.6, 3.0, 6)], [Vector3(-2.3, 1.5, 3), Vector3(2.4, 3.4, 0.6)], [Vector3(2.3, 1.5, 3), Vector3(2.4, 3.4, 0.6)]]:
@@ -327,18 +356,43 @@ func _house(s: Sculpt, at: Vector3, index: int) -> void:
 			if (row + index) % 4 == 0 and side > 0.0:
 				continue
 			s.box(Vector3(4.6, 0.2, 1.15), Vector3(side * 1.9, 4.1, row * 1.1 - 2.8), s.vary(WOOD, 0.25), Vector3(0, 0, -side * 30))
+	# Gables, a chimney, a door that stands open, and one lit window.
+	s.stuff = Sculpt.Stuff.PLANKS
+	for end: float in [-3.1, 3.1]:
+		for flip: bool in [false, true]:
+			var c: Array[Vector3] = [Vector3(-3.5, 3.1, end), Vector3(3.5, 3.1, end), Vector3(0, 5.0, end)]
+			if flip:
+				c.reverse()
+			s.tri(c[0], c[1], c[2], WOOD)
+	s.stuff = Sculpt.Stuff.STONE
+	s.box(Vector3(1.1, 6.4, 1.1), Vector3(2.2, 3.0, -2.9), s.vary(STONE, 0.1))
+	s.stuff = Sculpt.Stuff.WOOD
+	s.box(Vector3(1.0, 2.2, 0.1), Vector3(-1.45, 1.1, 3.8), WOOD, Vector3(0, 74, 0))
+	s.box(Vector3(2.3, 0.28, 0.75), Vector3(0, 2.4, 3.0), WOOD)
+	for side: float in [-1.0, 1.0]:
+		s.box(Vector3(0.1, 1.15, 0.12), Vector3(3.64, 1.7, side * 0.5), WOOD)
+	s.box(Vector3(0.12, 0.12, 1.2), Vector3(3.64, 2.25, 0), WOOD)
+	s.box(Vector3(0.12, 0.12, 1.2), Vector3(3.64, 1.15, 0), WOOD)
+	_window(at + turn * Vector3(3.64, 1.7, 0), index * 1.3)
 	s.end()
+	Scenery.lamp(self, at + turn * Vector3(0, 2.0, 0.5), Color("ffb35a"), 2.5, 9.0, 0.4)
+
+
+func _window(at: Vector3, turn: float) -> void:
+	var pane := BoxMesh.new()
+	pane.size = Vector3(0.05, 1.0, 0.95)
+	var glow := StandardMaterial3D.new()
+	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glow.albedo_color = Color(1.9, 1.05, 0.38)
+	var shown := _show_mesh(pane, glow)
+	shown.position = at
+	shown.rotation.y = turn
 
 
 # ------------------------------------------------------------ stand-in figures
 
 func _build_figures() -> void:
 	var s := Sculpt.new(21)
-	for who: Array in [["hart", 2.8, Color("b9ad97")], ["nessa", 2.3, Color("b5662a")], ["orchard", 3.5, Color("8f8674")], ["kiln", 8.0, Color("3a2a20")]]:
-		var at := spot(who[0])
-		s.cyl(who[1] * 0.22, who[1] * 0.12, who[1], at, who[2], 10)
-		s.ball(Vector3.ONE * who[1] * 0.12, at + Vector3.UP * who[1], who[2], 0.1, 2)
-		Scenery.lamp(self, at + Vector3(0, who[1] + 2.0, 3), Color("ffb35a"), 3.0, 18.0, 0.6)
 	# The queen, 20 m tall: robe, one bare foot, one raised hand, a face with nothing on it.
 	var q := Vector3.ZERO
 	s.begin(Vector3(0, LAKE_FLOOR, -14), 0.0, 20.0 / 15.3)
@@ -361,7 +415,12 @@ func _build_figures() -> void:
 		var high := rng.randf_range(0.9, 2.3)
 		s.tube([q + Vector3(0, 14.9, 0) + out * 0.75, q + Vector3(0, 14.9 + high * 0.6, 0) + out * 1.15, q + Vector3(rng.randf_range(-0.3, 0.3), 14.9 + high, 0) + out * 1.2], 0.09, 0.02, Color("2c211a"), 5)
 	s.end()
-	s.commit(self)
+	var standing := s.commit(self)
+	# Her reflection, asleep: she hangs over the lake from the forest above, three times as big.
+	var hanging := standing.duplicate() as Node3D
+	add_child(hanging)
+	hanging.layers |= ABOVE
+	hanging.transform = Transform3D(Basis(Vector3.RIGHT, PI).scaled(Vector3.ONE * 3.0), Vector3(0, SKY - 12.0 + LAKE_FLOOR * 3.0, -42))
 	# A player-sized mark beside her foot: 1.8 m.
 	var you := Sculpt.new(5)
 	you.cyl(0.34, 0.2, 1.5, Vector3(-5, LAKE_FLOOR, 4), Color("2a2521"), 10)
@@ -387,26 +446,18 @@ func _plant(kinds: Array[ArrayMesh], spots: Array[Transform3D], far: bool) -> vo
 		var mine: Array[Transform3D] = []
 		for i in range(k, spots.size(), kinds.size()):
 			mine.append(spots[i])
+		var before := get_child_count()
+		Scenery.scatter(self, kinds[k], mine, [], 150.0 if far else 48.0, 0.0 if far else 190.0)
 		if far:
-			var batch := MultiMeshInstance3D.new()
-			var many := MultiMesh.new()
-			many.transform_format = MultiMesh.TRANSFORM_3D
-			many.mesh = kinds[k]
-			many.instance_count = mine.size()
-			for i in mine.size():
-				many.set_instance_transform(i, mine[i])
-			batch.multimesh = many
-			batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			add_child(batch)
-		else:
-			Scenery.scatter(self, kinds[k], mine, [], 48.0, 190.0)
+			for i in range(before, get_child_count()):
+				(get_child(i) as GeometryInstance3D).layers |= ABOVE
 
 
 ## Every fork and room is open to the sky, or nobody could read the forest above (GM7).
 func _in_clearing(x: float, z: float) -> bool:
 	for id: String in places:
 		var p: Dictionary = places[id]
-		if p.kind != "cave" and Vector2(x - p.x, z - p.z).length() < p.radius + 11.0:
+		if p.kind != "cave" and Vector2(x - p.x, z - p.z).length() < p.radius + 15.0:
 			return true
 	return false
 
@@ -433,7 +484,7 @@ func _build_sky_forest() -> void:
 	s.pen = Transform3D(Basis(Vector3.RIGHT, PI), Vector3.ZERO)
 	s.ground(Rect2(-620, -620, 1240, 1240), 14.0, func(x: float, z: float) -> float: return -float(over.call(x, -z)), func(_x: float, _z: float) -> Color: return Color("3c3026"))
 	s.pen = Transform3D.IDENTITY
-	s.commit(self, 0.0, 1.8, false)
+	s.commit(self, 0.0, 1.8, false).layers |= ABOVE
 	var spots: Array[Transform3D] = []
 	while spots.size() < 1500:
 		var x := rng.randf_range(-600, 600)
@@ -478,6 +529,7 @@ func _air() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.light_color = Color("ffbf78")
 	sun.light_energy = 2.3
+	sun.light_specular = 0.15
 	sun.rotation_degrees = Vector3(-24, -62, 0)
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 120.0
@@ -486,6 +538,8 @@ func _air() -> void:
 	var bounce := DirectionalLight3D.new()
 	bounce.light_color = Color("d98a4a")
 	bounce.light_energy = 0.9
+	bounce.light_specular = 0.0
+	bounce.light_cull_mask = ABOVE
 	bounce.rotation_degrees = Vector3(58, 30, 0)
 	add_child(bounce)
 
@@ -535,7 +589,7 @@ func _check() -> void:
 		var middle: Array = pts[pts.size() / 2]
 		var half_way := Vector3(middle[0], middle[2], middle[1])
 		for end: String in [w.from, w.to]:
-			var way := WalkMap.of(self).path(spot(end), half_way)
+			var way := WalkMap.of(self).path(spot(end) + Vector3(2, 0, 2), half_way)
 			var metres := 0.0
 			for i in range(1, way.size()):
 				metres += way[i].distance_to(way[i - 1])

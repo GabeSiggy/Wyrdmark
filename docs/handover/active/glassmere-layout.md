@@ -18,6 +18,8 @@ It builds on ChatGPT's practice fights (#122), the Widow (#118), the overlook (#
 - Map as data and two drawn maps: `tools/glassmere_map.py`, `specs/glassmere/layout/`
 - Rough version to walk through: `prototypes/glassmere/`
 - Designs for six bosses, enemies, the sky as a map
+- Every place dressed with what makes it itself: `prototypes/glassmere/dressing.gd`. It borrows the boss bodies from `tools/creative/party/actor.gd` and the cellar from `tools/creative/widow/grove.gd`, and changes neither
+- A filmed walk past all 25 places and down to the queen: `prototypes/glassmere/walk_film.gd`, `tools/glassmere_film.py`, `specs/glassmere/walkthrough.md`
 
 ## Tests
 
@@ -30,4 +32,4 @@ It builds on ChatGPT's practice fights (#122), the Widow (#118), the overlook (#
 
 ## Owner decisions needed
 
-The three open questions at the end of `specs/glassmere/spec.md`.
+The owner likes the look (2027-01-02) and asked for more detail and a walkthrough, which is this update. Still open: the three questions at the end of `specs/glassmere/spec.md`.

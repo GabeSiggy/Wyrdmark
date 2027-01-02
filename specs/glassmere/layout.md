@@ -53,7 +53,7 @@ The upper trees are 1.8 times as big as ours. That is what makes the place feel 
 | The Hanging Fall | 22 | A waterfall that stopped in mid-air. You can walk behind it |
 | **The Vane** | 42 | Nessa's bare hilltop, 10 m up, with an iron feather that turns |
 | Falconer's House | 20 | Stone house, empty perches |
-| The Listening Tree | 26 | One trunk, 13 m thick, that grows up into the other forest. A stair winds 30 m up to a platform: the one place to study the whole sky map |
+| The Listening Tree | 26 | One trunk, 13 m thick, that grows up into the other forest. A stair winds 46 m up to a platform above the treetops: the one place to study the whole sky map |
 | The Split Wall | 16 | An estate wall, broken by a fallen tree that hasn't landed |
 | **The Last Orchard** | 46 | The Orchardist. Walled, rows of trees, every apple half fallen |
 | Cider House | 20 | Stone house, a press that drips upward |
@@ -100,7 +100,7 @@ With Godot 4.8, from the project folder:
 
     godot --path . res://prototypes/glassmere/glassmere.tscn -- --autotest=glassmere
 
-Add `--at=hush` to start somewhere else. The names are the short ones in `tools/glassmere_map.py`, such as `hart`, `kiln`, `under` or `tree`. It is a rough shape: grey figures show where bosses stand, and nothing fights.
+Add `--at=hush` to start somewhere else. The names are the short ones in `tools/glassmere_map.py`, such as `hart`, `kiln`, `under` or `tree`. Nothing fights yet. The bosses stand still in the bodies from ChatGPT's practice fights, and villagers, hounds, crows and Pickers are simple stand-ins.
 
 | | |
 | --- | --- |
@@ -114,8 +114,19 @@ Add `--at=hush` to start somewhere else. The names are the short ones in `tools/
 
 It ends with `glassmere: ALL GOOD`.
 
+## Film the walk
+
+[walkthrough.md](walkthrough.md) tells the whole dungeon place by place, in the order of the film. To film it again after a change:
+
+    godot --path . --fixed-fps 24 --resolution 1280x720 res://prototypes/glassmere/glassmere.tscn -- --autotest=glassmere --film=FOLDER
+    python tools/glassmere_film.py FOLDER glassmere-walkthrough.mp4
+
+The first line saves every picture, the second adds names and the small map and needs ffmpeg. The route is the list at the top of `prototypes/glassmere/walk_film.gd`.
+
 ## Known rough spots
 
-- Cave roofs are plain shells. Their mouths look like cut pipes.
-- From the forest floor the leaves hide more of the upper forest than they should. The real level needs bigger gaps at the forks (GM7).
-- The Listening Tree has no stair yet.
+- Banks are smooth hills with stones, ferns and roots on them. The real level needs proper rock faces.
+- The stair on the Listening Tree can be seen but not climbed.
+- The cellar is built far below the map and has no way in. The film cuts to it.
+- Thorns don't hurt, bees don't wake, and nothing reacts to you yet.
+- Frame rate on a real graphics card has not been measured.
