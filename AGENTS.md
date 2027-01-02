@@ -102,3 +102,6 @@ godot --path . res://tests/empty_room.tscn -- --autotest=studio --model=folk/bar
 Other names for `--model`: `npcs/goban`, `ogham_seer`, `brannoc`.
 
 Run targeted checks during development. A draft can start CI and renders. Require the full suite before merge as described in [verification](.claude/skills/verify-wyrdmark/SKILL.md).
+
+## Weapon art
+Before creating or revising a weapon, read the [weapon workshop](tools/blender/WEAPONS.md). Use the approved Hollow King finish as the quality reference. Preserve each weapon's identity and the director's clay approval step. Save editable sources, build instructions and in-game proof with every new design.
