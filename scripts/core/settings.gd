@@ -2,7 +2,7 @@ extends Node
 
 ## Local comparison mode. Survives level changes without changing a saved profile.
 var first_person := OS.get_cmdline_user_args().has("--first-person")
-var eye_fov := 70.0
+var eye_fov := 80.0
 ## Autoload "Settings" (loads after Game): the player's settings, the settings menu, and which
 ## device (keyboard or controller) they used last. Settings and onboarding spec S1 to S15.
 ## Values live in SettingsData; ranges and palettes in res://data/ui/settings_tuning.tres.

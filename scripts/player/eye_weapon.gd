@@ -151,6 +151,10 @@ func _two_hand_arm(limb: ViewArm, side: float, field: float) -> void:
 	var horizontal := smoothstep(0.42,0.92,absf(shaft.x))
 	var down := lerpf((pole-hand).normalized().dot(neutral.z),-1.0,horizontal)
 	var lateral := lerpf(0.61,0.32,horizontal)
+	# Roll the palms around the horizontal haft to tuck the elbows below
+	# the wider view. Neither socket position nor the strike moves.
+	if knight.hammer and knight.wide:
+		lateral -= .20 * horizontal * smoothstep(1.0,1.2,field)
 	var x := (neutral.x*lateral + neutral.z*down*side).normalized()
 	limb.basis = grip.basis.inverse()*Basis(x,shaft,x.cross(shaft))*Basis.from_scale(Vector3(side,1,1))
 	var local := (grip.transform*limb.transform).affine_inverse()
