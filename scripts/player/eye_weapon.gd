@@ -75,9 +75,9 @@ func setup(rig: ClassModel) -> void:
 		for flag in OS.get_cmdline_user_args():
 			if flag in ["--heavy=hammer","--heavy=axe","--heavy=glaive","--heavy=sword","--heavy=moon","--heavy=thorn"]:
 				heavy = flag.get_slice("=",1)
-		if relic_id>=0 and relic_id%5!=4:
+		if relic_id>=0 and Relics.family_of(relic_id)!=4:
 			knight.wide = true
-			heavy = Relics.FAMILIES[relic_id%5]
+			heavy = Relics.FAMILIES[Relics.family_of(relic_id)]
 			# Let the long working end lean away from the shoulder at rest.
 			# The same axis is used for recovery and the next windup.
 			knight.guard_axis = Vector3(0.33,0.72,-0.61).normalized()
@@ -156,7 +156,7 @@ func setup(rig: ClassModel) -> void:
 		tool.position *= 0.82
 		tool.scale *= 0.82
 		storm.bind_staff(tool)
-		if relic_id>=0 and (relic_id%5==4 or relic_id==Relics.LANTHORN):
+		if relic_id>=0 and (Relics.family_of(relic_id)==4 or relic_id==Relics.LANTHORN):
 			tool.queue_free()
 			tool = _part(Relics.new().forge(relic_id))
 		elif study and not storm.focus.is_empty():
@@ -432,6 +432,8 @@ func _process(_delta: float) -> void:
 			var tip := Vector3.UP*(1.45 if heavy=="sword" else 1.13)
 			if knight.hammer:
 				tip = Armory.hammer_face(knight.CUTS[gesture.spell] if cut else knight.move)
+			elif relic_id==Relics.MARROW:
+				tip = Vector3(-.252,1.985,0)
 			elif relic_id==8:
 				tip = Vector3(-0.62,1.03,0)
 			elif heavy=="axe":

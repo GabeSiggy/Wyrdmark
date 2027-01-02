@@ -7,6 +7,13 @@ const MOST := 8
 const LIFE := 0.55
 ## style -> [pieces, box size (zero = a soft glow), speed, gravity, lifetime, solid colour or glow, spin]
 const PIECES: Dictionary[int, Array] = {
+	WeaponLook.Style.MARROW_REAPER: [13, Vector3(.014,.068,.021), 2.6, 2.4, .49, true, 320.0],
+	WeaponLook.Style.EMBER_SENTENCE: [9, Vector3(.041,.10,.019), 4.7, -9.0, .44, true, 610.0],
+	WeaponLook.Style.SUNSHARD: [12, Vector3(.011,.18,.013), 5.3, -.6, .32, true, 40.0],
+	WeaponLook.Style.TIDEWING: [16, Vector3(.023,.082,.032), 3.4, -7.4, .46, true, 170.0],
+	WeaponLook.Style.TWIN_REGENTS: [6, Vector3(.09,.012,.045), 3.2, -4.2, .52, true, 520.0],
+	WeaponLook.Style.JADE_WAKE: [8, Vector3(.024,.05,.05), 3.9, .8, .36, true, 420.0],
+	WeaponLook.Style.BLOOD_WAKE: [11, Vector3(.016,.106,.02), 4.6, -11.0, .41, true, 240.0],
 	WeaponLook.Style.THE_KEELBREAKER: [9, Vector3.ZERO, 2.70, 1.5, 0.48, true, 120.0],
 	WeaponLook.Style.WIDOWS_SOUND: [10, Vector3.ZERO, 2.83, 1.5, 0.48, true, 146.0],
 	WeaponLook.Style.THE_DROWNED_CHOIR: [11, Vector3.ZERO, 2.96, 1.5, 0.48, true, 172.0],

@@ -60,7 +60,11 @@ func _ready() -> void:
 		kinds.append(_label(806,14,Color("9db0c6"),j*304+40,304))
 	var args := OS.get_cmdline_user_args()
 	if "--relic-plates" in args or DisplayServer.get_name()=="headless":
-		for i in (7+STUDIES.size()):
+		if DisplayServer.get_name()!="headless":
+			await get_tree().process_frame
+			get_tree().root.content_scale_factor = 1.0
+		var pages := range(7,10) if "--legends-only" in args else range(10+STUDIES.size())
+		for i in pages:
 			_display(i)
 			if DisplayServer.get_name()!="headless":
 				for view in (2 if "--both-sides" in args else 1):
@@ -70,7 +74,7 @@ func _ready() -> void:
 					var path := "res://.godot/relic-%s%d.png" % ["back-" if view else "",i]
 					if get_viewport().get_texture().get_image().save_png(path)!=OK:
 						failures += 1
-		print("RELICS ",Vault.NAMES.size(),"   pages ",7+STUDIES.size(),"   failures ",failures)
+		print("RELICS ",Vault.NAMES.size(),"   pages ",pages.size(),"   failures ",failures)
 		get_tree().quit(1 if failures else 0)
 	else:
 		_display(0)
@@ -78,9 +82,12 @@ func _ready() -> void:
 
 
 func _display(which: int) -> void:
-	index = posmod(which,(7+STUDIES.size()))
+	index = posmod(which,(10+STUDIES.size()))
+	if index>=10:
+		_studies(index-10)
+		return
 	if index>=7:
-		_studies(index-7)
+		_legends(index-7)
 		return
 	var page := index-3
 	title.text = "%02d   /   %s" % [index+1,Vault.SETS[index].to_upper() if page<0 else ["WRECK CAPTAIN","MATCHING FLINTLOCKS","OGHAM SEER","WISPMIRE   /   OLD LANTHORN"][page]]
@@ -151,7 +158,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func _studies(page: int) -> void:
 	var designs: Array = STUDIES[page]
-	title.text = "%02d   /   %s"%[page+8,["HEAVY WEAPONS","KNIGHT STUDIES","CASTERS AND CAPTAIN"][page]]
+	title.text = "%02d   /   %s"%[page+11,["HEAVY WEAPONS","KNIGHT STUDIES","CASTERS AND CAPTAIN"][page]]
 	for j in pieces.size():
 		var piece := pieces[j]
 		piece.visible = j<designs.size()
@@ -177,3 +184,28 @@ func _studies(page: int) -> void:
 		kinds[j].position.x = labels[j].position.x
 		labels[j].text = id.capitalize()
 		kinds[j].text = "FIRST PERSON"
+
+
+func _legends(page: int) -> void:
+	var ids: Array = [[22,23,24],[25,26],[27,28,27]][page]
+	title.text = "%02d   /   %s"%[page+8,["BONE AND FIRE","TIDE AND CROWN","WRECK CAPTAIN"][page]]
+	for j in pieces.size():
+		var part := pieces[j]
+		part.visible = j<ids.size()
+		labels[j].visible = part.visible
+		kinds[j].visible = part.visible
+		if not part.visible: continue
+		var id: int = ids[j]
+		var gun := page==2 and j==2
+		part.mesh = Vault.new().forge(id,gun)
+		var bounds := part.mesh.get_aabb()
+		if not bounds.is_finite() or bounds.size.z<.035 or bounds.size.y<(.18 if gun else 1.25):
+			failures += 1
+		part.rotation_degrees = Vector3(-16,78,34) if gun else Vector3(-5,-14,0)
+		part.scale = Vector3.ONE*(4.1 if gun else minf(2.25/bounds.size.y,1.66/bounds.size.x))
+		var x := (j-(ids.size()-1)*.5)*1.83
+		part.position = Vector3(x,.04,0)-part.basis*bounds.get_center()
+		labels[j].position.x = 648+x*900/3.28
+		kinds[j].position.x = labels[j].position.x
+		labels[j].text = "Ghost Pistol" if gun else Vault.NAMES[id]
+		kinds[j].text = "OFFHAND" if gun else ["GREATSWORD","AXE","","GLAIVE","","SABRE"][Vault.family_of(id)]

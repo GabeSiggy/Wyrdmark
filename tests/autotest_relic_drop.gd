@@ -19,6 +19,16 @@ func run() -> void:
 		Cosmetics.equip("weapon",item.id)
 		await wait(.18)
 		check(p.model.relic_index==index and p.eye_weapon.relic_id==index and p.eye_weapon.effects!=null, "equipped "+item.display_name)
+		if index>=p.eye_weapon.Relics.MARROW:
+			if "--legend-photos" in OS.get_cmdline_user_args() and DisplayServer.get_name()!="headless":
+				await wait(.65)
+				await RenderingServer.frame_post_draw
+				check(get_viewport().get_texture().get_image().save_png("res://.godot/%s.png"%item.model_key)==OK, "captured "+item.display_name)
+			check(p.model.weapon.look!=null, "world effects "+item.display_name)
+			if p.class_id==&"barrow_knight":
+				check(p.eye_weapon.heavy==p.eye_weapon.Relics.FAMILIES[p.eye_weapon.Relics.family_of(index)], "heavy rig "+item.display_name)
+			else:
+				check(p.model.find_child("RelicPistol",true,false)!=null, "ghost pistol "+item.display_name)
 	if "--lanthorn" in OS.get_cmdline_user_args():
 		row = [&"lanthorn", &"weapon_last_light", 21]
 	Cosmetics.record_boss_kill(&"morrigh")
