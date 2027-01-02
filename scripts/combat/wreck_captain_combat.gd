@@ -44,6 +44,12 @@ func extra_resource_text() -> String:
 func help_notes() -> String:
 	return "Press Gang recruits. Powder Run loads Shot. All Hands reinforces your next bomb, guns or guard. Empty crew increases damage taken."
 
+## Four-spells FS4: the third cut loads Shot, and calls a sailor when you have none.
+func weapon_string_done(_target: EnemyBase) -> void:
+	_set_resource(shot + FourSpells.tuning().captain_shot)
+	if crew == 0:
+		_change_crew(1)
+
 func threat_multiplier() -> float:
 	return TANK.threat_multiplier
 

@@ -19,6 +19,11 @@ func _ready() -> void:
 	bench.rotation.y = -PI / 2.0
 	_build_weekly_board()
 	_build_balance_stone()
+	var four := FourSpellsStone.new()
+	four.name = "FourSpellsStone"
+	add_child(four)
+	four.position = Vector3(6, 0, 8.5)
+	four.rotation_degrees.y = -35.0
 	# Compare the hit looks (combat look spec CL23).
 	var trial := HitTrial.new()
 	trial.name = "HitTrial"
@@ -45,10 +50,16 @@ func _ready() -> void:
 	tutorial.name = "Tutorial"
 	tutorial.setup(player, hud)
 	add_child(tutorial)
+	# It teaches the twelve-key bar.
+	if FourSpells.on:
+		tutorial.queue_free()
 	# {ability_id} in a hint shows that ability's key, so rebinding changes the tip too.
 	var cd := ClassData.of(Game.player_class)
 	var on_trial := Game.class_trial and cd.trial_script != null
 	var hint := cd.trial_hint if on_trial else cd.yard_hint
+	if FourSpells.on:
+		hint = "Four spells: hold left click, every third hit builds. %s to %s are your spells, %s moves you. Press %s to choose others." % [
+			Settings.key_for(&"ability_1"), Settings.key_for(&"ability_4"), Settings.key_for(&"dash"), Settings.key_for(&"toggle_loadout")]
 	for a: AbilityData in player.combat.pool.values():
 		hint = hint.replace(" {%s}" % a.id, player.combat.key_hint(a.id))
 	Game.announce("Training Yard (%s). %s" % [cd.trial_title if on_trial else cd.title, hint], Color(0.7, 0.9, 1.0))

@@ -153,4 +153,4 @@ ChatGPT made these between December 28 and 31. This plan keeps them and puts the
 
 1. ~~All four or any three?~~ Answered 2027-01-02: any three, the secret spider boss included.
 2. Is the daughter's story right, or too sad?
-3. Should the last part of the queen's fight happen up in the other forest? The owner wanted to see it tried first. The trial is built (LF30 in `living-forest.md`): try it, then decide. See phase 3 in [bosses.md](bosses.md).
+3. ~~Should the last part of the queen's fight happen up in the other forest?~~ **Yes.** The owner, 2027-01-02: "the flip feels perfect". See LF30 in `living-forest.md` and phase 3 in [`bosses.md`](bosses.md).

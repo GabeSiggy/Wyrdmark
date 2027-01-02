@@ -28,6 +28,8 @@ var character_id: int = 0
 var player_class: StringName = &"stormcaller"
 ## Playing the trial version of the class, if it has one. Never saved, so a restart is always the normal class.
 var class_trial: bool = false
+## Builds made in the four-spell trial. Kept apart from your saved builds, and never saved.
+var _four_books: Dictionary = {}
 
 ## 1 to 3. Solo it stays 1; online, Net sets it to the number of players (spec N3).
 var party_size: int = 1
@@ -117,6 +119,8 @@ func _ready() -> void:
 			var c := StringName(arg.trim_prefix("--class="))
 			if c in ClassData.IDS:
 				player_class = c
+	# Developer hook: `-- --four-spells` starts with the four-spell trial on.
+	FourSpells.on = "--four-spells" in OS.get_cmdline_user_args()
 	_scaling = load("res://data/dungeons/saltgrave/dungeon.tres")
 	ladder = MarkLadder.load_default()
 	# Developer hooks: `-- --mark=4` starts runs at Mark 4; `-- --affixes=rallying,runeburst`
@@ -291,6 +295,13 @@ func make_combat() -> ClassCombat:
 ## Turns the class's trial version on or off and reloads the level (balance-knight spec BK10).
 func toggle_class_trial() -> void:
 	class_trial = not class_trial
+	save_progress()
+	change_level(Net.current_scene_path(), 0, forced_start)
+
+
+## Turns the four-spell trial on or off and reloads the level (four-spells FS1).
+func toggle_four_spells() -> void:
+	FourSpells.on = not FourSpells.on
 	save_progress()
 	change_level(Net.current_scene_path(), 0, forced_start)
 
@@ -649,6 +660,10 @@ func _saved(cfg: ConfigFile, key: String, default: Variant) -> Variant:
 
 ## The class's 3 saved loadouts (B4, B5).
 func loadout_book(class_id: StringName) -> LoadoutBook:
+	if FourSpells.on:
+		if not _four_books.has(class_id):
+			_four_books[class_id] = LoadoutBook.with_default(FourSpells.starter(class_id))
+		return _four_books[class_id]
 	if _loadout_books.has(class_id):
 		return _loadout_books[class_id]
 	var cd := ClassData.of(class_id)

@@ -43,4 +43,4 @@ It builds on ChatGPT's practice fights (#122), the Widow (#118), the overlook (#
 
 ## Owner decisions needed
 
-The owner decided that any three bosses open the way, the Widow included, and wanted to see whether the flip is possible. Still open: does the flip feel good, and is the daughter's story right? Both at the end of `specs/glassmere/spec.md`.
+The owner decided that any three bosses open the way, the Widow included, and wanted to see whether the flip is possible. The flip is approved ("the flip feels perfect", 2027-01-02). Still open: is the daughter's story right? Both at the end of `specs/glassmere/spec.md`.

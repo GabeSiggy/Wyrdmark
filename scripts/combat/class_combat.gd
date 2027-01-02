@@ -597,7 +597,7 @@ func _execute(a: AbilityData, target: EnemyBase) -> void:
 		return
 	_pay(a)
 	if not Game.debug_no_cooldowns:
-		cooldowns.start(a.id, a.cooldown)
+		cooldowns.start(a.id, FourSpells.cooldown(a.cooldown))
 	_last_attack_time = now()
 	player.basic.after_ability(now())
 	var zone := zone_of(a)
@@ -613,8 +613,22 @@ func _execute(a: AbilityData, target: EnemyBase) -> void:
 	_execute_ability(a, target)
 	if zone != null and not _zone_drawn:
 		ZoneMark.stamp(player.get_parent(), zone, magic_of(a), zone_color(a), a.id, at, forward, ZoneMark.tuning().cast_mark_seconds)
-	slate.carve(rune_carved_by(a))
+	var vow := rune_carved_by(a)
+	slate.carve(vow)
+	if vow != &"":
+		_weapon_vow = vow
 	ability_used.emit(a)
+
+
+## The vow the weapon repeats in the four-spell trial: the last one a spell swore.
+var _weapon_vow: StringName = &""
+
+
+## Four-spells FS4: the third hit of the weapon's string builds, so no spell has to. It swears the
+## vow your last spell swore. Classes with something else to build override this.
+func weapon_string_done(_target: EnemyBase) -> void:
+	if not rune_types.is_empty():
+		slate.carve(_weapon_vow if _weapon_vow != &"" else rune_types[0])
 
 
 # ---------------------------------------------------------------- zones on the ground (combat look spec)
@@ -707,6 +721,8 @@ func deal_damage(target: EnemyBase, base: float, school: StringName, a: AbilityD
 	var amount := base * Game.debug_damage_multiplier * player.gear_power() * (1.0 + lone_path_damage_bonus())
 	amount *= _gear_multiplier(target, school)
 	amount *= _class_damage_multiplier(target, school)
+	if a != null:
+		amount *= FourSpells.power(class_id)
 	# Síofra's Fair Bargain (Wispmire spec W12).
 	amount *= 1.0 + player.auras.value(&"fair_bargain")
 	# Grave Warcry (G15): only physical hits get stronger.

@@ -9,6 +9,8 @@ const SMALL_SLOT_SIZE := 40
 ## Action bar rows, bottom first: the 1-6 rotation row, then the cooldown row (Q R T F G).
 const BAR_ROWS: Array = [[0, 1, 2, 3, 4, 5], [6, 7, 9, 10, 11]]
 const MOVEMENT_SLOT := 8
+## The four-spell trial's only row (specs/four-spells).
+const FOUR_ROWS: Array = [[0, 1, 2, 3]]
 ## Screen height the bag leaves free: 120 below it, and its border and a little air above.
 const BAG_MARGIN := 160.0
 ## Height of the Tally and the action bars under it. Loot and the end-of-run screen stay above.
@@ -287,7 +289,7 @@ func _build_vitals() -> void:
 	_player_mana_text = _overlay_label(_player_mana)
 	_player_mana_text.add_theme_font_size_override("font_size", 12)
 	v.add_child(_player_mana)
-	_place(v, Control.PRESET_CENTER_BOTTOM, Vector2(-VITALS_SIZE.x / 2.0 - 3.0, -BAR_ROWS.size() * (SLOT_SIZE + 6) - 14 - VITALS_SIZE.y - 6))
+	_place(v, Control.PRESET_CENTER_BOTTOM, Vector2(-VITALS_SIZE.x / 2.0 - 3.0, -bar_rows().size() * (SLOT_SIZE + 6) - 14 - VITALS_SIZE.y - 6))
 	v.size = VITALS_SIZE
 	_root.add_child(v)
 
@@ -325,19 +327,24 @@ func _build_boss_frame() -> void:
 	_boss_panel.visible = false
 
 
+## The rows of keys on the bar in the version being played.
+static func bar_rows() -> Array:
+	return FOUR_ROWS if FourSpells.on else BAR_ROWS
+
+
 ## Where slot i sits on the bar and how big it is: two stacked rows of full slots, and the
 ## movement slot as a small icon to the left of the bottom row.
 static func slot_rect(i: int) -> Rect2:
 	var step := SLOT_SIZE + 6
-	var width: float = (BAR_ROWS[0] as Array).size() * step
+	var width: float = (bar_rows()[0] as Array).size() * step
 	if i == MOVEMENT_SLOT:
-		return Rect2(Vector2(-SMALL_SLOT_SIZE - 12, SLOT_SIZE + 6 + SLOT_SIZE - SMALL_SLOT_SIZE), Vector2(SMALL_SLOT_SIZE, SMALL_SLOT_SIZE))
-	for r in BAR_ROWS.size():
-		var row: Array = BAR_ROWS[r]
+		return Rect2(Vector2(-SMALL_SLOT_SIZE - 12, (bar_rows().size() - 1) * step + SLOT_SIZE - SMALL_SLOT_SIZE), Vector2(SMALL_SLOT_SIZE, SMALL_SLOT_SIZE))
+	for r in bar_rows().size():
+		var row: Array = bar_rows()[r]
 		var col := row.find(i)
 		if col >= 0:
 			var x := (width - row.size() * step) / 2.0 + col * step
-			var y := (BAR_ROWS.size() - 1 - r) * step
+			var y := (bar_rows().size() - 1 - r) * step
 			return Rect2(Vector2(x, y), Vector2(SLOT_SIZE, SLOT_SIZE))
 	return Rect2(Vector2.ZERO, Vector2(SLOT_SIZE, SLOT_SIZE))
 
@@ -345,9 +352,9 @@ static func slot_rect(i: int) -> Rect2:
 func _build_action_bar() -> void:
 	var count := combat.abilities.size()
 	var step := SLOT_SIZE + 6
-	var width: float = (BAR_ROWS[0] as Array).size() * step
+	var width: float = (bar_rows()[0] as Array).size() * step
 	var bar := Control.new()
-	_place(bar, Control.PRESET_CENTER_BOTTOM, Vector2(-width / 2.0, -BAR_ROWS.size() * step - 14))
+	_place(bar, Control.PRESET_CENTER_BOTTOM, Vector2(-width / 2.0, -bar_rows().size() * step - 14))
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(bar)
 	for i in count:
@@ -356,6 +363,7 @@ func _build_action_bar() -> void:
 		var slot := Panel.new()
 		slot.size = rect.size
 		slot.position = rect.position
+		slot.visible = FourSpells.is_open(i)
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = Color(0.1, 0.12, 0.16, 0.9)
 		sb.border_color = Color(0.5, 0.6, 0.75)
@@ -396,13 +404,13 @@ func _build_action_bar() -> void:
 	_build_tooltip()
 	# Cast bar
 	_cast_bar = _bar(Color(1.0, 0.85, 0.3), 18)
-	_place(_cast_bar, Control.PRESET_CENTER_BOTTOM, Vector2(-160, -BAR_ROWS.size() * (SLOT_SIZE + 6) - 50 - VITALS_ROOM))
+	_place(_cast_bar, Control.PRESET_CENTER_BOTTOM, Vector2(-160, -bar_rows().size() * (SLOT_SIZE + 6) - 50 - VITALS_ROOM))
 	_cast_bar.size = Vector2(320, 18)
 	_cast_text = _overlay_label(_cast_bar)
 	_root.add_child(_cast_bar)
 	# Rune Slate
 	var slate := Control.new()
-	_place(slate, Control.PRESET_CENTER_BOTTOM, Vector2(-75, -BAR_ROWS.size() * (SLOT_SIZE + 6) - 114 - VITALS_ROOM))
+	_place(slate, Control.PRESET_CENTER_BOTTOM, Vector2(-75, -bar_rows().size() * (SLOT_SIZE + 6) - 114 - VITALS_ROOM))
 	slate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(slate)
 	for i in RuneSlate.SIZE:

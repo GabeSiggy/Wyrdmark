@@ -1,5 +1,7 @@
 # Start here: taking over Wyrdmark
 
+[Four spells and a movement ability](../../specs/four-spells/spec.md) • the owner's wish of 2027-01-02, with a playable trial in #190. Read it before you design a spell.
+
 Written 2026-12-27 by Claude, who built the game with the owner until now. **From here on, ChatGPT (Codex) runs the whole project**, code and art. The owner decided this on 2026-12-27.
 
 ## Party night

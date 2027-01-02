@@ -544,6 +544,34 @@ func _kinds(c: StringName) -> Dictionary:
 	return Loadout.kinds_of(cd.load_pool())
 
 
+## Four-spells FS2, FS3, FS5: the trial's slot rules, and that the normal bar doesn't notice them.
+func test_fs_four_spells() -> void:
+	for c in ClassData.IDS:
+		var kinds := _kinds(c)
+		var normal := _default(c)
+		FourSpells.on = true
+		var l := FourSpells.starter(c)
+		check(l.invalid_slots(kinds).is_empty() and l.why_invalid(kinds) == "", "FS2 %s's first four-spell build is allowed" % c)
+		check(l.slots.filter(func(f: String) -> bool: return f != "").size() == 7, "FS2 %s has four spells, a movement ability and two passives" % c)
+		check(l.has_kind(&"interrupt", kinds), "FS6 %s can stop a cast" % c)
+		check(not normal.invalid_slots(kinds).is_empty(), "FS2 a twelve-key build doesn't fit the trial")
+		FourSpells.on = false
+		check(normal.is_valid(kinds), "FS1 %s's normal build is untouched" % c)
+	var storm := _kinds(&"stormcaller")
+	FourSpells.on = true
+	var l := FourSpells.starter(&"stormcaller")
+	check(l.place(0, "riptide", storm) != "", "FS2 a movement ability is refused on key 1")
+	check(l.place(8, "drench", storm) != "", "FS2 a spell is refused on the movement key")
+	check(l.place(5, "drench", storm) != "", "FS2 key 6 is closed")
+	check(l.place(8, "squall_step", storm) == "" and l.slots[8] == "squall_step", "FS2 another movement ability fits")
+	l.place(0, "maelstrom", storm)
+	l.place(1, "thunderbird_form", storm)
+	check(l.slots[1] == "thunderbird_form" and not l.slots.has("maelstrom"), "FS2 still one Ultimate")
+	check(is_equal_approx(FourSpells.cooldown(10.0), 10.0 * FourSpells.tuning().cooldown_scale), "FS5 cooldowns are shorter")
+	FourSpells.on = false
+	check(FourSpells.cooldown(10.0) == 10.0 and FourSpells.power(&"barrow_knight") == 1.0, "FS1 off means no change")
+
+
 func test_u1_u3_u5_placing() -> void:
 	var kinds := _kinds(&"stormcaller")
 	var fits_all := true

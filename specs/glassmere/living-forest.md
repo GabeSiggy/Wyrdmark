@@ -67,10 +67,10 @@ Nobody stands in a line and waits. Each pack is doing something when you find it
 - **LF28 The look.** WHEN the lake opens, THEN everything stops in place: leaves, animals, wind, enemies. Only the players can move. The queen in the sky comes closer, turns her head and looks at you. **[Owner]** After that time goes on, she drifts back, and her face keeps following you for the rest of the run. **[Guess]**
 - **LF29 The way.** WHEN the look ends, THEN the thorns in front of all four jetties sink into the ground.
 
-## The flip: a trial of the Final Stand
+## The flip: the Final Stand
 
-- **LF30** GIVEN the queen's last phase begins, WHEN she turns the world over, THEN you fall up into the other forest and land on its lake. The forest you walked through now hangs above you. The owner would like to see if it works. It is a trial, not a decision.
-- **It works** as a trial: in the test the picture doesn't jump in the frame in which the world turns, and you land standing. Whether it feels good is for the owner to say.
+- **LF30** GIVEN the queen's last phase begins, WHEN she turns the world over, THEN you fall up into the other forest and land on its lake. The forest you walked through now hangs above you. **[Owner]** Decided on 2027-01-02: "the flip feels perfect".
+- **It works** in the rough version: in the test the picture doesn't jump in the frame in which the world turns, and you land standing.
 - The rough fight after it: her foot can be hit, splinters of the old forest fall on red circles, and every third time a Stillness holds fourteen of them in the air. Walk out from under them before time goes on. **[Guess]**
 - How the trick works: you don't turn over, the whole forest does, in one frame, while you fall. So walking, aiming and jumping stay as they are.
 

@@ -165,3 +165,5 @@ func tick(p: Player) -> void:
 	step = (step + 1) % profile.damage.size()
 	beats += 1
 	c.deal_damage(foe, amount, StringName(profile.school), null, profile.title, true)
+	if FourSpells.on and step == 0:
+		c.weapon_string_done(foe)

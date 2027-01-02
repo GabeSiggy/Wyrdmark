@@ -81,3 +81,7 @@ Short notes on choices already made, so they aren't argued again. Newest at the 
 2027-01-02 • Glassmere: any three of the five other bosses, the secret spider boss included, open the way to the queen. The sign is the queen in the sky, who turns and looks at you, and all leaves and everything else stop in place. Spec: `specs/glassmere/living-forest.md` LF27 to LF29.
 
 2027-01-02 • Being tried, not decided: in the queen's last phase you fall up into the forest in the sky, as a Final Stand. Gabriel wants to see if it is possible. Trial: LF30.
+
+2027-01-02 • The flip stays. Gabriel, after seeing it: "the flip feels perfect". So the queen's last phase turns the world over and you fall up into the other forest. This replaces "being tried, not decided". See LF30 in `specs/glassmere/living-forest.md`.
+
+2027-01-02 • Gabriel wants the game to move to four spells and a movement ability, instead of twelve buttons. Nothing about how is decided. A first trial, off by default, is in `specs/four-spells/spec.md`. Every rule and number in it is a [Guess]. The twelve-key bar stays until Gabriel has played the trial.

@@ -68,6 +68,11 @@ spenders-stormcaller|$YARD|--autotest=spenders --class=stormcaller
 spenders-knight|$YARD|--autotest=spenders --class=barrow_knight
 balance-knight|$YARD|--autotest=balance_knight --class=barrow_knight
 spenders-seer|$YARD|--autotest=spenders --class=ogham_seer
+four-storm|$YARD|--autotest=four_spells --four-spells --class=stormcaller
+four-knight|$YARD|--autotest=four_spells --four-spells --class=barrow_knight
+four-seer|$YARD|--autotest=four_spells --four-spells --class=ogham_seer
+four-captain|$YARD|--autotest=four_spells --four-spells --class=wreck_captain
+four-binder|$YARD|--autotest=four_spells --four-spells --class=grief_binder
 controls|$YARD|--autotest=controls
 eye-view|$YARD|--autotest=eye_view --class=barrow_knight
 eye-seer|$YARD|--autotest=eye_view --class=ogham_seer
