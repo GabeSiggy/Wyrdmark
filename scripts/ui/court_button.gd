@@ -9,6 +9,7 @@ var accent := CourtStyle.GOLD:
 		queue_redraw()
 var grand: bool = false
 var _warm: float = 0.0
+var _beat: float = 0.0
 
 
 static func make(words: String, size_px: int, on_press: Callable, p_grand: bool = false) -> CourtButton:
@@ -43,6 +44,7 @@ func _init() -> void:
 
 
 func _process(delta: float) -> void:
+	_beat += delta
 	var want := 1.0 if not disabled and (is_hovered() or has_focus() or (toggle_mode and button_pressed)) else 0.0
 	if not is_equal_approx(want, _warm):
 		_warm = move_toward(_warm, want, delta * 5.0)
@@ -55,7 +57,7 @@ func _draw() -> void:
 	var w := size.x
 	var h := size.y
 	if grand:
-		var beat := 0.75 + 0.25 * sin(Time.get_ticks_msec() * 0.0022)
+		var beat := 0.75 + 0.25 * sin(_beat * 2.2)
 		# A dark leaf-shaped plate with a gold edge, brighter when you point at it.
 		var tip := h * 0.5
 		var plate := PackedVector2Array([Vector2(tip, 2), Vector2(w - tip, 2), Vector2(w, h * 0.5), Vector2(w - tip, h - 2), Vector2(tip, h - 2), Vector2(0, h * 0.5)])

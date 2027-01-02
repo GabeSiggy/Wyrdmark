@@ -76,11 +76,24 @@ func run() -> void:
 	expect(s._title.visible and not s._ui.visible and stage.travel == 0.0, "T1 the game opens on the title, far out on the lake")
 	expect(s.picked == 1 and stage.preview != null, "T1 the hero you played last already stands at the gate")
 	await until(func() -> bool: return s._title.awake)
+	# T11: quiet brings a guest, a touch starts the wait again, and the flight sends the guest away.
+	var guests := stage.lake.guests
+	guests.quiet = guests._wait - 1.0
+	var nudge := InputEventMouseMotion.new()
+	nudge.relative = Vector2(4, 0)
+	Input.parse_input_event(nudge)
+	await frames(3)
+	expect(guests.quiet < 1.0 and guests.now == null, "T11 a touch of the mouse starts the wait again")
+	guests.quiet = guests._wait
+	expect(await until(func() -> bool: return guests.now != null), "T11 after a quiet while a boss passes by behind the mountains")
+	await frames(20)
+	expect(guests.t > 0.0 and not stage.flying, "T11 it is on its way and nothing else happened")
 	await press(KEY_ESCAPE)
 	expect(Settings.is_menu_open() and not stage.flying, "T3 Esc opens the settings, not the flight")
 	Settings.close_menu()
 	await press(KEY_SPACE)
 	expect(stage.flying, "T4 any key starts the flight")
+	expect(not guests.watching and guests._leaving, "T11 the guest fades when you set off")
 	await until(func() -> bool: return stage.travel > 0.6)
 	var first: float = stage.lake.stone_marks[-1].get_shader_parameter("lit")
 	expect(first > 0.5 and stage.lake.stone_marks[0].get_shader_parameter("lit") < first, "T4 the stones light up as you pass them")
@@ -88,6 +101,8 @@ func run() -> void:
 	await press(KEY_SPACE)
 	expect(not stage.flying and stage.travel == 1.0 and s._ui.visible, "T4 a second key ends the flight at once")
 	expect(get_tree().current_scene == s and not s._leaving, "T4 that key did not press a button too")
+
+	expect(await until(func() -> bool: return guests.now == null), "T11 and is gone at the gate")
 
 	# T5: everybody has one place.
 	await until(func() -> bool: return stage._heroes.size() >= 5)

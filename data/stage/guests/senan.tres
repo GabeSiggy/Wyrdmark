@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MountainGuest" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/scenery/mountain_guest.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"senan"
+model = "res://assets/salt_court/models/senan.glb"
+model_height = 10.4
+height = 185.0
+from_degrees = 33.0
+to_degrees = 12.0
+distance = 660.0
+sunk = 20.0
+seconds = 36.0
+move = &"walk"
+move_speed = 0.25
+halfway = &""
+halfway_speed = 0.3
+pause = 0.2
+eyes = Color(0.35, 1.0, 0.9, 1)

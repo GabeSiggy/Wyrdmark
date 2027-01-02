@@ -539,3 +539,4 @@ These replace the slot parts of A160 and A169.
 | A405 | The title is a night lake with a giant hawthorn and a door of light, and the line "Every vow has a price". | `scripts/scenery/vow_lake.gd`, `scripts/ui/title_overlay.gd` (T1, T2) | New |
 | A406 | The Wreck Captain "gave up the shore to keep their crew" and the Grief Binder "gave up their tears to carry yours". The other three prices are from the Hollow Courts pitch. Each class also has its own vow mark here. | `data/stage/*.tres` (T6) | New |
 | A407 | Up to four other characters wait behind the one you picked. | `scripts/ui/character_stage.gd` (T5) | New |
+| A408 | The first boss passes by behind the mountains after 40 quiet seconds, the next ones 35 to 75 seconds apart. Old Lanthorn, Síofra, Senan, Brannoc, Fiachra and Morrigh may come. Silent, without a name. | `data/stage/guests.tres` (T11) | New |

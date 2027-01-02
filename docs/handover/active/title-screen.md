@@ -2,7 +2,7 @@
 
 - **Status:** REVIEW
 - **Updated:** 2027-01-02
-- **Topic and spec / requirements:** [title screen](../../../specs/title-screen/spec.md) T1 to T10, [character select](../../../specs/character-select/spec.md) CH1, CH4, CH10 to CH12
+- **Topic and spec / requirements:** [title screen](../../../specs/title-screen/spec.md) T1 to T11, [character select](../../../specs/character-select/spec.md) CH1, CH4, CH10 to CH12
 - **Branch:** `claude/project-thread-bu9mxo`
 - **Base / dependencies:** `main` at 56ab11e, no other pull request needed
 - **Prior local state:** CLEAN
@@ -10,7 +10,7 @@
 ## Owner brief and decisions
 
 - Requested outcome: the character selection and login screens should feel "truly INSANELY EPIC".
-- [Guess] items: A404 to A407 in `docs/ASSUMPTIONS.md`.
+- [Guess] items: A404 to A408 in `docs/ASSUMPTIONS.md`.
 
 ## Completed
 

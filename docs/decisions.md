@@ -77,3 +77,5 @@ Short notes on choices already made, so they aren't argued again. Newest at the 
 2026-12-28 • Include the Glassmere party arenas and entrances in the same playable Steam build. Use wyrdmark-coop-23 to distinguish it from the other agent’s -22 trial. [Guess] F6 in the Yard opens the host's selection. F6–F9 in town replay four local entrance scenes. No forced party-wide cutscene. Keep action aiming in all fights.
 
 2027-01-02 • Gabriel wants the character select and login screens to feel "truly INSANELY EPIC". [Guess] The login screen is the title at the start of the game, without accounts. Title and character select are one place, a night lake with a giant hawthorn. Spec: `specs/title-screen/spec.md`.
+
+2027-01-02 • Title screen: when nobody touches it for a while, bosses pass by far off in the mountains. No loose leaves on the wind, because Gabriel likes the title simple yet deep.

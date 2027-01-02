@@ -25,8 +25,13 @@ The title and the character screen are one place, and the camera never cuts betw
 - **T8 One style.** THEN title, select and creation use the same letters, colours and buttons. Long or small text stays in the plain letters. Mouse, keyboard and controller all work.
 - **T9 Music.** THEN a theme made for this screen loops under all of it, with its own sounds for the flight, the choice and the way in. It fades when the world loads. Music and sound volume apply.
 - **T10 Weaker computers.** GIVEN Graphics on Low, THEN the lake shows the sky and the moon but does not mirror the tree and the stones.
+- **T11 Guests in the mountains.** GIVEN the title is showing and nobody touches anything for a while, THEN now and then a boss passes by far off behind the mountains, as a giant dark shape with lit eyes. Some walk from one hill to the next, some rise, look over the lake and sink again. (Gabriel, 2027-01-02: "an afk ish timer where some of the bosses make little 'guest appearances' off in the distant mountains".) There is no sound and no text **[Guess]**. Everybody comes once before anybody comes again. A key, click or mouse move starts the wait again, but a guest who is there finishes its walk. Setting off over the water sends it away. Who comes, how long the wait is and where they stand are in `data/stage/guests.tres` and `data/stage/guests/` **[Guess]**. No guests come with extra scenery turned off.
+
+Gabriel chose to keep the title simple: no loose leaves on the wind.
 
 ## Design
+
+- `MountainGuests` (`scripts/scenery/mountain_guests.gd`) is T11. A new boss needs one file in `data/stage/guests/` and a line in the list. It works with any boss whose model is a `.glb` with an idle and a walk. The Glassmere bosses and Dorcha are built by scripts on other branches, so they need a small addition after they merge.
 
 - `CharacterSelect` (`scripts/ui/character_select.gd`) runs title, flight and list. `TitleOverlay` is the name and the prompt.
 - `CharacterStage` (`scripts/ui/character_stage.gd`) owns the camera path and the heroes. `HawthornGate` is the island, `VowLake` everything far away. Numbers for the far part: `data/scenery/vow_lake.tres`.
@@ -37,6 +42,6 @@ The title and the character screen are one place, and the camera never cuts betw
 
 ## How it is tested
 
-- `bash tests/check.sh title` plays T1 and T3 to T7, and that the theme stops (T9). `characters` and `cosmetics` play the screens around it.
+- `bash tests/check.sh title` plays T1, T3 to T7 and T11, and that the theme stops (T9). `characters` and `cosmetics` play the screens around it.
 - Unit tests check the moods (T6), the letters (T8) and the music files (T9).
 - T1, T2, T6 and T8 are checked in pictures from `tests/autotest_title_pictures.gd`. How the music sounds needs a person.

@@ -2,7 +2,8 @@ extends Node
 ## Pictures and film of the title and character screens, with made-up characters and a throwaway save
 ## folder (title-screen spec). Not a test: it needs a window. In a cloud session:
 ##   xvfb-run -a godot --path . --rendering-driver vulkan -- --autotest=title_pictures --out=/tmp/pics
-## Options: --only=title,flight,near,stormcaller,...,enter,create  --film (numbered frames of the whole opening; use --fixed-fps 30)
+## Options: --only=title,flight,near,stormcaller,...,enter,create  guest_<boss>
+##   --film (numbered frames of the whole opening; use --fixed-fps 30, or --fixed-fps 24 with --fps=24) --guest=<boss> (the film shows the title with that boss instead)
 
 const FOLDER := "user://title_pictures/"
 const CAST: Array[Array] = [["Aoife", "stormcaller", 2, 1], ["Cormac", "barrow_knight", 1, 3], ["Niamh", "ogham_seer", 1, 2], ["Brannan", "wreck_captain", 0, 1], ["Ysolde", "grief_binder", 1, 4]]
@@ -76,6 +77,14 @@ func _run() -> void:
 			CourtStyle.appear(c, true, 0.01)
 		await _frames(7)
 		await _shot("title")
+	screen._title._burn.custom_step(20.0)
+	# --only=guest_senan,... shows one of the bosses behind the mountains, halfway.
+	for g in stage.lake.guests.list.guests:
+		if "guest_" + String(g.id) in _only:
+			stage.lake.guests.bring(g)
+			stage.lake.guests.t = 0.5 - g.pause * 0.5 - 0.06
+			await _frames(6)
+			await _shot("guest_" + String(g.id))
 	screen._title.visible = false
 	for spot: Array in [["flight", 0.45], ["near", 0.8]]:
 		if _wants(spot[0]):
@@ -115,17 +124,29 @@ func _film(screen: CharacterSelect) -> void:
 	var script: Array[Array] = [[7.0, screen._title.begin], [14.5, screen.pick.bind(2)], [17.5, screen.pick.bind(3)], [20.5, screen.pick.bind(4)], [23.5, screen.pick.bind(5)], [26.5, screen.pick.bind(1)], [30.0, screen.play]]
 	var from := 0.0
 	var to := 32.0
+	for g in screen._stage.lake.guests.list.guests:
+		if "--guest=" + String(g.id) in OS.get_cmdline_user_args():
+			# Only the quiet title, with this boss passing by from the sixth second.
+			script = [[6.0, screen._stage.lake.guests.bring.bind(g)]]
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--from="):
 			from = float(arg.trim_prefix("--from="))
 		elif arg.begins_with("--to="):
 			to = float(arg.trim_prefix("--to="))
+		elif arg.begins_with("--fps="):
+			fps = int(arg.trim_prefix("--fps="))
+	# The sky follows the real clock. Here it follows the film.
+	var at: Array[int] = [0]
+	RenderingServer.frame_pre_draw.connect(func() -> void: RenderingServer.global_shader_parameter_set(&"scenery_time", 40.0 + at[0] / float(fps)))
 	RenderingServer.render_loop_enabled = false
 	while n < to * fps:
 		while not script.is_empty() and n >= script[0][0] * fps:
 			(script.pop_front()[1] as Callable).call()
 		await get_tree().process_frame
 		n += 1
+		if n % 24 == 0:
+			print("film frame ", n, " at ", Time.get_ticks_msec() / 1000.0, " s")
+		at[0] = n
 		if n >= from * fps and n < to * fps:
 			if not RenderingServer.render_loop_enabled:
 				RenderingServer.render_loop_enabled = true

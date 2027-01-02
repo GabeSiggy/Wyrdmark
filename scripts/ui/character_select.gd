@@ -63,10 +63,12 @@ func _show_title(slowly: bool) -> void:
 	_stage.wait_far()
 	_ui.visible = false
 	_title.show_title(slowly)
+	_stage.lake.guests.watch(true)
 
 
 func _begin_flight() -> void:
 	TitleMusic.cue(get_tree(), "title_flight")
+	_stage.lake.guests.watch(false)
 	_stage.fly_in()
 
 

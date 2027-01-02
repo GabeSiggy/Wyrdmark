@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="MountainGuest" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/scenery/mountain_guest.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"lanthorn"
+model = "res://assets/models/wispmire/old_lanthorn.glb"
+model_height = 3.5
+height = 185.0
+from_degrees = 11.0
+to_degrees = 31.0
+distance = 660.0
+sunk = 26.0
+seconds = 34.0
+move = &"run"
+move_speed = 0.16
+halfway = &""
+halfway_speed = 0.35
+pause = 0.22
+lit = PackedStringArray("Eyes", "Horn")
+eyes = Color(0.72, 0.45, 0.16, 1)

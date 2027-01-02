@@ -30,6 +30,8 @@ var tree: ShaderMaterial
 var air: Node3D
 var moon: DirectionalLight3D
 var mood: StageMood
+## The bosses that pass by far off when nobody touches the title.
+var guests: MountainGuests
 ## The glow of each pair of stones along the causeway, nearest to the gate first, and the gate's own.
 var stone_marks: Array[ShaderMaterial] = []
 var gate_marks: ShaderMaterial
@@ -58,6 +60,8 @@ func _ready() -> void:
 	_causeway()
 	_great_tree()
 	_far_shore()
+	guests = MountainGuests.new()
+	add_child(guests)
 	Settings.changed.connect(_follow_settings)
 	_follow_settings()
 

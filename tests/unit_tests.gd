@@ -2859,6 +2859,27 @@ func test_t6_every_class_has_a_mood() -> void:
 	check(marks.size() == ClassData.IDS.size(), "T6 no two classes share a mark")
 
 
+func test_t11_guests() -> void:
+	var list := load(MountainGuests.LIST) as GuestList
+	check(list.guests.size() >= 2 and list.first_wait > 0.0 and list.gap.y >= list.gap.x, "T11 there are guests, a wait and a gap")
+	for g in list.guests:
+		var scene := load(g.model) as PackedScene
+		check(scene != null, "T11 %s has a model" % g.id)
+		if scene == null:
+			continue
+		var body := scene.instantiate()
+		var player := body.find_child("AnimationPlayer") as AnimationPlayer
+		check(player != null and player.has_animation(&"idle") and player.has_animation(g.move) and (g.halfway == &"" or player.has_animation(g.halfway)), "T11 %s can make its moves" % g.id)
+		body.free()
+	var guests := MountainGuests.new()
+	guests.list = list
+	var seen: Dictionary = {}
+	for i in list.guests.size():
+		seen[guests.next_guest().id] = true
+	check(seen.size() == list.guests.size(), "T11 everybody comes once before anybody comes again")
+	guests.free()
+
+
 func test_t8_letters_and_t9_music_are_there() -> void:
 	var font := CourtStyle.letters()
 	var missing := ""

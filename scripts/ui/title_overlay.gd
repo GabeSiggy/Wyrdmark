@@ -18,6 +18,7 @@ var _line: Label
 var _prompt: Label
 var _corner: HBoxContainer
 var _burn: Tween
+var _beat: float = 0.0
 
 
 func _ready() -> void:
@@ -100,9 +101,10 @@ func begin() -> void:
 	begun.emit()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_beat += delta
 	if awake and _prompt.modulate.a >= 0.99:
-		_prompt.self_modulate.a = 0.72 + 0.28 * sin(Time.get_ticks_msec() * 0.0024)
+		_prompt.self_modulate.a = 0.72 + 0.28 * sin(_beat * 2.4)
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -36,6 +36,7 @@ var _drag_from := Vector2.ZERO
 var _flight: Tween
 var _flight_to: float = 1.0
 var _enter: float = 0.0
+var _time: float = 0.0
 var _sway := Vector2.ZERO
 var _class: StringName = &""
 ## Heroes by character number, and who waits where (spot -> number, 0 = nobody).
@@ -313,7 +314,8 @@ func _place_camera(delta: float) -> void:
 	var near_way := (NEAR_TO - NEAR_AT).normalized()
 	var way := far_way.slerp(near_way, k)
 	# Breathing, and a little of the mouse.
-	var t := Time.get_ticks_msec() * 0.001
+	_time += delta
+	var t := _time
 	var mouse := Vector2.ZERO
 	if DisplayServer.get_name() != "headless":
 		mouse = (get_viewport().get_mouse_position() / get_viewport().get_visible_rect().size - Vector2(0.5, 0.5)).clampf(-0.5, 0.5)

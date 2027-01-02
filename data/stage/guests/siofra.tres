@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MountainGuest" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/scenery/mountain_guest.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"siofra"
+model = "res://assets/models/wispmire/siofra.glb"
+model_height = 2.52
+height = 165.0
+from_degrees = 27.0
+to_degrees = 27.0
+distance = 620.0
+sunk = 10.0
+seconds = 26.0
+move = &"idle"
+move_speed = 0.35
+halfway = &"windup"
+halfway_speed = 0.25
+pause = 0.4
+eyes = Color(0.75, 1.0, 0.55, 1)
