@@ -1,17 +1,18 @@
 class_name GlassmereFights
 extends Node
-## The boss fights that are built so far, in the rough forest. It tells the screen whom you fight, and
-## stands you up again after a death. The Widow still has an hourglass (awakening.gd).
+## The five boss fights before the queen, in the rough forest. It tells the screen whom you fight, and
+## stands you up again after a death.
 
 const STAND_UP_AFTER := 3.0
 ## Where you start and stand up again, from the middle of the room.
-const DOORS: Dictionary[String, Vector3] = {"hart": Vector3(-13.0, 0, 15.0), "nessa": Vector3.ZERO, "orchard": Vector3.ZERO, "kiln": Vector3.ZERO}
-const ROOMS: Dictionary[String, String] = {"hart": "THE RUT", "nessa": "THE VANE", "orchard": "THE LAST ORCHARD", "kiln": "EMBER COURT"}
+const DOORS: Dictionary[String, Vector3] = {"hart": Vector3(-13.0, 0, 15.0), "nessa": Vector3.ZERO, "orchard": Vector3.ZERO, "kiln": Vector3.ZERO, "widow": Vector3(-6.0, 0, 9.5)}
+const ROOMS: Dictionary[String, String] = {"hart": "THE RUT", "nessa": "THE VANE", "orchard": "THE LAST ORCHARD", "kiln": "EMBER COURT", "widow": "UNDER THE LOOM"}
 const TIPS: Dictionary[String, Array] = {
 	"hart": ["Step aside late: its walls grow where it ran", "Stand so that a wall is between you and it", "Keep a wall for every roar"],
 	"nessa": ["Behind a stone, out of the wind, nothing of hers finds you", "When the iron feather shines, hit it: she falls", "Stay in the eye. Hit the feather to steer it"],
 	"orchard": ["They cut where you stand. Keep the lines together", "Remember the lines. Cut a marked branch for a roof", "Watch where you lead them: the clock rings any time"],
 	"kiln": ["Lead it into the leaves and let them burn under it", "Break both glowing vents, then run from its breath", "Burnt ground is safe. Leaves are not"],
+	"widow": ["Step off the humming thread, or cut its knot", "Look up: dust falls where she will drop", "Stand where no thread creeps"],
 }
 
 var w: Node3D
@@ -19,6 +20,7 @@ var hart: BriarHart
 var nessa: NessaOfTheGale
 var keeper: LastOrchardist
 var kiln: HollowKiln
+var widow: WidowUnderTheLoom
 var bosses: Dictionary[String, BossBase] = {}
 var _down: float = 0.0
 var _began: float = -1.0
@@ -34,10 +36,11 @@ func _ready() -> void:
 	nessa = NessaOfTheGale.place(w, w.spot("nessa"), w.ground_at)
 	keeper = LastOrchardist.place(w, w.spot("orchard"), w.ground_at)
 	kiln = HollowKiln.place(w, w.spot("kiln"), w.ground_at)
+	widow = WidowUnderTheLoom.place(w, GlassmereDressing.CELLAR, w.clusters.d.cellar)
 	_close_ways("nessa", nessa)
 	_close_ways("orchard", keeper)
 	_close_ways("kiln", kiln)
-	bosses = {"hart": hart, "nessa": nessa, "orchard": keeper, "kiln": kiln}
+	bosses = {"hart": hart, "nessa": nessa, "orchard": keeper, "kiln": kiln, "widow": widow}
 	for id in bosses:
 		bosses[id].defeated.connect(func(_b: BossBase) -> void: _on_boss_down(id))
 		bosses[id].engaged.connect(func() -> void: _began = Game.time)
@@ -89,10 +92,13 @@ func tracker_text() -> String:
 	if id != "":
 		var t := int(bosses[id].fight_time())
 		return "%s  %d:%02d\n%s" % [ROOMS[id], t / 60, t % 60, TIPS[id][bosses[id].phase - 1]]
-	return "GLASSMERE, rough trial\nBosses to fight: the Briar Hart in the Rut,\nNessa of the Gale on the Vane,\nthe Last Orchardist in the Last Orchard,\nthe Hollow Kiln in Ember Court"
+	return "GLASSMERE, rough trial\nBosses to fight: the Briar Hart in the Rut,\nNessa of the Gale on the Vane,\nthe Last Orchardist in the Last Orchard,\nthe Hollow Kiln in Ember Court,\nand one more, hidden under a house"
 
 
 func _process(delta: float) -> void:
+	# WU12: you may leave by the stairs. Then she weaves on, as if nothing had happened.
+	if widow.is_engaged and not widow.is_dead and Party.members(get_tree()).all(func(m: Player) -> bool: return m.global_position.y > widow.home.y + 20.0):
+		widow.reset_boss()
 	_off_the_hill()
 	if not Party.all_dead(Party.members(get_tree())):
 		_down = 0.0
@@ -132,6 +138,9 @@ func _off_the_hill() -> void:
 
 ## A moment of a fight, for --shots.
 func pose_for_picture(moment: String) -> void:
+	if moment in ["thread", "stitch"]:
+		_pose_widow(moment)
+		return
 	if moment in ["fire", "vents"]:
 		_pose_kiln(moment)
 		return
@@ -209,8 +218,29 @@ func _pose_kiln(moment: String) -> void:
 	kiln.leaves.light(kiln.global_position, 2.5)
 
 
+func _pose_widow(moment: String) -> void:
+	var you := get_tree().get_first_node_in_group(&"player") as Player
+	you.global_position = widow.arena_center + Vector3(2.5, 0.2, 4)
+	widow.engage()
+	for id: StringName in [&"race", &"drop", &"lanes"]:
+		widow.timers[id] = 9999.0
+	widow._bite_in = 9999.0
+	if moment == "stitch":
+		widow.phase = 2
+		widow._stitched = 1
+		widow._climb(WidowUnderTheLoom.Doing.HANG)
+		return
+	for at: Array in [[Vector3(-7, 0, -3), Vector3(3, 0, 2)], [Vector3(6, 0, -6), Vector3(-2, 0, 4)]]:
+		var ends := widow._across(widow.arena_center + at[0], widow.arena_center + at[1])
+		widow._spin(ends[0], ends[1]).taut = false
+	widow._pull_taut(you)
+
+
 ## Just outside a boss's room. For the Vane that is on the ridge from Root Hall.
 func door(id: String) -> Vector3:
+	if id == "widow":
+		# At the foot of the cellar stairs.
+		return widow.arena_center + DOORS[id] + Vector3.UP * 0.3
 	var at: Vector3 = w.spot(id) + DOORS[id]
 	var boss: BossBase = bosses[id]
 	if not boss.door_centers.is_empty():

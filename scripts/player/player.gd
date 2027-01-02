@@ -570,6 +570,8 @@ func slow_multiplier() -> float:
 	m *= 1.0 - auras.value(&"sleepy")
 	# Wading in the drained city's deep water (salt-court NB11).
 	m *= 1.0 - auras.value(&"wading")
+	# The Widow's threads stick to you (glassmere/widow.md WU4).
+	m *= 1.0 - auras.value(&"silk")
 	# Wildwood Stride (the Seer's Walking Grove).
 	m *= 1.0 + auras.value(&"wildwood_stride")
 	# Water charges a lightning spell used (four-spells FS9).

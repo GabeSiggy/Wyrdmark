@@ -19,6 +19,7 @@ const CELLAR := Vector3(119, -60, -27)
 
 var w: Node3D
 var rng := RandomNumberGenerator.new()
+var cellar: Node3D
 
 
 func _init(forest: Node3D) -> void:
@@ -781,10 +782,10 @@ func _leaf_patch() -> ArrayMesh:
 	return st.commit()
 
 
-## The Widow's cellar from ChatGPT's trial, and the Widow.
+## The Widow's cellar from ChatGPT's trial. She sets out her looms and candles herself (widow_under_the_loom.gd).
 func _cellar() -> void:
 	var room := Node3D.new()
 	w.add_child(room)
 	room.position = CELLAR
 	Grove.cellar(room)
-	_boss(0, CELLAR + Vector3(0, 0, -4), CELLAR + Vector3(0, 0, 8), 1.7)
+	cellar = room

@@ -1,7 +1,8 @@
 class_name OrchardTarget
 extends EnemyBase
 ## Something in a Glassmere fight you can aim at and break: a marked branch or a grafted vine in the
-## orchard (orchardist.md LO5, LO6), a vent of the Hollow Kiln (kiln.md HK6).
+## orchard (orchardist.md LO5, LO6), a vent of the Hollow Kiln (kiln.md HK6), the
+## Widow's silk (widow.md WU3, WU6).
 
 signal cut
 
@@ -16,14 +17,18 @@ var _shown: Node3D
 
 static func make(p_keeper: BossBase, title: String, hardness: float, at: Vector3, shown: Node3D) -> OrchardTarget:
 	var t := OrchardTarget.new()
-	t.keeper = p_keeper
-	t.display_name = title
-	t.max_health = hardness * Game.enemy_health_scale()
-	t.body_height = 3.2
-	t.body_radius = 0.7
-	t.position = at
-	t._shown = shown
+	t.fill(p_keeper, title, hardness, at, shown)
 	return t
+
+
+func fill(p_keeper: BossBase, title: String, hardness: float, at: Vector3, shown: Node3D) -> void:
+	keeper = p_keeper
+	display_name = title
+	max_health = hardness * Game.enemy_health_scale()
+	body_height = 3.2
+	body_radius = 0.7
+	position = at
+	_shown = shown
 
 
 func _build_body() -> void:

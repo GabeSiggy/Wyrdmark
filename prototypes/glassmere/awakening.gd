@@ -45,7 +45,7 @@ func _ready() -> void:
 	for id: String in w.places:
 		if w.places[id].kind == "jetty":
 			_grow_thorns(w.spot(id))
-	_place_stand_ins()
+	_open_the_cellar()
 
 
 # ------------------------------------------------------------ the thorns
@@ -102,15 +102,10 @@ func sink_thorns(seconds: float = 4.0) -> void:
 	thorns.clear()
 
 
-# ------------------------------------------------------------ stand-ins for the fights
+# ------------------------------------------------------------ the way into the cellar, and the Hours
 
-func _place_stand_ins() -> void:
-	for id in LakeDoor.BOSSES:
-		if id in [&"hart", &"nessa", &"orchard", &"kiln"]:
-			# A real fight (fights.gd). Its Hour stays behind when it falls.
-			continue
-		var at: Vector3 = GlassmereDressing.CELLAR + Vector3(4, 0, 2) if id == &"widow" else w.people.free_spot(String(id), 0.6)
-		spots[id] = GlassmereSpot.make(w, at, "Take the Hour (stands in for the boss fight)", HourGold, func(_p: Player) -> void: boss_fell(id))
+func _open_the_cellar() -> void:
+	# Every boss has a real fight (fights.gd). Its Hour stays behind when it falls.
 	var hole: Vector3 = w.people.free_spot("burnt", 0.55)
 	GlassmereSpot.make(w, hole, "Go down into the cellar", Color("7fa0b8"), func(p: Player) -> void: _move(p, GlassmereDressing.CELLAR + Vector3(-4, 0.3, 6)))
 	GlassmereSpot.make(w, GlassmereDressing.CELLAR + Vector3(-7, 0, 8), "Climb back up", Color("7fa0b8"), func(p: Player) -> void: _move(p, hole + Vector3(1.5, 0.3, 0)))

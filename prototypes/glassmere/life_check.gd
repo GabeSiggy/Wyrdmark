@@ -30,6 +30,7 @@ func run() -> void:
 	await _nessa()
 	await _keeper()
 	await _kiln()
+	await _widow()
 	await _lake()
 	await _flip()
 	print("living forest: %s" % ("ALL GOOD" if failed == 0 else "%d FAILED" % failed))
@@ -404,6 +405,37 @@ func _kiln() -> void:
 	k.kill()
 	await _wait(0.5)
 	_say(w.awakening.spots.has(&"kiln"), "when it falls it leaves its Hour")
+
+
+## The Widow (specs/glassmere/widow.md WU12). The moves are tested in tests/autotest_widow.gd.
+func _widow() -> void:
+	var f: GlassmereFights = w.fights
+	var b := f.widow
+	_say(w.awakening.spots.is_empty() or not w.awakening.spots.has(&"widow"), "the Widow sits in the cellar, and no hourglass")
+	_say(b._lights.size() > 0 and b.candles.size() == 8, "her cellar has lamps and eight candles")
+	you.global_position = f.door("widow")
+	you.velocity = Vector3.ZERO
+	await _wait(0.5)
+	_say(not b.is_engaged and absf(b.global_position.y - b.home.y) < 0.5, "at the foot of the stairs she doesn't notice you yet")
+	you.global_position = b.arena_center + Vector3(0, 0.4, 5)
+	await _wait(0.5)
+	_say(f.active_boss() == b, "the fight starts when you come near")
+	_stand(w.spot("burnt"), 3.0)
+	await _wait(0.5)
+	_say(not b.is_engaged, "you can leave by the stairs, and then she weaves on")
+	you.global_position = b.arena_center + Vector3(0, 0.4, 5)
+	you.velocity = Vector3.ZERO
+	await _wait(0.5)
+	Game.debug_god_mode = false
+	you.take_damage(you.max_health * 50.0, &"physical", "Test")
+	await _wait(4.0)
+	Game.debug_god_mode = true
+	_say(not you.is_dead and not b.is_engaged and you.global_position.distance_to(f.door("widow")) < 1.5, "after a death you stand at the stairs")
+	you.global_position = b.arena_center + Vector3(0, 0.4, 5)
+	await _wait(0.5)
+	b.kill()
+	await _wait(0.5)
+	_say(w.awakening.spots.has(&"widow"), "when she falls she leaves her Hour")
 
 
 func _lake() -> void:

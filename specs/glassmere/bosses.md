@@ -187,6 +187,8 @@ A pale, bark-armoured spider with legs 6 m across. She was the village weaver. S
 
 **[Owner]** asked for a secret boss hidden in the basement of an abandoned stone house. Which of the nine houses changes every run. The clues are in [layout.md](layout.md).
 
+**Status:** a rough, playable version for one player exists. What it does and where it differs from this page: [widow.md](widow.md).
+
 **Room:** the cellar, 26 m across, 8 m high, dark. Two looms, six pillars.
 
 | Ability | When | What it does | How you beat it |
