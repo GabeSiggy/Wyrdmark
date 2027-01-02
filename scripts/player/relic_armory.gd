@@ -7,7 +7,7 @@ const NAMES := [
 	"Amberwake","Antler Crown","Orchard of Hours","The Last Harvest","Still Autumn",
 	"Gravetithe","Cinder Maw","The Black Belfry","Pike of the Pyre","Saint of Ash",
 	"Locksplitter","Briar Corsair","Ashen Mutiny","Scales of Oran","Gloaming Bough","Widow Lantern",
-	"The Last Light"]
+	"The Last Light","Marrow Reaper","Ember Sentence","Sunshard","Tidewing","Twin Regents","Jade Wake","Blood Wake"]
 const LANTHORN := 21
 const Finish := preload("res://scripts/player/captain_finish.gd")
 var binding := WOOD
@@ -30,10 +30,29 @@ const LOOKS := {&"locksplitter":15,&"orans_scales":18,&"nine_knells":2,&"gale_ey
 	&"ashen_mutiny":17,
 	&"gloaming_bough":19,
 	&"widow_lantern":20,
+	&"marrow_reaper":22,
+	&"ember_sentence":23,
+	&"sunshard":24,
+	&"tidewing":25,
+	&"twin_regents":26,
+	&"jade_wake":27,
+	&"blood_wake":28,
 }
 
 
+const MARROW := 22
+const JADE := 27
+const NEW_FAMILIES := [3,0,0,0,1,5,5]
+const NEW_COURTS := [1,2,1,0,1,0,2]
+
+
+static func family_of(index: int) -> int:
+	if index>=MARROW: return NEW_FAMILIES[index-MARROW]
+	return index%5 if index<15 else (5 if index<18 else 4)
+
+
 static func court_of(index: int) -> int:
+	if index>=MARROW: return NEW_COURTS[index-MARROW]
 	if index==LANTHORN: return 3
 	return index%3 if index>=15 else floori(index/5.0)
 
@@ -44,6 +63,8 @@ static func fits(index: int, hero: StringName) -> bool:
 
 
 static func _hero(index: int) -> StringName:
+	if index>=JADE: return &"wreck_captain"
+	if index>=MARROW: return &"barrow_knight"
 	if index>=18: return &"ogham_seer"
 	if index>=15: return &"wreck_captain"
 	return &"stormcaller" if index%5==4 else &"barrow_knight"
@@ -81,7 +102,7 @@ func forge(index: int, offhand := false) -> ArrayMesh:
 	if Finish.selected()!=Finish.Pass.ORIGINAL:
 		var gear := Finish.new(411)
 		gear.design = index
-		gear.family = index%5 if index<15 else (5 if index<18 else 4)
+		gear.family = family_of(index)
 		gear.palette = palette
 		gear.pistol = offhand
 		gear.worn = Finish.selected()==Finish.Pass.WORN
@@ -92,7 +113,11 @@ func forge(index: int, offhand := false) -> ArrayMesh:
 		binding = Color(WOOD,2+Finish.CORD)
 		enamel.a = 2+Finish.ENAMEL
 		edge.a = 2+Finish.HONED
-	if index>=15 and index!=LANTHORN:
+	if index>=JADE:
+		if offhand: _ghost_pistol()
+		else: _wake()
+		return _finish(index)
+	if index>=15 and index<MARROW and index!=LANTHORN:
 		if index>=18:
 			_crook()
 		elif offhand:
@@ -100,7 +125,7 @@ func forge(index: int, offhand := false) -> ArrayMesh:
 		else:
 			_duelist()
 		return _finish(index)
-	var kind := 4 if index==LANTHORN else index%5
+	var kind := family_of(index)
 	var foot: float = [-0.34,-0.34,-0.34,-0.61,-0.68][kind]
 	var neck: float = [0.32,0.95,0.94,1.04,0.56][kind]
 	_wrap(-0.337,0.108,binding)
@@ -119,6 +144,9 @@ func forge(index: int, offhand := false) -> ArrayMesh:
 		s.lathe([Vector2(0.034,0),Vector2(0.044,0.008),Vector2(0.043,0.016),Vector2(0.032,0.021)],Vector3.UP*y,filigree,14)
 	s.ball(Vector3(0.044,0.059,0.044),Vector3.UP*(foot-0.027),filigree,0,1)
 	s.cyl(0.002,0.031,0.105,Vector3.UP*(foot-0.14),edge,7)
+	if index>=MARROW:
+		_legend(index)
+		return _finish(index)
 	match kind:
 		0: _sword()
 		1: _axe()
@@ -575,3 +603,142 @@ func _crook() -> void:
 				s.tube([Vector3.UP*0.87,Vector3(side*0.11,1.06,0)],0.03,0.001,edge)
 	_jewel(center,0.081)
 	_blade([Vector3(0,0.42,0.032),Vector3(0,0.51,0.067),Vector3(0,0.63,0.004)],1,0.025,enamel)
+
+
+# Profile rows describe the centre, height and half-width in metres.
+func _leaf(rows: Array, tint: Color, side := 1.0, depth := .036) -> void:
+	var sections := []
+	for r: Array in rows:
+		sections.append(Vector3(r[0],r[1],r[2]))
+	_blade(sections,side,depth,tint)
+
+
+func _coal(at: Vector3, radius: float, tint: Color) -> void:
+	s.layer = Sculpt.Layer.GLOW
+	s.ball(Vector3.ONE*radius,at,Color(tint,0),0,2)
+	s.layer = Sculpt.Layer.SOLID
+
+
+func _legend(index: int) -> void:
+	match index:
+		MARROW: _marrow()
+		23: _sentence()
+		24: _sunshard()
+		25: _tidewing()
+		26: _regents()
+
+
+func _marrow() -> void:
+	var ivory := Color("d4bd90",2+Sculpt.Stuff.BONE)
+	body = Color("223240",2+Sculpt.Stuff.IRON)
+	fire = Color("ff9b26")
+	_leaf([[0,1,.035],[0,1.21,.126],[.032,1.32,.169],[.053,1.41,.136],[.033,1.54,.114],[-.017,1.69,.09],[-.067,1.77,.073],[-.113,1.84,.052],[-.252,1.985,0]],body,1,.055)
+	_leaf([[0,1.2,.055],[.04,1.33,.115],[.042,1.42,.08],[.018,1.55,.071],[-.035,1.69,.052],[-.072,1.768,.039],[-.11,1.82,.023],[-.205,1.94,0]],ivory,1,.067)
+	for i in 3:
+		var x := -.073-.024*i
+		var y := 1.32+.147*i
+		_leaf([[x+.073,y-.064,.032],[x+.017,y,.092],[x-.08,y+.034,.034],[x-.134,y+.103,0]],ivory,1,.048)
+	# Open jaws bridge the collar and the blade. The eye sits under the brow.
+	_coal(Vector3(0,1.147,0),.072,fire)
+	_coal(Vector3(0,-.64,0),.048,fire)
+	for face: float in [-1,1]:
+		var z := face*.074
+		for side: float in [-1,1]:
+			s.tube([Vector3(0,1,.018*face),Vector3(.082*side,1.088,z*.7),Vector3(.105*side,1.18,z*.78),Vector3(.069*side,1.293,z)],.015,.026,ivory,12)
+			s.tube([Vector3(0,1.022,.022*face),Vector3(.038*side,1.11,z),Vector3(.061*side,1.197,z),Vector3(.02*side,1.245,z)],.009,.014,filigree,9)
+		s.tube([Vector3(-.122,1.38,0),Vector3(-.048,1.343,z),Vector3(.042,1.316,z),Vector3(.113,1.278,z*.82),Vector3(.171,1.225,z*.49),Vector3(.183,1.167,z*.27),Vector3(.152,1.096,0)],.054,.002,ivory,16)
+		s.tube([Vector3(-.079,1.258,z),Vector3(-.028,1.225,z*1.23),Vector3(.09,1.248,z)],.023,.012,ivory,12)
+		s.ball(Vector3(.045,.032,.019),Vector3(.012,1.27,z*1.32),body,0,2)
+		_coal(Vector3(.014,1.27,z*1.54),.009,Color("55ffff"))
+		for i in 4:
+			var p := Vector3(.048+.026*i,1.248-.017*i,z*.78)
+			s.tube([p,p+Vector3(-.014,-.045,0)],.012,.001,ivory,8)
+
+
+func _sentence() -> void:
+	_leaf([[0,.28,.04],[0,.46,.152],[0,.78,.097],[0,1.3,.136],[0,1.57,.01]],enamel)
+	for side: float in [-1,1]:
+		_leaf([[.3,.25,0],[.197,.384,.096],[.146,.55,.07],[.186,.97,.06],[.258,1.35,.105],[.254,1.48,.142],[.226,1.57,.095],[.25,1.76,0]],body,side,.057)
+		_leaf([[.14,1.316,.06],[.09,1.404,.056],[.058,1.61,0]],body,side)
+		for i in 4:
+			var y := .48+i*.219
+			for face: float in [-1,1]:
+				s.tube([Vector3(-.168*side,y,.036*face),Vector3(-.083*side,y+.018,.045*face),Vector3(0,y+.105,.058*face),Vector3(.071*side,y+.186,.045*face),Vector3(.181*side,y+.22,.036*face)],.015,.009,body,8)
+		_jewel(Vector3(0,.394,.041*side),.1)
+
+
+func _sunshard() -> void:
+	edge = filigree
+	fire = Color("ffba31")
+	_leaf([[0,.28,.047],[0,.74,.108],[0,1.25,.128],[0,1.78,0]],enamel,1,.068)
+	for side: float in [-1,1]:
+		for k in 2:
+			var x := .113+k*.105
+			_leaf([[.02,.44,.016],[x,.84,.084],[x+.035,1.09-.14*k,.069],[x+.14,1.52-.25*k,0]],enamel,side)
+			_leaf([[.032,.35,.023],[x+.085,.71,.038],[x+.109,.94,.018],[x+.222,1.26-.19*k,0]],filigree,side)
+		_halo(Vector3(0,.408,.048*side),.125,.014,filigree)
+		_jewel(Vector3(0,.408,.055*side),.095,12)
+		for i in 5:
+			var a := -.84+i*.38
+			var d := Vector3(cos(a)*side,sin(a),0)
+			s.tube([Vector3.UP*.411+d*.108,Vector3.UP*.42+d*.194,Vector3.UP*.441+d*(.32 if i%2==0 else .238)],.027,.001,filigree,10)
+
+
+func _tidewing() -> void:
+	_leaf([[0,.27,.043],[0,.46,.107],[.066,.95,.135],[.093,1.21,.17],[.071,1.4,.105],[-.109,1.74,0]],enamel,1,.055)
+	for i in 3:
+		var y := .407+i*.307
+		_leaf([[-.34,y-.167,0],[-.25,y,.048],[-.101,y+.087,.14],[.005,y+.22,.041],[.052,y+.28,0]],body,1,.033)
+	for face: float in [-1,1]:
+		_jewel(Vector3(0,.386,.052*face),.083)
+		s.tube([Vector3(.052,.4,0),Vector3(.201,.32,.03*face),Vector3(.231,.179,.048*face),Vector3(.305,.128,.082*face),Vector3(.337,.028,.08*face)],.016,.002,Color("9b2632",2+Sculpt.Stuff.CLOTH),8)
+
+
+func _regents() -> void:
+	enamel = Color("193457",2+Sculpt.Stuff.IRON)
+	edge = Color("ffe3a1",2+Sculpt.Stuff.BRONZE)
+	for side: float in [-1,1]:
+		_leaf([[.458,.515,0],[.426,.691,.102],[.328,.858,.167],[.305,.958,.177],[.34,1.066,.142],[.439,1.215,.073],[.462,1.397,0]],filigree,side,.062)
+		_leaf([[0,.846,.045],[.116,.952,.127],[.163,1.034,.058],[.102,1.189,0]],filigree,side)
+		for face: float in [-1,1]:
+			var z := face*.052
+			_halo(Vector3(.246*side,.955,z),.147,.014,filigree)
+			s.tube([Vector3(0,.94,z),Vector3(.132*side,.81,z),Vector3(.23*side,.842,z),Vector3(.29*side,.979,z),Vector3(.221*side,1.099,z),Vector3(.146*side,1.08,z)],.033,.012,edge,12)
+		_jewel(Vector3(0,.947,.062*side),.105)
+	s.cyl(.036,.005,.23,Vector3.UP*1.005,filigree,10)
+
+
+func _wake() -> void:
+	_wrap(-.118,.12,binding)
+	s.ball(Vector3(.04,.052,.04),Vector3.DOWN*.157,filigree,0,2)
+	_leaf([[0,.108,.038],[0,.24,.111],[0,.49,.086],[0,.97,.113],[0,1.19,0]],enamel,1,.034)
+	for side: float in [-1,1]:
+		_leaf([[.181,.069,0],[.106,.18,.063],[.086,.276,.034],[.158,.354,0]],body,side)
+		_jewel(Vector3(0,.193,.04*side),.071)
+		for i in 4:
+			var pos := Vector3(0,.373+i*.163,side*.034)
+			var scroll := []
+			for step in 28:
+				var u := step/27.0
+				var a := u*TAU*1.18+PI*i
+				scroll.append(pos+Vector3(cos(a),sin(a),0)*(.008+.05*u))
+			s.tube(scroll,.002,.008,filigree,7)
+		for sign_x: float in [-1,1]:
+			s.tube([Vector3(.04*sign_x,.25,.029*side),Vector3(.069*sign_x,.37,.021*side),Vector3(.056*sign_x,.56,.025*side),Vector3(.08*sign_x,.951,.019*side),Vector3(0,1.159,0)],.009,.002,filigree,8)
+		s.tube([Vector3(0,-.15,0),Vector3(.035*side,-.226,0),Vector3(.01*side,-.31,.02)],.014,.003,enamel,8)
+
+
+func _ghost_pistol() -> void:
+	_pistol_frame(binding)
+	for side: float in [-1,1]:
+		for i in 3:
+			var p := Vector3(.023*side,.127+(i-1)*.014,-.051)
+			s.tube([p,p+Vector3.FORWARD*.253],.008,.007,IRON,10)
+			s.layer = Sculpt.Layer.GLOW
+			var seam := p+Vector3.RIGHT*.007*side
+			s.tube([seam,seam+Vector3.FORWARD*.247],.003,.003,Color(.21,.73,1,0),8)
+			s.layer = Sculpt.Layer.SOLID
+	s.tube([Vector3(0,-.094,0),Vector3(0,-.063,-.061),Vector3(0,.011,-.099),Vector3(0,.087,-.115)],.012,.009,IRON,12)
+	for i in 4:
+		var p := Vector3(0,-.062+.025*i,-.061-.013*i)
+		s.tube([p,p+Vector3(0,-.012,-.032)],.009,.001,SILVER,8)
