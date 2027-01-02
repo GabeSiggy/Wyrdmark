@@ -23,3 +23,7 @@ Caster and hammer ran before the blade-only replay changes. Holding position wit
 ## Remaining review
 
 Review manual play, close-up plate placement, and whether silence should block weapon swings. Confirm network attribution of damage-over-time effects, particularly Brambles and Thorn Sling, on remote clients. No multiplayer, Windows or full CI signoff. Software-rendered comparison clips are private. Keep draft stacked.
+
+## Bleeding polish • 2027-01-01
+
+The shared heavy and boss renderer now pools blood along the rim. Seven independently timed beads per span swell and stretch before release. The rim recoils and the detached drops accelerate and fade. No damage or duration changes. Godot 4.8 passed health-marks, health-bars and boss-strip. Rendered the status sampler and a private close-up with and without Drenched.

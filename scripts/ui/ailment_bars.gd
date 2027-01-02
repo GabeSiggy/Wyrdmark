@@ -138,16 +138,69 @@ func _thorns(r: Rect2) -> void:
 				draw_colored_polygon(points, Color("090712"))
 
 
+# Horizontal offset, bead radius, stretch and seconds per drop. The offset phases
+# keep adjacent pools from draining together. Only the lower rim gets painted.
+const BEADS := [
+	Vector4(0.10, 3.5, 10, 2.8), Vector4(0.22, 5.0, 17, 2.2),
+	Vector4(0.39, 3.2, 8, 3.1), Vector4(0.54, 5.5, 19, 2.6),
+	Vector4(0.68, 3.7, 12, 2.4), Vector4(0.84, 4.6, 15, 3.3),
+	Vector4(0.91, 2.6, 7, 2.0)
+]
+
+
 func _drips(r: Rect2) -> void:
-	for j in 5:
-		var cycle := fmod(clock*0.85+j*0.39, 1.0)
-		var start := Vector2(r.position.x+r.size.x*(0.17+0.164*j), r.end.y)
-		var end := start+Vector2(0, 4+cycle*cycle*23)
-		var blood := Color("fa253e")
-		blood.a = 1-smoothstep(0.77,1,cycle)
-		draw_line(start, end, blood, 3.5*(1-cycle))
-		draw_circle(end, 3.3, blood)
-		draw_circle(end-Vector2(1,1), 1, blood.lightened(0.5))
+	# Repeat the pattern across a long boss strip without stretching the drops.
+	var spans := clampi(roundi(r.size.x / WIDTH), 1, 6)
+	var width := r.size.x / spans
+	for i in spans:
+		var origin := Vector2(r.position.x + i * width, r.end.y)
+		for j in BEADS.size():
+			var bead: Vector4 = BEADS[j]
+			var t := fposmod(clock / bead.w + j * 0.37 + i * 0.23, 1.0)
+			var at := origin + Vector2.RIGHT * width * bead.x
+			var swell := smoothstep(0.0, 0.6, t)
+			var pull := smoothstep(0.32, 0.81, t)
+			var pinch := smoothstep(0.65, 0.80, t)
+			var radius := bead.y * (0.50 + 0.50 * swell)
+			var depth := 2.0 + swell * 2.0 + pull * (bead.z - 4.0)
+			var neck := radius * lerpf(0.9, 0.10, pinch)
+			if t >= 0.8:
+				# The meniscus snaps back while the separated bead accelerates.
+				var fall := (t - 0.8) * 5.0
+				var recoil := smoothstep(0.0, 0.48, fall)
+				var tail := lerpf(bead.z - radius, 2.0, recoil)
+				_stream(at, bead.y, tail, lerpf(radius * 0.10, radius * 0.45, recoil), radius * 0.5)
+				_drop(at + Vector2.DOWN * tail, radius * 0.5, recoil)
+				var center := at + Vector2.DOWN * (bead.z + (26.0 - bead.z) * fall * fall)
+				_drop(center, radius, 1.0 - smoothstep(0.54, 1.0, fall))
+			else:
+				_stream(at, bead.y, depth, neck, radius)
+				_drop(at + Vector2.DOWN * depth, radius, 1.0)
+
+
+func _stream(at: Vector2, width: float, depth: float, neck: float, radius: float) -> void:
+	# A broad pool feeds a taper that flares back out at the hanging bead.
+	var outline := PackedVector2Array()
+	var shades := PackedColorArray()
+	for side in [-1.0, 1.0]:
+		for k in 11:
+			var u := float(k if side < 0 else 10-k) / 10.0
+			var lip := width * 2.65 * pow(1.0-u, 4.0)
+			var half_width := neck + lip + (radius-neck) * smoothstep(0.56, 1.0, u)
+			outline.append(at + Vector2(side * half_width, u * depth))
+			var color := Color("f33138") if side < 0 else Color("72041a")
+			shades.append(Color("9a091b").lerp(color, smoothstep(0, 0.35, u)))
+	draw_polyline(outline, Color("400814"), 1.6, true)
+	draw_polygon(outline, shades)
+
+
+func _drop(center: Vector2, radius: float, opacity: float) -> void:
+	var red := Color("b40720")
+	red.a = opacity
+	draw_circle(center, radius, red, true, -1, true)
+	draw_arc(center, radius, 0.0, PI, 12, Color(0.30,0.01,0.06,opacity), 1.4, true)
+	draw_circle(center - Vector2(0.22,0.03) * radius, radius*0.73, Color(0.94,0.06,0.12,opacity), true, -1, true)
+	draw_arc(center, radius*0.62, 2.8, 3.95, 6, Color(1.0,0.68,0.59,0.9*opacity), 1.25, true)
 
 
 func _arch(r: Rect2) -> void:
