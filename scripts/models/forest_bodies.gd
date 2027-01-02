@@ -218,8 +218,7 @@ static func _hound(parts: Array) -> void:
 static func _person(parts: Array, robe: Color, skin: Color, odd: StringName) -> void:
 	var s := _soft(21)
 	var stone := odd == &""
-	if odd == &"burnt":
-		s.stuff = Sculpt.Stuff.BARK
+	s.stuff = Sculpt.Stuff.BARK if odd == &"burnt" else Sculpt.Stuff.STONE if stone else s.stuff
 	# A skirt with folds: tubes of cloth round a cone, longer on one side, so the hem is ragged.
 	s.lathe([Vector2(0.27, 0.16), Vector2(0.25, 0.45), Vector2(0.19, 0.9), Vector2(0.17, 1.0)], Vector3(0, -0.98, 0), robe.darkened(0.25), 14)
 	for i in 15:
@@ -229,8 +228,7 @@ static func _person(parts: Array, robe: Color, skin: Color, odd: StringName) -> 
 		s.tube([out * 0.17 + Vector3(0, 0.02, 0), out * 0.23 + Vector3(0, -0.45, 0), out * s.rng.randf_range(0.3, 0.37) + Vector3(0, hem, 0.05)], 0.055, 0.05, s.vary(robe, 0.16), 6)
 	_part(parts, &"hips", &"", Vector3(0, 0.98, 0), s)
 	s = _soft(22)
-	if odd == &"burnt":
-		s.stuff = Sculpt.Stuff.BARK
+	s.stuff = Sculpt.Stuff.BARK if odd == &"burnt" else Sculpt.Stuff.STONE if stone else s.stuff
 	s.pen = Transform3D(Basis.from_scale(Vector3(1.15, 1.0, 0.8)), Vector3.ZERO)
 	s.lathe([Vector2(0.17, 0), Vector2(0.16, 0.16), Vector2(0.21, 0.36), Vector2(0.2, 0.46), Vector2(0.09, 0.55), Vector2(0.075, 0.6)], Vector3.ZERO, robe, 14)
 	s.pen = Transform3D.IDENTITY
@@ -263,7 +261,6 @@ static func _person(parts: Array, robe: Color, skin: Color, odd: StringName) -> 
 	if odd == &"burnt":
 		_eyes(s, Vector3(0.04, 0.122, -0.108), 0.011, Color(4.0, 1.5, 0.3))
 	elif stone:
-		s.stuff = Sculpt.Stuff.CLOTH
 		s.ball(Vector3(0.125, 0.135, 0.13), Vector3(0, 0.135, 0.035), robe.darkened(0.1), 0.05, 2)
 		s.tube([Vector3(0, 0.24, 0.1), Vector3(0, 0.05, 0.17), Vector3(0, -0.12, 0.12)], 0.1, 0.1, robe.darkened(0.1), 9)
 	else:
@@ -274,13 +271,11 @@ static func _person(parts: Array, robe: Color, skin: Color, odd: StringName) -> 
 	for id: String in ["l", "r"]:
 		var side := 1.0 if id == "r" else -1.0
 		s = _soft(24)
-		if odd == &"burnt":
-			s.stuff = Sculpt.Stuff.BARK
+		s.stuff = Sculpt.Stuff.BARK if odd == &"burnt" else Sculpt.Stuff.STONE if stone else s.stuff
 		s.tube([Vector3.ZERO, Vector3(side * 0.05, -0.16, 0.01), Vector3(side * 0.03, -0.31, 0)], 0.075, 0.058, robe, 9)
 		_part(parts, StringName("arm_" + id), &"torso", Vector3(side * 0.21, 0.42, 0), s, Vector3(12, 0, side * 6))
 		s = _soft(25)
-		if odd == &"burnt":
-			s.stuff = Sculpt.Stuff.BARK
+		s.stuff = Sculpt.Stuff.BARK if odd == &"burnt" else Sculpt.Stuff.STONE if stone else s.stuff
 		s.tube([Vector3.ZERO, Vector3(0, -0.15, -0.02), Vector3(0, -0.24, -0.03)], 0.06, 0.065 if stone else 0.04, robe, 9)
 		s.stuff = Sculpt.Stuff.STONE if stone else s.stuff
 		s.ball(Vector3(0.032, 0.045, 0.02), Vector3(0, -0.29, -0.03), skin, 0.0, 1)

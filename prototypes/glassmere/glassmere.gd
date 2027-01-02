@@ -234,7 +234,7 @@ func _ground_color(x: float, z: float) -> Color:
 	# the damp, and bare earth further up. Steep places turn to rock by themselves.
 	var drift := Scenery.blotch(x, z, 7.0)
 	var patch := Scenery.blotch(x + 40.0, z - 17.0, 2.6)
-	var leaf := LEAF_TINTS[0].lerp(LEAF_TINTS[2], drift).darkened(0.35)
+	var leaf := LEAF_TINTS[0].lerp(LEAF_TINTS[2], drift).lerp(Color("4a3a2a"), 0.55).darkened(0.25)
 	var soil := Color("3d2f22").lerp(Color("54402c"), patch)
 	var moss := Color("3c4a22").lerp(Color("525c2b"), patch)
 	var damp := clampf((1.5 - ground_at(x, z)) / 7.0, 0.0, 1.0)

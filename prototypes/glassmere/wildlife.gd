@@ -88,6 +88,8 @@ func _is_apart(at: Vector3, species: StringName) -> bool:
 
 func _home(species: StringName) -> Vector3:
 	var way: Dictionary = w.ways[rng.randi() % w.ways.size()]
+	if way.kind == "jetty":
+		return Vector3.INF
 	var pts: Array = way.points
 	var k := rng.randi_range(1, pts.size() - 2)
 	var mid := Vector3(pts[k][0], pts[k][2], pts[k][1])
