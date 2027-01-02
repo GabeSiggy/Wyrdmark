@@ -100,6 +100,10 @@ func _start_play() -> void:
 	_old_bosses()
 	_sea.visible = false
 	_packs()
+	if not "--quay-baseline" in OS.get_cmdline_user_args() and not "--quiet-quay" in OS.get_cmdline_user_args():
+		var shift := preload("res://scripts/scenery/quay_shift.gd").new()
+		shift.name = "QuayShift"
+		add_child(shift)
 	player = Player.new()
 	player.name = "Player"
 	player.rescue_below = -80.0
