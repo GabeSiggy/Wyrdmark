@@ -39,6 +39,8 @@ static func from_data(d: EnemyData, is_trash: bool = false) -> Enemy:
 
 static func _for_brain(brain: StringName) -> Enemy:
 	match brain:
+		&"street_specialist":
+			return load("res://prototypes/street_watch/specialist.gd").new()
 		&"bog":
 			return BogEnemy.new()
 		&"changeling":

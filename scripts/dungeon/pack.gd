@@ -102,11 +102,18 @@ func _ready() -> void:
 		if "--storm-heavies" in args:
 			ids.append(&"drowned_huscarl")
 			ids.append(&"drowned_huscarl")
+			if "--street-specialists" in args:
+				ids.append(&"ebbwalker_harpooner")
+				ids.append(&"rotbelly")
+				ids.append(&"bellringer")
 		line_axis = Vector3(-0.39, 0, 0.92).normalized()
 	var n := ids.size()
 	for i in n:
 		var d := load("res://data/enemies/%s.tres" % ids[i]) as EnemyData
 		assert(d != null, "Missing enemy " + str(ids[i]))
+		if trial and i == 12:
+			d = d.duplicate()
+			d.brain = &"street_specialist"
 		var e := Enemy.from_data(d, true)
 		e.pack = self
 		var in_line := mini(n, LINE_LENGTH) if i < LINE_LENGTH else n - LINE_LENGTH
@@ -118,6 +125,9 @@ func _ready() -> void:
 			offset = line_axis * ((i % 5 - 2) * 1.38) + Vector3(0.92, 0, 0.39) * (1.65 if i < 5 else -0.3)
 		if trial and i >= 10:
 			offset = line_axis * (-2.3 if i == 10 else 2.3) - Vector3(0.92, 0, 0.39) * 2.15
+		if trial and i >= 12:
+			var flank := [-3.8, 0.0, 3.8]
+			offset = line_axis * float(flank[i-12]) + Vector3(0.92, 0, 0.39) * (3.3 if i == 13 else -1.6)
 		add_child(e)
 		e.global_position = global_position + offset
 		e.spawn_position = e.global_position
@@ -315,3 +325,20 @@ func skip() -> void:
 	if not is_cleared:
 		is_cleared = true
 		cleared.emit(self)
+
+
+## The same pack owns the new enemies, including aggro, leash and clear accounting.
+func answer_bell(caller: Enemy) -> void:
+	var share := caller.max_health / caller.data.max_health
+	for side in [-1, 1]:
+		var unit := Enemy.from_data(preload("res://data/enemies/ebbwalker_raider.tres"), true)
+		unit.max_health = unit.data.max_health * share
+		unit.pack = self
+		add_child(unit)
+		unit.global_position = global_position + line_axis * side * 1.2
+		unit.spawn_position = unit.global_position
+		unit.aggroed.connect(_on_member_aggro)
+		unit.died.connect(_on_member_died)
+		_members.append(unit)
+		unit.engage()
+		Fx.spray(self, unit.center(), Color("83dddd"), 14)

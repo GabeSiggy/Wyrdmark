@@ -1,4 +1,6 @@
 # Start here: taking over Wyrdmark
+[Ring Street specialist trial](active/street-specialists.md)
+
 
 [Two Bell-Wardens and health bar effects](active/storm-heavy.md) • #192 on #191.
 
