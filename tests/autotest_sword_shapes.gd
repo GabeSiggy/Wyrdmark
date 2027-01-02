@@ -1,8 +1,9 @@
 extends "res://tests/autotest_action.gd"
 ## Inspect the actual equipped models. Use --clay for the original silhouette comparison.
-var axe := "--hollow-king" in OS.get_cmdline_user_args()
-var key := "hollow_king" if axe else "sunshard" if "--sun" in OS.get_cmdline_user_args() else "ember_sentence"
-var clay_review := "--clay" in OS.get_cmdline_user_args()
+var due := "--gravekeepers-due" in OS.get_cmdline_user_args()
+var axe := due or "--hollow-king" in OS.get_cmdline_user_args()
+var key := "gravekeepers_due" if due else "hollow_king" if axe else "sunshard" if "--sun" in OS.get_cmdline_user_args() else "ember_sentence"
+var clay_review := due or "--clay" in OS.get_cmdline_user_args()
 var folder := ("res://.godot/sword_shapes/" if clay_review else "res://.godot/sword_finish/")+key+"/"
 var movie := "--movie" in OS.get_cmdline_user_args()
 var target := "--target" in OS.get_cmdline_user_args()
@@ -44,10 +45,13 @@ func run() -> void:
 	print(key," bounds ",bounds," grip ",p.eye_weapon.heavy)
 	if axe:
 		check(p.eye_weapon.heavy=="axe","axe rig")
-		check(bounds.size.y>1.9 and bounds.size.y<2.1 and bounds.size.x>.85,"axe scale")
+		check(bounds.size.y>1.9 and bounds.size.y<2.1 and bounds.size.x>(.72 if due else .85),"axe scale")
 		if clay_review:
 			# Preview only. Use the existing axe combat data and upright Knight pose.
 			p.eye_weapon.knight.guard_axis = Vector3(.32,.76,-.63).normalized()
+			if due:
+				item.rotate_y(PI-.36)
+				p.eye_weapon.knight.guard_axis = Vector3(.32,.86,-.49).normalized()
 			var model := p.model as ClassModel
 			model.sword_guard = ClassModel.SwordGuard.new()
 			model.skeleton.add_child(model.sword_guard)
