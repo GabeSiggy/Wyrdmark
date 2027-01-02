@@ -48,7 +48,7 @@ func _shell(s: Sculpt, line: Array[Vector2], color: Color, inward: bool, top: bo
 		for i in AROUND:
 			var a0 := TAU * i / AROUND
 			var a1 := TAU * (i + 1) / AROUND
-			if line[k].y < 5.0 and _in_door((a0 + a1) * 0.5, line[k].x, DOOR):
+			if line[k].y < 5.0 and (_in_door(a0, line[k].x, DOOR + 0.9) or _in_door(a1, line[k].x, DOOR + 0.9)):
 				continue
 			var p: Array[Vector3] = []
 			var n: Array[Vector3] = []
@@ -75,8 +75,8 @@ func _doorways(s: Sculpt) -> void:
 		for z in range(28, 45, 2):
 			for side: float in [-1.0, 1.0]:
 				s.stuff = Sculpt.Stuff.STONE
-				s.box(Vector3(0.9, 7.6, 1.95), Vector3(side * 3.6, 0.8, z), s.vary(WispmireScenery.STONE, 0.1), Vector3(0, s.rng.randf_range(-3, 3), side * 3.0))
-			s.box(Vector3(8.0, 0.9, 2.1), Vector3(0, 4.9, z), s.vary(WispmireScenery.STONE, 0.1), Vector3(0, s.rng.randf_range(-2, 2), 0))
+				s.box(Vector3(2.9, 7.6, 1.95), Vector3(side * 4.6, 0.8, z), s.vary(WispmireScenery.STONE, 0.1), Vector3(0, s.rng.randf_range(-3, 3), side * 3.0))
+			s.box(Vector3(12.0, 0.9, 2.1), Vector3(0, 4.9, z), s.vary(WispmireScenery.STONE, 0.1), Vector3(0, s.rng.randf_range(-2, 2), 0))
 		Props.standing_stone(s, Vector3(-4.6, -3, 46), 11.0, 2.2, WispmireScenery.STONE, "ogham", WispmireScenery.FAE)
 		Props.standing_stone(s, Vector3(4.6, -3, 46), 10.0, 2.2, WispmireScenery.STONE, "ogham", WispmireScenery.FAE)
 		s.box(Vector3(12, 1.5, 2.2), Vector3(0, 6.6, 45.6), WispmireScenery.STONE, Vector3(0, 0, 2))

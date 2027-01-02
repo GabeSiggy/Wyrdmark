@@ -214,7 +214,8 @@ func _climb() -> void:
 	var steps := 0
 	while a < PI * 0.5 + TAU * MarshDressing.TURNS and steps < 4000:
 		steps += 1
-		var goal := c + Vector3(cos(a), 0, sin(a)) * r - p.global_position
+		var lean := Basis(Vector3.BACK, deg_to_rad(-MarshDressing.LEAN))
+		var goal := c + lean * Vector3(cos(a) * r, p.global_position.y - c.y, sin(a) * r) - p.global_position
 		goal.y = 0
 		if goal.length() < 0.5:
 			a += 0.1

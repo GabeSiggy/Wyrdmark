@@ -22,7 +22,7 @@ static func put(parent: Node, at: Vector3, which: int) -> MareStone:
 	m._shown = Node3D.new()
 	m.add_child(m._shown)
 	var s := Sculpt.new(40 + which)
-	Props.standing_stone(s, Vector3(0, -0.5, 0), 4.2 + (which % 3) * 0.5, 1.6, WispmireScenery.STONE, "ogham", WispmireScenery.TRUE_WISP, which * 47.0, Vector2(which % 5 - 2, 2 - which % 4))
+	Props.standing_stone(s, Vector3(0, -0.5, 0), 4.2 + (which % 3) * 0.5, 1.6, WispmireScenery.STONE.lerp(WispmireScenery.MOSS, 0.4).darkened(0.3), "ogham", WispmireScenery.TRUE_WISP, which * 47.0, Vector2(which % 5 - 2, 2 - which % 4))
 	s.commit(m._shown, 0.3)
 	parent.add_child(m)
 	m.global_position = at

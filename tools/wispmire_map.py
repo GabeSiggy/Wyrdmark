@@ -104,7 +104,7 @@ def grow(edge):
             i = cell(px, pz)
             if not (0 <= i[0] < SIDE and 0 <= i[1] < SIDE) or edge[i] > -2 or math.hypot(px, pz) < 73:
                 continue
-            if any(math.hypot(px - v[1], pz - v[2]) < v[4] + 5 for v in PLACES.values()):
+            if any(math.hypot(px - v[1], pz - v[2]) < v[4] + (13 if v[0] == "The Hags" else 5) for v in PLACES.values()):
                 continue
             if abs(a[i]) < 0.28 and gaps[i] > -0.75:
                 found.append([round(float(px), 1), round(float(pz), 1), round(float(rng.uniform(1.9, 2.9)), 1)])

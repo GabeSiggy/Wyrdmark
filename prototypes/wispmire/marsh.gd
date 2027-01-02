@@ -28,6 +28,8 @@ const PACKS := {
 	"elk": [&"thornknight", &"hollow_courtier"], "weir": [&"drowned_rower", &"blackpike"],
 }
 const EXTRAS: Array[StringName] = [&"peat_thrall", &"wisp_swarm", &"peat_thrall", &"bog_keener"]
+## Water inside a boss's room: [room, middle, size]. The boss's rules and the ground both follow it.
+const POOLS: Array[Array] = [["ring", Vector2(-15, 0), Vector2(9, 15)], ["king", Vector2(-3, 2), Vector2(25, 21)]]
 ## Every third thing that hides has a pale light over it, to draw you in.
 const LURE_EVERY := 3
 
@@ -140,8 +142,18 @@ func _shape_ground(shore: Array) -> void:
 		var r := float(places[id].radius)
 		for i in count:
 			var d := _cell(i).distance_to(Vector2(places[id].x, places[id].z)) - r
-			if d < 5.0:
-				heights[i] = lerpf(float(places[id].y), heights[i], smoothstep(0.0, 5.0, d))
+			# The village's piles stand in the water, so its edge drops off sooner.
+			var slope := 2.4 if id == "crannog" else 5.0
+			if d < slope:
+				heights[i] = lerpf(float(places[id].y), heights[i], smoothstep(0.0, slope, d))
+	for pool in POOLS:
+		var middle := Vector2(spot(pool[0]).x, spot(pool[0]).z) + Vector2(pool[1].x, pool[1].y)
+		for i in count:
+			# Round at the corners, so it reads as a pool and not as a bath.
+			var q := (_cell(i) - middle) / Vector2(pool[2].x, pool[2].y) * 2.0
+			var far := pow(pow(absf(q.x), 3.0) + pow(absf(q.y), 3.0), 1.0 / 3.0)
+			if far < 1.25:
+				heights[i] = lerpf(BED, heights[i], smoothstep(0.8, 1.15, far))
 	for i in count:
 		var at := _cell(i)
 		if at.length() < 66.0:
@@ -334,7 +346,8 @@ static func ring_stone(i: int) -> Vector3:
 func _place_bosses() -> void:
 	var ring := spot("ring")
 	_tag(BogRules.Ground.STONE, ring + Vector3(9, 0, 0), Vector2(18, 34))
-	_tag(BogRules.Ground.POOL, ring + Vector3(-15, 0, 0), Vector2(8, 13))
+	for pool in POOLS:
+		_tag(BogRules.Ground.POOL, spot(pool[0]) + Vector3(pool[1].x, 0, pool[1].y), pool[2] - Vector2.ONE)
 	var lanthorn := Lanthorn.new()
 	for i: int in [0, 2, 4, 6]:
 		lanthorn.lamps.append(_clear(ring + ring_stone(i)))
@@ -343,7 +356,6 @@ func _place_bosses() -> void:
 	bosses["ring"] = lanthorn
 
 	var king := spot("king")
-	_tag(BogRules.Ground.POOL, king + Vector3(-3, 0, 2), Vector2(24, 20))
 	_tag(BogRules.Ground.STONE, king + Vector3(16, 0, 0), Vector2(11, 30))
 	_clear(king + Vector3(18, 0, -10))
 	_clear(king + Vector3(18, 0, 10))

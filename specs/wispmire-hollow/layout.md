@@ -102,6 +102,23 @@ You stand in water nearly everywhere, so you and your enemies are Soaked and Gro
 
 Numbers: `prototypes/wispmire/marsh_numbers.tres`, and the Ambush part of `mudjaw.tres`, `blackpike.tres` and `bog_riser.tres` in `data/enemies/`. OM1, OM4, OM5 and OM9 are checked each time the map is drawn (`python3 tools/wispmire_map.py`). The game checks the rest: `bash tests/check.sh marsh`.
 
+## Walked through in five sections
+
+Owner, 2027-01-02: look at the dungeon in sections, find two things wrong in each, fix them. Done from eye height in every place. The fixes are all [Guess].
+
+| Section | What was wrong | What it is now |
+| --- | --- | --- |
+| South-west: ferry, Lanthorn | The landing was a bare lawn that told you nothing | Left-behind boats, one bitten in half, bones and a drag mark up from the water |
+| | Lanthorn's pool pulled you in but could not be seen, and his four safe stones looked like the others | The pool is real water, those stones carry a lantern, and his wisps sit in wattle pens |
+| North-west: king, offerings, names | The King's Pool was a dark patch on a field | A dug pool with bog oak posts, torcs, skulls and stacks of cut peat |
+| | The Offering Stones and the Names had nothing to look at | A heap of gifts with hands reaching for it, grave mounds with candles, one grave open |
+| Middle: tower, Fairy Ring, Crannog | The Leaning Tower stood straight | It leans five degrees, stair and all, with two lit posts at its foot |
+| | The fairy tree glowed like a lamp, and the village on posts stood on dry mud | Dusky blossom, and a floor of planks over the water |
+| South-east: Hags, Lines, Ford, Weir | You could walk through the big peat islands | They are solid, and no tangle grows into them |
+| | Shrouds looked like folded paper, and the Ford and the Weir were empty water | Torn wet cloth, a crossing with a washing stone and red water, woven fences and a rack of eels |
+| North-east: Gallop, Elk, hill | The hill's green shell stuck through the passage walls | Thicker walls, a wider cut |
+| | Standing stones and the elk's bones were glaring white, and the Gallop was empty | Dark mossy stone, peat-brown bone with spears in it, and lost carts round the edge |
+
 ## What is rough or missing
 
 - The Washer is not built. A stolen light waits in her room. Take it and it counts as that boss beaten.
