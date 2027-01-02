@@ -3,7 +3,7 @@ extends "res://tests/autotest_action.gd"
 var due := "--gravekeepers-due" in OS.get_cmdline_user_args()
 var axe := due or "--hollow-king" in OS.get_cmdline_user_args()
 var key := "gravekeepers_due" if due else "hollow_king" if axe else "sunshard" if "--sun" in OS.get_cmdline_user_args() else "ember_sentence"
-var clay_review := due or "--clay" in OS.get_cmdline_user_args()
+var clay_review := "--clay" in OS.get_cmdline_user_args()
 var folder := ("res://.godot/sword_shapes/" if clay_review else "res://.godot/sword_finish/")+key+"/"
 var movie := "--movie" in OS.get_cmdline_user_args()
 var target := "--target" in OS.get_cmdline_user_args()
@@ -72,7 +72,10 @@ func run() -> void:
 		check(count>0 and count<75000 and mesh.get_surface_count()==1,"single surface under budget")
 		check(item.mesh.get_aabb()==bounds and item.mesh.surface_get_material(0)!=mesh.surface_get_material(0),"same shape with independent charge")
 		check(item.mesh.surface_get_material(0) is ShaderMaterial,"baked surface")
-	if axe and not clay_review:
+	if due and not clay_review:
+		check(p.eye_weapon.wake.grave and p.eye_weapon.wake.edge.mesh is PrismMesh,"bone splinter trail")
+		check(p.eye_weapon.effects.tint.g>p.eye_weapon.effects.tint.b,"grave light")
+	elif axe and not clay_review:
 		check(p.eye_weapon.wake.soul and p.eye_weapon.wake.breath.is_inside_tree(),"soul fire on the equipped axe")
 		check(p.eye_weapon.effects.tint.b>p.eye_weapon.effects.tint.r,"cold trail")
 	if target: folder+="target/"

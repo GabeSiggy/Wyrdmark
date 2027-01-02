@@ -4,7 +4,7 @@ Start every new weapon with this page. Use the same scale checks, surface qualit
 
 ## Visual benchmark
 
-[Hollow King](../../docs/handover/active/hollow-king.md) is the director-approved finish. [Gravekeeper's Due](../../docs/handover/active/gravekeepers-due.md) is a shape review only. Approval of a look does not authorize a merge.
+[Hollow King](../../docs/handover/active/hollow-king.md) is the director-approved finish. [Gravekeeper's Due](../../docs/handover/active/gravekeepers-due.md) has an approved shape and a [material review](../../docs/handover/active/gravekeepers-finish.md). Approval of a look does not authorize a merge.
 
 ![Hollow King beside Senan](../../specs/first-person-view/hollow-king/hollow_king-finished-eye.jpg)
 ![In hand and close up](../../specs/first-person-view/hollow-king/hollow_king-finished-poses.jpg)
@@ -37,7 +37,7 @@ Use a fresh output path each time. The tool stages files outside the game. It ne
 | ember_sentence | sword_studies.py → sword_forge.py | Open, damaged double blade, 43,672 triangles |
 | sunshard | sword_studies.py → sword_forge.py | Equal flares, dragon eyes on right, 41,905 triangles |
 | marrow | marrow_clay.py → marrow_forge.py → marrow_budget.py | Reaper uses a different origin and scale. Reduce the fresh bake once to 72,000 using the bundled Windows meshoptimizer.dll. The older 84,210 version fails the budget. |
-| gravekeepers_due | gravekeepers_due.py | Clay only, use the review fixture |
+| gravekeepers_due | gravekeepers_due.py → due_forge.py | 36,798 triangles. Bone mask drives the fingers, loose mask drives straps |
 
 ## Adding a recipe
 

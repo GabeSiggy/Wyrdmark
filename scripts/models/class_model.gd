@@ -202,7 +202,7 @@ func build(p_class: StringName, look: Dictionary) -> ClassModel:
 	# Before the springs, so that hair and beard feel the head turn.
 	head_look = HeadLook.new()
 	skeleton.add_child(head_look)
-	if relic_index in [RelicKit.LOOKS[&"sunshard"],RelicKit.LOOKS[&"ember_sentence"]] or RelicKit.is_king(relic_index):
+	if relic_index in [RelicKit.LOOKS[&"sunshard"],RelicKit.LOOKS[&"ember_sentence"]] or RelicKit.study_axe(relic_index):
 		sword_guard = SwordGuard.new()
 		skeleton.add_child(sword_guard)
 	if officer:
@@ -229,9 +229,9 @@ func _mount_relic(bone: String, offhand: bool) -> void:
 	part.mesh = RelicKit.new().forge(relic_index,offhand)
 	if relic_index==RelicKit.MARROW:
 		part.rotate_x(.48)
-	elif RelicKit.is_king(relic_index):
+	elif RelicKit.study_axe(relic_index):
 		part.rotate_y(PI)
-	if (relic_index in [RelicKit.MARROW,RelicKit.EMBER,RelicKit.SUN] or RelicKit.is_king(relic_index)) and DisplayServer.get_name()!="headless":
+	if (relic_index in [RelicKit.MARROW,RelicKit.EMBER,RelicKit.SUN] or RelicKit.study_axe(relic_index)) and DisplayServer.get_name()!="headless":
 		marrow_wake = MarrowWake.new()
 		marrow_wake.world_mount = true
 		RelicKit.configure_wake(marrow_wake,relic_index)

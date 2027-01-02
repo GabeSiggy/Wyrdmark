@@ -9,6 +9,7 @@ import cv2
 N=4096
 src,dst=map(Path,sys.argv[-2:])
 dst.mkdir(parents=True,exist_ok=True)
+due=src.name=='gravekeepers_due'
 king=src.name=='hollow_king'
 sun=src.name=='sunshard'
 sword=sun or src.name=='ember_sentence'
@@ -88,6 +89,10 @@ for start in range(0,N,128):
         bevel=clamp(1-abs(y)/2.45)**.78*clamp((abs(z)-17)/8)
         polish=np.exp(-((x+21)/6)**2)+np.exp(-(x/6)**2)
         colors=np.array([[34,37,45],[172,149,117],[5,14,25],[63,34,21],[215,150,65],[72,64,58],[92,41,17]],dtype='f')
+    if due:
+        bevel=clamp(1-abs(y)/2.25)**.56
+        polish=np.exp(-((x+21)/6)**2)+np.exp(-(x/6)**2)
+        colors=np.array([[53,56,57],[188,163,122],[9,32,16],[118,23,19],[159,110,57],[70,65,57],[138,25,20]],dtype='f')
     albedo=colors[g].copy()
     albedo*= ( (.5+.54*a)*(.68+.35*cloud+.21*mottled+.075*grit) )[:,None]
     albedo[g==1]+=((wear*35-(1-a)*52-crack*89-pore*47)[g==1,None])
@@ -126,9 +131,35 @@ for start in range(0,N,128):
         fissure=crack*bone*clamp(1-abs(x-108)/14)*clamp(-y/9)
         soul=core*(.71+.26*mottled)+.68*fissure
         em[sl][mask]=np.stack((soul,core*(x>102),g==6),axis=1).clip(0,1)*255
+    if due:
+        iron=g==0
+        scale=iron*clamp((mottled-.46)*5)*clamp(1-bevel*2)
+        albedo+=scale[:,None]*np.array([11,4,-3])
+        pits=iron*clamp((grain-.61)*7)*clamp((cloud-.33)*4)
+        albedo*=1-.48*pits[:,None]
+        albedo*=1-.31*clamp((.71-a)*2)[:,None]
+        rough+=.18*pits+.08*scale
+        # Hairline splits run from points of pressure, branching through the iron.
+        split=np.zeros_like(x)
+        for x0,z0,x1,z1,w in [(86,6,76,-24,.42),(93,7,101,-11,.56),
+                               (98,-29,106,-13,.46),(106,-13,144,8,.55),
+                               (116,-7,121,9,.28),(126,-2,138,-17,.33),
+                               (115,11,106,-13,.36),(93,-28,67,-36,.29),
+                               (80,-12,94,-19,.28),(101,-11,112,-18,.39)]:
+            dx,dz=x1-x0,z1-z0
+            u=((x-x0)*dx+(z-z0)*dz)/(dx*dx+dz*dz)
+            d=((x-x0)*dz-(z-z0)*dx)/np.hypot(dx,dz)
+            d+=1.75*(cloud-.5)+.46*(mottled-.5)+.1*(grain-.5)
+            edge=clamp(1-abs(d)/(w*clamp(1-u*.65)+.04))
+            split=np.maximum(split,edge*clamp(u*13)*clamp((1-u)*9))
+        glow=split*iron*clamp(1-bevel*3)+crack*.18*(g==1)
+        albedo*=1-.64*split[:,None]*iron[:,None]
+        em[sl][mask]=np.stack((glow,(g==1)*(x>81),g==6),axis=1).clip(0,1)*255
     base[sl][mask]=albedo.clip(5,245)
     orm[sl][mask]=np.stack((a,rough.clip(.16,.95),metal),axis=1)*255
     height[sl][mask]=(.13*grain+.08*grit+(g==1)*(-.59*crack-.31*pore)+(g==0)*(.19*stroke-.38*scratch)+leather*(.28*folds+.15*grain))
+    if due:
+        height[sl][mask]-=pits*.7+glow*.58
 # Nearest-island padding keeps the texture filter away from empty UV space.
 dist,labels=cv2.distanceTransformWithLabels((~used).astype('uint8'),cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL)
 pad=(~used)&(dist<14)
@@ -151,7 +182,9 @@ for key,img in [('albedo',base),('normal',normal),('orm',orm),('heat',em)]:
 for k,v in enumerate(['occlusion','roughness','metallic']):
     Image.fromarray(orm[:,:,k]).save(src/(v+'_4096.png'))
 s=em[:,:,0:1].astype('f')/255
-if king:
+if due:
+    Image.fromarray((s*np.array([65,255,133])).astype('uint8')).save(src/'emissive_4096.png')
+elif king:
     Image.fromarray((s*np.array([35,147,255])).astype('uint8')).save(src/'emissive_4096.png')
 else:
     Image.fromarray((s*np.where(em[:,:,1:2]>100,[255,221,114] if sword else [55,196,213],[255,145,19] if sun else [255,89,13])).astype('uint8')).save(src/'emissive_4096.png')

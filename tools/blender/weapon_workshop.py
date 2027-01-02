@@ -16,7 +16,7 @@ RECIPES = {
     "ember_sentence": ("sword_studies", "sword_forge", "ember_sentence.glb"),
     "sunshard": ("sword_studies", "sword_forge", "sunshard.glb"),
     "hollow_king": ("hollow_king", "king_forge", "blade.glb"),
-    "gravekeepers_due": ("gravekeepers_due", None, None),
+    "gravekeepers_due": ("gravekeepers_due", "due_forge", "blade.glb"),
 }
 
 
