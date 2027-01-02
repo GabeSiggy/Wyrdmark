@@ -36,6 +36,9 @@ var places: Dictionary = {}
 var tangles: Array = []
 ## Where something hides: [what, x, z].
 var lurkers: Array = []
+## Enemies you can see: groups that stand about, and bands that wade from place to place (OM9).
+var groups: Array = []
+var patrols: Array = []
 var heights := PackedFloat32Array()
 ## How far each grid point is outside the swamp. Below 0 you can wade there.
 var edge := PackedFloat32Array()
@@ -64,6 +67,8 @@ func _ready() -> void:
 	places = map.places
 	tangles = map.tangles
 	lurkers = map.lurkers
+	groups = map.groups
+	patrols = map.patrols
 	places["court"] = {"name": "The Court Under the Hill", "x": 0, "z": 0, "y": COURT_FLOOR, "radius": float(map.court), "kind": "court"}
 	Game.use_scaling(load("res://data/dungeons/wispmire/dungeon.tres"))
 	_shape_ground(map.shore)
@@ -376,6 +381,17 @@ func _place_packs() -> void:
 		var core: Array[StringName] = []
 		core.assign(PACKS[id])
 		packs.append(Pack.place(self, places[id].name, spot(id) + Vector3(0, 0.3, 0), core, EXTRAS, Vector3.RIGHT, 2.6))
+	for g: Dictionary in groups:
+		var who: Array[StringName] = []
+		who.assign(g.who)
+		packs.append(Pack.place(self, "Wanderers", Vector3(g.x, ground_at(g.x, g.z) + 0.2, g.z), who, EXTRAS, Vector3.RIGHT, 2.4))
+	for band: Dictionary in patrols:
+		var who: Array[StringName] = []
+		who.assign(band.who)
+		var way: Array[Vector3] = []
+		for p: Array in band.way:
+			way.append(Vector3(p[0], BED + 0.25, p[1]))
+		packs.append(Pack.place_patrol(self, band.name, way, who))
 	for l: Array in lurkers:
 		hidden.append(Pack.place(self, "Something under the water", Vector3(l[1], ground_at(l[1], l[2]) + 0.1, l[2]), [StringName(l[0])] as Array[StringName]))
 	# One patrol wades round the hill.

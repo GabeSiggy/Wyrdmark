@@ -39,6 +39,7 @@ func run() -> void:
 	_ways(map)
 	await _climb()
 	await _wade()
+	await _wanderers()
 	await _hunters()
 
 	# OM6: lamps.
@@ -129,6 +130,39 @@ func _wade() -> void:
 	var there := Vector2(p.global_position.x - m.spot("reeds").x, p.global_position.z - m.spot("reeds").z).length()
 	_ok(there < 2.0 and deepest > 0.25 and deepest < 0.8, "OM1 you can wade from the ferry to the reeds, %.2f m deep at most" % deepest)
 	await _wait(0.1)
+
+
+## OM9: there are enemies you can see, they stand in reachable water, and the bands keep wading.
+func _wanderers() -> void:
+	var p := m.player
+	var map := WalkMap.of(m)
+	var lost := 0
+	var bands: Array[Pack] = []
+	for pack in m.packs:
+		if pack.patrol_points.size() > 1:
+			bands.append(pack)
+		for e in pack.members():
+			var way := map.path(m.stand("landing"), e.global_position)
+			if way.is_empty() or Vector2(way[-1].x - e.global_position.x, way[-1].z - e.global_position.z).length() > 2.0:
+				lost += 1
+				print("  FAIL %s of %s stands inside something at %s" % [e.display_name, pack.pack_name, e.global_position])
+	_ok(lost == 0, "OM9 %d groups and %d bands, all in water you can reach" % [m.packs.size() - bands.size(), bands.size()])
+	p.global_position = m.stand("landing") + Vector3(0, 0.3, 0)
+	var before := bands.map(func(b: Pack) -> Vector3: return b.global_position)
+	await _wait(3.0)
+	var moved := 0
+	for i in bands.size():
+		moved += int(bands[i].global_position.distance_to(before[i]) > 2.0)
+	_ok(moved == bands.size(), "OM9 every band is on its way")
+	var group := m.packs.filter(func(b: Pack) -> bool: return b.pack_name == "Wanderers")[0] as Pack
+	p.global_position = group.global_position + Vector3(0, 0.3, 8)
+	await _wait(1.5)
+	_ok(group.is_engaged() and group.members()[0].visible, "OM9 a group you can see comes for you")
+	p.health = p.max_health
+	p.global_position = m.stand("landing") + Vector3(0, 0.3, 0)
+	for pack in m.packs:
+		if pack.is_engaged():
+			pack.reset_pack()
 
 
 ## AM1 to AM6, once for each kind of thing that hides.

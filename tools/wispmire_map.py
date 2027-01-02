@@ -5,7 +5,7 @@
 
 There are no paths: WATERS below is one shallow sheet you can wade anywhere, and tangles of roots and
 trees stand in it as walls. The script grows the tangles, cuts gaps where they would close a place off,
-checks OM1 to OM5, and stops with an error if one fails. It writes layout/wispmire.json, which the
+checks OM1 to OM5 and OM9, and stops with an error if one fails. It writes layout/wispmire.json, which the
 rough level is built from, and the map. Metres; x is east, z is south. The queen's hill is at 0, 0.
 """
 import json
@@ -55,6 +55,21 @@ WATERS = [
     (-34, 138, 38), (-76, 120, 34), (4, 172, 26), (34, 108, 32), (-62, 60, 32), (0, 0, 78), (18, 76, 30), (-66, -20, 24),
 ]
 LURKERS = [("mudjaw", 15), ("blackpike", 12), ("bog_riser", 11)]
+# Who stands about in the open: the first side that fits decides, then its groups take turns.
+GROUPS = [
+    ("the hill's court", lambda x, z: math.hypot(x, z) < 130, [["hollow_courtier", "thornknight"], ["hollow_courtier", "changeling", "hollow_courtier"], ["thornknight", "will_o_wisp"]]),
+    ("the drowned side", lambda x, z: x > -80, [["drowned_rower", "drowned_rower"], ["bog_keener", "drowned_rower", "peat_thrall"], ["bog_keener", "peat_thrall"]]),
+    ("the king's side", lambda x, z: z < 125, [["turf_cutter", "peat_thrall"], ["peat_thrall", "peat_thrall", "bog_keener"], ["turf_cutter", "bog_keener"]]),
+    ("the wisps' side", lambda x, z: True, [["peat_thrall", "will_o_wisp"], ["wisp_swarm", "peat_thrall", "wisp_swarm"], ["peat_thrall", "peat_thrall"]]),
+]
+STANDING = 20
+# Small bands that wade from one place to another and back.
+PATROLS = [
+    ("The Lamp-Takers", ["reeds", "herons", "hags"], ["peat_thrall", "will_o_wisp", "peat_thrall"]),
+    ("The Peat King's Men", ["offer", "tower"], ["turf_cutter", "peat_thrall"]),
+    ("The Washer's Women", ["lines", "weir", "crannog"], ["bog_keener", "bog_keener"]),
+    ("The Hollow Hunt", ["tower", "west", "elk"], ["thornknight", "hollow_courtier"]),
+]
 rng = np.random.default_rng(41)
 zz, xx = np.mgrid[0:SIDE, 0:SIDE] * CELL
 xx, zz = xx + LEFT, zz + TOP
@@ -161,7 +176,57 @@ def hide(edge, tangles):
     return found
 
 
-def check(edge, tangles, lurkers):
+def clear_of_quiet(x, z, room, rest):
+    return all(math.hypot(x - v[1], z - v[2]) > v[4] + (room if v[5] in ("quiet", "start", "village") else max(rest, 15) if v[5] == "boss" else rest) for v in PLACES.values())
+
+
+def stand(edge, tangles, lurkers):
+    """Groups that stand in the open, for you to see as shapes in the fog."""
+    dice = np.random.default_rng(77)
+    ok = free(edge, tangles, 3.0)
+    found = []
+    for _ in range(40000):
+        if len(found) == STANDING:
+            break
+        x, z = dice.uniform(LEFT, LEFT + SIDE * CELL), dice.uniform(TOP, TOP + SIDE * CELL)
+        i = cell(x, z)
+        if not (0 <= i[0] < SIDE and 0 <= i[1] < SIDE) or not ok[i] or edge[i] > -4 or math.hypot(x, z) < 82:
+            continue
+        if not clear_of_quiet(x, z, 17, 11) or any(math.hypot(x - f[1], z - f[2]) < 11 for f in lurkers) or any(math.hypot(x - f["x"], z - f["z"]) < 27 for f in found):
+            continue
+        name, _, kinds = next(g for g in GROUPS if g[1](x, z))
+        found.append({"x": round(x, 1), "z": round(z, 1), "who": kinds[sum(f["side"] == name for f in found) % len(kinds)], "side": name})
+    return found
+
+
+def wander(edge, tangles):
+    """The bands' ways: round the walls of roots, there and back, past the edge of each place and not through it."""
+    spots = {k: (v[1], v[2]) for k, v in PLACES.items()} | {k: (v[1], v[2]) for k, v in DOORS.items()}
+    price = np.where(free(edge, tangles, 1.6), 1.0, np.where(free(edge, tangles), 4.0, np.inf))
+    for v in PLACES.values():
+        price = np.where(away(v[1], v[2]) < v[4] + (17 if v[5] in ("quiet", "start", "village", "boss") else 6), price * 30, price)
+    found = []
+    for name, stops, who in PATROLS:
+        way = []
+        for a, b in zip(stops, stops[1:]):
+            _, back = _dear(price, spots[b])
+            i, leg = np.ravel_multi_index(cell(*spots[a]), (SIDE, SIDE)), []
+            while i >= 0:
+                z, x = np.unravel_index(i, (SIDE, SIDE))
+                leg.append([round(float(x * CELL + LEFT), 1), round(float(z * CELL + TOP), 1)])
+                i = back[i]
+            way += leg
+        # Not inside a place, nor in a boss's room.
+        way = [p for p in way if clear_of_quiet(p[0], p[1], 17, 3)]
+        gaps = [i for i in range(1, len(way)) if math.dist(way[i - 1], way[i]) > 2.2]
+        ends = [0] + gaps + [len(way)]
+        way = max((way[a:b] for a, b in zip(ends, ends[1:])), key=len)
+        way = way[::3]
+        found.append({"name": name, "who": who, "way": way + way[-2:0:-1], "long": round(len(way) * 3 * CELL)})
+    return found
+
+
+def check(edge, tangles, lurkers, groups, patrols):
     wrong = []
     spots = {k: (v[1], v[2]) for k, v in PLACES.items()} | {k: (v[1], v[2]) for k, v in DOORS.items()}
     ok = free(edge, tangles)
@@ -180,8 +245,8 @@ def check(edge, tangles, lurkers):
     for b in BOSSES:
         _, x, z, _, r, _ = PLACES[b]
         rim = ok & (away(x, z) > r + 1) & (away(x, z) < r + 4)
-        groups, n = parts(rim, np.ones((3, 3)))
-        ways = [g for g in range(1, n + 1) if np.isfinite(paths(ok & (away(x, z) > r), spots["landing"])[0][np.flatnonzero(groups.ravel() == g)]).any()]
+        gaps, n = parts(rim, np.ones((3, 3)))
+        ways = [g for g in range(1, n + 1) if np.isfinite(paths(ok & (away(x, z) > r), spots["landing"])[0][np.flatnonzero(gaps.ravel() == g)]).any()]
         turn = np.degrees(np.arctan2(zz - z, xx - x))[rim]
         covered = len(set((turn // 20).astype(int)))
         if covered < 6:
@@ -197,6 +262,16 @@ def check(edge, tangles, lurkers):
     # OM5: enough hunters, and none beside a quiet place.
     if len(lurkers) < sum(n for _, n in LURKERS):
         wrong.append(f"OM5 only {len(lurkers)} hunters fit")
+    # OM9: regular enemies everywhere, but none beside a quiet place.
+    if len(groups) < STANDING:
+        wrong.append(f"OM9 only {len(groups)} groups fit")
+    ok3 = free(edge, tangles)
+    for p in patrols:
+        if p["long"] < 60:
+            wrong.append(f"OM9 {p['name']} only walk {p['long']} m")
+        if not all(ok3[cell(*q)] and clear_of_quiet(q[0], q[1], 16, 2) for q in p["way"]):
+            wrong.append(f"OM9 {p['name']} walk through something")
+    print("  groups:", {n: sum(g["side"] == n for g in groups) for n, _, _ in GROUPS}, " bands:", {p["name"]: p["long"] for p in patrols})
     area = float((edge < 0).sum() * CELL * CELL)
     print(f"{len(PLACES)} places, {area / 10000:.1f} hectares of water, {len(tangles)} tangles, {len(lurkers)} hunters, a lamp within {worst:.0f} m")
     print("  from the ferry:", {k: round(float(far[at[k]])) for k in list(BOSSES) + ["south", "west"]})
@@ -207,7 +282,7 @@ def font(size, bold=True):
     return ImageFont.truetype(f"/usr/share/fonts/truetype/dejavu/DejaVuSerif{'-Bold' if bold else ''}.ttf", size)
 
 
-def draw(edge, tangles, lurkers):
+def draw(edge, tangles, lurkers, groups, patrols):
     S = 4.0
     top, W, H = 140, int(SIDE * CELL * S), int(SIDE * CELL * S) + 140 + 70
     big = lambda a: np.asarray(Image.fromarray(a.astype("float32")).resize((W, int(SIDE * CELL * S)), Image.BICUBIC))
@@ -237,6 +312,12 @@ def draw(edge, tangles, lurkers):
             disc(x + dice.uniform(-1.2, 1.2), z + dice.uniform(-1.2, 1.2), r * 0.75, fill=tuple(int(c) for c in np.array([66, 78, 42]) * dice.uniform(0.6, 1.1)))
     for _, x, z in lurkers:
         disc(x, z, 2.0, outline=(226, 92, 70), width=3)
+    for p in patrols:
+        for a, b in zip(p["way"][::2], p["way"][1::2]):
+            d.line([*P(*a), *P(*b)], fill=(236, 190, 96), width=4)
+    for g in groups:
+        for k in range(len(g["who"])):
+            disc(g["x"] + (k - (len(g["who"]) - 1) / 2) * 3.2, g["z"], 1.5, fill=(236, 190, 96), outline=(20, 14, 8), width=2)
     ink = (10, 15, 14)
 
     def text(x, z, words, size, colour):
@@ -261,10 +342,10 @@ def draw(edge, tangles, lurkers):
     d.line([x, 58, x + 50 * S, 58], fill=(240, 230, 210), width=6)
     d.text((x - 20, 72), "50 m      north is up", font=font(22, False), fill=(240, 230, 210))
     x = 40
-    for colour, words in [((44, 78, 73), "shallow water"), ((60, 72, 40), "roots and trees"), ((150, 58, 40), "boss"), ((116, 146, 84), "quiet place"), ((226, 92, 70), "something hides here")]:
+    for colour, words in [((44, 78, 73), "shallow water"), ((60, 72, 40), "roots and trees"), ((150, 58, 40), "boss"), ((116, 146, 84), "quiet place"), ((226, 92, 70), "something hides here"), ((236, 190, 96), "enemies you can see, and where bands walk")]:
         d.rectangle([x, H - 48, x + 28, H - 22], fill=colour)
         d.text((x + 38, H - 48), words, font=font(22, False), fill=(214, 216, 196))
-        x += 76 + d.textlength(words, font=font(22, False))
+        x += 62 + d.textlength(words, font=font(22, False))
     im.save(OUT / "map.jpg", quality=88)
     print("  wrote map.jpg", im.size)
 
@@ -273,14 +354,15 @@ if __name__ == "__main__":
     edge = shore()
     tangles = open_up(edge, grow(edge))
     lurkers = hide(edge, tangles)
-    wrong = check(edge, tangles, lurkers)
-    draw(edge, tangles, lurkers)
+    groups, patrols = stand(edge, tangles, lurkers), wander(edge, tangles)
+    wrong = check(edge, tangles, lurkers, groups, patrols)
+    draw(edge, tangles, lurkers, groups, patrols)
     places = {p: {"name": v[0], "x": v[1], "z": v[2], "y": v[3], "radius": v[4], "kind": v[5]} for p, v in PLACES.items()}
     places |= {p: {"name": v[0], "x": v[1], "z": v[2], "y": 0.0, "radius": 7, "kind": "door"} for p, v in DOORS.items()}
     json.dump({
         "about": "Made by tools/wispmire_map.py. Metres: x east, z south, y up. shore: one number for each point of a grid, in decimetres, below 0 is water.",
-        "court": COURT, "left": LEFT, "top": TOP, "side": SIDE, "cell": CELL, "places": places, "tangles": tangles, "lurkers": lurkers,
+        "court": COURT, "left": LEFT, "top": TOP, "side": SIDE, "cell": CELL, "places": places, "tangles": tangles, "lurkers": lurkers, "groups": groups, "patrols": patrols,
         "shore": np.clip(np.round(edge * 10), -300, 300).astype(int).ravel().tolist(),
     }, open(OUT / "wispmire.json", "w"), separators=(",", ":"))
-    print("\n".join(wrong) or "ALL GOOD: OM1 to OM5")
+    print("\n".join(wrong) or "ALL GOOD: OM1 to OM5 and OM9")
     sys.exit(bool(wrong))

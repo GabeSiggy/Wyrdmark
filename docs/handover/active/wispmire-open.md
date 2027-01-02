@@ -1,8 +1,8 @@
 # Handoff: Wispmire, the swamp
 
 - **Status:** REVIEW
-- **Updated:** 2027-01-02 20:08 UTC
-- **Topic and spec / requirements:** [layout](../../../specs/wispmire-hollow/layout.md) (OM1 to OM8, AM1 to AM6), [new bosses](../../../specs/wispmire-hollow/bosses.md), [Dorcha](../../../specs/wispmire-hollow/dorcha.md) (DM1 to DM12)
+- **Updated:** 2027-01-02 20:35 UTC
+- **Topic and spec / requirements:** [layout](../../../specs/wispmire-hollow/layout.md) (OM1 to OM9, AM1 to AM6), [new bosses](../../../specs/wispmire-hollow/bosses.md), [Dorcha](../../../specs/wispmire-hollow/dorcha.md) (DM1 to DM12)
 - **Branch:** `claude/project-thread-vre76h`
 - **Base / dependencies:** `main` at 56ab11e. Nothing else.
 - **PR:** the draft that links this file
@@ -12,15 +12,16 @@
 ## Owner brief and decisions
 
 - Requested outcome: bring the marsh dungeon to the level of the Salt Court and Glassmere.
-- Confirmed choices: no copy of another dungeon's layout. One shallow swamp with trees, roots, marsh plants and fog that blocks far vision. Hidden alligators and fish that you don't see until they attack. Jump scares.
+- Confirmed choices: no copy of another dungeon's layout. One shallow swamp with trees, roots, marsh plants and fog that blocks far vision. Hidden alligators and fish that you don't see until they attack. Jump scares. Regular enemies as well (2027-01-02, they like the approach).
 - [Guess]: the map itself, the lamps, the queen's vows, every number.
-- Open questions: do the scares scare, are 38 too many, and does Dorcha's ride feel good. That she was built first was Claude's choice.
+- Open questions: do the scares scare, are there too many enemies, and does Dorcha's ride feel good. That she was built first was Claude's choice.
 
 ## Completed and verified
 
 - A swamp you can wade anywhere, 16 places, 472 tangles of roots and 600 trees, drawn from one file: `tools/wispmire_map.py` writes `specs/wispmire-hollow/layout/wispmire.json`, `prototypes/wispmire/marsh.gd` builds the land from it.
 - Old Lanthorn, Fiachra and Síofra run in their new rooms with their own scripts unchanged.
 - Hunters that hide under the water: `scripts/enemies/ambusher.gd`, with `mudjaw`, `blackpike` and `bog_riser` in `data/enemies/`.
+- 27 ordinary groups and five wandering bands.
 - Dorcha, the Black Mare, as a rough fight for one player: `Fight Dorcha.cmd`.
 - To try it: `Walk the Marsh.cmd`, or the line in layout.md.
 - Pictures again: the same scene with `--out=FOLDER`, and `--view=hill` for one. It needs a window.

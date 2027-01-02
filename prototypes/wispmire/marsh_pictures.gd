@@ -12,6 +12,7 @@ const VIEWS := {
 	"mudjaw": ["@mudjaw", Vector3(0.6, 0.85, -4.4), Vector3(0, 0.25, 0), 19.0, []],
 	"blackpike": ["@blackpike", Vector3(1.6, 0.9, -3.0), Vector3(0, 0.7, 0), 19.0, []],
 	"riser": ["@bog_riser", Vector3(0.5, 0.95, -2.5), Vector3(0, 1.1, 0), 19.0, []],
+	"wanderers": ["#", Vector3(1.5, 1.05, 9.5), Vector3(0, 1.1, 0), 19.0, []],
 	"shrouds": ["lines", Vector3(-11, 1.9, 8), Vector3(2, 1.6, 0), 19.0, ["lines"]],
 	"king": ["king", Vector3(-20, 2.2, 14), Vector3(8, 2.0, -4), 30.0, ["king"]],
 	"names": ["names", Vector3(13, 2.0, 11), Vector3(0, 1.8, 0), 19.0, ["names"]],
@@ -58,6 +59,8 @@ func run(out: String) -> void:
 				beast._show(true)
 				if beast.model is SwampBeastModel:
 					beast.model.position.y = 0.55 if v[0] == "@blackpike" else 0.04
+			elif v[0] == "#":
+				at = (m.packs.filter(func(p: Pack) -> bool: return p.pack_name == "Wanderers" and p.core.size() == 3)[0] as Pack).global_position
 			else:
 				at = m.spot(v[0])
 				at.y = maxf(at.y, Marsh.WATER)
