@@ -47,7 +47,7 @@ func _ready() -> void:
 			m.head_look.active = true
 			m.watching = target
 			m._face.timer = .99
-			camera.position = m.skeleton.to_global(m.skeleton.get_bone_global_pose(m.skeleton.find_bone("head")).origin)+(Vector3(0,-.12,1.39) if captain else Vector3(0,0,1.02))
+			camera.position = m.skeleton.to_global(m.skeleton.get_bone_global_pose(m.skeleton.find_bone("head")).origin)+(Vector3(0,.01,1.55) if captain else Vector3(0,0,1.02))
 			for frame in 150:
 				target.position = m.position+Vector3(2.9 if frame>=30 and frame<105 else -.6,.33,3.)
 				await get_tree().process_frame

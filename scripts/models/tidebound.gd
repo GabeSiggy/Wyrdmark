@@ -92,33 +92,85 @@ func _shell(at: Vector3, normal: Vector3, r: float) -> void:
 	s.cyl(r*0.43, r*0.35, r*0.07, Vector3.UP*r*1.37, SHADE, 7)
 	s.pen = old
 
+const FELT := Color(.082,.078,.092,2+Sculpt.Stuff.CLOTH)
+const BINDING := Color(.145,.114,.098,2+Sculpt.Stuff.CLOTH)
+
 func _captain() -> void:
-	# Fold the brim into three raised points around a weathered crown.
-	s.ball(Vector3(0.154,0.11,0.167), Vector3(0,0.139,0), IRON)
+	# Retain the old socket name for existing outfits and party previews.
+	s.lathe([Vector2(.154,.072),Vector2(.148,.122),Vector2(.142,.169),
+		Vector2(.137,.19),Vector2(.129,.202),Vector2(.112,.206),
+		Vector2(.083,.2),Vector2(.044,.192)],Vector3.ZERO,FELT,28)
+	s.cyl(.155,.151,.042,Vector3.UP*.083,SHADE,48)
+	for h: float in [.086,.122]:
+		_ring(Vector3.UP*h,.164-.11*h,.0024,BINDING,Vector3.UP)
 	var edge := []
-	var last := Vector3.ZERO
-	var inner := Vector3.ZERO
-	for i in 49:
-		var a := TAU * i / 48
+	var previous := []
+	for i in 65:
+		var a := TAU*i/64.
 		var ray := Vector3(sin(a),0,-cos(a))
-		var tip := 0.5 + 0.5*cos(3*a)
-		var brim := ray * (0.21 + 0.148*tip) + Vector3.UP*(0.244 - 0.116*tip)
-		var base := ray * 0.105 + Vector3.UP*0.072
-		if i > 0:
-			s.quad(inner,last,brim,base,IRON)
-			s.quad(base,brim,last,inner,IRON)
-		edge.append(brim)
-		last = brim
-		inner = base
-	s.tube(edge,.008,.008,BRASS,8)
-	for i in 3:
-		s.cyl(.154,.155,.018,Vector3.UP*(.119+.016*i),WINE,28)
-	for i in 11:
-		var a := i*.17
-		s.tube([Vector3(-.12,.156,.03),Vector3(-.198,.22+.024*sin(a),.084),Vector3(-.234-.054*cos(a),.277+.059*sin(a),.155+.011*i)],.009,.001,WINE if i%3 else BRASS,6)
-	for i in 9:
-		var x := -.142+.018*i
-		_shell(Vector3(x,.15+.009*sin(i*2.4),-.168+.046*absf(x/.15)),Vector3(.16*sin(i),.29,-1),s.rng.randf_range(.007,.017))
+		var curl := pow(maxf(0.,-sin(a-.22)),3.)
+		var row := []
+		for j in 9:
+			var t := j/8.
+			var r := .115+.17*t-.086*curl*pow(t,4.)
+			var rise := .084-.032*t+.014*sin(a+PI)*t+.124*curl*t*t*t
+			var point := Vector3(ray.x*r,rise,ray.z*r*.9)
+			row.append(point)
+			if i>0 and j>0:
+				s.quad(previous[j-1],previous[j],point,row[j-1],FELT)
+				s.quad(row[j-1],point,previous[j],previous[j-1],FELT)
+		edge.append(row.back())
+		previous = row
+	s.tube(edge,.004,.004,BINDING,6)
+	# A brass death's head over crossed blades, pinned through the ribbon.
+	var pin := Vector3(0,.132,-.154)
+	for side: float in [-1,1]:
+		s.tube([pin+Vector3(-.033*side,-.029,.003),pin,pin+Vector3(.026*side,.022,0),pin+Vector3(.03*side,.034,.001)],.0035,.0006,GOLD,6)
+		s.tube([pin+Vector3(-.028*side,-.012,0),pin+Vector3(-.016*side,-.026,0)],.002,.002,BRASS)
+	s.ball(Vector3(.019,.018,.009),pin,GOLD)
+	s.cyl(.011,.013,.013,pin+Vector3(0,-.021,-.001),BRASS,9)
+	for side: float in [-1,1]:
+		s.ball(Vector3(.0055,.005,.002),pin+Vector3(side*.008,-.002,-.008),SHADE)
+	s.ball(Vector3(.0025,.003,.002),pin+Vector3(0,-.009,-.008),SHADE)
+	_plume()
+
+func _quill(t: float) -> Vector3:
+	return Vector3(-.139-.087*t+.102*t*t*t,.089+.299*t,-.071+.126*t*t)
+
+func _plume() -> void:
+	var shaft := []
+	for i in 25:
+		shaft.append(_quill(i/24.))
+	s.tube(shaft,.0035,.0008,WINE)
+	# Overlap curved barbs and break their outline in small, irregular groups.
+	for side: float in [-1,1]:
+		for i in 65:
+			var t := .035+i*.0145
+			var width := pow(sin(PI*t),.74)*(.056+.01*side)
+			width *= s.rng.randf_range(.88,1.08) if i%13!=3 else .62
+			var sweep := minf(.99-t,.115+.065*cos(PI*t))
+			var tint := Color(s.rng.randf_range(.43,.79),.017,.049,2+Sculpt.Stuff.CLOTH)
+			var last := Vector3.ZERO
+			var lower := Vector3.ZERO
+			for j in 4:
+				var u := j/3.
+				var p := _quill(t+sweep*u)+Vector3(side*width*u,.022*u*u,.044*u*u+side*.015*u-.012*sin(PI*u))
+				var q := p+Vector3(0,.013*(1.-u)+.0016,0)
+				if j>0:
+					s.quad(last,p,q,lower,tint)
+					s.quad(lower,q,p,last,tint)
+				last = p
+				lower = q
+	# A second, swept layer keeps the vane legible edge-on.
+	for i in 36:
+		var t := .09+i*.021
+		var tip := _quill(t+.123)+Vector3(-.018,.015,.059)*sin(t*PI)
+		var base := _quill(t)
+		var middle := base.lerp(tip,.5)+Vector3(-.007,.01,0)
+		var width := Vector3(0,.008,-.004)
+		s.quad(base,middle,tip,middle+width,WINE)
+		s.quad(middle+width,tip,middle,base,WINE)
+	s.ball(Vector3(.01,.015,.012),_quill(.046),BRASS)
 
 func _guard(side: float) -> void:
 	# Overlapping spaulders. The rim rolls back under the plate instead of

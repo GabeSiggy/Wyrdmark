@@ -65,3 +65,7 @@ Supersedes the mask in earlier captures. [Daylight and Great Sluice](../../../sp
 ## Tricorn and full beard
 
 [Captain front and profile](../../../specs/first-person-view/captain-beard.jpg). Default tricorn now treats beard 0 as the full beard. Other headwear and explicit beard styles keep their selection. A private skin binding widens and lengthens the hanging hair on the Captain only. Reviewed daylight angles and Great Sluice turn with hall_portraits.tscn -- --motion --captain at 60 fps. Dark hair loses definition in this hall. Cosmetics, heroes-knight, tidebound and coop-tidebound passed. Check other collars during combat.
+
+## Half-curled felt hat
+
+[Front and profile](../../../specs/first-person-view/captain-plume.jpg). The Captain's default now has a wide felt brim rolled up at the plume, a brass skull pin and a scarlet feather. Kept the SaltTricorn node name for compatibility. The plume moves with the hat and has no independent simulation. Reviewed body_armor.tscn -- --captain and hall_portraits.tscn -- --motion --captain. The brim shadows the eyes on turns in the hall. Cosmetics, heroes-knight, tidebound and coop-tidebound passed.

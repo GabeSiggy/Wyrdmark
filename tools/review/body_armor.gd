@@ -49,9 +49,10 @@ func _ready() -> void:
 		get_viewport().get_texture().get_image().save_png("res://.godot/body-%d.png"%view)
 	if "--captain" in OS.get_cmdline_user_args():
 		var captain := models[1]
-		captain.visible = true
-		camera.position = captain.skeleton.to_global(captain.skeleton.get_bone_global_pose(captain.skeleton.find_bone("head")).origin)+Vector3(0,0,1.01)
-		for angle in [0,55,140]:
+		for model in models:
+			model.visible = model==captain
+		camera.position = captain.skeleton.to_global(captain.skeleton.get_bone_global_pose(captain.skeleton.find_bone("head")).origin)+Vector3(0,.014,1.46)
+		for angle in [0,-42,55,140]:
 			captain.rotation_degrees.y = 180+angle
 			for n in 5:
 				await get_tree().process_frame
