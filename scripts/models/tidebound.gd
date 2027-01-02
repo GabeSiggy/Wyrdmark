@@ -15,7 +15,8 @@ func dress(rig: Skeleton3D, captain: bool, look: Dictionary) -> void:
 		var hat := _fit(rig, "head", "SaltTricorn" if captain else "OracleMask", _captain if captain else _mask)
 		if captain:
 			hat.position = Vector3(0,.052,-.031)
-			hat.scale = Vector3(.82,.83,.86)
+			# Offset part of the head enlargement so the brim still clears the eyes.
+			hat.scale = Vector3(.75,.76,.79)
 			var feather := MeshInstance3D.new()
 			feather.name = "ScarletPlume"
 			if not cache.has("ScarletPlume"):

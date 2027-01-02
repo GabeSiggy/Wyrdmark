@@ -15,6 +15,7 @@ var lean := Vector2.ZERO
 var velocity := Vector2.ZERO
 var draft := Vector2.ZERO
 var down := false
+const HEAD_SCALE := 1.20
 
 func equip(rig: Skeleton3D, relic: int, effects: WeaponFx) -> void:
 	plume = rig.find_child("ScarletPlume",true,false)
@@ -71,7 +72,13 @@ func shoot() -> void:
 
 func _process_modification_with_delta(delta: float) -> void:
 	var rig := get_skeleton()
-	if delta<=0.0 or not rig: return
+	if not rig: return
+	# Scale the whole head chain together. The modifier runs after the gaze
+	# animation and before the beard springs, including on paused portraits.
+	var head := rig.find_bone("head")
+	rig.set_bone_pose_scale(head,rig.get_bone_pose_scale(head)*HEAD_SCALE)
+	rig.set_bone_pose_position(head,rig.get_bone_pose_position(head)+Vector3.UP*.014)
+	if delta<=0.0: return
 	if plume:
 		var dt := minf(delta,.04)
 		velocity += ((draft-lean)*110.-velocity*14.)*dt
