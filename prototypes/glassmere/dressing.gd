@@ -477,8 +477,8 @@ func _orchard(s: Sculpt, p: Vector3) -> void:
 			s.tube([foot + Vector3(side, 0, 0), foot + Vector3(side, 3.6, 1.1)], 0.045, 0.04, WOOD, 5)
 		for r in 9:
 			s.tube([foot + Vector3(-0.25, 0.4 * r + 0.2, 0.12 * r), foot + Vector3(0.25, 0.4 * r + 0.2, 0.12 * r)], 0.03, 0.03, WOOD, 4)
-	_picker(s, p + Vector3(-10, 0, 6), 210.0)
-	_picker(s, p + Vector3(11, 0, -5), 60.0)
+	_picker(s, p + Vector3(-6.5, 0, 4.5), 210.0)
+	_picker(s, p + Vector3(7, 0, -4), 60.0)
 	_boss(4, p, p + Vector3(-3, 0, 10), 1.6)
 	Scenery.lamp(w, p + Vector3(0, 6, 4), AMBER, 3.0, 20.0, 0.0)
 

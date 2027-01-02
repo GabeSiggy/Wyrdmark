@@ -27,6 +27,7 @@ It builds on ChatGPT's practice fights (#122), the Widow (#118), the overlook (#
 | --- | --- | --- |
 | `python tools/glassmere_map.py` | PASS | GM1 to GM5 on the plan |
 | Rough version with `--check`, no window | PASS | The game's path finder reaches every place and walks all 52 ways from both ends |
+| The film, checked as still pictures from start to end | PASS | 5,623 frames, no wall or trunk in the way; the camera turns at most 110 degrees a second |
 | Walking it by hand, frame rate | NOT RUN | No graphics card in the cloud. Pictures were drawn by the processor |
 | The boss designs | NOT RUN | Nothing is built |
 

@@ -220,6 +220,8 @@ func _smooth(list: Array[Vector3], reach: int) -> Array[Vector3]:
 
 func run(out: String) -> void:
 	plan()
+	_mind_the_arch()
+	_steady()
 	var list: Array = []
 	for f in frames:
 		var at: Vector3 = f.at
@@ -260,8 +262,23 @@ func run(out: String) -> void:
 	var began := 0
 	var leaves: MultiMesh = null
 	var open_sky := 1.0
-	for i in range(from, mini(to, frames.size()), every):
+	# --spans=402-431,631-665 films only those frames again. --since= says where that film had begun,
+	# so the leaves hang where they did.
+	var todo: Array = range(from, mini(to, frames.size()), every)
+	if w._arg("spans") != "":
+		todo = []
+		for span in w._arg("spans").split(","):
+			todo.append_array(range(int(span.get_slice("-", 0)), int(span.get_slice("-", 1)) + 1))
+	var before := -99
+	for i: int in todo:
 		var f := frames[i]
+		var jump: bool = drawn == 0 or f.cut or i != before + every
+		before = i
+		if w._arg("since") != "":
+			var cuts := 1
+			for k in range(int(w._arg("since")) + 1, i + 1):
+				cuts += 1 if frames[k].cut else 0
+			falling.set("clock", (i - int(w._arg("since")) + cuts * 2 - (2 if jump else 0)) / FPS)
 		camera.position = f.at
 		camera.look_at(f.look)
 		# She stops time: every leaf, spark and drop holds still, and the colour drains.
@@ -269,12 +286,12 @@ func run(out: String) -> void:
 		Engine.time_scale = 0.0001 if still else 1.0
 		# No leaves fall inside a cave.
 		leaves = falling.get("multimesh")
-		open_sky = move_toward(open_sky, 0.0 if _in_cave(f.at) else 1.0, 1.0 if drawn == 0 else every / 24.0)
+		open_sky = move_toward(open_sky, 0.0 if _in_cave(f.at) else 1.0, 1.0 if jump else every / 24.0)
 		leaves.visible_instance_count = int(leaves.instance_count * open_sky)
 		falling.visible = f.id != "widow" and f.id != "title"
 		if drawn == 0 or f.cut or not still:
 			falling.position = (f.at as Vector3) - Vector3.UP * 2.0
-		if f.cut or drawn == 0:
+		if jump:
 			for k in 2:
 				await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
@@ -300,3 +317,55 @@ func _in_cave(at: Vector3) -> bool:
 		if Vector2(at.x - w.places[id].x, at.z - w.places[id].z).length() < float(w.places[id].radius):
 			return w.places[id].kind == "cave"
 	return found
+
+
+## The arc round the Arch brushes one of its trunks. Lean away from both without changing the timing.
+func _mind_the_arch() -> void:
+	var gate: Vector3 = w.spot("gate")
+	for f in frames:
+		if f.id != "gate" and f.id != "":
+			continue
+		for side: float in [-6.6, 6.6]:
+			var trunk := gate + Basis(Vector3.UP, -0.57) * Vector3(side, 0, 0)
+			var off := Vector2(f.at.x - trunk.x, f.at.z - trunk.z)
+			if off.length() < 6.0:
+				var step := off.normalized() * (6.0 - off.length()) * 0.55
+				f.at += Vector3(step.x, 0, step.y)
+				f.look += Vector3(step.x, 0, step.y)
+
+
+## Where the camera would whip round, the turn is spread over more frames.
+func _steady() -> void:
+	var start := 0
+	for i in range(1, frames.size() + 1):
+		if i == frames.size() or frames[i].cut:
+			_steady_shot(start, i)
+			start = i
+
+
+func _steady_shot(from: int, to: int) -> void:
+	var yaw := PackedFloat32Array()
+	var pitch := PackedFloat32Array()
+	for i in range(from, to):
+		var aim: Vector3 = (frames[i].look as Vector3) - (frames[i].at as Vector3)
+		var turn := atan2(aim.x, aim.z)
+		yaw.append(turn if yaw.is_empty() else yaw[-1] + angle_difference(yaw[-1], turn))
+		pitch.append(atan2(aim.y, Vector2(aim.x, aim.z).length()))
+	var calm := deg_to_rad(95.0) / FPS
+	var touched := {}
+	for turn in 400:
+		var worst := 0
+		for i in range(1, yaw.size() - 1):
+			if absf(yaw[i + 1] - yaw[i]) > calm:
+				worst += 1
+				for k in range(maxi(1, i - 9), mini(yaw.size() - 1, i + 11)):
+					touched[k] = true
+		if worst == 0:
+			break
+		var next := yaw.duplicate()
+		for k: int in touched:
+			next[k] = (yaw[k - 1] + yaw[k] * 2.0 + yaw[k + 1]) * 0.25
+		yaw = next
+	for k: int in touched:
+		var flat := Vector3(sin(yaw[k]), 0, cos(yaw[k])) * cos(pitch[k])
+		frames[from + k].look = (frames[from + k].at as Vector3) + (flat + Vector3.UP * sin(pitch[k])) * 9.0

@@ -37,6 +37,9 @@ Everything here is **[Guess]** until the owner says yes. Boss numbers such as 11
 - **You meet:** two hounds that try to push you into the walls.
 
 ### 6. The Rut: the Briar Hart
+
+![The Rut](layout/rough-hart.jpg)
+
 - **You see:** trampled ground inside a ring of thorns, and shed antlers taller than you.
 - **The fight:** its charges grow walls (11.2). First they trap you, later they save you from its roar (11.7).
 - **You win:** Dawn. All thorn lanes wither, and its lantern in the sky goes out.
@@ -47,6 +50,9 @@ Everything here is **[Guess]** until the owner says yes. Boss numbers such as 11
 - **Hidden:** one skeleton still wears a copper leaf on a thread. It is the Widow's work, and the first hint that she exists.
 
 ### 8. The Hanging Fall
+
+![The Hanging Fall](layout/rough-fall.jpg)
+
 - **You see:** a waterfall that stopped in mid-air, with its drops hanging round you.
 - **You do:** walk behind it. There is a chest, and a villager who went for water and never came back.
 - **Used by the queen:** in her last phase, water hangs in the same way just before a Stillness.
@@ -58,6 +64,9 @@ Everything here is **[Guess]** until the owner says yes. Boss numbers such as 11
 ## The north: Noon
 
 ### 10. The Vane: Nessa of the Gale
+
+![The Vane](layout/rough-nessa.jpg)
+
 - **You see:** a bare hill and an iron feather on a pole. All the young trees lean the same way.
 - **The fight:** the feather turns before the wind does. Watch it and not her.
 - **You win:** Noon. The gusts on the ridges stop.
@@ -72,11 +81,17 @@ Everything here is **[Guess]** until the owner says yes. Boss numbers such as 11
 - **You do:** climb the hanging stones to cross the wall. They hold you, but sink slowly.
 
 ### 13. The Listening Tree
+
+![The Listening Tree](layout/rough-tree.jpg)
+
 - **You see:** one trunk, 13 m thick, that grows up into the other forest. A stair winds round it.
 - **You do:** climb 46 m, above the treetops, and read the whole sky as a map: lanterns for bosses, bare trees for finished quarters, the queen over the lake.
 - **You meet:** crows on the stair. A fall brings you back to the last lamp.
 
 ### 14. The Last Orchard: the Last Orchardist
+
+![The Last Orchard](layout/rough-orchard.jpg)
+
 - **You see:** apples that stopped half-way to the ground, ladders against the trees, and Pickers on stilts.
 - **The fight:** his blows freeze in the air and land later. You have to remember where.
 - **You win:** Midnight. Every apple in the orchard lands at once.
@@ -93,6 +108,9 @@ Everything here is **[Guess]** until the owner says yes. Boss numbers such as 11
 - **May hide the cellar.** In the film, it does.
 
 ### 17. The cellar: the Widow Under the Loom (secret)
+
+![The cellar](layout/rough-widow.jpg)
+
 - **How you find it:** a copper leaf that hangs still, three taps under the floor, and the shuttle of a ruined loom.
 - **The fight:** she is above you. Look up.
 - **You win:** the copper leaf clasp. She gives no Hour, and the queen doesn't know about her.
@@ -103,6 +121,9 @@ Everything here is **[Guess]** until the owner says yes. Boss numbers such as 11
 - **May hide the cellar.**
 
 ### 19. Ember Court: the Hollow Kiln
+
+![Ember Court](layout/rough-kiln.jpg)
+
 - **You see:** charcoal mounds that still smoke, and a walking furnace with a crown of burning branches.
 - **The fight:** there is only so much ground that isn't burnt. Spend it with care.
 - **You win:** Dusk. Lamps light up in all eastern caves.
@@ -112,6 +133,9 @@ Everything here is **[Guess]** until the owner says yes. Boss numbers such as 11
 - **You meet:** three cinder folk.
 
 ### 21. The Understone
+
+![The Understone](layout/rough-under.jpg)
+
 - **You see:** the biggest cave. Its pool still shows the lake as it was, full of water, with the queen standing beside it. In the pool she has a face.
 - **You do:** nothing attacks you here. Four ways meet, and the party can rest.
 
@@ -127,6 +151,9 @@ Everything here is **[Guess]** until the owner says yes. Boss numbers such as 11
 - **You meet:** two Stilled behind the sheets, one at a time.
 
 ### 24. Hush
+
+![The girl in Hush](layout/rough-daughter.jpg)
+
 - **You see:** five houses, a well, and ten villagers stopped in the middle of a step. At a small table outside sits a girl in a pale dress. The candle beside her is the only thing in the village that moves.
 - **You meet:** four of the ten are awake, and only while you look away. Which four changes every run.
 - **You can't** hurt or move the girl. Nobody tells you who she is.
@@ -142,6 +169,9 @@ Everything here is **[Guess]** until the owner says yes. Boss numbers such as 11
 - **Above you,** the reflection opens its hand.
 
 ### 27. The Mere: Queen Aerona
+
+![Queen Aerona](layout/rough-7-queen.jpg)
+
 - **You see:** the dry lake, old boats lying on cracked mud, and the other forest straight above you. She is 20 m tall and has no face.
 - **The fight:** she stops time for everything and everyone. You keep your eyes and your thoughts. The Hours you won are your answer, one for each boss you killed.
 - **You win:** the year moves on. Leaves in both forests fall at the same moment, down here and up there.

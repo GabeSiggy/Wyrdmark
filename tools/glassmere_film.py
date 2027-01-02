@@ -115,7 +115,7 @@ def main():
     only = [int(n) for n in sys.argv[3:]]
     if not only:
         out = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
-            "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "23", "-maxrate", "6M", "-bufsize", "12M", "-pix_fmt", "yuv420p", "-movflags", "+faststart", sys.argv[2]], stdin=subprocess.PIPE)
+            "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "26", "-maxrate", "3500k", "-bufsize", "7M", "-pix_fmt", "yuv420p", "-movflags", "+faststart", sys.argv[2]], stdin=subprocess.PIPE)
     cuts = [i for i, f in enumerate(walk) if f[5]] + [len(walk)]
     for i, (x, _y, z, turn, place, _cut) in enumerate(walk):
         # The name stays for three seconds or more, also when the place itself is passed quickly.

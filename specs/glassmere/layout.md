@@ -104,9 +104,9 @@ Add `--at=hush` to start somewhere else. The names are the short ones in `tools/
 
 | | |
 | --- | --- |
-| ![The Arch](layout/rough-1-arch.jpg) The Arch | ![A sunken lane](layout/rough-2-lane.jpg) A sunken lane, with a cave ahead |
+| ![The Arch](layout/rough-1-arch.jpg) The Arch | ![A sunken lane](layout/rough-2-lane.jpg) A sunken lane |
 | ![A creek](layout/rough-5-creek.jpg) A creek bed | ![Hush](layout/rough-4-hush.jpg) Two houses in Hush |
-| ![The lake floor](layout/rough-3-look-up.jpg) The lake floor, looking up | ![The queen](layout/rough-7-queen.jpg) The queen is 20 m tall. The dark post is you |
+| ![The lake floor](layout/rough-3-look-up.jpg) Looking up from the lake: her reflection | ![The queen](layout/rough-7-queen.jpg) The queen is 20 m tall |
 
 **Change the map:** edit the two lists at the top of `tools/glassmere_map.py` and run `python tools/glassmere_map.py`. It checks GM1 to GM5, draws both maps and updates the rough version. Then walk every path by machine:
 
