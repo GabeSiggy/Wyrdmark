@@ -11,6 +11,8 @@ Step 3 of the weapon audit. Original procedural designs in tools/blender/sword_s
 
 ## Sunshard
 
+The owner approved the balanced profile. Both flares now reach 31 cm from center. The lower jaw tusks echo the crown. Keep this silhouette through the material pass.
+
 ![Sunshard profile](sunshard.jpg)
 ![Dragon](sunshard-joint.jpg)
 ![Player view](sunshard-eye.jpg)
@@ -22,7 +24,7 @@ Step 3 of the weapon audit. Original procedural designs in tools/blender/sword_s
 |---|---|---|
 | Chewed-up metal | Staggered missing bites and two hooked ends with different lengths | Check the size of the inner barbs |
 | Layered structure | Added locking teeth, proud pins and two raised lips around the open spine | Cinder needs heat and a less regular rhythm |
-| A creature biting the blade | Deepened the orbital cut, built up brows and added swept gill plates | Horns overlap the face at rest in first person. Try lowering the near horn |
+| A creature biting the blade | Deepened the orbital cut, built up brows and added swept gill plates | Horns overlap the face at rest in first person. Check facial contrast with the materials applied |
 | A connected solar guard | Extended the rays into the throat and crystal and set the pins deeper | Separate the crystal from the jaws in material and light |
 | Clear combat view | Trialled a wider ready axis for both and backed up the external camera to include the tips | Review the lower right obstruction during recovery |
 
