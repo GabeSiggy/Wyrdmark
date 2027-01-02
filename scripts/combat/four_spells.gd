@@ -7,6 +7,9 @@ extends RefCounted
 ## On for this run. Never saved: a restart is always the normal game.
 static var on: bool = false
 
+## A second way to play a class, when it has one: "fury" is Stephen's Reiver with two guns.
+static var variant: StringName = &""
+
 const SPELLS := 4
 ## Shift's place on the twelve-key bar. A build keeps the same shape in both versions.
 const MOVE_SLOT := 8
@@ -40,7 +43,7 @@ static func kind_fits(ability_kind: StringName, slot: int) -> bool:
 ## The first four-spell build of a class: four spells, a movement ability and two passives.
 static func starter(class_id: StringName) -> Loadout:
 	var l := Loadout.new()
-	var files: Array = tuning().starters.get(class_id, [])
+	var files: Array = tuning().starters.get(StringName("%s_%s" % [class_id, variant]), tuning().starters.get(class_id, []))
 	for i in files.size():
 		l.slots[OPEN[i] if i < OPEN.size() else Loadout.SLOT_COUNT + i - OPEN.size()] = String(files[i])
 	return l

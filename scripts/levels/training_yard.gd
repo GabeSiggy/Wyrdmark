@@ -24,6 +24,8 @@ func _ready() -> void:
 	add_child(four)
 	four.position = Vector3(6, 0, 8.5)
 	four.rotation_degrees.y = -35.0
+	if Game.player_class == &"stephens_reiver" and FourSpells.on:
+		_build_range()
 	# Compare the hit looks (combat look spec CL23).
 	var trial := HitTrial.new()
 	trial.name = "HitTrial"
@@ -60,6 +62,8 @@ func _ready() -> void:
 	if FourSpells.on:
 		hint = "Four spells: hold left click, every third hit builds. Right click stops a cast. %s to %s are your spells, %s moves you. Press %s to choose others." % [
 			Settings.key_for(&"ability_1"), Settings.key_for(&"ability_4"), Settings.key_for(&"dash"), Settings.key_for(&"toggle_loadout")]
+		if player.combat is StephensReiverCombat:
+			hint = (player.combat as StephensReiverCombat).yard_hint()
 	for a: AbilityData in player.combat.pool.values():
 		hint = hint.replace(" {%s}" % a.id, player.combat.key_hint(a.id))
 	Game.announce("Training Yard (%s). %s" % [cd.trial_title if on_trial else cd.title, hint], Color(0.7, 0.9, 1.0))
@@ -98,6 +102,23 @@ func _spawn_dummies() -> void:
 	var d2 := _dummy(Vector3(18, 0, -1), "Drenched Dummy")
 	d1.permanently_soaked = true
 	d2.permanently_soaked = true
+
+
+## Far and moving targets, one that mumbles a spell to stop, and the rack with his other guns
+## (specs/stephens-reiver SR13).
+func _build_range() -> void:
+	for i in 3:
+		var d := _dummy(Vector3(-9 + i * 9, 0, -22 - (i % 2) * 5), "Wandering Dummy")
+		d.patrol = Vector3(6.0, 0, 0) if i % 2 == 0 else Vector3(-9.0, 0, 0)
+	_dummy(Vector3(-12, 0, -16), "Mumbling Dummy").mumbles = true
+	var weak := _dummy(Vector3(10, 0, -14), "Frail Dummy")
+	weak.max_health = 9000.0
+	weak.health = weak.max_health
+	var rack := GunRack.new()
+	rack.name = "GunRack"
+	add_child(rack)
+	rack.position = Vector3(-3.6, 0, 11.5)
+	rack.rotation_degrees.y = 25.0
 
 
 func _dummy(at: Vector3, label: String) -> TrainingDummy:

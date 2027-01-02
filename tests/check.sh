@@ -73,6 +73,8 @@ four-knight|$YARD|--autotest=four_spells --four-spells --class=barrow_knight
 four-seer|$YARD|--autotest=four_spells --four-spells --class=ogham_seer
 four-captain|$YARD|--autotest=four_spells --four-spells --class=wreck_captain
 four-binder|$YARD|--autotest=four_spells --four-spells --class=grief_binder
+reiver|$YARD|--autotest=reiver --four-spells --first-person --class=stephens_reiver
+reiver-fury|$YARD|--autotest=reiver --four-spells --first-person --class=stephens_reiver --fury
 controls|$YARD|--autotest=controls
 eye-view|$YARD|--autotest=eye_view --class=barrow_knight
 eye-seer|$YARD|--autotest=eye_view --class=ogham_seer

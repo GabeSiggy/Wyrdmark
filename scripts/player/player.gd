@@ -234,8 +234,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_RIGHT and FourSpells.on and action_camera:
 			# Aiming already turns you, so right click is free for the hard hit (four-spells FS13).
-			if mb.pressed:
-				basic.hard_hit(self)
+			combat.right_button(mb.pressed)
 		elif mb.button_index == MOUSE_BUTTON_RIGHT:
 			mouselook = mb.pressed
 			if mb.pressed:
@@ -251,7 +250,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		pass
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var mm := event as InputEventMouseMotion
-		camera_yaw -= mm.relative.x * Settings.mouse_turn_per_pixel()
+		camera_yaw -= mm.relative.x * Settings.mouse_turn_per_pixel() / combat.zoom_now()
 		_pitch_by_mouse(mm)
 	elif event.is_action_pressed(&"rest") and not flying:
 		start_rest()
@@ -331,7 +330,7 @@ func _pitch_by_mouse(mm: InputEventMouseMotion) -> void:
 	if absf(mm.relative.y) > 1.0:
 		framing.settling_pitch = false
 	var y_sign := -1.0 if Settings.data.invert_mouse_y else 1.0
-	_pitch_by(-mm.relative.y * Settings.mouse_turn_per_pixel() * y_sign)
+	_pitch_by(-mm.relative.y * Settings.mouse_turn_per_pixel() * y_sign / combat.zoom_now())
 
 
 ## Turns the character to where the camera looks, without moving the view (S30).
@@ -515,7 +514,7 @@ func _physics_process(delta: float) -> void:
 			velocity.y = JUMP_VELOCITY
 			jumped.emit()
 	else:
-		velocity.y -= _gravity * delta
+		velocity.y = combat.fall(velocity.y, _gravity * delta)
 	if external_velocity.y > 0.0:
 		velocity.y = external_velocity.y
 		external_velocity.y = 0.0
@@ -575,6 +574,8 @@ func slow_multiplier() -> float:
 	m *= 1.0 + auras.value(&"wildwood_stride")
 	# Water charges a lightning spell used (four-spells FS9).
 	m *= 1.0 + auras.value(&"storm_rush")
+	if combat != null:
+		m *= combat.speed_multiplier()
 	# Waystone Stride (zone spec Z18): faster out of combat in Cairnmoor.
 	if auras.has(&"waystone_stride") and not in_combat():
 		m *= 1.0 + auras.value(&"waystone_stride")
@@ -693,7 +694,7 @@ func _place_camera(delta: float) -> void:
 	if first_person:
 		pivot.global_position = global_position + Vector3.UP * EYE_HEIGHT
 		pivot.rotation = Vector3(camera_pitch, camera_yaw + look_offset, 0.0)
-		camera.fov = Settings.eye_fov
+		camera.fov = _zoomed(Settings.eye_fov)
 		model.visible = not camera.current
 		if eye_weapon == null or eye_weapon.actor != model:
 			if eye_weapon:
@@ -708,12 +709,16 @@ func _place_camera(delta: float) -> void:
 	framing.update(delta, cinematic())
 	if framing.settling_pitch:
 		camera_pitch = framing.pitch_toward_rest(camera_pitch, delta)
-	camera.fov = framing.fov(Settings.data.fov)
+	camera.fov = _zoomed(framing.fov(Settings.data.fov))
 	camera.rotation.x = framing.tilt()
 	pivot.global_position = framing.follow(pivot.global_position, global_position + Vector3(0, framing.pivot_height(), 0), delta, not is_on_floor())
 	pivot.rotation = Vector3(camera_pitch, camera_yaw + look_offset, 0.0)
 	spring.spring_length = lerpf(spring.spring_length, framing.cine_zoom if cinematic() else zoom, 10.0 * delta)
 	camera.position.x = _clear_shoulder(framing.shoulder())
+
+
+func _zoomed(fov: float) -> float:
+	return rad_to_deg(2.0 * atan(tan(deg_to_rad(fov * 0.5)) / combat.zoom_now()))
 
 
 ## The spring arm keeps the camera out of walls behind you. This does the same for the wall beside you (AC5).

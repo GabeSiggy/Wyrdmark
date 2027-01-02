@@ -117,10 +117,12 @@ func _ready() -> void:
 			mark = 1
 		if arg.begins_with("--class="):
 			var c := StringName(arg.trim_prefix("--class="))
-			if c in ClassData.IDS:
+			if c in ClassData.IDS or (c in ClassData.TRIAL_IDS and SaveFile.is_test_run()):
 				player_class = c
 	# Developer hook: `-- --four-spells` starts with the four-spell trial on.
 	FourSpells.on = "--four-spells" in OS.get_cmdline_user_args()
+	if "--fury" in OS.get_cmdline_user_args():
+		FourSpells.variant = &"fury"
 	_scaling = load("res://data/dungeons/saltgrave/dungeon.tres")
 	ladder = MarkLadder.load_default()
 	# Developer hooks: `-- --mark=4` starts runs at Mark 4; `-- --affixes=rallying,runeburst`
@@ -306,6 +308,13 @@ func toggle_class_trial() -> void:
 func toggle_four_spells() -> void:
 	FourSpells.on = not FourSpells.on
 	save_progress()
+	change_level(Net.current_scene_path(), 0, forced_start)
+
+
+## The other way to play a class that has two in the trial: its own spells on the bar, and the yard again.
+func set_four_variant(v: StringName) -> void:
+	FourSpells.variant = v
+	_four_books.erase(player_class)
 	change_level(Net.current_scene_path(), 0, forced_start)
 
 

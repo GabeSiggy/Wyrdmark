@@ -331,6 +331,38 @@ func slot_highlighted(_a: AbilityData) -> bool:
 	return false
 
 
+# A class with its own way to attack, aim or fall fills these in (specs/stephens-reiver).
+
+## Left click. Returns the seconds until the next one, or 0 for the normal weapon string.
+func fire_weapon() -> float:
+	return 0.0
+
+
+## How far the weapon and the hard hit reach.
+func weapon_reach(normal: float) -> float:
+	return normal
+
+
+## Right click in the four-spell trial: the hard hit (four-spells FS13).
+func right_button(pressed: bool) -> void:
+	if pressed:
+		player.basic.hard_hit(player)
+
+
+## How much closer things look now.
+func zoom_now() -> float:
+	return 1.0
+
+
+func speed_multiplier() -> float:
+	return 1.0
+
+
+## Your speed up or down after one step of falling.
+func fall(speed: float, pull: float) -> float:
+	return speed - pull
+
+
 # Lone Path (classes spec C10): the party-size bonus for this class. Index = party size - 1.
 func lone_path_damage_bonus() -> float:
 	return 0.0
@@ -705,6 +737,11 @@ func _forces_crit(_target: EnemyBase, _school: StringName) -> bool:
 	return false
 
 
+## How much harder a critical hit is (Solid Blue makes it smaller).
+func crit_multiplier() -> float:
+	return tuning.crit_multiplier
+
+
 ## What Mastery adds to a heal, as a share (gearing spec R18.3). The Knight and the Seer use it here.
 func mastery_heal_bonus(_unit: Node3D) -> float:
 	return 0.0
@@ -741,7 +778,7 @@ func deal_damage(target: EnemyBase, base: float, school: StringName, a: AbilityD
 	var hit := HitInfo.new()
 	hit.is_crit = _forces_crit(target, school) or randf() < tuning.crit_chance + player.gear.crit_chance()
 	if hit.is_crit:
-		amount *= tuning.crit_multiplier + player.auras.value(VowEffects.REBORN)
+		amount *= crit_multiplier() + player.auras.value(VowEffects.REBORN)
 	hit.amount = amount
 	hit.school = school
 	hit.source = player

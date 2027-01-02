@@ -15,13 +15,17 @@ if not exist ".godot\global_script_class_cache.cfg" (
 )
 echo Wyrdmark - four spells and a movement ability (trial)
 echo Hold left click. Right click stops a cast. Keys 1 to 4 are your spells, Shift moves you, P changes them.
-choice /c 12345 /m "1 Stormcaller  2 Barrow Knight  3 Ogham Seer  4 Wreck Captain  5 Grief Binder"
+echo 6 and 7 are a rough new class with no finished art: Stephen's Reiver, a sniper, or with two guns.
+set "EXTRA="
+choice /c 1234567 /m "1 Stormcaller  2 Barrow Knight  3 Ogham Seer  4 Wreck Captain  5 Grief Binder  6 Stephen's Reiver  7 his two guns"
 set "HERO=stormcaller"
 if errorlevel 2 set "HERO=barrow_knight"
 if errorlevel 3 set "HERO=ogham_seer"
 if errorlevel 4 set "HERO=wreck_captain"
 if errorlevel 5 set "HERO=grief_binder"
-"%ENGINE%" --path . res://scenes/training_yard.tscn -- --autotest=action --practice --four-spells --first-person --class=%HERO%
+if errorlevel 6 set "HERO=stephens_reiver"
+if errorlevel 7 set "EXTRA=--fury"
+"%ENGINE%" --path . res://scenes/training_yard.tscn -- --autotest=action --practice --four-spells --first-person --class=%HERO% %EXTRA%
 if not errorlevel 1 exit /b 0
 :failed
 pause

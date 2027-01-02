@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"snapped_string"
+display_name = "Snapped String"
+tooltip = "A quick shot that stops a cast. If it stops one, it gives a lot of Fury."
+color = Color(0.35, 0.62, 1, 1)
+slot_kind = "interrupt"
+range_style = "ranged"
+school = &"physical"
+targeting = 2
+is_builder_or_filler = false
+cooldown = 15.0
+on_gcd = false
+damage = 260.0
+interrupts = true

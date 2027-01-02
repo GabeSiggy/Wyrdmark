@@ -61,6 +61,8 @@ What the other spells add follows `specs/class-mechanics/ability-ideas.md`. Not 
 
 - **FS13 The hard hit.** GIVEN the trial is on and you are aiming, WHEN you right click an enemy within reach of your weapon, THEN it stops their cast. Every class has it. It comes back after 9 seconds, works while you cast, and costs nothing when you miss. The small button to the right of your spells lights up when it would stop something. With the cursor free (V), right click still turns the camera. Numbers: `data/tuning/hard_hit.tres`. This is our pick for question 1. **[Guess]**
 
+A sixth, rough class exists only in this trial: a sniper with his own rules for left and right click. See `specs/stephens-reiver/spec.md`.
+
 ## First measurements
 
 One run each, a simple bot, 40 seconds on a dummy that doesn't hit back, no critical hits. The same bot played both bars: it holds the weapon and presses whatever is ready, from left to right. It isn't a good player, so this only shows that no class fell apart.

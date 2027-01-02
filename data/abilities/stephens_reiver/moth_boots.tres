@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"moth_boots"
+display_name = "Moth Boots"
+tooltip = "Dusty wings unfold from your heels and kick you back, or the way you are moving. You fall slowly and can aim on the way down."
+color = Color(0.35, 0.62, 1, 1)
+slot_kind = "movement"
+range_style = "any"
+school = &"physical"
+targeting = 2
+is_builder_or_filler = false
+cooldown = 12.0
+on_gcd = false
+buff_duration = 2.6

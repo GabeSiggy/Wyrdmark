@@ -11,6 +11,21 @@ picture_fit = {
 "spender": 1.08
 }
 abilities = {
+"heartseeker": {"glyph": "heart", "tint": "water"},
+"trick_rounds": {"glyph": "flame", "tint": "water"},
+"snapped_string": {"glyph": "mute", "tint": "water"},
+"last_word": {"glyph": "skull", "tint": "water"},
+"first_through_the_door": {"glyph": "dash", "tint": "water"},
+"ringing_steel": {"glyph": "cleave", "tint": "water"},
+"shrug_it_off": {"glyph": "shield", "tint": "water"},
+"loud_distraction": {"glyph": "bell", "tint": "water"},
+"you_and_me": {"glyph": "eye", "tint": "water"},
+"stephens_day": {"glyph": "crown", "tint": "water"},
+"moth_boots": {"glyph": "boot", "tint": "water"},
+"solid_blue": {"glyph": "banner", "tint": "water"},
+"steady_hands": {"glyph": "hand", "tint": "water"},
+"fools_courage": {"glyph": "fist", "tint": "water"},
+"stuck_in_my_head": {"glyph": "horn", "tint": "water"},
 "black_needle": {"glyph": "lance", "tint": "shadow"},
 "kindly_hex": {"glyph": "hand", "tint": "shadow"},
 "bitter_hex": {"glyph": "skull", "tint": "shadow"},

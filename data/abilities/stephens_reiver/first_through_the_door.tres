@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"first_through_the_door"
+display_name = "First Through the Door"
+tooltip = "Rush at an enemy with the blade. A short stun for small enemies, and a lot of Fury."
+color = Color(0.35, 0.62, 1, 1)
+slot_kind = "flex"
+range_style = "melee"
+school = &"physical"
+targeting = 0
+is_builder_or_filler = false
+cooldown = 18.0
+damage = 450.0
+max_range = 25.0
+dash_seconds = 0.28

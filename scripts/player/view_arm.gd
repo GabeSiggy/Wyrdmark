@@ -5,6 +5,7 @@ const SKINS := {
 	&"stormcaller": preload("res://assets/models/storm_arm.glb"),
 	&"ogham_seer": preload("res://assets/models/seer_arm.glb"),
 	&"wreck_captain": preload("res://assets/models/captain_arm.glb"),
+	&"stephens_reiver": preload("res://assets/models/captain_arm.glb"),
 	&"grief_binder": preload("res://assets/models/binder_arm.glb")
 }
 var style: StringName = &"barrow_knight"
@@ -14,6 +15,8 @@ const FINISH := {
 	"Slate linen":"Cloth", "Sailcloth":"Cloth", "Lichen wool":"Main", "Velvet":"Main",
 	"Hemp":"Rope", "Brocade":"Trim", "Antler":"Bone"
 }
+## The Reiver borrows the Captain's arm, in dark leather.
+const GLOVE := Color(0.2,0.18,0.15)
 var bones: Skeleton3D
 var socket: BoneAttachment3D
 var elbow := Vector3.ZERO
@@ -50,7 +53,7 @@ func _ready() -> void:
 			var mat := mesh.mesh.surface_get_material(i) as StandardMaterial3D
 			if mat and mat.resource_name != "Garnet":
 				var finish: String = FINISH.get(mat.resource_name,"Skin")
-				mesh.set_surface_override_material(i,RealSurfaces.dress(finish,mat.albedo_color,true))
+				mesh.set_surface_override_material(i,RealSurfaces.dress(finish,mat.albedo_color*GLOVE if style == &"stephens_reiver" else mat.albedo_color,true))
 	forearm = bones.find_bone("Elbow")
 	shoulder = bones.find_bone("Shoulder")
 	hand = bones.find_bone("Wrist")

@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="ReiverTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/reiver_tuning.gd" id="1_reiver"]
+
+[resource]
+script = ExtResource("1_reiver")
+iron_breaks = Array[StringName]([&"warded", &"shelled", &"briar_ward", &"frenzy"])

@@ -8,6 +8,11 @@ extends EnemyBase
 var hit_back_damage: float = 0.0
 var hit_back_seconds: float = 2.0
 var hit_back_range: float = 6.0
+## It walks this far to either side of its post.
+var patrol := Vector3.ZERO
+## It starts a spell now and then that does nothing, so you can practise stopping one.
+var mumbles: bool = false
+var _next_mumble: float = 2.0
 var _swing_timer: float = 2.0
 var _last_hit_time: float = -100.0
 
@@ -30,6 +35,11 @@ func _on_damaged(_hit: HitInfo) -> void:
 
 func _process(delta: float) -> void:
 	super._process(delta)
+	if mumbles and not is_casting():
+		_next_mumble -= delta
+		if _next_mumble <= 0.0:
+			_next_mumble = 4.0
+			start_cast("Mumbled Spell", 3.0, true, func() -> void: pass)
 	if is_puppet() or hit_back_damage <= 0.0 or Game.time - _last_hit_time > 5.0:
 		return
 	var p := attack_target()
@@ -51,6 +61,10 @@ func _die() -> void:
 
 func desired_velocity() -> Vector3:
 	# Walk slowly back to the post after being pulled around.
+	if patrol != Vector3.ZERO:
+		var goal := spawn_position + patrol * sin(Game.time * 0.55) - global_position
+		goal.y = 0.0
+		return goal.limit_length(1.0) * minf(5.0, goal.length() * 3.0)
 	var to := spawn_position - global_position
 	to.y = 0.0
 	if to.length() < 0.2:

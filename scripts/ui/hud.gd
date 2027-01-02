@@ -59,6 +59,8 @@ var _slate_letters: Array[Label] = []
 var _slate_hint: Label
 var _spine: SpineMeter
 var _charges: ChargeMeter
+var _row: ReiverMeter
+var _stone: StoneSight
 ## The hard hit's small button in the four-spell trial, empty otherwise.
 var _hard_hit: Dictionary = {}
 var _slots: Array[Dictionary] = []
@@ -427,6 +429,10 @@ func _build_action_bar() -> void:
 	_charges.position = Vector2(75, 6)
 	_charges.visible = false
 	slate.add_child(_charges)
+	_row = ReiverMeter.new()
+	_row.position = Vector2(75, 6)
+	_row.visible = false
+	slate.add_child(_row)
 
 
 ## One empty button of the bar, with its parts.
@@ -500,6 +506,10 @@ func _build_tooltip() -> void:
 
 
 func _build_center() -> void:
+	_stone = StoneSight.new()
+	_stone.visible = false
+	_root.add_child(_stone)
+	_root.move_child(_stone, 0)
 	_reticle = _label("+", 30, Color(1, 1, 1, 0.8))
 	_place(_reticle, Control.PRESET_CENTER, Vector2(-9, -22))
 	_root.add_child(_reticle)
@@ -1027,6 +1037,15 @@ func _update_slate() -> void:
 	_charges.visible = combat is StormChargesCombat
 	if _charges.visible:
 		_charges.combat = combat as StormChargesCombat
+		for box in _slate_boxes:
+			box.visible = false
+		_slate_hint.visible = false
+		return
+	_row.visible = combat is StephensReiverCombat
+	_stone.visible = _row.visible
+	if _row.visible:
+		_row.combat = combat as StephensReiverCombat
+		_stone.combat = _row.combat
 		for box in _slate_boxes:
 			box.visible = false
 		_slate_hint.visible = false

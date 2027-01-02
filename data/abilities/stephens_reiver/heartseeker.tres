@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"heartseeker"
+display_name = "Heartseeker"
+tooltip = "Hold your breath, then fire through everything in a line. It spends all your Fury. More Fury and more distance hit harder, and the Crown makes it much worse."
+color = Color(0.35, 0.62, 1, 1)
+slot_kind = "spender"
+range_style = "ranged"
+school = &"physical"
+targeting = 2
+is_builder_or_filler = false
+cooldown = 6.0
+cast_time = 0.7
+castable_while_moving = true
+spends_slate = true
+radius = 0.0

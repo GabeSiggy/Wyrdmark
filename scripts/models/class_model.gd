@@ -99,7 +99,7 @@ var watching: Node3D
 
 func build(p_class: StringName, look: Dictionary) -> ClassModel:
 	var original := p_class
-	if p_class == &"wreck_captain":
+	if p_class in [&"wreck_captain", &"stephens_reiver"]:
 		p_class = &"barrow_knight" # Trial uses the sword rig and equipment.
 	if original == &"grief_binder":
 		p_class = &"stormcaller"
@@ -123,6 +123,7 @@ func build(p_class: StringName, look: Dictionary) -> ClassModel:
 	add_child(weapon)
 	weapon.setup(skeleton, WeaponLook.of(original, carried), String(p_class if carried == &"class" else carried))
 	var is_captain := original == &"wreck_captain"
+	var is_reiver := original == &"stephens_reiver"
 	var is_binder := original == &"grief_binder"
 	var clothes := look.duplicate()
 	if is_captain or is_binder:
@@ -132,7 +133,11 @@ func build(p_class: StringName, look: Dictionary) -> ClassModel:
 			clothes["beard"] = 0
 		if is_captain and look.get("weapon",&"class") == &"class":
 			clothes["weapon"] = &"bare"
+	if is_reiver:
+		clothes.merge({"head": &"bare", "weapon": &"bare", "hair_style": 0, "beard": 0}, true)
 	_dress(clothes, original)
+	if is_reiver:
+		ReiverKit.dress(skeleton, StephensReiverCombat.two_guns())
 	if is_captain or is_binder:
 		preload("res://scripts/models/tidebound.gd").new().dress(skeleton, is_captain, look, weapon)
 	if relic_index>=0:

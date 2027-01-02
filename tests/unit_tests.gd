@@ -572,6 +572,59 @@ func test_fs_four_spells() -> void:
 	check(FourSpells.cooldown(10.0) == 10.0 and FourSpells.power(&"barrow_knight") == 1.0, "FS1 off means no change")
 
 
+## Stephen's Reiver (specs/stephens-reiver): the row, the Crown and what a shot hits.
+func test_sr_shot_row() -> void:
+	var t := load("res://data/tuning/reiver.tres") as ReiverTuning
+	var row := ShotRow.new(t)
+	check(not row.hit(false) and is_equal_approx(row.fury, t.fury_per_hit), "SR3 the first hit")
+	var first := row.fury
+	row.hit(false)
+	check(row.fury - first > first, "SR3 the second in a row gives more")
+	row.miss()
+	check(row.hits == 0 and row.fury > first and is_equal_approx(row.gain(false), t.fury_per_hit), "SR3 a miss keeps the Fury, not the row")
+	check(row.gain(true) > row.gain(false), "SR3 a weak spot gives extra")
+	var crowns := 0
+	for i in 10:
+		crowns += 1 if row.hit(false) else 0
+	check(crowns == 2 and row.to_crown() == 0 and row.fury <= t.fury_max, "SR4 every fifth hit crowns")
+	row.fury = 50.0
+	row.tick(t.quiet_seconds - 0.1)
+	check(row.fury == 50.0, "SR3 Fury waits")
+	row.tick(1.1)
+	check(row.fury < 50.0, "SR3 and then drains")
+	check(row.heartseeker(0.0, 5.0, false, false) > 0.0, "SR6 no minimum")
+	check(row.heartseeker(100.0, 40.0, false, false) > row.heartseeker(100.0, 5.0, false, false), "SR6 further is harder")
+	check(row.heartseeker(50.0, 5.0, false, true) > row.heartseeker(50.0, 5.0, false, false) * 1.3, "SR6 the Crown")
+
+
+func test_sr_shot_trace() -> void:
+	var feet := PackedVector3Array([Vector3(0, 0, -20), Vector3(0, 0, -10), Vector3(3, 0, -5)])
+	var tall := PackedFloat32Array([2.0, 2.0, 2.0])
+	var wide := PackedFloat32Array([0.5, 0.5, 0.5])
+	var eye := Vector3(0, 1, 0)
+	var hits := ShotTrace.all(eye, Vector3.FORWARD, 70.0, feet, tall, wide, 0.1, 0.76)
+	check(hits.size() == 2 and hits[0].index == 1 and hits[1].index == 0 and not hits[0].weak, "SR1 everyone on the line, nearest first")
+	check(ShotTrace.all(eye, Vector3.FORWARD, 12.0, feet, tall, wide, 0.1, 0.76).size() == 1, "SR1 no further than it reaches")
+	check(ShotTrace.all(eye, Vector3.BACK, 70.0, feet, tall, wide, 0.1, 0.76).is_empty(), "SR1 nothing behind you")
+	check(ShotTrace.all(Vector3(0, 1.8, 0), Vector3.FORWARD, 70.0, feet, tall, wide, 0.1, 0.76)[0].weak, "SR1 the head is a weak spot")
+	check(ShotTrace.all(Vector3(0, 3.0, 0), Vector3.FORWARD, 70.0, feet, tall, wide, 0.1, 0.76).is_empty(), "SR1 over its head is a miss")
+
+
+func test_sr_class_files() -> void:
+	check(not &"stephens_reiver" in ClassData.IDS, "SR13 in no menu and no save")
+	var cd := ClassData.of(&"stephens_reiver")
+	var kinds := Loadout.kinds_of(cd.load_pool())
+	check(cd.id == &"stephens_reiver" and kinds.size() == cd.pool.size(), "SR13 every ability has its file")
+	check(Loadout.from_list(cd.default_loadout).invalid_slots(kinds).is_empty(), "SR13 the twelve-key bar holds only what fits")
+	FourSpells.on = true
+	for way: StringName in [&"", &"fury"]:
+		FourSpells.variant = way
+		var l := FourSpells.starter(&"stephens_reiver")
+		check(l.why_invalid(kinds) == "" and (l.slots[0] == "heartseeker") == (way == &""), "SR9 the first bar is valid, way '%s'" % way)
+	FourSpells.variant = &""
+	FourSpells.on = false
+
+
 ## Four-spells FS7, FS8, FS10: how the Stormcaller's charges are counted.
 func test_fs_storm_charges() -> void:
 	var c := StormCharges.new(6)

@@ -127,7 +127,7 @@ func hard_hit(p: Player) -> bool:
 		return false
 	var profile: Dictionary = CONFIG.get_meta(p.class_id)
 	var foe := p.targeting.aimed_enemy()
-	if foe == null or p.global_position.distance_to(foe.global_position) > float(profile.reach) + FourSpells.tuning().hard_hit_reach + foe.body_radius:
+	if foe == null or p.global_position.distance_to(foe.global_position) > c.weapon_reach(float(profile.reach)) + FourSpells.tuning().hard_hit_reach + foe.body_radius:
 		c.error.emit("Nothing in reach")
 		return false
 	if not Game.debug_no_cooldowns:
@@ -160,6 +160,10 @@ func tick(p: Player) -> void:
 		return
 	var now := c.now()
 	if now < next_at:
+		return
+	var own := c.fire_weapon()
+	if own > 0.0:
+		next_at = now + own
 		return
 	var profile: Dictionary = CONFIG.get_meta(p.class_id)
 	if _can_rehearse(p) and p.eye_weapon.knight.wide:
