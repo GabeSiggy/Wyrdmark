@@ -91,6 +91,7 @@ func _process(_delta:float) -> void:
 		if not cam: continue
 		e._name_label.hide()
 		if not e.is_visible_in_tree() or not cam.is_position_in_frustum(e.center()): continue
+		if e.is_heavy(): _plate(e,cam)
 		var offset:=cam.unproject_position(e.center())-center
 		var rank:=offset.length()/maxf(1,center.y)
 		if e==focus: rank-=.09
@@ -101,7 +102,8 @@ func _process(_delta:float) -> void:
 			score=rank
 			best=e
 	focus=best
-	if not best: return
+
+func _plate(best:Enemy,cam:Camera3D) -> void:
 	var scale_by:=clampf(cam.global_position.distance_to(best.center())*.132,.15,1)
 	var label:=best._name_label
 	label.pixel_size=.0044*scale_by

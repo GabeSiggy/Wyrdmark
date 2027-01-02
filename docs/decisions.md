@@ -1,5 +1,9 @@
 # Decision log
 
+## Crowd visibility • 2027-01-01
+
+The owner wants ordinary enemies clear of health bars, heavy enemies with overhead health and an engaged boss across the top. Use the authored elite role for heavy foes. Practice dummies keep their readout. See [health bars](../specs/health-bars/spec.md) and the [Stormcaller comparison](../specs/gearing/storm-impact-pack.md).
+
 ## Stormcaller weapons • 2027-01-01
 
 The owner chose wand and spellbook, two-handed stormhammer and twin lightning blades for the [solo gear trial](../specs/gearing/storm-weapons.md). Keep the four staff options. The charge, windup and streak rules are playtest proposals pending feedback.

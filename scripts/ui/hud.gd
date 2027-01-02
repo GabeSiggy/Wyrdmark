@@ -173,6 +173,9 @@ func _layout() -> void:
 		var c: Control = entry[0]
 		var a: Vector2 = entry[1]
 		var off: Vector2 = entry[2]
+		if c == _boss_panel:
+			c.custom_minimum_size.x = vp.x * 0.76
+			off.x = -c.custom_minimum_size.x * 0.5
 		if c is PanelContainer:
 			# Panels only grow by themselves. Without this a long bag or log leaves an empty box behind.
 			c.reset_size()
@@ -183,6 +186,8 @@ func _layout() -> void:
 		# The town compass has the top middle to itself (town-compass spec TC6).
 		if c == _target_panel and compass.visible:
 			pos.y += compass.tuning.target_frame_shift
+		if _boss_panel.visible and c != _boss_panel and a.y == 0 and (off.y == 16 or c == _tracker.get_parent()):
+			pos.y += _boss_panel.size.y + 8
 		c.position = pos
 
 
@@ -311,13 +316,20 @@ func _build_target_frame() -> void:
 
 
 func _build_boss_frame() -> void:
-	_boss_panel = _panel(Vector2(-260, 150), Vector2(520, 0), Control.PRESET_CENTER_TOP)
+	_boss_panel = _panel(Vector2(0, 10), Vector2(520, 0), Control.PRESET_CENTER_TOP)
 	var v := VBoxContainer.new()
 	_boss_panel.add_child(v)
 	_boss_name = _label("", 18, Color(1.0, 0.75, 0.4))
 	_boss_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(_boss_name)
-	_boss_hp = _bar(Color(0.7, 0.15, 0.15), 16)
+	_boss_hp = _bar(Color("b52e27"), 17)
+	var rim := _boss_hp.get_theme_stylebox("background") as StyleBoxFlat
+	rim.bg_color = Color("1c1014")
+	rim.border_color = Color("cdab68")
+	rim.set_border_width_all(2)
+	var blood := _boss_hp.get_theme_stylebox("fill") as StyleBoxFlat
+	blood.border_color = rim.border_color
+	blood.set_border_width_all(2)
 	v.add_child(_boss_hp)
 	_boss_info = _label("", 14, Color(0.9, 0.9, 0.95))
 	_boss_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -779,7 +791,6 @@ func _process(delta: float) -> void:
 	_announce.modulate.a = clampf(_announce_time, 0.0, 1.0)
 	_error_time -= delta
 	_error.modulate.a = clampf(_error_time, 0.0, 1.0)
-	_layout()
 	_update_player()
 	_update_target()
 	_update_bar()
@@ -787,6 +798,7 @@ func _process(delta: float) -> void:
 	_update_meter()
 	_update_prompt()
 	_update_run()
+	_layout()
 	_reticle.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3) if player.targeting.reticle_target != null else Color(1, 1, 1, 0.7))
 
 
@@ -895,6 +907,8 @@ func _update_target() -> void:
 	if t == null:
 		return
 	_target_name.text = t.display_name + ("" if t == player.targeting.current_target else "  (reticle)")
+	# The top frame still conveys cast and threat information. Health lives in one place.
+	_target_hp.visible = t is TrainingDummy
 	_target_hp.value = t.health / t.max_health
 	_target_hp_text.text = "%d / %d  (%d%%)" % [int(t.health), int(t.max_health), int(100.0 * t.health / t.max_health)]
 	_target_cast.visible = t.is_casting()
@@ -904,6 +918,8 @@ func _update_target() -> void:
 	_target_auras.text = _aura_text(t.auras, ENEMY_AURAS) + ("  Soaked (water)" if t.permanently_soaked else "") + ""
 	_target_threat.text = _threat_text(t)
 	_target_threat.visible = _target_threat.text != ""
+	_target_panel.visible = _target_hp.visible or t.is_casting() or _target_threat.visible or _target_auras.text != ""
+	_target_name.visible = not t.is_boss
 
 
 ## Group roles spec G11: who the target is attacking, and a warning for a non-tank near the top.
@@ -1050,8 +1066,13 @@ func _update_run() -> void:
 	_tracker.get_parent().visible = true
 	_tracker.text = run.tracker_text()
 	var boss: EnemyBase = run.active_boss()
+	_show_boss(boss)
+
+
+func _show_boss(boss: EnemyBase) -> void:
 	_boss_panel.visible = boss != null
 	if boss != null:
 		_boss_name.text = boss.display_name
 		_boss_hp.value = boss.health / boss.max_health
 		_boss_info.text = boss.status_text()
+		_boss_info.visible = not _boss_info.text.is_empty()

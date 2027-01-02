@@ -44,6 +44,6 @@ func reversal() -> void:
 	await super.reversal()
 	var expected:=6 if "--packed-preview" in OS.get_cmdline_user_args() else 2
 	print("WAKE names ",labels," bars ",bars," wet ",tinted," fans ",peak_fans," lift ",max_lift)
-	verify(sampled and labels==1 and bars==1,"one focused plate")
+	verify(sampled and labels==0 and bars==0,"ordinary thralls have no plates")
 	verify(tinted==expected,"restrained wet glow")
 	verify(peak_fans==expected+int(not "--no-brute" in OS.get_cmdline_user_args()) and max_lift<.2,"surface wakes")

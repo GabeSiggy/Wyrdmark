@@ -49,7 +49,12 @@ func go() -> void:
 		foes.append(spawn(crew[i], here + away * (7.0 + i * 3.0) + side * (i * 3.0 - 3.0)))
 	var folk := spawn("townsfolk", here + away * 9.0 - side * 6.0)
 	await wait(0.3)
-	var e := foes[0]
+	check(not bar_of(foes[0]).visible and not foes[0]._name_label.visible, "HB1 ordinary enemies have no plate")
+	me.targeting.current_target = foes[0]
+	hud._update_target()
+	check(not hud._target_hp.visible, "HB1 aiming at ordinary enemies reveals no secondary health")
+	me.targeting.current_target = null
+	var e := foes[1]
 	var bar := bar_of(e)
 	e.auras.apply(&"warded",3.)
 	e.auras.apply(&"rooted",3.)
@@ -69,13 +74,12 @@ func go() -> void:
 	check(bar.visible and is_equal_approx(bar.shown(), 1.0), "HB1 an enemy has a full bar")
 	check(bar.global_position.y > e.global_position.y + e.body_height, "HB1 above its head")
 	e.health = e.max_health * 0.4
-	foes[1].health = foes[1].max_health * 0.75
 	await wait(0.1)
 	check(is_equal_approx(bar.shown(), 0.4), "HB1 it follows its health")
 	check(not bar_of(folk).visible, "HB3 calm townsfolk have none")
 	(folk as Townsfolk).turn(10.0)
 	await wait(0.1)
-	check(bar_of(folk).visible, "HB3 turned townsfolk do")
+	check(not bar_of(folk).visible, "HB3 turned townsfolk are not heavy")
 	me.health = me.max_health * 0.8
 	await wait(0.1)
 	var mine := hud._player_hp.get_global_rect()

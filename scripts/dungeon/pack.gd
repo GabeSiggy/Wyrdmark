@@ -90,6 +90,16 @@ func _ready() -> void:
 		ids = PackRoll.roll_members(base, dd.member_swaps, dd.member_swap_chance, rolls)
 		jitter = dd.spawn_jitter_metres
 		turn = dd.spawn_jitter_degrees
+	# Reproducible two-rank fixture. All health, AI and attacks use the street rules.
+	var args := OS.get_cmdline_user_args()
+	var trial := pack_name == "The Streets 8" and SaveFile.is_test_run() and not Net.is_online() \
+		and Game.group_size() == 1 and "--storm-gear" in args and "--street-trial" in args \
+		and ("--autotest=storm_pack" in args or "--storm-crowd" in args)
+	if trial:
+		ids = []
+		for j in 10:
+			ids.append(&"ebbwalker_tidecaller" if j in [6, 8] else &"ebbwalker_raider")
+		line_axis = Vector3(-0.39, 0, 0.92).normalized()
 	var n := ids.size()
 	for i in n:
 		var d := load("res://data/enemies/%s.tres" % ids[i]) as EnemyData
@@ -101,6 +111,8 @@ func _ready() -> void:
 		var offset := line_axis * ((i % LINE_LENGTH - (in_line - 1) * 0.5) * line_gap) + back * ((i % 2) * 2.0 - (i / LINE_LENGTH) * 3.0)
 		# D35: a small random nudge and turn.
 		offset += Vector3(rng.randf_range(-jitter, jitter), 0, rng.randf_range(-jitter, jitter))
+		if trial:
+			offset = line_axis * ((i % 5 - 2) * 1.38) + Vector3(0.92, 0, 0.39) * (1.65 if i < 5 else -0.3)
 		add_child(e)
 		e.global_position = global_position + offset
 		e.spawn_position = e.global_position

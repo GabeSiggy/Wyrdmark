@@ -17,6 +17,7 @@ var _shown: float = -1.0
 
 func _init(host: EnemyBase, name_height: float) -> void:
 	_host = host
+	visible = false
 	var feel := load("res://data/tuning/feel_tuning.tres") as FeelTuning
 	var quad := QuadMesh.new()
 	quad.size = Vector2(clampf(host.body_radius * feel.enemy_bar_per_radius, feel.enemy_bar_width.x, feel.enemy_bar_width.y), THICK)

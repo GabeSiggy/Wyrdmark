@@ -4,6 +4,8 @@ extends ClassCombat
 ## Shared rules (GCD, casting, queue, Slate, meter) live in ClassCombat.
 ## Numbers come from res://data/abilities/stormcaller/*.tres and res://data/tuning/combat_tuning.tres.
 
+signal slam_landed
+
 const StormGear := preload("res://scripts/combat/storm_gear.gd")
 var kit: StormGear
 var trial_spark: Array = []
