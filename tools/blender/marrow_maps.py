@@ -9,6 +9,8 @@ import cv2
 N=4096
 src,dst=map(Path,sys.argv[-2:])
 dst.mkdir(parents=True,exist_ok=True)
+sun=src.name=='sunshard'
+sword=sun or src.name=='ember_sentence'
 data=np.load(src/'atlas.npz')
 def atlas():
     pos=np.zeros((N,N,3),np.float32)
@@ -76,6 +78,11 @@ for start in range(0,N,128):
     polish=np.exp(-((x-48)/15)**2)+np.exp(-((x-99)/13)**2)
     folds=clamp(1-abs(np.sin(x*2.45+cloud*3+grain*.4))*5)
     colors=np.array([[48,55,63],[201,176,135],[48,16,3],[87,42,28],[154,101,52],[151,120,77],[98,47,26]],dtype='f')
+    if sword:
+        bevel=clamp(1-abs(y)/2.3)**.67*clamp((x-11)*.32)
+        polish=np.exp(-((x+21)/6)**2)+np.exp(-(x/6)**2)
+        colors=np.array([[128,67,21],[203,155,72],[131,42,4],[44,26,20],[236,164,60],[149,86,18],[65,35,17]]
+                        if sun else [[47,46,51],[155,122,102],[71,8,3],[86,35,23],[158,82,39],[83,64,54],[111,37,21]],dtype='f')
     albedo=colors[g].copy()
     albedo*= ( (.5+.54*a)*(.68+.35*cloud+.21*mottled+.075*grit) )[:,None]
     albedo[g==1]+=((wear*35-(1-a)*52-crack*89-pore*47)[g==1,None])
@@ -88,6 +95,20 @@ for start in range(0,N,128):
     core=(g==2)
     fissure=crack*(g==1)*clamp(1-abs(x-174)/32)
     em[sl][mask]=np.stack((core*(.48+.48*cloud+.17*grain)+fissure*.85,core*(z>4),g==6),axis=1).clip(0,1)*255
+    if sword:
+        if sun:
+            metal[g==1]=.83
+            rough[g==1]-=.14
+        # Copper oxide settles in recesses. The outer temper band catches hard light.
+        oxide=clamp((.69-a)*2+cloud*.5-.19)*((g==5)|(g==4))
+        albedo+=oxide[:,None]*np.array([-34,7,14])
+        albedo+=(bevel*(g==0))[:,None]*np.array([21,30,42])
+        inner=clamp(1-abs(z)/18)*clamp((x-15)/12)
+        coal=core*(.44+.43*cloud+.18*grain+.41*crack)
+        split=clamp(1-seam*24)*clamp((mottled-.41)*7)
+        coal+=split*(inner*(g==5)*.68+(g==0)*(.54 if sun else .16))
+        ember_eye=core*(x<39)*(x>15)*(abs(y)>3)
+        em[sl][mask]=np.stack((coal,ember_eye,g==6),axis=1).clip(0,1)*255
     base[sl][mask]=albedo.clip(5,245)
     orm[sl][mask]=np.stack((a,rough.clip(.16,.95),metal),axis=1)*255
     height[sl][mask]=(.13*grain+.08*grit+(g==1)*(-.59*crack-.31*pore)+(g==0)*(.19*stroke-.38*scratch)+leather*(.28*folds+.15*grain))
@@ -113,4 +134,4 @@ for key,img in [('albedo',base),('normal',normal),('orm',orm),('heat',em)]:
 for k,v in enumerate(['occlusion','roughness','metallic']):
     Image.fromarray(orm[:,:,k]).save(src/(v+'_4096.png'))
 s=em[:,:,0:1].astype('f')/255
-Image.fromarray((s*np.where(em[:,:,1:2]>100,[55,196,213],[255,89,13])).astype('uint8')).save(src/'emissive_4096.png')
+Image.fromarray((s*np.where(em[:,:,1:2]>100,[255,221,114] if sword else [55,196,213],[255,145,19] if sun else [255,89,13])).astype('uint8')).save(src/'emissive_4096.png')

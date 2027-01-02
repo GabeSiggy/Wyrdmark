@@ -1,7 +1,8 @@
 extends "res://tests/autotest_action.gd"
-## Opt-in clay fit review. The two study GLBs live under .godot/sword_shapes only.
+## Inspect the actual equipped models. Use --clay for the original silhouette comparison.
 var key := "sunshard" if "--sun" in OS.get_cmdline_user_args() else "ember_sentence"
-var folder := "res://.godot/sword_shapes/"+key+"/"
+var clay_review := "--clay" in OS.get_cmdline_user_args()
+var folder := ("res://.godot/sword_shapes/" if clay_review else "res://.godot/sword_finish/")+key+"/"
 var movie := "--movie" in OS.get_cmdline_user_args()
 var target := "--target" in OS.get_cmdline_user_args()
 
@@ -26,26 +27,34 @@ func snap(id: String) -> void:
 
 func run() -> void:
 	Game.debug_god_mode = true
+	Settings.eye_fov=80.0
 	await wait(1.6)
 	p = Net.local_player()
 	Cosmetics.equip("weapon",StringName("weapon_"+key))
 	await wait(.8)
 	var w := p.model.find_child("RelicWeapon",true,false) as MeshInstance3D
 	var item := p.eye_weapon.held_item as MeshInstance3D
-	var mesh := study_mesh()
-	check(mesh!=null and w!=null and item!=null,"both sword mounts and study mesh")
+	var mesh := study_mesh() if clay_review else w.mesh if w else null
+	check(mesh!=null and w!=null and item!=null,"both sword mounts and mesh")
 	if failed:
 		get_tree().quit(failed)
 		return
 	var bounds := mesh.get_aabb()
 	print(key," bounds ",bounds," grip ",p.eye_weapon.heavy)
 	check(bounds.size.y>2.2 and bounds.size.y<2.4 and bounds.size.z>.1,"centimetres to metres")
-	var clay := StandardMaterial3D.new()
-	clay.albedo_color=Color(.58,.58,.58)
-	clay.roughness=.76
-	for mount in [item,w]:
-		mount.mesh=mesh
-		mount.material_override=clay
+	if clay_review:
+		var clay := StandardMaterial3D.new()
+		clay.albedo_color=Color(.58,.58,.58)
+		clay.roughness=.76
+		for mount in [item,w]:
+			mount.mesh=mesh
+			mount.material_override=clay
+	else:
+		var count := (mesh as ArrayMesh).surface_get_array_index_len(0)/3
+		print("Weapon triangles ",count)
+		check(count>0 and count<75000 and mesh.get_surface_count()==1,"single surface under budget")
+		check(item.mesh.get_aabb()==bounds and item.mesh.surface_get_material(0)!=mesh.surface_get_material(0),"same shape with independent charge")
+		check(item.mesh.surface_get_material(0) is ShaderMaterial,"baked surface")
 	if target: folder+="target/"
 	DirAccess.make_dir_recursive_absolute(folder)
 	for layer in get_tree().root.find_children("*","CanvasLayer",true,false):
@@ -59,13 +68,19 @@ func run() -> void:
 	print("Eye axis ",p.eye_weapon.grip.basis.y.normalized())
 	check(p.eye_weapon.grip.basis.y.normalized().y>.92,"upright first person guard")
 	await snap("eye")
+	var peak := 0.0
 	if movie or target:
 		for i in 120:
 			if i==32: hold(true)
 			if i==39: hold(false)
+			if not clay_review:
+				var mat := item.mesh.surface_get_material(0) as ShaderMaterial
+				peak = maxf(peak,float(mat.get_shader_parameter("hit")))
 			await snap("%04d"%i)
 	if target:
 		check(p.eye_weapon.effects.hits>0,"connected with training target")
+		if not clay_review:
+			check(peak>.1 and p.eye_weapon.effects.flash<.05,"hit lights the blade then cools")
 		get_tree().quit(failed)
 		return
 	p._set_perspective(false)

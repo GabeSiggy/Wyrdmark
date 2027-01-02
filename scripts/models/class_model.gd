@@ -70,7 +70,7 @@ var _focus_mats: Array[StandardMaterial3D] = []
 var _arc_mats: Array[StandardMaterial3D] = []
 var _next_flash: float = FLICKER
 var weapon: WeaponFx
-const RelicKit := preload("res://scripts/player/relic_armory.gd")
+const RelicKit := preload("res://scripts/models/forged_swords.gd")
 var relic_index := -1
 const MarrowWake := preload("res://scripts/models/marrow_wake.gd")
 var marrow_wake: MarrowWake
@@ -229,10 +229,11 @@ func _mount_relic(bone: String, offhand: bool) -> void:
 	part.mesh = RelicKit.new().forge(relic_index,offhand)
 	if relic_index==RelicKit.MARROW:
 		part.rotate_x(.48)
-		if DisplayServer.get_name()!="headless":
-			marrow_wake = MarrowWake.new()
-			marrow_wake.world_mount = true
-			part.add_child(marrow_wake)
+	if relic_index in [RelicKit.MARROW,RelicKit.EMBER,RelicKit.SUN] and DisplayServer.get_name()!="headless":
+		marrow_wake = MarrowWake.new()
+		marrow_wake.world_mount = true
+		RelicKit.configure_wake(marrow_wake,relic_index)
+		part.add_child(marrow_wake)
 	socket.add_child(part)
 
 

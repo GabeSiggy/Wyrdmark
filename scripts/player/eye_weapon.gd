@@ -16,7 +16,7 @@ const HandArcs := preload("res://scripts/player/hand_arcs.gd")
 var arcs: HandArcs
 var tracer: HandArcs
 const Armory := preload("res://scripts/player/armory.gd")
-const Relics := preload("res://scripts/player/relic_armory.gd")
+const Relics := preload("res://scripts/models/forged_swords.gd")
 const Wake := preload("res://scripts/models/marrow_wake.gd")
 var wake: Wake
 var sword_rest := 1.0
@@ -188,8 +188,9 @@ func setup(rig: ClassModel) -> void:
 func _equip(item: Node3D) -> void:
 	if relic_id>=0 and item is MeshInstance3D and item.mesh.resource_name==Relics.NAMES[relic_id]:
 		relic_light = item.mesh.surface_get_material(item.mesh.get_surface_count()-1) as ShaderMaterial
-		if relic_id==Relics.MARROW and DisplayServer.get_name()!="headless":
+		if relic_id in [Relics.MARROW,Relics.EMBER,Relics.SUN] and DisplayServer.get_name()!="headless":
 			wake = Wake.new()
+			Relics.configure_wake(wake,relic_id)
 			add_child(wake)
 		effects = RelicFX.new(relic_id)
 		add_child(effects)
@@ -432,7 +433,8 @@ func _process(_delta: float) -> void:
 			grip.position += Vector3(.025,-.185*field,-.045)*settle
 		elif relic_id in [Relics.LOOKS[&"sunshard"],Relics.LOOKS[&"ember_sentence"]]:
 			sword_rest = move_toward(sword_rest,smoothstep(.68,1.16,actor.weapon.since_swing),_delta*6.0)
-			grip.position += Vector3(.16*field,-.08*field,-.09)*smoothstep(0.,1.,sword_rest)
+			var carry := Vector3(.104*field,.015*field,-.145) if relic_id==Relics.SUN else Vector3(.16*field,-.036*field,-.105)
+			grip.position += carry*smoothstep(0.,1.,sword_rest)
 		_shoulder_carry(field,_delta,0.0)
 		if gesture:
 			var base := grip.transform
@@ -468,6 +470,8 @@ func _process(_delta: float) -> void:
 				var roll := Basis(Vector3.UP,marrow_roll)
 				marrow_blade.basis = marrow_bind*roll
 				tip = roll*Relics.Marrow.TIP
+			elif relic_id in [Relics.EMBER,Relics.SUN]:
+				tip = Vector3.UP*1.76
 			elif relic_id==8:
 				tip = Vector3(-0.62,1.03,0)
 			elif heavy=="axe":
@@ -516,5 +520,8 @@ func _process(_delta: float) -> void:
 func _echo(delta: float, tip: Vector3, moving: bool, charge: float) -> void:
 	effects.step(delta,grip.transform*tip,moving)
 	if wake:
-		wake.step(delta,grip.transform*Transform3D(Basis(Vector3.UP,marrow_roll),Vector3.ZERO),moving,effects.flash,relic_light)
+		var pose := grip.transform
+		if relic_id==Relics.MARROW:
+			pose *= Transform3D(Basis(Vector3.UP,marrow_roll),Vector3.ZERO)
+		wake.step(delta,pose,moving,effects.flash,relic_light)
 	relic_light.set_shader_parameter("charge",maxf(charge,effects.flash))
