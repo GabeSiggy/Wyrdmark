@@ -210,6 +210,10 @@ func run() -> void:
 	await wait(0.45)
 	var profile: Dictionary = p.basic.CONFIG.get_meta(p.class_id)
 	check(p.first_person and p.eye_weapon.knight != null,"Knight equipped")
+	if p.eye_weapon.Relics.selection()>=0:
+		var id := p.eye_weapon.Relics.selection()
+		var equipped := p.eye_weapon.arm.socket.get_child(0) as MeshInstance3D
+		check(equipped.mesh.resource_name==p.eye_weapon.Relics.NAMES[id],"equipped "+equipped.mesh.resource_name)
 	p.combat.dealt_damage.connect(func(hit: HitInfo, _enemy: EnemyBase):
 		struck = _enemy
 		contact_frame = Engine.get_physics_frames()

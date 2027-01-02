@@ -1,0 +1,319 @@
+extends "res://scripts/player/armory.gd"
+## One factory per weapon. Family selects the existing combat rig, never damage or reach.
+const FAMILIES := ["sword","axe","hammer","glaive","staff"]
+const SETS := ["Salt Court","Glassmere","Cairnmoor"]
+const NAMES := [
+	"The Keelbreaker","Widow's Sound","Nine Knells","The Drowned Choir","Eye of the Gale",
+	"Amberwake","Antler Crown","Orchard of Hours","The Last Harvest","Still Autumn",
+	"Gravetithe","Cinder Maw","The Black Belfry","Pike of the Pyre","Saint of Ash"]
+const PALETTE := [
+	["132f3d","26838d","dbaf68","b7f5ed","42ffea"],
+	["30202d","9e3b24","f0ad46","ffe5a0","ff9f28"],
+	["201a30","67203a","ad8292","eacbcd","ff355c"]]
+var body: Color
+var enamel: Color
+var filigree: Color
+var edge: Color
+var fire: Color
+var court: int
+
+
+static func selection() -> int:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--relic="):
+			var code := arg.trim_prefix("--relic=")
+			if code.is_valid_int() and int(code)>=1 and int(code)<=NAMES.size():
+				return int(code)-1
+	return -1
+
+
+func forge(index: int) -> ArrayMesh:
+	assert(index>=0 and index<NAMES.size())
+	court = floori(index/5.0)
+	var palette: Array = PALETTE[court]
+	body = Color(Color(palette[0]),2+Sculpt.Stuff.IRON)
+	enamel = Color(Color(palette[1]),2+Sculpt.Stuff.IRON)
+	filigree = Color(Color(palette[2]),2+Sculpt.Stuff.BRONZE)
+	edge = Color(Color(palette[3]),2+Sculpt.Stuff.IRON)
+	fire = Color(palette[4])
+	var kind := index%5
+	var foot: float = [-0.34,-0.34,-0.34,-0.61,-0.68][kind]
+	var neck: float = [0.32,0.95,0.94,1.04,0.56][kind]
+	_wrap(-0.337,0.108)
+	if foot < -0.35:
+		s.cyl(0.019,0.025,-0.33-foot,Vector3.UP*foot,body,12)
+	s.cyl(0.026,0.036,neck-0.107,Vector3.UP*0.107,body,16)
+	for j in 4:
+		var a := TAU*j/4.0
+		var path := []
+		for k in 31:
+			var t := k/30.0
+			var theta := a+sin(t*PI*3.0)*0.45
+			path.append(Vector3(cos(theta)*(0.026+t*0.01),lerpf(0.12,neck,t),sin(theta)*(0.026+t*0.01)))
+		s.tube(path,0.003,0.005,filigree,6)
+	for y: float in [foot,0.118,neck-0.09,neck-0.05,neck-0.01]:
+		s.lathe([Vector2(0.034,0),Vector2(0.044,0.008),Vector2(0.043,0.016),Vector2(0.032,0.021)],Vector3.UP*y,filigree,14)
+	s.ball(Vector3(0.044,0.059,0.044),Vector3.UP*(foot-0.027),filigree,0,1)
+	s.cyl(0.002,0.031,0.105,Vector3.UP*(foot-0.14),edge,7)
+	match kind:
+		0: _sword()
+		1: _axe()
+		2: _hammer()
+		3: _pole()
+		4: _staff()
+	var result := s.mesh(0.18,1.55)
+	var glow := ShaderMaterial.new()
+	glow.shader = preload("res://scripts/player/relic_light.gdshader")
+	glow.set_shader_parameter("court",court)
+	result.surface_set_material(result.get_surface_count()-1,glow)
+	result.resource_name = NAMES[index]
+	return result
+
+
+# Paired cross sections describe a solid, double-bevelled blade. Width can vary
+# independently from the centreline, including at hooks and broken teeth.
+func _blade(rows: Array, sign_x := 1.0, depth := 0.034, tint := Color.TRANSPARENT) -> void:
+	var base := body if tint==Color.TRANSPARENT else tint
+	var old := []
+	var ridge := []
+	for row: Vector3 in rows:
+		var center := Vector3(row.x*sign_x,row.y,0)
+		var width := Vector3.RIGHT*maxf(row.z,0.001)
+		var z := Vector3.BACK*minf(depth,row.z*0.84)
+		var ring := [center-width,center-width*0.72+z*0.6,center+z,center+width*0.72+z*0.6,center+width,center+width*0.72-z*0.6,center-z,center-width*0.72-z*0.6]
+		if old.is_empty():
+			for i in 8:
+				s.tri(center,ring[(i+1)%8],ring[i],base)
+		else:
+			for i in 8:
+				var j := (i+1)%8
+				var c := edge if i in [0,3,4,7] else base
+				s.quad(old[i],old[j],ring[j],ring[i],c)
+		old = ring
+		ridge.append(center+z)
+	var top: Vector3 = (old[0]+old[4])*0.5
+	for i in 8:
+		s.tri(top,old[i],old[(i+1)%8],base)
+	if ridge.size()>2:
+		for side: float in [1,-1]:
+			var line := []
+			for v: Vector3 in ridge:
+				line.append(Vector3(v.x,v.y,v.z*side))
+			s.tube(line,0.006,0.001,filigree,6)
+			s.layer = Sculpt.Layer.GLOW
+			for j in range(1,line.size()):
+				var u: Vector3 = line[j-1]
+				var v: Vector3 = line[j]
+				var lift := Vector3.BACK*side*0.004
+				s.tube([u.lerp(v,0.12)+lift,u.lerp(v,0.77)+lift],0.0032,0.0009,fire,5)
+			s.layer = Sculpt.Layer.SOLID
+
+
+func _halo(at: Vector3, r: float, thick: float, color: Color, start := 0.0, arc := TAU) -> void:
+	var path := []
+	var steps := 16 if r<0.03 else 48
+	for i in range(steps+1):
+		var a := start+arc*i/steps
+		path.append(at+Vector3(cos(a),sin(a),0)*r)
+	s.tube(path,thick,thick if arc==TAU else 0.001,color,8)
+
+
+func _jewel(at: Vector3, r: float, rays := 8) -> void:
+	_halo(at,r*1.08,r*0.15,filigree)
+	s.ball(Vector3(r,r*1.08,r*0.70),at,enamel,0,1)
+	for i in rays:
+		var a := i*TAU/rays
+		var dir := Vector3(cos(a),sin(a),0)
+		s.tube([at+dir*r*1.37,at+dir*r*0.85+Vector3.BACK*r*0.5],r*0.12,r*0.025,filigree,6)
+	s.layer = Sculpt.Layer.GLOW
+	for side: float in [-1,1]:
+		_halo(at+Vector3.BACK*r*0.46*side,r*0.75,r*0.035,fire)
+		var center := at+Vector3.BACK*r*0.71*side
+		match court:
+			0:
+				for j in 3:
+					var a := TAU*j/3.0
+					var v := Vector3(cos(a),sin(a),0)
+					_halo(center+v*r*0.22,r*0.27,r*0.047,fire,a+0.9,5.0)
+			1:
+				for j in 5:
+					var a := TAU*j/5.0
+					var v := Vector3(cos(a),sin(a),0)
+					s.ball(Vector3(0.23,0.088,0.065)*r,center+v*r*0.31,fire,0,1,Vector3(0,0,rad_to_deg(a)))
+			2:
+				s.ball(Vector3(0.19,0.53,0.17)*r,center,fire,0,1)
+	s.layer = Sculpt.Layer.SOLID
+
+
+func _sword() -> void:
+	for d: float in [-1,1]:
+		match court:
+			0:
+				_blade([Vector3(0.05,0.29,0.05),Vector3(0.105,0.57,0.071),Vector3(0.139,0.86,0.061),Vector3(0.127,1.11,0.095),Vector3(0.067,1.39,0.063),Vector3(0,1.57,0.001)],d)
+				_blade([Vector3(0.05,0.38,0.045),Vector3(0.21,0.5,0.076),Vector3(0.26,0.67,0.002)],d,0.045,enamel)
+				_halo(Vector3(0,0.94,0.038*d),0.115,0.009,filigree)
+			1:
+				for i in 5:
+					var y := 0.41+0.155*i
+					var x := 0.22-0.024*i
+					_blade([Vector3(0.036,y,0.034),Vector3(x*0.64,y+0.12,0.063),Vector3(x,y+0.3,0.002)],d,0.026,enamel if i%2==0 else filigree)
+			2:
+				_blade([Vector3(0.04,0.3,0.04),Vector3(0.106,0.6,0.1),Vector3(0.1,1.03,0.092),Vector3(0.145,1.18,0.125),Vector3(0.135,1.22,0.039),Vector3(0.18,1.44,0.002)],d,0.059)
+				for j in 4:
+					var y := 0.63+j*0.115
+					s.tube([Vector3(0.02*d,y,0.036),Vector3(0.154*d,y+0.06,0.052)],0.011,0.002,filigree,7)
+		var hook := -0.16 if court==2 else 0.18
+		s.tube([Vector3(0,0.34,0),Vector3(0.19*d,0.38,0),Vector3(0.31*d,0.36+hook,0)],0.048,0.001,filigree,9)
+	if court!=0:
+		_blade([Vector3(0,0.32,0.068),Vector3(0,0.77,0.09),Vector3(0,1.25,0.064),Vector3(0,1.62,0.002)],1,0.061,enamel)
+	else:
+		_jewel(Vector3(0,0.94,0),0.054)
+	for z: float in [-0.055,0.055]:
+		_jewel(Vector3(0,0.42,z),0.073)
+
+
+func _axe() -> void:
+	for d: float in [-1,1]:
+		if court==1 and d<0:
+			_blade([Vector3(0.045,0.87,0.045),Vector3(0.14,0.99,0.09),Vector3(0.26,1.34,0.002)],d,0.05,filigree)
+			continue
+		var r: float = [0.35,0.435,0.31][court]
+		var y: float = [0.62,0.48,0.72][court]
+		_blade([Vector3(r*1.11,y,0.002),Vector3(r*0.88,0.82,0.078),Vector3(r*0.74,1.04,0.113),Vector3(r*0.88,1.19,0.076),Vector3(r*1.12,1.36,0.002)],d,0.054)
+		_blade([Vector3(0.03,0.84,0.03),Vector3(r*0.44,0.95,0.118),Vector3(r*0.75,1.15,0.052),Vector3(r*0.89,1.23,0.004)],d,0.042,enamel)
+		for i in 4:
+			var h := 0.82+0.066*i
+			var p := Vector3(d*r*0.69,h,0)
+			var q := Vector3(d*(r*0.36-i*0.018),h+(-0.14 if court==2 else 0.135),0)
+			s.tube([p,q],0.029,0.001,filigree,7)
+		if court==2:
+			for i in 3:
+				_blade([Vector3(0.12+i*0.052,1.06,0.042),Vector3(0.08+i*0.044,1.27+i*0.05,0.001)],d,0.03,enamel)
+		s.tube([Vector3(0,0.77,0),Vector3(d*0.08,0.86,0),Vector3(d*r*0.83,0.95,0)],0.029,0.01,filigree,8)
+	_blade([Vector3(0,0.89,0.067),Vector3(0,1.13,0.041),Vector3(0,1.39 if court==2 else 1.22,0.001)])
+	for z: float in [-0.052,0.052]:
+		_jewel(Vector3(0,0.98,z),0.086,12)
+
+
+func _hammer() -> void:
+	var center := Vector3.UP*FACE_Y
+	var sides: int = [12,6,8][court]
+	for d: float in [-1,1]:
+		var axis := Vector3.RIGHT*d
+		var spin := Vector3(0,0,-90*d)
+		s.lathe([Vector2(0.115,0),Vector2(0.15,0.11),Vector2(0.136,0.17),Vector2(0.192,0.212),Vector2(0.172,FACE_X-0.02)],center,body,sides,spin)
+		s.cyl(0.17,0.155,0.02,center+axis*(FACE_X-0.02),edge,sides,spin)
+		for x: float in [0.097,0.161,0.21,0.237]:
+			var r := 0.155 if x<0.2 else 0.194
+			s.cyl(r,r,0.012,center+axis*x,filigree,sides,spin)
+		for i in 12:
+			var a := i*TAU/12
+			var v := Vector3(0,cos(a),sin(a))
+			s.tube([center+axis*0.093+v*0.149,center+axis*0.155+v*0.148,center+axis*0.21+v*0.192],0.014,0.007,enamel,6)
+		if court==0:
+			_halo(center+Vector3.BACK*d*0.13,0.121,0.014,filigree)
+			for k in 4:
+				var a := PI*(k+1)*0.2
+				s.ball(Vector3.ONE*0.014,center+Vector3(0.12*cos(a),0.12*sin(a),d*0.145),edge)
+		elif court==1:
+			for j in 3:
+				var x := d*(0.045+0.057*j)
+				s.tube([center+Vector3(x,0.08,0),center+Vector3(x,0.18+j*0.022,0),center+Vector3(x*0.68,0.35-j*0.032,0)],0.04,0.001,filigree,7)
+		else:
+			s.box(Vector3(0.135,0.37,0.32),center+axis*0.155,body)
+			for j in 3:
+				s.box(Vector3(0.038,0.095+j*0.019,0.285),center+Vector3(d*(0.097+j*0.05),0.198,0),filigree if j==1 else enamel)
+		_jewel(center+Vector3.BACK*d*0.145,0.085)
+	if court==0:
+		s.lathe([Vector2(0.108,0),Vector2(0.095,0.036),Vector2(0.061,0.066),Vector2(0.053,0.155)],Vector3.UP*0.66,filigree,20)
+	else:
+		_blade([Vector3(0,1.01,0.085),Vector3(0,1.19,0.065),Vector3(0,1.4,0.002)],1,0.065,enamel)
+
+
+func _pole() -> void:
+	var y := 1.04
+	if court==1:
+		# One sweeping sickle, cut on its underside.
+		var inside := []
+		var outside := []
+		for i in 41:
+			var t := i/40.0
+			var p := Vector3(0.046-t*0.74,y+0.18+0.17*sin(t*PI)-0.36*t*t,0)
+			inside.append(p)
+			outside.append(p+Vector3(-0.033-0.26*t*t,0.165,0)*(1.0-t*t))
+		for j in 40:
+			var u := 1.0-j/40.0
+			var v := 1.0-(j+1)/40.0
+			for d: float in [-1,1]:
+				var a: Vector3 = inside[j]+Vector3.BACK*d*u*0.054
+				var b: Vector3 = inside[j+1]+Vector3.BACK*d*v*0.054
+				var c := b.lerp(outside[j+1],0.77)
+				var e := a.lerp(outside[j],0.77)
+				s.quad(a,b,c,e,enamel)
+				s.quad(e,c,outside[j+1],outside[j],edge)
+			s.quad(inside[j]-Vector3.BACK*u*0.054,inside[j]+Vector3.BACK*u*0.054,inside[j+1]+Vector3.BACK*v*0.054,inside[j+1]-Vector3.BACK*v*0.054,filigree)
+		s.tube(inside,0.019,0.001,filigree,8)
+		for i in 5:
+			var p: Vector3 = inside[3+i*5]
+			s.tube([p,p+Vector3(-0.105,-0.138+i*0.013,0)],0.021,0.001,edge,7)
+		_blade([Vector3(0,1.0,0.049),Vector3(0.05,1.28,0.079),Vector3(0.24,1.58,0.001)])
+	else:
+		_blade([Vector3(0,0.91,0.036),Vector3(0,1.27,0.071),Vector3(0,1.51,0.052),Vector3(0,1.89,0.001)],1,0.041,enamel)
+		for d: float in [-1,1]:
+			if court==0:
+				_blade([Vector3(0.02,1.02,0.022),Vector3(0.16,1.23,0.053),Vector3(0.13,1.45,0.036),Vector3(0.18,1.69,0.001)],d)
+				s.tube([Vector3(d*0.16,1.23,0),Vector3(d*0.26,1.37,0)],0.026,0.001,filigree,7)
+			else:
+				for j in 3:
+					var h := 0.91+j*0.124
+					_blade([Vector3(0.023,h,0.022),Vector3(0.11,h+0.141,0.056),Vector3(0.27-j*0.045,h+0.21,0.001)],d,0.034,filigree if j==1 else body)
+				s.tube([Vector3(d*0.13,1.03,0),Vector3(d*0.156,0.79,0)],0.015,0.001,edge,6)
+	for d: float in [-1,1]:
+		_jewel(Vector3(0,1.105,0.046*d),0.062)
+
+
+func _staff() -> void:
+	var focus := Vector3.UP*0.72
+	_jewel(focus,0.063)
+	s.layer = Sculpt.Layer.GLOW
+	s.sway(1.0,-1,0.1)
+	for j in 12:
+		var a := TAU*j/12.0
+		var v := Vector3(cos(a),sin(a),0)
+		var radius := 0.153+0.042*(j%2) if court==0 else 0.093+0.021*(j%3)
+		var at := focus+v*radius+Vector3.BACK*0.012
+		s.ball(Vector3(0.005,0.012,0.005),at,fire,0,1,Vector3(0,0,rad_to_deg(a)))
+	s.sway(0.0)
+	s.layer = Sculpt.Layer.SOLID
+	match court:
+		0:
+			for i in 3:
+				var radius := 0.112+0.042*i
+				_halo(focus,radius,0.009,filigree if i!=1 else edge,i*2.1,5.75)
+				for j in 6:
+					var angle := j*TAU/6.0+i*2.1
+					var v := Vector3(cos(angle),sin(angle),0)
+					s.ball(Vector3.ONE*(0.023 if j==0 else 0.009),focus+v*radius,enamel,0,1)
+			for d: float in [-1,1]:
+				_blade([Vector3(0.034,0.49,0.028),Vector3(0.16,0.57,0.045),Vector3(0.267,0.85,0.001)],d)
+		1:
+			for d: float in [-1,1]:
+				var path := [Vector3(0,0.46,0),Vector3(0.116*d,0.62,0),Vector3(0.17*d,0.81,0),Vector3(0.128*d,0.98,0),Vector3(0.058*d,1.07,0)]
+				s.tube(path,0.039,0.001,filigree,9)
+				for i in range(1,4):
+					var p: Vector3 = path[i]
+					s.tube([p,p+Vector3(0.092*d,0.05,0),p+Vector3(0.116*d,0.17,0)],0.021,0.001,filigree,7)
+					s.ball(Vector3(0.018,0.045,0.007),p+Vector3(d*0.058,0.1,0),enamel,0,1,Vector3(0,0,d*34))
+					s.layer = Sculpt.Layer.GLOW
+					s.ball(Vector3.ONE*0.008,p+Vector3(d*0.116,0.17,0),fire)
+					s.layer = Sculpt.Layer.SOLID
+		2:
+			_halo(focus,0.151,0.023,body)
+			for i in 11:
+				var a := PI*(i-5)/8.0
+				var v := Vector3(sin(a),cos(a),0)
+				var len := 0.32 if i%2==1 else 0.22
+				s.tube([focus+v*0.124,focus+v*0.18,focus+v*len],0.035,0.001,filigree if i%2 else enamel,6)
+				s.ball(Vector3.ONE*0.009,focus+v*0.153+Vector3.BACK*0.024,edge)
+			for d: float in [-1,1]:
+				s.tube([Vector3(0,0.41,0),Vector3(0.1*d,0.59,0)],0.038,0.011,enamel,7)

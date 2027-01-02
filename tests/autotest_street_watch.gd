@@ -26,9 +26,22 @@ func begin() -> void:
 		for arg in OS.get_cmdline_user_args():
 			if arg.begins_with("--class="):
 				check(p.class_id==StringName(arg.trim_prefix("--class=")),"requested class loaded")
+		var id := eye.Relics.selection()
+		if id>=0:
+			var model := eye.arm.socket.get_child(0) as MeshInstance3D
+			check(model.mesh.resource_name==eye.Relics.NAMES[id],"equipped "+model.mesh.resource_name)
+			check(eye.relic_light!=null,"lit inlays")
+			if "--relic-views" in OS.get_cmdline_user_args() and DisplayServer.get_name()!="headless":
+				await get_tree().create_timer(0.75).timeout
+				await RenderingServer.frame_post_draw
+				var file := "res://.godot/street-relic-%d.png" % (id+1)
+				check(get_viewport().get_texture().get_image().save_png(file)==OK,"save street view")
+				get_tree().quit(1 if bad else 0)
+				return
 		match p.class_id:
 			&"barrow_knight":
-				check(eye.knight.hammer and eye.knight.wide and p.basic._can_rehearse(p),"solo two-handed contact")
+				var family: String = eye.Relics.FAMILIES[id%5] if id>=0 else "hammer"
+				check(eye.heavy==family and eye.knight.wide and p.basic._can_rehearse(p),"solo two-handed contact")
 			&"stormcaller":
 				check(eye.storm!=null and eye.free_arm.visible,"ready hand and staff")
 			&"ogham_seer":

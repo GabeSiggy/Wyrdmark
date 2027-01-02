@@ -12,12 +12,13 @@ const TRAIL := [Vector3(-0.89,-0.42,-0.16),Vector3(0.91,0.34,-0.19),Vector3(-0.1
 var pending := 0.0
 var recoil := 0.0
 var drive := 0.0
+var guard_axis := GUARD.normalized()
 var start := REST
-var angle := GUARD
+var angle := guard_axis
 var last := 99.0
 var move := 0
 var resisted := false
-var shaft := GUARD.normalized()
+var shaft := guard_axis
 var bank := 0.0
 var inertia := 0.0
 var last_base := REST
@@ -99,7 +100,7 @@ func _sweep(grip: Node3D, beat: float, hit: float, scale_xy: Vector3, kick: floa
 	if hammer:
 		var pose_now := hammer_pose(offset,move)
 		pose_now.origin += _carry(offset,move)
-		var rest_basis := Basis(Quaternion(Vector3.UP,GUARD.normalized()))
+		var rest_basis := Basis(Quaternion(Vector3.UP,guard_axis))
 		grip.basis = prior_basis.slerp(pose_now.basis,load).slerp(rest_basis,recover)
 		grip.position = start.lerp(pose_now.origin,load).lerp(REST*scale_xy,recover)
 		grip.position.y -= 0.17*sin(PI*recover)
@@ -139,7 +140,7 @@ func _sweep(grip: Node3D, beat: float, hit: float, scale_xy: Vector3, kick: floa
 	if greatsword and move==2:
 		at.x += 0.42*sin(PI*recover)
 	at -= plane.x*signf(sweep_angle(-0.1,move))*0.026*kick
-	shaft = angle.slerp(aim,load).slerp(GUARD.normalized(),recover)
+	shaft = angle.slerp(aim,load).slerp(guard_axis,recover)
 	last_base = at
 	grip.position = at
 	grip.basis = Basis(Quaternion(Vector3.UP,shaft))
@@ -176,7 +177,7 @@ func pose(grip: Node3D, model: ClassModel, field: float, delta: float) -> void:
 			angle = shaft
 		else:
 			start = REST*scale_xy
-			angle = GUARD.normalized()
+			angle = guard_axis
 		resisted = false
 	last = age
 	var interval := float(actor.basic.CONFIG.get_meta(&"barrow_knight").interval)
@@ -207,7 +208,7 @@ func pose(grip: Node3D, model: ClassModel, field: float, delta: float) -> void:
 	var axis := _path(beat-lag,hit,angle,DRAW[move],edge.normalized(),TRAIL[move]).normalized()
 	# Gather under the shoulder on recovery instead of reversing the last cut.
 	var settle := sin(PI*rest)
-	shaft = (axis.slerp(GUARD.normalized(),rest)+Vector3(0.18,0,-0.24)*settle).normalized()
+	shaft = (axis.slerp(guard_axis,rest)+Vector3(0.18,0,-0.24)*settle).normalized()
 	at += Vector3(0.08,-0.15,0.10)*settle
 	at = at.lerp(REST*scale_xy,rest) + Vector3(0,0.012,0.045)*kick
 	last_base = at
