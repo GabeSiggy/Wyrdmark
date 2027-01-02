@@ -107,6 +107,8 @@ trace-hammer|$YARD|--autotest=knight_contact --class=barrow_knight --first-perso
 heavy-axe|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --heavy=axe
 heavy-sword|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --heavy=sword
 heavy-glaive|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --heavy=glaive
+marrow-hit|$YARD|--autotest=marrow --marrow-hit --class=barrow_knight --first-person --armory --wide-cuts --knight-contact
+marrow-edge|$YARD|--autotest=marrow --edge-test --class=barrow_knight --first-person --armory --wide-cuts --knight-contact
 relic-harvest|$YARD|--autotest=knight_contact --class=barrow_knight --first-person --knight-contact --relic=9 --armory --cast-gestures --impact-nod --wide-cuts
 armory-storm|$YARD|--autotest=storm_cast --class=stormcaller --first-person --armory
 armory-captain|$YARD|--autotest=captain --class=wreck_captain --first-person --armory

@@ -78,7 +78,9 @@ func step(delta: float, tip: Vector3, swinging: bool) -> void:
 	for strike in strikes:
 		var at := to_local(strike.at)
 		var t: float = (age-strike.start)/0.63
-		if id==Vault.LANTHORN:
+		if id==Vault.MARROW:
+			_embers(at,t)
+		elif id==Vault.LANTHORN:
 			_wisps(at,t)
 		elif id==Vault.BOSS_IDS[&"senan"]:
 			_split_lock(at,t)

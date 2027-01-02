@@ -1,0 +1,116 @@
+"""Generate object-space wear, PBR data and game atlases from marrow_forge outputs.
+Python 3.13 with numpy, opencv-python and Pillow. Args: bake folder, game folder.
+"""
+import sys
+import numpy as np
+from pathlib import Path
+from PIL import Image
+import cv2
+N=4096
+src,dst=map(Path,sys.argv[-2:])
+dst.mkdir(parents=True,exist_ok=True)
+data=np.load(src/'atlas.npz')
+def atlas():
+    pos=np.zeros((N,N,3),np.float32)
+    group=np.full((N,N),255,np.uint8)
+    uv=data['uv'].copy()
+    uv[:,:,1]=1-uv[:,:,1]
+    for tri,v,k in zip(uv*N-.5,data['pos'],data['ids']):
+        a,b,c=tri
+        u,vv=b-a,c-a
+        det=u[0]*vv[1]-u[1]*vv[0]
+        if abs(det)<.001: continue
+        x0,y0=np.maximum(np.floor(tri.min(0)).astype(int),0)
+        x1,y1=np.minimum(np.ceil(tri.max(0)).astype(int)+1,N)
+        y,x=np.ogrid[y0:y1,x0:x1]
+        h=((x-a[0])*vv[1]-(y-a[1])*vv[0])/det
+        j=((y-a[1])*u[0]-(x-a[0])*u[1])/det
+        ok=(h>=0)&(j>=0)&(h+j<=1)
+        pos[y0:y1,x0:x1][ok]=v[0]+h[ok,None]*(v[1]-v[0])+j[ok,None]*(v[2]-v[0])
+        group[y0:y1,x0:x1][ok]=k
+    np.savez(src/'coverage.npz',pos=pos,group=group)
+if not (src/'coverage.npz').exists(): atlas()
+coverage=np.load(src/'coverage.npz')
+pos,group=coverage['pos'],coverage['group']
+used=group!=255
+print('texels',np.bincount(group[used]))
+ao=np.array(Image.open(src/'AO.png').convert('L'))
+ao=cv2.GaussianBlur(ao,(7,7),1.65)
+normal=np.array(Image.open(src/'NORMAL.png').convert('RGB'))
+# Smooth ray misses on compact overlapping fittings.
+bad=(normal[:,:,2]<112)
+normal[bad]=[128,128,255]
+rng=np.random.default_rng(705)
+table=rng.random((128,128,128),dtype=np.float32)
+def field(x,y,z):
+    a,b,c=[np.floor(q).astype(np.int32) for q in (x,y,z)]
+    i,j,k=[q-q0.astype('f') for q,q0 in zip((x,y,z),(a,b,c))]
+    i,j,k=[q*q*(3-2*q) for q in (i,j,k)]
+    def row(d,e):
+        return table[a%128,(b+d)%128,(c+e)%128]*(1-i)+table[(a+1)%128,(b+d)%128,(c+e)%128]*i
+    return ((row(0,0)*(1-j)+row(1,0)*j)*(1-k)+(row(0,1)*(1-j)+row(1,1)*j)*k)
+def clamp(q): return q.clip(0,1)
+base=np.zeros_like(normal)
+orm=np.zeros_like(normal)
+em=np.zeros_like(normal)
+height=np.zeros_like(ao,dtype='f')
+for start in range(0,N,128):
+    sl=slice(start,start+128)
+    mask=used[sl]
+    x,y,z=pos[sl][mask].T
+    g=group[sl][mask]
+    a=ao[sl][mask]/255.
+    cloud=field(x*.21,y*.24,z*.24)
+    mottled=field(x*1.25,y*1.43,z*1.42)
+    grain=field(x*6,y*6,z*6)
+    grit=rng.random(len(g),dtype='f')
+    seam=abs(field(x*.36+cloud*.9,y*.37,z*.37+mottled*.19)-.5)
+    crack=clamp(1-seam*37)*clamp((cloud-.41)*6)
+    pore=clamp((grain-.69)*5)
+    stroke=field(x*.29,y*4,z*6+x*.84)
+    scratch=clamp((stroke-.74)*6)
+    wear=clamp((a-.49)*2+cloud*.56-.31)
+    bright=clamp(1-abs(y)/2.8)*clamp((x-185)*.13)
+    bevel=bright**.58
+    leather=(g==3)|(g==6)
+    polish=np.exp(-((x-48)/15)**2)+np.exp(-((x-99)/13)**2)
+    folds=clamp(1-abs(np.sin(x*2.45+cloud*3+grain*.4))*5)
+    colors=np.array([[48,55,63],[201,176,135],[48,16,3],[87,42,28],[154,101,52],[151,120,77],[98,47,26]],dtype='f')
+    albedo=colors[g].copy()
+    albedo*= ( (.5+.54*a)*(.68+.35*cloud+.21*mottled+.075*grit) )[:,None]
+    albedo[g==1]+=((wear*35-(1-a)*52-crack*89-pore*47)[g==1,None])
+    albedo[g==0]+=((bevel*131+scratch*64+grain*13-cloud*9)[g==0,None])
+    albedo[leather]+=((folds*23-polish*24-pore*18)[leather,None])
+    albedo[(g==4)|(g==5)]+=((wear*37+scratch*36-17-crack*35)[(g==4)|(g==5),None])
+    metal=np.array([.99,.0,.0,.0,.91,.79,.0])[g]
+    rough=np.array([.49,.61,.26,.76,.48,.53,.71])[g]+.29*(cloud-.5)+.17*(grain-.5)+.17*(1-a)
+    rough-=(g==0)*(.26*bevel+.08*scratch)+(g==1)*(.19*wear)+leather*.25*polish
+    core=(g==2)
+    fissure=crack*(g==1)*clamp(1-abs(x-174)/32)
+    em[sl][mask]=np.stack((core*(.48+.48*cloud+.17*grain)+fissure*.85,core*(z>4),g==6),axis=1).clip(0,1)*255
+    base[sl][mask]=albedo.clip(5,245)
+    orm[sl][mask]=np.stack((a,rough.clip(.16,.95),metal),axis=1)*255
+    height[sl][mask]=(.13*grain+.08*grit+(g==1)*(-.59*crack-.31*pore)+(g==0)*(.19*stroke-.38*scratch)+leather*(.28*folds+.15*grain))
+# Nearest-island padding keeps the texture filter away from empty UV space.
+dist,labels=cv2.distanceTransformWithLabels((~used).astype('uint8'),cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL)
+pad=(~used)&(dist<14)
+ix=labels[pad]-1
+def extend(img):
+    img[pad]=img[used][ix]
+extend(height)
+dy,dx=np.gradient(height)
+n=normal.astype('f')/127.5-1
+n[:,:,0]-=dx*.94
+n[:,:,1]+=dy*.94
+n/=np.maximum(np.linalg.norm(n,axis=2,keepdims=True),.001)
+normal=((n+1)*127.5).astype('uint8')
+for key,img in [('albedo',base),('normal',normal),('orm',orm),('heat',em)]:
+    extend(img)
+    tex=Image.fromarray(img)
+    tex.save(src/(key+'_4096.png'),compress_level=2)
+    tex.resize((2048,2048),Image.Resampling.LANCZOS).save(dst/(key+'.png'))
+    print(key,flush=True)
+for k,v in enumerate(['occlusion','roughness','metallic']):
+    Image.fromarray(orm[:,:,k]).save(src/(v+'_4096.png'))
+s=em[:,:,0:1].astype('f')/255
+Image.fromarray((s*np.where(em[:,:,1:2]>100,[55,196,213],[255,89,13])).astype('uint8')).save(src/'emissive_4096.png')

@@ -17,6 +17,12 @@ var arcs: HandArcs
 var tracer: HandArcs
 const Armory := preload("res://scripts/player/armory.gd")
 const Relics := preload("res://scripts/player/relic_armory.gd")
+const Wake := preload("res://scripts/models/marrow_wake.gd")
+var wake: Wake
+var marrow_rest := 1.0
+var marrow_roll := PI-.44
+var marrow_blade: Node3D
+var marrow_bind: Basis
 var relic_id := -1
 var relic_light: ShaderMaterial
 const RelicFX := preload("res://scripts/player/relic_fx.gd")
@@ -81,7 +87,9 @@ func setup(rig: ClassModel) -> void:
 			# Let the long working end lean away from the shoulder at rest.
 			# The same axis is used for recovery and the next windup.
 			knight.guard_axis = Vector3(0.33,0.72,-0.61).normalized()
-			if heavy=="glaive":
+			if relic_id==Relics.MARROW:
+				knight.guard_axis = Vector3(.31,.66,-.66).normalized()
+			elif heavy=="glaive":
 				knight.guard_axis = Vector3(0.37,0.65,-0.66).normalized()
 			elif heavy=="hammer":
 				knight.guard_axis = Vector3(0.27,0.79,-0.54).normalized()
@@ -177,6 +185,9 @@ func setup(rig: ClassModel) -> void:
 func _equip(item: Node3D) -> void:
 	if relic_id>=0 and item is MeshInstance3D and item.mesh.resource_name==Relics.NAMES[relic_id]:
 		relic_light = item.mesh.surface_get_material(item.mesh.get_surface_count()-1) as ShaderMaterial
+		if relic_id==Relics.MARROW and DisplayServer.get_name()!="headless":
+			wake = Wake.new()
+			add_child(wake)
 		effects = RelicFX.new(relic_id)
 		add_child(effects)
 		(actor.host as Player).combat.dealt_damage.connect(effects.impact)
@@ -185,6 +196,9 @@ func _equip(item: Node3D) -> void:
 	arm.style = (actor.host as Player).class_id if actor.host is Player else actor.player_class
 	grip.add_child(arm)
 	arm.equip(item)
+	if relic_id==Relics.MARROW:
+		marrow_blade=item
+		marrow_bind=item.basis
 
 
 func _two_hand_arm(limb: ViewArm, side: float, field: float) -> void:
@@ -409,6 +423,10 @@ func _process(_delta: float) -> void:
 		free_arm.solve(inv*Vector3(-0.55*field,-0.48*field,-0.15),inv*Vector3(-0.53*field,-0.54*field,0.025))
 	if knight:
 		knight.pose(grip,actor,field,_delta)
+		if relic_id==Relics.MARROW:
+			marrow_rest = move_toward(marrow_rest,smoothstep(.68,1.16,actor.weapon.since_swing),_delta*5.0)
+			var settle := smoothstep(0.,1.,marrow_rest)
+			grip.position += Vector3(.025,-.185*field,-.045)*settle
 		_shoulder_carry(field,_delta,0.0)
 		if gesture:
 			var base := grip.transform
@@ -433,7 +451,17 @@ func _process(_delta: float) -> void:
 			if knight.hammer:
 				tip = Armory.hammer_face(knight.CUTS[gesture.spell] if cut else knight.move)
 			elif relic_id==Relics.MARROW:
-				tip = Vector3(-.252,1.985,0)
+				# Local +X is the sharpened side. Roll around the haft without
+				# twisting the IK poles, and keep the trail on that same edge.
+				var lead: Vector3 = [Vector3.LEFT,Vector3.RIGHT,Vector3.DOWN][knight.move]
+				var local_lead := grip.basis.inverse()*lead
+				var target_roll := atan2(-local_lead.z,local_lead.x)
+				var rest := smoothstep(.03,.51,knight.drive)
+				target_roll = lerp_angle(PI-.44,target_roll,rest)
+				marrow_roll += clampf(angle_difference(marrow_roll,target_roll),-24.*_delta,24.*_delta)
+				var roll := Basis(Vector3.UP,marrow_roll)
+				marrow_blade.basis = marrow_bind*roll
+				tip = roll*Relics.Marrow.TIP
 			elif relic_id==8:
 				tip = Vector3(-0.62,1.03,0)
 			elif heavy=="axe":
@@ -481,4 +509,6 @@ func _process(_delta: float) -> void:
 
 func _echo(delta: float, tip: Vector3, moving: bool, charge: float) -> void:
 	effects.step(delta,grip.transform*tip,moving)
+	if wake:
+		wake.step(delta,grip.transform*Transform3D(Basis(Vector3.UP,marrow_roll),Vector3.ZERO),moving,effects.flash,relic_light)
 	relic_light.set_shader_parameter("charge",maxf(charge,effects.flash))
