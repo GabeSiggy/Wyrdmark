@@ -50,6 +50,16 @@ func _process(delta: float) -> void:
 	var to := (target.center() if target else Vector3(-34,-12.8,25)) - p.camera.global_position
 	if at.x > -9 and opening < 0:
 		to = Vector3(-1,-0.06,-0.17)
+	# Cut a path through the front rank when the Harpooner is behind it.
+	if focus and family == "blades" and "--cut-through" in OS.get_cmdline_user_args() and target and to.length() > 4.0 and opening >= 0:
+		var nearest := 3.6
+		for foe in pair.members():
+			if is_instance_valid(foe) and not foe.is_dead:
+				var gap: Vector3 = foe.center() - p.camera.global_position
+				if gap.length() < nearest and gap.normalized().dot(to.normalized()) > 0.05:
+					nearest = gap.length()
+					target = foe
+		to = target.center() - p.camera.global_position
 	var walk := target != null and ((at.x > -12 and opening < 0) or (family != "wand" and to.length() > (4.1 if family=="hammer" else 3.1)))
 	if target and opening >= 0 and at.x < -4 and to.length() < (5.0 if family=="wand" else (1.95 if family=="hammer" else 1.45)):
 		Input.action_press("move_back")

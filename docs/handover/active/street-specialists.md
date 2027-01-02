@@ -11,3 +11,5 @@ Godot 4.8 Linux • `bash tests/check.sh unit gear-crowd gear-heavy street-speci
 ## Priority run • 2027-01-02 • REVIEW
 
 The owner requested publication and the same three weapons prioritizing specialists. Append `--focus-specialists` for the second input policy. It uses normal aiming, a lateral dodge and Thunderclap. Melee backs off a swelling Rotbelly, and a hammer user can still swing into a blocking front rank. No extra stats or forced statuses. Compare outcomes as whole runs, not a weapon ranking. See the draft for latest results. Source for the trial is original Godot code using existing Wyrdmark assets.
+
+For a second blades replay, append --cut-through alongside --focus-specialists. When the specialist is over four metres away, strike nearby bodies in the forward half of the view first. The initial focused run was trapped after Rotbelly. The follow-up cleared the same pack in 9.73 seconds after Drench in a 15 Hz headless rehearsal. This changes only the test input driver.
