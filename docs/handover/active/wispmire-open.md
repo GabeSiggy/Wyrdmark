@@ -1,7 +1,7 @@
 # Handoff: Wispmire, the swamp
 
 - **Status:** REVIEW
-- **Updated:** 2027-01-02 20:55 UTC
+- **Updated:** 2027-01-02 20:08 UTC
 - **Topic and spec / requirements:** [layout](../../../specs/wispmire-hollow/layout.md) (OM1 to OM8, AM1 to AM6), [new bosses](../../../specs/wispmire-hollow/bosses.md), [Dorcha](../../../specs/wispmire-hollow/dorcha.md) (DM1 to DM12)
 - **Branch:** `claude/project-thread-vre76h`
 - **Base / dependencies:** `main` at 56ab11e. Nothing else.
