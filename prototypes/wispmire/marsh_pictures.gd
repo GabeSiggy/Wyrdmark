@@ -12,6 +12,7 @@ const VIEWS := {
 	"wood": [Vector3(-94, -4.0, -29), Vector3(-107, -2.5, -40), 40.0, ["oaks"]],
 	"names": [Vector3(-42, 3.2, -105), Vector3(-56, 2.5, -118), 30.0, ["names"]],
 	"elk": [Vector3(85, 2.2, -28), Vector3(97, 5.0, -38), 32.0, ["elk"]],
+	"mare": [Vector3(149, 2.0, -60), Vector3(152, 2.2, -69), 32.0, ["gallop"]],
 	"crannog": [Vector3(178, 2.6, 24), Vector3(163, 2.5, 12), 34.0, ["crannog"]],
 	"tower": [Vector3(12, 19.0, -112), Vector3(14, 0.0, 40), 420.0, ["tower", "ring", "gallop", "names", "north", "east", "far", "elk", "hoof", "fairy", "crannog", "fold", "long", "offer"]],
 	"sunk": [Vector3(6, 3.0, 76), Vector3(0, 2.0, 0), 75.0, ["south", "north", "east"]],

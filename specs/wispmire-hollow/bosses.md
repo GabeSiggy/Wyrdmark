@@ -1,6 +1,6 @@
 # Wispmire: the new bosses
 
-Two bosses and a hidden one, for the open marsh in [layout.md](layout.md). None is built. Everything here is a **[Guess]**.
+Two bosses and a hidden one, for the open marsh in [layout.md](layout.md). Dorcha has a rough version you can play. The others are not built. Everything here is a **[Guess]**.
 
 Old Lanthorn, Fiachra and Queen Síofra are built and stay as they are: see [spec.md](spec.md).
 
@@ -27,6 +27,8 @@ Old Lanthorn, Fiachra and Queen Síofra are built and stay as they are: see [spe
 
 A púca: a spirit of Irish tales that comes as a black horse and takes travellers for a ride they don't forget. She is 2.6 m at the shoulder, wet, with a mane of black weed. She carried the Court's dead. Now she carries anyone.
 
+**Status:** a rough, playable version for one player exists. What it does and where it differs from this page: [dorcha.md](dorcha.md).
+
 **Room:** the Gallop, 54 m across. Flat shallow water in a ring of standing stones.
 
 **Phase 1, the chase (100 to 65%)**
@@ -50,7 +52,7 @@ A púca: a spirit of Irish tales that comes as a black horse and takes traveller
 **Phase 3, the deep (30 to 0%).** The outer ring of the room sinks. Only the middle, 30 m wide, can still be stood on. The mane now catches the nearest player every time. Each ride ends in the deep unless you find one of the stones still standing.
 
 - **The hard part:** there are eight stones. Each stun uses one up. Use them all early and nothing stops her at the end.
-- **Alone with no stones left:** hold back on the ride, away from where she is going, and she throws you off for 10% instead. So the fight can always be won.
+- **Alone with no stones left:** hold the key to walk back, and she throws you off for 10% instead. So the fight can always be won.
 
 ## The Washer at the Ford
 
@@ -88,7 +90,3 @@ Give him all three and he stands up, 3 m tall, and pushes off. You fight on the 
 - **The fare.** At the end he holds out his hand again. Give him something: a coin you kept, or a third of your health.
 
 He counts as one of the three great lights, like the Widow in Glassmere. There is no sign for him on the map.
-
-## Which first?
-
-Dorcha. The ride is something neither of the other dungeons has, and the biggest risk, so it should be tried first.

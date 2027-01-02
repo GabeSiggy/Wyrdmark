@@ -41,6 +41,7 @@ hollow|$HOLLOW|--autotest=wispmire
 hollow-knight|$HOLLOW|--autotest=wispmire --class=barrow_knight
 hollow-seer|$HOLLOW|--autotest=wispmire --class=ogham_seer
 hollow-five|$HOLLOW|--autotest=wispmire --party=5
+dorcha|res://tests/boss_room.tscn|--autotest=dorcha
 marsh|res://prototypes/wispmire/marsh.tscn|--autotest=marsh --check
 bog-moves|$HOLLOW|--autotest=bog_moves
 bog-moves-three|$HOLLOW|--autotest=bog_moves --party=3

@@ -24,11 +24,12 @@ if errorlevel 3 set "HERO=ogham_seer"
 if errorlevel 4 set "HERO=wreck_captain"
 if errorlevel 5 set "HERO=grief_binder"
 set "START=landing"
-choice /c 12345 /m "Begin at  1 the ferry  2 Old Lanthorn  3 Fiachra  4 the Leaning Tower  5 the hill, three lights burning"
+choice /c 123456 /m "Begin at  1 the ferry  2 Old Lanthorn  3 Fiachra  4 the Leaning Tower  5 the hill, three lights burning  6 Dorcha"
 if errorlevel 2 set "START=ring"
 if errorlevel 3 set "START=king"
 if errorlevel 4 set "START=tower"
 if errorlevel 5 set "START=hill"
+if errorlevel 6 set "START=gallop"
 "%ENGINE%" --path . res://prototypes/wispmire/marsh.tscn -- --autotest=marsh --first-person --at=%START% --class=%HERO%
 if not errorlevel 1 exit /b 0
 :failed

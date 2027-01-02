@@ -43,6 +43,8 @@ var beside := PackedFloat32Array()
 var nearest := PackedByteArray()
 var rng := RandomNumberGenerator.new()
 var bog: OpenBog
+var dorcha: Dorcha
+var _down: float = 0.0
 var hill: HollowHill
 var player: Player
 var lamps: Dictionary[String, MarshLamp] = {}
@@ -393,8 +395,8 @@ static func ring_stone(i: int) -> Vector3:
 	return Vector3(cos(a) * 13.5, 0, sin(a) * 13.5)
 
 
-## The three finished fights, unchanged, in their new rooms. Dorcha and the Washer are only designs yet:
-## a stolen light stands in for each.
+## The three finished fights, unchanged, in their new rooms, and Dorcha. The Washer is only a design yet:
+## a stolen light stands in for her.
 func _place_bosses() -> void:
 	var ring := spot("ring")
 	_tag(BogRules.Ground.STONE, ring + Vector3(9, 0, 0), Vector2(18, 34))
@@ -422,11 +424,14 @@ func _place_bosses() -> void:
 	_boss(queen, "siofra", "court", spot("court") + Vector3(0, 0, -6))
 	queen.defeated.connect(func(_b: BossBase) -> void: Game.announce("The fog drains away. Every stone in the marsh has its name back.", WispmireScenery.TRUE_WISP))
 
-	for id: String in ["gallop", "ford"]:
-		var light := StolenLight.new()
-		light.lamp = lamps[id]
-		light.position = spot(id) + Vector3(0, 0, 0)
-		add_child(light)
+	dorcha = Dorcha.place(self, spot("gallop") + Vector3.UP * 0.1, ground_at)
+	dorcha.spawn_position = dorcha.global_position
+	dorcha.defeated.connect(func(_b: BossBase) -> void: lamps["gallop"].burn())
+	bosses["gallop"] = dorcha
+	var light := StolenLight.new()
+	light.lamp = lamps["ford"]
+	light.position = spot("ford")
+	add_child(light)
 	wake = LostWake.new()
 	add_child(wake)
 	wake.position = spot("fairy")
@@ -505,8 +510,25 @@ func _add_player() -> void:
 	hud.bind(player, false)
 
 
+## After a death you wake at the last lamp you lit, and whoever you fought waits again (OM6).
+func _wake_up(delta: float) -> void:
+	_down += delta
+	if _down < NUMBERS.wake_seconds:
+		return
+	_down = 0.0
+	for b: BossBase in bosses.values() + [queen]:
+		if b.is_engaged and not b.is_dead:
+			b.reset_boss()
+	player.respawn()
+	player.combat.reset_for_respawn()
+	_firm = player.global_position
+
+
 func _physics_process(delta: float) -> void:
-	if player == null or player.is_dead:
+	if player == null:
+		return
+	if player.is_dead:
+		_wake_up(delta)
 		return
 	hill.set_broken(bog.fog_lifted)
 	var at := player.global_position

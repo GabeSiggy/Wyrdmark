@@ -64,15 +64,21 @@ func run() -> void:
 	_ok(before < 30.0 and m.bog.sight_of(p) == INF and lamp.current_prompt(p) == "", "OM6 a burning lamp holds the fog back (%d m before)" % int(before))
 	_ok(p.respawn_point.distance_to(lamp.global_position) < 5.0, "OM6 you wake up at the last lamp you lit")
 
+	var mare := m.dorcha
+	p.global_position = m.spot("gallop") + Vector3(0, 0.5, 9)
+	await _wait(1.0)
+	var fought := mare.is_engaged
+	p.die("Test")
+	await _wait(Marsh.NUMBERS.wake_seconds + 1.0)
+	_ok(fought and not p.is_dead and p.global_position.distance_to(lamp.global_position) < 8.0 and not mare.is_engaged and mare.health == mare.max_health, "OM6 after a death you wake at your last lamp, and the boss waits again")
+
 	# The fights, each in its new room.
-	for id: String in ["ring", "king"]:
+	for id: String in ["ring", "king", "gallop"]:
+		if id == "gallop":
+			_ok(not m.hill.risen, "OM8 two lights don't open the hill")
 		await _fight(m.bosses[id], id)
-		_ok(m.lamps[id].burning, "%s: his great lamp burns when he falls" % id)
+		_ok(m.lamps[id].burning, "%s: the great lamp burns when its boss falls" % id)
 		_ok(not m.false_lights.has(m.places[id].quarter), "%s: that quarter's false lights are gone" % id)
-	_ok(not m.hill.risen, "OM8 two lights don't open the hill")
-	for n in m.get_children():
-		if n is StolenLight and (n as StolenLight).lamp == m.lamps["ford"]:
-			(n as StolenLight).use(p)
 	await _wait(9.6)
 	_ok(m.hill.risen and m.hill.gates.is_empty() and absf(m.hill.position.y) < 0.1, "OM8 the third light raises the hill and opens it")
 	for d in DOORS:

@@ -9,3 +9,4 @@ sink_seconds = 1.4
 sink_damage = 0.08
 lamp_clear = 9.0
 great_lamp_clear = 14.0
+wake_seconds = 3.0

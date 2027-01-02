@@ -34,7 +34,7 @@ The marsh is dark and the fog hides everything past 25 m. In the turf cuttings a
 ## Try it
 
 - **On Windows:** run `Walk the Marsh.cmd`, pick a class and where to begin.
-- **Without the script:** `godot --path . res://prototypes/wispmire/marsh.tscn -- --autotest=marsh --first-person --class=barrow_knight`. Add `--at=ring` to begin beside Old Lanthorn, `--at=king` for Fiachra, `--at=tower`, or `--at=hill` with three lights already burning.
+- **Without the script:** `godot --path . res://prototypes/wispmire/marsh.tscn -- --autotest=marsh --first-person --class=barrow_knight`. Add `--at=ring` to begin beside Old Lanthorn, `--at=king` for Fiachra, `--at=gallop` for Dorcha, `--at=tower`, or `--at=hill` with three lights already burning.
 - **Use:** the interact key lights a lamp.
 
 ## The four quarters
@@ -44,7 +44,7 @@ The marsh is dark and the fog hides everything past 25 m. In the turf cuttings a
 | South-west, the Reeds | Timber paths and causeways | Wisps and bog bodies | Old Lanthorn, built |
 | North-west, the Turf Cuttings | Deep cuts with walls of peat, and ways under the bog through the roots of a drowned wood | Turf-cutters, keeners | Fiachra, built |
 | South-east, the Ford | Knee-deep water, washing lines, an eel weir, a village on posts | Keeners, drowned rowers | The Washer at the Ford, [designed](bosses.md) |
-| North-east, the Gallop | Wide shallow water, the bones of a great elk, standing stones | Courtiers, thornknights, rowers | Dorcha, the Black Mare, [designed](bosses.md) |
+| North-east, the Gallop | Wide shallow water, the bones of a great elk, standing stones | Courtiers, thornknights, rowers | Dorcha, the Black Mare, [built, rough](dorcha.md) |
 
 **Places to remember:** the Last Ferry (you arrive), Liar's Cross (its signposts disagree), the Fairy Ring (safe), the Crannog (a village on posts), the Names (stones with stolen names), the Great Elk, the Leaning Tower, Heron Stand (no enemies).
 
@@ -57,7 +57,7 @@ The marsh is dark and the fog hides everything past 25 m. In the turf cuttings a
 - **OM3 Ways keep apart.** Two paths that don't meet are far enough apart that you can't step across by accident.
 - **OM4 Gentle slopes.** No path is steeper than 30%.
 - **OM5 The next lamp is never far.** No path between two places is longer than 115 m.
-- **OM6 Lamps.** WHEN you light a dead lamp, THEN it holds the fog back, is seen from anywhere, and is where you wake up after a death. A boss's great lamp lights only when that boss falls.
+- **OM6 Lamps.** WHEN you light a dead lamp, THEN it holds the fog back, is seen from anywhere, and is where you wake up after a death. Whoever you were fighting waits again. A boss's great lamp lights only when that boss falls.
 - **OM7 The bog takes you.** GIVEN you stand off the path in the deep bog, WHEN 1.4 seconds pass, THEN you are back where you went in and lose 8% of your health.
 - **OM8 The hill.** GIVEN any three great lamps burn, THEN the hill stands up and all four doors open. Before that, all four are shut. The hidden boss counts too, as in Glassmere.
 
@@ -75,7 +75,7 @@ Glassmere's rule holds here too: nothing stands in a line waiting for you. **Bui
 
 ## What is rough or missing
 
-- The Washer and Dorcha are not built. A stolen light waits in each of their rooms. Take it and it counts as that boss beaten.
+- The Washer is not built. A stolen light waits in her room. Take it and it counts as that boss beaten.
 - The hidden boss, the Lost Wake, loot, and a way in from Hawmoor are not in this version.
 - One player only.
 - All shapes are made by script. ChatGPT can replace them. The landmarks are listed in `prototypes/wispmire/marsh_dressing.gd`, one function each.
@@ -84,6 +84,6 @@ Glassmere's rule holds here too: nothing stands in a line waiting for you. **Bui
 ## Next steps
 
 1. The owner walks it and says what is wrong.
-2. Build one new boss, then the other, each with its own way to start it.
+2. Build the Washer. Dorcha is there: `Fight Dorcha.cmd`.
 3. The living marsh, then the hidden boss.
 4. Put it behind the portal in Hawmoor in place of the corridor, with loot and up to five players.

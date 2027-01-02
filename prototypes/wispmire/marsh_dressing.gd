@@ -362,12 +362,9 @@ func _far() -> void:
 
 ## A flat sheet of water, hoof prints that don't fill, and posts nobody ties a horse to twice.
 func _gallop() -> void:
-	_ring_of(16, 25.5, func(i: int, _a: float, v: Vector3) -> void:
-		var p := _at("gallop", v.x, v.z)
-		if i % 2 == 0:
-			Props.standing_stone(s, p - Vector3.UP * 0.5, 2.6 + (i % 5) * 0.4, 1.1, WispmireScenery.STONE.darkened(0.15), "", WispmireScenery.WISP, i * 31.0, Vector2(i - 8, 8 - i))
-		else:
-			Props.reeds(s, p, 2.0, 14, 0.9))
+	# Her eight standing stones come with the fight: scripts/bosses/dorcha.gd.
+	_ring_of(16, 25.5, func(_i: int, _a: float, v: Vector3) -> void:
+		Props.reeds(s, _at("gallop", v.x, v.z), 2.0, 14, 0.9))
 	for i in 46:
 		var a := i * 0.33
 		var p := _at("gallop", cos(a) * (18 - i * 0.12), sin(a) * (15 - i * 0.1))

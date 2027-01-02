@@ -12,3 +12,5 @@ extends Resource
 @export var lamp_clear: float = 9.0
 ## The same for a dead boss's lamp.
 @export var great_lamp_clear: float = 14.0
+## How long you lie there after a death.
+@export var wake_seconds: float = 3.0
