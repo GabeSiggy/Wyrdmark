@@ -4,6 +4,7 @@ const Forge := preload("res://scripts/models/marrow.gd")
 var world_mount := false
 var core_anchor := Forge.CORE+Vector3.BACK*.07
 var tip_anchor := Vector3(.118,1.82,0)
+var grave := false
 var soul := false
 var breath: MeshInstance3D
 var solar := false
@@ -78,6 +79,19 @@ func _ready() -> void:
 		breath.material_override = fire
 		breath.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(breath)
+	if grave:
+		for motes in [edge,sparks]:
+			motes.color_ramp.colors = PackedColorArray([Color(.72,1.,.78),Color(.06,.49,.19,0.)])
+		haze.amount = 4
+		edge.amount = 15
+		edge.scale_amount_min = .006
+		edge.scale_amount_max = .016
+		edge.angular_velocity_min = -220.
+		edge.angular_velocity_max = 220.
+		var splinter := PrismMesh.new()
+		splinter.size = Vector3(.54,2.2,.42)
+		splinter.material = edge.mesh.material
+		edge.mesh = splinter
 	if solar:
 		for motes in [edge,sparks]:
 			motes.color_ramp.colors = PackedColorArray([Color(1.,.94,.62),Color(1.,.52,.045,0.)])

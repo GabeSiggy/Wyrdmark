@@ -90,6 +90,8 @@ func setup(rig: ClassModel) -> void:
 			knight.guard_axis = Vector3(0.33,0.72,-0.61).normalized()
 			if relic_id==Relics.MARROW:
 				knight.guard_axis = Vector3(.31,.66,-.66).normalized()
+			elif Relics.is_due(relic_id):
+				knight.guard_axis = Vector3(.32,.86,-.49).normalized()
 			elif Relics.is_king(relic_id):
 				knight.guard_axis = Vector3(.22,.98,-.12).normalized()
 			elif relic_id in [Relics.LOOKS[&"sunshard"],Relics.LOOKS[&"ember_sentence"]]:
@@ -190,11 +192,17 @@ func setup(rig: ClassModel) -> void:
 func _equip(item: Node3D) -> void:
 	if relic_id>=0 and item is MeshInstance3D and item.mesh.resource_name==Relics.NAMES[relic_id]:
 		relic_light = item.mesh.surface_get_material(item.mesh.get_surface_count()-1) as ShaderMaterial
-		if (relic_id in [Relics.MARROW,Relics.EMBER,Relics.SUN] or Relics.is_king(relic_id)) and DisplayServer.get_name()!="headless":
+		if (relic_id in [Relics.MARROW,Relics.EMBER,Relics.SUN] or Relics.study_axe(relic_id)) and DisplayServer.get_name()!="headless":
 			wake = Wake.new()
 			Relics.configure_wake(wake,relic_id)
 			add_child(wake)
-		effects = preload("res://scripts/models/king_effect.gd").new(relic_id) if Relics.is_king(relic_id) else RelicFX.new(relic_id)
+		if Relics.is_due(relic_id):
+			item.rotate_y(PI-.36)
+			effects = preload("res://scripts/models/grave_effect.gd").new(relic_id)
+		elif Relics.is_king(relic_id):
+			effects = preload("res://scripts/models/king_effect.gd").new(relic_id)
+		else:
+			effects = RelicFX.new(relic_id)
 		add_child(effects)
 		(actor.host as Player).combat.dealt_damage.connect(effects.impact)
 	arm = ViewArm.new()
@@ -524,12 +532,12 @@ func _process(_delta: float) -> void:
 
 func _echo(delta: float, tip: Vector3, moving: bool, charge: float) -> void:
 	var trail := grip.transform*tip
-	if wake and wake.soul:
+	if wake and (wake.soul or wake.grave):
 		var mount := global_transform.affine_inverse()*(arm.socket.get_child(0) as Node3D).global_transform
 		trail = mount*wake.tip_anchor
 		wake.step(delta,mount,moving,effects.flash,relic_light)
 	effects.step(delta,trail,moving)
-	if wake and not wake.soul:
+	if wake and not (wake.soul or wake.grave):
 		var pose := grip.transform
 		if relic_id==Relics.MARROW:
 			pose *= Transform3D(Basis(Vector3.UP,marrow_roll),Vector3.ZERO)
