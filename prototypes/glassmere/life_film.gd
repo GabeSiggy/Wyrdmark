@@ -260,8 +260,9 @@ func _stand(seconds: float) -> void:
 	w.flip.clock = w.people.life.fall_seconds * 0.55
 	while w.flip._falls:
 		await w.get_tree().process_frame
-	w.flip._rounds = 1
-	w.flip._wait = 0.6
+	for id: StringName in w.fights.queen.timers:
+		w.fights.queen.timers[id] = 9999.0
+	w.fights.queen.timers[&"still"] = 0.6
 	camera.make_current()
 	await _roll(seconds, func(t: float) -> void:
 		if t > 0.3:
@@ -273,6 +274,9 @@ func _open() -> void:
 	w.awakening.awake = true
 	w.awakening.looking = 0.05
 	w.queen_wakes()
+	w.fights.queen.engage()
+	w.fights.queen.cancel_cast()
+	w.fights.queen.doing = StillQueen.Doing.TURNING
 	for i in 10:
 		await w.get_tree().process_frame
 

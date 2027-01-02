@@ -1,12 +1,12 @@
 class_name GlassmereFlip
 extends Node3D
-## A trial, not a decision (LF30): the queen turns the world over and you fall up into the other forest.
+## The queen turns the world over and you fall up into the other forest (LF30). The last stand that
+## follows is hers: scripts/bosses/still_queen.gd.
 ## You really fall towards it. Half way the camera has rolled over, and in that one frame the whole forest
 ## turns round with you, so nothing on screen jumps. From then on down is down again, and everything that
 ## builds on "up" (jumping, spells, red circles) keeps working.
 
 signal landed
-signal finished
 
 ## The axis everything turns about: this puts the other forest's lake at height 0.
 const AXIS := 69.0
@@ -15,31 +15,25 @@ const TURN_AT := 0.56
 const LAND_AT := Vector3(0, 0, -30)
 const EYE := 1.65
 const ARENA := 46.0
+## Where her foot stands on the other lake.
+const FOOT_AT := Vector3(-3, 0, 17)
 
 var w: Node3D
 var player: Player
 var life := ForestLife.load_default()
 var turned: bool = false
 var clock: float = 0.0
-var foot: QueenFoot
 var eye := Camera3D.new()
 var _falls: bool = true
 var _her_start: Transform3D
 var _from: Vector3
 var _from_view: Basis
 var _from_yaw: float
-var _wait: float = 5.0
-var _rounds: int = 0
-var _done: bool = false
-## Shards waiting in the air, with the red circle under each.
-var _shards: Array[Node3D] = []
-var rng := RandomNumberGenerator.new()
 
 
 func _init(forest: Node3D, who: Player) -> void:
 	w = forest
 	player = who
-	rng.seed = 11
 
 
 func _ready() -> void:
@@ -132,8 +126,6 @@ func _process(delta: float) -> void:
 	clock += delta
 	if _falls:
 		_fall(clock / life.fall_seconds)
-	elif not _done:
-		_fight(delta)
 	if w.awakening != null:
 		w.awakening.shine(eye.global_position if _falls else player.global_position, 4.0)
 
@@ -195,103 +187,8 @@ func _land() -> void:
 	for k in 4:
 		_ripple(LAND_AT, 5.0 + k * 7.0, 0.7 + k * 0.35)
 	Fx.spray(get_parent(), LAND_AT + Vector3.UP * 0.3, Color("a9d3cf"), 60, 8.0, false, 1.1)
-	foot = QueenFoot.new()
-	get_parent().add_child(foot)
-	foot.global_position = Vector3(-3, 0, 17)
-	foot.damaged.connect(func(_e: EnemyBase, _h: HitInfo) -> void: foot.in_combat = true)
-	foot.died.connect(_won)
-	Game.announce("Final Stand (trial): strike her foot", Color("cfe6e2"))
 	landed.emit()
 
 
 func _ripple(at: Vector3, wide: float, seconds: float) -> void:
 	Fx.ring(get_parent(), at + Vector3.UP * 0.06, Color("9fd8d2"), wide, seconds)
-
-
-# ------------------------------------------------------------ the rough fight
-
-func _fight(delta: float) -> void:
-	if player.is_dead:
-		return
-	var flat := Vector2(player.global_position.x, player.global_position.z)
-	if flat.length() > ARENA:
-		player.global_position.x = flat.normalized().x * ARENA
-		player.global_position.z = flat.normalized().y * ARENA
-	_watch(delta)
-	_wait -= delta
-	if _wait > 0.0:
-		return
-	_rounds += 1
-	if _rounds % 3 == 0:
-		_stillness()
-		_wait = life.final_still_seconds + 4.0
-	else:
-		for k in 3:
-			_shard(player.global_position + (Vector3.ZERO if k == 0 else _near(7.0)), 1.9 + k * 0.35, 0.0)
-		_wait = life.final_pause_seconds
-
-
-## Her face follows you, all the time.
-func _watch(delta: float) -> void:
-	var neck: Node3D = w.queen_neck
-	var local := ((w.queen_above as Node3D).global_transform.affine_inverse() * (player.global_position + Vector3.UP) - neck.position).normalized()
-	neck.basis = neck.basis.orthonormalized().slerp(Basis.looking_at(-local, Vector3.UP).orthonormalized(), minf(1.0, delta * 1.2))
-
-
-func _near(far: float) -> Vector3:
-	var a := rng.randf() * TAU
-	return Vector3(cos(a), 0, sin(a)) * rng.randf_range(far * 0.5, far)
-
-
-## Stillness: a whole field of shards hangs over you and nothing falls. Walk out from under them, because
-## then time goes on and all of them land at once.
-func _stillness() -> void:
-	Game.announce("Stillness", Color("cfe6e2"))
-	_ripple(player.global_position, 30.0, 1.2)
-	for k in life.final_shards:
-		var at := player.global_position + (Vector3.ZERO if k == 0 else _near(15.0))
-		_shard(at, life.final_still_seconds, life.final_still_seconds - 0.5)
-
-
-## A splinter of the forest above. It hangs for `hold` seconds and lands when the circle is full.
-func _shard(at: Vector3, seconds: float, hold: float) -> void:
-	at.y = 0.0
-	var s := Sculpt.new(rng.randi() % 1000)
-	s.stuff = Sculpt.Stuff.BARK
-	s.tube([Vector3(0, 5.5, 0), Vector3(0.3, 3.0, 0.1), Vector3.ZERO], 0.55, 0.02, Color("3a2b22"), 7)
-	for k in 5:
-		var a := k * 1.9
-		s.tube([Vector3(0.2, 3.0 + k * 0.5, 0), Vector3(cos(a) * 1.3, 4.0 + k * 0.6, sin(a) * 1.3)], 0.14, 0.01, Color("2c211a"), 5)
-	var piece := s.commit(get_parent())
-	_shards.append(piece)
-	var high := 11.0 if hold > 0.0 else 60.0
-	piece.position = at + Vector3.UP * high
-	var tw := piece.create_tween()
-	if hold > 0.0:
-		tw.tween_interval(hold)
-	tw.tween_property(piece, "position:y", 0.0, seconds - hold).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	Telegraph.circle(get_parent(), at + Vector3.UP * 0.05, life.final_shard_radius, seconds, _land_shard.bind(piece))
-
-
-func _land_shard(t: Telegraph, piece: Node3D) -> void:
-	_ripple(t.global_position, life.final_shard_radius * 1.6, 0.5)
-	Fx.spray(get_parent(), t.global_position + Vector3.UP * 0.3, Color("7a5638"), 22, 6.0, true, 0.7)
-	if not _done:
-		for p in Party.in_telegraph(get_tree(), t):
-			p.take_damage(life.shard_damage * Game.enemy_damage_scale(), &"physical", "A falling splinter")
-	_shards.erase(piece)
-	var tw := piece.create_tween()
-	tw.tween_interval(1.2)
-	tw.tween_property(piece, "position:y", -7.0, 1.6)
-	tw.tween_callback(piece.queue_free)
-
-
-func _won(_e: EnemyBase) -> void:
-	_done = true
-	# Time goes on: leaves fall again, and her head sinks.
-	if w.falling != null:
-		w.falling.mode = 2
-	var tw := create_tween()
-	tw.tween_property(w.queen_neck, "rotation", Vector3(0.9, 0, 0.3), 4.0).set_trans(Tween.TRANS_SINE)
-	Game.announce("Time goes on. That was the trial: tell us if the turn felt good.", Color("ffb04a"))
-	finished.emit()

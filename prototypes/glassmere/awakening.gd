@@ -154,6 +154,18 @@ func begin() -> void:
 	layer.add_child(_veil)
 
 
+## Starts at the lake: these bosses are dead, and the look is over.
+func open_at_once(dead: Array) -> void:
+	door.fallen.assign(dead)
+	for id: StringName in dead:
+		for glow: Node3D in w.lanterns.get(String(id), []):
+			glow.hide()
+	awake = true
+	looking = 0.0
+	w.queen_wakes()
+	sink_thorns(0.0)
+
+
 ## Time stands still for everything that isn't a player.
 func _hold(on: bool) -> void:
 	if w.falling != null:

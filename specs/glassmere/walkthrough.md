@@ -181,4 +181,4 @@ Everything here is **[Guess]** until the owner says yes. Boss numbers such as 11
 
 ## What is only in the film so far
 
-The looks of every place above are in the rough version. Since 2027-01-02 the enemies fight, the animals live there, any three bosses open the lake, and there is a rough version of the last phase (`living-forest.md`). The film is older than that. The four outer bosses and the Widow stand still in the bodies from ChatGPT's practice fights. Climbing, drinking and most of what stands under "You do" is not built.
+The looks of every place above are in the rough version. Since 2027-01-02 the enemies fight, the animals live there, any three bosses open the lake, and all six bosses can be fought in a rough version (one page each in this folder). The film is older than that. Climbing, drinking and most of what stands under "You do" is not built.

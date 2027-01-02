@@ -484,11 +484,29 @@ func _hit(from: Vector3, to: Vector3) -> bool:
 
 
 func _flip() -> void:
-	you.global_position = Vector3(4, -8.6, 5)
+	# The queen on the lake (specs/glassmere/queen.md). Her moves are tested in tests/autotest_queen.gd.
+	var q: StillQueen = w.fights.queen
+	_say(q != null and not q.is_engaged and not w.queen_below.visible, "the lake is empty, until you step onto it")
+	you.global_position = w.fights.door("queen")
+	you.velocity = Vector3.ZERO
+	await _wait(0.5)
+	_say(not q.is_engaged and you.is_on_floor(), "you can stand at the edge")
+	you.global_position = Vector3(4, -8.6, 12)
+	await _wait(0.5)
+	_say(w.fights.active_boss() == q and q.hours.size() == w.awakening.door.fallen.size(), "then she rises, and you hold %d Hours" % q.hours.size())
+	Game.debug_god_mode = false
+	you.take_damage(you.max_health * 50.0, &"physical", "Test")
+	await _wait(4.0)
+	Game.debug_god_mode = true
+	_say(not you.is_dead and not q.is_engaged and you.global_position.distance_to(w.fights.door("queen")) < 1.5, "after a death you stand at the edge, and she is gone")
+	you.global_position = Vector3(4, -8.6, 12)
 	you.velocity = Vector3.ZERO
 	_look(Vector3.ZERO)
-	await _wait(1.0)
-	w.turn_over(you)
+	await _wait(4.0)
+	q.health = q.max_health * 0.3
+	q.phase = 2
+	while w.flip == null:
+		await w.get_tree().process_frame
 	var f: GlassmereFlip = w.flip
 	var jump := 0.0
 	var turn := 0.0
@@ -511,10 +529,15 @@ func _flip() -> void:
 	var feet := (w.queen_above as Node3D).global_position
 	var up := (w.queen_above as Node3D).global_basis.y.normalized()
 	_say(up.y > 0.99 and absf(feet.y) < 0.5, "the queen stands upright there, her face %.0f m up" % (w.awakening as GlassmereAwakening).face().y)
-	await _wait(14.0)
-	_say(f._rounds >= 2, "she attacks: %d rounds" % f._rounds)
-	var ended := [false]
-	f.finished.connect(func() -> void: ended[0] = true)
-	f.foot.kill()
+	_say(q.stood and q.phase == 3 and w.fights.active_boss() == q, "she goes on fighting, as a giant: you reach her foot")
+	_say(q.look().whole == w.queen_above and not you.global_position.distance_to(q.global_position) > 60.0, "the giant is the one that hung over you")
+	await _wait(8.0)
+	_say(q.trees.size() > 0 or q.doing != StillQueen.Doing.FIGHT, "trees fall")
+	Game.debug_god_mode = false
+	you.take_damage(you.max_health * 50.0, &"physical", "Test")
+	await _wait(3.6)
+	Game.debug_god_mode = true
+	_say(not you.is_dead and you.global_position.y > -1.0 and absf(q.health / q.max_health - 0.3) < 0.05, "after a death the last stand starts again, up here")
+	q.kill()
 	await _wait(1.0)
-	_say(ended[0], "her foot gives way and time goes on")
+	_say(q.is_dead and w.fights.active_boss() == null, "she kneels and time goes on")

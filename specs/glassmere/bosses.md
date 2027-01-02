@@ -223,6 +223,8 @@ A pale, bark-armoured spider with legs 6 m across. She was the village weaver. S
 
 **[Owner]** The faceless giant on the poster. She can stop time for everything and everyone.
 
+**Status:** a rough, playable version for one player exists. What it does and where it differs from this page: [queen.md](queen.md).
+
 20 m tall, in a torn red robe and bark armour, with a crown of thorns and a smooth white face. She walks barefoot, slowly, and never hurries: she has all the time there is. Melee fights her foot, and her hand when she puts it down. Ranged players can hit her anywhere, and her face takes 25% more.
 
 **Room:** the Mere, the dry lake floor, 68 m of flat, cracked mud. The other forest hangs straight above.

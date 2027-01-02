@@ -44,6 +44,11 @@ func _build_body() -> void:
 	_build_name_label()
 
 
+## Its name and bar over it. A picture of its own can be enough.
+func show_name(on: bool) -> void:
+	_name_label.visible = on
+
+
 func can_take_arcs() -> bool:
 	return false
 

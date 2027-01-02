@@ -14,8 +14,6 @@ const Leaves := preload("res://tools/creative/autumn.gd")
 const STEP := 1.5
 const SIDE := 316
 const HALF := STEP * (SIDE - 1) * 0.5
-const QUEEN_BODY := preload("res://assets/models/glassmere/queen_body.res")
-const QUEEN_HEAD := preload("res://assets/models/glassmere/queen_head.res")
 ## Creeks end at the edge of these places.
 const DRY: Array[String] = ["house", "boss", "village", "fork", "shore"]
 ## The lake floor, and where it starts.
@@ -69,6 +67,7 @@ var drop_watch: SkyDrop
 var falling: Leaves
 ## The queen on the lake bed, the one in the sky, and that one's neck.
 var queen_below: Node3D
+var queen_mark: Node3D
 var queen_above: Node3D
 var queen_neck: Node3D
 ## The lantern over each boss, in the forest above.
@@ -464,10 +463,10 @@ func _window(at: Vector3, turn: float) -> void:
 # ------------------------------------------------------------ stand-in figures
 
 func _build_figures() -> void:
-	queen_below = _queen(Transform3D(Basis.from_scale(Vector3.ONE * 20.0 / 15.3), Vector3(0, LAKE_FLOOR, -14)))
+	queen_below = QueenModel.figure(self, Transform3D(Basis.from_scale(Vector3.ONE * 20.0 / 15.3), Vector3(0, LAKE_FLOOR, -14)))
 	# Her reflection, asleep: she hangs over the lake from the forest above, three times as big.
-	queen_above = _queen(Transform3D(Basis(Vector3.RIGHT, PI).scaled(Vector3.ONE * 3.0 * 20.0 / 15.3), Vector3(0, SKY - 12.0, -42)))
-	queen_neck = queen_above.get_node("Neck")
+	queen_above = QueenModel.figure(self, Transform3D(Basis(Vector3.RIGHT, PI).scaled(Vector3.ONE * 3.0 * 20.0 / 15.3), Vector3(0, SKY - 12.0, -42)))
+	queen_neck = queen_above.get_node("Torso/Neck")
 	queen_neck.rotation.x = 0.5
 	for part: GeometryInstance3D in queen_above.find_children("*", "GeometryInstance3D", true, false):
 		part.layers |= ABOVE
@@ -475,65 +474,7 @@ func _build_figures() -> void:
 	var you := Sculpt.new(5)
 	you.cyl(0.34, 0.2, 1.5, Vector3(-5, LAKE_FLOOR, 4), Color("2a2521"), 10)
 	you.ball(Vector3.ONE * 0.2, Vector3(-5, LAKE_FLOOR + 1.6, 4), Color("2a2521"), 0.0, 2)
-	you.commit(self)
-
-
-## The queen, 15.3 m tall before scaling: robe, one bare foot, one raised hand, a face with nothing on it.
-## Her head turns by itself, so it hangs on "Neck".
-func _queen(at: Transform3D) -> Node3D:
-	var whole := Node3D.new()
-	add_child(whole)
-	whole.transform = at
-	_hang(QUEEN_BODY, whole)
-	var neck := Node3D.new()
-	neck.name = "Neck"
-	neck.position = Vector3(0, 13.2, 0)
-	whole.add_child(neck)
-	_hang(QUEEN_HEAD, neck)
-	# Bark that grew over her like armour: shoulders and waist.
-	var s := Sculpt.new(21)
-	s.stuff = Sculpt.Stuff.BARK
-	for k in 30:
-		var side := 1.0 if k % 2 == 0 else -1.0
-		var i := k / 2
-		var down := i / 15.0
-		s.ball(Vector3(0.3 - down * 0.1, 0.07, 0.42 - down * 0.14), Vector3(side * (0.85 + down * 0.95), 12.5 - down * 1.1 + 0.06 * (i % 3), 0.34 * sin(i * 2.1)), s.vary(Color("33261d"), 0.25), 0.35, 2, Vector3(i * 31.0 - 40.0, i * 47.0, side * (-24.0 - down * 48.0)))
-	for k in 26:
-		var a := TAU * k / 26.0
-		var out := Vector3(cos(a), 0, sin(a) * 0.82)
-		var high := s.rng.randf_range(0.5, 1.5)
-		s.tube([out * 0.84 + Vector3.UP * 8.7, out * 0.8 + Vector3.UP * (9.1 + high * 0.3), out * (0.86 + high * 0.1) + Vector3.UP * (9.2 + high)], 0.11, 0.015, s.vary(Color("33261d"), 0.25), 6)
-	s.commit(whole)
-	# The crown: thorn boughs that grow out of the back of her head and reach up.
-	s = Sculpt.new(22)
-	s.stuff = Sculpt.Stuff.BARK
-	for thorn in 17:
-		var turn := PI * (thorn / 16.0)
-		var out := Vector3(cos(turn), 0, -0.35 - 0.3 * sin(turn))
-		var high := 1.3 + 1.7 * sin(turn) + s.rng.randf_range(-0.35, 0.35)
-		var root := Vector3(out.x * 0.62, 1.45 + 0.3 * sin(turn), out.z * 0.7)
-		var bend := root + Vector3(out.x * 0.75, high * 0.42, out.z * 0.5)
-		var tip := root + Vector3(out.x * (0.75 + high * 0.28), high, out.z * 0.35)
-		s.tube([root, root.lerp(bend, 0.55) + Vector3(out.x * 0.16, 0, 0), bend, bend.lerp(tip, 0.55) + Vector3(out.x * 0.1, 0, 0), tip], 0.085, 0.01, s.vary(Color("2c211a"), 0.2), 7)
-		for i in 5:
-			var from := bend.lerp(tip, i / 5.0)
-			var way := Vector3(s.rng.randf_range(-1, 1), s.rng.randf_range(0.1, 1), s.rng.randf_range(-0.7, 0.7)).normalized()
-			s.tube([from, from + way * 0.2, from + way * s.rng.randf_range(0.3, 0.55) + Vector3.UP * 0.12], 0.032, 0.004, Color("2c211a"), 5)
-	# Hair like wet roots, down over her back.
-	for k in 46:
-		var a := PI + PI * (k + 0.5) / 46.0
-		var out := Vector3(cos(a), 0, sin(a) * 1.05)
-		var long := s.rng.randf_range(3.2, 6.6)
-		var sway := s.rng.randf_range(-0.25, 0.25)
-		s.tube([Vector3(out.x * 0.35, 1.9, out.z * 0.3), Vector3(out.x * 0.74, 1.4, out.z * 0.76), Vector3(out.x * 0.78, 0.5, out.z * 0.84), Vector3(out.x * 1.0 + sway, -1.1, out.z * 1.25), Vector3(out.x * 1.05 + sway, 0.4 - long, out.z * 1.35 - 0.2)], 0.13, 0.02, s.vary(Color("15100e"), 0.3), 5)
-	s.commit(neck)
-	return whole
-
-
-func _hang(mesh: Mesh, parent: Node3D) -> void:
-	var shown := MeshInstance3D.new()
-	shown.mesh = mesh
-	parent.add_child(shown)
+	queen_mark = you.commit(self)
 
 
 # ------------------------------------------------------------ trees, below and above
@@ -715,18 +656,20 @@ func _bring_to_life() -> void:
 	add_child(fights)
 
 
-## The reflection on the lake bed gets up: from now on she is only in the sky.
+## The reflection on the lake bed sinks away. She comes up again when you step onto the lake.
 func queen_wakes() -> void:
 	var tw := create_tween()
 	tw.tween_property(queen_below, "position:y", LAKE_FLOOR - 24.0, 6.0).set_trans(Tween.TRANS_SINE)
 	tw.tween_callback(queen_below.hide)
-	var heart := GlassmereSpot.make(self, Vector3(4, LAKE_FLOOR, 2), "Look up (trial: the world turns over)", Color("cfe6e2"), func(p: Player) -> void: turn_over(p))
-	heart.is_ready = func() -> bool: return awakening.looking <= 0.0 and flip == null
+	queen_mark.hide()
+	fights.wake_queen()
 
 
+## 30% of the last fight: the world turns over, and she stands on the other lake as a giant.
 func turn_over(p: Player) -> void:
 	if flip == null:
 		flip = GlassmereFlip.new(self, p)
+		flip.landed.connect(func() -> void: fights.queen.final_stand(GlassmereFlip.FOOT_AT, Vector3.ZERO, queen_above, GlassmereFlip.ARENA))
 		stage.add_child(flip)
 
 
@@ -745,6 +688,11 @@ func _add_player() -> void:
 		player.position = fights.door(start)
 		var to := spot(start) - player.position
 		player.camera_yaw = atan2(-to.x, -to.z)
+	if _arg("at") == "queen":
+		# As if you had beaten three bosses.
+		awakening.open_at_once([&"hart", &"nessa", &"orchard"])
+		player.position = fights.door("queen")
+		player.camera_yaw = atan2(player.position.x, player.position.z)
 	player.respawn_point = player.position
 	var hud := Hud.new()
 	add_child(hud)
@@ -795,6 +743,7 @@ func _check() -> void:
 
 ## --shots=FILE: pictures of the living forest from a list of {name, at, look, wait, player} (--out is the
 ## folder). `player` puts a player there, so you see how enemies and animals take it.
+## `then` puts the camera at three numbers, looking at three more, after the wait.
 ## `moment` is a moment of a boss fight (fights.gd).
 func _snap(file: String) -> void:
 	WalkMap.make(self)
@@ -831,6 +780,11 @@ func _snap(file: String) -> void:
 		RenderingServer.render_loop_enabled = false
 		for i in int(shot.get("wait", 10)):
 			await get_tree().physics_frame
+		if shot.has("then"):
+			# Once the world has turned over, the camera stands somewhere else.
+			camera.top_level = true
+			camera.global_transform = Transform3D(Basis(), Vector3(shot.then[0], shot.then[1], shot.then[2])).looking_at(Vector3(shot.then[3], shot.then[4], shot.then[5]))
+			camera.make_current()
 		RenderingServer.render_loop_enabled = true
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
