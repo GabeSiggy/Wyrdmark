@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_look")
-style = 22
-glow = Color(1, 0.18, 0.31, 1)
+style = 32
+glow = Color(0.98, 0.16, 0.055, 1)
 edge = Color(0.75, 1, 0.92, 1)
 trail_from = 0.45
 trail_to = 1.72

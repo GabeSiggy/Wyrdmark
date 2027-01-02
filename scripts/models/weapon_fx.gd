@@ -43,6 +43,13 @@ void fragment() {
 	else if (style == 10) { body *= 0.6 + 0.5*cos(UV.y*12.57); }
 	else if (style == 11) { body *= 0.55 + 0.55*sin(UV.y*19.0-age*12.0); }
 	else if (style == 12) { body *= 0.45 + 0.8*step(0.58,fine+age*0.15); }
+	else if (style == 31) { body *= 0.16 + smoothstep(0.58,0.86, n + 0.26*cos(24.0*UV.y+age*9.0)); } // cinders in broken ribs
+	else if (style == 32) { body *= step(0.25,abs(UV.y-0.56)+0.12*fine) * (0.4+fine); } // split
+	else if (style == 33) { body *= pow(abs(cos(15.7*UV.y/(1.0+age))),5.0); } // sun rays
+	else if (style == 34) { body *= 0.2+0.8*abs(sin(12.0*UV.y+3.0*sin(age*6.0))); } // rolling wake
+	else if (style == 35) { body *= smoothstep(0.68,0.92,abs(cos(6.28*UV.y+age*3.14))); } // twin arcs
+	else if (style == 36) { body *= 0.12+smoothstep(0.68,0.95,cos(19.0*UV.y-age*12.0)); } // jade comb
+	else if (style == 37) { body *= smoothstep(0.2,0.6,UV.y-age*0.75+fine*0.22); } // narrowing cut
 	else if (style >= 14) {
 		float bands = 2.0 + mod(float(style), 5.0);
 		float speed = float(style) * 0.6;

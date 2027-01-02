@@ -13,3 +13,7 @@ Next review the cropped perspective of the Reaper head and the amber core, sculp
 Only Marrow Reaper is active. Pause for owner approval of the new grey silhouette before sculpt, bake, materials, effects or any other weapon. The prior in-game mesh remains in place pending approval. Run tools/blender/marrow_clay.py with bpy 5.3 and a fresh output directory argument. Generated an editable blend and reviewed clay renders of the replacement, including the revised skull and spine. No runtime changes or game tests in this step. Output is an unscaled-for-rig modelling study in centimetres. Check grip alignment and reach before export.
 
 After approval refine anatomy and worn attachments, bake to a game mesh, author 4K PBR and internal light, idle, swing and contact effects. Show dungeon views in hand and an idle and swing clip, compare five differences to the painting and iterate. No new weapon until approved.
+
+## W1 repair · January 2
+
+Reproduced seven duplicate style failures on the PR 193 weapon records. Added seven new WeaponLook IDs, shader shapes and burst profiles and assigned them on the corresponding .tres records. W1 unchanged. Godot 4.8 local unit suite in the working checkout including pending Reaper work now reports 2625 checks and zero failures. CI on the isolated PR remains authoritative. The approved clay rebuild follows on a separate branch.
