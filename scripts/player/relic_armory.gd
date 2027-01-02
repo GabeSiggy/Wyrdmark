@@ -395,8 +395,8 @@ func _pole() -> void:
 				var b: Vector3 = inside[j+1]+Vector3.BACK*d*v*0.054
 				var c := b.lerp(outside[j+1],0.77)
 				var e := a.lerp(outside[j],0.77)
-				s.quad(a,b,c,e,enamel)
-				s.quad(e,c,outside[j+1],outside[j],edge)
+				_facet(a,b,c,e,d,enamel)
+				_facet(e,c,outside[j+1],outside[j],d,edge)
 			s.quad(inside[j]-Vector3.BACK*u*0.054,inside[j]+Vector3.BACK*u*0.054,inside[j+1]+Vector3.BACK*v*0.054,inside[j+1]-Vector3.BACK*v*0.054,filigree)
 		s.tube(inside,0.019,0.001,filigree,8)
 		for i in 5:

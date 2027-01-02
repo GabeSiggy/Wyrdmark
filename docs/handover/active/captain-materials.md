@@ -85,3 +85,7 @@ Godot 4.8. Eleven checks passed including the three heroes, tidebound, cosmetics
 ## Captain shoulder articulation
 
 [Before left and after right](../../../specs/first-person-view/officer-shoulders.jpg). Both plate bones follow the upper arms after sword and offhand adjustments. Follow 62% of swing with a 0.97 radian cap, ignoring twist. Reviewed running, discharge, swings and recovery in the officer movie. Added a regression check for offhand lift with an unchanged sword pose. Tidebound, cosmetics, gesture-captain, eye-captain and coop-tidebound passed. No collision or attack changes.
+
+## Armory review
+
+[Review and gallery instructions](../../../specs/first-person-view/armory-review.md). Expanded the review to 35 models and inspected front and back captures. Corrected mirrored blade faces and replaced the rod-built heavy axe head. Heavy axe, sword, glaive, hammer, lab-moon, lab-thorn, relic-harvest, relic-gallery, wide-sword and armory-knight passed. Remaining shape suggestions are proposals. The offline gallery stays local.

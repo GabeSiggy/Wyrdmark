@@ -1,6 +1,8 @@
 extends Node3D
 ## Reproducible Godot plates using the exact meshes equipped in first person.
 const Vault := preload("res://scripts/player/relic_armory.gd")
+const Basics := preload("res://scripts/player/armory.gd")
+const STUDIES := [["sword","axe","hammer","glaive"],["moon","thorn"],["staff","crook","rapier","pistol"]]
 var pieces: Array[MeshInstance3D] = []
 var labels: Array[Label] = []
 var kinds: Array[Label] = []
@@ -58,15 +60,17 @@ func _ready() -> void:
 		kinds.append(_label(806,14,Color("9db0c6"),j*304+40,304))
 	var args := OS.get_cmdline_user_args()
 	if "--relic-plates" in args or DisplayServer.get_name()=="headless":
-		for i in 7:
+		for i in (7+STUDIES.size()):
 			_display(i)
 			if DisplayServer.get_name()!="headless":
-				for j in 10:
-					await RenderingServer.frame_post_draw
-				var path := "res://.godot/relic-%d.png" % i
-				if get_viewport().get_texture().get_image().save_png(path)!=OK:
-					failures += 1
-		print("RELICS ",Vault.NAMES.size(),"   failures ",failures)
+				for view in (2 if "--both-sides" in args else 1):
+					if view==1: _turn(PI)
+					for j in 10:
+						await RenderingServer.frame_post_draw
+					var path := "res://.godot/relic-%s%d.png" % ["back-" if view else "",i]
+					if get_viewport().get_texture().get_image().save_png(path)!=OK:
+						failures += 1
+		print("RELICS ",Vault.NAMES.size(),"   pages ",7+STUDIES.size(),"   failures ",failures)
 		get_tree().quit(1 if failures else 0)
 	else:
 		_display(0)
@@ -74,7 +78,10 @@ func _ready() -> void:
 
 
 func _display(which: int) -> void:
-	index = posmod(which,7)
+	index = posmod(which,(7+STUDIES.size()))
+	if index>=7:
+		_studies(index-7)
+		return
 	var page := index-3
 	title.text = "%02d   /   %s" % [index+1,Vault.SETS[index].to_upper() if page<0 else ["WRECK CAPTAIN","MATCHING FLINTLOCKS","OGHAM SEER","WISPMIRE   /   OLD LANTHORN"][page]]
 	var count := 1 if page==3 else (5 if page<0 else 3)
@@ -123,10 +130,15 @@ func _display(which: int) -> void:
 
 func _process(delta: float) -> void:
 	if spin:
-		for piece in pieces:
-			var at := piece.to_global(piece.mesh.get_aabb().get_center())
-			piece.rotate_y(delta*0.75)
-			piece.global_position += at-piece.to_global(piece.mesh.get_aabb().get_center())
+		_turn(delta*.75)
+
+
+func _turn(angle: float) -> void:
+	for piece in pieces:
+		if not piece.visible: continue
+		var at := piece.to_global(piece.mesh.get_aabb().get_center())
+		piece.rotate_y(angle)
+		piece.global_position += at-piece.to_global(piece.mesh.get_aabb().get_center())
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -136,3 +148,32 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			KEY_SPACE: spin = not spin
 			KEY_LEFT: _display(index-1)
 			KEY_RIGHT: _display(index+1)
+
+func _studies(page: int) -> void:
+	var designs: Array = STUDIES[page]
+	title.text = "%02d   /   %s"%[page+8,["HEAVY WEAPONS","KNIGHT STUDIES","CASTERS AND CAPTAIN"][page]]
+	for j in pieces.size():
+		var piece := pieces[j]
+		piece.visible = j<designs.size()
+		labels[j].visible = piece.visible
+		kinds[j].visible = piece.visible
+		if not piece.visible: continue
+		var id: String = designs[j]
+		var kit := Basics.new()
+		match id:
+			"staff": piece.mesh = kit.staff()
+			"crook": piece.mesh = kit.relic(false)
+			"rapier": piece.mesh = kit.rapier()
+			"pistol": piece.mesh = kit.pistol()
+			_: piece.mesh = kit.heavy(id)
+		var bounds := piece.mesh.get_aabb()
+		if not bounds.is_finite() or bounds.size.y<.2 or bounds.size.z<.01:
+			failures += 1
+		var x := (j-(designs.size()-1)*.5)*1.39
+		piece.rotation_degrees = Vector3(-18,67,29) if id=="pistol" else Vector3(-6,-16,0)
+		piece.scale = Vector3.ONE*(3. if id=="pistol" else minf(2.32/bounds.size.y,1.27/bounds.size.x))
+		piece.position = Vector3(x,.04,0)-piece.basis*bounds.get_center()
+		labels[j].position.x = 648+x*900/3.28
+		kinds[j].position.x = labels[j].position.x
+		labels[j].text = id.capitalize()
+		kinds[j].text = "FIRST PERSON"

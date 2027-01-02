@@ -52,15 +52,7 @@ func heavy(kind: String) -> ArrayMesh:
 			for i in 3:
 				s.box(Vector3(CAP_WIDTH,0.26-i*0.03,0.20-i*0.022),root+Vector3(side*(CAP_OFFSET-(2-i)*0.031),0.10,0),BRASS if i==0 else SILVER)
 	elif kind=="axe":
-		for side: float in [-1,1]:
-			for i in 16:
-				var t := i/15.0
-				var a := root+Vector3(0,0.2*t,0)
-				var b := root+Vector3(side*(0.305-0.068*sin(t*PI)),0.48*t-0.17,0)
-				s.tube([a,b],0.039,0.017,IRON,8)
-				if i>0:
-					var u := (i-1)/15.0
-					s.tube([root+Vector3(side*(0.305-0.068*sin(u*PI)),0.48*u-0.17,0),b],0.018,0.018,SILVER,7)
+		_axe_head(root)
 	else:
 		var length := 1.36-h
 		for side: float in [-1,1]:
@@ -77,8 +69,13 @@ func heavy(kind: String) -> ArrayMesh:
 						var prev: Vector3 = (edge[i-1] as Vector3)
 						var u := (i-1)/24.0
 						var center := root+Vector3(0.115*u*u if kind=="glaive" else 0.0,length*u,0)
-						s.quad(prev,edge[i],at+spine,center+spine,IRON)
-			s.tube(edge,0.009,0.003,SILVER,7)
+						var peak := at+spine*(1.-pow(t,6))
+						var base := center+spine*(1.-pow(u,6))
+						var shoulder := prev.lerp(base,.19)
+						var next: Vector3 = edge[i].lerp(peak,.19)
+						_facet(prev,edge[i],next,shoulder,face,SILVER)
+						_facet(shoulder,next,peak,base,face,IRON)
+			s.tube(edge,0.003,0.0006,SILVER,7)
 			s.tube([root,root+Vector3(side*0.16,0.015,0),root+Vector3(side*0.23,0.13,0)],0.027,0.004,BRASS,9)
 	# A hollow bronze death mask with a row of iron teeth and hooked horns.
 	var mask := root+Vector3(0,0.035 if kind=="hammer" else 0.086,0.105 if kind=="hammer" else 0.043)
@@ -92,6 +89,51 @@ func heavy(kind: String) -> ArrayMesh:
 	return s.mesh(0.10)
 
 
+# Mirrored edges and opposite faces both change the winding of a bevel.
+func _facet(a: Vector3,b: Vector3,c: Vector3,d: Vector3,face: float,metal: Color) -> void:
+	if (c-a).cross(d-b).z*face<0.:
+		s.quad(d,c,b,a,metal)
+	else:
+		s.quad(a,b,c,d,metal)
+
+func _axe_head(root: Vector3) -> void:
+	# Forged cheeks widen from the eye into a swept beard and a pale bevel.
+	s.cyl(.066,.055,.237,root-Vector3.UP*.028,IRON,16)
+	for side: float in [-1,1]:
+		var spine := []
+		var rim := []
+		var bevel := []
+		for i in 33:
+			var t := i/32.
+			var arc := sin(PI*t)
+			var inner := root+Vector3(side*(.018+.133*pow(1.-t,5)+.109*pow(t,5)),.29*t-.046,0)
+			var lip := root+Vector3(side*(.239+.066*arc),.48*t-.17,0)
+			spine.append(inner)
+			rim.append(lip)
+			bevel.append(inner.lerp(lip,.79))
+		for i in range(1,33):
+			for face: float in [-1,1]:
+				var lift := Vector3.BACK*face
+				var a: Vector3 = spine[i-1]+lift*.045
+				var b: Vector3 = spine[i]+lift*.045
+				var c: Vector3 = bevel[i]+lift*.019
+				var d: Vector3 = bevel[i-1]+lift*.019
+				_facet(a,b,c,d,face,IRON)
+				_facet(d,c,rim[i],rim[i-1],face,SILVER)
+			var z := Vector3.BACK*.045*side
+			s.quad(spine[i-1]+z,spine[i]+z,spine[i]-z,spine[i-1]-z,IRON)
+		for end: int in [0,32]:
+			var z := Vector3.BACK*(-side if end==0 else side)
+			s.quad(spine[end]-.045*z,spine[end]+.045*z,bevel[end]+.019*z,bevel[end]-.019*z,IRON)
+			s.tri(bevel[end]-.019*z,bevel[end]+.019*z,rim[end],SILVER)
+		for face: float in [-1,1]:
+			var trim := []
+			for i in 33:
+				trim.append(spine[i].lerp(rim[i],.68)+Vector3.BACK*face*.024)
+			s.tube(trim,.004,.002,BRASS,6)
+			for i in [7,16,25]:
+				s.ball(Vector3(.011,.011,.007),spine[i].lerp(rim[i],.49)+Vector3.BACK*face*.03,BRASS)
+
 func _ribbon(inner: Array, outer: Array, depth: float, metal: Color) -> void:
 	var ridge := Vector3.BACK*depth
 	for i in range(1,inner.size()):
@@ -99,10 +141,7 @@ func _ribbon(inner: Array, outer: Array, depth: float, metal: Color) -> void:
 			var lift := ridge*sign_z
 			var a: Vector3 = inner[i-1]+lift
 			var b: Vector3 = inner[i]+lift
-			if sign_z>0:
-				s.quad(a,b,outer[i],outer[i-1],metal)
-			else:
-				s.quad(b,a,outer[i-1],outer[i],metal)
+			_facet(a,b,outer[i],outer[i-1],sign_z,metal)
 		s.quad(inner[i-1]-ridge,inner[i]-ridge,inner[i]+ridge,inner[i-1]+ridge,IRON)
 	s.tube(outer,0.009,0.005,SILVER,8)
 	s.tube(inner,depth*1.04,depth*0.82,BRASS,10)
