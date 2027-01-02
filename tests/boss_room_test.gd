@@ -116,7 +116,7 @@ func _fight() -> void:
 		low = minf(low, player.health / player.max_health)
 		if player.is_dead:
 			tries += 1
-			print("died after %ds with %s at %d%%" % [boss.fight_time(), boss.display_name, 100.0 * boss.health / boss.max_health])
+			print("died after %ds with %s at %d%%, hurt by: %s" % [boss.fight_time(), boss.display_name, 100.0 * boss.health / boss.max_health, hurt])
 			if tries >= 3:
 				break
 			boss.reset_boss()

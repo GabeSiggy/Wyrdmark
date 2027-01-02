@@ -1,14 +1,20 @@
 class_name OrchardTarget
 extends EnemyBase
-## Something in the orchard you can aim at and cut: a marked branch or a grafted vine (orchardist.md LO5, LO6).
+## Something in a Glassmere fight you can aim at and break: a marked branch or a grafted vine in the
+## orchard (orchardist.md LO5, LO6), a vent of the Hollow Kiln (kiln.md HK6).
 
 signal cut
 
-var keeper: LastOrchardist
+## The boss it belongs to. It knows whether you aim at it: is_in_aim().
+var keeper: BossBase
+var sound: String = "orchard_snip"
+## The side it can be seen from, if the boss stands right behind it. Zero: every side.
+var front := Vector3.ZERO
+var chips := Color("8d4a1e")
 var _shown: Node3D
 
 
-static func make(p_keeper: LastOrchardist, title: String, hardness: float, at: Vector3, shown: Node3D) -> OrchardTarget:
+static func make(p_keeper: BossBase, title: String, hardness: float, at: Vector3, shown: Node3D) -> OrchardTarget:
 	var t := OrchardTarget.new()
 	t.keeper = p_keeper
 	t.display_name = title
@@ -39,7 +45,10 @@ func can_take_arcs() -> bool:
 
 ## The Orchardist in front of it comes first.
 func can_tab_to() -> bool:
-	return not keeper.is_in_aim()
+	var me := get_tree().get_first_node_in_group(&"player") as Player
+	if front != Vector3.ZERO and me != null and (me.global_position - global_position).dot(front) < 0.0:
+		return false
+	return not keeper.call(&"is_in_aim")
 
 
 func _physics_process(_delta: float) -> void:
@@ -66,7 +75,7 @@ func wither() -> void:
 
 
 func _die() -> void:
-	Fx.spray(get_parent(), center(), Color("8d4a1e"), 24, 6.0, true, 0.7)
-	Fx.sound(get_parent(), "orchard_snip", center(), 0.0)
+	Fx.spray(get_parent(), center(), chips, 24, 6.0, true, 0.7)
+	Fx.sound(get_parent(), sound, center(), 0.0)
 	cut.emit()
 	wither()

@@ -29,6 +29,7 @@ func run() -> void:
 	await _hart()
 	await _nessa()
 	await _keeper()
+	await _kiln()
 	await _lake()
 	await _flip()
 	print("living forest: %s" % ("ALL GOOD" if failed == 0 else "%d FAILED" % failed))
@@ -372,6 +373,37 @@ func _keeper() -> void:
 	k.kill()
 	await _wait(0.5)
 	_say(w.awakening.spots.has(&"orchard"), "when they fall they leave their Hour")
+
+
+## The Hollow Kiln (specs/glassmere/kiln.md HK12). The moves are tested in tests/autotest_hollow_kiln.gd.
+func _kiln() -> void:
+	var f: GlassmereFights = w.fights
+	var k := f.kiln
+	var middle: Vector3 = w.spot("kiln")
+	_say(not w.awakening.spots.has(&"kiln") and absf(k.global_position.y - w.ground_at(middle.x, middle.z)) < 0.4, "the Hollow Kiln stands in Ember Court, and no hourglass")
+	var steep := 0.0
+	var out := 0
+	for s in k.leaves.spots:
+		steep = maxf(steep, absf(s.at.y - middle.y))
+		out += 1 if w.edge_at(s.at.x, s.at.z) > 0.0 else 0
+	_say(steep < 1.0 and out == 0, "all its leaves lie on flat, open ground (%.1f m)" % steep)
+	you.global_position = middle + Vector3(0, 0.5, 9)
+	you.velocity = Vector3.ZERO
+	await _wait(0.5)
+	_say(f.active_boss() == k and k._walls.size() == k.door_centers.size() and k._walls.size() >= 3, "the fight starts when you come near, and its %d ways close" % k._walls.size())
+	_say(k.leaves.light(k.leaves.spots[0].at, 1.0) > 0, "the leaves burn")
+	var door := f.door("kiln")
+	_say(w.edge_at(door.x, door.z) < 0.0 and f._flat(door, middle) > k.arena_radius + 2.0, "you would start outside it")
+	Game.debug_god_mode = false
+	you.take_damage(you.max_health * 50.0, &"physical", "Test")
+	await _wait(4.0)
+	Game.debug_god_mode = true
+	_say(not you.is_dead and not k.is_engaged and k.leaves.share_left() == 1.0 and f._flat(you.global_position, middle) > k.arena_radius, "after a death you stand outside, and the leaves are back")
+	you.global_position = middle + Vector3(0, 0.5, 9)
+	await _wait(0.5)
+	k.kill()
+	await _wait(0.5)
+	_say(w.awakening.spots.has(&"kiln"), "when it falls it leaves its Hour")
 
 
 func _lake() -> void:

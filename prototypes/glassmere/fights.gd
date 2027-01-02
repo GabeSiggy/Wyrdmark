@@ -1,22 +1,24 @@
 class_name GlassmereFights
 extends Node
 ## The boss fights that are built so far, in the rough forest. It tells the screen whom you fight, and
-## stands you up again after a death. The other bosses still have an hourglass (awakening.gd).
+## stands you up again after a death. The Widow still has an hourglass (awakening.gd).
 
 const STAND_UP_AFTER := 3.0
 ## Where you start and stand up again, from the middle of the room.
-const DOORS: Dictionary[String, Vector3] = {"hart": Vector3(-13.0, 0, 15.0), "nessa": Vector3.ZERO, "orchard": Vector3.ZERO}
-const ROOMS: Dictionary[String, String] = {"hart": "THE RUT", "nessa": "THE VANE", "orchard": "THE LAST ORCHARD"}
+const DOORS: Dictionary[String, Vector3] = {"hart": Vector3(-13.0, 0, 15.0), "nessa": Vector3.ZERO, "orchard": Vector3.ZERO, "kiln": Vector3.ZERO}
+const ROOMS: Dictionary[String, String] = {"hart": "THE RUT", "nessa": "THE VANE", "orchard": "THE LAST ORCHARD", "kiln": "EMBER COURT"}
 const TIPS: Dictionary[String, Array] = {
 	"hart": ["Step aside late: its walls grow where it ran", "Stand so that a wall is between you and it", "Keep a wall for every roar"],
 	"nessa": ["Behind a stone, out of the wind, nothing of hers finds you", "When the iron feather shines, hit it: she falls", "Stay in the eye. Hit the feather to steer it"],
 	"orchard": ["They cut where you stand. Keep the lines together", "Remember the lines. Cut a marked branch for a roof", "Watch where you lead them: the clock rings any time"],
+	"kiln": ["Lead it into the leaves and let them burn under it", "Break both glowing vents, then run from its breath", "Burnt ground is safe. Leaves are not"],
 }
 
 var w: Node3D
 var hart: BriarHart
 var nessa: NessaOfTheGale
 var keeper: LastOrchardist
+var kiln: HollowKiln
 var bosses: Dictionary[String, BossBase] = {}
 var _down: float = 0.0
 var _began: float = -1.0
@@ -31,9 +33,11 @@ func _ready() -> void:
 	hart.rotation.y = PI
 	nessa = NessaOfTheGale.place(w, w.spot("nessa"), w.ground_at)
 	keeper = LastOrchardist.place(w, w.spot("orchard"), w.ground_at)
+	kiln = HollowKiln.place(w, w.spot("kiln"), w.ground_at)
 	_close_ways("nessa", nessa)
 	_close_ways("orchard", keeper)
-	bosses = {"hart": hart, "nessa": nessa, "orchard": keeper}
+	_close_ways("kiln", kiln)
+	bosses = {"hart": hart, "nessa": nessa, "orchard": keeper, "kiln": kiln}
 	for id in bosses:
 		bosses[id].defeated.connect(func(_b: BossBase) -> void: _on_boss_down(id))
 		bosses[id].engaged.connect(func() -> void: _began = Game.time)
@@ -45,7 +49,8 @@ func _on_boss_down(id: String) -> void:
 	w.awakening.leave_hour(StringName(id), bosses[id].global_position)
 
 
-## The ways into a room, which close while you fight: with leaves on the Vane, with gates in the orchard.
+## The ways into a room, which close while you fight: with leaves on the Vane, with gates in the
+## orchard, with burning logs in Ember Court.
 func _close_ways(id: String, boss: BossBase) -> void:
 	var middle: Vector3 = w.spot(id)
 	for way: Dictionary in w.ways:
@@ -84,7 +89,7 @@ func tracker_text() -> String:
 	if id != "":
 		var t := int(bosses[id].fight_time())
 		return "%s  %d:%02d\n%s" % [ROOMS[id], t / 60, t % 60, TIPS[id][bosses[id].phase - 1]]
-	return "GLASSMERE, rough trial\nBosses to fight: the Briar Hart in the Rut,\nNessa of the Gale on the Vane,\nthe Last Orchardist in the Last Orchard"
+	return "GLASSMERE, rough trial\nBosses to fight: the Briar Hart in the Rut,\nNessa of the Gale on the Vane,\nthe Last Orchardist in the Last Orchard,\nthe Hollow Kiln in Ember Court"
 
 
 func _process(delta: float) -> void:
@@ -127,6 +132,9 @@ func _off_the_hill() -> void:
 
 ## A moment of a fight, for --shots.
 func pose_for_picture(moment: String) -> void:
+	if moment in ["fire", "vents"]:
+		_pose_kiln(moment)
+		return
 	if moment in ["cuts", "midnight"]:
 		_pose_keeper(moment)
 		return
@@ -184,6 +192,21 @@ func _pose_keeper(moment: String) -> void:
 	keeper._hang(you.global_position, false)
 	keeper._hang(you.global_position + Vector3(-5, 0, 2), true)
 	keeper._hang(you.global_position + Vector3(-8, 0, 1), false)
+
+
+func _pose_kiln(moment: String) -> void:
+	kiln.engage()
+	for id: StringName in [&"breath", &"bough", &"vents", &"run"]:
+		kiln.timers[id] = 9999.0
+	kiln._stomp_in = 9999.0
+	if moment == "vents":
+		kiln.phase = 2
+		kiln._open_vents()
+		return
+	kiln.move_speed = 0.0
+	var a := TAU * 1.5 / LeafFloor.DRIFTS
+	kiln.global_position = kiln._height(kiln.arena_center + Vector3(cos(a), 0, sin(a)) * (kiln.f("drift_ring") - 2.0))
+	kiln.leaves.light(kiln.global_position, 2.5)
 
 
 ## Just outside a boss's room. For the Vane that is on the ridge from Root Hall.

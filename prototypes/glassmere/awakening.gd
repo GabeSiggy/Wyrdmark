@@ -106,7 +106,7 @@ func sink_thorns(seconds: float = 4.0) -> void:
 
 func _place_stand_ins() -> void:
 	for id in LakeDoor.BOSSES:
-		if id in [&"hart", &"nessa", &"orchard"]:
+		if id in [&"hart", &"nessa", &"orchard", &"kiln"]:
 			# A real fight (fights.gd). Its Hour stays behind when it falls.
 			continue
 		var at: Vector3 = GlassmereDressing.CELLAR + Vector3(4, 0, 2) if id == &"widow" else w.people.free_spot(String(id), 0.6)

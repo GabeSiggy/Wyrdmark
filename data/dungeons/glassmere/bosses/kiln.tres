@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/bosses/boss_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"kiln"
+display_name = "The Hollow Kiln"
+max_health = 118000.0
+body_color = Color(0.29, 0.22, 0.17, 1)
+body_height = 8.0
+body_radius = 1.9
+hidden_warnings = Array[StringName]([&"stomp"])
+values = {
+"arena": 19.0,
+"bark_guards": 0.5,
+"bough_burns": 2.4,
+"bough_cast": 1.6,
+"bough_damage": 1800.0,
+"bough_gap": [15.0, 20.0],
+"bough_holds": 3.0,
+"bough_radius": 4.0,
+"bough_seconds": 10.0,
+"boughs": 3,
+"breath_angle": 70.0,
+"breath_cast": 1.8,
+"breath_damage": 2400.0,
+"breath_gap": [11.0, 15.0],
+"breath_range": 12.0,
+"burn_seconds": 7.0,
+"catch_seconds": 0.9,
+"drift_ring": 11.5,
+"drift_size": 5.0,
+"ember_seconds": 3.0,
+"fire_damage": 500.0,
+"first_bough": [10.0, 13.0],
+"first_breath": [5.0, 6.5],
+"first_run": [2.5, 3.5],
+"first_vents": [6.0, 8.0],
+"folk": 2,
+"folk_heals": 0.02,
+"folk_health": 2200.0,
+"folk_speed": 1.5,
+"inhale_seconds": 4.0,
+"inhale_speed": 4.8,
+"log_at": 0.1,
+"log_cast": 12.0,
+"log_damage": 20000.0,
+"log_health": 4000.0,
+"log_rest": 4.0,
+"move_speed": 2.9,
+"move_speed_late": 4.6,
+"phase_three": 0.3,
+"phase_two": 0.65,
+"plate_seconds": 2.5,
+"plates": 4,
+"reach": 4.6,
+"run_again": 1.6,
+"run_cast": 1.5,
+"run_damage": 1800.0,
+"run_gap": [8.0, 11.0],
+"run_length": 30.0,
+"run_lock": 0.9,
+"run_push": 9.0,
+"run_rest": 1.4,
+"run_speed": 17.0,
+"run_width": 4.4,
+"soaked_burns": 0.5,
+"spot_radius": 1.5,
+"stomp_angle": 110.0,
+"stomp_cast": 0.6,
+"stomp_damage": 480.0,
+"stomp_gap": 2.6,
+"stomp_range": 6.0,
+"touch_damage": 600.0,
+"turn_degrees": 120.0,
+"vent_health": 2000.0,
+"vents": 2,
+"vents_cast": 10.0,
+"vents_damage": 4800.0,
+"vents_gap": [22.0, 27.0]
+}
+variants = {
+2: {"vent_health": 4000.0},
+3: {"vent_health": 5000.0, "vents": 3, "folk": 3},
+4: {"vent_health": 5000.0, "vents": 3, "folk": 4},
+5: {"vent_health": 5000.0, "vents": 3, "folk": 4}
+}

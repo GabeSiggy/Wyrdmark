@@ -109,6 +109,8 @@ The queen's falconer, 2.3 m tall, sewn into a cloak of leaves. She let her birds
 
 A split oak 8 m tall that walks on its roots, with a charcoal fire burning inside. The burners lit it the evening time stopped. It has been burning ever since, and it can't burn out.
 
+**Status:** a rough, playable version for one player exists. What it does and where it differs from this page: [kiln.md](kiln.md).
+
 **Room:** Ember Court, 42 m across. Half is bare stone, half is deep leaves. Fire spreads on leaves and dies on stone. Burnt ground stays bare.
 
 | Ability | When | What it does | How you beat it |

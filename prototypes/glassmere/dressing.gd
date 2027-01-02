@@ -449,25 +449,16 @@ func _burnt(s: Sculpt, p: Vector3) -> void:
 
 
 func _kiln(s: Sculpt, p: Vector3) -> void:
-	for at in _ring(p, 15.5, 9, 2.6):
+	for at in _ring(p, 21.6, 11, 3.4):
 		s.stuff = Sculpt.Stuff.PEAT
-		s.ball(Vector3(3.0, 3.3, 3.0), at - Vector3.UP * 0.4, Color("2b211a"), 0.16, 3)
+		s.ball(Vector3(2.3, 2.9, 2.3), at - Vector3.UP * 0.4, Color("2b211a"), 0.16, 3)
 		s.stuff = B
 		for k in 12:
 			var a := TAU * k / 12.0
-			s.tube([at + Vector3(cos(a), 0, sin(a)) * 3.1, at + Vector3(cos(a + 0.1), 0, sin(a + 0.1)) * 0.4 + Vector3.UP * 3.4], 0.16, 0.1, Color("231a14"), 5)
-		Scenery.halo(w, at - _flat(at, p) * 2.9 + Vector3.UP * 0.7, Color("ff5b1a"), 1.3, 1.0)
-		Scenery.smoke(w, at + Vector3.UP * 3.2, Color(0.3, 0.26, 0.25, 0.3), 7.0)
-	for at in _ring(p, 11.0, 7, 1.5):
-		for k in 7:
-			s.stuff = B
-			s.tube([at + Vector3(-1.2, 0.18 + 0.33 * floorf(k / 3.0), (k % 3) * 0.36), at + Vector3(1.2, 0.18 + 0.33 * floorf(k / 3.0), (k % 3) * 0.36)], 0.17, 0.16, s.vary(WOOD, 0.2), 7)
-	_boss(3, p, p + Vector3(0, 0, 10), 1.35)
-	Scenery.fire_light(w, p + Vector3(0, 3.5, 2.5), 6.0, 24.0)
-	for k in 4:
-		Scenery.embers(w, p + Vector3(cos(k * 1.6) * 2.0, 2.0 + k, sin(k * 1.6) * 2.0))
-	for k in 3:
-		s.fire(p + Vector3(k * 1.1 - 1.1, 4.6, 0.3 * k), 3.4, Color("ff8a36"))
+			s.tube([at + Vector3(cos(a), 0, sin(a)) * 2.4, at + Vector3(cos(a + 0.1), 0, sin(a + 0.1)) * 0.4 + Vector3.UP * 3.0], 0.16, 0.1, Color("231a14"), 5)
+		Scenery.halo(w, at - _flat(at, p) * 2.2 + Vector3.UP * 0.7, Color("ff5b1a"), 1.3, 1.0)
+		Scenery.smoke(w, at + Vector3.UP * 2.9, Color(0.3, 0.26, 0.25, 0.3), 7.0)
+	# The floor of leaves and the Kiln itself belong to the fight (hollow_kiln.gd).
 
 
 func _ash(s: Sculpt, p: Vector3) -> void:
