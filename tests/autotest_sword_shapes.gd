@@ -1,7 +1,8 @@
 extends "res://tests/autotest_action.gd"
 ## Inspect the actual equipped models. Use --clay for the original silhouette comparison.
-var key := "sunshard" if "--sun" in OS.get_cmdline_user_args() else "ember_sentence"
-var clay_review := "--clay" in OS.get_cmdline_user_args()
+var axe := "--hollow-king" in OS.get_cmdline_user_args()
+var key := "hollow_king" if axe else "sunshard" if "--sun" in OS.get_cmdline_user_args() else "ember_sentence"
+var clay_review := axe or "--clay" in OS.get_cmdline_user_args()
 var folder := ("res://.godot/sword_shapes/" if clay_review else "res://.godot/sword_finish/")+key+"/"
 var movie := "--movie" in OS.get_cmdline_user_args()
 var target := "--target" in OS.get_cmdline_user_args()
@@ -30,18 +31,29 @@ func run() -> void:
 	Settings.eye_fov=80.0
 	await wait(1.6)
 	p = Net.local_player()
-	Cosmetics.equip("weapon",StringName("weapon_"+key))
+	Cosmetics.equip("weapon",StringName("weapon_twin_regents" if axe else "weapon_"+key))
 	await wait(.8)
 	var w := p.model.find_child("RelicWeapon",true,false) as MeshInstance3D
-	var item := p.eye_weapon.held_item as MeshInstance3D
+	var item := (p.eye_weapon.arm.socket.get_child(0) if axe else p.eye_weapon.held_item) as MeshInstance3D
 	var mesh := study_mesh() if clay_review else w.mesh if w else null
-	check(mesh!=null and w!=null and item!=null,"both sword mounts and mesh")
+	check(mesh!=null and w!=null and item!=null,"both weapon mounts and mesh")
 	if failed:
 		get_tree().quit(failed)
 		return
 	var bounds := mesh.get_aabb()
 	print(key," bounds ",bounds," grip ",p.eye_weapon.heavy)
-	check(bounds.size.y>2.2 and bounds.size.y<2.4 and bounds.size.z>.1,"centimetres to metres")
+	if axe:
+		check(p.eye_weapon.heavy=="axe","axe rig")
+		check(bounds.size.y>1.9 and bounds.size.y<2.1 and bounds.size.x>.85,"axe scale")
+		# Preview only. Use the existing axe combat data and upright Knight pose.
+		p.eye_weapon.knight.guard_axis = Vector3(.32,.76,-.63).normalized()
+		var model := p.model as ClassModel
+		model.sword_guard = ClassModel.SwordGuard.new()
+		model.skeleton.add_child(model.sword_guard)
+		w.rotate_y(PI)
+		if not target: p.eye_weapon.effects.hide()
+	else:
+		check(bounds.size.y>2.2 and bounds.size.y<2.4 and bounds.size.z>.1,"centimetres to metres")
 	if clay_review:
 		var clay := StandardMaterial3D.new()
 		clay.albedo_color=Color(.58,.58,.58)
@@ -66,7 +78,7 @@ func run() -> void:
 	p.camera_pitch=-.15 if target else -.04
 	await wait(.7)
 	print("Eye axis ",p.eye_weapon.grip.basis.y.normalized())
-	check(p.eye_weapon.grip.basis.y.normalized().y>.92,"upright first person guard")
+	check(p.eye_weapon.grip.basis.y.normalized().y>(.7 if axe else .92),"upright first person guard")
 	await snap("eye")
 	var peak := 0.0
 	if movie or target:
@@ -99,7 +111,12 @@ func run() -> void:
 		var dir := p.facing()
 		if id=="side": dir=dir.rotated(Vector3.UP,1.28)
 		if id=="front": dir=dir.rotated(Vector3.UP,-.32)
-		if id in ["guard","blade"]:
+		if axe and id in ["guard","blade"]:
+			point=w.global_transform*(Vector3.UP*1.04)
+			dir=w.global_basis.z.normalized()
+			if dir.dot(p.facing())<0: dir=-dir
+			dir*=1.05 if id=="guard" else 1.55
+		elif id in ["guard","blade"]:
 			point=w.global_transform*(Vector3.UP*(.34 if id=="guard" else 1.28))
 			dir=(w.global_basis.z+.15*w.global_basis.x).normalized()
 			if dir.dot(p.facing())<0: dir=-dir
