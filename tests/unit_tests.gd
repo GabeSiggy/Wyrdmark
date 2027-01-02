@@ -544,6 +544,144 @@ func _kinds(c: StringName) -> Dictionary:
 	return Loadout.kinds_of(cd.load_pool())
 
 
+## Four-spells FS2, FS3, FS5: the trial's slot rules, and that the normal bar doesn't notice them.
+func test_fs_four_spells() -> void:
+	for c in ClassData.IDS:
+		var kinds := _kinds(c)
+		var normal := _default(c)
+		FourSpells.on = true
+		var l := FourSpells.starter(c)
+		check(l.invalid_slots(kinds).is_empty() and l.why_invalid(kinds) == "", "FS2 %s's first four-spell build is allowed" % c)
+		check(l.slots.filter(func(f: String) -> bool: return f != "").size() == 7, "FS2 %s has four spells, a movement ability and two passives" % c)
+		check(not "No interrupt ability" in l.warnings(kinds), "FS13 %s can always stop a cast" % c)
+		check(not normal.invalid_slots(kinds).is_empty(), "FS2 a twelve-key build doesn't fit the trial")
+		FourSpells.on = false
+		check(normal.is_valid(kinds), "FS1 %s's normal build is untouched" % c)
+	var storm := _kinds(&"stormcaller")
+	FourSpells.on = true
+	var l := FourSpells.starter(&"stormcaller")
+	check(l.place(0, "riptide", storm) != "", "FS2 a movement ability is refused on key 1")
+	check(l.place(8, "drench", storm) != "", "FS2 a spell is refused on the movement key")
+	check(l.place(5, "drench", storm) != "", "FS2 key 6 is closed")
+	check(l.place(8, "squall_step", storm) == "" and l.slots[8] == "squall_step", "FS2 another movement ability fits")
+	l.place(0, "maelstrom", storm)
+	l.place(1, "thunderbird_form", storm)
+	check(l.slots[1] == "thunderbird_form" and not l.slots.has("maelstrom"), "FS2 still one Ultimate")
+	check(is_equal_approx(FourSpells.cooldown(10.0), 10.0 * FourSpells.tuning().cooldown_scale), "FS5 cooldowns are shorter")
+	FourSpells.on = false
+	check(FourSpells.cooldown(10.0) == 10.0 and FourSpells.power(&"barrow_knight") == 1.0, "FS1 off means no change")
+
+
+## Stephen's Reiver (specs/stephens-reiver): the row, the Crown and what a shot hits.
+func test_sr_shot_row() -> void:
+	var t := load("res://data/tuning/reiver.tres") as ReiverTuning
+	var row := ShotRow.new(t)
+	check(not row.hit(false) and is_equal_approx(row.fury, t.fury_per_hit), "SR3 the first hit")
+	var first := row.fury
+	row.hit(false)
+	check(row.fury - first > first, "SR3 the second in a row gives more")
+	row.miss()
+	check(row.hits == 0 and row.fury > first and is_equal_approx(row.gain(false), t.fury_per_hit), "SR3 a miss keeps the Fury, not the row")
+	check(row.gain(true) > row.gain(false), "SR3 a weak spot gives extra")
+	var crowns := 0
+	for i in 10:
+		crowns += 1 if row.hit(false) else 0
+	check(crowns == 2 and row.to_crown() == 0 and row.fury <= t.fury_max, "SR4 every fifth hit crowns")
+	row.fury = 50.0
+	row.tick(t.quiet_seconds - 0.1)
+	check(row.fury == 50.0, "SR3 Fury waits")
+	row.tick(1.1)
+	check(row.fury < 50.0, "SR3 and then drains")
+	check(row.heartseeker(0.0, 5.0, false, false) > 0.0, "SR6 no minimum")
+	check(row.heartseeker(100.0, 40.0, false, false) > row.heartseeker(100.0, 5.0, false, false), "SR6 further is harder")
+	check(row.heartseeker(50.0, 5.0, false, true) > row.heartseeker(50.0, 5.0, false, false) * 1.3, "SR6 the Crown")
+
+
+func test_sr_shot_trace() -> void:
+	var feet := PackedVector3Array([Vector3(0, 0, -20), Vector3(0, 0, -10), Vector3(3, 0, -5)])
+	var tall := PackedFloat32Array([2.0, 2.0, 2.0])
+	var wide := PackedFloat32Array([0.5, 0.5, 0.5])
+	var eye := Vector3(0, 1, 0)
+	var hits := ShotTrace.all(eye, Vector3.FORWARD, 70.0, feet, tall, wide, 0.1, 0.76)
+	check(hits.size() == 2 and hits[0].index == 1 and hits[1].index == 0 and not hits[0].weak, "SR1 everyone on the line, nearest first")
+	check(ShotTrace.all(eye, Vector3.FORWARD, 12.0, feet, tall, wide, 0.1, 0.76).size() == 1, "SR1 no further than it reaches")
+	check(ShotTrace.all(eye, Vector3.BACK, 70.0, feet, tall, wide, 0.1, 0.76).is_empty(), "SR1 nothing behind you")
+	check(ShotTrace.all(Vector3(0, 1.8, 0), Vector3.FORWARD, 70.0, feet, tall, wide, 0.1, 0.76)[0].weak, "SR1 the head is a weak spot")
+	check(ShotTrace.all(Vector3(0, 3.0, 0), Vector3.FORWARD, 70.0, feet, tall, wide, 0.1, 0.76).is_empty(), "SR1 over its head is a miss")
+
+
+func test_sr_class_files() -> void:
+	check(not &"stephens_reiver" in ClassData.IDS, "SR13 in no menu and no save")
+	var cd := ClassData.of(&"stephens_reiver")
+	var kinds := Loadout.kinds_of(cd.load_pool())
+	check(cd.id == &"stephens_reiver" and kinds.size() == cd.pool.size(), "SR13 every ability has its file")
+	check(Loadout.from_list(cd.default_loadout).invalid_slots(kinds).is_empty(), "SR13 the twelve-key bar holds only what fits")
+	FourSpells.on = true
+	for way: StringName in [&"", &"fury"]:
+		FourSpells.variant = way
+		var l := FourSpells.starter(&"stephens_reiver")
+		check(l.why_invalid(kinds) == "" and (l.slots[0] == "heartseeker") == (way == &""), "SR9 the first bar is valid, way '%s'" % way)
+	FourSpells.variant = &""
+	FourSpells.on = false
+
+
+## Four-spells FS14 to FS16: how the Seer's saplings are counted.
+func test_fs_saplings() -> void:
+	var g := Saplings.new(5, 15.0, 4.0)
+	g.refill()
+	check(g.list.size() == 3 and g.missing().is_empty() and g.count(&"willow") == 0, "FS14 one Birch, Rowan and Hawthorn are always yours")
+	g.tick(60.0)
+	check(g.list.size() == 3, "FS14 your own don't run out")
+	g.grow(&"willow")
+	g.grow(&"birch")
+	g.grow(&"rowan")
+	check(g.list.size() == 5 and g.count(&"willow") == 0 and g.missing().is_empty(), "FS14 a sixth pushes out the oldest that isn't your own")
+	g.tick(15.1)
+	check(g.list.size() == 3, "FS14 the others last 15 seconds")
+	var used := g.take(2)
+	check(used.size() == 2 and used[0].kind == &"birch" and used[1].kind == &"rowan" and g.list.size() == 1, "FS16 the oldest act first")
+	g.tick(3.9)
+	check(g.list.size() == 1, "FS14 not back yet")
+	g.tick(0.2)
+	check(g.list.size() == 2, "FS14 they come back one at a time")
+	g.tick(4.1)
+	check(g.list.size() == 3 and g.missing().is_empty(), "FS14 until all three are there")
+	var s := g.graft()
+	check(g.list.size() == 2 and g.list[0] == s and is_equal_approx(s.power, 2.0), "FS20 Graft makes one of two")
+	check(g.take(5, func(x: Saplings.Sapling) -> bool: return x.power > 1.0).size() == 1, "FS16 only those that fit")
+	for i in 9:
+		g.grow(&"willow")
+	check(g.list.size() == 5, "FS14 never more than five")
+	var gt := load("res://data/tuning/saplings.tres") as SaplingsTuning
+	var pool := (load("res://data/classes/ogham_seer.tres") as ClassData).pool
+	check(gt.changes.keys().all(func(f: String) -> bool: return f in pool) and gt.grows.keys().all(func(f: StringName) -> bool: return String(f) in pool), "FS14 every change belongs to an ability of hers")
+	check(gt.grows.values().all(func(k: StringName) -> bool: return k in Saplings.KINDS), "FS14 and every sapling is a known kind")
+	var blank := AbilityData.new()
+	for f: String in gt.changes:
+		for property: String in gt.changes[f]:
+			check(property in blank, "FS14 %s has a %s" % [f, property])
+
+
+## Four-spells FS7, FS8, FS10: how the Stormcaller's charges are counted.
+func test_fs_storm_charges() -> void:
+	var c := StormCharges.new(6)
+	check(c.add(&"water", 2, 15.0) == 0 and c.add(&"lightning", 3, 15.0) == 0 and c.total() == 5 and not c.is_full(), "FS7 both kinds count together")
+	check(c.add(&"lightning", 2, 15.0) == 1 and c.is_full() and c.lightning == 4, "FS7 six is the most, and the rest is given back")
+	var half := c.take(true)
+	check(half.total() == 6 and c.water == 1 and c.lightning == 2, "FS8 Maelstrom leaves half behind, and you still spend all")
+	var all := c.take()
+	check(all.total() == 3 and c.total() == 0 and c.take().total() == 0 and c.take_one() == &"", "FS8 spending empties it, and empty is allowed")
+	c.add(&"water", 2, 15.0)
+	c.add(&"lightning", 4, 15.0)
+	c.trim(3)
+	check(c.total() == 3 and c.water > 0 and c.lightning > 0, "FS10 three come back, of both kinds")
+	check(not c.tick(14.0) and c.tick(1.5) and c.total() == 0 and not c.tick(1.0), "FS7 they fade once")
+	var ct := load("res://data/tuning/storm_charges.tres") as StormChargesTuning
+	var storm := ClassData.of(&"stormcaller").load_pool()
+	check(ct.tooltips.keys().all(func(f: String) -> bool: return storm.has(f)), "FS7 every trial text belongs to an ability")
+	check(ct.builds.keys().all(func(f: StringName) -> bool: return storm.has(String(f)) and (storm[String(f)] as AbilityData).carves_rune != &""), "FS7 everything that builds has a kind")
+
+
 func test_u1_u3_u5_placing() -> void:
 	var kinds := _kinds(&"stormcaller")
 	var fits_all := true
@@ -2843,3 +2981,47 @@ func test_tc4_not_too_much() -> void:
 	check(CompassMath.in_range(30.0, 20.0, 0.0) and not CompassMath.in_range(10.0, 20.0, 0.0), "TC4 the shared icon shows from afar")
 	check(CompassMath.in_range(10.0, 0.0, 20.0) and not CompassMath.in_range(20.0, 0.0, 20.0), "TC4 its places show close by")
 	check(CompassMath.covered([100.0, 110.0, 130.0], 24.0) == [false, true, false], "TC4 a nearer icon covers a farther one, and a covered one covers nothing")
+
+
+# ---------------------------------------------------------------- Glassmere (specs/glassmere/living-forest.md)
+
+func test_lf27_any_three_open_the_lake() -> void:
+	var d := LakeDoor.new(3)
+	check(not d.fell(&"widow") and not d.fell(&"widow") and d.left() == 2, "LF27 the same boss counts once")
+	check(not d.fell(&"a_hound") and d.left() == 2, "LF27 only bosses count")
+	check(not d.fell(&"kiln") and d.fell(&"hart") and d.is_open(), "LF27 the third boss opens the lake, the Widow included")
+	check(not d.fell(&"nessa") and d.is_open(), "LF27 it opens only once")
+	var plain := LakeDoor.new(3)
+	plain.fell(&"hart")
+	plain.fell(&"nessa")
+	check(plain.fell(&"orchard"), "LF27 it opens without the Widow too")
+
+
+func test_lf14_turns_go_round() -> void:
+	for clock in 7:
+		var now := 0
+		for i in 4:
+			now += 1 if ForestEnemy.is_turn(i, 4, 1, clock) else 0
+		check(now == 1, "LF14 one of four has its turn at %d" % clock)
+	check(ForestEnemy.is_turn(1, 2, 2, 5), "LF14 nobody waits when there are few enough")
+	check(not ForestEnemy.is_turn(-1, 1, 1, 0), "LF14 the dead have no turn")
+
+
+func test_lf16_in_view() -> void:
+	var eyes := Vector3(0, 1.6, 0)
+	check(ForestEnemy.in_view(eyes, Vector3.FORWARD, Vector3(2, 1, -10), 46.0, 45.0), "LF16 in front is watched")
+	check(not ForestEnemy.in_view(eyes, Vector3.FORWARD, Vector3(0, 1, 10), 46.0, 45.0), "LF16 behind your back is not")
+	check(not ForestEnemy.in_view(eyes, Vector3.FORWARD, Vector3(0, 1, -10), 46.0, 7.0), "LF16 in the dark you only see close by")
+
+
+func test_lf18_fire_keeps_to_leaves() -> void:
+	var all := LeafFire.next_spots(Vector3.ZERO, [Vector3.ZERO], 2.0, func(_at: Vector3) -> bool: return true)
+	check(all.size() == 6, "LF18 fire can run to six sides")
+	var half := LeafFire.next_spots(Vector3.ZERO, [Vector3.ZERO], 2.0, func(at: Vector3) -> bool: return at.x > 0.0)
+	check(half.size() > 0 and half.size() < 6, "LF18 it stops where there are no leaves")
+	check(LeafFire.next_spots(Vector3.ZERO, all + ([Vector3.ZERO] as Array[Vector3]), 2.0, func(_at: Vector3) -> bool: return true).is_empty(), "LF18 it never burns the same spot twice")
+
+
+func test_lf20_reflections_wait() -> void:
+	check(not SkyDrop.is_due(24.0, false, 25.0) and SkyDrop.is_due(25.0, false, 25.0), "LF20 one lets go after the whole time")
+	check(not SkyDrop.is_due(90.0, true, 25.0), "LF20 never in a fight")

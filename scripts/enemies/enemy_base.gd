@@ -18,6 +18,8 @@ const LAYER_PLAYER := 4
 @export var is_boss: bool = false
 
 var health: float = 10000.0
+## Bodies of its own that stop sight, such as a wall you can break. They never hide it from you.
+var solid: Array[RID] = []
 var auras := AuraSet.new()
 var is_dead: bool = false
 var in_combat: bool = false
@@ -546,7 +548,7 @@ func sees(who: Node3D) -> bool:
 	var middle: Vector3 = who.call(&"center")
 	var space := get_world_3d().direct_space_state
 	for at: Vector3 in [middle + Vector3(0, HEAD_UP, 0), middle]:
-		if space.intersect_ray(PhysicsRayQueryParameters3D.create(eyes, at, LAYER_WORLD)).is_empty():
+		if space.intersect_ray(PhysicsRayQueryParameters3D.create(eyes, at, LAYER_WORLD, solid)).is_empty():
 			return true
 	return false
 

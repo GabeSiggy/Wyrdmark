@@ -8,6 +8,9 @@ extends Resource
 
 ## Every playable class, in the order menus and class stones show them.
 const IDS: Array[StringName] = [&"stormcaller", &"barrow_knight", &"ogham_seer", &"wreck_captain", &"grief_binder"]
+## Rough classes that only a practice start can pick (specs/stephens-reiver SR13). Menus, saves and
+## class stones don't know them.
+const TRIAL_IDS: Array[StringName] = [&"stephens_reiver"]
 ## Role names, in the order of the `role` setting below.
 const ROLES: Array[StringName] = [&"tank", &"healer", &"dps"]
 
@@ -53,7 +56,7 @@ const ROLES: Array[StringName] = [&"tank", &"healer", &"dps"]
 ## The data for a class id. An id this version doesn't know (a friend's newer build, an old save)
 ## gives the first class instead of an error.
 static func of(class_id: StringName) -> ClassData:
-	return load("res://data/classes/%s.tres" % (class_id if class_id in IDS else IDS[0])) as ClassData
+	return load("res://data/classes/%s.tres" % (class_id if class_id in IDS or class_id in TRIAL_IDS else IDS[0])) as ClassData
 
 
 func role_id() -> StringName:

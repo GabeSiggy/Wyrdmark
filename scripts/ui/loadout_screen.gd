@@ -136,13 +136,14 @@ func _build_left() -> Control:
 	left.add_child(_key_title)
 	# The bar, in the same shape as the real one. Tiles are made in slot order.
 	var bar := Control.new()
-	bar.custom_minimum_size = Vector2(LEFT_WIDTH, Hud.BAR_ROWS.size() * (Hud.SLOT_SIZE + 6) * BAR_SPREAD + 4)
+	bar.custom_minimum_size = Vector2(LEFT_WIDTH, Hud.bar_rows().size() * (Hud.SLOT_SIZE + 6) * BAR_SPREAD + 4)
 	left.add_child(bar)
 	var origin := Vector2(Hud.SMALL_SLOT_SIZE + 28, 6)
 	for i in Loadout.SLOT_COUNT:
 		var r := Hud.slot_rect(i)
 		var t := AbilityTile.make_key(r.size.x)
 		t.position = origin + r.position * BAR_SPREAD
+		t.visible = FourSpells.is_open(i)
 		bar.add_child(t)
 		_wire_key(t, i)
 	var row := HBoxContainer.new()
@@ -275,7 +276,7 @@ func _on_close() -> void:
 
 
 func _say_ready() -> void:
-	_say("Changes are saved as you make them." if _blocked == "" else _blocked + ". You can still look.", GREY if _blocked == "" else WARN)
+	_say(("Trial builds last until you close the game." if FourSpells.on else "Changes are saved as you make them.") if _blocked == "" else _blocked + ". You can still look.", GREY if _blocked == "" else WARN)
 
 
 func _say(text: String, color: Color = WARN) -> void:
@@ -326,11 +327,13 @@ func _mark(b: Button, on: bool) -> void:
 func _refresh_checks(kinds: Dictionary) -> void:
 	GameWindow.clear(_checks)
 	for k: StringName in [&"builder", &"spender", &"ultimate", &"interrupt", &"movement", &"guard"]:
+		if FourSpells.on and k in [&"builder", &"interrupt"]:
+			continue
 		var n := working.slots.filter(func(f: String) -> bool: return kinds.get(f, &"") == k).size()
 		var text := "%s: %d" % [String(k).capitalize(), n]
 		var col := GOOD
 		if n == 0:
-			var needed := k in Loadout.REQUIRED_KINDS
+			var needed := k in Loadout.REQUIRED_KINDS and not FourSpells.on
 			text = "%s: %s" % [String(k).capitalize(), "needed!" if needed else "none"]
 			col = BAD if needed else WARN
 		var l := GameWindow.label(text, 14, col)
@@ -345,7 +348,7 @@ func _refresh_pool(kinds: Dictionary) -> void:
 	_tip.text = "Press X on a key to empty it.\nB goes back." if pad else "Drag to swap keys.\nRight-click a key to empty it."
 	var pick := "2.  Press A on" if pad else "2.  Click"
 	_pick_title.text = pick + " a passive for this slot" if passive else pick + (" an ability to put on %s" if pad else " an ability to put on key %s") % Settings.key_for(Loadout.SLOT_ACTIONS[selected_slot])
-	var made_for := "%s|%s|%s" % [passive, range_filter, _search.text]
+	var made_for := "%s|%s|%s|%s" % [passive, FourSpells.on and selected_slot == FourSpells.MOVE_SLOT, range_filter, _search.text]
 	if made_for != _cards_for:
 		_cards_for = made_for
 		_build_cards(kinds, passive)
@@ -361,7 +364,7 @@ func _build_cards(kinds: Dictionary, passive: bool) -> void:
 	_cards.clear()
 	_hovered_card = ""
 	for k in Loadout.KINDS:
-		if (k == &"passive") != passive:
+		if not Loadout.kind_fits(k, selected_slot):
 			continue
 		var files := combat.class_data.pool.filter(func(f: String) -> bool: return kinds.get(f, &"") == k and _matches(combat.pool[f]))
 		if files.is_empty():
@@ -384,7 +387,10 @@ func _build_cards(kinds: Dictionary, passive: bool) -> void:
 		plate.add_child(section)
 		var head := HBoxContainer.new()
 		head.add_child(GameWindow.label(KIND_NOTES[k][0], 15, GOLD))
-		head.add_child(GameWindow.label(KIND_NOTES[k][1], 13, GREY))
+		var note: String = KIND_NOTES[k][1]
+		if combat.built_word() != "vow":
+			note = note.replace("vow", combat.built_word()).replace("swear", "add")
+		head.add_child(GameWindow.label(note, 13, GREY))
 		section.add_child(head)
 		var cards := HBoxContainer.new()
 		cards.add_theme_constant_override("separation", 1)
@@ -450,7 +456,7 @@ func _show_detail(a: AbilityData, card_file: String = "") -> void:
 		bits.append("[color=#9fb6d8]%s[/color]" % "   ".join(costs))
 	bits.append(described(combat, a))
 	if a.carves_rune != &"":
-		bits.append("[color=#9ab]Vow:[/color] [color=#%s]%s[/color]" % [combat.rune_color(a.carves_rune).lightened(0.25).to_html(false), combat.rune_display_name(a.carves_rune)])
+		bits.append("[color=#9ab]%s:[/color] [color=#%s]%s[/color]" % [combat.built_word().capitalize(), combat.rune_color(a.carves_rune).lightened(0.25).to_html(false), combat.rune_display_name(a.carves_rune)])
 	var text := "\n".join(bits) + LoadoutScreen.pairs_line(combat, a, true)
 	if card_file != "" and _blocked == "":
 		text += "\n[color=#ffd770]%s[/color]" % _click_hint(card_file)
@@ -513,7 +519,7 @@ static func cost_bits(c: ClassCombat, a: AbilityData) -> Array[String]:
 	if a.cast_time > 0:
 		bits.append("%.1fs cast" % a.cast_time)
 	if a.cooldown > 0:
-		bits.append("%ds cooldown" % int(a.cooldown))
+		bits.append("%ds cooldown" % int(FourSpells.cooldown(a.cooldown)))
 	return bits
 
 
@@ -694,7 +700,7 @@ func _input(event: InputEvent) -> void:
 	if not event is InputEventKey or get_viewport().gui_get_focus_owner() is LineEdit:
 		return
 	for i in Loadout.SLOT_COUNT:
-		if event.is_action_pressed(Loadout.SLOT_ACTIONS[i]):
+		if FourSpells.is_open(i) and event.is_action_pressed(Loadout.SLOT_ACTIONS[i]):
 			selected_slot = i
 			if _hovered_card != "":
 				_place(_hovered_card)

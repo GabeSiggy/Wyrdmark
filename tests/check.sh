@@ -20,6 +20,14 @@ YARD=res://scenes/training_yard.tscn
 HOLLOW=res://scenes/wispmire_hollow.tscn
 # name | scene | test and its settings
 TESTS="
+glassmere-life|res://prototypes/glassmere/glassmere.tscn|--autotest=glassmere --life
+briar-hart|res://tests/boss_room.tscn|--autotest=briar_hart --first-person --class=stormcaller
+nessa|res://tests/boss_room.tscn|--autotest=nessa --first-person --class=stormcaller
+orchardist|res://tests/boss_room.tscn|--autotest=orchardist --first-person --class=stormcaller
+hollow-kiln|res://tests/boss_room.tscn|--autotest=hollow_kiln --first-person --class=stormcaller
+widow|res://tests/boss_room.tscn|--autotest=widow --first-person --class=stormcaller
+queen|res://tests/boss_room.tscn|--autotest=queen --first-person --class=stormcaller
+glassmere-ways|res://prototypes/glassmere/glassmere.tscn|--autotest=glassmere --check
 street-watch|res://prototypes/street_watch/watch.tscn|--autotest=street_watch --first-person --class=barrow_knight
 watch-routes|res://prototypes/street_watch/watch.tscn|--autotest=watch_routes --start=shingle
 forge-court|res://tools/creative/workshop.tscn|--autotest=workshop --forge=glassmere --verify-court
@@ -66,6 +74,13 @@ spenders-stormcaller|$YARD|--autotest=spenders --class=stormcaller
 spenders-knight|$YARD|--autotest=spenders --class=barrow_knight
 balance-knight|$YARD|--autotest=balance_knight --class=barrow_knight
 spenders-seer|$YARD|--autotest=spenders --class=ogham_seer
+four-storm|$YARD|--autotest=four_spells --four-spells --class=stormcaller
+four-knight|$YARD|--autotest=four_spells --four-spells --class=barrow_knight
+four-seer|$YARD|--autotest=four_spells --four-spells --class=ogham_seer
+four-captain|$YARD|--autotest=four_spells --four-spells --class=wreck_captain
+four-binder|$YARD|--autotest=four_spells --four-spells --class=grief_binder
+reiver|$YARD|--autotest=reiver --four-spells --first-person --class=stephens_reiver
+reiver-fury|$YARD|--autotest=reiver --four-spells --first-person --class=stephens_reiver --fury
 controls|$YARD|--autotest=controls
 eye-view|$YARD|--autotest=eye_view --class=barrow_knight
 eye-seer|$YARD|--autotest=eye_view --class=ogham_seer

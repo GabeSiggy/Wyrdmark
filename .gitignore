@@ -9,3 +9,5 @@ __pycache__/
 # The Steam add-on: run tools/get_steam_addon.sh (it holds Valve's own file, so it stays out of a public repo).
 /addons/godotsteam/
 /override.cfg
+# Build files of tools/glassmere_beasts.py
+/tools/out/

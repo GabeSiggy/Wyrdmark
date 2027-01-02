@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/bosses/boss_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"widow"
+display_name = "The Widow Under the Loom"
+max_health = 120000.0
+body_color = Color(0.29, 0.22, 0.17, 1)
+body_height = 3.2
+body_radius = 1.6
+hidden_warnings = Array[StringName]([&"bite"])
+values = {
+"arena": 12.0,
+"bite_angle": 80.0,
+"bite_cast": 0.45,
+"bite_damage": 450.0,
+"bite_gap": 2.2,
+"bite_range": 5.0,
+"candle_gap": 5.0,
+"candles": 8,
+"climb_cast": 0.8,
+"dark_damage": 20000.0,
+"drop_damage": 2400.0,
+"drop_gap": [17.0, 22.0],
+"drop_radius": 4.2,
+"drop_rest": 1.6,
+"fall_seconds": 0.3,
+"first_drop": [10.0, 12.0],
+"first_lanes": [3.0, 4.0],
+"first_lings": 3.0,
+"first_race": [4.0, 5.0],
+"first_stitch": 2.5,
+"knot_health": 3500.0,
+"lane_damage": 3400.0,
+"lane_room": 3.4,
+"lane_width": 3.2,
+"lanes_cast": 3.2,
+"lanes_gap": [15.0, 20.0],
+"lanes_rest": 1.0,
+"ling_damage": 160.0,
+"ling_gap": 1.6,
+"ling_health": 900.0,
+"ling_speed": 4.6,
+"lings": 2,
+"lings_gap": 9.0,
+"lings_most": 4,
+"lurk_cast": 3.0,
+"lurk_lock": 0.7,
+"lurk_speed": 6.0,
+"move_speed": 4.2,
+"open_more": 0.3,
+"open_seconds": 6.0,
+"phase_three": 0.3,
+"phase_two": 0.65,
+"poison_damage": 60.0,
+"poison_most": 5,
+"poison_seconds": 5.0,
+"race_called": 1.5,
+"race_cast": 1.6,
+"race_damage": 2800.0,
+"race_gap_1": [9.0, 12.0],
+"race_gap_2": [11.0, 14.0],
+"race_gap_3": [11.0, 14.0],
+"race_rest": 0.9,
+"race_speed": 19.0,
+"race_width": 3.4,
+"reach": 3.8,
+"silk_seconds": 1.6,
+"silk_slow": 0.5,
+"stitch_at_1": 0.65,
+"stitch_at_2": 0.4,
+"stitch_cast": 1.2,
+"stitch_damage": 900.0,
+"stitch_gap": 5.0,
+"stitch_radius": 2.6,
+"stitch_seconds": 2.0,
+"stumble": 3.5,
+"thread_fire": 3.0,
+"thread_health": 1400.0,
+"threads": 6,
+"turn_degrees": 200.0,
+"unravel_at": 0.1,
+"wall": 10.6
+}
+variants = {
+2: {"lings": 3, "lings_most": 6},
+3: {"lings": 3, "lings_most": 6},
+4: {"lings": 4, "lings_most": 8},
+5: {"lings": 4, "lings_most": 8}
+}

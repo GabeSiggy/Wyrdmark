@@ -9,6 +9,8 @@ const KnightMotion := preload("res://scripts/player/knight_motion.gd")
 var knight: KnightMotion
 const StormMotion := preload("res://scripts/player/storm_motion.gd")
 var storm: StormMotion
+const LongGun := preload("res://scripts/player/long_gun.gd")
+var long_gun: LongGun
 const ViewArm := preload("res://scripts/player/view_arm.gd")
 var arm: ViewArm
 var free_arm: ViewArm
@@ -47,6 +49,9 @@ func setup(rig: ClassModel) -> void:
 		relic_id = -1
 	if relic_id>=0:
 		study = true
+	if rig.host is Player and (rig.host as Player).combat is StephensReiverCombat:
+		_take_long_gun()
+		return
 	var item := rig.find_child("weapon_*", true, false) as MeshInstance3D
 	var anchor := rig.find_child("DredgeAnchor", true, false) as MeshInstance3D
 	if anchor != null:
@@ -162,6 +167,26 @@ func setup(rig: ClassModel) -> void:
 		add_child(arcs)
 		return
 	_equip(tool)
+
+
+func _take_long_gun() -> void:
+	scale = Vector3.ONE * 0.15
+	add_child(grip)
+	relic_id = -1
+	long_gun = LongGun.new()
+	long_gun.two = StephensReiverCombat.two_guns()
+	_equip(_part(ReiverKit.gun(long_gun.two)))
+	free_arm = ViewArm.new()
+	free_arm.style = &"stephens_reiver"
+	add_child(free_arm)
+	if long_gun.two:
+		free_arm.equip(_part(ReiverKit.gun(true)))
+
+
+## The Reiver's gun went off, or cut (0 to 2).
+func fired(swing: int = -1) -> void:
+	if long_gun:
+		long_gun.fired(swing)
 
 
 func _equip(item: Node3D) -> void:
@@ -320,6 +345,13 @@ func _process(_delta: float) -> void:
 		gesture.reset()
 		return
 	var field := tan(deg_to_rad(Settings.eye_fov * 0.5)) / tan(deg_to_rad(35.0))
+	if long_gun:
+		var sight := ((actor.host as Player).combat as StephensReiverCombat).sight
+		# Through the stone you see what the stone shows, not the gun.
+		grip.visible = sight < 0.75
+		free_arm.visible = grip.visible
+		long_gun.pose(grip,arm,free_arm,sight,field,_delta)
+		return
 	if paired:
 		kick = move_toward(kick,0.0,_delta*3.5)
 		var impulse := kick*kick*(1.0-smoothstep(0.72,1.0,kick))

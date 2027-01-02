@@ -75,3 +75,23 @@ Short notes on choices already made, so they aren't argued again. Newest at the 
 2026-12-28 • Combine compatible checked work on chatgpt/sandbox only. Use the [handoff protocol](handover/protocol.md) to keep shared work visible across accounts. Release the Steam party ZIP privately. All classes start with action steering. Preserve the choice when leaving a vendor. [Guess] Distinguish tonight's build as wyrdmark-coop-22 so incompatible older parties do not connect.
 
 2026-12-28 • Include the Glassmere party arenas and entrances in the same playable Steam build. Use wyrdmark-coop-23 to distinguish it from the other agent’s -22 trial. [Guess] F6 in the Yard opens the host's selection. F6–F9 in town replay four local entrance scenes. No forced party-wide cutscene. Keep action aiming in all fights.
+
+2026-12-27 • Gabriel's brief for Glassmere: a towering forest stuck in autumn forever, with a second massive forest high in the sky above it. Winding, easy to get lost in, any path you want. Caves, creeks and abandoned stone houses instead of one open area with trees. Five difficult bosses with phases, perhaps a secret one in a basement, and the faceless queen of the poster last, who stops time for everyone. Design draft, everything else in it is a guess: `specs/glassmere/spec.md`.
+
+2027-01-02 • Glassmere: any three of the five other bosses, the secret spider boss included, open the way to the queen. The sign is the queen in the sky, who turns and looks at you, and all leaves and everything else stop in place. Spec: `specs/glassmere/living-forest.md` LF27 to LF29.
+
+2027-01-02 • Being tried, not decided: in the queen's last phase you fall up into the forest in the sky, as a Final Stand. Gabriel wants to see if it is possible. Trial: LF30.
+
+2027-01-02 • The flip stays. Gabriel, after seeing it: "the flip feels perfect". So the queen's last phase turns the world over and you fall up into the other forest. This replaces "being tried, not decided". See LF30 in `specs/glassmere/living-forest.md`.
+
+2027-01-02 • Gabriel wants the game to move to four spells and a movement ability, instead of twelve buttons. Nothing about how is decided. A first trial, off by default, is in `specs/four-spells/spec.md`. Every rule and number in it is a [Guess]. The twelve-key bar stays until Gabriel has played the trial.
+
+2027-01-02 • Gabriel approved building a rough, playable Stephen's Reiver: a sniper with a Fury Warrior option, rock music and the name Stephen worked in. He exists only in the four-spell trial. Every rule and number is a [Guess], and whether he becomes a real class is not decided. Spec: `specs/stephens-reiver/spec.md`.
+
+2027-01-02 • Gabriel chose the Seer's walking saplings as the next thing to try. They are in the four-spell trial only, from Gabriel's answers of December, with our numbers. Not decided for the real game. Spec: FS14 to FS20 in `specs/four-spells/spec.md`.
+
+2027-01-02 • The first Glassmere boss to build is the Briar Hart. Gabriel: "The deer one interests me the most." A rough version for one player stands in the Rut. Every number is a [Guess]. Spec: `specs/glassmere/briar-hart.md`.
+
+2027-01-02 • Gabriel, after the Briar Hart: "Hell yes. Let's continue". Claude read this as: the other Glassmere bosses too, and chose Nessa of the Gale next (`specs/glassmere/nessa.md`). Gabriel then suggested the orchard boss as the one after her.
+
+2027-01-02 • The boss after Nessa is the Last Orchardist. Gabriel: "move onto the next boss after you are done with that one please! i suggest the orchard boss". Rough version for one player, numbers are [Guess]. Spec: `specs/glassmere/orchardist.md`.

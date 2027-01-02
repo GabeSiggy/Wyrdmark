@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/ability_data.gd" id="1_ability"]
+
+[resource]
+script = ExtResource("1_ability")
+id = &"ringing_steel"
+display_name = "Ringing Steel"
+tooltip = "Spin with the blade and hit everything around you."
+color = Color(0.35, 0.62, 1, 1)
+slot_kind = "spender"
+range_style = "melee"
+school = &"physical"
+targeting = 2
+is_builder_or_filler = false
+cooldown = 5.0
+resource_cost = 25.0
+damage = 800.0
+radius = 5.0
+spends_slate = true

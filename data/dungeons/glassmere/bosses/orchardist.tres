@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/bosses/boss_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"orchardist"
+display_name = "The Last Orchardist"
+max_health = 130000.0
+body_color = Color(0.72, 0.68, 0.58, 1)
+body_height = 3.5
+body_radius = 0.8
+hidden_warnings = Array[StringName]([&"shears"])
+values = {
+"arena": 21.0,
+"branch_after": 2.0,
+"branch_health": 3000.0,
+"branches": 2,
+"chime_cast": 3.0,
+"chime_gap": [20.0, 26.0],
+"chime_gap_late": [13.0, 24.0],
+"chime_rest": 2.0,
+"cut_arc": 130.0,
+"cut_cast": 1.1,
+"cut_damage": 2600.0,
+"cut_gap": [6.0, 8.5],
+"cut_length": 27.0,
+"cut_lock": 0.3,
+"cut_shows": 3.0,
+"cut_width": 2.6,
+"cuts_1": 3,
+"cuts_2": 4,
+"cuts_3": 4,
+"first_chime": [17.0, 20.0],
+"first_cut": [3.0, 4.0],
+"first_graft": [9.0, 12.0],
+"first_stolen": [5.0, 8.0],
+"graft_cast": 1.2,
+"graft_gap": [25.0, 32.0],
+"graft_length": 6.5,
+"graft_seconds": 8.0,
+"move_speed": 3.6,
+"phase_three": 0.35,
+"phase_two": 0.7,
+"picker_at_1": 0.6,
+"picker_at_2": 0.45,
+"pickers": 1,
+"reach": 4.0,
+"roof_radius": 3.6,
+"shears_angle": 100.0,
+"shears_cast": 0.55,
+"shears_damage": 420.0,
+"shears_gap": 2.4,
+"shears_range": 5.2,
+"stolen_cuts": 3,
+"stolen_far": 7.0,
+"stolen_gap": [24.0, 30.0],
+"stolen_seconds": 4.0,
+"stroke_damage": 1700.0,
+"stroke_gap": 0.5,
+"stroke_wait": 1.0,
+"strokes": 12,
+"strokes_at": 0.15,
+"strokes_seconds": 10.0,
+"turn_degrees": 170.0,
+"vine_health": 3000.0,
+"windfall_damage": 1500.0
+}
+variants = {
+2: {"pickers": 2},
+3: {"pickers": 2},
+4: {"pickers": 2},
+5: {"pickers": 2}
+}

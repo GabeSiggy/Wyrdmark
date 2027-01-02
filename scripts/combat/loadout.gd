@@ -65,6 +65,8 @@ static func is_passive_slot(i: int) -> bool:
 ## U1: can an ability of `ability_kind` go into slot `i`? Passives have no key to press, so they
 ## only fit passive slots; everything else fits every key.
 static func kind_fits(ability_kind: StringName, i: int) -> bool:
+	if FourSpells.on and not is_passive_slot(i):
+		return FourSpells.kind_fits(ability_kind, i)
 	return (ability_kind == &"passive") == is_passive_slot(i)
 
 
@@ -92,6 +94,8 @@ func place(i: int, file: String, kinds: Dictionary) -> String:
 	if not kinds.has(file):
 		return "Your class doesn't have that ability"
 	if not kind_fits(kinds[file], i):
+		if FourSpells.on and kinds[file] != &"passive" and not is_passive_slot(i):
+			return "Only movement abilities go on this key" if i == FourSpells.MOVE_SLOT else "Movement abilities go on the movement key"
 		return "Passives only go in the passive slots" if kinds[file] == &"passive" else "Only passives go in a passive slot"
 	var from := slots.find(file)
 	if from < 0:
@@ -143,6 +147,9 @@ func has_kind(kind: StringName, kinds: Dictionary) -> bool:
 
 ## Kinds this build needs but doesn't have (U2).
 func missing_kinds(kinds: Dictionary) -> Array[StringName]:
+	# With four spells the weapon swears the vows, so any four may be picked (four-spells FS3).
+	if FourSpells.on:
+		return []
 	return REQUIRED_KINDS.filter(func(k: StringName) -> bool: return not has_kind(k, kinds))
 
 
@@ -160,7 +167,8 @@ func why_invalid(kinds: Dictionary) -> String:
 func warnings(kinds: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	for k in ADVISED_KINDS:
-		if not has_kind(k, kinds):
+		# The hard hit stops casts in the four-spell trial (FS13).
+		if not has_kind(k, kinds) and not (FourSpells.on and k == &"interrupt"):
 			out.append("No %s ability" % k)
 	return out
 

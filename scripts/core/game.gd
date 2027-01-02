@@ -28,6 +28,8 @@ var character_id: int = 0
 var player_class: StringName = &"stormcaller"
 ## Playing the trial version of the class, if it has one. Never saved, so a restart is always the normal class.
 var class_trial: bool = false
+## Builds made in the four-spell trial. Kept apart from your saved builds, and never saved.
+var _four_books: Dictionary = {}
 
 ## 1 to 3. Solo it stays 1; online, Net sets it to the number of players (spec N3).
 var party_size: int = 1
@@ -115,8 +117,12 @@ func _ready() -> void:
 			mark = 1
 		if arg.begins_with("--class="):
 			var c := StringName(arg.trim_prefix("--class="))
-			if c in ClassData.IDS:
+			if c in ClassData.IDS or (c in ClassData.TRIAL_IDS and SaveFile.is_test_run()):
 				player_class = c
+	# Developer hook: `-- --four-spells` starts with the four-spell trial on.
+	FourSpells.on = "--four-spells" in OS.get_cmdline_user_args()
+	if "--fury" in OS.get_cmdline_user_args():
+		FourSpells.variant = &"fury"
 	_scaling = load("res://data/dungeons/saltgrave/dungeon.tres")
 	ladder = MarkLadder.load_default()
 	# Developer hooks: `-- --mark=4` starts runs at Mark 4; `-- --affixes=rallying,runeburst`
@@ -285,6 +291,9 @@ func debug_next_week() -> void:
 ## Makes the combat node for the current class.
 func make_combat() -> ClassCombat:
 	var d := ClassData.of(player_class)
+	var four := FourSpells.class_script(player_class)
+	if four != null:
+		return four.new()
 	return (d.trial_script if class_trial and d.trial_script != null else d.combat_script).new()
 
 
@@ -292,6 +301,20 @@ func make_combat() -> ClassCombat:
 func toggle_class_trial() -> void:
 	class_trial = not class_trial
 	save_progress()
+	change_level(Net.current_scene_path(), 0, forced_start)
+
+
+## Turns the four-spell trial on or off and reloads the level (four-spells FS1).
+func toggle_four_spells() -> void:
+	FourSpells.on = not FourSpells.on
+	save_progress()
+	change_level(Net.current_scene_path(), 0, forced_start)
+
+
+## The other way to play a class that has two in the trial: its own spells on the bar, and the yard again.
+func set_four_variant(v: StringName) -> void:
+	FourSpells.variant = v
+	_four_books.erase(player_class)
 	change_level(Net.current_scene_path(), 0, forced_start)
 
 
@@ -649,6 +672,10 @@ func _saved(cfg: ConfigFile, key: String, default: Variant) -> Variant:
 
 ## The class's 3 saved loadouts (B4, B5).
 func loadout_book(class_id: StringName) -> LoadoutBook:
+	if FourSpells.on:
+		if not _four_books.has(class_id):
+			_four_books[class_id] = LoadoutBook.with_default(FourSpells.starter(class_id))
+		return _four_books[class_id]
 	if _loadout_books.has(class_id):
 		return _loadout_books[class_id]
 	var cd := ClassData.of(class_id)

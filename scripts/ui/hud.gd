@@ -9,6 +9,8 @@ const SMALL_SLOT_SIZE := 40
 ## Action bar rows, bottom first: the 1-6 rotation row, then the cooldown row (Q R T F G).
 const BAR_ROWS: Array = [[0, 1, 2, 3, 4, 5], [6, 7, 9, 10, 11]]
 const MOVEMENT_SLOT := 8
+## The four-spell trial's only row (specs/four-spells).
+const FOUR_ROWS: Array = [[0, 1, 2, 3]]
 ## Screen height the bag leaves free: 120 below it, and its border and a little air above.
 const BAG_MARGIN := 160.0
 ## Height of the Tally and the action bars under it. Loot and the end-of-run screen stay above.
@@ -56,6 +58,12 @@ var _slate_boxes: Array[Panel] = []
 var _slate_letters: Array[Label] = []
 var _slate_hint: Label
 var _spine: SpineMeter
+var _charges: ChargeMeter
+var _row: ReiverMeter
+var _saplings: SaplingMeter
+var _stone: StoneSight
+## The hard hit's small button in the four-spell trial, empty otherwise.
+var _hard_hit: Dictionary = {}
 var _slots: Array[Dictionary] = []
 var _reticle: Label
 var _announce: Label
@@ -287,7 +295,7 @@ func _build_vitals() -> void:
 	_player_mana_text = _overlay_label(_player_mana)
 	_player_mana_text.add_theme_font_size_override("font_size", 12)
 	v.add_child(_player_mana)
-	_place(v, Control.PRESET_CENTER_BOTTOM, Vector2(-VITALS_SIZE.x / 2.0 - 3.0, -BAR_ROWS.size() * (SLOT_SIZE + 6) - 14 - VITALS_SIZE.y - 6))
+	_place(v, Control.PRESET_CENTER_BOTTOM, Vector2(-VITALS_SIZE.x / 2.0 - 3.0, -bar_rows().size() * (SLOT_SIZE + 6) - 14 - VITALS_SIZE.y - 6))
 	v.size = VITALS_SIZE
 	_root.add_child(v)
 
@@ -325,19 +333,24 @@ func _build_boss_frame() -> void:
 	_boss_panel.visible = false
 
 
+## The rows of keys on the bar in the version being played.
+static func bar_rows() -> Array:
+	return FOUR_ROWS if FourSpells.on else BAR_ROWS
+
+
 ## Where slot i sits on the bar and how big it is: two stacked rows of full slots, and the
 ## movement slot as a small icon to the left of the bottom row.
 static func slot_rect(i: int) -> Rect2:
 	var step := SLOT_SIZE + 6
-	var width: float = (BAR_ROWS[0] as Array).size() * step
+	var width: float = (bar_rows()[0] as Array).size() * step
 	if i == MOVEMENT_SLOT:
-		return Rect2(Vector2(-SMALL_SLOT_SIZE - 12, SLOT_SIZE + 6 + SLOT_SIZE - SMALL_SLOT_SIZE), Vector2(SMALL_SLOT_SIZE, SMALL_SLOT_SIZE))
-	for r in BAR_ROWS.size():
-		var row: Array = BAR_ROWS[r]
+		return Rect2(Vector2(-SMALL_SLOT_SIZE - 12, (bar_rows().size() - 1) * step + SLOT_SIZE - SMALL_SLOT_SIZE), Vector2(SMALL_SLOT_SIZE, SMALL_SLOT_SIZE))
+	for r in bar_rows().size():
+		var row: Array = bar_rows()[r]
 		var col := row.find(i)
 		if col >= 0:
 			var x := (width - row.size() * step) / 2.0 + col * step
-			var y := (BAR_ROWS.size() - 1 - r) * step
+			var y := (bar_rows().size() - 1 - r) * step
 			return Rect2(Vector2(x, y), Vector2(SLOT_SIZE, SLOT_SIZE))
 	return Rect2(Vector2.ZERO, Vector2(SLOT_SIZE, SLOT_SIZE))
 
@@ -345,64 +358,42 @@ static func slot_rect(i: int) -> Rect2:
 func _build_action_bar() -> void:
 	var count := combat.abilities.size()
 	var step := SLOT_SIZE + 6
-	var width: float = (BAR_ROWS[0] as Array).size() * step
+	var width: float = (bar_rows()[0] as Array).size() * step
 	var bar := Control.new()
-	_place(bar, Control.PRESET_CENTER_BOTTOM, Vector2(-width / 2.0, -BAR_ROWS.size() * step - 14))
+	_place(bar, Control.PRESET_CENTER_BOTTOM, Vector2(-width / 2.0, -bar_rows().size() * step - 14))
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(bar)
 	for i in count:
 		var rect := slot_rect(i)
 		var small := i == MOVEMENT_SLOT
-		var slot := Panel.new()
-		slot.size = rect.size
-		slot.position = rect.position
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.1, 0.12, 0.16, 0.9)
-		sb.border_color = Color(0.5, 0.6, 0.75)
-		sb.set_border_width_all(2)
-		sb.set_corner_radius_all(6)
-		slot.add_theme_stylebox_override("panel", sb)
-		slot.mouse_filter = Control.MOUSE_FILTER_PASS
+		var s := _make_slot(rect, small)
+		var slot := s["panel"] as Panel
+		slot.visible = FourSpells.is_open(i)
 		slot.gui_input.connect(_bar_slot_input.bind(i))
 		bar.add_child(slot)
-		var icon := AbilityIcon.new()
-		icon.position = Vector2(4, 4)
-		icon.size = rect.size - Vector2(8, 8)
-		slot.add_child(icon)
-		var key := _label("", 11 if small else 14, Color(1.0, 0.9, 0.5))
-		key.position = Vector2(-3, -4)
-		var key_back := StyleBoxFlat.new()
-		key_back.bg_color = Color(0.03, 0.04, 0.06, 0.85)
-		key_back.set_corner_radius_all(4)
-		key_back.content_margin_left = 3
-		key_back.content_margin_right = 3
-		key.add_theme_stylebox_override("normal", key_back)
-		slot.add_child(key)
-		var shade := ColorRect.new()
-		shade.color = Color(0, 0, 0, 0.6)
-		shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		shade.position = Vector2.ZERO
-		shade.size = Vector2(rect.size.x, 0)
-		slot.add_child(shade)
-		var cd := _label("", 14 if small else 20, Color.WHITE)
-		cd.set_anchors_preset(Control.PRESET_FULL_RECT)
-		cd.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		cd.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		slot.add_child(cd)
 		var idx := i
 		slot.mouse_entered.connect(func() -> void: _show_tooltip(idx))
 		slot.mouse_exited.connect(func() -> void: _tooltip.visible = false)
-		_slots.append({"panel": slot, "style": sb, "icon": icon, "key": key, "shade": shade, "cd": cd, "size": rect.size.x})
+		_slots.append(s)
+	if FourSpells.on:
+		# The hard hit sits on the other side of the spells from the movement key (four-spells FS13).
+		var move := slot_rect(MOVEMENT_SLOT)
+		_hard_hit = _make_slot(Rect2(Vector2(width + 6, move.position.y), move.size), true)
+		(_hard_hit["icon"] as AbilityIcon).ability = FourSpells.tuning().hard_hit
+		(_hard_hit["key"] as Label).text = "RMB"
+		(_hard_hit["panel"] as Panel).tooltip_text = FourSpells.tuning().hard_hit.tooltip
+		bar.add_child(_hard_hit["panel"] as Panel)
 	_build_tooltip()
+
 	# Cast bar
 	_cast_bar = _bar(Color(1.0, 0.85, 0.3), 18)
-	_place(_cast_bar, Control.PRESET_CENTER_BOTTOM, Vector2(-160, -BAR_ROWS.size() * (SLOT_SIZE + 6) - 50 - VITALS_ROOM))
+	_place(_cast_bar, Control.PRESET_CENTER_BOTTOM, Vector2(-160, -bar_rows().size() * (SLOT_SIZE + 6) - 50 - VITALS_ROOM))
 	_cast_bar.size = Vector2(320, 18)
 	_cast_text = _overlay_label(_cast_bar)
 	_root.add_child(_cast_bar)
 	# Rune Slate
 	var slate := Control.new()
-	_place(slate, Control.PRESET_CENTER_BOTTOM, Vector2(-75, -BAR_ROWS.size() * (SLOT_SIZE + 6) - 114 - VITALS_ROOM))
+	_place(slate, Control.PRESET_CENTER_BOTTOM, Vector2(-75, -bar_rows().size() * (SLOT_SIZE + 6) - 114 - VITALS_ROOM))
 	slate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(slate)
 	for i in RuneSlate.SIZE:
@@ -434,6 +425,58 @@ func _build_action_bar() -> void:
 	_spine.position = Vector2(75 - SpineMeter.SIZE.x * 0.5, -34)
 	_spine.visible = false
 	slate.add_child(_spine)
+	# The trial Stormcaller's charges sit there too (four-spells FS7).
+	_charges = ChargeMeter.new()
+	_charges.position = Vector2(75, 6)
+	_charges.visible = false
+	slate.add_child(_charges)
+	_saplings = SaplingMeter.new()
+	_saplings.position = Vector2(75, 6)
+	_saplings.visible = false
+	slate.add_child(_saplings)
+	_row = ReiverMeter.new()
+	_row.position = Vector2(75, 6)
+	_row.visible = false
+	slate.add_child(_row)
+
+
+## One empty button of the bar, with its parts.
+func _make_slot(rect: Rect2, small: bool) -> Dictionary:
+	var slot := Panel.new()
+	slot.size = rect.size
+	slot.position = rect.position
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.1, 0.12, 0.16, 0.9)
+	sb.border_color = Color(0.5, 0.6, 0.75)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(6)
+	slot.add_theme_stylebox_override("panel", sb)
+	slot.mouse_filter = Control.MOUSE_FILTER_PASS
+	var icon := AbilityIcon.new()
+	icon.position = Vector2(4, 4)
+	icon.size = rect.size - Vector2(8, 8)
+	slot.add_child(icon)
+	var key := _label("", 11 if small else 14, Color(1.0, 0.9, 0.5))
+	key.position = Vector2(-3, -4)
+	var key_back := StyleBoxFlat.new()
+	key_back.bg_color = Color(0.03, 0.04, 0.06, 0.85)
+	key_back.set_corner_radius_all(4)
+	key_back.content_margin_left = 3
+	key_back.content_margin_right = 3
+	key.add_theme_stylebox_override("normal", key_back)
+	slot.add_child(key)
+	var shade := ColorRect.new()
+	shade.color = Color(0, 0, 0, 0.6)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.position = Vector2.ZERO
+	shade.size = Vector2(rect.size.x, 0)
+	slot.add_child(shade)
+	var cd := _label("", 14 if small else 20, Color.WHITE)
+	cd.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cd.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cd.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	slot.add_child(cd)
+	return {"panel": slot, "style": sb, "icon": icon, "key": key, "shade": shade, "cd": cd, "size": rect.size.x}
 
 
 ## Right-click a button on the bar to choose what goes there (ability-screen spec U15).
@@ -468,6 +511,10 @@ func _build_tooltip() -> void:
 
 
 func _build_center() -> void:
+	_stone = StoneSight.new()
+	_stone.visible = false
+	_root.add_child(_stone)
+	_root.move_child(_stone, 0)
 	_reticle = _label("+", 30, Color(1, 1, 1, 0.8))
 	_place(_reticle, Control.PRESET_CENTER, Vector2(-9, -22))
 	_root.add_child(_reticle)
@@ -520,7 +567,7 @@ func help_bbcode() -> String:
 		["Wheel", "Zoom"], [k.call(&"toggle_action_camera"), "Free cursor"],
 		["Esc", "Menu"], [k.call(&"toggle_perspective"), "Change view"],
 		[k.call(&"interact"), "Interact"], [k.call(&"rest"), "Rest"],
-	])
+	] + ([["RMB", "Stop a cast"]] if FourSpells.on else []))
 	t += "\n[color=#ffd770][b]WINDOWS[/b][/color]\n"
 	t += _help_table([
 		[k.call(&"toggle_loadout"), "Abilities"], [k.call(&"toggle_bag"), "Bag"],
@@ -808,6 +855,7 @@ const HP_COLOR := Color(0.2, 0.75, 0.3)
 const HP_LOW_COLOR := Color(0.9, 0.2, 0.15)
 @onready var _feel := load("res://data/tuning/feel_tuning.tres") as FeelTuning
 const PLAYER_AURAS := {
+	&"storm_rush": "Swift water", &"storm_haste": "Quick lightning",
 	&"soaked": "Soaked", &"mire_grip": "Mire Grip", &"tide_barrier": "Tide Barrier", &"rain_ward": "Rain Ward", &"maelstrom": "Maelstrom",
 	&"stunned": "Stunned", &"rooted": "Rooted", &"silenced": "Silenced", &"grave_chill": "Grave Chill",
 	&"bindrune_seal": "BINDING OATH (step on a grave or get healed!)", &"blood_scrawl": "Blood Scrawl", &"seers_blessing": "Seer's Blessing",
@@ -955,15 +1003,31 @@ func _update_bar() -> void:
 			shade.position = Vector2.ZERO
 			(s["cd"] as Label).text = "X"
 		var usable := combat.can_afford(a) and not taken
-		if a.is_spender() and combat.slate.is_empty():
+		if a.is_spender() and not combat.can_spend():
 			usable = false
 		sb.border_color = AbilityIcon.tint(a) if usable else Color(0.3, 0.3, 0.35)
 		if combat.slot_highlighted(a):
 			sb.border_color = Color.WHITE
+	if not _hard_hit.is_empty():
+		_update_hard_hit()
 	_cast_bar.visible = combat.casting != null
 	if combat.casting != null:
 		_cast_bar.value = 1.0 - combat.cast_remaining / maxf(combat.cast_total, 0.01)
 		_cast_text.text = "%s  %.1f" % [combat.casting.display_name, maxf(combat.cast_remaining, 0.0)]
+
+
+func _update_hard_hit() -> void:
+	var a := FourSpells.tuning().hard_hit
+	var left := combat.cooldowns.remaining(a.id)
+	var size: float = _hard_hit["size"]
+	var frac := left / maxf(combat.cooldowns.total(a.id), 0.01) if left > 0.0 else 0.0
+	(_hard_hit["shade"] as ColorRect).size = Vector2(size, size * frac)
+	(_hard_hit["shade"] as ColorRect).position = Vector2(0, size * (1.0 - frac))
+	(_hard_hit["cd"] as Label).text = str(ceili(left)) if left > 0.0 else ""
+	# It lights up while the enemy you aim at casts something you can stop.
+	var foe := player.targeting.resolve_enemy()
+	var now := left <= 0.0 and foe != null and foe.is_casting() and foe.cast_interruptible
+	(_hard_hit["style"] as StyleBoxFlat).border_color = Color.WHITE if now else AbilityIcon.tint(a)
 
 
 func _update_slate() -> void:
@@ -971,6 +1035,29 @@ func _update_slate() -> void:
 	_spine.visible = trial != null
 	if trial != null:
 		_spine.combat = trial
+		for box in _slate_boxes:
+			box.visible = false
+		_slate_hint.visible = false
+		return
+	_charges.visible = combat is StormChargesCombat
+	if _charges.visible:
+		_charges.combat = combat as StormChargesCombat
+		for box in _slate_boxes:
+			box.visible = false
+		_slate_hint.visible = false
+		return
+	_saplings.visible = combat is SaplingsSeerCombat
+	if _saplings.visible:
+		_saplings.combat = combat as SaplingsSeerCombat
+		for box in _slate_boxes:
+			box.visible = false
+		_slate_hint.visible = false
+		return
+	_row.visible = combat is StephensReiverCombat
+	_stone.visible = _row.visible
+	if _row.visible:
+		_row.combat = combat as StephensReiverCombat
+		_stone.combat = _row.combat
 		for box in _slate_boxes:
 			box.visible = false
 		_slate_hint.visible = false

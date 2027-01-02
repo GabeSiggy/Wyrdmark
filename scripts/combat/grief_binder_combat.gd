@@ -113,6 +113,15 @@ func _share(pool: float) -> void:
 		heal_unit(u, pool * float(wounds[u]) / total, true, false)
 		Fx.streak(player.get_parent(), player.center(), unit_center(u), resource_color(), .06, .3)
 
+## Four-spells FS4: the third thread curses the enemy, or adds Grief to a curse that is there.
+func weapon_string_done(target: EnemyBase) -> void:
+	if target.is_dead:
+		return
+	if target.auras.has(malice):
+		target.auras.apply(malice, target.auras.remaining(malice), minf(resource_max(), target.auras.value(malice) + 1))
+	elif _room():
+		target.auras.apply(malice, float(RULES.get_meta("link_seconds")))
+
 func _execute_ability(a: AbilityData, e: EnemyBase) -> void:
 	var duration := float(RULES.get_meta("link_seconds"))
 	match a.id:

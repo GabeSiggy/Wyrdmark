@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="FourSpellsTuning" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/four_spells_tuning.gd" id="1_four"]
+[ext_resource type="Script" path="res://scripts/combat/storm_charges_combat.gd" id="2_storm"]
+[ext_resource type="Script" path="res://scripts/combat/saplings_seer_combat.gd" id="4_seer"]
+[ext_resource type="Resource" path="res://data/tuning/hard_hit.tres" id="3_hard"]
+
+[resource]
+script = ExtResource("1_four")
+cooldown_scale = 0.6
+spell_power = Dictionary[StringName, float]({
+&"barrow_knight": 1.7,
+&"ogham_seer": 1.05
+})
+captain_shot = 1.0
+starters = Dictionary[StringName, PackedStringArray]({
+&"barrow_knight": PackedStringArray("leeching_strike", "rot_field", "barrow_verdict", "hollow_bash", "deathless_charge", "bone_armor", "chill_of_the_mound"),
+&"grief_binder": PackedStringArray("black_needle", "kindly_hex", "toll_the_bell", "hush", "widows_step", "shared_sorrow", "red_return"),
+&"ogham_seer": PackedStringArray("thorn_sling", "seed_pebble", "cairn_burst", "walking_grove", "willow_step", "swift_sling", "rowans_shelter"),
+&"stormcaller": PackedStringArray("lightning_bolt", "tidal_surge", "call_the_thunderhead", "skyspear", "riptide", "static", "gale_runner"),
+&"stephens_reiver": PackedStringArray("heartseeker", "trick_rounds", "snapped_string", "last_word", "moth_boots", "solid_blue", "stuck_in_my_head"),
+&"stephens_reiver_fury": PackedStringArray("first_through_the_door", "ringing_steel", "shrug_it_off", "last_word", "moth_boots", "solid_blue", "fools_courage"),
+&"wreck_captain": PackedStringArray("powder_run", "black_broadside", "batten_down", "chain_shot", "slip_the_line", "old_hands", "sea_legs")
+})
+scripts = Dictionary[StringName, Script]({
+&"ogham_seer": ExtResource("4_seer"),
+&"stormcaller": ExtResource("2_storm")
+})
+hard_hit = ExtResource("3_hard")
+hard_hit_reach = 1.0

@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="StormChargesTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/storm_charges_tuning.gd" id="1_storm"]
+
+[resource]
+script = ExtResource("1_storm")
+limit = 6
+seconds = 15.0
+returned = 3
+returned_seconds = 30.0
+builds = Dictionary[StringName, int]({
+&"ball_lightning": 1,
+&"breaker": 1,
+&"brine_lance": 2,
+&"downpour": 1,
+&"drench": 1,
+&"lightning_bolt": 2,
+&"squall_step": 1,
+&"static_arc": 1,
+&"thunder_fist": 1,
+&"tidal_surge": 1
+})
+downpour_pulses = 3
+ball_zaps = 2
+static_per_extra = 1
+speed_per_water = 0.05
+haste_per_lightning = 0.05
+bonus_seconds = 6.0
+tidecaller_heal = 0.01
+spend = Dictionary[StringName, Vector2]({
+&"call_the_thunderhead": Vector2(600, 700),
+&"hammerfall": Vector2(700, 750),
+&"skyspear": Vector2(500, 600)
+})
+thunderhead_all = 1500.0
+thunderhead_radius = 8.0
+skyspear_return = 0.5
+hammerfall_radius = 6.0
+hammerfall_stun = 1.5
+mantle_reach = 15.0
+mantle_shield_per_water = 0.033
+mantle_burst = 500.0
+mantle_burst_apart = 0.5
+hanging_tick = 400.0
+tooltips = Dictionary[String, String]({
+"drench": "Water on the target. Adds 1 water charge, or 2 if it carries lightning.",
+"lightning_bolt": "The slow, strong builder. Adds 2 lightning charges, and can jump to 2 Soaked enemies near the target.",
+"static_arc": "Lightning you can cast while moving. Adds 1 lightning charge, and can jump to Soaked enemies.",
+"thunder_fist": "A punch full of lightning. Adds 1 lightning charge. Every third punch adds 2.",
+"tidal_surge": "A wave in front of you. Adds 1 water charge to everyone it hits.",
+"downpour": "Rain on the ground. Everyone in it gets 1 water charge every 3 seconds.",
+"breaker": "A wave around you that shoves small enemies back. Adds 1 water charge, or 2 if they were already Soaked.",
+"brine_lance": "Strips one buff from the target and adds 2 water charges.",
+"ball_lightning": "A ball that drifts to the target and zaps Soaked enemies near it. Every second zap adds 1 lightning charge.",
+"squall_step": "Blink next to the target. Everyone where you land gets 1 lightning charge.",
+"riptide": "A quick dash on a wave. Enemies near your trail get 1 water charge.",
+"thunderclap": "Stops a cast and knocks small enemies back. If it stops a cast, it adds 1 lightning charge.",
+"waterspout": "Lifts the target for 3s (bosses are too heavy). Lightning on it always crits, its charges can't run out, and every spell that adds charges adds 1 more.",
+"fog_bank": "Enemies lose track of you, and up to 3 of your charges come back to circle you.",
+"call_the_thunderhead": "Uses all your charges on the target.
+Lightning: each one adds a lot of damage.
+Water: each one makes you move 5% faster for 6s.
+All 6: lightning strikes everyone near the target too.",
+"skyspear": "Throw a spear along a line. It uses your charges on everyone it hits, and becomes what there is most of.
+Lightning: each one adds damage. Each water makes you move faster.
+Water: each one adds damage. Each lightning makes you cast faster.
+6 on one enemy: a lightning spear flies back and hits again. A water spear drags small enemies along.",
+"hammerfall": "A huge blow up close. It uses your charges on the target, and half of them land on the enemies around it.
+It becomes what there is most of: lightning or water. Each of those adds damage. The other kind makes you faster, as with Skyspear.
+All 6: it stuns small enemies for 1.5s.",
+"storm_mantle": "Takes up to 6 of your charges from enemies within 15m.
+Water: each one makes your shield bigger.
+Lightning: each one answers the next hit on you with lightning on everyone near you.
+All 6: nothing can knock you back.",
+"hanging_storm": "A cloud over the target that keeps striking it. It uses no charges. It drips half of the target's charges onto the enemies under it.",
+"maelstrom": "For 12s lightning jumps to every Soaked enemy near your target, and using charges leaves half of them behind.",
+"thunderbird_form": "For 15s you can cast while moving, and every spell that adds charges also adds 1 of the other kind.",
+"static": "Charges that don't fit on a full enemy fill Static instead, and so does lightning that jumps. When Static is full, your next Lightning Bolt is instant and hits twice.",
+"stormborn": "A lightning crit adds 1 extra lightning charge, and brings your Ultimate back sooner.",
+"tidecaller": "Spells that add water are free. Using water charges heals you a little.",
+"conductor": "Lightning jumps more often, and leaves 1 lightning charge where it lands."
+})

@@ -256,6 +256,11 @@ func rune_color(_r: StringName) -> Color:
 	return Color(0.6, 0.6, 0.7)
 
 
+## What this class's builders make, in the words of the ability screen.
+func built_word() -> String:
+	return "vow"
+
+
 func rune_display_name(r: StringName) -> String:
 	return String(r).capitalize()
 
@@ -311,6 +316,11 @@ func key_hint(id: StringName) -> String:
 	return " (%s)" % Settings.key_for(SLOT_ACTIONS[i]) if i >= 0 else ""
 
 
+## What the Training Yard suggests in the four-spell trial, or "" for the general tip.
+func yard_hint() -> String:
+	return ""
+
+
 ## Class rules worth a reminder in the help panel.
 func help_notes() -> String:
 	return ""
@@ -324,6 +334,38 @@ func meter_lines() -> Array[String]:
 ## Highlight a bar slot (a major cooldown running). Default: none.
 func slot_highlighted(_a: AbilityData) -> bool:
 	return false
+
+
+# A class with its own way to attack, aim or fall fills these in (specs/stephens-reiver).
+
+## Left click. Returns the seconds until the next one, or 0 for the normal weapon string.
+func fire_weapon() -> float:
+	return 0.0
+
+
+## How far the weapon and the hard hit reach.
+func weapon_reach(normal: float) -> float:
+	return normal
+
+
+## Right click in the four-spell trial: the hard hit (four-spells FS13).
+func right_button(pressed: bool) -> void:
+	if pressed:
+		player.basic.hard_hit(player)
+
+
+## How much closer things look now.
+func zoom_now() -> float:
+	return 1.0
+
+
+func speed_multiplier() -> float:
+	return 1.0
+
+
+## Your speed up or down after one step of falling.
+func fall(speed: float, pull: float) -> float:
+	return speed - pull
 
 
 # Lone Path (classes spec C10): the party-size bonus for this class. Index = party size - 1.
@@ -546,7 +588,7 @@ func try_use(index: int) -> bool:
 		return false
 	var target: EnemyBase = null
 	if a.is_spender():
-		if slate.is_empty():
+		if not can_spend():
 			error.emit("Your Tally is empty")
 			return false
 		if player.carrying == &"name_rune":
@@ -585,6 +627,11 @@ func try_use(index: int) -> bool:
 	return true
 
 
+## Whether there is something to spend now. The charge Stormcaller of the four-spell trial always can.
+func can_spend() -> bool:
+	return not slate.is_empty()
+
+
 func _cost_word(a: AbilityData) -> String:
 	if a.ammo_cost > 0 and resource_value() >= a.resource_cost:
 		return rune_display_name(a.ammo) + "s"
@@ -597,7 +644,7 @@ func _execute(a: AbilityData, target: EnemyBase) -> void:
 		return
 	_pay(a)
 	if not Game.debug_no_cooldowns:
-		cooldowns.start(a.id, a.cooldown)
+		cooldowns.start(a.id, FourSpells.cooldown(a.cooldown))
 	_last_attack_time = now()
 	player.basic.after_ability(now())
 	var zone := zone_of(a)
@@ -613,8 +660,22 @@ func _execute(a: AbilityData, target: EnemyBase) -> void:
 	_execute_ability(a, target)
 	if zone != null and not _zone_drawn:
 		ZoneMark.stamp(player.get_parent(), zone, magic_of(a), zone_color(a), a.id, at, forward, ZoneMark.tuning().cast_mark_seconds)
-	slate.carve(rune_carved_by(a))
+	var vow := rune_carved_by(a)
+	slate.carve(vow)
+	if vow != &"":
+		_weapon_vow = vow
 	ability_used.emit(a)
+
+
+## The vow the weapon repeats in the four-spell trial: the last one a spell swore.
+var _weapon_vow: StringName = &""
+
+
+## Four-spells FS4: the third hit of the weapon's string builds, so no spell has to. It swears the
+## vow your last spell swore. Classes with something else to build override this.
+func weapon_string_done(_target: EnemyBase) -> void:
+	if not rune_types.is_empty():
+		slate.carve(_weapon_vow if _weapon_vow != &"" else rune_types[0])
 
 
 # ---------------------------------------------------------------- zones on the ground (combat look spec)
@@ -681,6 +742,11 @@ func _forces_crit(_target: EnemyBase, _school: StringName) -> bool:
 	return false
 
 
+## How much harder a critical hit is (Solid Blue makes it smaller).
+func crit_multiplier() -> float:
+	return tuning.crit_multiplier
+
+
 ## What Mastery adds to a heal, as a share (gearing spec R18.3). The Knight and the Seer use it here.
 func mastery_heal_bonus(_unit: Node3D) -> float:
 	return 0.0
@@ -707,6 +773,8 @@ func deal_damage(target: EnemyBase, base: float, school: StringName, a: AbilityD
 	var amount := base * Game.debug_damage_multiplier * player.gear_power() * (1.0 + lone_path_damage_bonus())
 	amount *= _gear_multiplier(target, school)
 	amount *= _class_damage_multiplier(target, school)
+	if a != null:
+		amount *= FourSpells.power(class_id)
 	# Síofra's Fair Bargain (Wispmire spec W12).
 	amount *= 1.0 + player.auras.value(&"fair_bargain")
 	# Grave Warcry (G15): only physical hits get stronger.
@@ -715,7 +783,7 @@ func deal_damage(target: EnemyBase, base: float, school: StringName, a: AbilityD
 	var hit := HitInfo.new()
 	hit.is_crit = _forces_crit(target, school) or randf() < tuning.crit_chance + player.gear.crit_chance()
 	if hit.is_crit:
-		amount *= tuning.crit_multiplier + player.auras.value(VowEffects.REBORN)
+		amount *= crit_multiplier() + player.auras.value(VowEffects.REBORN)
 	hit.amount = amount
 	hit.school = school
 	hit.source = player

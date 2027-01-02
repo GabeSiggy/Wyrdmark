@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ClassData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/class_data.gd" id="1_class"]
+[ext_resource type="Script" path="res://scripts/combat/stephens_reiver_combat.gd" id="2_combat"]
+
+[resource]
+script = ExtResource("1_class")
+id = &"stephens_reiver"
+title = "Stephen's Reiver"
+code = "SR"
+combat_script = ExtResource("2_combat")
+role = 2
+ability_dir = "stephens_reiver"
+body_color = Color(0.2, 0.27, 0.2, 1)
+trim_color = Color(0.25, 0.4, 0.62, 1)
+model = "res://assets/models/heroes/wreck_captain.tscn"
+ui_color = Color(0.42, 0.68, 1, 1)
+stone_color = Color(0.3, 0.55, 1, 1)
+pool = Array[String](["heartseeker", "trick_rounds", "snapped_string", "last_word", "first_through_the_door", "ringing_steel", "shrug_it_off", "loud_distraction", "you_and_me", "stephens_day", "moth_boots", "solid_blue", "steady_hands", "fools_courage", "stuck_in_my_head"])
+default_loadout = Array[String](["first_through_the_door", "ringing_steel", "trick_rounds", "loud_distraction", "you_and_me", "last_word", "stephens_day", "snapped_string", "moth_boots", "shrug_it_off", "heartseeker", "", "solid_blue", "stuck_in_my_head"])
+yard_hint = "Left click shoots, and five hits in a row crown an enemy. Hold right click to aim through the stone, tap it to stop a cast. The gun rack swaps one long gun for two."
