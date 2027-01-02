@@ -50,6 +50,7 @@ func _ready() -> void:
 		await toggle()
 		check(absf(p.camera_pitch + 0.23) < 0.001, "switch keeps pitch")
 	check(p.first_person and cam.current and not p.model.visible, "local first person")
+	check(is_equal_approx(cam.fov, 80.0), "first person starts at 80 degrees vertical")
 	check(cam.global_position.distance_to(p.global_position + Vector3.UP * Player.EYE_HEIGHT) < 0.01, "eye stays centered")
 	p._zoom_by(5.0)
 	check(p.framing.cine_zoom == zoom, "preserve orbit distance")
