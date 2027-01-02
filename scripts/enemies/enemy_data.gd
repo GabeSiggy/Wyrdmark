@@ -57,6 +57,20 @@ extends Resource
 @export var mimic_moves: int = 0
 @export var mend_share: float = 0.0
 
+@export_group("Forest habits (Glassmere living-forest.md)")
+## What a ForestEnemy (brain forest) does: circle, watched, dive, ember, hook or mirror.
+@export var habit: StringName = &""
+## circle: metres from you while it waits its turn. dive: how wide it flies. hook: closer than this it can't hit you.
+@export var habit_radius: float = 0.0
+## dive: seconds it hangs low after a dive. hook: seconds until it steps back from you.
+@export var habit_seconds: float = 0.0
+## How many of a pack attack one player at the same time. Each extra player adds one.
+@export var attackers: int = 2
+## How far off it still notices you while it sleeps, as a share of aggro_radius.
+@export var asleep_share: float = 1.0
+## watched: share of damage it takes while someone looks at it.
+@export var watched_damage: float = 1.0
+
 @export_group("Pull pressure threats (dungeon spec D27 to D30)")
 ## Threat each auto-attack stacks on the player: &"bleed", &"rot", &"sunder" or &"" for none.
 @export var on_hit_threat: StringName = &""

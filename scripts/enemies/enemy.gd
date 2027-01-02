@@ -47,6 +47,8 @@ static func _for_brain(brain: StringName) -> Enemy:
 			return Townsfolk.new()
 		&"collector":
 			return Collector.new()
+		&"forest":
+			return ForestEnemy.new()
 	return Enemy.new()
 
 

@@ -47,7 +47,12 @@ var heights := PackedFloat32Array()
 var edge := PackedFloat32Array()
 ## Round things nobody can walk through: x, z, radius.
 var solids: Array[Vector3] = []
+## Where the trees stand, in cells of 8 m.
+var trunks: Dictionary[Vector2i, PackedVector2Array] = {}
 var rng := RandomNumberGenerator.new()
+var clusters: GlassmereClusters
+var people: GlassmerePopulation
+var wildlife: GlassmereWildlife
 
 
 func _ready() -> void:
@@ -66,16 +71,25 @@ func _ready() -> void:
 	_build_houses()
 	_build_figures()
 	var full := not "--check" in OS.get_cmdline_user_args()
-	GlassmereDressing.new(self).dress(full)
+	var dressing := GlassmereDressing.new(self)
+	dressing.dress(full)
+	clusters = GlassmereClusters.new(self, dressing)
+	if full:
+		clusters.strew()
+	people = GlassmerePopulation.new(self)
+	people.plan()
 	var out := _arg("out")
 	if full:
 		_build_trees()
 		_build_sky_forest()
 		_air()
+	add_to_group(LeafFire.GROUND)
 	if "--check" in OS.get_cmdline_user_args():
 		await _check()
 	elif _arg("film") != "":
 		await GlassmereWalkFilm.new(self).run(_arg("film"))
+	elif _arg("shots") != "":
+		await _snap(_arg("shots"))
 	elif out != "":
 		await _take_pictures(out)
 	else:
@@ -216,9 +230,18 @@ func _ground_color(x: float, z: float) -> Color:
 	var middle := Vector2(x, z).length()
 	if middle < 45.0:
 		return Color("6e6a5c").lerp(Color("4d4a42"), smoothstep(20.0, 45.0, middle))
+	# LF2: where feet and water went. Trodden soil in the middle, leaves blown to the sides, moss in
+	# the damp, and bare earth further up. Steep places turn to rock by themselves.
 	var drift := Scenery.blotch(x, z, 7.0)
+	var patch := Scenery.blotch(x + 40.0, z - 17.0, 2.6)
 	var leaf := LEAF_TINTS[0].lerp(LEAF_TINTS[2], drift).darkened(0.35)
-	return leaf.lerp(Color("3a3327"), smoothstep(0.5, 3.0, away) * 0.75)
+	var soil := Color("3d2f22").lerp(Color("54402c"), patch)
+	var moss := Color("3c4a22").lerp(Color("525c2b"), patch)
+	var damp := clampf((1.5 - ground_at(x, z)) / 7.0, 0.0, 1.0)
+	var worn := smoothstep(-1.1, -2.3, away) * smoothstep(0.25, 0.6, patch + 0.25)
+	var c := leaf.lerp(soil, worn * 0.85)
+	c = c.lerp(Color("3a3327"), smoothstep(0.5, 3.0, away) * 0.75)
+	return c.lerp(moss, smoothstep(0.52, 0.72, drift * 0.55 + patch * 0.2 + damp * 0.45) * smoothstep(-1.4, 0.4, away) * 0.9)
 
 
 ## A strip along a way. `across` turns -1..1 into how far sideways and how high a point is.
@@ -474,6 +497,10 @@ func _build_trees() -> void:
 			continue
 		var tall := rng.randf_range(26.0, 44.0)
 		spots.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(tall * 0.8, tall, tall * 0.8)), Vector3(x, ground_at(x, z) - 0.6, z)))
+		var cell := Vector2i(floori(x / 8.0), floori(z / 8.0))
+		if not trunks.has(cell):
+			trunks[cell] = PackedVector2Array()
+		trunks[cell].append(Vector2(x, z))
 	_plant(_tree_kinds(), spots, false)
 
 
@@ -544,9 +571,53 @@ func _air() -> void:
 	add_child(bounce)
 
 
+# ------------------------------------------------------------ what lives here
+
+## Fire runs over leaves: not in creeks or caves, and not up a bank (LF18).
+func is_leafy(at: Vector3) -> bool:
+	return edge_at(at.x, at.z) < 0.3 and not way_kind(at) in ["creek", "cave"]
+
+
+## The kind of the place or way someone stands in.
+func way_kind(at: Vector3) -> String:
+	for id: String in places:
+		if Vector2(at.x - places[id].x, at.z - places[id].z).length() < float(places[id].radius):
+			return places[id].kind
+	var best := 1e9
+	var found := ""
+	for w: Dictionary in ways:
+		for q: Array in w.points:
+			var far := Vector2(at.x - q[0], at.z - q[1]).length()
+			if far < best:
+				best = far
+				found = w.kind
+	return found
+
+
+## The clearing someone stands in, or "" under a roof, with a boss, or at a quiet place (LF12, LF20).
+func clearing_at(at: Vector3) -> String:
+	for id: String in places:
+		if Vector2(at.x - places[id].x, at.z - places[id].z).length() < float(places[id].radius):
+			return "" if places[id].kind in ["cave", "boss", "start"] or StringName(id) in people.life.quiet_places else id
+	return ""
+
+
+func _bring_to_life() -> void:
+	people.fill()
+	wildlife = GlassmereWildlife.new(self)
+	add_child(wildlife)
+	wildlife.settle(people.posts)
+	var drop := SkyDrop.new()
+	drop.life = people.life
+	drop.clearing_at = clearing_at
+	add_child(drop)
+
+
 # ------------------------------------------------------------ walking, checking, pictures
 
 func _add_player() -> void:
+	WalkMap.make(self)
+	_bring_to_life()
 	var start := _arg("at") if places.has(_arg("at")) else "gate"
 	var player := Player.new()
 	player.name = "Player"
@@ -598,6 +669,58 @@ func _check() -> void:
 				failed += 1
 	print("glassmere: %s" % ("ALL GOOD" if failed == 0 else "%d FAILED" % failed))
 	get_tree().quit(mini(failed, 1))
+
+
+## --shots=FILE: pictures of the living forest from a list of {name, at, look, wait, player} (--out is the
+## folder). `player` puts a player there, so you see how enemies and animals take it.
+func _snap(file: String) -> void:
+	WalkMap.make(self)
+	_bring_to_life()
+	if file == "where":
+		for h in wildlife.herds:
+			print("%s x%d %.0f %.0f%s" % [h.species, h.beasts.size(), h.home.x, h.home.z, " caught" if h.caught else ""])
+		for p in people.packs:
+			print("PACK %s x%d %.0f %.0f" % [p.pack_name, p.members().size(), p.global_position.x, p.global_position.z])
+		for c in clusters.made:
+			print("CLUSTER %s %.0f %.0f" % [c.kind, c.at.x, c.at.z])
+		get_tree().quit()
+		return
+	var someone := _stand_in()
+	var camera := Camera3D.new()
+	camera.fov = 70.0
+	camera.far = 1500.0
+	add_child(camera)
+	camera.make_current()
+	for shot: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(file)):
+		var at := Vector3(shot.at[0], shot.at[1], shot.at[2])
+		var look := Vector3(shot.look[0], shot.look[1], shot.look[2])
+		if shot.get("ground", true):
+			at.y += ground_at(at.x, at.z)
+			look.y += ground_at(look.x, look.z)
+		camera.position = at
+		camera.look_at(look)
+		if shot.has("player"):
+			someone.position = Vector3(shot.player[0], ground_at(shot.player[0], shot.player[1]) + 0.1, shot.player[1])
+			someone.camera_yaw = atan2(-(look.x - at.x), -(look.z - at.z))
+		for i in int(shot.get("wait", 10)):
+			await get_tree().physics_frame
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_jpg(_arg("out").path_join(shot.name + ".jpg"), 0.9)
+		print("saved ", shot.name)
+	get_tree().quit()
+
+
+## Someone for the forest to react to: a real player nobody sees or steers, who can't die.
+func _stand_in() -> Player:
+	Game.debug_god_mode = true
+	var someone := Player.new()
+	someone.name = "Player"
+	add_child(someone)
+	someone.rescue_below = -40.0
+	someone.position = Vector3(0, 300, 0)
+	someone.model.visible = false
+	return someone
 
 
 func _take_pictures(out: String) -> void:

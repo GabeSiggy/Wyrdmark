@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="1_enemy"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"kite_crow"
+brain = &"forest"
+display_name = "Kite-crow"
+family = "The lost birds"
+role = &"swarm"
+max_health = 4200.0
+move_speed = 8.0
+attack_range = 0.6
+attack_damage = 150.0
+attack_interval = 2.0
+aggro_radius = 16.0
+body_color = Color(0.11, 0.1, 0.12, 1)
+body_height = 0.9
+body_radius = 0.55
+special = &"none"
+special_name = "Dive"
+special_interval = 5.0
+special_cast_time = 1.1
+special_damage = 900.0
+special_radius = 15.0
+habit = &"dive"
+habit_radius = 7.0
+habit_seconds = 2.5
+attackers = 1

@@ -107,37 +107,20 @@ func _boss(kind: int, at: Vector3, face: Vector3, size: float) -> Node3D:
 	return shell
 
 
-## A villager caught in the middle of a step.
-func _stilled(s: Sculpt, at: Vector3, turn: float, robe: Color, size: float = 1.0) -> void:
+## A villager caught in the middle of a step. The same bodies as the ones that do move (ForestModel), so
+## nobody can tell which are awake.
+func _stilled(_s: Sculpt, at: Vector3, turn: float, _robe: Color, size: float = 1.0) -> void:
 	w.solids.append(Vector3(at.x, at.z, 0.9))
-	s.begin(at, turn, size)
-	s.stuff = Sculpt.Stuff.CLOTH
-	s.lathe([Vector2(0.4, 0.12), Vector2(0.34, 0.5), Vector2(0.22, 1.0), Vector2(0.26, 1.32), Vector2(0.12, 1.5)], Vector3.ZERO, robe, 14)
-	s.ball(Vector3(0.17, 0.2, 0.18), Vector3(0, 1.64, -0.04), robe.darkened(0.25), 0.03, 2)
-	s.ball(Vector3(0.105, 0.14, 0.09), Vector3(0, 1.61, -0.15), Color("8f867a"), 0.02, 2)
-	s.tube([Vector3(-0.22, 1.34, 0), Vector3(-0.42, 1.08, -0.2), Vector3(-0.36, 1.2, -0.55)], 0.085, 0.04, robe, 7)
-	s.tube([Vector3(0.22, 1.34, 0), Vector3(0.36, 1.02, 0.05), Vector3(0.38, 0.78, -0.14)], 0.085, 0.04, robe, 7)
-	s.stuff = Sculpt.Stuff.STONE
-	s.tube([Vector3(0.12, 0.4, -0.1), Vector3(0.14, 0.1, -0.42), Vector3(0.14, 0.05, -0.6)], 0.08, 0.06, Color("5a5048"), 6)
-	s.end()
+	var body := ForestModel.new()
+	body.build(load("res://data/enemies/stilled.tres") as EnemyData)
+	w.add_child(body)
+	body.position = Vector3(at.x, w.ground_at(at.x, at.z), at.z)
+	body.rotation.y = deg_to_rad(turn)
+	body.scale = Vector3.ONE * size
+	# One frame puts it in its pose. After that it costs nothing.
+	body._process(0.2)
+	body.process_mode = Node.PROCESS_MODE_DISABLED
 
-
-func _hound(s: Sculpt, at: Vector3, turn: float) -> void:
-	s.begin(at, turn, 1.15)
-	s.stuff = B
-	s.tube([Vector3(0, 0.95, 0.75), Vector3(0, 1.02, 0.1), Vector3(0, 1.1, -0.55)], 0.2, 0.3, DARK, 9)
-	s.tube([Vector3(0, 1.15, -0.55), Vector3(0, 1.3, -0.95), Vector3(0, 1.16, -1.4)], 0.2, 0.06, DARK, 8)
-	s.tube([Vector3(0, 0.98, 0.75), Vector3(0.05, 1.1, 1.15), Vector3(0, 1.45, 1.4)], 0.07, 0.01, DARK, 5)
-	for side: float in [-1.0, 1.0]:
-		s.tube([Vector3(side * 0.16, 1.0, -0.5), Vector3(side * 0.22, 0.5, -0.75), Vector3(side * 0.2, 0, -0.62 - side * 0.25)], 0.1, 0.035, DARK, 6)
-		s.tube([Vector3(side * 0.15, 0.95, 0.65), Vector3(side * 0.22, 0.5, 0.92), Vector3(side * 0.2, 0, 0.6 + side * 0.25)], 0.11, 0.035, DARK, 6)
-		s.tube([Vector3(side * 0.08, 1.38, -0.9), Vector3(side * 0.13, 1.62, -0.78)], 0.06, 0.005, DARK, 4)
-	for i in 9:
-		var z := 0.7 - i * 0.15
-		s.tube([Vector3(0, 1.15, z), Vector3(rng.randf_range(-0.12, 0.12), 1.5, z + 0.14)], 0.035, 0.003, Color("7a3324"), 4)
-	s.end()
-	var face := at + Basis(Vector3.UP, deg_to_rad(turn)) * Vector3(0, 1.45, -1.3)
-	Scenery.halo(w, face, Color("ff8a30"), 0.35, 1.3)
 
 
 func _crow(s: Sculpt, at: Vector3, turn: float, size: float = 1.0) -> void:
@@ -151,27 +134,6 @@ func _crow(s: Sculpt, at: Vector3, turn: float, size: float = 1.0) -> void:
 	s.end()
 
 
-## A stilt-walker of the orchard, 3.5 m tall, with a long hook.
-func _picker(s: Sculpt, at: Vector3, turn: float) -> void:
-	s.begin(at, turn)
-	s.stuff = B
-	for side: float in [-1.0, 1.0]:
-		s.tube([Vector3(side * 0.5, 0, side * 0.25), Vector3(side * 0.2, 2.1, 0)], 0.045, 0.06, WOOD, 6)
-		s.tube([Vector3(side * 0.24, 2.95, 0), Vector3(side * 0.6, 2.5, -0.3), Vector3(side * 0.5, 2.3, -0.9)], 0.08, 0.04, DARK, 6)
-	s.stuff = Sculpt.Stuff.CLOTH
-	s.lathe([Vector2(0.34, 1.9), Vector2(0.22, 2.5), Vector2(0.27, 2.95), Vector2(0.1, 3.1)], Vector3.ZERO, Color("6a5a3a"), 10)
-	s.ball(Vector3(0.42, 0.1, 0.42), Vector3(0, 3.42, 0), Color("8a6c38"), 0.04, 2)
-	s.ball(Vector3(0.18, 0.24, 0.18), Vector3(0, 3.28, 0), Color("57482f"), 0.03, 2)
-	s.stuff = Sculpt.Stuff.IRON
-	s.tube([Vector3(0.5, 1.0, -0.9), Vector3(0.5, 4.3, -1.1), Vector3(0.5, 4.7, -1.4), Vector3(0.5, 4.4, -1.75)], 0.035, 0.02, IRON, 6)
-	s.end()
-
-
-func _cinder(s: Sculpt, at: Vector3, turn: float) -> void:
-	_stilled(s, at, turn, Color("2a211d"), 1.1)
-	for k in 3:
-		Scenery.halo(w, at + Vector3(rng.randf_range(-0.2, 0.2), 0.6 + k * 0.45, rng.randf_range(-0.2, 0.2)), Color("ff5a1c"), 0.5, 1.1)
-	Scenery.embers(w, at + Vector3.UP)
 
 
 func _sheet(s: Sculpt, a: Vector3, b: Vector3, drop: float, color: Color) -> void:
@@ -234,15 +196,12 @@ func _drift(s: Sculpt, p: Vector3) -> void:
 	for at in _ring(p, 8.6, 15, 0.9):
 		s.ball(Vector3(2.4, 1.1, 1.9), at, s.vary(RUST, 0.25), 0.25, 3)
 	s.ball(Vector3(1.9, 0.9, 1.6), p, RUST, 0.25, 3)
-	for k in 3:
-		_hound(s, p + Vector3(k * 2.4 - 1.6, 0, 2.2 - k * 2.0), 110.0 + k * 35.0)
 
 
 func _thorn(s: Sculpt, p: Vector3) -> void:
 	for at in _ring(p, 6.4, 20, 0.4):
 		var inwards := -_flat(at, p)
 		_briar(s, [at - Vector3.UP * 0.5, at + Vector3.UP * 3.2 - inwards, at + Vector3.UP * 5.2 + inwards * 2.5, at + Vector3.UP * 4.4 + inwards * 5.0], 0.2)
-	_hound(s, p + Vector3(1.5, 0, -1), 200.0)
 
 
 func _hart(s: Sculpt, p: Vector3) -> void:
@@ -477,8 +436,6 @@ func _orchard(s: Sculpt, p: Vector3) -> void:
 			s.tube([foot + Vector3(side, 0, 0), foot + Vector3(side, 3.6, 1.1)], 0.045, 0.04, WOOD, 5)
 		for r in 9:
 			s.tube([foot + Vector3(-0.25, 0.4 * r + 0.2, 0.12 * r), foot + Vector3(0.25, 0.4 * r + 0.2, 0.12 * r)], 0.03, 0.03, WOOD, 4)
-	_picker(s, p + Vector3(-6.5, 0, 4.5), 210.0)
-	_picker(s, p + Vector3(7, 0, -4), 60.0)
 	_boss(4, p, p + Vector3(-3, 0, 10), 1.6)
 	Scenery.lamp(w, p + Vector3(0, 6, 4), AMBER, 3.0, 20.0, 0.0)
 
@@ -548,7 +505,6 @@ func _kiln(s: Sculpt, p: Vector3) -> void:
 		Scenery.embers(w, p + Vector3(cos(k * 1.6) * 2.0, 2.0 + k, sin(k * 1.6) * 2.0))
 	for k in 3:
 		s.fire(p + Vector3(k * 1.1 - 1.1, 4.6, 0.3 * k), 3.4, Color("ff8a36"))
-	_cinder(s, p + Vector3(-8, 0, 4), 250.0)
 
 
 func _ash(s: Sculpt, p: Vector3) -> void:
@@ -556,8 +512,6 @@ func _ash(s: Sculpt, p: Vector3) -> void:
 	for at in _ring(p, 7.5, 12, 0.5):
 		s.ball(Vector3(2.2, 0.8, 1.8), at, Color("8a8580"), 0.2, 3)
 	Scenery.motes(w, p + Vector3.UP * 3.0, Vector3(20, 6, 20), 420, {"color": Color(0.78, 0.76, 0.74, 0.9), "end": Color(0.78, 0.76, 0.74, 0.9), "travel": Vector3(0, -0.15, 0), "wander": 0.06, "life": 30.0, "size": Vector2(0.03, 0.08), "hard": 0.5, "far": 45.0})
-	_cinder(s, p + Vector3(2.5, 0, 1.0), 20.0)
-	_cinder(s, p + Vector3(-1.5, 0, -2.0), 80.0)
 	Scenery.fire_light(w, p + Vector3.UP * 2.5, 3.5, 18.0)
 
 
@@ -798,6 +752,11 @@ func _banks() -> void:
 		var up := Vector3(nx, 1.6, nz).normalized()
 		var lie := Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3.UP, rng.randf() * TAU)
 		var pick := rng.randf()
+		# LF5, LF6: thick in some places, almost bare in others.
+		if away > 0.4 and rng.randf() > smoothstep(0.3, 0.68, Scenery.blotch(x, z, 4.2)) + 0.12:
+			continue
+		if away < 0.4 and rng.randf() > smoothstep(-2.6, -0.6, away) + 0.25:
+			continue
 		if away < 0.4:
 			if pick < 0.42:
 				leaves.append(Transform3D(lie.scaled(Vector3.ONE * rng.randf_range(0.8, 1.3)), at + up * 0.03))
@@ -805,7 +764,7 @@ func _banks() -> void:
 			leaves.append(Transform3D(lie, at + up * 0.03))
 		elif pick < 0.56:
 			ferns[2 + rng.randi() % 2].append(Transform3D(Basis(Quaternion(Vector3.UP, up.lerp(Vector3.UP, 0.6).normalized())) * Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(2.0, 4.6)), at))
-		elif pick < 0.66:
+		elif pick < 0.61:
 			rocks[rng.randi() % 7].append(Transform3D(lie.scaled(Vector3.ONE * rng.randf_range(0.5, 1.9)), at - up * 0.15))
 		elif pick < 0.69 and away > 1.0:
 			roots.append(Transform3D(lie.scaled(Vector3.ONE * rng.randf_range(0.8, 1.5)), at - up * 0.1))

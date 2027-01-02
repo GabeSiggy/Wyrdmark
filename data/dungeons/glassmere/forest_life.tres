@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="ForestLife" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dungeon/glassmere/forest_life.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+quiet_places = Array[StringName]([&"gate", &"stones", &"under", &"s1", &"s2", &"s3", &"s4", &"s5", &"s6", &"s7"])
+packs = Array[Dictionary]([{
+"place": "mile", "members": ["briar_hound", "briar_hound"], "extras": ["briar_hound", "briar_hound", "briar_hound", "briar_hound"], "asleep": true
+}, {
+"place": "drift", "members": ["briar_hound", "briar_hound", "briar_hound"], "extras": ["briar_hound", "briar_hound", "briar_hound", "briar_hound"]
+}, {
+"place": "thorn", "members": ["briar_hound", "briar_hound"], "extras": ["briar_hound", "briar_hound", "briar_hound", "briar_hound"]
+}, {
+"place": "ford", "members": ["kite_crow", "kite_crow", "briar_hound"], "extras": ["briar_hound", "kite_crow", "briar_hound", "kite_crow"]
+}, {
+"place": "roots", "members": ["briar_hound", "briar_hound", "briar_hound", "briar_hound"], "extras": ["briar_hound", "briar_hound", "briar_hound", "briar_hound"], "asleep": true
+}, {
+"place": "fall", "members": ["stilled"], "extras": ["stilled", "stilled", "stilled", "stilled"]
+}, {
+"place": "hut", "members": ["stilled", "kite_crow", "kite_crow"], "extras": ["kite_crow", "stilled", "kite_crow", "stilled"]
+}, {
+"place": "tree", "members": ["kite_crow", "kite_crow"], "extras": ["kite_crow", "kite_crow", "kite_crow", "kite_crow"]
+}, {
+"place": "wall", "members": ["kite_crow", "kite_crow", "kite_crow"], "extras": ["kite_crow", "kite_crow", "kite_crow", "kite_crow"]
+}, {
+"place": "hives", "members": ["picker"], "extras": ["picker", "picker", "picker", "picker"]
+}, {
+"place": "cider", "members": ["picker", "picker"], "extras": ["picker", "picker", "picker", "picker"]
+}, {
+"place": "burnt", "members": ["stilled", "cinder_folk", "cinder_folk"], "extras": ["cinder_folk", "cinder_folk", "stilled", "cinder_folk"]
+}, {
+"place": "ash", "members": ["cinder_folk", "cinder_folk", "cinder_folk"], "extras": ["cinder_folk", "cinder_folk", "cinder_folk", "cinder_folk"]
+}, {
+"place": "blind", "members": ["stilled", "stilled"], "extras": ["stilled", "stilled", "stilled", "stilled"], "dark": true
+}, {
+"place": "wash", "members": ["stilled", "stilled"], "extras": ["stilled", "stilled", "stilled", "stilled"]
+}, {
+"place": "hush", "members": ["stilled", "stilled", "stilled", "stilled"], "extras": ["stilled", "stilled", "stilled", "stilled"]
+}, {
+"place": "mill", "members": ["kite_crow", "kite_crow"], "extras": ["stilled", "kite_crow", "stilled", "kite_crow"]
+}, {
+"way": ["wall", "orchard"], "members": ["picker", "picker"], "extras": ["picker", "picker", "picker", "picker"]
+}, {
+"way": ["cider", "kiln"], "members": ["cinder_folk", "cinder_folk"], "extras": ["cinder_folk", "cinder_folk", "cinder_folk", "cinder_folk"]
+}])
+patrols = Array[Dictionary]([{
+"name": "West patrol", "members": ["briar_hound", "briar_hound"], "stops": ["drift", "ford"]
+}, {
+"name": "North patrol", "members": ["kite_crow", "kite_crow"], "stops": ["nessa", "tree"]
+}, {
+"name": "East patrol", "members": ["cinder_folk", "cinder_folk"], "stops": ["cider", "burnt"]
+}, {
+"name": "South patrol", "members": ["briar_hound", "briar_hound"], "stops": ["mile", "mill"]
+}])
+animals = Array[Dictionary]([{
+"species": "deer", "groups": 11, "least": 3, "most": 5, "notice": 20.0, "flee": 12.0, "speed": 10.5
+}, {
+"species": "fox", "groups": 7, "least": 1, "most": 1, "notice": 30.0, "flee": 9.0, "speed": 6.5
+}, {
+"species": "hare", "groups": 16, "least": 1, "most": 2, "notice": 12.0, "flee": 7.0, "speed": 12.0
+}, {
+"species": "bird", "groups": 16, "least": 7, "most": 11, "notice": 13.0, "flee": 8.0, "speed": 9.0
+}, {
+"species": "owl", "groups": 12, "least": 1, "most": 1, "notice": 40.0, "flee": 0.0, "speed": 0.0
+}, {
+"species": "fish", "groups": 12, "least": 4, "most": 7, "notice": 6.0, "flee": 3.5, "speed": 4.5
+}, {
+"species": "bat", "groups": 8, "least": 5, "most": 8, "notice": 9.0, "flee": 6.0, "speed": 6.0
+}])
