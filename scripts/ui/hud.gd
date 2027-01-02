@@ -60,6 +60,7 @@ var _slate_hint: Label
 var _spine: SpineMeter
 var _charges: ChargeMeter
 var _row: ReiverMeter
+var _saplings: SaplingMeter
 var _stone: StoneSight
 ## The hard hit's small button in the four-spell trial, empty otherwise.
 var _hard_hit: Dictionary = {}
@@ -429,6 +430,10 @@ func _build_action_bar() -> void:
 	_charges.position = Vector2(75, 6)
 	_charges.visible = false
 	slate.add_child(_charges)
+	_saplings = SaplingMeter.new()
+	_saplings.position = Vector2(75, 6)
+	_saplings.visible = false
+	slate.add_child(_saplings)
 	_row = ReiverMeter.new()
 	_row.position = Vector2(75, 6)
 	_row.visible = false
@@ -1037,6 +1042,13 @@ func _update_slate() -> void:
 	_charges.visible = combat is StormChargesCombat
 	if _charges.visible:
 		_charges.combat = combat as StormChargesCombat
+		for box in _slate_boxes:
+			box.visible = false
+		_slate_hint.visible = false
+		return
+	_saplings.visible = combat is SaplingsSeerCombat
+	if _saplings.visible:
+		_saplings.combat = combat as SaplingsSeerCombat
 		for box in _slate_boxes:
 			box.visible = false
 		_slate_hint.visible = false

@@ -625,6 +625,43 @@ func test_sr_class_files() -> void:
 	FourSpells.on = false
 
 
+## Four-spells FS14 to FS16: how the Seer's saplings are counted.
+func test_fs_saplings() -> void:
+	var g := Saplings.new(5, 15.0, 4.0)
+	g.refill()
+	check(g.list.size() == 3 and g.missing().is_empty() and g.count(&"willow") == 0, "FS14 one Birch, Rowan and Hawthorn are always yours")
+	g.tick(60.0)
+	check(g.list.size() == 3, "FS14 your own don't run out")
+	g.grow(&"willow")
+	g.grow(&"birch")
+	g.grow(&"rowan")
+	check(g.list.size() == 5 and g.count(&"willow") == 0 and g.missing().is_empty(), "FS14 a sixth pushes out the oldest that isn't your own")
+	g.tick(15.1)
+	check(g.list.size() == 3, "FS14 the others last 15 seconds")
+	var used := g.take(2)
+	check(used.size() == 2 and used[0].kind == &"birch" and used[1].kind == &"rowan" and g.list.size() == 1, "FS16 the oldest act first")
+	g.tick(3.9)
+	check(g.list.size() == 1, "FS14 not back yet")
+	g.tick(0.2)
+	check(g.list.size() == 2, "FS14 they come back one at a time")
+	g.tick(4.1)
+	check(g.list.size() == 3 and g.missing().is_empty(), "FS14 until all three are there")
+	var s := g.graft()
+	check(g.list.size() == 2 and g.list[0] == s and is_equal_approx(s.power, 2.0), "FS20 Graft makes one of two")
+	check(g.take(5, func(x: Saplings.Sapling) -> bool: return x.power > 1.0).size() == 1, "FS16 only those that fit")
+	for i in 9:
+		g.grow(&"willow")
+	check(g.list.size() == 5, "FS14 never more than five")
+	var gt := load("res://data/tuning/saplings.tres") as SaplingsTuning
+	var pool := (load("res://data/classes/ogham_seer.tres") as ClassData).pool
+	check(gt.changes.keys().all(func(f: String) -> bool: return f in pool) and gt.grows.keys().all(func(f: StringName) -> bool: return String(f) in pool), "FS14 every change belongs to an ability of hers")
+	check(gt.grows.values().all(func(k: StringName) -> bool: return k in Saplings.KINDS), "FS14 and every sapling is a known kind")
+	var blank := AbilityData.new()
+	for f: String in gt.changes:
+		for property: String in gt.changes[f]:
+			check(property in blank, "FS14 %s has a %s" % [f, property])
+
+
 ## Four-spells FS7, FS8, FS10: how the Stormcaller's charges are counted.
 func test_fs_storm_charges() -> void:
 	var c := StormCharges.new(6)

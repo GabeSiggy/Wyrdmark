@@ -103,12 +103,17 @@ func _rules() -> void:
 			check(d.auras.has((c as GriefBinderCombat).malice), "FS4 the third thread curses")
 		&"stormcaller":
 			check(_charges().lightning >= 1 and c.slate.is_empty(), "FS4 the third spark leaves a lightning charge")
+		&"ogham_seer":
+			var list := (c as SaplingsSeerCombat).grove.list
+			check(list.size() == 4 and not list[3].own and list[3].host == d and c.slate.is_empty(), "FS15 the third hit grows a sapling on what it hits")
 		_:
 			check(c.slate.runes.size() == 1, "FS4 the third hit swears a vow")
 
 	await _hard_hit()
 	if c is StormChargesCombat:
 		await _storm()
+	elif c is SaplingsSeerCombat:
+		await _saplings()
 
 	# FS5: what you press comes back sooner.
 	var a := c.abilities[FourSpells.MOVE_SLOT]
@@ -299,6 +304,149 @@ func _drain_to(water: int, lightning: int) -> void:
 	s.build(d, StormCharges.LIGHTNING, lightning)
 
 
+func _only(kinds: Array[StringName], host: Node3D = null) -> void:
+	var s := c as SaplingsSeerCombat
+	s.grove.list.clear()
+	s.grove._next = 0.0
+	for k in kinds:
+		s.grove.grow(k, host)
+
+
+func _aim(at: Vector3) -> void:
+	p.targeting.ground_override = at
+	c.cast_point = at
+
+
+## FS14 to FS20: the Seer's saplings.
+func _saplings() -> void:
+	var s := c as SaplingsSeerCombat
+	var g := s.grove
+	var dealt := [0.0]
+	var count := func(h: HitInfo, t: EnemyBase) -> void: dealt[0] += h.amount if t == d else 0.0
+	c.dealt_damage.connect(count)
+	# The sparring partner is always hurt, and would get every heal.
+	var partner := get_tree().get_first_node_in_group(&"allies")
+	partner.remove_from_group(&"allies")
+	await wait(0.3)
+	check(s._walkers.size() == g.list.size(), "FS14 every sapling can be seen")
+	# They heal, shield, hurt and stop a cast.
+	_only([Saplings.BIRCH, Saplings.ROWAN, Saplings.HAWTHORN, Saplings.WILLOW])
+	p.health = p.max_health * 0.3
+	var hurt := p.health
+	d.auras.clear()
+	d.start_cast("Test", 5.0, true, func() -> void: pass)
+	dealt[0] = 0.0
+	await _cast(&"menhir_shot")
+	check(g.list.size() == 2 and g.list[0].kind == Saplings.HAWTHORN and p.health > hurt and p.auras.has(&"rune_shield"), "FS18 the two oldest ride the stone: a Birch heals, a Rowan shields")
+	check(d.is_casting(), "FS18 the Willow is still with you")
+	await _cast(&"menhir_shot")
+	check(g.list.is_empty() and not d.is_casting() and d.auras.has(&"weakened"), "FS16 the Willow stops the cast and weakens")
+	# A circle heals, and Shatter sets off what is inside.
+	_only([Saplings.BIRCH])
+	_aim(p.global_position + Vector3(0, 0, -2))
+	hurt = p.health
+	await _cast(&"seed_pebble", 1.3)
+	check(s.raised.size() == 1 and g.count(Saplings.BIRCH) == 2 and p.health > hurt, "FS17 the circle heals and grows a Birch")
+	check(s.slot_highlighted(c.ability(&"cairn_burst")), "FS17 Shatter lights up")
+	hurt = p.health
+	await _cast(&"cairn_burst")
+	check(s.raised.is_empty() and g.list.is_empty() and p.health > hurt + s.gt.break_heal, "FS17 Shatter breaks it, and every sapling near acts")
+	c.cooldowns.reset_all()
+	check(c._check_use(c.ability(&"cairn_burst"), d) != "", "FS17 with nothing raised it says so")
+	# At most three, and a fourth replaces the oldest.
+	for i in 4:
+		_aim(p.global_position + Vector3(i * 2.0 - 3.0, 0, 3))
+		await _cast(&"raise_ogham_stone" if i % 2 == 1 else &"seed_pebble", 0.1)
+	check(s.raised.size() == 3 and s.raised[0].what == SaplingsSeerCombat.PILLAR, "FS17 three stand at most, the oldest goes")
+	s._clear_world()
+	await wait(0.1)
+	# Thorns on an enemy.
+	_only([])
+	await _stand(6.0)
+	dealt[0] = 0.0
+	await _cast(&"thorn_sling")
+	check(g.list.size() == 1 and g.list[0].host == d and dealt[0] > 0.0, "FS15 Thorn Cone leaves a Hawthorn on the enemy")
+	dealt[0] = 0.0
+	await wait(1.6)
+	check(dealt[0] > 0.0, "FS16 it scratches")
+	await _cast(&"rootbind")
+	check(d.auras.has(&"rooted") and not g.list.is_empty(), "FS16 Rootbind holds it, and the Hawthorn stays")
+	# The Willow is planned ahead.
+	_only([Saplings.WILLOW], d)
+	d.auras.clear()
+	d.start_cast("Test", 5.0, true, func() -> void: pass)
+	await _cast(&"stones_silence")
+	check(not d.is_casting() and g.list.is_empty() and d.auras.has(&"stunned"), "FS16 Stone's Silence uses the Willow on that enemy")
+	d.start_cast("Test", 5.0, true, func() -> void: pass)
+	await _cast(&"stones_silence")
+	check(not d.is_casting(), "FS16 and it stops a cast without one too")
+	# Hooves.
+	_only([Saplings.HAWTHORN, Saplings.HAWTHORN, Saplings.BIRCH, Saplings.BIRCH])
+	p.targeting.ground_override = null
+	await _stand(3.0)
+	dealt[0] = 0.0
+	await _cast(&"thornquake")
+	check(g.list.size() == 1 and dealt[0] > 0.0, "FS19 a stomp sets off three")
+	_only([])
+	await _cast(&"root_sweep")
+	check(g.count(Saplings.WILLOW) == 1 and d.auras.has(&"slowed"), "FS19 Spring Stomp slows and grows a Willow")
+	# Antlers into a pillar.
+	await _stand(8.0)
+	d.auras.clear()
+	_only([Saplings.WILLOW], d)
+	_aim(d.global_position + p.facing() * 3.5)
+	await _cast(&"raise_ogham_stone", 0.1)
+	dealt[0] = 0.0
+	await _cast(&"blackthorn_staff", 0.9)
+	check(d.auras.has(&"stunned") and dealt[0] > 0.0 and g.count(Saplings.HAWTHORN) == 1 and d.auras.has(&"weakened"), "FS19 a rush into a pillar stuns, and the sapling acts")
+	check(p.global_position.distance_to(d.global_position) < 6.0, "FS19 you went with it")
+	s._clear_world()
+	p.targeting.ground_override = null
+	d._pull_remaining = 0.0
+	d.global_position = d.spawn_position
+	# The Oathtree.
+	_only([Saplings.BIRCH, Saplings.BIRCH])
+	c.cooldowns.reset_all()
+	check(c._check_use(c.ability(&"walking_grove"), d) != "", "FS18 two saplings are not a treant")
+	_only([Saplings.BIRCH, Saplings.BIRCH, Saplings.ROWAN, Saplings.ROWAN, Saplings.WILLOW])
+	await _stand(6.0)
+	p.health = p.max_health * 0.4
+	hurt = p.health
+	d.health = d.max_health * 0.9
+	await _cast(&"walking_grove")
+	check(g.list.is_empty() and is_instance_valid(s.treant), "FS18 five become an Oathtree")
+	dealt[0] = 0.0
+	d.start_cast("Test", 5.0, true, func() -> void: pass)
+	await wait(2.5)
+	check(not d.is_casting() and s.treant.interrupts == 1 and dealt[0] > 0.0, "FS18 it stops a cast and hurts")
+	check(p.health > hurt, "FS18 it heals who is hurt the most")
+	s.treant.left = 0.1
+	await wait(1.0)
+	check(not is_instance_valid(s.treant), "FS18 it goes in time")
+	# Your own three come back.
+	_only([])
+	await wait(s.gt.return_seconds * 3 + 0.5)
+	check(g.list.size() == 3 and g.list.all(func(x: Saplings.Sapling) -> bool: return x.own), "FS14 your own three grow back")
+	# Everything else in her pool runs.
+	for f in c.class_data.pool:
+		var a := c.ability(StringName(f))
+		if a.slot_kind != "passive":
+			_only([Saplings.BIRCH, Saplings.HAWTHORN])
+			_aim(d.global_position)
+			await _cast(a.id, 0.05)
+	p.targeting.ground_override = null
+	check(c.slate.is_empty(), "FS14 no spell of hers leaves a vow")
+	partner.add_to_group(&"allies")
+	c.dealt_damage.disconnect(count)
+	s._clear_world()
+	c.cooldowns.reset_all()
+	await wait(1.0)
+	d.cancel_cast()
+	d._pull_remaining = 0.0
+	d.global_position = d.spawn_position
+	await _stand(6.0)
+
+
 ## The same bot for both bars: hold the weapon down and press whatever hurts and is ready,
 ## spenders only with a full Tally. Nobody hits back, so this measures damage only.
 func _compare() -> void:
@@ -314,9 +462,12 @@ func _compare() -> void:
 			var a := c.abilities[i]
 			if a == null or a.slot_kind in ["movement", "guard", "interrupt", "role"]:
 				continue
-			if a.is_spender() and c.slate.runes.size() < RuneSlate.SIZE and not c is StormChargesCombat and not c.rune_types.is_empty():
+			if a.is_spender() and c.slate.runes.size() < RuneSlate.SIZE and not c is StormChargesCombat and not c is SaplingsSeerCombat and not c.rune_types.is_empty():
 				continue
 			if a.is_spender() and c is StormChargesCombat and not _charges().is_full():
+				continue
+			# Saves up for the Oathtree, and breaks things while that is away.
+			if a.is_spender() and c is SaplingsSeerCombat and (not c.slot_highlighted(a) or (a.id == &"cairn_burst" and c.cooldowns.remaining(&"walking_grove") < 6.0)):
 				continue
 			if c.casting != null or not c.cooldowns.is_ready(a.id, a.on_gcd) or not c.can_afford(a):
 				continue
@@ -337,6 +488,24 @@ func _pictures(out: String) -> void:
 		(c as StormChargesCombat).orbit.add(StormCharges.LIGHTNING, 2, 30.0)
 		d.start_cast("Test", 30.0, true, func() -> void: pass)
 		await wait(0.2)
+	if c is SaplingsSeerCombat:
+		var s := c as SaplingsSeerCombat
+		for k in Saplings.KINDS:
+			s.grove.grow(k)
+		s.grove.list[0].host = d
+		s.grove.list[1].host = null
+		_aim(d.global_position + Vector3(-2.5, 0, 1.0))
+		await _cast(&"seed_pebble", 0.1)
+		_aim(d.global_position + Vector3(3, 0, 0))
+		await _cast(&"raise_ogham_stone", 0.1)
+		p.targeting.ground_override = null
+		var kept := s.grove.list.duplicate()
+		s._oathtree(c.ability(&"walking_grove"))
+		s.grove.list.assign(kept)
+		for x in s.grove.list:
+			x.host = null
+		s.grove.list[0].host = d
+		await wait(2.2)
 	RenderingServer.render_loop_enabled = true
 	for i in 3:
 		await RenderingServer.frame_post_draw

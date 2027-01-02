@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="SaplingsTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/saplings_tuning.gd" id="1_sapling"]
+
+[resource]
+script = ExtResource("1_sapling")
+grows = Dictionary[StringName, StringName]({
+&"seed_pebble": &"birch",
+&"dust_scatter": &"rowan",
+&"raise_ogham_stone": &"rowan",
+&"rowan_ward": &"rowan",
+&"thorn_sling": &"hawthorn",
+&"blackthorn_staff": &"hawthorn",
+&"hawthorn_hedge": &"willow",
+&"root_sweep": &"willow"
+})
+changes = Dictionary[String, Dictionary]({
+"pebble_shot": {"display_name": "Root Lash", "tooltip": "A root snaps out in a line. It heals the first friend or hurts the first enemy, and grows a Birch or a Hawthorn.", "ammo_cost": 0, "cooldown": 3.0},
+"dust_scatter": {"display_name": "Petal Cone", "tooltip": "Petals heal you and friends in front of you and sting enemies. Grows a Rowan on the friend who is hurt the most.", "ammo_cost": 0, "cooldown": 7.0},
+"thorn_sling": {"display_name": "Thorn Cone", "tooltip": "Thorns burst from the ground in front of you. Grows a Hawthorn that jumps on the first enemy hit and scratches it.", "ammo_cost": 0, "cooldown": 6.0, "targeting": 1, "max_range": 14.0, "cone_angle_degrees": 70.0},
+"seed_pebble": {"display_name": "Flower Circle", "tooltip": "Raise a ring of flowers that heals friends inside. Grows a Birch.", "ammo_cost": 0, "cooldown": 12.0, "targeting": 5, "radius": 5.0, "buff_duration": 12.0, "resource_cost": 12.0, "damage": 0.0},
+"raise_ogham_stone": {"display_name": "Stone Pillar", "tooltip": "Raise a pillar. It blocks the way and shots, and hurts enemies next to it. Grows a Rowan.", "spends_slate": false, "slot_kind": "flex", "cooldown": 12.0, "resource_cost": 12.0, "radius": 4.0, "buff_duration": 15.0},
+"hawthorn_hedge": {"display_name": "Forest Wall", "tooltip": "Raise a line of thorn trees. Enemies who touch it are hurt, pushed back and slowed. Grows a Willow on the nearest enemy.", "cooldown": 20.0, "buff_duration": 10.0},
+"grove_circle": {"tooltip": "Ultimate. A big ring that heals friends inside. Grows one of each sapling. Shatter it, and every sapling inside acts at double strength."},
+"cairn_burst": {"display_name": "Shatter", "tooltip": "Break the thing you raised nearest to where you aim. Every sapling in its area acts, and so does the friend or enemy it sits on.", "slot_kind": "spender", "cooldown": 8.0},
+"menhir_shot": {"tooltip": "Hurl a huge stone. Your 2 oldest saplings ride on it and act where it lands.", "cooldown": 7.0},
+"walking_grove": {"display_name": "Oathtree", "tooltip": "5 saplings become a treant that fights beside you. It heals the friend who is hurt the most, makes the weakest enemy bleed, and stops casts.", "cooldown": 10.0},
+"thornquake": {"tooltip": "Rear up and come down hard. Up to 3 saplings near you act, the oldest first, and everything you raised nearby answers.", "cooldown": 7.0},
+"blackthorn_staff": {"display_name": "Antler Rush", "tooltip": "Rush up to 15 m with your antlers down and push the first enemy ahead. Against a pillar or wall it is stunned, and its saplings act. Grows a Hawthorn on it.", "targeting": 2, "max_range": 15.0, "cooldown": 12.0},
+"root_sweep": {"display_name": "Spring Stomp", "tooltip": "Stomp, and plants shoot up around you. They heal friends over time and slow enemies. Grows a Willow on the nearest enemy."},
+"willow_step": {"display_name": "Bound", "tooltip": "A quick leap the way you are moving."},
+"wayfinder_stone": {"display_name": "Wayfinder", "tooltip": "Step to the newest thing you raised. Your saplings come along."},
+"stones_silence": {"tooltip": "Stops a cast. With your Willow on that enemy, it uses the Willow to stun a small enemy and weaken a big one."},
+"rootbind": {"tooltip": "Roots hold one enemy in place. With your Hawthorn on it, it bleeds too."},
+"rowan_ward": {"tooltip": "A shield on the friend you aim at, or on you. Grows a Rowan on them."},
+"grind": {"display_name": "Graft", "tooltip": "Your 2 oldest saplings become 1 that is twice as strong.", "cooldown": 6.0},
+"gravel_storm": {"display_name": "Petal Storm", "tooltip": "Petals fly where you aim for a few seconds. They heal friends and hurt enemies.", "ammo_cost": 0, "cooldown": 12.0},
+"sacred_grove": {"tooltip": "Ultimate. For 15 seconds, every sapling you use grows back at once."},
+"deep_pouch": {"display_name": "Full Arms", "tooltip": "You can have 7 saplings, but each is a little weaker."},
+"swift_sling": {"display_name": "Quick Roots", "tooltip": "Your own saplings come back faster."},
+"elder_grove": {"tooltip": "You can have one more raised thing standing."},
+"ley_line": {"tooltip": "Breaking one thing you raised also breaks the nearest other one."},
+"rowans_shelter": {"tooltip": "Shields are much bigger on someone who is badly hurt."}
+})

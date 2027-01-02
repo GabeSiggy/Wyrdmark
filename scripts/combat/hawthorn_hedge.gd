@@ -12,16 +12,24 @@ var damage_per_second: float = 150.0
 var push: float = 5.0
 var time_left: float = 6.0
 var _tick: float = 0.25
+var _mesh: MeshInstance3D
 
 
 func _ready() -> void:
 	var box := BoxMesh.new()
 	box.size = Vector3(length, 1.4, width)
-	var mi := MeshInstance3D.new()
+	_mesh = MeshInstance3D.new()
+	var mi := _mesh
 	mi.mesh = box
 	mi.position.y = 0.7
 	mi.material_override = Greybox.material(Color(0.3, 0.5, 0.2), 0.6)
 	add_child(mi)
+
+
+## Grows longer by this many metres (the sapling Seer's stomps).
+func stretch(metres: float) -> void:
+	length += metres
+	(_mesh.mesh as BoxMesh).size.x = length
 
 
 ## The wall's two ends on the ground.

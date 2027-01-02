@@ -87,3 +87,5 @@ Short notes on choices already made, so they aren't argued again. Newest at the 
 2027-01-02 • Gabriel wants the game to move to four spells and a movement ability, instead of twelve buttons. Nothing about how is decided. A first trial, off by default, is in `specs/four-spells/spec.md`. Every rule and number in it is a [Guess]. The twelve-key bar stays until Gabriel has played the trial.
 
 2027-01-02 • Gabriel approved building a rough, playable Stephen's Reiver: a sniper with a Fury Warrior option, rock music and the name Stephen worked in. He exists only in the four-spell trial. Every rule and number is a [Guess], and whether he becomes a real class is not decided. Spec: `specs/stephens-reiver/spec.md`.
+
+2027-01-02 • Gabriel chose the Seer's walking saplings as the next thing to try. They are in the four-spell trial only, from Gabriel's answers of December, with our numbers. Not decided for the real game. Spec: FS14 to FS20 in `specs/four-spells/spec.md`.

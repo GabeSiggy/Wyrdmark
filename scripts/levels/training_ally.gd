@@ -66,14 +66,15 @@ func _process(delta: float) -> void:
 func take_damage(amount: float) -> void:
 	if is_dead:
 		return
-	if auras.has(&"rowan_ward"):
-		var shield := auras.value(&"rowan_ward")
-		var absorbed := minf(shield, amount)
-		amount -= absorbed
-		if shield - absorbed <= 0.0:
-			auras.remove(&"rowan_ward")
-		else:
-			auras.set_value(&"rowan_ward", shield - absorbed)
+	for ward: StringName in [&"rowan_ward", &"rune_shield"]:
+		if auras.has(ward):
+			var shield := auras.value(ward)
+			var absorbed := minf(shield, amount)
+			amount -= absorbed
+			if shield - absorbed <= 0.0:
+				auras.remove(ward)
+			else:
+				auras.set_value(ward, shield - absorbed)
 	health -= amount
 	if amount >= 1.0:
 		Fx.floating_text(get_parent(), center() + Vector3(0, 1.2, 0), "-" + str(int(amount)), Color(1.0, 0.4, 0.35))

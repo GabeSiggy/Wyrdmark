@@ -316,6 +316,11 @@ func key_hint(id: StringName) -> String:
 	return " (%s)" % Settings.key_for(SLOT_ACTIONS[i]) if i >= 0 else ""
 
 
+## What the Training Yard suggests in the four-spell trial, or "" for the general tip.
+func yard_hint() -> String:
+	return ""
+
+
 ## Class rules worth a reminder in the help panel.
 func help_notes() -> String:
 	return ""

@@ -21,18 +21,19 @@ It is for playing alone. It is never saved: a restart is always the normal game,
 - **FS3 Any four.** No kind of spell is required. The ability screen still warns when a build has no guard. **[Guess]**
 - **FS4 The weapon builds.** Today two or three buttons exist only to build power for a fourth. WHEN the third hit of the weapon's string lands, THEN the weapon builds instead **[Guess]**:
   - Stormcaller: it puts 1 charge on the enemy, of the kind your last spell made (FS7).
-  - Barrow Knight, Ogham Seer: it swears the vow your last spell swore. So one kind of spell leads to a Triad, and mixing them to a Weave.
+  - Ogham Seer: it grows a sapling (FS15).
+  - Barrow Knight: it swears the vow your last spell swore. So one kind of spell leads to a Triad, and mixing them to a Weave.
   - Wreck Captain: loads 1 Shot, and calls a sailor if you have none.
   - Grief Binder: curses the enemy, or adds 1 Grief to the curse.
   - Spells that build still do. This replaces AX4's "basics never carve" in the trial only.
-- **FS5 Fewer buttons, bigger buttons.** Cooldowns are 40% shorter. The Knight's spells hit 70% harder and the Seer's 30% harder. Numbers: `data/tuning/four_spells.tres`. **[Guess]**
-- **FS6 First builds.** Each class starts with something for damage, something for a pack or for staying alive, and something to spend on. The Stormcaller has two spenders, because charges are theirs to try. The others still carry a spell that stops a cast; with FS13 you can swap it out. **[Guess]**
+- **FS5 Fewer buttons, bigger buttons.** Cooldowns are 40% shorter. The Knight's spells hit 70% harder and the Seer's 5% harder. Numbers: `data/tuning/four_spells.tres`. **[Guess]**
+- **FS6 First builds.** Each class starts with something for damage, something for a pack or for staying alive, and something to spend on. The Stormcaller and the Seer have two spenders, because charges and saplings are there to try. The others still carry a spell that stops a cast; with FS13 you can swap it out. **[Guess]**
 
 | Class | 1 | 2 | 3 | 4 | Shift |
 | --- | --- | --- | --- | --- | --- |
 | Stormcaller | Lightning Bolt | Tidal Surge | Call the Thunderhead | Skyspear | Riptide |
 | Barrow Knight | Leeching Strike | Rot Field | Barrow Verdict | Hollow Bash | Deathless Charge |
-| Ogham Seer | Seed Pebble | Dust Scatter | Raise Ogham Stone | Stone's Silence | Willow Step |
+| Ogham Seer | Thorn Cone | Flower Circle | Shatter | Oathtree | Bound |
 | Wreck Captain | Powder Run | Black Broadside | Batten Down | Chain Shot | Slip the Line |
 | Grief Binder | Black Needle | Kindly Hex | Toll the Bell | Hush | Widow's Step |
 
@@ -57,6 +58,28 @@ These replace the three vow slots, in the trial only. The wishes are the owner's
 
 What the other spells add follows `specs/class-mechanics/ability-ideas.md`. Not done from that page: Undertow pulling harder and Squall Hex slowing more with more water, and a new water spender (Skyspear does that job for now). Friends can't see your charges yet, because the trial is for one player.
 
+### The Seer's saplings
+
+These replace the Seer's three vow slots and the pebbles, in the trial only. The wishes are the owner's, from `specs/class-mechanics/spec.md` and `ability-ideas.md`. The numbers and everything marked **[Guess]** are ours. They live in `data/tuning/saplings.tres`.
+
+- **FS14 Little trees that walk with you.** **[Owner]** You always have one Birch, one Rowan and one Hawthorn. Others last 15 seconds. Five is the most, and a sixth replaces the oldest that isn't one of your three. Used ones of your three grow back one at a time, every 4 seconds, in any order. Enemies can't target them. The row above your bar shows them from old to young. A ring shows the time left, and a dot that it sits on somebody.
+- **FS15 Spells grow them.** **[Owner]** The third weapon hit grows a Birch or a Hawthorn, whichever you have fewer of **[Guess]**. Thorn Cone and Antler Rush grow a Hawthorn on the enemy, Flower Circle a Birch, Stone Pillar, Petal Cone and Rowan Ward a Rowan, Forest Wall and Spring Stomp a Willow on the nearest enemy.
+- **FS16 What each one does when it goes off.** The oldest goes first. **[Owner]**
+
+| Sapling | What it does |
+| --- | --- |
+| Birch | heals the friend who is hurt the most |
+| Rowan | shields the friend it sits on, or who is hurt the most |
+| Hawthorn | scratches while it sits on an enemy. Then wraps it: roots a small enemy and makes it bleed |
+| Willow | stops a cast and makes the enemy hit softer. You plan it ahead: Stone's Silence uses it where you aim |
+
+- **FS17 Raise and break.** **[Owner]** Flower Circle heals, Stone Pillar blocks and hurts, Forest Wall slows, Grove Circle is the big one. Three can stand, and a fourth replaces the oldest. Shatter breaks the one you aim at, and every sapling within 8 m of it goes off, also those on a friend or enemy there. Shatter stops no cast without a Willow.
+- **FS18 Other ways to use them.** Menhir Shot: the 2 oldest ride on the stone. Oathtree: 5 saplings become a treant for 14 seconds that heals who is hurt the most, makes the weakest enemy bleed, and stops one cast every 3 seconds. **[Owner]**
+- **FS19 Hooves and antlers.** **[Owner]** Thornquake is a stomp that sets off up to 3 near you, and what you raised nearby answers without breaking. Spring Stomp heals and slows. Antler Rush pushes the first enemy ahead of you: into a pillar or wall it is stunned, and its saplings go off. A boss isn't pushed or stunned, it takes more damage.
+- **FS20 The rest of the pool.** **[Guess]** Graft makes one strong sapling of the two oldest. Wayfinder steps to what you raised last. Sacred Grove makes used saplings grow back at once. Passives: seven weaker saplings, faster growing back, a fourth raised thing, or breaking two at once.
+
+The looks are rough stand-ins made by script. Friends can't see them yet, because the trial is for one player.
+
 ### Stopping a cast
 
 - **FS13 The hard hit.** GIVEN the trial is on and you are aiming, WHEN you right click an enemy within reach of your weapon, THEN it stops their cast. Every class has it. It comes back after 9 seconds, works while you cast, and costs nothing when you miss. The small button to the right of your spells lights up when it would stop something. With the cursor free (V), right click still turns the camera. Numbers: `data/tuning/hard_hit.tres`. This is our pick for question 1. **[Guess]**
@@ -71,7 +94,7 @@ One run each, a simple bot, 40 seconds on a dummy that doesn't hit back, no crit
 | --- | --- | --- |
 | Stormcaller | 441 (the bot repeats Drench, a person does better) | 838 with charges, spending at 6 (712 with the Tally) |
 | Barrow Knight | 921 | 754 |
-| Ogham Seer | 915 | 883 |
+| Ogham Seer | 915 | 892 with saplings (883 with the Tally) |
 | Wreck Captain | 774 | 840 |
 | Grief Binder | 1,022 | 1,022 |
 
@@ -89,6 +112,7 @@ Repeat it with `--autotest=four_spells --compare --class=stormcaller`, with and 
 - [x] FT1 A trial behind a switch, all five classes (FS1 to FS6).
 - [ ] FT2 The owner plays it and answers the questions.
 - [x] FT3a The Stormcaller's water and lightning charges, in the trial (FS7 to FS12), and the hard hit for every class (FS13).
+- [x] FT3c The Seer's walking saplings, in the trial (FS14 to FS20).
 - [ ] FT3b The Stormcaller for real, after the owner has played it: about ten spells worth choosing from. Merge the rest into those or make them passives. Never remove an entry from `pool` in `data/classes/`: saved builds and build codes count places in it.
 - [ ] FT4 The other four classes, one pull request each.
 - [ ] FT5 Look again at enemies and bosses: how many casts must be stopped, how hard hits are without a guard.
@@ -100,4 +124,4 @@ Controllers (the hard hit has no button there yet), online play, the tutorial (i
 
 ## Where it is
 
-Rules: `scripts/combat/four_spells.gd`. Charges: `storm_charges.gd` (counting) and `storm_charges_combat.gd` (spells) next to it, `charge_ring.gd` and `scripts/ui/charge_meter.gd` (what you see). Hard hit: `hard_hit()` in `basic_attack.gd`. Weapon: `weapon_string_done()` in `class_combat.gd`, `wreck_captain_combat.gd` and `grief_binder_combat.gd`. Stone: `scripts/levels/four_spells_stone.gd`. Tests: `four-storm`, `four-knight`, `four-seer`, `four-captain`, `four-binder` in `tests/check.sh`, and FS checks in `tests/unit_tests.gd`.
+Rules: `scripts/combat/four_spells.gd`. Charges: `storm_charges.gd` (counting) and `storm_charges_combat.gd` (spells) next to it, `charge_ring.gd` and `scripts/ui/charge_meter.gd` (what you see). Saplings: `saplings.gd` (counting), `saplings_seer_combat.gd` (spells), `treant.gd`, `scripts/models/sapling_walker.gd` and `scripts/ui/sapling_meter.gd` (what you see). Hard hit: `hard_hit()` in `basic_attack.gd`. Weapon: `weapon_string_done()` in `class_combat.gd`, `wreck_captain_combat.gd` and `grief_binder_combat.gd`. Stone: `scripts/levels/four_spells_stone.gd`. Tests: `four-storm`, `four-knight`, `four-seer`, `four-captain`, `four-binder` in `tests/check.sh`, and FS checks in `tests/unit_tests.gd`.

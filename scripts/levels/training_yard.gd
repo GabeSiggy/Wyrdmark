@@ -62,8 +62,8 @@ func _ready() -> void:
 	if FourSpells.on:
 		hint = "Four spells: hold left click, every third hit builds. Right click stops a cast. %s to %s are your spells, %s moves you. Press %s to choose others." % [
 			Settings.key_for(&"ability_1"), Settings.key_for(&"ability_4"), Settings.key_for(&"dash"), Settings.key_for(&"toggle_loadout")]
-		if player.combat is StephensReiverCombat:
-			hint = (player.combat as StephensReiverCombat).yard_hint()
+		if player.combat.yard_hint() != "":
+			hint = player.combat.yard_hint()
 	for a: AbilityData in player.combat.pool.values():
 		hint = hint.replace(" {%s}" % a.id, player.combat.key_hint(a.id))
 	Game.announce("Training Yard (%s). %s" % [cd.trial_title if on_trial else cd.title, hint], Color(0.7, 0.9, 1.0))
