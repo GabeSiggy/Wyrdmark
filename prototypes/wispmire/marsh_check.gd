@@ -117,6 +117,9 @@ func _wade() -> void:
 	var p := m.player
 	var way := WalkMap.of(m).path(m.stand("landing"), m.stand("reeds"))
 	p.global_position = m.stand("landing") + Vector3(0, 0.4, 0)
+	# This is about the ground. An enemy wandering through the line would stop a walker that can't step aside.
+	var mask := p.collision_mask
+	p.collision_mask = EnemyBase.LAYER_WORLD
 	var deepest := 0.0
 	for goal in way:
 		for i in 900:
@@ -127,6 +130,7 @@ func _wade() -> void:
 			p.velocity = to.normalized() * 6.0 + Vector3.DOWN * 3.0
 			p.move_and_slide()
 			deepest = maxf(deepest, Marsh.WATER - p.global_position.y)
+	p.collision_mask = mask
 	var there := Vector2(p.global_position.x - m.spot("reeds").x, p.global_position.z - m.spot("reeds").z).length()
 	_ok(there < 2.0 and deepest > 0.25 and deepest < 0.8, "OM1 you can wade from the ferry to the reeds, %.2f m deep at most" % deepest)
 	await _wait(0.1)
