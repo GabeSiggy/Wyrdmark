@@ -12,11 +12,12 @@ func _init(label: Label3D) -> void:
 	name = "OverheadEffects"
 	anchor = label
 
-static func summary(effects: AuraSet, good: bool) -> String:
+static func summary(effects: AuraSet, good: bool, decorated := false) -> String:
 	var parts := PackedStringArray()
 	var list := BENEFITS if good else PRIORITY + HARM
 	for id in list:
 		if not effects.has(id): continue
+		if decorated and id in [&"soaked", &"bleed", &"rended", &"hawthorn_hex", &"squall_hex", &"curse_of_the_grave"]: continue
 		var label: String = SHORT.get(id,String(id).capitalize())
 		var left := effects.remaining(id)
 		if is_finite(left) and left < 100: label += " %ds" % ceili(left)
@@ -53,6 +54,7 @@ func _process(delta: float) -> void:
 			row.modulate = Color("ffac91") if i == 0 else Color("93edd7")
 			add_child(row)
 			rows[i] = row
+		rows[i].layers = anchor.layers
 		rows[i].position.y = height
 		rows[i].text = ("− " if i == 0 else "+ ") + content
 		rows[i].show()

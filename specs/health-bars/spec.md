@@ -11,7 +11,11 @@
 - **HB5 Low health is red.** WHEN your health falls below `low_health_share`, THEN your bar turns from green to red. **[Guess: 35%]**
 - **HB6 The same for friends.** GIVEN online play, THEN friends see the same bars as the host.
 
+- **HB7 Status marks.** Drenched (Soaked) fills blue. Brambles and Thorn Sling grow black thorns. Bleed, Marrow Rend and Thorn Sling pool blood along the lower rim. Uneven drops swell, stretch and separate as the remaining blood recoils. Hexes, including per-player Grief Binder curses, scroll one horizontal row of runes above the bar. Hawthorn Hex shows both thorns and the rune row. Heavy damage numbers rise beside the plate and avoid neighboring rows. Boss thorns are twice as large. Leave space above the boss bar for runes and below for drops before casting text. Active effects combine and expire independently. Preserve health fraction throughout.
+
 ## Design
+
+- The HUD uses `scripts/ui/ailment_bars.gd` to draw elite bars in screen coordinates with world occlusion checks and to decorate the active boss strip. Training dummies and scenes without the HUD retain the original 3D renderer.
 
 - `scripts/ui/enemy_health_bar.gd` (`EnemyHealthBar`): one flat shape per enemy, drawn by a small shader. `EnemyBase.shows_health()` says if it shows; townsfolk and bog enemies answer for themselves.
 - `scripts/ui/hud.gd` `_build_vitals()`: your own bars.

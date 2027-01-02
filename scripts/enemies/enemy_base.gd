@@ -238,6 +238,15 @@ func incoming_damage_multiplier(_hit: HitInfo) -> float:
 	return m
 
 
+func _damage_number(text: String, color: Color, big: bool) -> void:
+	if is_heavy():
+		for bars in get_tree().get_nodes_in_group(&"heavy_bars"):
+			if bars.get_viewport() == get_viewport() and bars.is_visible_in_tree():
+				bars.show_damage(self, text, color, big)
+				return
+	Fx.floating_text(get_parent(), center() + Vector3(0, 0.8, 0), text, color, big)
+
+
 func take_hit(hit: HitInfo) -> void:
 	if is_dead:
 		return
@@ -246,7 +255,7 @@ func take_hit(hit: HitInfo) -> void:
 		Net.send_hit(self, hit)
 		hit.amount *= incoming_damage_multiplier(hit)
 		health = maxf(health - hit.amount, 1.0)
-		Fx.floating_text(get_parent(), center() + Vector3(0, 0.8, 0), str(int(round(hit.amount))) + ("!" if hit.is_crit else ""), Fx.school_color(hit.school), hit.is_crit)
+		_damage_number(str(int(round(hit.amount))) + ("!" if hit.is_crit else ""), Fx.school_color(hit.school), hit.is_crit)
 		damaged.emit(self, hit)
 		return
 	hit.amount *= incoming_damage_multiplier(hit)
@@ -260,7 +269,7 @@ func take_hit(hit: HitInfo) -> void:
 	var color := Fx.school_color(hit.school)
 	# You only see your own damage numbers (spec N17), not a friend's.
 	if not (hit.source is RemotePlayer):
-		Fx.floating_text(get_parent(), center() + Vector3(0, 0.8, 0), text, color, hit.is_crit)
+		_damage_number(text, color, hit.is_crit)
 	_add_damage_threat(hit)
 	_apply_curse(hit)
 	damaged.emit(self, hit)

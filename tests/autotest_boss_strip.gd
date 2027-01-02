@@ -17,8 +17,14 @@ func run() -> void:
 	p.camera_pitch = 0.06
 	boss.engage()
 	boss.health = boss.max_health * 0.68
+	boss.apply_soaked(5.0)
+	for id in [&"thorned", &"rended", &"malice_7"]:
+		boss.auras.apply(id, 5.0)
 	await get_tree().create_timer(0.8).timeout
+	ok = ok and hud.boss_marks.boss == boss and Hud.AilmentBars.flags(boss) == 15
 	var strip := hud._boss_hp.get_global_rect()
+	ok = ok and strip.position.y - hud._boss_name.get_global_rect().end.y >= 22
+	ok = ok and hud._boss_info.get_global_rect().position.y - strip.end.y >= 33
 	var viewport := get_viewport().get_visible_rect().size
 	ok = ok and hud._boss_panel.visible and not boss.shows_health()
 	ok = ok and hud._boss_name.text == boss.display_name and is_equal_approx(hud._boss_hp.value, 0.68)

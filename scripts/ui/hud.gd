@@ -46,6 +46,9 @@ var _target_threat: Label
 ## Party frames under the player frame (group roles spec G10): one row per other party member.
 var _party_box: VBoxContainer
 var _party_rows: Array[Dictionary] = []
+const AilmentBars := preload("res://scripts/ui/ailment_bars.gd")
+var heavy_plates := AilmentBars.new()
+var boss_marks := AilmentBars.new()
 var _boss_panel: PanelContainer
 var _boss_name: Label
 var _boss_hp: ProgressBar
@@ -87,6 +90,7 @@ func _ready() -> void:
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
+	_root.add_child(heavy_plates)
 	_build_player_frame()
 	_build_vitals()
 	_build_target_frame()
@@ -322,6 +326,9 @@ func _build_boss_frame() -> void:
 	_boss_name = _label("", 18, Color(1.0, 0.75, 0.4))
 	_boss_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(_boss_name)
+	var rune_space := Control.new()
+	rune_space.custom_minimum_size.y = 18
+	v.add_child(rune_space)
 	_boss_hp = _bar(Color("b52e27"), 17)
 	var rim := _boss_hp.get_theme_stylebox("background") as StyleBoxFlat
 	rim.bg_color = Color("1c1014")
@@ -331,8 +338,14 @@ func _build_boss_frame() -> void:
 	blood.border_color = rim.border_color
 	blood.set_border_width_all(2)
 	v.add_child(_boss_hp)
+	_boss_hp.clip_contents = false
+	boss_marks.boss_only = true
+	_boss_hp.add_child(boss_marks)
 	_boss_info = _label("", 14, Color(0.9, 0.9, 0.95))
 	_boss_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var drip_space := Control.new()
+	drip_space.custom_minimum_size.y = 28
+	v.add_child(drip_space)
 	v.add_child(_boss_info)
 	_boss_panel.visible = false
 
@@ -1070,6 +1083,7 @@ func _update_run() -> void:
 
 
 func _show_boss(boss: EnemyBase) -> void:
+	boss_marks.boss = boss
 	_boss_panel.visible = boss != null
 	if boss != null:
 		_boss_name.text = boss.display_name
