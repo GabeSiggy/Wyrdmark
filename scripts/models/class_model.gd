@@ -95,6 +95,8 @@ var _fidgets: Array[StringName] = []
 var _last_fidget: StringName = &""
 var _fidget_in: float = 6.0
 var _fidget_left: float = 0.0
+const OfficerArms := preload("res://scripts/models/officer_arms.gd")
+var officer: OfficerArms
 var head_look: HeadLook
 const LivingFace := preload("res://scripts/models/living_face.gd")
 var _face: LivingFace
@@ -133,6 +135,8 @@ func build(p_class: StringName, look: Dictionary) -> ClassModel:
 	if is_captain or is_binder:
 		if look.get("head", &"class") == &"class":
 			clothes["head"] = &"bare"
+			if is_captain and int(clothes.get("hair_style",1))==1:
+				clothes["hair_style"] = 2
 			if is_captain and int(clothes.get("beard",0)) == 0:
 				clothes["beard"] = 2
 			if is_binder:
@@ -148,20 +152,28 @@ func build(p_class: StringName, look: Dictionary) -> ClassModel:
 			_face.fit(head,is_captain or original==&"stormcaller",is_captain)
 	_garment = preload("res://scripts/models/body_armor.gd").new().fit(skeleton,original,look)
 	if is_captain or is_binder:
-		preload("res://scripts/models/tidebound.gd").new().dress(skeleton, is_captain, look, weapon)
+		preload("res://scripts/models/tidebound.gd").new().dress(skeleton, is_captain, look)
 	if relic_index>=0:
-		var old := skeleton.find_child("DredgeAnchor" if is_captain else "weapon_"+String(p_class),true,false) as MeshInstance3D
+		var old := skeleton.find_child("weapon_"+String(p_class),true,false) as MeshInstance3D
 		if old:
 			old.hide()
 		_mount_relic("weapon",false)
 		if is_captain:
 			_mount_relic("hand_l",true)
+	if is_captain:
+		officer = OfficerArms.new()
+		if look.get("weapon",&"class")==&"class":
+			officer.equip(skeleton,relic_index,weapon)
+		else:
+			officer.plume = skeleton.find_child("ScarletPlume",true,false)
 	ShadowTwin.give(skeleton)
 	_add_idles()
 	_make_movement()
 	# Before the springs, so that hair and beard feel the head turn.
 	head_look = HeadLook.new()
 	skeleton.add_child(head_look)
+	if officer:
+		skeleton.add_child(officer)
 	# Only some weapons have a chain.
 	_sway = Sway.add(skeleton, SWAY.filter(func(chain: Array) -> bool: return skeleton.find_bone(chain[0]) >= 0), SOLID)
 	var bulk: float = float(look.get("bulk", 1.0))
@@ -473,6 +485,9 @@ func _process(delta: float) -> void:
 		_hem_drag = _hem_drag.lerp(goal,1.0-exp(-delta*6.5))
 		_hem_impulse *= exp(-delta*5.5)
 		_garment.set_instance_shader_parameter("hem_motion",Vector3(_hem_drag.x,_hem_impulse,_hem_drag.y))
+	if officer:
+		var air := global_basis.orthonormalized().inverse()*flat
+		officer.draft = Vector2(.065*sin(_air_time*3.4)+air.x*.035,.04*cos(_air_time*4.)-air.z*.047).limit_length(.32)
 	var speed := flat.length()
 	var want := Vector2.ZERO
 	if speed > 0.4:
@@ -644,6 +659,9 @@ func use_ability(a: AbilityData) -> void:
 	# The Captain borrows the Knight rig. Don't send a sword swing to peers
 	# or restart the main-hand swing clock for an offhand discharge.
 	if a.id in AbilityData.PISTOL_SHOTS:
+		if officer and officer.pistol:
+			play_action(&"offhand_shot")
+			Net.mirror_fx(&"action", ["offhand_shot"])
 		return
 	var id := action_for(a)
 	play_action(id)
@@ -652,8 +670,12 @@ func use_ability(a: AbilityData) -> void:
 
 ## Once, over whatever the legs are doing. Friends' copies play the same one (co-op spec N17).
 func play_action(id: StringName) -> void:
+	if id==&"offhand_shot" and officer and not _fallen:
+		officer.shoot()
+		return
 	if _fallen or not player.has_animation(_clip(id)):
 		return
+	if officer: officer.draw_time = 1.
 	current_pose = id
 	if _garment:
 		_hem_impulse = .032
@@ -668,6 +690,7 @@ func play_action(id: StringName) -> void:
 ## Fall over and stay down until stand_up().
 func fall_down() -> float:
 	_fallen = true
+	if officer: officer.down = true
 	if _face:
 		_face.shut(true)
 	_casting = false
@@ -683,6 +706,7 @@ func fall_down() -> float:
 
 func stand_up() -> void:
 	_fallen = false
+	if officer: officer.down = false
 	if _face:
 		_face.shut(false)
 	head_look.active = true

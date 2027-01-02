@@ -69,3 +69,11 @@ Supersedes the mask in earlier captures. [Daylight and Great Sluice](../../../sp
 ## Half-curled felt hat
 
 [Front and profile](../../../specs/first-person-view/captain-plume.jpg). The Captain's default now has a wide felt brim rolled up at the plume, a brass skull pin and a scarlet feather. Kept the SaltTricorn node name for compatibility. The plume moves with the hat and has no independent simulation. Reviewed body_armor.tscn -- --captain and hall_portraits.tscn -- --motion --captain. The brim shadows the eyes on turns in the hall. Cosmetics, heroes-knight, tidebound and coop-tidebound passed.
+
+## Officer equipment and offhand animation
+
+Continues dfc3dd2 on chatgpt/captain-materials in #186. [Godot captures](../../../specs/first-person-view/officer-kit.jpg). The class hat uses longer locks for hair choice 1 and adds silver and brass rings to the full beard. The face has localized wear. The feather has a damped response to motion and gusts. Added stitched brim, cuffs, pouches, holster and separate moving coat tails. No save changes.
+
+The standard third-person Captain now shares the first-person weapon designs. OfficerArms draws the rapier once on appearance. Offhand shots use the existing mirrored action route with offhand_shot. Only the left arm reaches, aims, recoils and returns. Shot presentation peaks .25 s after the action. No damage or cooldown changes. Charge stones move to the guard. Alternate relic meshes keep their own appearances. Verify holster clearance on unusual builds, check co-op aim at elevation and review timing on live Steam. This is a visual reach toward local forward, not a networked aim solution.
+
+Godot 4.8. Eleven checks passed including the three heroes, tidebound, cosmetics, gesture-captain, armory-captain, eye-captain, drop-captain, coop-tidebound and hub. After delaying flash allocation until equip, action-captain, captain, armory-captain, cosmetics and coop-tidebound passed. Review body_armor.tscn at 1920x1080 fixed 60 fps with -- --officer --movie for 660 scripted frames under .godot/officer. Training Yard -- --autotest=captain --class=wreck_captain --film recorded 544 frames at 30 fps. Both silent MP4s stay local. The crew can obscure the third-person camera during the two Powder Run shots.

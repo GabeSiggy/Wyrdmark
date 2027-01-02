@@ -33,7 +33,7 @@ func run() -> void:
 		bare.merge({"head":&"bare","outfit":&"bare","weapon":&"wreck_cleaver" if id == &"wreck_captain" else &"witchbone_staff"},true)
 		var stripped := ClassModel.new().build(id, bare)
 		add_child(stripped)
-		for part in ["SaltTricorn","DredgeAnchor","ReefGuard","OracleMask","CardHalo","MourningMantle"]:
+		for part in ["SaltTricorn","OfficerRapier","OfficerPistol","ReefGuard","OracleMask","CardHalo","MourningMantle"]:
 			if stripped.find_child(part,true,false):
 				get_tree().quit(1)
 				return

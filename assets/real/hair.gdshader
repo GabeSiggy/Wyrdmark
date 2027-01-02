@@ -7,6 +7,7 @@ render_mode cull_disabled, alpha_to_coverage;
 uniform sampler2D hairs : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform vec4 tint : source_color = vec4(1.0);
 uniform float dye = 0.75; // how strong the colour is: plant dyes are never as loud as paint
+uniform float silver = 0.;
 uniform float shine = 0.5;
 uniform float softness = 0.4; // how far light wraps round to the dark side
 
@@ -33,6 +34,11 @@ void fragment() {
 	float deep = mix(0.35, 1.0, h.g) * mix(0.25, 1.0, open);
 	vec3 c = base * mix(0.45, 1.42, h.r) * mix(vec3(0.42, 0.34, 0.30), vec3(1.0), deep);
 	c *= card ? 1.0 : 0.55; // the cap is only seen between the hairs
+	// Vary grey strands along each card, keeping the underlying hair dye.
+	if (silver > 0. && card) {
+		float strand = smoothstep(.52,.88,h.r+.19*sin(at.x*1170.));
+		c = mix(c,vec3(.43,.41,.37)*deep,silver*strand);
+	}
 	ALBEDO = c;
 	BACKLIGHT = c * 0.25 * open;
 	ROUGHNESS = 0.62;

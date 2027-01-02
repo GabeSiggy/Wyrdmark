@@ -9,7 +9,7 @@ func dressed(p: Player, captain: bool) -> bool:
 	var expected := &"wreck_captain" if captain else &"grief_binder"
 	if p.class_id != expected:
 		return false
-	for part in (["SaltTricorn","ReefGuard","DredgeAnchor"] if captain else ["OracleMask","CardHalo","MourningMantle"]):
+	for part in (["SaltTricorn","ReefGuard","OfficerRapier","OfficerPistol"] if captain else ["OracleMask","CardHalo","MourningMantle"]):
 		var piece := p.model.find_child(part,true,false) as MeshInstance3D
 		if not piece or not piece.is_visible_in_tree() or not piece.get_parent() is BoneAttachment3D:
 			return false

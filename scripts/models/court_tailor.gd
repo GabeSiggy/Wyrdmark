@@ -23,7 +23,7 @@ func dress(skeleton: Skeleton3D, hero: StringName, look: Dictionary) -> MeshInst
 				Vector4(.245,.193,1.042,0),Vector4(.217,.162,.947,0)],0,0,0)
 			_cut([Vector4(.226,.19,1.161,0),Vector4(.269,.211,1.048,0),
 				Vector4(.31,.235,.869,.028),Vector4(.345,.258,.681,.046),
-				Vector4(.389,.334,.395,.052)],.09,.69,.068)
+				Vector4(.389,.334,.395,.052)],.09,.69,.068,true)
 		elif storm:
 			_cut([Vector4(.147,.148,1.77,0),Vector4(.259,.211,1.68,.01),
 				Vector4(.305,.243,1.585,.012),Vector4(.348,.267,1.438,.025),
@@ -99,17 +99,24 @@ func _keep_limbs() -> void:
 		item.set_surface_override_material(j,source.get_active_material(patterns[key][1][j]))
 	source.hide()
 
-func _cut(rows: Array, opening: float, hem: float, torn: float) -> void:
+func _cut(rows: Array, opening: float, hem: float, torn: float, split := false) -> void:
 	var cols := 72
 	var last := []
 	for i in rows.size():
 		var row: Vector4 = rows[i]
 		var current := []
 		var t := i/float(rows.size()-1)
-		for j in cols+1:
-			var u := j/float(cols)
+		for j in (cols+2 if split else cols+1):
+			var right := split and j>cols/2
+			var u := (j-1 if right else j)/float(cols)
 			var gap := lerpf(opening,hem,t*t)
 			var a := lerpf(gap,TAU-gap,u)
+			if split:
+				# Duplicate the back seam and part the two tails below the belt.
+				var panel := minf(u,1.-u)*2.
+				var slit := .21*smoothstep(.18,1.,t)
+				a = lerpf(gap,PI-slit,panel)
+				if right: a = TAU-a
 			var fold := (.008*sin(13*a+t*2)+.004*cos(26*a-t*4)+.003*sin(7*a+t))*(1+t*1.2 if torn else 1.0)
 			var height := row.z+torn*pow(t,5)*(.46*sin(a*9)+.27*cos(a*17)+.22*sin(a*32)+1.25*absf(2*u-1))
 			var p := Vector3(sin(a)*(row.x+fold),height,row.w-cos(a)*(row.y+fold))
@@ -129,8 +136,8 @@ func _cut(rows: Array, opening: float, hem: float, torn: float) -> void:
 					bones = ["hips","cape_3","thigh_r" if p.x>0 else "thigh_l"]
 					weights = PackedFloat32Array([1-fall*(trail*.54+leg*.57),fall*trail*.54,fall*leg*.57,0])
 			var ids := PackedInt32Array([rig.find_bone(bones[0]),rig.find_bone(bones[1]),rig.find_bone(bones[2]),0])
-			current.append([p,Vector2(u,t),ids,weights,Color(.8+fold*12,.8+fold*12,.8+fold*12,1 if torn else 0)])
-			if i==0 or j==0: continue
+			current.append([p,Vector2((u*2.-(1. if right else 0.)) if split else u,t),ids,weights,Color(.8+fold*12,.8+fold*12,.8+fold*12,1 if torn else 0)])
+			if i==0 or j==0 or (right and j==cols/2+1): continue
 			for v in [last[j-1],current[j-1],current[j],last[j-1],current[j],last[j]]:
 				cloth.set_uv(v[1])
 				cloth.set_bones(v[2])

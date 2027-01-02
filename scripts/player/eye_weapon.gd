@@ -55,9 +55,9 @@ func setup(rig: ClassModel) -> void:
 		study = true
 	var captain := rig.host is Player and (rig.host as Player).class_id==&"wreck_captain"
 	var item := rig.find_child("weapon_*", true, false) as MeshInstance3D
-	var anchor := rig.find_child("DredgeAnchor", true, false) as MeshInstance3D
-	if anchor != null:
-		item = anchor
+	var paired_blade := rig.officer.blade if rig.officer else null
+	if paired_blade:
+		item = paired_blade
 	if item == null:
 		return
 	# Compress the entire assembly about the lens, keeping its apparent size.
@@ -105,7 +105,7 @@ func setup(rig: ClassModel) -> void:
 				arm.limit_flex = true
 				free_arm.limit_flex = true
 		return
-	if captain and anchor != null:
+	if captain and paired_blade:
 		paired = true
 		tracer = HandArcs.new()
 		add_child(tracer)
@@ -138,7 +138,7 @@ func setup(rig: ClassModel) -> void:
 	tool.material_override = item.material_override
 	for i in item.mesh.get_surface_count():
 		tool.set_surface_override_material(i, item.get_surface_override_material(i))
-	if anchor != null:
+	if paired_blade:
 		tool.rotation.y = PI * 0.5
 		tool.scale = Vector3.ONE * 0.72
 	else:

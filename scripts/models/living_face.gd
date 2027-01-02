@@ -92,10 +92,18 @@ func _fit_officer(data: Array,bind: int,eyes: bool,id: String) -> void:
 			var whiskers := _oval(x,p.y,.018,1.815,.018,.006)
 			var stubble := maxf(whiskers,jaw)*(1.-_oval(x,p.y,0.,1.804,.026,.007))
 			colors[i] *= Color.WHITE.lerp(Color(.54,.56,.59),stubble)
+			# Wind-burn across the nose and cheekbones, shadow under the eyes.
+			var weather := _oval(x,p.y,.046,1.857,.032,.018)
+			var tired := _oval(x,p.y,.033,1.874,.019,.006)
+			colors[i] *= Color(1.-tired*.26,1.-weather*.21-tired*.34,1.-weather*.18-tired*.22)
+			# A healed cut below the left eye.
+			var cut := _oval(p.x,p.y,-.047+(p.y-1.854)*.43,1.854,.0035,.023)
+			colors[i] = colors[i].lerp(Color(1.,.61,.5),cut*.85)
+			p.z += .002*cut
 			p.z += .008*_oval(x,p.y,0.,1.84,.014,.024)
 		if id=="Hair":
 			p.z += .004
-			p.y -= .006
+			p.y -= .006+.004*(1.-smoothstep(.012,.05,absf(p.x)))
 		p.y = 1.91+(p.y-1.885)*.91
 		p.x *= .89+.065*(1.-smoothstep(1.81,1.90,p.y))
 		p.z = p.z*.93-.009

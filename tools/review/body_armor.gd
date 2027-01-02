@@ -35,6 +35,10 @@ func _ready() -> void:
 		model.rotation_degrees.y = 193
 		models.append(model)
 	await get_tree().create_timer(.5).timeout
+	if "--officer" in OS.get_cmdline_user_args():
+		await _officer(models,camera)
+		get_tree().quit()
+		return
 	for model in models:
 		model.process_mode = Node.PROCESS_MODE_DISABLED
 	for view in 4:
@@ -80,3 +84,30 @@ func _ready() -> void:
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_jpg("res://.godot/body-turn/%04d.jpg"%frame,.95)
 	get_tree().quit()
+
+func _officer(models: Array[ClassModel],camera: Camera3D) -> void:
+	var m := models[1]
+	for other in models:
+		other.visible = other==m
+	m.position = Vector3.ZERO
+	m.host = CharacterBody3D.new()
+	add_child(m.host)
+	m.officer.draw_time = 0.
+	m._fidget_in = 999.
+	var movie := "--movie" in OS.get_cmdline_user_args()
+	DirAccess.make_dir_recursive_absolute("res://.godot/officer")
+	for frame in 660:
+		var turn := smoothstep(84.,296.,frame)
+		m.rotation_degrees.y = 193.+360.*turn+smoothstep(302.,344.,frame)*27.
+		var close := smoothstep(52.,104.,frame)*(1.-smoothstep(116.,156.,frame))
+		camera.position = Vector3(0,1.08,4.48).lerp(Vector3(0,1.61,2.32),close)
+		if frame in [345,525]: m.play_action(&"offhand_shot")
+		if frame==430: m.play_action(&"swing_a")
+		if frame==480: m.play_action(&"swing_b")
+		if frame==575: m.play_action(&"swing_c")
+		if frame==301: (m.host as CharacterBody3D).velocity = Vector3(0,0,3.6)
+		if frame==340: (m.host as CharacterBody3D).velocity = Vector3.ZERO
+		await get_tree().process_frame
+		if movie or frame in [3,40,125,180,282,353,362,372,405,445,490,594]:
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_jpg("res://.godot/officer/%04d.jpg"%frame,.97)

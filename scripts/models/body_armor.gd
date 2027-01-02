@@ -26,6 +26,9 @@ func fit(rig: Skeleton3D, hero: StringName, look: Dictionary) -> MeshInstance3D:
 				_mount(rig,"pauldron_"+side,"BarrowShoulder_"+side,_shoulder.bind(1.0 if side=="r" else -1.0),true)
 		&"wreck_captain":
 			_mount(rig,"chest","SalvageBaldric",_captain)
+			_mount(rig,"hips","OfficerStores",_stores)
+			for side in ["l","r"]:
+				_mount(rig,"fore_"+side,"SaltCuff",_cuff,true)
 		&"stormcaller": _mount(rig,"chest","StormMantle",_storm)
 		&"ogham_seer":
 			_mount(rig,"chest","BriarMantle",_seer)
@@ -133,6 +136,42 @@ func _knight() -> void:
 		_band(rim,Vector3(0,.028,.003),STEEL,EDGE,.003)
 		for j in [3,17]:
 			_stud(rim[j]+Vector3.FORWARD*.008)
+
+func _cuff() -> void:
+	s.cyl(.089,.074,.112,Vector3.UP*.153,HIDE,20)
+	for h: float in [.155,.171,.242,.258]:
+		var r := .092-(h-.155)*.134
+		s.cyl(r,r,.006,Vector3.UP*h,BRASS,24)
+	for i in 24:
+		var a := TAU*i/24
+		var n := Vector3(cos(a),0,sin(a))
+		var tangent := Vector3(-n.z,0,n.x)
+		var center := n*.084+Vector3.UP*.209
+		s.tube([center-tangent*.012-Vector3.UP*.018,center+Vector3.UP*.017,center+tangent*.012-Vector3.UP*.018],.002,.002,BRASS,4)
+
+func _stores() -> void:
+	# Open-ended leather frog and belt loop for the offhand pistol.
+	s.pen = Transform3D(Basis(Vector3.RIGHT,-1.74),Vector3(-.27,1.20,.05))
+	for i in 20:
+		var a := i*TAU/20
+		var b := (i+1)*TAU/20
+		var p := Vector3(.051*cos(a),.115+.064*sin(a),-.115)
+		var q := Vector3(.051*cos(b),.115+.064*sin(b),-.115)
+		var drop := Vector3.FORWARD*.15
+		s.quad(p,q,q+drop,p+drop,HIDE)
+		s.quad(p+drop,q+drop,q,p,HIDE)
+		s.tube([p,q],.006,.006,WELT)
+		s.tube([p+drop,q+drop],.004,.004,BRASS)
+	s.pen = Transform3D.IDENTITY
+	s.tube([Vector3(-.22,1.17,-.056),Vector3(-.273,1.15,-.07),Vector3(-.28,1.058,-.089)],.028,.021,HIDE,8)
+	for i in 2:
+		var center := Vector3(.105+.091*i,1.088+.034*i,-.229+.067*i)
+		s.pen = Transform3D(Basis(Vector3.UP,-.46-.53*i),center)
+		s.box(Vector3(.099,.126,.06),Vector3.ZERO,HIDE)
+		s.box(Vector3(.106,.056,.071),Vector3.UP*.034,WELT)
+		s.tube([Vector3(0,.053,-.04),Vector3(0,-.016,-.04)],.015,.012,HIDE)
+		_stud(Vector3(0,-.007,-.051),.008)
+	s.pen = Transform3D.IDENTITY
 
 func _captain() -> void:
 	for side: float in [-1,1]:
