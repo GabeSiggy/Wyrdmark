@@ -1,7 +1,25 @@
 # Ring Street heavies
-ACTIVE • 2027-01-01 • chatgpt/storm-heavy on #191 at 83288c75616adc7ef95c498f2f17621337bc4bed. Clean checkout.
-Owner requests two extra heavies and reactive health bars. [Plan](../../../specs/gearing/storm-heavy.md). Keep footage private. Verification pending.
 
-## Implementation checkpoint
+REVIEW • 2027-01-01 • [PR #192](https://github.com/GabeSiggy/Wyrdmark/pull/192) • chatgpt/storm-heavy on #191 at 83288c75616adc7ef95c498f2f17621337bc4bed. Clean starting checkout. Implementation fb8d49eb.
+[Controls and replay commands](../../../specs/gearing/storm-heavy.md) • [health rules](../../../specs/health-bars/spec.md)
 
-PR #192 on #191. Gear encounter 3, status art, test sampler, boss and encounter assertions added. Three solo headless runs cleared at fixed 15 fps after adding a retreat and spell weaving to the blade script. Initial stationary blades died with five remaining. UI and launcher regression checks in progress. See the plan for replay commands.
+## Owner request and implementation
+
+Add two heavy opponents to the existing pack. Show blue Soaked, black thorns, animated red drops and a rotating glyph arch when hexed. Keep recordings private.
+Encounter 3 adds two Drowned Bell-Wardens at 22,050 HP each. Regular spawns and the prior two trial choices are unchanged. A HUD control draws heavy plates from their world anchors and checks line of sight. Boss decorations use the same drawing functions. Status art reads real aura and damage-over-time states. The standalone sampler demonstrates each effect and all four together.
+
+## Evidence
+
+Linux, Godot 4.8 stable. Seven targeted checks passed including 2,480 unit assertions, gear-keys, gear-crowd, gear-heavy, health-marks, health-bars and boss-strip. Brannoc at 68% confirmed a Soaked boss keeps the correct health fraction.
+
+| Fixed 15 fps scripted run | Seconds after Drench | HP at clear |
+| --- | ---: | ---: |
+| Wand and spellbook | 12.73 | 6,134 / 8,750 |
+| Lightning blades | 14.47 | 5,136 / 8,750 |
+| Two-handed hammer | 17.67 | 52 / 8,855 |
+
+Caster and hammer ran before the blade-only replay changes. Holding position with blades failed with five opponents left. The successful blade run retreats with Riptide, spends a full slate and uses charged Lightning Bolt. The second hammer swing hit ten. Drowning Hush appeared during a 5.4 s gap between hammer hits. No weapon rebalancing.
+
+## Remaining review
+
+Review manual play, close-up plate placement, and whether silence should block weapon swings. Confirm network attribution of damage-over-time effects, particularly Brambles and Thorn Sling, on remote clients. No multiplayer, Windows or full CI signoff. Software-rendered comparison clips are private. Keep draft stacked.

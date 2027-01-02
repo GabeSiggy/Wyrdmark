@@ -1,5 +1,7 @@
 # Start here: taking over Wyrdmark
 
+[Two Bell-Wardens and health bar effects](active/storm-heavy.md) • #192 on #191.
+
 [Crowd HUD and weapon impact](active/storm-impact-pack.md) • #191 on #189.
 
 [Stormcaller weapon comparison](active/storm-weapons.md) • stacked on the gear trial in #188.

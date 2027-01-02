@@ -1,5 +1,9 @@
 # Decision log
 
+## Status marks • 2027-01-01
+
+The owner wants visible, combinable debuffs on heavy and boss bars. Soaked is blue, thorns wrap the ends, bleeding drips below, and rotating Ogham marks signal a hex. [Health bars](../specs/health-bars/spec.md) and [optional 12-enemy trial](../specs/gearing/storm-heavy.md).
+
 ## Crowd visibility • 2027-01-01
 
 The owner wants ordinary enemies clear of health bars, heavy enemies with overhead health and an engaged boss across the top. Use the authored elite role for heavy foes. Practice dummies keep their readout. See [health bars](../specs/health-bars/spec.md) and the [Stormcaller comparison](../specs/gearing/storm-impact-pack.md).
