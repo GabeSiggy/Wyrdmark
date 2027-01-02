@@ -12,6 +12,7 @@ const JOBS := [
 	["cathal",25.2,U,36.61,167,2.0],
 	["goban",156,U,-23.3,-4,4.0]]
 var workers: Array[Node3D] = []
+var vigil: Node3D
 var clock := 0.0
 var net: Node3D
 var patrol: Pack
@@ -33,6 +34,9 @@ func _ready() -> void:
 	_tools()
 	add_child(wildlife)
 	add_child(sound)
+	if not "--plain-quay" in OS.get_cmdline_user_args():
+		vigil = preload("res://scripts/scenery/quay_vigil.gd").new()
+		add_child(vigil)
 
 func _worker(station: Node3D, who: String, phase: float) -> void:
 	var body := (load(NpcModel.FOLDER + who + ".glb") as PackedScene).instantiate() as Node3D
@@ -54,18 +58,26 @@ func _worker(station: Node3D, who: String, phase: float) -> void:
 			mat.set_shader_parameter("cloth",Vector3(color.r,color.g,color.b))
 			mat.set_shader_parameter("lightness",2.5 if id=="Eye" else 0.12)
 			mat.set_shader_parameter("offset",phase)
+			if vigil and id=="Eye":
+				station.set_meta("eyes",mat)
 			piece.set_surface_override_material(i,mat)
 	var player := AnimationPlayer.new()
 	body.add_child(player)
 	player.add_animation_library(&"work",load(NpcModel.MOVES % who) as AnimationLibrary)
 	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	station.set_meta("motion",player)
+	if vigil:
+		vigil.bind_worker(station,body)
 
 func _process(delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if not camera:
 		return
 	clock += delta
+	var shift_time := clock
+	if vigil:
+		vigil.tick(camera,workers,delta)
+		shift_time = vigil.work
 	for i in JOBS.size():
 		var station := workers[i]
 		var job: Array = JOBS[i]
@@ -75,10 +87,16 @@ func _process(delta: float) -> void:
 			continue
 		if not station.has_meta("motion"):
 			_worker(station,job[0],phase)
+		if vigil:
+			var facing: float = job[4]
+			# Before the bell the two net keepers work facing each other.
+			if i < 2:
+				facing = 99.0 if i==0 else 231.0
+			vigil.watch(station,camera,facing)
 		var player: AnimationPlayer = station.get_meta("motion")
 		var first := player.get_animation(&"work/fidget_1").length
 		var second := player.get_animation(&"work/fidget_2").length
-		var t := fposmod(clock*0.91+phase,first+second+2.5)
+		var t := fposmod(shift_time*0.91+phase,first+second+2.5)
 		var clip := &"work/fidget_1"
 		if t >= first:
 			clip = &"work/fidget_2"
@@ -89,7 +107,7 @@ func _process(delta: float) -> void:
 		if player.current_animation != clip:
 			player.play(clip)
 		player.seek(t,true)
-	net.position.y = 0.025 + 0.072*pow(0.5+0.5*sin(clock*1.4),2)
+	net.position.y = 0.025 + 0.072*pow(0.5+0.5*sin(shift_time*1.4),2)
 	wildlife.tick(camera.global_position,clock,delta)
 	sound.tick(camera.global_position,clock,patrol,wildlife.alarm[0])
 
