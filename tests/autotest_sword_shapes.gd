@@ -2,7 +2,7 @@ extends "res://tests/autotest_action.gd"
 ## Inspect the actual equipped models. Use --clay for the original silhouette comparison.
 var axe := "--hollow-king" in OS.get_cmdline_user_args()
 var key := "hollow_king" if axe else "sunshard" if "--sun" in OS.get_cmdline_user_args() else "ember_sentence"
-var clay_review := axe or "--clay" in OS.get_cmdline_user_args()
+var clay_review := "--clay" in OS.get_cmdline_user_args()
 var folder := ("res://.godot/sword_shapes/" if clay_review else "res://.godot/sword_finish/")+key+"/"
 var movie := "--movie" in OS.get_cmdline_user_args()
 var target := "--target" in OS.get_cmdline_user_args()
@@ -45,13 +45,14 @@ func run() -> void:
 	if axe:
 		check(p.eye_weapon.heavy=="axe","axe rig")
 		check(bounds.size.y>1.9 and bounds.size.y<2.1 and bounds.size.x>.85,"axe scale")
-		# Preview only. Use the existing axe combat data and upright Knight pose.
-		p.eye_weapon.knight.guard_axis = Vector3(.32,.76,-.63).normalized()
-		var model := p.model as ClassModel
-		model.sword_guard = ClassModel.SwordGuard.new()
-		model.skeleton.add_child(model.sword_guard)
-		w.rotate_y(PI)
-		if not target: p.eye_weapon.effects.hide()
+		if clay_review:
+			# Preview only. Use the existing axe combat data and upright Knight pose.
+			p.eye_weapon.knight.guard_axis = Vector3(.32,.76,-.63).normalized()
+			var model := p.model as ClassModel
+			model.sword_guard = ClassModel.SwordGuard.new()
+			model.skeleton.add_child(model.sword_guard)
+			w.rotate_y(PI)
+			if not target: p.eye_weapon.effects.hide()
 	else:
 		check(bounds.size.y>2.2 and bounds.size.y<2.4 and bounds.size.z>.1,"centimetres to metres")
 	if clay_review:
@@ -67,6 +68,9 @@ func run() -> void:
 		check(count>0 and count<75000 and mesh.get_surface_count()==1,"single surface under budget")
 		check(item.mesh.get_aabb()==bounds and item.mesh.surface_get_material(0)!=mesh.surface_get_material(0),"same shape with independent charge")
 		check(item.mesh.surface_get_material(0) is ShaderMaterial,"baked surface")
+	if axe and not clay_review:
+		check(p.eye_weapon.wake.soul and p.eye_weapon.wake.breath.is_inside_tree(),"soul fire on the equipped axe")
+		check(p.eye_weapon.effects.tint.b>p.eye_weapon.effects.tint.r,"cold trail")
 	if target: folder+="target/"
 	DirAccess.make_dir_recursive_absolute(folder)
 	for layer in get_tree().root.find_children("*","CanvasLayer",true,false):
