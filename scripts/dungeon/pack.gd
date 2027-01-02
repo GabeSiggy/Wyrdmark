@@ -99,6 +99,9 @@ func _ready() -> void:
 		ids = []
 		for j in 10:
 			ids.append(&"ebbwalker_tidecaller" if j in [6, 8] else &"ebbwalker_raider")
+		if "--storm-heavies" in args:
+			ids.append(&"drowned_huscarl")
+			ids.append(&"drowned_huscarl")
 		line_axis = Vector3(-0.39, 0, 0.92).normalized()
 	var n := ids.size()
 	for i in n:
@@ -113,6 +116,8 @@ func _ready() -> void:
 		offset += Vector3(rng.randf_range(-jitter, jitter), 0, rng.randf_range(-jitter, jitter))
 		if trial:
 			offset = line_axis * ((i % 5 - 2) * 1.38) + Vector3(0.92, 0, 0.39) * (1.65 if i < 5 else -0.3)
+		if trial and i >= 10:
+			offset = line_axis * (-2.3 if i == 10 else 2.3) - Vector3(0.92, 0, 0.39) * 2.15
 		add_child(e)
 		e.global_position = global_position + offset
 		e.spawn_position = e.global_position

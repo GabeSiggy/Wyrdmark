@@ -1,12 +1,13 @@
 extends "res://tests/autotest_storm_weapons.gd"
 
 var landings := 0
+var heavy := "--storm-heavies" in OS.get_cmdline_user_args()
 
 
 func begin() -> void:
 	await super.begin()
-	if pair.members().size() != 10:
-		printerr("FAIL expected ten enemies")
+	if pair.members().size() != (12 if heavy else 10):
+		printerr("FAIL unexpected encounter size")
 		get_tree().quit(1)
 		return
 	(p.combat as StormcallerCombat).slam_landed.connect(func() -> void: landings += 1)
@@ -54,15 +55,22 @@ func _process(delta: float) -> void:
 	if opening >= 0 and target:
 		if to.length() < 6.0 and c.cooldowns.gcd_remaining <= 0 and kit.style.contact < 0 and c.cooldowns.remaining(&"tidal_surge")<=0:
 			c.try_use(c.slot_of(&"tidal_surge"))
-		if family=="blades" and to.length()<5.0:
+		if (family=="blades" or heavy) and to.length()<5.0:
 			for key in [&"rain_ward", &"maelstrom"]:
 				if c.cooldowns.remaining(key)<=0 and c.try_use(c.slot_of(key)):
 					print("BUFF ",key," ",t)
+		if heavy and family == "blades" and t > 6.5 and t < 7.0 and c.cooldowns.remaining(&"riptide") <= 0:
+			Input.action_press("move_back")
+			c.try_use(c.slot_of(&"riptide"))
 		fire(family != "hammer" or to.length() < 4.6)
 		if aim and c.cooldowns.gcd_remaining <= 0 and family != "hammer" and kit.style.ready(kit, family):
 			var skill := &"lightning_bolt" if family == "wand" else &"static_arc"
 			if c.try_use(c.slot_of(skill)):
 				spent += 1
+		if heavy and family == "blades" and aim and c.cooldowns.gcd_remaining <= 0 and c.slate.runes.size() == 3:
+			c.try_use(c.slot_of(&"call_the_thunderhead"))
+		if heavy and family == "blades" and aim and c.cooldowns.gcd_remaining <= 0 and c.static_full():
+			c.try_use(c.slot_of(&"lightning_bolt"))
 		if family == "hammer" and aim and not target.is_soaked() and c.cooldowns.gcd_remaining <= 0 and kit.style.contact < 0:
 			c.try_use(c.slot_of(&"drench"))
 	elif not target and finish < 0:

@@ -52,7 +52,19 @@ void fragment() {
 	material_override = _look
 
 
+func _ready() -> void:
+	if _host.is_heavy():
+		add_to_group(&"heavy_anchors")
+
+
 func _process(_delta: float) -> void:
+	if _host.is_heavy():
+		# Suppress only the world rendering. Keep visibility and the focus anchor
+		# intact for encounters that move the plate, and fall back outside the HUD.
+		var layer := 0 if get_tree().has_group(&"heavy_bars") else 1
+		if layers != layer:
+			layers = layer
+			_host._name_label.layers = layer
 	visible = _host.shows_health()
 	var now := clampf(_host.health / maxf(_host.max_health, 1.0), 0.0, 1.0)
 	if visible and now != _shown:

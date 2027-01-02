@@ -17,7 +17,9 @@ func run() -> void:
 	p.camera_pitch = 0.06
 	boss.engage()
 	boss.health = boss.max_health * 0.68
+	boss.apply_soaked(5.0)
 	await get_tree().create_timer(0.8).timeout
+	ok = ok and hud.boss_marks.boss == boss and (Hud.AilmentBars.flags(boss) & Hud.AilmentBars.WATER) != 0
 	var strip := hud._boss_hp.get_global_rect()
 	var viewport := get_viewport().get_visible_rect().size
 	ok = ok and hud._boss_panel.visible and not boss.shows_health()
