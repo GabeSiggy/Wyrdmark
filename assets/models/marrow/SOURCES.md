@@ -6,6 +6,7 @@ Run from the repository root with Python 3.13, bpy 5.3, numpy, Pillow and OpenCV
 1. Run python tools/blender/marrow_clay.py ../clay
 2. Run python tools/blender/marrow_forge.py ../clay ../bake
 3. Run python tools/blender/marrow_maps.py ../bake assets/models/marrow
-4. Copy ../bake/marrow.glb to this folder and reimport in Godot 4.8.
+4. Run python tools/blender/marrow_budget.py ../bake/marrow.glb assets/models/marrow/marrow.glb /path/to/bpy/meshoptimizer.dll using the meshoptimizer library bundled with bpy 5.3. This pass reduces the index list after baking and locks open borders. Use the fresh bake as input every time.
+5. Reimport in Godot 4.8 and run the heroes-knight test for the complete outfit budget.
 
 The bake folder retains Relief.blend and six 4096 px source maps. The runtime uses 2048 px albedo, tangent normals, packed occlusion/roughness/metallic and a heat mask. Red controls heat, green selects the eye and blue marks loose leather. Rebuild from the scripts to recover the source files.
