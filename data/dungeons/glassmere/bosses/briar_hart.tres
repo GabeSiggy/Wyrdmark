@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/bosses/boss_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"briar_hart"
+display_name = "The Briar Hart"
+max_health = 130000.0
+body_color = Color(0.86, 0.83, 0.76, 1)
+body_height = 3.4
+body_radius = 1.1
+hidden_warnings = Array[StringName]([&"sweep", &"charge", &"kick", &"ambush"])
+values = {
+"ambush_cast": 1.5,
+"ambush_damage": 3200.0,
+"ambush_lock": 0.35,
+"ambush_speed": 30.0,
+"arena": 20.5,
+"charge_cast": 1.6,
+"charge_damage": 2800.0,
+"charge_gap": [9.0, 14.0],
+"charge_length": 30.0,
+"charge_lock": 0.45,
+"charge_push": 11.0,
+"charge_rest": 1.1,
+"charge_speed": 27.0,
+"charge_width": 3.2,
+"double_wait": 0.55,
+"feat_walls": 5,
+"fight_seconds": [7.0, 9.0],
+"first_charge": [4.0, 6.0],
+"first_roar": [6.0, 8.0],
+"kick_angle": 100.0,
+"kick_cast": 0.7,
+"kick_damage": 1800.0,
+"kick_patience": 3.0,
+"kick_push": 15.0,
+"kick_range": 6.0,
+"move_speed": 5.5,
+"phase_three": 0.3,
+"phase_two": 0.65,
+"reach": 4.0,
+"ring_at": 0.45,
+"ring_creep": 5.0,
+"ring_seconds": 6.0,
+"roar_cast": 3.0,
+"roar_damage": 4500.0,
+"roar_gap": [18.0, 24.0],
+"stalk_gap": [5.0, 7.5],
+"stalk_speed": 8.0,
+"stun_bonus": 0.3,
+"stun_seconds": 4.0,
+"sweep_angle": 120.0,
+"sweep_cast": 0.5,
+"sweep_damage": 420.0,
+"sweep_interval": 2.2,
+"sweep_range": 5.5,
+"thorn_damage": 900.0,
+"turn_degrees": 150.0,
+"wall_fire": 3.0,
+"wall_health": 4000.0,
+"wall_least": 4,
+"wall_length": 4.0,
+"wall_trails": 6
+}

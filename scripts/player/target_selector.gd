@@ -105,7 +105,7 @@ func _lower_body_contact(origin: Vector3, forward: Vector3) -> EnemyBase:
 			continue
 		if not enemy.can_tab_to() or not can_see(enemy) or not enemy.sees(player):
 			continue
-		var ray := PhysicsRayQueryParameters3D.create(origin, point, EnemyBase.LAYER_WORLD)
+		var ray := PhysicsRayQueryParameters3D.create(origin, point, EnemyBase.LAYER_WORLD, enemy.solid)
 		if player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
 			nearest = depth
 			candidate = enemy
@@ -122,7 +122,7 @@ func _clear_eye_ray(origin: Vector3, forward: Vector3, enemy: EnemyBase) -> bool
 	var offset := point - enemy.global_position
 	var side := Vector3(offset.x, 0, offset.z).limit_length(enemy.body_radius)
 	point = enemy.global_position + side + Vector3.UP * clampf(offset.y, 0.05, enemy.body_height)
-	var ray := PhysicsRayQueryParameters3D.create(origin, point, EnemyBase.LAYER_WORLD)
+	var ray := PhysicsRayQueryParameters3D.create(origin, point, EnemyBase.LAYER_WORLD, enemy.solid)
 	return player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 

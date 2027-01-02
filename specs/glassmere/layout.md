@@ -100,7 +100,7 @@ With Godot 4.8, from the project folder:
 
     godot --path . res://prototypes/glassmere/glassmere.tscn -- --autotest=glassmere
 
-Add `--at=hush` to start somewhere else. The names are the short ones in `tools/glassmere_map.py`, such as `hart`, `kiln`, `under` or `tree`. The six kinds of enemy fight and the animals live there (`living-forest.md`). The bosses still stand still in the bodies from ChatGPT's practice fights. At each of them a glowing hourglass stands in for the fight: use it and that boss counts as dead. After any three the queen looks at you. Then walk down a jetty to the lake and use the light beside her: that starts the flip trial.
+Add `--at=hush` to start somewhere else. The names are the short ones in `tools/glassmere_map.py`, such as `hart`, `kiln`, `under` or `tree`. The six kinds of enemy fight and the animals live there (`living-forest.md`). The Briar Hart in the Rut is a real fight (`briar-hart.md`): run `Fight the Briar Hart.cmd`, or start with `--at=hart`. The other bosses still stand still in the bodies from ChatGPT's practice fights. At each of them a glowing hourglass stands in for the fight: use it and that boss counts as dead. After any three the queen looks at you. Then walk down a jetty to the lake and use the light beside her: that starts the flip trial.
 
 | | |
 | --- | --- |

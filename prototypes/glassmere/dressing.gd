@@ -218,7 +218,6 @@ func _hart(s: Sculpt, p: Vector3) -> void:
 		var a := k * 2.4
 		var at := p + Vector3(cos(a), 0, sin(a)) * rng.randf_range(4, 15)
 		s.ball(Vector3(1.1, 0.06, 0.7), at, Color("2e2419"), 0.1, 1, Vector3(0, rad_to_deg(a), 0))
-	_boss(1, p, p + Vector3(8, 0, 14), 1.25)
 	Scenery.lamp(w, p + Vector3(0, 7, 4), AMBER, 3.0, 20.0, 0.0)
 
 

@@ -29,6 +29,8 @@ Five bosses and a secret one. The first four can be fought in any order. Everyth
 
 A white stag, 2.8 m at the shoulder, with a young tree growing from its broken antler. It was the queen's own, and its roar used to begin each autumn.
 
+**Status:** a rough, playable version for one player exists. What it does and where it differs from this page: [briar-hart.md](briar-hart.md).
+
 **Room:** the Rut, 44 m across, bare ground inside a ring of thorns.
 
 | Ability | When | What it does | How you beat it |

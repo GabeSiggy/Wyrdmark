@@ -60,6 +60,7 @@ var wildlife: GlassmereWildlife
 ## Players stand on this, so they stay upright when the forest turns over (LF30).
 var stage: Node3D
 var awakening: GlassmereAwakening
+var fights: GlassmereFights
 var flip: GlassmereFlip
 var drop_watch: SkyDrop
 ## The leaves that fall round the player.
@@ -703,6 +704,8 @@ func _bring_to_life() -> void:
 	add_child(drop_watch)
 	awakening = GlassmereAwakening.new(self)
 	add_child(awakening)
+	fights = GlassmereFights.new(self)
+	add_child(fights)
 
 
 ## The reflection on the lake bed gets up: from now on she is only in the sky.
@@ -730,11 +733,14 @@ func _add_player() -> void:
 	player.name = "Player"
 	stage.add_child(player)
 	player.rescue_below = -90.0
-	player.position = spot(start) + Vector3(3, 0.4, 3)
+	player.position = fights.door() if start == "hart" else spot(start) + Vector3(3, 0.4, 3)
+	if start == "hart":
+		player.camera_yaw = PI * 1.77
 	player.respawn_point = player.position
 	var hud := Hud.new()
 	add_child(hud)
 	hud.bind(player)
+	hud.run = fights
 	falling = Leaves.new()
 	falling.mode = 2
 	player.add_child(falling)
@@ -780,6 +786,7 @@ func _check() -> void:
 
 ## --shots=FILE: pictures of the living forest from a list of {name, at, look, wait, player} (--out is the
 ## folder). `player` puts a player there, so you see how enemies and animals take it.
+## `hart` is a moment of that fight (fights.gd).
 func _snap(file: String) -> void:
 	WalkMap.make(self)
 	_bring_to_life()
@@ -809,8 +816,13 @@ func _snap(file: String) -> void:
 		if shot.has("player"):
 			someone.position = Vector3(shot.player[0], ground_at(shot.player[0], shot.player[1]) + 0.1, shot.player[1])
 			someone.camera_yaw = atan2(-(look.x - at.x), -(look.z - at.z))
+		if shot.has("hart"):
+			fights.pose_for_picture(shot.hart)
+		# Nothing is drawn while it waits, which is much faster. Needs --fixed-fps 60.
+		RenderingServer.render_loop_enabled = false
 		for i in int(shot.get("wait", 10)):
 			await get_tree().physics_frame
+		RenderingServer.render_loop_enabled = true
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_jpg(_arg("out").path_join(shot.name + ".jpg"), 0.9)

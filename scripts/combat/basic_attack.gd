@@ -103,7 +103,7 @@ func _sweep(p: Player, profile: Dictionary) -> void:
 			var nearest := Geometry3D.get_closest_points_between_segments(origin,origin+dir*float(profile.reach),foot,foot+Vector3.UP*enemy.body_height)
 			if nearest[0].distance_to(nearest[1])>enemy.body_radius+(0.10 if motion.hammer else 0.12):
 				continue
-			var ray := PhysicsRayQueryParameters3D.create(origin,nearest[1],EnemyBase.LAYER_WORLD)
+			var ray := PhysicsRayQueryParameters3D.create(origin,nearest[1],EnemyBase.LAYER_WORLD,enemy.solid)
 			if not p.get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
 				continue
 			if _touched.is_empty():

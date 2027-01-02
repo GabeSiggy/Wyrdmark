@@ -21,6 +21,7 @@ HOLLOW=res://scenes/wispmire_hollow.tscn
 # name | scene | test and its settings
 TESTS="
 glassmere-life|res://prototypes/glassmere/glassmere.tscn|--autotest=glassmere --life
+briar-hart|res://tests/boss_room.tscn|--autotest=briar_hart --first-person --class=stormcaller
 glassmere-ways|res://prototypes/glassmere/glassmere.tscn|--autotest=glassmere --check
 street-watch|res://prototypes/street_watch/watch.tscn|--autotest=street_watch --first-person --class=barrow_knight
 watch-routes|res://prototypes/street_watch/watch.tscn|--autotest=watch_routes --start=shingle

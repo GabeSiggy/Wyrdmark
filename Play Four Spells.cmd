@@ -9,7 +9,9 @@ if not exist "%ENGINE%" (
  pause
  exit /b 1
 )
-if not exist ".godot\global_script_class_cache.cfg" (
+rem Also after an update: the project has to be read again when this script is new to it.
+findstr /c:"SaplingMeter" ".godot\global_script_class_cache.cfg" >nul 2>nul
+if errorlevel 1 (
  "%ENGINE%" --headless --path . --import
  if errorlevel 1 goto failed
 )

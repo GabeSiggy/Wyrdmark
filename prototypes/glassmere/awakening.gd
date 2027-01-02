@@ -106,11 +106,19 @@ func sink_thorns(seconds: float = 4.0) -> void:
 
 func _place_stand_ins() -> void:
 	for id in LakeDoor.BOSSES:
+		if id == &"hart":
+			# A real fight (fights.gd). Its Hour stays behind when it falls.
+			continue
 		var at: Vector3 = GlassmereDressing.CELLAR + Vector3(4, 0, 2) if id == &"widow" else w.people.free_spot(String(id), 0.6)
 		spots[id] = GlassmereSpot.make(w, at, "Take the Hour (stands in for the boss fight)", HourGold, func(_p: Player) -> void: boss_fell(id))
 	var hole: Vector3 = w.people.free_spot("burnt", 0.55)
 	GlassmereSpot.make(w, hole, "Go down into the cellar", Color("7fa0b8"), func(p: Player) -> void: _move(p, GlassmereDressing.CELLAR + Vector3(-4, 0.3, 6)))
 	GlassmereSpot.make(w, GlassmereDressing.CELLAR + Vector3(-7, 0, 8), "Climb back up", Color("7fa0b8"), func(p: Player) -> void: _move(p, hole + Vector3(1.5, 0.3, 0)))
+
+
+## What a boss leaves behind.
+func leave_hour(id: StringName, at: Vector3) -> void:
+	spots[id] = GlassmereSpot.make(w, at, "Take the Hour", HourGold, func(_p: Player) -> void: boss_fell(id))
 
 
 func _move(p: Player, to: Vector3) -> void:

@@ -26,6 +26,7 @@ func run() -> void:
 	await _picker()
 	await _animals()
 	await _drop()
+	await _hart()
 	await _lake()
 	await _flip()
 	print("living forest: %s" % ("ALL GOOD" if failed == 0 else "%d FAILED" % failed))
@@ -252,6 +253,43 @@ func _drop() -> void:
 	for e in w.find_children("*", "Enemy", false, false):
 		(e as EnemyBase).kill()
 	await _wait(0.5)
+
+
+## The first real boss fight (specs/glassmere/briar-hart.md BH13, BH14). Its moves are tested in
+## tests/autotest_briar_hart.gd. This checks that it fits in the forest.
+func _hart() -> void:
+	var f: GlassmereFights = w.fights
+	var middle: Vector3 = w.spot("hart")
+	_say(absf(f.hart.global_position.y - w.ground_at(middle.x, middle.z)) < 0.4 and f.active_boss() == null, "the Briar Hart grazes in the Rut")
+	_say(not w.awakening.spots.has(&"hart"), "no hourglass stands in for it any more")
+	you.global_position = middle + Vector3(-9, 0.5, 9)
+	you.velocity = Vector3.ZERO
+	await _wait(0.5)
+	_say(f.active_boss() == f.hart and f.hart._walls.size() == 24, "the fight starts when you come near")
+	var high := 0.0
+	for piece in f.hart._walls:
+		high = maxf(high, absf(piece.global_position.y - w.ground_at(piece.global_position.x, piece.global_position.z)))
+	var loose := 0
+	for piece in f.hart._walls:
+		loose += 1 if w.edge_at(piece.global_position.x, piece.global_position.z) > 3.0 else 0
+	_say(high < 0.1 and loose == 0, "its ring of thorns stands on the ground (%d pieces on a bank)" % loose)
+	f.hart._wind_up_charge()
+	await _wait(5.0)
+	var held := true
+	for b in f.hart.standing():
+		held = held and absf(b.global_position.y - w.ground_at(b.global_position.x, b.global_position.z)) < 0.3
+	_say(held and f.hart.trails() >= 1, "a wall grew on the forest floor")
+	# You fall, and get up outside.
+	Game.debug_god_mode = false
+	you.take_damage(you.max_health * 50.0, &"physical", "Test")
+	await _wait(4.0)
+	Game.debug_god_mode = true
+	_say(not you.is_dead and not f.hart.is_engaged and f.hart.standing().is_empty() and you.global_position.distance_to(middle) > 15.0, "after a death you stand outside, and it grazes again")
+	you.global_position = middle + Vector3(0, 0.5, 8)
+	await _wait(0.5)
+	f.hart.kill()
+	await _wait(0.5)
+	_say(w.awakening.spots.has(&"hart") and w.awakening.door.left() == 3, "when it falls it leaves its Hour, which counts once you take it")
 
 
 func _lake() -> void:
