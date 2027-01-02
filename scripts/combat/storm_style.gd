@@ -5,6 +5,10 @@ var expires := 0.0
 var contact := -1.0
 var swing := -1
 var started := -10.0
+var last_impact := -10.0
+var mended := 0.0
+var precise := 0
+var best_cleave := 0
 
 
 func reset() -> void:
@@ -12,6 +16,10 @@ func reset() -> void:
 	contact = -1.0
 	swing = -1
 	started = -10.0
+	last_impact = -10.0
+	mended = 0.0
+	precise = 0
+	best_cleave = 0
 
 
 func ready(kit, id: String) -> bool:
@@ -66,19 +74,26 @@ func tick(p: Player, c, kit, basic) -> void:
 	basic.beats += 1
 	basic.step = (basic.step + 1) % w.spark.size()
 	if id == "wand":
+		var ray := foe.center() - p.camera.global_position
+		if charges < w.limit - 1 and ray.length() >= w.focus_range and ray.cross(p.camera.global_basis.z).length() <= w.focus_radius:
+			charges += 1
+			precise += 1
+			Game.log_text("Codex precision  +2")
 		if p.eye_weapon and DisplayServer.get_name() != "headless":
 			p.eye_weapon.arcs.strike(foe.center(), false, true)
 	else:
 		expires = now + w.window
 		if charges == w.limit - 1:
 			c.cooldowns.clear(&"static_arc")
+			mended += p.receive_heal(p.max_health * w.mend)
+
 		c.impact(foe.center(), Fx.LIGHTNING_COLOR, 0.55)
 	charges = mini(w.limit, charges + 1)
 
 
 func _slam(p: Player, c, w: Dictionary, basic) -> void:
 	var origin := p.camera.global_position
-	var hit_any := false
+	var targets := 0
 	for foe in p.targeting.alive_enemies():
 		var offset := foe.center() - origin
 		if offset.length() > w.reach + foe.body_radius or rad_to_deg(offset.angle_to(-p.camera.global_basis.z)) > w.angle:
@@ -91,10 +106,20 @@ func _slam(p: Player, c, w: Dictionary, basic) -> void:
 		var wet := foe.is_soaked()
 		if wet:
 			c.interrupt_target(foe)
-		c.deal_damage(foe, w.spark[basic.step] * (w.wet if wet else 1.0), &"lightning", null, w.title, true)
-		c.impact(foe.center(), Fx.LIGHTNING_COLOR, 1.5)
+		var hit: HitInfo = c.deal_damage(foe, w.spark[basic.step] * (w.wet if wet else 1.0), &"lightning", null, w.title, true)
+		if hit == null or hit.amount <= 0:
+			continue
+		if foe is Enemy and not foe.is_dead and not foe.is_boss and not foe.is_heavy() and not foe.auras.has(&"cc_immune"):
+			foe.auras.apply(&"stunned", w.stagger)
+		c.impact(foe.center(), Fx.LIGHTNING_COLOR, 1.0)
 		Fx.lightning(p.get_parent(), foe.center() + Vector3.UP * 4, foe.center())
-		hit_any = true
-	if hit_any:
+		targets += 1
+	if targets > 0:
+		last_impact = Game.time
+		best_cleave = maxi(best_cleave, targets)
+		var feel := p.get_node_or_null("Feel") as Feel
+		if feel:
+			feel.thunderwake()
+
 		basic.beats += 1
 		basic.step = (basic.step + 1) % w.spark.size()

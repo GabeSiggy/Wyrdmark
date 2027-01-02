@@ -32,6 +32,11 @@ func add_shake(amount: float) -> void:
 func _on_dealt_damage(hit: HitInfo, target: EnemyBase) -> void:
 	if hit == null or target == null:
 		return
+	if hit.ability_name == "Thunderwake":
+		# Per-body recoil only. The attack emits one impact for the whole cone.
+		if target.model and not target.is_boss and not target.is_dead and not target.model is BarrowPropModel:
+			target.model.lean_from_hit(target.global_position-player.global_position, true, tuning.hit_pop * 1.6)
+		return
 	var big := hit.is_crit or not hit.is_small
 	Sfx.play(target.get_parent(), Sfx.hit_id(hit.school), target.center(), tuning.hit_volume_db)
 	if hit.is_crit:
@@ -68,6 +73,12 @@ func _process(delta: float) -> void:
 		return
 	if player.first_person:
 		shake = 0.0
+		if slam_time < 0.24 and tuning.shake_enabled:
+			var phase := slam_time / 0.24
+			cam.v_offset = -minf(0.085, tuning.max_shake) * cos(phase * TAU * 1.5) * (1.0-phase)
+			cam.h_offset = 0.0
+			slam_time += delta
+			return
 	if shake > 0.001:
 		cam.h_offset = randf_range(-shake, shake)
 		cam.v_offset = randf_range(-shake, shake)
@@ -76,3 +87,42 @@ func _process(delta: float) -> void:
 		shake = 0.0
 		cam.h_offset = 0.0
 		cam.v_offset = 0.0
+
+var slam_time := 1.0
+static var slam_sound: AudioStreamWAV
+
+
+func thunderwake() -> void:
+	slam_time = 0.0
+	if not tuning.sound_enabled or DisplayServer.get_name() == "headless":
+		return
+	if not slam_sound:
+		slam_sound = _forge_impact()
+	var voice := AudioStreamPlayer.new()
+	voice.stream = slam_sound
+	voice.volume_db = -3
+	add_child(voice)
+	voice.finished.connect(voice.queue_free)
+	voice.play()
+
+
+# Falling low drum, short crack and decaying metal partials. Independent of gameplay RNG.
+static func _forge_impact() -> AudioStreamWAV:
+	var sound := AudioStreamWAV.new()
+	sound.format = AudioStreamWAV.FORMAT_16_BITS
+	sound.mix_rate = 24000
+	var pcm := PackedByteArray()
+	pcm.resize(sound.mix_rate * 2)
+	var noise := RandomNumberGenerator.new()
+	noise.seed = 135
+	var rumble := 0.0
+	for i in sound.mix_rate:
+		var t := float(i) / sound.mix_rate
+		var grit := noise.randf_range(-1, 1)
+		rumble = lerpf(rumble, grit, 0.075)
+		var drum := sin(TAU * (48*t + 4.0*(1.0-exp(-32*t)))) * exp(-6*t)
+		var metal := (sin(TAU*386*t) + 0.55*sin(TAU*937*t)) * exp(-8*t)
+		var sample := drum*0.68 + metal*0.18 + grit*exp(-45*t)*0.68 + rumble*exp(-4*t)
+		pcm.encode_s16(i*2, int(30000 * tanh(sample) * minf(t*1500,1)))
+	sound.data = pcm
+	return sound

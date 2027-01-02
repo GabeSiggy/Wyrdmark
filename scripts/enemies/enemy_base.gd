@@ -136,14 +136,24 @@ func _build_name_label() -> void:
 	_name_label.pixel_size = 0.006
 	_name_label.position.y = maxf(body_height, model.top if model != null else 0.0) + 0.45
 	_name_label.modulate = Color(1.0, 0.95, 0.8)
+	_name_label.visible = wants_name()
 	add_child(_name_label)
 	add_child(preload("res://scripts/ui/overhead_effects.gd").new(_name_label))
 	add_child(EnemyHealthBar.new(self, _name_label.position.y))
 
 
-## HB1: a living enemy whose name shows has a health bar too.
+## Elite is the authored heavy role, including the Bell Warden and Drowned Brute.
+func is_heavy() -> bool:
+	return not is_boss and self is Enemy and (self as Enemy).data != null and (self as Enemy).data.role == &"elite"
+
+
+func wants_name() -> bool:
+	return not is_boss and (is_heavy() or not self is Enemy or self is Townsfolk or self is BogEnemy)
+
+
+
 func shows_health() -> bool:
-	return not is_dead and _name_label.visible
+	return not is_dead and _name_label.visible and (is_heavy() or self is TrainingDummy)
 
 
 func _ring(color: Color, radius: float) -> MeshInstance3D:
@@ -439,7 +449,7 @@ func rise_again() -> void:
 	process_mode = Node.PROCESS_MODE_INHERIT
 	collision_layer = LAYER_ENEMY
 	scale = Vector3.ONE
-	_name_label.visible = true
+	_name_label.visible = wants_name()
 	if model != null:
 		model.get_up()
 	reset_enemy()

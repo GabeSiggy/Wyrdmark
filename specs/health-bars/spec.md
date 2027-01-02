@@ -1,12 +1,12 @@
 # Spec: health bars
 
-Gabriel, 2026-12-27: "enemies need health bars above their head and my health needs to be centralized in the UI. It's too far too left and hard to track." Lines marked **[Guess]** were decided without Gabriel. Numbers live in `data/tuning/feel_tuning.tres`. Class identity rules touched: none.
+2027-01-01 • The owner superseded the original every-enemy rule to keep crowds readable.
 
 ## Requirements
 
-- **HB1 Every enemy has a health bar (Gabriel).** GIVEN a living enemy, boss or training dummy, THEN a health bar floats above its head, just under its name, and always faces you. WHEN it loses or gains health, THEN the bar follows at once. WHEN it dies, THEN the bar is gone.
-- **HB2 Readable at a distance.** GIVEN an enemy within `enemy_bar_range`, THEN its bar shows, also at full health. Beyond `enemy_bar_full_size_until` metres it stops looking smaller. Walls hide it. Bigger enemies have wider bars. **[Guess: 40 m, 12 m]**
-- **HB3 No bar where it would lie.** GIVEN calm townsfolk, THEN they have no bar, because they aren't enemies. GIVEN an enemy that wears a friend's face, THEN it has no bar until a hit makes the glamour flicker. **[Guess]**
+- **HB1 Threat visibility.** Ordinary enemies have no floating health or target health. Their cast warnings remain. Authored elite enemies keep a single overhead plate. An engaged boss gets one wide top strip, independent of the reticle, until defeat or reset. Training dummies retain their practice readouts.
+- **HB2 Readable at a distance.** GIVEN a heavy within `enemy_bar_range`, THEN its bar shows, also at full health. Beyond `enemy_bar_full_size_until` metres it stops looking smaller. Walls hide it. Bigger enemies have wider bars. **[Guess: 40 m, 12 m]**
+- **HB3 No bar where it would lie.** GIVEN calm townsfolk, THEN they have no bar, including after turning hostile. GIVEN an enemy that wears a friend's face, THEN it has no bar until a hit makes the glamour flicker. **[Guess]**
 - **HB4 Your health is in the middle (Gabriel).** THEN your health sits right above your ability buttons, in the middle of the screen, as wide as the bar of buttons, with your class resource under it. The cast bar and the Tally sit above them. The panel at the top left keeps your class name, your buffs and your party.
 - **HB5 Low health is red.** WHEN your health falls below `low_health_share`, THEN your bar turns from green to red. **[Guess: 35%]**
 - **HB6 The same for friends.** GIVEN online play, THEN friends see the same bars as the host.

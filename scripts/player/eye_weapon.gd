@@ -395,13 +395,14 @@ func _family_pose(field: float, delta: float) -> void:
 	var wave := sin(PI*t)
 	var bob := sin(Game.time*10.0)*0.014 if p.is_moving else sin(Game.time*2.0)*0.006
 	if family == "hammer":
-		var rise := smoothstep(0,0.33,age)
-		var hit := smoothstep(0.33,kit.weapon.windup,age)
-		var recover := smoothstep(kit.weapon.windup+0.09,kit.weapon.interval,age)
+		var rise := smoothstep(0,0.40,age)
+		var hit: float = pow(smoothstep(0.40,kit.weapon.windup,age), 1.35)
+		var recover := smoothstep(kit.weapon.windup+0.19,kit.weapon.interval,age)
 		var up := rise-hit
-		var down := hit-recover
-		grip.position = Vector3((0.23-0.16*down)*field,(-0.285+bob+0.27*up-0.07*down)*field,-0.54+0.13*up-0.23*down)
-		grip.rotation_degrees = Vector3(-42+47*up-61*down, -8, -21+13*up+32*down)
+		var recoil := clampf((Game.time-style.last_impact)/0.24, 0, 1)
+		var down := hit-recover-0.12*sin(PI*recoil)
+		grip.position = Vector3((0.23-0.16*down-0.075*up)*field,(-0.285+bob+0.27*up-0.07*down)*field,-0.54+0.13*up-0.23*down)
+		grip.rotation_degrees = Vector3(-42+47*up-61*down, -8, -21+24*up+32*down)
 		_two_hand_arm(arm,1.0,field)
 		_two_hand_arm(free_arm,-1.0,field)
 		storm_tool.transform = storm_bind*Transform3D(arm.basis.inverse(),Vector3.ZERO)
