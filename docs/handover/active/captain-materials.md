@@ -81,3 +81,7 @@ Godot 4.8. Eleven checks passed including the three heroes, tidebound, cosmetics
 ## Captain proportions
 
 [Original left, revised right](../../../specs/first-person-view/captain-proportions.jpg). Compared original, 15% and 24% larger heads at 8 m, 4.55 m and close up. Chose 20% with a 14 mm local lift and roughly 10% overall increase to the default hat. The head modifier is exclusive to the Captain. No camera or hitbox edits. Reviewed the scripted turn and attacks in body_armor.tscn with --officer --movie. Tidebound, eye-captain, gesture-captain, cosmetics and coop-tidebound passed. Alternate helmets still need visual review.
+
+## Captain shoulder articulation
+
+[Before left and after right](../../../specs/first-person-view/officer-shoulders.jpg). Both plate bones follow the upper arms after sword and offhand adjustments. Follow 62% of swing with a 0.97 radian cap, ignoring twist. Reviewed running, discharge, swings and recovery in the officer movie. Added a regression check for offhand lift with an unchanged sword pose. Tidebound, cosmetics, gesture-captain, eye-captain and coop-tidebound passed. No collision or attack changes.

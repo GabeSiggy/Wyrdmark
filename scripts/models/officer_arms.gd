@@ -86,7 +86,28 @@ func _process_modification_with_delta(delta: float) -> void:
 		var pivot := Vector3(-.139,.089,-.071)
 		var bend := Basis.from_euler(Vector3(lean.y,0,lean.x))
 		plume.transform = Transform3D(bend,pivot-bend*pivot)
-	if not pistol: return
+	if pistol:
+		_weapons(rig,delta)
+	# Read the final upper arms after both the imported swing and offhand reach.
+	_follow_plate(rig,"l")
+	_follow_plate(rig,"r")
+
+func _follow_plate(rig: Skeleton3D, side: String) -> void:
+	# Both bones start on the shoulder and have the chest as parent.
+	# Follow elevation, not twist around the humerus or the wrist.
+	var arm := rig.find_bone("upper_"+side)
+	var plate := rig.find_bone("pauldron_"+side)
+	var rest := rig.get_bone_rest(arm).basis.y.normalized()
+	var direction := rig.get_bone_pose(arm).basis.y.normalized()
+	var swing := Quaternion(rest,direction)
+	var angle := swing.get_angle()
+	var travel := minf(angle*.62,.97)
+	var tilt := Quaternion.IDENTITY.slerp(swing,travel/maxf(angle,.001))
+	var socket := rig.get_bone_rest(plate)
+	rig.set_bone_pose_rotation(plate,tilt*socket.basis.get_rotation_quaternion())
+	rig.set_bone_pose_position(plate,rig.get_bone_pose(arm).origin+Vector3.UP*(.044*travel))
+
+func _weapons(rig: Skeleton3D, delta: float) -> void:
 	var hip := rig.get_bone_global_pose(rig.find_bone("hips"))*rig.get_bone_global_rest(rig.find_bone("hips")).affine_inverse()
 	var sword := rig.get_bone_global_pose(rig.find_bone("weapon"))
 	# Slip free of the belt on arrival, then follow every imported swing.
