@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="ClassData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="ClassData" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/combat/class_data.gd" id="1_class"]
 [ext_resource type="Script" path="res://scripts/combat/stormcaller_combat.gd" id="2_combat"]
+[ext_resource type="Resource" path="res://data/stage/stormcaller.tres" id="9_stage"]
 
 [resource]
 script = ExtResource("1_class")
@@ -9,6 +10,7 @@ id = &"stormcaller"
 title = "Stormcaller"
 code = "SC"
 combat_script = ExtResource("2_combat")
+stage = ExtResource("9_stage")
 role = 2
 ability_dir = "stormcaller"
 pool = Array[String](["drench", "lightning_bolt", "static_arc", "tidal_surge", "call_the_thunderhead", "maelstrom", "thunderclap", "riptide", "tide_barrier", "rain_ward", "downpour", "static", "gale_runner", "thunder_fist", "breaker", "squall_step", "stormcharged_skin", "conductor", "tidecaller", "stormborn", "squall_hex", "ball_lightning", "brine_lance", "undertow", "waterspout", "fog_bank", "thunderbird_form", "hammerfall", "skyspear", "storm_mantle", "hanging_storm"])

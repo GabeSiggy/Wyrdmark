@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="ClassData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="ClassData" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/combat/class_data.gd" id="1_class"]
 [ext_resource type="Script" path="res://scripts/combat/wreck_captain_combat.gd" id="2_combat"]
+[ext_resource type="Resource" path="res://data/stage/wreck_captain.tres" id="9_stage"]
 
 [resource]
 script = ExtResource("1_class")
@@ -9,6 +10,7 @@ id = &"wreck_captain"
 title = "Wreck Captain"
 code = "WC"
 combat_script = ExtResource("2_combat")
+stage = ExtResource("9_stage")
 role = 0
 ability_dir = "wreck_captain"
 body_color = Color(0.12, 0.21, 0.24, 1)

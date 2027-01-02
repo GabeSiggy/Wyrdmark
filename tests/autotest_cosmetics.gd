@@ -70,7 +70,8 @@ func run() -> void:
 	cc.set_choice("hair_style", 1)
 	cc.set_choice("beard", 2)
 	cc.begin()
-	await wait(1.5)
+	# Through the gate and into the light first (title-screen spec T7).
+	await wait(CharacterStage.ENTER_SECONDS + 2.0)
 	var p := get_tree().get_first_node_in_group(&"player") as Player
 	expect(p != null and Game.player_class == &"barrow_knight", "K5 Begin enters the world as the chosen class")
 	if p == null:

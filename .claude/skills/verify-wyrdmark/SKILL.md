@@ -33,7 +33,7 @@ Check test names against the current branch's `tests/check.sh`. Some runners sil
 | Bosses, enemies, the dungeon | `dungeon dungeon-knight dungeon-seer unwriting fixes marks models` |
 | Threat, party buffs, bots | `group-knight group-seer` |
 | Hub, shops, weekly goals | `hub weekly` |
-| Character select, or what gets saved | `unit characters cosmetics` |
+| Title or character select, or what gets saved | `unit title characters cosmetics` |
 | Loadouts, runes, recipes | `builds` |
 | Gear stats, enchants, vows | `unit gear-stormcaller gear-knight gear-seer hub weekly` |
 | Cairnmoor | `moor` |

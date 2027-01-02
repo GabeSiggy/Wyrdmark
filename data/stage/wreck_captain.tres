@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="StageMood" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/scenery/stage_mood.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+price = "Gave up the shore to keep their crew."
+mark = 9
+accent = Color(0.2, 0.9, 0.88, 1)
+aurora_low = Color(0.05, 0.75, 0.8, 1)
+aurora_high = Color(0.1, 0.3, 0.85, 1)
+aurora = 0.7
+moon = Color(0.84, 0.98, 1, 1)
+air = 4
+arrive_action = &"guard"
+enter_action = &"slam"

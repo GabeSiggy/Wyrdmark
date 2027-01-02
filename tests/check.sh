@@ -192,6 +192,7 @@ moor|res://scenes/cairnmoor.tscn|--autotest=moor
 scenery-moor|res://scenes/cairnmoor.tscn|--autotest=scenery
 cosmetics|res://scenes/character_creation.tscn|--autotest=cosmetics
 characters|res://scenes/character_select.tscn|--autotest=characters
+title|res://scenes/character_select.tscn|--autotest=title
 "
 
 # Words in the log that fail a test. The last one means copies of a mesh lost their places.
