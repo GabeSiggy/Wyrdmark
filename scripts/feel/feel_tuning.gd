@@ -52,3 +52,9 @@ extends Resource
 ## How much to shake for a hit that took `fraction` of your max health.
 func hurt_shake(fraction: float) -> float:
 	return minf(fraction * 10.0 * hurt_shake_per_10_percent, max_shake)
+
+@export_group("Stormhammer")
+@export var slam_reaction: float = 1.6
+@export var slam_seconds: float = 0.24
+@export var slam_shake: float = 0.085
+@export var slam_volume_db: float = -3.0

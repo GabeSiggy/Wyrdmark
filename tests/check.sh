@@ -23,6 +23,7 @@ TESTS="
 street-watch|res://prototypes/street_watch/watch.tscn|--autotest=street_watch --first-person --class=barrow_knight
 storm-tempo|res://prototypes/street_watch/watch.tscn|--autotest=storm_tempo --first-person --armory --cast-gestures --class=stormcaller --street-trial --storm-tempo
 gear-keys|res://prototypes/street_watch/watch.tscn|--autotest=gear_keys --first-person --armory --cast-gestures --class=stormcaller --street-trial --storm-tempo --storm-gear --explore-watch
+gear-crowd|res://prototypes/street_watch/watch.tscn|--autotest=gear_keys --first-person --armory --cast-gestures --class=stormcaller --street-trial --storm-tempo --storm-gear --explore-watch --storm-crowd
 watch-routes|res://prototypes/street_watch/watch.tscn|--autotest=watch_routes --start=shingle
 watch-sound|res://prototypes/street_watch/watch.tscn|--autotest=watch_sound --first-person --class=barrow_knight --knight-contact
 forge-court|res://tools/creative/workshop.tscn|--autotest=workshop --forge=glassmere --verify-court

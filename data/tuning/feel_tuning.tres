@@ -20,3 +20,7 @@ weapon_hit_volume_db = -14.0
 hurt_volume_db = -4.0
 boss_volume_db = 0.0
 hurt_sound_min_fraction = 0.03
+slam_reaction = 1.6
+slam_seconds = 0.24
+slam_shake = 0.085
+slam_volume_db = -3.0

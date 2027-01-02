@@ -12,6 +12,12 @@ func press(key: Key) -> void:
 
 func begin() -> void:
 	await super.begin()
+	var crowd := "--storm-crowd" in OS.get_cmdline_user_args()
+	var found := false
+	for group: Pack in get_tree().get_nodes_in_group("packs"):
+		if group.pack_name == "The Streets 8":
+			found = group.members().size() == (10 if crowd else 2)
+	check(found, "Launcher encounter size")
 	var hero := Net.local_player()
 	var caster := hero.combat as StormcallerCombat
 	var kit := caster.kit

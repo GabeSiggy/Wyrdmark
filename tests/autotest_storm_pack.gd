@@ -1,11 +1,15 @@
 extends "res://tests/autotest_storm_weapons.gd"
 
+var landings := 0
+
+
 func begin() -> void:
 	await super.begin()
 	if pair.members().size() != 10:
 		printerr("FAIL expected ten enemies")
 		get_tree().quit(1)
 		return
+	(p.combat as StormcallerCombat).slam_landed.connect(func() -> void: landings += 1)
 	p.combat.dealt_damage.connect(func(hit: HitInfo, foe: EnemyBase) -> void:
 		print("CONTACT ",snappedf(Game.time-start,0.01)," ",foe.get_instance_id()," ",foe in pair.members()," ",foe.health," ",hit.ability_name))
 	for mob in pair.members():
@@ -71,7 +75,7 @@ func _process(delta: float) -> void:
 	if (finish >= 0 and t > finish+1.1) or t>45 or p.is_dead:
 		var passed := opening >= 0 and finish >= 0 and p.basic.beats > 0 and (family=="hammer" or spent>0)
 		match family:
-			"hammer": passed = passed and kit.style.best_cleave >= 2
+			"hammer": passed = passed and kit.style.best_cleave >= 2 and landings == p.basic.beats and landings > 0
 			"wand": passed = passed and kit.style.precise > 0
 			"blades": passed = passed and kit.style.mended > 0
 		print("PASS " if passed else "FAIL ",family)

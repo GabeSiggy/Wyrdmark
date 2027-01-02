@@ -22,6 +22,8 @@ func _ready() -> void:
 	player.combat.dealt_damage.connect(_on_dealt_damage)
 	player.combat.ability_used.connect(_on_ability_used)
 	player.damaged.connect(_on_damaged)
+	if player.combat is StormcallerCombat:
+		player.combat.slam_landed.connect(thunderwake)
 
 
 func add_shake(amount: float) -> void:
@@ -32,10 +34,11 @@ func add_shake(amount: float) -> void:
 func _on_dealt_damage(hit: HitInfo, target: EnemyBase) -> void:
 	if hit == null or target == null:
 		return
-	if hit.ability_name == "Thunderwake":
+	var caster := player.combat as StormcallerCombat
+	if caster and caster.kit and caster.kit.weapon_id == "hammer" and hit.ability_name == caster.kit.weapon.title:
 		# Per-body recoil only. The attack emits one impact for the whole cone.
 		if target.model and not target.is_boss and not target.is_dead and not target.model is BarrowPropModel:
-			target.model.lean_from_hit(target.global_position-player.global_position, true, tuning.hit_pop * 1.6)
+			target.model.lean_from_hit(target.global_position-player.global_position, true, tuning.hit_pop * tuning.slam_reaction)
 		return
 	var big := hit.is_crit or not hit.is_small
 	Sfx.play(target.get_parent(), Sfx.hit_id(hit.school), target.center(), tuning.hit_volume_db)
@@ -73,9 +76,9 @@ func _process(delta: float) -> void:
 		return
 	if player.first_person:
 		shake = 0.0
-		if slam_time < 0.24 and tuning.shake_enabled:
-			var phase := slam_time / 0.24
-			cam.v_offset = -minf(0.085, tuning.max_shake) * cos(phase * TAU * 1.5) * (1.0-phase)
+		if slam_time < tuning.slam_seconds and tuning.shake_enabled:
+			var phase := slam_time / tuning.slam_seconds
+			cam.v_offset = -minf(tuning.slam_shake, tuning.max_shake) * cos(phase * TAU * 1.5) * (1.0-phase)
 			cam.h_offset = 0.0
 			slam_time += delta
 			return
@@ -100,7 +103,7 @@ func thunderwake() -> void:
 		slam_sound = _forge_impact()
 	var voice := AudioStreamPlayer.new()
 	voice.stream = slam_sound
-	voice.volume_db = -3
+	voice.volume_db = tuning.slam_volume_db
 	add_child(voice)
 	voice.finished.connect(voice.queue_free)
 	voice.play()

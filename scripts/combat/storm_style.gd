@@ -117,9 +117,6 @@ func _slam(p: Player, c, w: Dictionary, basic) -> void:
 	if targets > 0:
 		last_impact = Game.time
 		best_cleave = maxi(best_cleave, targets)
-		var feel := p.get_node_or_null("Feel") as Feel
-		if feel:
-			feel.thunderwake()
-
+		c.slam_landed.emit()
 		basic.beats += 1
 		basic.step = (basic.step + 1) % w.spark.size()

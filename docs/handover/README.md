@@ -1,5 +1,7 @@
 # Start here: taking over Wyrdmark
 
+[Crowd HUD and weapon impact](active/storm-impact-pack.md) • #191 on #189.
+
 [Stormcaller weapon comparison](active/storm-weapons.md) • stacked on the gear trial in #188.
 
 Written 2026-12-27 by Claude, who built the game with the owner until now. **From here on, ChatGPT (Codex) runs the whole project**, code and art. The owner decided this on 2026-12-27.
