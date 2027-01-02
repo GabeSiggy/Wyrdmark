@@ -4,6 +4,8 @@ Step 3 of the weapon audit. Original procedural designs in tools/blender/sword_s
 
 ## Ember Sentence
 
+The owner approved this silhouette for the first material pass.
+
 ![Ember profile](ember_sentence.jpg)
 ![Guard detail](ember_sentence-joint.jpg)
 ![Player view](ember_sentence-eye.jpg)
@@ -11,7 +13,7 @@ Step 3 of the weapon audit. Original procedural designs in tools/blender/sword_s
 
 ## Sunshard
 
-The owner approved the balanced profile. Both flares now reach 31 cm from center. The lower jaw tusks echo the crown. Keep this silhouette through the material pass.
+The owner approved the balanced profile. Both flares now reach 31 cm from center. The lower jaw tusks echo the crown. The game export turns the model 180 degrees around the grip so the eye sockets sit to the right of the blade in first person. The studio profile keeps the dragon upright.
 
 ![Sunshard profile](sunshard.jpg)
 ![Dragon](sunshard-joint.jpg)

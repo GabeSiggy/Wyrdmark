@@ -208,9 +208,11 @@ def study(name,build):
     b.ops.object.join()
     o=b.context.object
     b.ops.object.transform_apply(location=True,rotation=True,scale=True)
+    # Half-turn about the grip puts the dragon eye on the right in the Knight view.
+    roll = -1 if name == 'sunshard' else 1
     for v in o.data.vertices:
         x,y,z=v.co
-        v.co=V((-z,y,x))*.01
+        v.co=V((-z*roll,y*roll,x))*.01
     sc.unit_settings.scale_length=1
     b.ops.export_scene.gltf(filepath=str(out/(name+'.glb')),use_selection=True,export_materials='NONE')
 
