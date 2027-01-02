@@ -5,7 +5,7 @@
 
 ## What the player gets
 
-You hold left click to fight with your weapon. Four spells sit on 1 to 4. Shift moves you. That is the whole bar, so you look at the enemy and not at twelve buttons.
+You hold left click to fight with your weapon. Right click is a hard hit that stops a cast. Four spells sit on 1 to 4. Shift moves you. That is the whole bar, so you look at the enemy and not at twelve buttons.
 
 ## Try it
 
@@ -18,22 +18,48 @@ It is for playing alone. It is never saved: a restart is always the normal game,
 
 - **FS1 A trial.** GIVEN the trial is off, THEN nothing in the game is different. GIVEN you use the stone, THEN the yard reloads with the other bar.
 - **FS2 The bar.** GIVEN the trial is on, THEN there are four spells on 1 to 4 and one movement ability on Shift. **[Owner]** Movement abilities only fit on Shift, and nothing else fits there. The two passives stay. One Ultimate at most. **[Guess]**
-- **FS3 Any four.** No kind of spell is required. The ability screen still warns when a build can't stop a cast or has no guard. **[Guess]**
+- **FS3 Any four.** No kind of spell is required. The ability screen still warns when a build has no guard. **[Guess]**
 - **FS4 The weapon builds.** Today two or three buttons exist only to build power for a fourth. WHEN the third hit of the weapon's string lands, THEN the weapon builds instead **[Guess]**:
-  - Stormcaller, Barrow Knight, Ogham Seer: it swears the vow your last spell swore. So one kind of spell leads to a Triad, and mixing them to a Weave.
+  - Stormcaller: it puts 1 charge on the enemy, of the kind your last spell made (FS7).
+  - Barrow Knight, Ogham Seer: it swears the vow your last spell swore. So one kind of spell leads to a Triad, and mixing them to a Weave.
   - Wreck Captain: loads 1 Shot, and calls a sailor if you have none.
   - Grief Binder: curses the enemy, or adds 1 Grief to the curse.
   - Spells that build still do. This replaces AX4's "basics never carve" in the trial only.
 - **FS5 Fewer buttons, bigger buttons.** Cooldowns are 40% shorter. The Knight's spells hit 70% harder and the Seer's 30% harder. Numbers: `data/tuning/four_spells.tres`. **[Guess]**
-- **FS6 First builds.** Each class starts with something for damage, something for a pack or for staying alive, something to spend on, and a way to stop a cast. **[Guess]**
+- **FS6 First builds.** Each class starts with something for damage, something for a pack or for staying alive, and something to spend on. The Stormcaller has two spenders, because charges are theirs to try. The others still carry a spell that stops a cast; with FS13 you can swap it out. **[Guess]**
 
 | Class | 1 | 2 | 3 | 4 | Shift |
 | --- | --- | --- | --- | --- | --- |
-| Stormcaller | Lightning Bolt | Tidal Surge | Call the Thunderhead | Thunderclap | Riptide |
+| Stormcaller | Lightning Bolt | Tidal Surge | Call the Thunderhead | Skyspear | Riptide |
 | Barrow Knight | Leeching Strike | Rot Field | Barrow Verdict | Hollow Bash | Deathless Charge |
 | Ogham Seer | Seed Pebble | Dust Scatter | Raise Ogham Stone | Stone's Silence | Willow Step |
 | Wreck Captain | Powder Run | Black Broadside | Batten Down | Chain Shot | Slip the Line |
 | Grief Binder | Black Needle | Kindly Hex | Toll the Bell | Hush | Widow's Step |
+
+### The Stormcaller's charges
+
+These replace the three vow slots, in the trial only. The wishes are the owner's, from `specs/class-mechanics/spec.md`. The numbers are ours **[Guess]** and live in `data/tuning/storm_charges.tres`.
+
+- **FS7 Two kinds, six in total.** **[Owner]** Water spells put water charges on an enemy, lightning spells put lightning charges, and 6 together is the most. You see them circle above the enemy (drops and stars) and above your bar. An enemy with water on it is Soaked. Building on a full enemy fills Static, also on a single boss. They fade after 15 seconds. **[Guess]**
+- **FS8 Spend when you like.** **[Owner]** No minimum: each charge of a spender's own kind adds the same damage, and none at all still hits like a normal spell. Six do something extra:
+
+| Spender | Its own kind | With six |
+| --- | --- | --- |
+| Call the Thunderhead | lightning | strikes everyone within 8 m |
+| Skyspear | what there is most of | lightning: it flies back. Water: it carries small enemies along |
+| Hammerfall | what there is most of | stuns small enemies |
+| Storm Mantle | both | nothing can knock you back |
+
+- **FS9 The other kind makes you faster.** **[Owner]** Each water charge in a lightning spender gives move speed. Each lightning charge in a water spender gives casting speed. 5% each, for 6 seconds. **[Guess]**
+- **FS10 After a kill.** **[Owner]** Up to 3 charges come back and circle you. Each next spell puts one of them on what it hits.
+- **FS11 Spreading moves half.** **[Owner]** Hammerfall up close, Hanging Storm from far away. Hanging Storm no longer spends.
+- **FS12 Storm Mantle.** **[Owner]** It takes up to 6 charges from enemies within 15 m. Water makes the shield bigger. Each lightning answers one hit on you with lightning on everyone near.
+
+What the other spells add follows `specs/class-mechanics/ability-ideas.md`. Not done from that page: Undertow pulling harder and Squall Hex slowing more with more water, and a new water spender (Skyspear does that job for now). Friends can't see your charges yet, because the trial is for one player.
+
+### Stopping a cast
+
+- **FS13 The hard hit.** GIVEN the trial is on and you are aiming, WHEN you right click an enemy within reach of your weapon, THEN it stops their cast. Every class has it. It comes back after 9 seconds, works while you cast, and costs nothing when you miss. The small button to the right of your spells lights up when it would stop something. With the cursor free (V), right click still turns the camera. Numbers: `data/tuning/hard_hit.tres`. This is our pick for question 1. **[Guess]**
 
 ## First measurements
 
@@ -41,7 +67,7 @@ One run each, a simple bot, 40 seconds on a dummy that doesn't hit back, no crit
 
 | Damage a second | Twelve keys | Four spells |
 | --- | --- | --- |
-| Stormcaller | 441 (the bot repeats Drench, a person does better) | 712 |
+| Stormcaller | 441 (the bot repeats Drench, a person does better) | 838 with charges, spending at 6 (712 with the Tally) |
 | Barrow Knight | 921 | 754 |
 | Ogham Seer | 915 | 883 |
 | Wreck Captain | 774 | 840 |
@@ -51,24 +77,25 @@ Repeat it with `--autotest=four_spells --compare --class=stormcaller`, with and 
 
 ## Questions for the owner
 
-1. **Stopping a cast.** It takes one of your four spells now. Should it, or should every class get it for free? (Our pick: a hard weapon hit, on right click, stops a cast.)
+1. **Stopping a cast.** It takes one of your four spells now. Should it, or should every class get it for free? (Our pick is in the trial now: the hard hit on right click, FS13. To feel the other way, don't right click and put Thunderclap on a key.)
 2. **The Ultimate.** Is it one of the four, as in SMITE, or extra? (Our pick: one of the four.)
 3. **Your weapon and your spells.** The Stormcaller's weapons already change how you fight (`specs/gearing/storm-weapons.md` in #189). Should the weapon choose one of the four spells? (Our pick: the weapon changes left click only, and you choose all four.)
-4. **The Tally.** You wanted the three vow slots gone from every class (`specs/class-mechanics/spec.md`). With four spells that gets easier. Do it in the same step? (Our pick: yes, one class at a time, Stormcaller first.)
+4. **The Tally.** You wanted the three vow slots gone from every class (`specs/class-mechanics/spec.md`). With four spells that gets easier. Do it in the same step? (Our pick: yes, one class at a time. The Stormcaller in the trial shows it, FS7 to FS12.)
 
 ## The way from twelve to four
 
 - [x] FT1 A trial behind a switch, all five classes (FS1 to FS6).
 - [ ] FT2 The owner plays it and answers the questions.
-- [ ] FT3 One class for real, Stormcaller first: water and lightning charges instead of the Tally, and about ten spells worth choosing from. Merge the rest into those or make them passives. Never remove an entry from `pool` in `data/classes/`: saved builds and build codes count places in it.
+- [x] FT3a The Stormcaller's water and lightning charges, in the trial (FS7 to FS12), and the hard hit for every class (FS13).
+- [ ] FT3b The Stormcaller for real, after the owner has played it: about ten spells worth choosing from. Merge the rest into those or make them passives. Never remove an entry from `pool` in `data/classes/`: saved builds and build codes count places in it.
 - [ ] FT4 The other four classes, one pull request each.
 - [ ] FT5 Look again at enemies and bosses: how many casts must be stopped, how hard hits are without a guard.
 - [ ] FT6 Switch over: saves, build codes (a new version letter), the tutorial, party bots, controller, online play. Then remove the twelve-key bar.
 
 ## Not in the trial
 
-Online play, the tutorial (it teaches twelve keys, so it is hidden), and party bots. Ability texts that mention seconds still show the old number; the line above them shows the right one. With the trial Knight of the Balance Stone it hasn't been tested.
+Controllers (the hard hit has no button there yet), online play, the tutorial (it teaches twelve keys, so it is hidden), and party bots. Ability texts that mention seconds still show the old number; the line above them shows the right one. With the trial Knight of the Balance Stone it hasn't been tested.
 
 ## Where it is
 
-Rules: `scripts/combat/four_spells.gd`. Weapon: `weapon_string_done()` in `class_combat.gd`, `wreck_captain_combat.gd` and `grief_binder_combat.gd`. Stone: `scripts/levels/four_spells_stone.gd`. Tests: `four-storm`, `four-knight`, `four-seer`, `four-captain`, `four-binder` in `tests/check.sh`, and FS checks in `tests/unit_tests.gd`.
+Rules: `scripts/combat/four_spells.gd`. Charges: `storm_charges.gd` (counting) and `storm_charges_combat.gd` (spells) next to it, `charge_ring.gd` and `scripts/ui/charge_meter.gd` (what you see). Hard hit: `hard_hit()` in `basic_attack.gd`. Weapon: `weapon_string_done()` in `class_combat.gd`, `wreck_captain_combat.gd` and `grief_binder_combat.gd`. Stone: `scripts/levels/four_spells_stone.gd`. Tests: `four-storm`, `four-knight`, `four-seer`, `four-captain`, `four-binder` in `tests/check.sh`, and FS checks in `tests/unit_tests.gd`.

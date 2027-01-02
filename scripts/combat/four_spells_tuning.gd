@@ -11,3 +11,9 @@ extends Resource
 @export var captain_shot: float = 1.0
 ## Class id -> ability files: spells 1 to 4, movement, passive, passive.
 @export var starters: Dictionary[StringName, PackedStringArray] = {}
+## Class id -> its combat script in the trial, when it has its own.
+@export var scripts: Dictionary[StringName, Script] = {}
+## The hard weapon hit on right click that stops a cast. Every class has it (FS13).
+@export var hard_hit: AbilityData
+## It reaches this much further than the weapon.
+@export var hard_hit_reach: float = 1.0

@@ -167,7 +167,8 @@ func why_invalid(kinds: Dictionary) -> String:
 func warnings(kinds: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	for k in ADVISED_KINDS:
-		if not has_kind(k, kinds):
+		# The hard hit stops casts in the four-spell trial (FS13).
+		if not has_kind(k, kinds) and not (FourSpells.on and k == &"interrupt"):
 			out.append("No %s ability" % k)
 	return out
 

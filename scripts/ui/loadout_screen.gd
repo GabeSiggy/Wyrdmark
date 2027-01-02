@@ -327,7 +327,7 @@ func _mark(b: Button, on: bool) -> void:
 func _refresh_checks(kinds: Dictionary) -> void:
 	GameWindow.clear(_checks)
 	for k: StringName in [&"builder", &"spender", &"ultimate", &"interrupt", &"movement", &"guard"]:
-		if FourSpells.on and k == &"builder":
+		if FourSpells.on and k in [&"builder", &"interrupt"]:
 			continue
 		var n := working.slots.filter(func(f: String) -> bool: return kinds.get(f, &"") == k).size()
 		var text := "%s: %d" % [String(k).capitalize(), n]
@@ -387,7 +387,10 @@ func _build_cards(kinds: Dictionary, passive: bool) -> void:
 		plate.add_child(section)
 		var head := HBoxContainer.new()
 		head.add_child(GameWindow.label(KIND_NOTES[k][0], 15, GOLD))
-		head.add_child(GameWindow.label(KIND_NOTES[k][1], 13, GREY))
+		var note: String = KIND_NOTES[k][1]
+		if combat.built_word() != "vow":
+			note = note.replace("vow", combat.built_word()).replace("swear", "add")
+		head.add_child(GameWindow.label(note, 13, GREY))
 		section.add_child(head)
 		var cards := HBoxContainer.new()
 		cards.add_theme_constant_override("separation", 1)
@@ -453,7 +456,7 @@ func _show_detail(a: AbilityData, card_file: String = "") -> void:
 		bits.append("[color=#9fb6d8]%s[/color]" % "   ".join(costs))
 	bits.append(described(combat, a))
 	if a.carves_rune != &"":
-		bits.append("[color=#9ab]Vow:[/color] [color=#%s]%s[/color]" % [combat.rune_color(a.carves_rune).lightened(0.25).to_html(false), combat.rune_display_name(a.carves_rune)])
+		bits.append("[color=#9ab]%s:[/color] [color=#%s]%s[/color]" % [combat.built_word().capitalize(), combat.rune_color(a.carves_rune).lightened(0.25).to_html(false), combat.rune_display_name(a.carves_rune)])
 	var text := "\n".join(bits) + LoadoutScreen.pairs_line(combat, a, true)
 	if card_file != "" and _blocked == "":
 		text += "\n[color=#ffd770]%s[/color]" % _click_hint(card_file)

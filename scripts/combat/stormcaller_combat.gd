@@ -4,6 +4,9 @@ extends ClassCombat
 ## Shared rules (GCD, casting, queue, Slate, meter) live in ClassCombat.
 ## Numbers come from res://data/abilities/stormcaller/*.tres and res://data/tuning/combat_tuning.tres.
 
+## How close to Riptide's trail an enemy gets wet.
+const RIPTIDE_REACH := 3.0
+
 var mana: float = 200.0
 var meter_chain_hits: int = 0
 var meter_best_chain: int = 0
@@ -440,7 +443,7 @@ func _riptide(a: AbilityData) -> void:
 	# The water trail Soaks enemies it touches.
 	for e in player.targeting.alive_enemies():
 		var p := Geometry3D.get_closest_point_to_segment(e.global_position, start, end)
-		if p.distance_to(e.global_position) < 3.0:
+		if p.distance_to(e.global_position) < RIPTIDE_REACH:
 			e.apply_soaked(tuning.soaked_duration)
 	# Live wire: remember the trail so a Static Arc can electrify it.
 	riptide_trail = {"start": start, "end": end, "time": now()}

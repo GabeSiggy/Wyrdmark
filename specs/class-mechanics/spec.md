@@ -1,6 +1,6 @@
 # One mechanic per class (Stormcaller and Seer)
 
-**Status: direction, not a finished spec. Nothing here is built.** The owner reviewed the first draft on 2026-12-27 and asked for the changes below. Do not write game code for it until the owner agrees with a second draft.
+**Status: direction, not a finished spec.** Since 2027-01-02 the Stormcaller part can be played in the four-spell trial (`specs/four-spells/spec.md`, FS7 to FS12). The Seer part is not built. The owner reviewed the first draft on 2026-12-27 and asked for the changes below. Do not write game code for it until the owner agrees with a second draft.
 
 - First draft the owner commented on: [first-draft.md](first-draft.md). Where it disagrees with this page, this page wins.
 - Ideas for every ability in both pools, waiting for the owner's comments: [ability-ideas.md](ability-ideas.md).

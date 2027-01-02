@@ -1,6 +1,8 @@
-[gd_resource type="Resource" script_class="FourSpellsTuning" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="FourSpellsTuning" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/combat/four_spells_tuning.gd" id="1_four"]
+[ext_resource type="Script" path="res://scripts/combat/storm_charges_combat.gd" id="2_storm"]
+[ext_resource type="Resource" path="res://data/tuning/hard_hit.tres" id="3_hard"]
 
 [resource]
 script = ExtResource("1_four")
@@ -14,6 +16,11 @@ starters = Dictionary[StringName, PackedStringArray]({
 &"barrow_knight": PackedStringArray("leeching_strike", "rot_field", "barrow_verdict", "hollow_bash", "deathless_charge", "bone_armor", "chill_of_the_mound"),
 &"grief_binder": PackedStringArray("black_needle", "kindly_hex", "toll_the_bell", "hush", "widows_step", "shared_sorrow", "red_return"),
 &"ogham_seer": PackedStringArray("seed_pebble", "dust_scatter", "raise_ogham_stone", "stones_silence", "willow_step", "ley_line", "deep_pouch"),
-&"stormcaller": PackedStringArray("lightning_bolt", "tidal_surge", "call_the_thunderhead", "thunderclap", "riptide", "static", "gale_runner"),
+&"stormcaller": PackedStringArray("lightning_bolt", "tidal_surge", "call_the_thunderhead", "skyspear", "riptide", "static", "gale_runner"),
 &"wreck_captain": PackedStringArray("powder_run", "black_broadside", "batten_down", "chain_shot", "slip_the_line", "old_hands", "sea_legs")
 })
+scripts = Dictionary[StringName, Script]({
+&"stormcaller": ExtResource("2_storm")
+})
+hard_hit = ExtResource("3_hard")
+hard_hit_reach = 1.0

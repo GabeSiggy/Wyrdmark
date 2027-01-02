@@ -256,6 +256,11 @@ func rune_color(_r: StringName) -> Color:
 	return Color(0.6, 0.6, 0.7)
 
 
+## What this class's builders make, in the words of the ability screen.
+func built_word() -> String:
+	return "vow"
+
+
 func rune_display_name(r: StringName) -> String:
 	return String(r).capitalize()
 
@@ -546,7 +551,7 @@ func try_use(index: int) -> bool:
 		return false
 	var target: EnemyBase = null
 	if a.is_spender():
-		if slate.is_empty():
+		if not can_spend():
 			error.emit("Your Tally is empty")
 			return false
 		if player.carrying == &"name_rune":
@@ -583,6 +588,11 @@ func try_use(index: int) -> bool:
 		cooldowns.start_gcd(gcd_length())
 	_execute(a, target)
 	return true
+
+
+## Whether there is something to spend now. The charge Stormcaller of the four-spell trial always can.
+func can_spend() -> bool:
+	return not slate.is_empty()
 
 
 func _cost_word(a: AbilityData) -> String:

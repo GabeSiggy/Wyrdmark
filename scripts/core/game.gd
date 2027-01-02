@@ -289,6 +289,9 @@ func debug_next_week() -> void:
 ## Makes the combat node for the current class.
 func make_combat() -> ClassCombat:
 	var d := ClassData.of(player_class)
+	var four := FourSpells.class_script(player_class)
+	if four != null:
+		return four.new()
 	return (d.trial_script if class_trial and d.trial_script != null else d.combat_script).new()
 
 

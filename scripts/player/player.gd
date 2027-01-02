@@ -232,7 +232,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
-		if mb.button_index == MOUSE_BUTTON_RIGHT:
+		if mb.button_index == MOUSE_BUTTON_RIGHT and FourSpells.on and action_camera:
+			# Aiming already turns you, so right click is free for the hard hit (four-spells FS13).
+			if mb.pressed:
+				basic.hard_hit(self)
+		elif mb.button_index == MOUSE_BUTTON_RIGHT:
 			mouselook = mb.pressed
 			if mb.pressed:
 				_face_camera()
@@ -569,6 +573,8 @@ func slow_multiplier() -> float:
 	m *= 1.0 - auras.value(&"wading")
 	# Wildwood Stride (the Seer's Walking Grove).
 	m *= 1.0 + auras.value(&"wildwood_stride")
+	# Water charges a lightning spell used (four-spells FS9).
+	m *= 1.0 + auras.value(&"storm_rush")
 	# Waystone Stride (zone spec Z18): faster out of combat in Cairnmoor.
 	if auras.has(&"waystone_stride") and not in_combat():
 		m *= 1.0 + auras.value(&"waystone_stride")

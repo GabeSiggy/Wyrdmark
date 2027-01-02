@@ -115,6 +115,38 @@ func _sweep(p: Player, profile: Dictionary) -> void:
 		sweeping = false
 
 
+## The hard hit on right click: every class can stop a cast with its weapon (four-spells FS13).
+## It doesn't wait for the global cooldown or your own cast. A miss costs nothing.
+func hard_hit(p: Player) -> bool:
+	var c := p.combat
+	var a := FourSpells.tuning().hard_hit
+	if GameWindow.open_count > 0 or Settings.is_menu_open() or not p.can_act() or p.flying or c.aim.slot >= 0 or p.auras.has(&"resting") or p.auras.has(&"silenced"):
+		return false
+	if c.cooldowns.remaining(a.id) > 0.0:
+		c.error.emit("Hard Hit is not ready yet")
+		return false
+	var profile: Dictionary = CONFIG.get_meta(p.class_id)
+	var foe := p.targeting.aimed_enemy()
+	if foe == null or p.global_position.distance_to(foe.global_position) > float(profile.reach) + FourSpells.tuning().hard_hit_reach + foe.body_radius:
+		c.error.emit("Nothing in reach")
+		return false
+	if not Game.debug_no_cooldowns:
+		c.cooldowns.start(a.id, FourSpells.cooldown(a.cooldown))
+	var motion := StringName(profile.moves[2])
+	if p.model != null:
+		p.model.play_action(motion)
+		Net.mirror_fx(&"action", [String(motion)])
+	# The weapon needs a moment to come back from a blow this hard.
+	after_ability(c.now())
+	Fx.ring(p.get_parent(), foe.global_position, a.color, foe.body_radius + 1.2, 0.3)
+	Fx.spray(p.get_parent(), foe.center(), a.color, 18, 8.0)
+	Fx.sound(p.get_parent(), "slam", foe.global_position, -6.0)
+	if foe.is_casting() and not c.interrupt_target(foe):
+		c.error.emit("That cast can't be stopped")
+	c.deal_damage(foe, a.damage, StringName(profile.school), a, "", true)
+	return true
+
+
 func tick(p: Player) -> void:
 	if sweeping or is_instance_valid(_victim):
 		_contact(p)

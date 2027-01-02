@@ -58,7 +58,7 @@ func _ready() -> void:
 	var on_trial := Game.class_trial and cd.trial_script != null
 	var hint := cd.trial_hint if on_trial else cd.yard_hint
 	if FourSpells.on:
-		hint = "Four spells: hold left click, every third hit builds. %s to %s are your spells, %s moves you. Press %s to choose others." % [
+		hint = "Four spells: hold left click, every third hit builds. Right click stops a cast. %s to %s are your spells, %s moves you. Press %s to choose others." % [
 			Settings.key_for(&"ability_1"), Settings.key_for(&"ability_4"), Settings.key_for(&"dash"), Settings.key_for(&"toggle_loadout")]
 	for a: AbilityData in player.combat.pool.values():
 		hint = hint.replace(" {%s}" % a.id, player.combat.key_hint(a.id))

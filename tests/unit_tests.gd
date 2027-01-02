@@ -553,7 +553,7 @@ func test_fs_four_spells() -> void:
 		var l := FourSpells.starter(c)
 		check(l.invalid_slots(kinds).is_empty() and l.why_invalid(kinds) == "", "FS2 %s's first four-spell build is allowed" % c)
 		check(l.slots.filter(func(f: String) -> bool: return f != "").size() == 7, "FS2 %s has four spells, a movement ability and two passives" % c)
-		check(l.has_kind(&"interrupt", kinds), "FS6 %s can stop a cast" % c)
+		check(not "No interrupt ability" in l.warnings(kinds), "FS13 %s can always stop a cast" % c)
 		check(not normal.invalid_slots(kinds).is_empty(), "FS2 a twelve-key build doesn't fit the trial")
 		FourSpells.on = false
 		check(normal.is_valid(kinds), "FS1 %s's normal build is untouched" % c)
@@ -570,6 +570,26 @@ func test_fs_four_spells() -> void:
 	check(is_equal_approx(FourSpells.cooldown(10.0), 10.0 * FourSpells.tuning().cooldown_scale), "FS5 cooldowns are shorter")
 	FourSpells.on = false
 	check(FourSpells.cooldown(10.0) == 10.0 and FourSpells.power(&"barrow_knight") == 1.0, "FS1 off means no change")
+
+
+## Four-spells FS7, FS8, FS10: how the Stormcaller's charges are counted.
+func test_fs_storm_charges() -> void:
+	var c := StormCharges.new(6)
+	check(c.add(&"water", 2, 15.0) == 0 and c.add(&"lightning", 3, 15.0) == 0 and c.total() == 5 and not c.is_full(), "FS7 both kinds count together")
+	check(c.add(&"lightning", 2, 15.0) == 1 and c.is_full() and c.lightning == 4, "FS7 six is the most, and the rest is given back")
+	var half := c.take(true)
+	check(half.total() == 6 and c.water == 1 and c.lightning == 2, "FS8 Maelstrom leaves half behind, and you still spend all")
+	var all := c.take()
+	check(all.total() == 3 and c.total() == 0 and c.take().total() == 0 and c.take_one() == &"", "FS8 spending empties it, and empty is allowed")
+	c.add(&"water", 2, 15.0)
+	c.add(&"lightning", 4, 15.0)
+	c.trim(3)
+	check(c.total() == 3 and c.water > 0 and c.lightning > 0, "FS10 three come back, of both kinds")
+	check(not c.tick(14.0) and c.tick(1.5) and c.total() == 0 and not c.tick(1.0), "FS7 they fade once")
+	var ct := load("res://data/tuning/storm_charges.tres") as StormChargesTuning
+	var storm := ClassData.of(&"stormcaller").load_pool()
+	check(ct.tooltips.keys().all(func(f: String) -> bool: return storm.has(f)), "FS7 every trial text belongs to an ability")
+	check(ct.builds.keys().all(func(f: StringName) -> bool: return storm.has(String(f)) and (storm[String(f)] as AbilityData).carves_rune != &""), "FS7 everything that builds has a kind")
 
 
 func test_u1_u3_u5_placing() -> void:

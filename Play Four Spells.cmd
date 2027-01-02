@@ -14,7 +14,7 @@ if not exist ".godot\global_script_class_cache.cfg" (
  if errorlevel 1 goto failed
 )
 echo Wyrdmark - four spells and a movement ability (trial)
-echo Hold left click. Keys 1 to 4 are your spells, Shift moves you, P changes them.
+echo Hold left click. Right click stops a cast. Keys 1 to 4 are your spells, Shift moves you, P changes them.
 choice /c 12345 /m "1 Stormcaller  2 Barrow Knight  3 Ogham Seer  4 Wreck Captain  5 Grief Binder"
 set "HERO=stormcaller"
 if errorlevel 2 set "HERO=barrow_knight"

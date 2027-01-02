@@ -58,6 +58,9 @@ var _slate_boxes: Array[Panel] = []
 var _slate_letters: Array[Label] = []
 var _slate_hint: Label
 var _spine: SpineMeter
+var _charges: ChargeMeter
+## The hard hit's small button in the four-spell trial, empty otherwise.
+var _hard_hit: Dictionary = {}
 var _slots: Array[Dictionary] = []
 var _reticle: Label
 var _announce: Label
@@ -360,48 +363,25 @@ func _build_action_bar() -> void:
 	for i in count:
 		var rect := slot_rect(i)
 		var small := i == MOVEMENT_SLOT
-		var slot := Panel.new()
-		slot.size = rect.size
-		slot.position = rect.position
+		var s := _make_slot(rect, small)
+		var slot := s["panel"] as Panel
 		slot.visible = FourSpells.is_open(i)
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.1, 0.12, 0.16, 0.9)
-		sb.border_color = Color(0.5, 0.6, 0.75)
-		sb.set_border_width_all(2)
-		sb.set_corner_radius_all(6)
-		slot.add_theme_stylebox_override("panel", sb)
-		slot.mouse_filter = Control.MOUSE_FILTER_PASS
 		slot.gui_input.connect(_bar_slot_input.bind(i))
 		bar.add_child(slot)
-		var icon := AbilityIcon.new()
-		icon.position = Vector2(4, 4)
-		icon.size = rect.size - Vector2(8, 8)
-		slot.add_child(icon)
-		var key := _label("", 11 if small else 14, Color(1.0, 0.9, 0.5))
-		key.position = Vector2(-3, -4)
-		var key_back := StyleBoxFlat.new()
-		key_back.bg_color = Color(0.03, 0.04, 0.06, 0.85)
-		key_back.set_corner_radius_all(4)
-		key_back.content_margin_left = 3
-		key_back.content_margin_right = 3
-		key.add_theme_stylebox_override("normal", key_back)
-		slot.add_child(key)
-		var shade := ColorRect.new()
-		shade.color = Color(0, 0, 0, 0.6)
-		shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		shade.position = Vector2.ZERO
-		shade.size = Vector2(rect.size.x, 0)
-		slot.add_child(shade)
-		var cd := _label("", 14 if small else 20, Color.WHITE)
-		cd.set_anchors_preset(Control.PRESET_FULL_RECT)
-		cd.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		cd.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		slot.add_child(cd)
 		var idx := i
 		slot.mouse_entered.connect(func() -> void: _show_tooltip(idx))
 		slot.mouse_exited.connect(func() -> void: _tooltip.visible = false)
-		_slots.append({"panel": slot, "style": sb, "icon": icon, "key": key, "shade": shade, "cd": cd, "size": rect.size.x})
+		_slots.append(s)
+	if FourSpells.on:
+		# The hard hit sits on the other side of the spells from the movement key (four-spells FS13).
+		var move := slot_rect(MOVEMENT_SLOT)
+		_hard_hit = _make_slot(Rect2(Vector2(width + 6, move.position.y), move.size), true)
+		(_hard_hit["icon"] as AbilityIcon).ability = FourSpells.tuning().hard_hit
+		(_hard_hit["key"] as Label).text = "RMB"
+		(_hard_hit["panel"] as Panel).tooltip_text = FourSpells.tuning().hard_hit.tooltip
+		bar.add_child(_hard_hit["panel"] as Panel)
 	_build_tooltip()
+
 	# Cast bar
 	_cast_bar = _bar(Color(1.0, 0.85, 0.3), 18)
 	_place(_cast_bar, Control.PRESET_CENTER_BOTTOM, Vector2(-160, -bar_rows().size() * (SLOT_SIZE + 6) - 50 - VITALS_ROOM))
@@ -442,6 +422,50 @@ func _build_action_bar() -> void:
 	_spine.position = Vector2(75 - SpineMeter.SIZE.x * 0.5, -34)
 	_spine.visible = false
 	slate.add_child(_spine)
+	# The trial Stormcaller's charges sit there too (four-spells FS7).
+	_charges = ChargeMeter.new()
+	_charges.position = Vector2(75, 6)
+	_charges.visible = false
+	slate.add_child(_charges)
+
+
+## One empty button of the bar, with its parts.
+func _make_slot(rect: Rect2, small: bool) -> Dictionary:
+	var slot := Panel.new()
+	slot.size = rect.size
+	slot.position = rect.position
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.1, 0.12, 0.16, 0.9)
+	sb.border_color = Color(0.5, 0.6, 0.75)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(6)
+	slot.add_theme_stylebox_override("panel", sb)
+	slot.mouse_filter = Control.MOUSE_FILTER_PASS
+	var icon := AbilityIcon.new()
+	icon.position = Vector2(4, 4)
+	icon.size = rect.size - Vector2(8, 8)
+	slot.add_child(icon)
+	var key := _label("", 11 if small else 14, Color(1.0, 0.9, 0.5))
+	key.position = Vector2(-3, -4)
+	var key_back := StyleBoxFlat.new()
+	key_back.bg_color = Color(0.03, 0.04, 0.06, 0.85)
+	key_back.set_corner_radius_all(4)
+	key_back.content_margin_left = 3
+	key_back.content_margin_right = 3
+	key.add_theme_stylebox_override("normal", key_back)
+	slot.add_child(key)
+	var shade := ColorRect.new()
+	shade.color = Color(0, 0, 0, 0.6)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.position = Vector2.ZERO
+	shade.size = Vector2(rect.size.x, 0)
+	slot.add_child(shade)
+	var cd := _label("", 14 if small else 20, Color.WHITE)
+	cd.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cd.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cd.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	slot.add_child(cd)
+	return {"panel": slot, "style": sb, "icon": icon, "key": key, "shade": shade, "cd": cd, "size": rect.size.x}
 
 
 ## Right-click a button on the bar to choose what goes there (ability-screen spec U15).
@@ -528,7 +552,7 @@ func help_bbcode() -> String:
 		["Wheel", "Zoom"], [k.call(&"toggle_action_camera"), "Free cursor"],
 		["Esc", "Menu"], [k.call(&"toggle_perspective"), "Change view"],
 		[k.call(&"interact"), "Interact"], [k.call(&"rest"), "Rest"],
-	])
+	] + ([["RMB", "Stop a cast"]] if FourSpells.on else []))
 	t += "\n[color=#ffd770][b]WINDOWS[/b][/color]\n"
 	t += _help_table([
 		[k.call(&"toggle_loadout"), "Abilities"], [k.call(&"toggle_bag"), "Bag"],
@@ -816,6 +840,7 @@ const HP_COLOR := Color(0.2, 0.75, 0.3)
 const HP_LOW_COLOR := Color(0.9, 0.2, 0.15)
 @onready var _feel := load("res://data/tuning/feel_tuning.tres") as FeelTuning
 const PLAYER_AURAS := {
+	&"storm_rush": "Swift water", &"storm_haste": "Quick lightning",
 	&"soaked": "Soaked", &"mire_grip": "Mire Grip", &"tide_barrier": "Tide Barrier", &"rain_ward": "Rain Ward", &"maelstrom": "Maelstrom",
 	&"stunned": "Stunned", &"rooted": "Rooted", &"silenced": "Silenced", &"grave_chill": "Grave Chill",
 	&"bindrune_seal": "BINDING OATH (step on a grave or get healed!)", &"blood_scrawl": "Blood Scrawl", &"seers_blessing": "Seer's Blessing",
@@ -963,15 +988,31 @@ func _update_bar() -> void:
 			shade.position = Vector2.ZERO
 			(s["cd"] as Label).text = "X"
 		var usable := combat.can_afford(a) and not taken
-		if a.is_spender() and combat.slate.is_empty():
+		if a.is_spender() and not combat.can_spend():
 			usable = false
 		sb.border_color = AbilityIcon.tint(a) if usable else Color(0.3, 0.3, 0.35)
 		if combat.slot_highlighted(a):
 			sb.border_color = Color.WHITE
+	if not _hard_hit.is_empty():
+		_update_hard_hit()
 	_cast_bar.visible = combat.casting != null
 	if combat.casting != null:
 		_cast_bar.value = 1.0 - combat.cast_remaining / maxf(combat.cast_total, 0.01)
 		_cast_text.text = "%s  %.1f" % [combat.casting.display_name, maxf(combat.cast_remaining, 0.0)]
+
+
+func _update_hard_hit() -> void:
+	var a := FourSpells.tuning().hard_hit
+	var left := combat.cooldowns.remaining(a.id)
+	var size: float = _hard_hit["size"]
+	var frac := left / maxf(combat.cooldowns.total(a.id), 0.01) if left > 0.0 else 0.0
+	(_hard_hit["shade"] as ColorRect).size = Vector2(size, size * frac)
+	(_hard_hit["shade"] as ColorRect).position = Vector2(0, size * (1.0 - frac))
+	(_hard_hit["cd"] as Label).text = str(ceili(left)) if left > 0.0 else ""
+	# It lights up while the enemy you aim at casts something you can stop.
+	var foe := player.targeting.resolve_enemy()
+	var now := left <= 0.0 and foe != null and foe.is_casting() and foe.cast_interruptible
+	(_hard_hit["style"] as StyleBoxFlat).border_color = Color.WHITE if now else AbilityIcon.tint(a)
 
 
 func _update_slate() -> void:
@@ -979,6 +1020,13 @@ func _update_slate() -> void:
 	_spine.visible = trial != null
 	if trial != null:
 		_spine.combat = trial
+		for box in _slate_boxes:
+			box.visible = false
+		_slate_hint.visible = false
+		return
+	_charges.visible = combat is StormChargesCombat
+	if _charges.visible:
+		_charges.combat = combat as StormChargesCombat
 		for box in _slate_boxes:
 			box.visible = false
 		_slate_hint.visible = false

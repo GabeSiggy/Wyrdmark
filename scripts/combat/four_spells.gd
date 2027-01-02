@@ -13,8 +13,18 @@ const MOVE_SLOT := 8
 const OPEN: Array[int] = [0, 1, 2, 3, MOVE_SLOT]
 
 
+static var _tuning: FourSpellsTuning
+
+
 static func tuning() -> FourSpellsTuning:
-	return load("res://data/tuning/four_spells.tres") as FourSpellsTuning
+	if _tuning == null:
+		_tuning = load("res://data/tuning/four_spells.tres") as FourSpellsTuning
+	return _tuning
+
+
+## The class's own version for the trial, or null when it plays like the normal one.
+static func class_script(class_id: StringName) -> Script:
+	return tuning().scripts.get(class_id) if on else null
 
 
 ## Whether this key exists in the version being played.
