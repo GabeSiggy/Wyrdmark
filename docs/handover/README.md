@@ -122,3 +122,7 @@ Next step: settle the open questions with the owner, write the second draft, the
 ## Making a copy for friends
 
 Steps, size limits and traps: "Windows copies" in [`lessons.md`](lessons.md). The script and the text for friends are in [`files/`](files/).
+
+## Salt Court district review
+
+[Lantern Quay](active/salt-lantern-quay.md) covers the Shingle to Senan on chatgpt/salt-lantern-quay.

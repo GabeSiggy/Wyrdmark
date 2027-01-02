@@ -94,6 +94,8 @@ func _start_play() -> void:
 		if s.has("checkpoint"):
 			s["checkpoint"] += WAY_IN
 	_rooms()
+	if not "--quay-baseline" in OS.get_cmdline_user_args():
+		preload("res://scripts/scenery/lantern_quay.gd").new().build(kit)
 	_walk_map()
 	_old_bosses()
 	_sea.visible = false

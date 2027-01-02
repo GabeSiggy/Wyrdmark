@@ -148,6 +148,7 @@ scenery-ship|$BARROW|--autotest=scenery --start=ship
 scenery-camp|$BARROW|--autotest=scenery --start=camp
 salt-art|res://scenes/salt_court_trial.tscn|--autotest=art_slots
 salt-city|res://scenes/salt_court.tscn|--autotest=salt_city
+quay-chase|res://scenes/salt_court.tscn|--autotest=quay_chase --start=shingle
 salt-start-shingle|res://scenes/salt_court.tscn|--autotest=salt_starts --start=shingle
 salt-start-cave|res://scenes/salt_court.tscn|--autotest=salt_starts --start=cave
 salt-start-reef|res://scenes/salt_court.tscn|--autotest=salt_starts --start=reef
