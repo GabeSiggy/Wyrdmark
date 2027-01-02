@@ -25,6 +25,7 @@ storm-tempo|res://prototypes/street_watch/watch.tscn|--autotest=storm_tempo --fi
 gear-keys|res://prototypes/street_watch/watch.tscn|--autotest=gear_keys --first-person --armory --cast-gestures --class=stormcaller --street-trial --storm-tempo --storm-gear --explore-watch
 gear-crowd|res://prototypes/street_watch/watch.tscn|--autotest=gear_keys --first-person --armory --cast-gestures --class=stormcaller --street-trial --storm-tempo --storm-gear --explore-watch --storm-crowd
 gear-heavy|res://prototypes/street_watch/watch.tscn|--autotest=gear_keys --first-person --armory --cast-gestures --class=stormcaller --street-trial --storm-tempo --storm-gear --explore-watch --storm-crowd --storm-heavies
+street-specialists|res://prototypes/street_watch/watch.tscn|--autotest=street_specialists --first-person --armory --cast-gestures --class=stormcaller --street-trial --storm-tempo --storm-gear --storm-crowd --storm-heavies --street-specialists
 health-marks|res://tests/health_marks.tscn|--autotest=health_marks
 watch-routes|res://prototypes/street_watch/watch.tscn|--autotest=watch_routes --start=shingle
 watch-sound|res://prototypes/street_watch/watch.tscn|--autotest=watch_sound --first-person --class=barrow_knight --knight-contact
