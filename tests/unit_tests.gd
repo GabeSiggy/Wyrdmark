@@ -2843,3 +2843,47 @@ func test_tc4_not_too_much() -> void:
 	check(CompassMath.in_range(30.0, 20.0, 0.0) and not CompassMath.in_range(10.0, 20.0, 0.0), "TC4 the shared icon shows from afar")
 	check(CompassMath.in_range(10.0, 0.0, 20.0) and not CompassMath.in_range(20.0, 0.0, 20.0), "TC4 its places show close by")
 	check(CompassMath.covered([100.0, 110.0, 130.0], 24.0) == [false, true, false], "TC4 a nearer icon covers a farther one, and a covered one covers nothing")
+
+
+# ---------------------------------------------------------------- Glassmere (specs/glassmere/living-forest.md)
+
+func test_lf27_any_three_open_the_lake() -> void:
+	var d := LakeDoor.new(3)
+	check(not d.fell(&"widow") and not d.fell(&"widow") and d.left() == 2, "LF27 the same boss counts once")
+	check(not d.fell(&"a_hound") and d.left() == 2, "LF27 only bosses count")
+	check(not d.fell(&"kiln") and d.fell(&"hart") and d.is_open(), "LF27 the third boss opens the lake, the Widow included")
+	check(not d.fell(&"nessa") and d.is_open(), "LF27 it opens only once")
+	var plain := LakeDoor.new(3)
+	plain.fell(&"hart")
+	plain.fell(&"nessa")
+	check(plain.fell(&"orchard"), "LF27 it opens without the Widow too")
+
+
+func test_lf14_turns_go_round() -> void:
+	for clock in 7:
+		var now := 0
+		for i in 4:
+			now += 1 if ForestEnemy.is_turn(i, 4, 1, clock) else 0
+		check(now == 1, "LF14 one of four has its turn at %d" % clock)
+	check(ForestEnemy.is_turn(1, 2, 2, 5), "LF14 nobody waits when there are few enough")
+	check(not ForestEnemy.is_turn(-1, 1, 1, 0), "LF14 the dead have no turn")
+
+
+func test_lf16_in_view() -> void:
+	var eyes := Vector3(0, 1.6, 0)
+	check(ForestEnemy.in_view(eyes, Vector3.FORWARD, Vector3(2, 1, -10), 46.0, 45.0), "LF16 in front is watched")
+	check(not ForestEnemy.in_view(eyes, Vector3.FORWARD, Vector3(0, 1, 10), 46.0, 45.0), "LF16 behind your back is not")
+	check(not ForestEnemy.in_view(eyes, Vector3.FORWARD, Vector3(0, 1, -10), 46.0, 7.0), "LF16 in the dark you only see close by")
+
+
+func test_lf18_fire_keeps_to_leaves() -> void:
+	var all := LeafFire.next_spots(Vector3.ZERO, [Vector3.ZERO], 2.0, func(_at: Vector3) -> bool: return true)
+	check(all.size() == 6, "LF18 fire can run to six sides")
+	var half := LeafFire.next_spots(Vector3.ZERO, [Vector3.ZERO], 2.0, func(at: Vector3) -> bool: return at.x > 0.0)
+	check(half.size() > 0 and half.size() < 6, "LF18 it stops where there are no leaves")
+	check(LeafFire.next_spots(Vector3.ZERO, all + ([Vector3.ZERO] as Array[Vector3]), 2.0, func(_at: Vector3) -> bool: return true).is_empty(), "LF18 it never burns the same spot twice")
+
+
+func test_lf20_reflections_wait() -> void:
+	check(not SkyDrop.is_due(24.0, false, 25.0) and SkyDrop.is_due(25.0, false, 25.0), "LF20 one lets go after the whole time")
+	check(not SkyDrop.is_due(90.0, true, 25.0), "LF20 never in a fight")
