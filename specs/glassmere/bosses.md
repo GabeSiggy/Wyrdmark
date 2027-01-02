@@ -67,6 +67,8 @@ A white stag, 2.8 m at the shoulder, with a young tree growing from its broken a
 
 The queen's falconer, 2.3 m tall, sewn into a cloak of leaves. She let her birds go on the last evening, and they never came back down.
 
+**Status:** a rough, playable version for one player exists. What it does and where it differs from this page: [nessa.md](nessa.md).
+
 **Room:** the Vane, a bare hilltop 42 m across. In the middle an iron feather, 5 m long, shows the wind. Three stone shelters stand around it. The edge is a real drop: falling costs 30% of your health and puts you back on top.
 
 | Ability | When | What it does | How you beat it |

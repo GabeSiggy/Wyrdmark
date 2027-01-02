@@ -91,3 +91,5 @@ Short notes on choices already made, so they aren't argued again. Newest at the 
 2027-01-02 • Gabriel chose the Seer's walking saplings as the next thing to try. They are in the four-spell trial only, from Gabriel's answers of December, with our numbers. Not decided for the real game. Spec: FS14 to FS20 in `specs/four-spells/spec.md`.
 
 2027-01-02 • The first Glassmere boss to build is the Briar Hart. Gabriel: "The deer one interests me the most." A rough version for one player stands in the Rut. Every number is a [Guess]. Spec: `specs/glassmere/briar-hart.md`.
+
+2027-01-02 • Gabriel, after the Briar Hart: "Hell yes. Let's continue". Claude read this as: the other Glassmere bosses too, and chose Nessa of the Gale next (`specs/glassmere/nessa.md`). Gabriel then suggested the orchard boss as the one after her.

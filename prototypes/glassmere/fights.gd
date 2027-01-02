@@ -4,9 +4,18 @@ extends Node
 ## stands you up again after a death. The other bosses still have an hourglass (awakening.gd).
 
 const STAND_UP_AFTER := 3.0
+## Where you start and stand up again, from the middle of the room.
+const DOORS: Dictionary[String, Vector3] = {"hart": Vector3(-13.0, 0, 15.0), "nessa": Vector3.ZERO}
+const ROOMS: Dictionary[String, String] = {"hart": "THE RUT", "nessa": "THE VANE"}
+const TIPS: Dictionary[String, Array] = {
+	"hart": ["Step aside late: its walls grow where it ran", "Stand so that a wall is between you and it", "Keep a wall for every roar"],
+	"nessa": ["Behind a stone, out of the wind, nothing of hers finds you", "When the iron feather shines, hit it: she falls", "Stay in the eye. Hit the feather to steer it"],
+}
 
 var w: Node3D
 var hart: BriarHart
+var nessa: NessaOfTheGale
+var bosses: Dictionary[String, BossBase] = {}
 var _down: float = 0.0
 var _began: float = -1.0
 
@@ -18,30 +27,64 @@ func _init(forest: Node3D) -> void:
 func _ready() -> void:
 	hart = BriarHart.place(w, w.spot("hart"), w.ground_at)
 	hart.rotation.y = PI
-	hart.defeated.connect(_on_hart_down)
-	hart.engaged.connect(func() -> void: _began = Game.time)
+	nessa = NessaOfTheGale.place(w, w.spot("nessa"), w.ground_at)
+	_close_the_vane()
+	bosses = {"hart": hart, "nessa": nessa}
+	for id in bosses:
+		bosses[id].defeated.connect(func(_b: BossBase) -> void: _on_boss_down(id))
+		bosses[id].engaged.connect(func() -> void: _began = Game.time)
 
 
-func _on_hart_down(_boss: BossBase) -> void:
+func _on_boss_down(id: String) -> void:
 	var took := int(Game.time - _began)
-	Game.announce("The Briar Hart falls after %d:%02d. Take its Hour." % [took / 60, took % 60], Color("ffb04a"))
-	w.awakening.leave_hour(&"hart", hart.global_position)
+	Game.announce("%s falls after %d:%02d. Take the Hour." % [bosses[id].display_name, took / 60, took % 60], Color("ffb04a"))
+	w.awakening.leave_hour(StringName(id), bosses[id].global_position)
+
+
+## Where the three ridges come in, the wind closes the way while you fight.
+func _close_the_vane() -> void:
+	var middle: Vector3 = w.spot("nessa")
+	for way: Dictionary in w.ways:
+		if not "nessa" in [way.from, way.to]:
+			continue
+		var gate := Vector3.INF
+		for q: Array in way.points:
+			var at := Vector3(q[0], q[2], q[1])
+			if gate == Vector3.INF or absf(_flat(at, middle) - nessa.arena_radius) < absf(_flat(gate, middle) - nessa.arena_radius):
+				gate = at
+		var out := (gate - middle).slide(Vector3.UP).normalized()
+		nessa.door_centers.append(middle + out * (nessa.arena_radius + 0.4))
+		nessa.door_widths.append(float(way.width) + 3.0)
+		nessa.door_turns.append(rad_to_deg(atan2(out.x, out.z)))
+
+
+func _flat(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
 # ------------------------------------------------------------ what the screen asks (Hud.run)
 
+func _fighting() -> String:
+	for id in bosses:
+		if bosses[id].is_engaged and not bosses[id].is_dead:
+			return id
+	return ""
+
+
 func active_boss() -> EnemyBase:
-	return hart if hart.is_engaged and not hart.is_dead else null
+	return bosses.get(_fighting())
 
 
 func tracker_text() -> String:
-	if active_boss() != null:
-		var t := int(hart.fight_time())
-		return "THE RUT  %d:%02d\n%s" % [t / 60, t % 60, ["Step aside late: its walls grow where it ran", "Stand so that a wall is between you and it", "Keep a wall for every roar"][hart.phase - 1]]
-	return "GLASSMERE, rough trial\nBosses to fight: the Briar Hart in the Rut"
+	var id := _fighting()
+	if id != "":
+		var t := int(bosses[id].fight_time())
+		return "%s  %d:%02d\n%s" % [ROOMS[id], t / 60, t % 60, TIPS[id][bosses[id].phase - 1]]
+	return "GLASSMERE, rough trial\nBosses to fight: the Briar Hart in the Rut,\nNessa of the Gale on the Vane"
 
 
 func _process(delta: float) -> void:
+	_off_the_hill()
 	if not Party.all_dead(Party.members(get_tree())):
 		_down = 0.0
 		return
@@ -50,15 +93,39 @@ func _process(delta: float) -> void:
 		return
 	_down = 0.0
 	var p := get_tree().get_first_node_in_group(&"player") as Player
-	if hart.is_engaged:
-		hart.reset_boss()
-		p.respawn_point = door()
+	var id := _fighting()
+	if id != "":
+		bosses[id].reset_boss()
+		p.respawn_point = door(id)
 	p.respawn()
 	p.combat.reset_for_respawn()
 
 
-## A moment of the fight, for --shots.
+## NG13: outside the fight a fall from the Vane or its ridges costs nothing, and nobody gets stuck there.
+func _off_the_hill() -> void:
+	if nessa.is_engaged:
+		return
+	var middle: Vector3 = w.spot("nessa")
+	for m in Party.alive(get_tree()):
+		var at := m.global_position
+		if m.flying or _flat(at, middle) > float(w.places["nessa"].radius) + 66.0 or at.y > middle.y - 4.0 or w.edge_at(at.x, at.z) < 2.5:
+			continue
+		var best := middle + (at - middle).slide(Vector3.UP).normalized() * 17.0
+		for way: Dictionary in w.ways:
+			for q: Array in way.points:
+				var on := Vector3(q[0], q[2], q[1])
+				if on.y > middle.y - 5.0 and _flat(on, at) < _flat(best, at):
+					best = on
+		m.global_position = Vector3(best.x, w.ground_at(best.x, best.z) + 0.4, best.z)
+		m.velocity = Vector3.ZERO
+		m.tell("The wind carries you back up.", Color(1.0, 0.85, 0.6))
+
+
+## A moment of a fight, for --shots.
 func pose_for_picture(moment: String) -> void:
+	if moment in ["gale", "ride", "eye"]:
+		_pose_nessa(moment)
+		return
 	hart.engage()
 	for id: StringName in [&"charge", &"roar"]:
 		hart.timers[id] = 9999.0
@@ -81,7 +148,24 @@ func pose_for_picture(moment: String) -> void:
 			hart.left = 0.0
 
 
-## Just outside the Rut, on the way in from the Thorn Walk.
-func door() -> Vector3:
-	var at: Vector3 = w.spot("hart") + Vector3(-13.0, 0, 15.0)
+func _pose_nessa(moment: String) -> void:
+	nessa.engage()
+	for id: StringName in [&"wind", &"gale", &"falcon", &"draft", &"pair"]:
+		nessa.timers[id] = 9999.0
+	nessa._swing_in = 9999.0
+	match moment:
+		"gale":
+			nessa._wind_up_gale()
+		"ride":
+			nessa.health = nessa.max_health * 0.6
+		"eye":
+			nessa.health = nessa.max_health * 0.3
+
+
+## Just outside a boss's room. For the Vane that is on the ridge from Root Hall.
+func door(id: String) -> Vector3:
+	var at: Vector3 = w.spot(id) + DOORS[id]
+	if id == "nessa":
+		at = nessa.door_centers[0]
+		at += (at - nessa.arena_center).slide(Vector3.UP).normalized() * 3.0
 	return Vector3(at.x, w.ground_at(at.x, at.z) + 0.4, at.z)

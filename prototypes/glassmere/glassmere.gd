@@ -28,6 +28,8 @@ const SKY_SCALE := 1.8
 const BANKS := {"path": 4.5, "sunken": 8.0, "thorn": 5.0, "ridge": 2.6, "creek": 5.0, "cave": 9.5, "shore": 4.0, "jetty": 3.5}
 ## The light from below reaches only what carries this layer: the forest above.
 const ABOVE := 1 << 5
+## How far it is down from the Vane.
+const DROP := -7.0
 const LEAF_TINTS: Array[Color] = [Color("a63d16"), Color("c96a1c"), Color("d99a2e"), Color("8c2c17")]
 const ROCK := Color("4a4640")
 const STONE := Color("77716a")
@@ -158,7 +160,8 @@ func _shape_ground() -> void:
 			_press(a, b, float(w.width) * 0.5, BANKS[w.kind], sum, weight, bank)
 	for id: String in places:
 		var p: Dictionary = places[id]
-		var tall: float = 9.5 if p.kind == "cave" else (3.0 if id == "nessa" or id == "tree" else 5.5)
+		# The Vane is a hill: past its edge the ground drops away (nessa.md NG13).
+		var tall: float = 9.5 if p.kind == "cave" else (DROP if id == "nessa" else (3.0 if id == "tree" else 5.5))
 		_press(spot(id), spot(id), p.radius, tall, sum, weight, bank)
 	var noise := FastNoiseLite.new()
 	noise.seed = 4
@@ -170,6 +173,10 @@ func _shape_ground() -> void:
 		var level := sum[i] / weight[i] if weight[i] > 0.0 else 2.0
 		var rise := clampf(edge[i] / 3.2, 0.0, 1.0)
 		var h := level + bank[i] * rise * rise * (3.0 - 2.0 * rise) + clampf((edge[i] - 3.0) * 0.25, 0.0, 6.0)
+		# The land round the Vane falls away, so the hill and its ridges stand free (nessa.md NG13).
+		var out := Vector2(x - places["nessa"].x, z - places["nessa"].z).length() - float(places["nessa"].radius)
+		var sink := (1.0 - smoothstep(40.0, 66.0, out)) * smoothstep(0.0, 5.0, edge[i]) * smoothstep(5.0, 8.0, level)
+		h = lerpf(h, float(places["nessa"].y) + DROP, sink)
 		h += noise.get_noise_2d(x, z) * (3.0 * rise)
 		var middle := Vector2(x, z).length()
 		if middle < LAKE_FLAT:
@@ -733,9 +740,11 @@ func _add_player() -> void:
 	player.name = "Player"
 	stage.add_child(player)
 	player.rescue_below = -90.0
-	player.position = fights.door() if start == "hart" else spot(start) + Vector3(3, 0.4, 3)
-	if start == "hart":
-		player.camera_yaw = PI * 1.77
+	player.position = spot(start) + Vector3(3, 0.4, 3)
+	if fights.bosses.has(start):
+		player.position = fights.door(start)
+		var to := spot(start) - player.position
+		player.camera_yaw = atan2(-to.x, -to.z)
 	player.respawn_point = player.position
 	var hud := Hud.new()
 	add_child(hud)
@@ -786,7 +795,7 @@ func _check() -> void:
 
 ## --shots=FILE: pictures of the living forest from a list of {name, at, look, wait, player} (--out is the
 ## folder). `player` puts a player there, so you see how enemies and animals take it.
-## `hart` is a moment of that fight (fights.gd).
+## `moment` is a moment of a boss fight (fights.gd).
 func _snap(file: String) -> void:
 	WalkMap.make(self)
 	_bring_to_life()
@@ -816,8 +825,8 @@ func _snap(file: String) -> void:
 		if shot.has("player"):
 			someone.position = Vector3(shot.player[0], ground_at(shot.player[0], shot.player[1]) + 0.1, shot.player[1])
 			someone.camera_yaw = atan2(-(look.x - at.x), -(look.z - at.z))
-		if shot.has("hart"):
-			fights.pose_for_picture(shot.hart)
+		if shot.has("moment"):
+			fights.pose_for_picture(shot.moment)
 		# Nothing is drawn while it waits, which is much faster. Needs --fixed-fps 60.
 		RenderingServer.render_loop_enabled = false
 		for i in int(shot.get("wait", 10)):

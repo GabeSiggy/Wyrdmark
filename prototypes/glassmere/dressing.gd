@@ -312,19 +312,6 @@ func _fall(s: Sculpt, p: Vector3) -> void:
 
 
 func _nessa(s: Sculpt, p: Vector3) -> void:
-	s.stuff = Sculpt.Stuff.IRON
-	var vane := p + Vector3(-7, 0, -6)
-	s.tube([vane, vane + Vector3.UP * 9.0], 0.28, 0.12, IRON, 10)
-	var tip := vane + Vector3.UP * 8.6
-	var along := Vector3(0.9, 0.05, 0.4).normalized()
-	var flat := along.cross(Vector3.UP).cross(along).normalized()
-	s.tube([tip - along * 4.0, tip, tip + along * 4.6], 0.16, 0.04, Color("6d6254"), 8)
-	for k in 70:
-		var t := k / 70.0
-		var at := tip + along * (t * 7.6 - 3.4)
-		for side: float in [-1.0, 1.0]:
-			s.tube([at, at - along * 1.3 + flat * side * 1.25 * sqrt(1.0 - t * 0.9)], 0.1, 0.05, Color("7d6c52"), 5)
-	Scenery.block_round(w, 0.5, 9.0, vane)
 	for at in _ring(p, 17.5, 15):
 		var lean := Vector3(1.6, 0, 0.7)
 		s.stuff = B
@@ -332,7 +319,6 @@ func _nessa(s: Sculpt, p: Vector3) -> void:
 		s.tube([at + Vector3.UP * 2.6 + lean * 0.4, at + Vector3.UP * 3.0 + lean * 1.4], 0.08, 0.02, WOOD, 5)
 	for k in 7:
 		_crow(s, p + Vector3(cos(k * 0.9) * (8 + k), 7.0 + k * 1.1, sin(k * 0.9) * (8 + k)), -k * 52.0, 1.3)
-	_boss(2, p, p + Vector3(6, 0, 12), 1.35)
 	Scenery.lamp(w, p + Vector3(0, 6, 4), AMBER, 2.5, 18.0, 0.0)
 
 

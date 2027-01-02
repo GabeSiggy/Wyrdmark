@@ -27,6 +27,7 @@ func run() -> void:
 	await _animals()
 	await _drop()
 	await _hart()
+	await _nessa()
 	await _lake()
 	await _flip()
 	print("living forest: %s" % ("ALL GOOD" if failed == 0 else "%d FAILED" % failed))
@@ -290,6 +291,54 @@ func _hart() -> void:
 	f.hart.kill()
 	await _wait(0.5)
 	_say(w.awakening.spots.has(&"hart") and w.awakening.door.left() == 3, "when it falls it leaves its Hour, which counts once you take it")
+
+
+## Nessa on the Vane (specs/glassmere/nessa.md NG13, NG14). Her moves are tested in tests/autotest_nessa.gd.
+func _nessa() -> void:
+	var f: GlassmereFights = w.fights
+	var n := f.nessa
+	var middle: Vector3 = w.spot("nessa")
+	_say(not w.awakening.spots.has(&"nessa") and absf(n.global_position.y - w.ground_at(n.global_position.x, n.global_position.z)) < 0.4, "Nessa stands on the Vane, and no hourglass")
+	var low := 0
+	for i in 72:
+		var at := middle + Vector3(cos(i * TAU / 72.0), 0, sin(i * TAU / 72.0)) * 26.0
+		low += 1 if w.ground_at(at.x, at.z) < middle.y - 4.0 else 0
+	_say(low > 36, "the edge is a real drop on %d%% of the way round" % (low * 100 / 72))
+	var bumpy := 0.0
+	for i in 60:
+		var at := middle + Vector3(cos(i * 0.9), 0, sin(i * 0.9)) * (i % 19)
+		bumpy = maxf(bumpy, absf(w.ground_at(at.x, at.z) - middle.y))
+	_say(bumpy < 0.8, "the top is flat enough to fight on (%.1f m)" % bumpy)
+	var blocked := 0
+	for s: Vector3 in w.solids:
+		if Vector2(s.x - middle.x, s.y - middle.z).length() < 15.0:
+			blocked += 1
+	_say(blocked == 0 and n.shelters.size() == 3, "nothing but the feather and three stones in the way (%d)" % blocked)
+	# Down the hill without a fight: back on top, for free.
+	you.health = you.max_health
+	for i in 72:
+		var at := middle + Vector3(cos(i * TAU / 72.0), 0, sin(i * TAU / 72.0)) * 26.0
+		if w.ground_at(at.x, at.z) < middle.y - 5.5:
+			you.global_position = Vector3(at.x, w.ground_at(at.x, at.z) + 0.4, at.z)
+			break
+	await _wait(0.1)
+	_say(you.global_position.y > middle.y - 1.0 and you.health == you.max_health, "whoever walks off the hill is carried back up")
+	you.global_position = middle + Vector3(0, 0.5, 9)
+	you.velocity = Vector3.ZERO
+	await _wait(0.5)
+	_say(f.active_boss() == n and n._walls.size() == 3, "the fight starts when you come near, and leaves close the three ridges")
+	var door := f.door("nessa")
+	_say(w.edge_at(door.x, door.z) < 0.0 and f._flat(door, middle) > n.arena_radius + 2.0, "you would start on the ridge")
+	Game.debug_god_mode = false
+	you.take_damage(you.max_health * 50.0, &"physical", "Test")
+	await _wait(4.0)
+	Game.debug_god_mode = true
+	_say(not you.is_dead and not n.is_engaged and f._flat(you.global_position, middle) > n.arena_radius, "after a death you stand on the ridge, and she waits again")
+	you.global_position = middle + Vector3(0, 0.5, 9)
+	await _wait(0.5)
+	n.kill()
+	await _wait(0.5)
+	_say(w.awakening.spots.has(&"nessa"), "when she falls she leaves her Hour")
 
 
 func _lake() -> void:

@@ -47,7 +47,7 @@ packs = Array[Dictionary]([{
 patrols = Array[Dictionary]([{
 "name": "West patrol", "members": ["briar_hound", "briar_hound"], "stops": ["drift", "ford"]
 }, {
-"name": "North patrol", "members": ["kite_crow", "kite_crow"], "stops": ["nessa", "tree"]
+"name": "North patrol", "members": ["kite_crow", "kite_crow"], "stops": ["wall", "tree"]
 }, {
 "name": "East patrol", "members": ["cinder_folk", "cinder_folk"], "stops": ["cider", "burnt"]
 }, {

@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/bosses/boss_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"nessa"
+display_name = "Nessa of the Gale"
+max_health = 140000.0
+body_color = Color(0.6, 0.32, 0.14, 1)
+body_height = 2.4
+body_radius = 0.6
+hidden_warnings = Array[StringName]([&"slash", &"gale", &"falcon"])
+values = {
+"arena": 20.0,
+"dart_damage": 350.0,
+"dart_gap": 2.0,
+"dart_speed": 14.0,
+"draft_cast": 1.8,
+"draft_damage": 2600.0,
+"draft_gap": [11.0, 14.0],
+"draft_push": 8.0,
+"draft_range": 5.0,
+"draft_rest": 4.0,
+"eye_grace": 4.0,
+"eye_limit": 11.0,
+"eye_radius": 6.0,
+"eye_speed": 1.3,
+"falcon_circle": 3.0,
+"falcon_damage": 2500.0,
+"falcon_dives": 3,
+"falcon_from": 13.0,
+"falcon_gap": [16.0, 22.0],
+"falcon_hang": 0.8,
+"falcon_speed": 25.0,
+"falcon_stun": 5.0,
+"falcon_wide": 1.4,
+"fall_back": 0.7,
+"fall_health": 0.3,
+"fallen_bonus": 0.3,
+"fallen_seconds": 6.0,
+"feat_falls": 3,
+"feather_cooldown": 18.0,
+"feather_swing": 0.35,
+"first_draft": [7.0, 9.0],
+"first_falcon": [4.0, 5.0],
+"first_gale": [9.0, 11.0],
+"first_pair": [7.0, 9.0],
+"gale_cast": 2.6,
+"gale_damage": 3000.0,
+"gale_gap": [16.0, 21.0],
+"gale_push": 7.0,
+"gale_speed": 15.0,
+"grief_bonus": 0.2,
+"grief_seconds": 4.5,
+"keep_away": 9.0,
+"lee_length": 5.0,
+"move_speed": 4.6,
+"pair_gap": [14.0, 18.0],
+"pair_wait": 1.3,
+"phase_three": 0.35,
+"phase_two": 0.7,
+"reach": 3.4,
+"ride_height": 5.0,
+"ride_radius": 11.0,
+"ride_speed": 7.0,
+"ride_window": 50.0,
+"shelter_out": 9.0,
+"shelter_radius": 1.5,
+"shelter_tall": 2.7,
+"slash_angle": 110.0,
+"slash_cast": 0.5,
+"slash_damage": 420.0,
+"slash_gap": 2.0,
+"slash_range": 4.2,
+"storm_loss": 0.04,
+"turn_degrees": 200.0,
+"wind_bend": 1.6,
+"wind_gap": [15.0, 20.0],
+"wind_push_1": 1.1,
+"wind_push_2": 1.7,
+"wind_warning": 2.0
+}
