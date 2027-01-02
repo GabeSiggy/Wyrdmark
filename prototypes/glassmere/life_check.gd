@@ -28,6 +28,7 @@ func run() -> void:
 	await _drop()
 	await _hart()
 	await _nessa()
+	await _keeper()
 	await _lake()
 	await _flip()
 	print("living forest: %s" % ("ALL GOOD" if failed == 0 else "%d FAILED" % failed))
@@ -339,6 +340,38 @@ func _nessa() -> void:
 	n.kill()
 	await _wait(0.5)
 	_say(w.awakening.spots.has(&"nessa"), "when she falls she leaves her Hour")
+
+
+## The Last Orchardist (specs/glassmere/orchardist.md LO11). The moves are tested in tests/autotest_orchardist.gd.
+func _keeper() -> void:
+	var f: GlassmereFights = w.fights
+	var k := f.keeper
+	var middle: Vector3 = w.spot("orchard")
+	_say(not w.awakening.spots.has(&"orchard") and k.trees.size() == 8 and absf(k.global_position.y - w.ground_at(middle.x, middle.z)) < 0.4, "the Last Orchardist stands in the orchard, and no hourglass")
+	var shut := 0
+	for t in k.trees:
+		for way: Dictionary in w.ways:
+			for q: Array in way.points:
+				shut += 1 if Vector2(t.global_position.x - q[0], t.global_position.z - q[1]).length() < 1.3 else 0
+	_say(shut == 0, "no tree stands in the middle of a path (%d)" % shut)
+	you.global_position = middle + Vector3(0, 0.5, 9)
+	you.velocity = Vector3.ZERO
+	await _wait(0.5)
+	_say(f.active_boss() == k and k._walls.size() == 4, "the fight starts when you come near, and the four gates close")
+	var c := k._hang(you.global_position, false)
+	_say(c.contains(you.global_position), "a cut hangs over the grass")
+	var door := f.door("orchard")
+	_say(w.edge_at(door.x, door.z) < 0.0 and f._flat(door, middle) > k.arena_radius + 2.0, "you would start outside a gate")
+	Game.debug_god_mode = false
+	you.take_damage(you.max_health * 50.0, &"physical", "Test")
+	await _wait(4.0)
+	Game.debug_god_mode = true
+	_say(not you.is_dead and not k.is_engaged and k.cuts.is_empty() and f._flat(you.global_position, middle) > k.arena_radius, "after a death you stand outside, and the air is clear")
+	you.global_position = middle + Vector3(0, 0.5, 9)
+	await _wait(0.5)
+	k.kill()
+	await _wait(0.5)
+	_say(w.awakening.spots.has(&"orchard"), "when they fall they leave their Hour")
 
 
 func _lake() -> void:

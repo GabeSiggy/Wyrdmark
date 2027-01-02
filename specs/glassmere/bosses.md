@@ -145,6 +145,8 @@ A split oak 8 m tall that walks on its roots, with a charcoal fire burning insid
 
 A quiet keeper, 3.5 m tall, with a face of pale bark and long shears. Every blow they ever struck is still hanging in the orchard, waiting.
 
+**Status:** a rough, playable version for one player exists. What it does and where it differs from this page: [orchardist.md](orchardist.md).
+
 **Room:** the Last Orchard, 46 m across, walled. Eight apple trees in two rows, with every apple half fallen.
 
 | Ability | When | What it does | How you beat it |

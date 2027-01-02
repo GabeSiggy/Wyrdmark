@@ -392,36 +392,14 @@ func _orchard(s: Sculpt, p: Vector3) -> void:
 		var out := _flat(at, p)
 		s.stuff = Sculpt.Stuff.STONE
 		s.box(Vector3(2.4, 4.0, 0.8), at + Vector3.UP * 1.0, s.vary(STONE, 0.18), Vector3(0, rad_to_deg(atan2(out.x, out.z)), 0))
-	var apple := SphereMesh.new()
-	apple.radius = 0.1
-	apple.height = 0.19
-	apple.radial_segments = 10
-	apple.rings = 6
-	var skin := StandardMaterial3D.new()
-	skin.albedo_color = Color("b3261c")
-	skin.roughness = 0.3
-	apple.material = skin
-	var apples: Array[Transform3D] = []
-	for ix in range(-3, 4):
-		for iz in range(-3, 4):
-			var at := p + Vector3(ix * 5.6, 0, iz * 5.6)
-			var far := Vector2(at.x - p.x, at.z - p.z).length()
-			if far < 9.5 or far > 19.5 or _on_way(at, -0.6):
-				continue
-			s.tree(TREES, at - Vector3.UP * 0.2, rng.randf_range(5.0, 6.6), DARK, Color("8d4a1e"), 1.5)
-			Scenery.block_round(w, 0.3, 4.0, at)
-			w.solids.append(Vector3(at.x, at.z, 0.9))
-			for k in 15:
-				apples.append(Transform3D(Basis.IDENTITY, at + Vector3(rng.randfn(0, 1.3), rng.randf_range(0.25, 2.6), rng.randfn(0, 1.3))))
-	Scenery.scatter(w, apple, apples, [], 60.0, 90.0)
 	s.stuff = Sculpt.Stuff.WOOD
-	for k in 3:
-		var foot := p + Vector3(k * 9.0 - 9.0, 0, 9.5 - k * 9.5)
+	# The trees are the fight's own (last_orchardist.gd). Two ladders still lean on them.
+	for side_of: float in [-1.0, 1.0]:
+		var foot := p + Vector3(side_of * 7.5, 0, side_of * 12.9 - 1.5)
 		for side: float in [-0.25, 0.25]:
 			s.tube([foot + Vector3(side, 0, 0), foot + Vector3(side, 3.6, 1.1)], 0.045, 0.04, WOOD, 5)
 		for r in 9:
 			s.tube([foot + Vector3(-0.25, 0.4 * r + 0.2, 0.12 * r), foot + Vector3(0.25, 0.4 * r + 0.2, 0.12 * r)], 0.03, 0.03, WOOD, 4)
-	_boss(4, p, p + Vector3(-3, 0, 10), 1.6)
 	Scenery.lamp(w, p + Vector3(0, 6, 4), AMBER, 3.0, 20.0, 0.0)
 
 

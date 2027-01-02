@@ -5,16 +5,18 @@ extends Node
 
 const STAND_UP_AFTER := 3.0
 ## Where you start and stand up again, from the middle of the room.
-const DOORS: Dictionary[String, Vector3] = {"hart": Vector3(-13.0, 0, 15.0), "nessa": Vector3.ZERO}
-const ROOMS: Dictionary[String, String] = {"hart": "THE RUT", "nessa": "THE VANE"}
+const DOORS: Dictionary[String, Vector3] = {"hart": Vector3(-13.0, 0, 15.0), "nessa": Vector3.ZERO, "orchard": Vector3.ZERO}
+const ROOMS: Dictionary[String, String] = {"hart": "THE RUT", "nessa": "THE VANE", "orchard": "THE LAST ORCHARD"}
 const TIPS: Dictionary[String, Array] = {
 	"hart": ["Step aside late: its walls grow where it ran", "Stand so that a wall is between you and it", "Keep a wall for every roar"],
 	"nessa": ["Behind a stone, out of the wind, nothing of hers finds you", "When the iron feather shines, hit it: she falls", "Stay in the eye. Hit the feather to steer it"],
+	"orchard": ["They cut where you stand. Keep the lines together", "Remember the lines. Cut a marked branch for a roof", "Watch where you lead them: the clock rings any time"],
 }
 
 var w: Node3D
 var hart: BriarHart
 var nessa: NessaOfTheGale
+var keeper: LastOrchardist
 var bosses: Dictionary[String, BossBase] = {}
 var _down: float = 0.0
 var _began: float = -1.0
@@ -28,8 +30,10 @@ func _ready() -> void:
 	hart = BriarHart.place(w, w.spot("hart"), w.ground_at)
 	hart.rotation.y = PI
 	nessa = NessaOfTheGale.place(w, w.spot("nessa"), w.ground_at)
-	_close_the_vane()
-	bosses = {"hart": hart, "nessa": nessa}
+	keeper = LastOrchardist.place(w, w.spot("orchard"), w.ground_at)
+	_close_ways("nessa", nessa)
+	_close_ways("orchard", keeper)
+	bosses = {"hart": hart, "nessa": nessa, "orchard": keeper}
 	for id in bosses:
 		bosses[id].defeated.connect(func(_b: BossBase) -> void: _on_boss_down(id))
 		bosses[id].engaged.connect(func() -> void: _began = Game.time)
@@ -41,21 +45,21 @@ func _on_boss_down(id: String) -> void:
 	w.awakening.leave_hour(StringName(id), bosses[id].global_position)
 
 
-## Where the three ridges come in, the wind closes the way while you fight.
-func _close_the_vane() -> void:
-	var middle: Vector3 = w.spot("nessa")
+## The ways into a room, which close while you fight: with leaves on the Vane, with gates in the orchard.
+func _close_ways(id: String, boss: BossBase) -> void:
+	var middle: Vector3 = w.spot(id)
 	for way: Dictionary in w.ways:
-		if not "nessa" in [way.from, way.to]:
+		if not id in [way.from, way.to]:
 			continue
 		var gate := Vector3.INF
 		for q: Array in way.points:
 			var at := Vector3(q[0], q[2], q[1])
-			if gate == Vector3.INF or absf(_flat(at, middle) - nessa.arena_radius) < absf(_flat(gate, middle) - nessa.arena_radius):
+			if gate == Vector3.INF or absf(_flat(at, middle) - boss.arena_radius) < absf(_flat(gate, middle) - boss.arena_radius):
 				gate = at
 		var out := (gate - middle).slide(Vector3.UP).normalized()
-		nessa.door_centers.append(middle + out * (nessa.arena_radius + 0.4))
-		nessa.door_widths.append(float(way.width) + 3.0)
-		nessa.door_turns.append(rad_to_deg(atan2(out.x, out.z)))
+		boss.door_centers.append(middle + out * (boss.arena_radius + 0.4))
+		boss.door_widths.append(float(way.width) + 3.0)
+		boss.door_turns.append(rad_to_deg(atan2(out.x, out.z)))
 
 
 func _flat(a: Vector3, b: Vector3) -> float:
@@ -80,7 +84,7 @@ func tracker_text() -> String:
 	if id != "":
 		var t := int(bosses[id].fight_time())
 		return "%s  %d:%02d\n%s" % [ROOMS[id], t / 60, t % 60, TIPS[id][bosses[id].phase - 1]]
-	return "GLASSMERE, rough trial\nBosses to fight: the Briar Hart in the Rut,\nNessa of the Gale on the Vane"
+	return "GLASSMERE, rough trial\nBosses to fight: the Briar Hart in the Rut,\nNessa of the Gale on the Vane,\nthe Last Orchardist in the Last Orchard"
 
 
 func _process(delta: float) -> void:
@@ -123,6 +127,9 @@ func _off_the_hill() -> void:
 
 ## A moment of a fight, for --shots.
 func pose_for_picture(moment: String) -> void:
+	if moment in ["cuts", "midnight"]:
+		_pose_keeper(moment)
+		return
 	if moment in ["gale", "ride", "eye"]:
 		_pose_nessa(moment)
 		return
@@ -162,10 +169,28 @@ func _pose_nessa(moment: String) -> void:
 			nessa.health = nessa.max_health * 0.3
 
 
+func _pose_keeper(moment: String) -> void:
+	keeper.engage()
+	for id: StringName in [&"cut", &"chime", &"graft", &"stolen"]:
+		keeper.timers[id] = 9999.0
+	keeper._swing_in = 9999.0
+	var you := get_tree().get_first_node_in_group(&"player") as Player
+	if moment == "midnight":
+		keeper.timers[&"chime"] = 30.0
+		keeper._pickers_sent = 2
+		keeper.phase = 3
+		keeper._steal_time()
+		return
+	keeper._hang(you.global_position, false)
+	keeper._hang(you.global_position + Vector3(-5, 0, 2), true)
+	keeper._hang(you.global_position + Vector3(-8, 0, 1), false)
+
+
 ## Just outside a boss's room. For the Vane that is on the ridge from Root Hall.
 func door(id: String) -> Vector3:
 	var at: Vector3 = w.spot(id) + DOORS[id]
-	if id == "nessa":
-		at = nessa.door_centers[0]
-		at += (at - nessa.arena_center).slide(Vector3.UP).normalized() * 3.0
+	var boss: BossBase = bosses[id]
+	if not boss.door_centers.is_empty():
+		at = boss.door_centers[0]
+		at += (at - boss.arena_center).slide(Vector3.UP).normalized() * 3.0
 	return Vector3(at.x, w.ground_at(at.x, at.z) + 0.4, at.z)
