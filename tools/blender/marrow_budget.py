@@ -58,4 +58,3 @@ def reduce_mesh(src, dest, library):
 
 if __name__ == '__main__':
     reduce_mesh(*map(Path, sys.argv[1:]))
-
