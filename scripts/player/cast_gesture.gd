@@ -6,10 +6,16 @@ var elapsed := 1.0
 var load_amount := 0.0
 var released := false
 var paired := false
+const ORDERS := [&"all_hands", &"black_broadside", &"batten_down", &"hold_fast", &"weigh_anchor", &"salt_ration"]
+
 const Arm := preload("res://scripts/player/view_arm.gd")
 var spell: StringName
 const SEER_HAND := [&"pebble_shot",&"seed_pebble",&"thorn_sling",&"stones_silence",&"grind",&"dust_scatter",&"rowan_ward",&"barkskin_ward",&"return_from_the_mound",&"grove_circle",&"willow_step"]
 const WARDS := [&"rowan_ward",&"barkskin_ward",&"grove_circle",&"return_from_the_mound"]
+
+
+func rallying() -> bool:
+	return paired and spell in ORDERS and (released or load_amount>0.0)
 
 
 func seer_pose(left: Arm, field: float) -> void:
@@ -45,7 +51,7 @@ func seer_pose(left: Arm, field: float) -> void:
 
 
 func classify(a: AbilityData) -> Move:
-	if a.slot_kind == "passive" or a.id in [&"lightning_bolt",&"drench"] or (paired and a.id == &"powder_run"):
+	if a.slot_kind == "passive" or a.id in [&"lightning_bolt",&"drench"] or (paired and a.id in AbilityData.PISTOL_SHOTS):
 		return Move.NONE
 	if a.id in [&"weigh_anchor",&"barrow_chains",&"long_shackle",&"undertow",&"rootbind",&"cut_the_thread",&"wights_grasp"]:
 		return Move.DRAW
@@ -92,6 +98,15 @@ func pose(grip: Node3D, combat: ClassCombat, field: float, delta: float) -> void
 	if spell in [&"barrow_cleave",&"marrow_rend",&"leeching_strike",&"cairn_slam",&"headsmans_due",&"bonewhirl"]:
 		duration = 0.85
 	elapsed += delta
+	if rallying():
+		# Lead with the fist, let the point catch up, then hold the signal.
+		var lift := maxf(load_amount, smoothstep(0.0,.29,elapsed)*(1.0-smoothstep(.47,.89,elapsed)) if released else 0.0)
+		var turn_up := maxf(load_amount,smoothstep(.055,.33,elapsed)*(1.0-smoothstep(.53,.92,elapsed)) if released else 0.0)
+		grip.position += Vector3(-.15*field,.575*field,-.073)*lift
+		grip.rotation_degrees += Vector3(31,6,8)*turn_up
+		if elapsed>=.92 and combat.casting==null:
+			reset()
+		return
 	var t := elapsed/duration
 	var stroke := 0.0
 	var follow := 0.0
@@ -122,15 +137,9 @@ func pose(grip: Node3D, combat: ClassCombat, field: float, delta: float) -> void
 		Move.BRACE:
 			shift += Vector3(0.02,-0.069,0.033)*stroke
 			turn += Vector3(-6,0,-17)*stroke
-	if paired and spell in [&"chain_shot",&"dead_reckoning"]:
-		shift = Vector3(0.02,-0.07,0.04)*stroke
-		turn = Vector3(5,-5,-11)*stroke
-	elif spell in [&"press_gang",&"keelbreaker"]:
+	if spell in [&"press_gang",&"keelbreaker"]:
 		shift = Vector3(-0.27,0.13,-0.19)*stroke+Vector3(-0.16,-0.06,0.04)*follow
 		turn = Vector3(-28,14,17)*stroke+Vector3(-9,22,14)*follow
-	elif spell in [&"all_hands",&"black_broadside"]:
-		shift = Vector3(-0.11,0.25,-0.04)*stroke
-		turn = Vector3(14,3,2)*stroke+Vector3(-41,8,15)*follow
 	elif spell in [&"hollow_bash",&"deathless_charge"]:
 		shift = Vector3(-0.13,0.12,-0.30)*stroke+Vector3(0,0,0.10)*follow
 		turn = Vector3(-18,6,34)*stroke

@@ -13,6 +13,17 @@ const AVERAGE: Dictionary[String, Color] = {"steel": Color(.376, .382, .383), "b
 	"rock": Color(.513, .412, .315), "bronze": Color(.557, .484, .419), "ashlar": Color(.244, .18, .116)}
 ## scan, tiles per metre, metal, least and most rough, bump, wear, dirt, fuzz, brightness
 const WEARS: Dictionary[String, Array] = {
+	"BluePlate": ["steel", 3.1, 1.0, .22, .49, .92, .68, .41, 0.0, 1.09],
+	"BrightSilver": ["brushed", 3.7, 1.0, .18, .39, .54, .34, .2, 0.0, 1.05],
+	"OldGold": ["bronze", 4.1, 1.0, .28, .54, .74, .52, .32, 0.0, .98],
+	"Saddle": ["leather", 4.0, 0.0, .34, .68, 1.16, .58, .38, .02, .96],
+	"Suede": ["hide", 5.2, 0.0, .57, .87, 1.02, .27, .34, .16, 1.04],
+	"FineLinen": ["linen", 8.0, 0.0, .62, .88, .93, .12, .23, .09, .87],
+	"MossWool": ["wool", 6.4, 0.0, .74, .95, 1.12, .09, .32, .23, .78],
+	"CaptainGlove": ["leather", 3.5, 0.0, .38, .71, 1.5, .55, .44, .04, 1.12],
+	"CaptainCuff": ["hide", 4.8, 0.0, .38, .73, .86, .43, .42, .04, .88],
+	"CaptainBrass": ["bronze", 5.0, 1.0, .23, .52, .68, .46, .35, 0.0, 1.0],
+	"CaptainHemp": ["linen", 11.0, 0.0, .62, .91, 1.1, .08, .36, .12, .72],
 	"Plate": ["steel", 2.2, 1.0, 0.2, 0.62, 1.7, 1.1, 0.9, 0.0, 1.0],
 	"Metal": ["steel", 2.6, 1.0, 0.24, 0.7, 1.5, 1.0, 1.0, 0.0, 0.7],
 	"Iron": ["steel", 2.6, 1.0, 0.3, 0.7, 1.2, 0.8, 1.0, 0.0, 0.6],
@@ -52,14 +63,32 @@ static func scan_picture(scan: String, kind: String) -> Texture2D:
 	return load("%s%s/%s.jpg" % [FOLDER if scan in OWN else SCANS, scan, kind])
 
 
+const HERO_SURFACES := {
+	&"barrow_knight": {"Metal":"BluePlate","Plate":"BluePlate","Leather":"Saddle","Trim":"MossWool"},
+	&"stormcaller": {"Skin":"Complexion","Metal":"BrightSilver","Leather":"Saddle","Cloth":"FineLinen","Main":"FineLinen"},
+	&"ogham_seer": {"Metal":"OldGold","Leather":"Suede","Main":"MossWool","Cloth":"MossWool"},
+	&"wreck_captain": {"Skin":"Complexion","Metal":"CaptainBrass","Leather":"CaptainCuff","Rope":"CaptainHemp","Cloth":"FineLinen"}
+}
+
+static func hero_finish(hero: StringName, id: String) -> String:
+	return HERO_SURFACES.get(hero,{}).get(id,id)
+
+
 static func dress(name: String, tint: Color, masked: bool) -> ShaderMaterial:
-	if not WEARS.has(name):
+	if not WEARS.has(name) and name!="Complexion":
 		return null
 	var key := "%s%s%s" % [name, tint, masked]
 	if _made.has(key):
 		return _made[key]
-	var w: Array = WEARS[name]
 	var m := ShaderMaterial.new()
+	if name=="Complexion":
+		m.shader = preload("res://scripts/models/complexion.gdshader")
+		m.set_shader_parameter("dye",tint)
+		m.set_shader_parameter("masked",masked)
+		m.set_shader_parameter("pores",preload("res://assets/scenery/grain.png"))
+		_made[key] = m
+		return m
+	var w: Array = WEARS[name]
 	if name in ["Hair", "Hairy", "Mane"]:
 		if name == "Mane":  # deer brown, never pink in firelight
 			tint = Color(tint.r * 0.92, tint.g, tint.b * 0.64)

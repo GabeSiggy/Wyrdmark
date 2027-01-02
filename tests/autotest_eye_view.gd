@@ -168,7 +168,14 @@ func _check_library(p: Player) -> void:
 				passive += 1
 				check(not gesture.released,"passive "+file)
 				continue
-			if a.id in [&"lightning_bolt",&"drench",&"powder_run"]:
+			if folder in ["barrow_knight","ogham_seer","wreck_captain","stormcaller"]:
+				check(preload("res://scripts/player/cast_flourish.gd").PATTERNS.has(a.id),"release pattern "+file)
+			if a.id in [&"powder_run",&"chain_shot",&"dead_reckoning"]:
+				probe.transform = Transform3D.IDENTITY
+				gesture.pose(probe,p.combat,1.0,0.125)
+				check(not gesture.released and probe.transform.is_equal_approx(Transform3D.IDENTITY),"steady rapier "+file)
+				continue
+			if a.id in [&"lightning_bolt",&"drench"]:
 				check(not gesture.released,"dedicated "+file)
 				continue
 			active += 1

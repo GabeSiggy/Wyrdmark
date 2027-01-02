@@ -33,7 +33,7 @@ func run() -> void:
 		bare.merge({"head":&"bare","outfit":&"bare","weapon":&"wreck_cleaver" if id == &"wreck_captain" else &"witchbone_staff"},true)
 		var stripped := ClassModel.new().build(id, bare)
 		add_child(stripped)
-		for part in ["SaltTricorn","DredgeAnchor","ReefGuard","OracleMask","CardHalo","MourningMantle"]:
+		for part in ["SaltTricorn","OfficerRapier","OfficerPistol","ReefGuard","OracleMask","CardHalo","MourningMantle"]:
 			if stripped.find_child(part,true,false):
 				get_tree().quit(1)
 				return
@@ -64,5 +64,17 @@ func run() -> void:
 			if get_viewport().get_texture().get_image().save_jpg("/tmp/portraits/%s.jpg" % shot[0],0.97) != OK:
 				get_tree().quit(1)
 				return
-	print("ok  inspected both costumes")
+	var captain := heroes[0]
+	var plate := captain.find_child("ReefGuard",true,false) as MeshInstance3D
+	var shoulder := plate.get_parent() as BoneAttachment3D
+	var resting := shoulder.basis.orthonormalized().get_rotation_quaternion()
+	var pose := captain.current_pose
+	captain.play_action(&"offhand_shot")
+	await get_tree().create_timer(.34).timeout
+	var raised := shoulder.basis.orthonormalized().get_rotation_quaternion()
+	if resting.angle_to(raised)<.2 or captain.current_pose!=pose:
+		push_error("Offhand plate must lift independently of the rapier")
+		get_tree().quit(1)
+		return
+	print("ok  inspected both costumes and offhand shoulder lift")
 	get_tree().quit()

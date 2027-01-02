@@ -74,6 +74,21 @@ func wardrobe() -> void:
 		slots[slot] = [&"class"]
 		for item: CosmeticItem in Cosmetics.catalog.looks_for(StringName(slot), c):
 			slots[slot].append(item.model_key if item.model_key != &"" else &"class")
+			if slot=="weapon" and ClassModel.RelicKit.LOOKS.has(item.model_key):
+				# Relics are forged at equip time instead of baked into the class GLB.
+				var id: int = ClassModel.RelicKit.LOOKS[item.model_key]
+				var key := "weapon_"+String(item.model_key)
+				var total := 0
+				for hand in (2 if c==&"wreck_captain" else 1):
+					var relic := ClassModel.RelicKit.new().forge(id,hand==1)
+					var count := 0
+					for surface in relic.get_surface_count():
+						count += maxi(relic.surface_get_array_index_len(surface),relic.surface_get_array_len(surface))/3
+					check(count>0 and ClassModel.RelicKit.fits(id,c),"V18 generated "+key)
+					total += count
+				if total>0:
+					all.append(key)
+					triangles[key] = total
 	var most := 0
 	for outfit: StringName in slots["outfit"]:
 		for head: StringName in slots["head"]:
@@ -88,7 +103,7 @@ func wardrobe() -> void:
 							elif part not in ClassModel.NOTHING_TO_SHOW and part not in missing:
 								missing.append(part)
 						most = maxi(most, sum)
-	check(missing.is_empty(), "V18 every look has its Blender parts %s" % [missing])
+	check(missing.is_empty(), "V18 every look has its model parts %s" % [missing])
 	check(most <= 350000, "V45 the heaviest look has %d triangles, at most 350000" % most)
 	var hair_bones := ["lock_1", "lock_2"].filter(func(b: String) -> bool: return player().model.skeleton.find_bone(b) >= 0)
 	check(hair_bones.size() == 2, "V22 long hair has bones to sway on")

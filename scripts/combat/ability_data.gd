@@ -1,5 +1,7 @@
 class_name AbilityData
 extends Resource
+
+const PISTOL_SHOTS := [&"powder_run", &"chain_shot", &"dead_reckoning"]
 ## One player ability, stored as a .tres file under res://data/abilities/<class>/.
 ## Change numbers here (or in the Inspector) to tune an ability with no code change (spec C15).
 ## Numbers only one class uses (Grit rules, Ogham Stone pulses) live in that class's tuning file.

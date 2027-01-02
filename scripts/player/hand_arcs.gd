@@ -47,7 +47,7 @@ func draw_trace(left: Arm, grip: Node3D, eye: Vector3, delta: float) -> void:
 	show()
 	var staff := trace_spell in [&"rootbind",&"blackthorn_staff",&"gravel_storm"]
 	last_origin = grip.to_global(Vector3.UP*0.69) if staff else palm_point(left)
-	var gun := trace_spell in [&"powder_run",&"chain_shot",&"dead_reckoning"]
+	var gun := trace_spell in AbilityData.PISTOL_SHOTS
 	if gun:
 		last_origin = left.to_global(Vector3(0,0.127,-0.319))
 	var fade := smoothstep(0,0.15,link_left)

@@ -107,6 +107,46 @@ func lineup(cc: Node3D) -> void:
 			m["weapon"] = StringName(weapons[i % 3])
 			var model := ClassModel.new().build(c, m)
 			root.add_child(model)
+			if c==&"wreck_captain" and m["head"]==&"class":
+				expect(model.skeleton.find_child("body_head",true,false)!=null,"Tricorn keeps the human face")
+				expect(model.skeleton.find_child("beard_2",true,false)!=null,"Default tricorn includes the full beard")
+				expect(look.beard==0,"Captain beard leaves saved appearance unchanged")
+				expect(model._face!=null and model._face.iris.get_shader_parameter("human")==true,"Captain uses natural eyes")
+			if c in [&"stormcaller",&"ogham_seer",&"wreck_captain"] and model.skeleton.find_child("body_head",true,false):
+				var eyes := model._face
+				expect(eyes!=null and eyes.iris.shader!=null,"Visible eyes have lids on "+String(c))
+				if eyes:
+					eyes.timer = .01
+					eyes.advance(.08)
+					expect(eyes.iris.get_shader_parameter("lid")==1.0,"Blink closes "+String(c))
+					eyes.advance(.16)
+					expect(eyes.iris.get_shader_parameter("lid")==0.0,"Blink opens "+String(c))
+					if c==&"ogham_seer":
+						expect(eyes.focus!=null,"Seer retains casting glow")
+			var fabrics := {&"wreck_captain":"OfficerCoat",&"stormcaller":"RainCape",&"ogham_seer":"LeafSkirt"}
+			if fabrics.has(c):
+				var cloth := model.find_child(fabrics[c],true,false) as MeshInstance3D
+				expect((cloth!=null)==(outfits[i]=="class"),"Only default outfits use "+fabrics[c])
+				if cloth:
+					expect(cloth.skin!=null and cloth.get_node(cloth.skeleton)==model.skeleton,"Cloth follows "+String(c))
+					expect(cloth.mesh.get_aabb().size.y>.25,"Garment has height "+String(c))
+					if c==&"wreck_captain":
+						var limbs := model.find_child("OfficerLimbs",true,false) as MeshInstance3D
+						expect(limbs!=null and limbs.mesh.get_surface_count()>0,"Captain retains animated limbs")
+			var kits := {&"barrow_knight":"BarrowCuirass",&"wreck_captain":"SalvageBaldric",&"stormcaller":"StormMantle",&"ogham_seer":"BriarMantle"}
+			if kits.has(c):
+				var armor := model.find_child(kits[c],true,false) as MeshInstance3D
+				expect((armor!=null)==(outfits[i]=="class"),"%s armor follows outfit %s"%[c,outfits[i]])
+				if armor:
+					expect(armor.get_parent() is BoneAttachment3D and armor.mesh.get_surface_count()>0,"%s armor mounted"%c)
+			if c==&"barrow_knight":
+				var helm := model.find_child("head_barrow_knight",true,false) as MeshInstance3D
+				expect((helm!=null and helm.visible)==(heads[i]=="class"),"Original Knight helm follows head slot")
+				for side in ["l","r"]:
+					var plate := model.find_child("BarrowShoulder_"+side,true,false)
+					expect((plate!=null)==(outfits[i]=="class"),"Knight shoulder follows outfit "+side)
+					if plate:
+						expect(plate.get_parent().bone_name=="pauldron_"+side,"Knight shoulder follows bone "+side)
 			model.position = Vector3(-4.0 + i * 2.0 + row * 0.5, 0, -3.0 * row)
 			model.rotation_degrees.y = 180.0
 		row += 1
@@ -140,7 +180,8 @@ func wardrobe(p: Player) -> void:
 	var health := p.max_health
 	var speed := Player.SPEED
 	# Unlock everything through the real events: loot, feats, boss kills.
-	for b in ["brannoc", "morrigh", "hrafnkel"]:
+	Cosmetics.record_boss_kill(&"lanthorn")
+	for b in SaltCourtRun.ORDER:
 		Cosmetics.record_boss_kill(StringName(b))
 	for f in SaltgraveFeats.FEATS:
 		Cosmetics.record_feat(f)

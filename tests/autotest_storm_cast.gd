@@ -96,6 +96,10 @@ func run() -> void:
 		get_tree().quit(1 if failed else 0)
 		return
 	var motion := p.eye_weapon.storm
+	if p.eye_weapon.Relics.selection()>=0:
+		var id := p.eye_weapon.Relics.selection()
+		var equipped := p.eye_weapon.arm.socket.get_child(0) as MeshInstance3D
+		check(equipped.mesh.resource_name==p.eye_weapon.Relics.NAMES[id],"equipped "+equipped.mesh.resource_name)
 	check(not motion.focus.is_empty() and motion.focus[0] != motion.sources[0],"independent first-person staff glow")
 	var slot := p.combat.slot_of(&"lightning_bolt")
 	check(p.combat.try_use(slot),"start charge")
@@ -184,7 +188,7 @@ func _class_reel() -> void:
 	if p.class_id==&"barrow_knight":
 		ids = ["barrow_cleave","marrow_rend","hollow_bash","bone_wall","barrow_chains","cairn_slam"]
 	elif p.class_id==&"wreck_captain":
-		ids = ["powder_run","chain_shot","dead_reckoning","press_gang","all_hands","black_broadside","batten_down","weigh_anchor"]
+		ids = ["powder_run","chain_shot","dead_reckoning","press_gang","all_hands","black_broadside","batten_down","weigh_anchor","hold_fast","salt_ration"]
 	var c := p.combat
 	var eye := p.eye_weapon
 	var overlay := CanvasLayer.new()
@@ -209,6 +213,9 @@ func _class_reel() -> void:
 		if c is OghamSeerCombat:
 			c.pebbles = c.pebble_cap()
 			c.dust = 1
+		if c is WreckCaptainCombat and id=="hold_fast" and c.crew==0:
+			# Seed the guard's resource independently of the preceding broadside.
+			c._change_crew(1)
 		await wait(0.31)
 		var count := events.size()
 		check(c.try_use(0),"start "+id)
@@ -216,15 +223,29 @@ func _class_reel() -> void:
 			await wait(c.cast_total)
 		await wait(0.12)
 		check(events.size()==count+1 and events.back()==a.id,"release "+id)
+		if eye.flourish and eye.cast_light.visible:
+			check(eye.flourish.spell==a.id and eye.flourish.visible,"active release accent "+id)
+			check(eye.flourish.global_position.distance_to(eye.cast_light.global_position)<.002,"accent tracks light "+id)
 		if id in ["powder_run","chain_shot","dead_reckoning"]:
 			var muzzle := eye.free_arm.to_global(Vector3(0,0.127,-0.319))
+			check(eye.cast_light and eye.cast_light.global_position.distance_to(muzzle)<.001,"muzzle light "+id)
 			check(eye.kick>0 and eye.tracer.visible and eye.tracer.last_origin.distance_to(muzzle)<0.01,"pistol "+id)
+			check(p.model.weapon.since_swing>0.54 and not eye.gesture.released,"no rapier swing "+id)
 		if id in ["seed_pebble","pebble_shot","thorn_sling","rootbind","blackthorn_staff","gravel_storm"]:
 			var point := eye.tracer.last_origin
 			var right: bool = id in ["rootbind","blackthorn_staff","gravel_storm"]
 			var expected := eye.grip.to_global(Vector3.UP*0.69) if right else eye.tracer.palm_point(eye.free_arm)
 			check(eye.tracer.visible and point.distance_to(expected)<0.01,"source "+id)
-		if p.class_id==&"barrow_knight" and eye.knight.CUTS.has(a.id):
+			check(eye.cast_light and eye.cast_light.global_position.distance_to(expected)<.001,"cast light "+id)
+		if p.class_id==&"wreck_captain" and a.id in eye.gesture.ORDERS:
+			await wait(.24)
+			check(eye.cast_light and eye.cast_light.visible and eye.cast_light.get_parent()==eye.grip,"rally light "+id)
+			check(eye.grip.position.y>0 and eye.grip.basis.y.y>.93,"raised rapier "+id)
+			await wait(.77)
+			check(not eye.cast_light.visible,"rally light cleared "+id)
+			check(not eye.flourish.visible and not eye.flourish.is_processing(),"accent stopped "+id)
+			check(eye.grip.position.y<0 and not eye.gesture.released,"recovered rapier "+id)
+		elif p.class_id==&"barrow_knight" and eye.knight.CUTS.has(a.id):
 			await wait(0.19)
 			check(eye.grip.basis.y.z< -0.45 and eye.grip.transform.is_finite(),"cut "+id)
 			await wait(0.82)

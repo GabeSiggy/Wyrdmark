@@ -4,6 +4,8 @@ Written 2026-12-27 by Claude, who built the game with the owner until now. **Fro
 
 ## Party night
 
+[Four-class armor review, captures and tests](active/captain-materials.md) on `chatgpt/captain-materials` in draft #186.
+
 [Shared integration and group test](active/party-night.md) • [Handoff protocol](protocol.md) • [Sky research](active/sky-vistas.md) • [Class design](../../specs/crew-and-hexes/spec.md)
 
 ## Party models

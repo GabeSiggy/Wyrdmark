@@ -16,9 +16,21 @@ const HandArcs := preload("res://scripts/player/hand_arcs.gd")
 var arcs: HandArcs
 var tracer: HandArcs
 const Armory := preload("res://scripts/player/armory.gd")
+const Relics := preload("res://scripts/player/relic_armory.gd")
+var relic_id := -1
+var relic_light: ShaderMaterial
+const RelicFX := preload("res://scripts/player/relic_fx.gd")
+var effects: RelicFX
+var pistol_light: ShaderMaterial
 var study := "--armory" in OS.get_cmdline_user_args()
 var paired := false
 var kick := 0.0
+var cast_light: OmniLight3D
+const Flourish := preload("res://scripts/player/cast_flourish.gd")
+var flourish: Flourish
+var contact_fx: Flourish
+var flash_left := 0.0
+var flash_length := 0.0
 var heavy := ""
 var held_item: Node3D
 var socket_bind: Transform3D
@@ -33,16 +45,28 @@ var gesture: Gesture
 
 func setup(rig: ClassModel) -> void:
 	actor = rig
+	if study:
+		relic_id = Relics.selection()
+	if relic_id<0:
+		relic_id = rig.relic_index
+	if relic_id>=0 and (not rig.host is Player or not Relics.fits(relic_id,(rig.host as Player).class_id)):
+		relic_id = -1
+	if relic_id>=0:
+		study = true
+	var captain := rig.host is Player and (rig.host as Player).class_id==&"wreck_captain"
 	var item := rig.find_child("weapon_*", true, false) as MeshInstance3D
-	var anchor := rig.find_child("DredgeAnchor", true, false) as MeshInstance3D
-	if anchor != null:
-		item = anchor
+	var paired_blade := rig.officer.blade if rig.officer else null
+	if paired_blade:
+		item = paired_blade
 	if item == null:
 		return
 	# Compress the entire assembly about the lens, keeping its apparent size.
 	scale = Vector3.ONE * 0.15
 	add_child(grip)
-	if "--cast-gestures" in OS.get_cmdline_user_args() and rig.host is Player:
+	if rig.host is Player:
+		(rig.host as Player).combat.ability_used.connect(_flash)
+		(rig.host as Player).combat.dealt_damage.connect(_contact)
+	if ("--cast-gestures" in OS.get_cmdline_user_args() or relic_id>=0 or captain) and rig.host is Player:
 		gesture = Gesture.new()
 		(rig.host as Player).combat.ability_used.connect(_release_gesture)
 	if item.name == &"weapon_barrow_knight" and rig.host is Player and (rig.host as Player).class_id == &"barrow_knight":
@@ -51,10 +75,22 @@ func setup(rig: ClassModel) -> void:
 		for flag in OS.get_cmdline_user_args():
 			if flag in ["--heavy=hammer","--heavy=axe","--heavy=glaive","--heavy=sword","--heavy=moon","--heavy=thorn"]:
 				heavy = flag.get_slice("=",1)
+		if relic_id>=0 and relic_id%5!=4:
+			knight.wide = true
+			heavy = Relics.FAMILIES[relic_id%5]
+			# Let the long working end lean away from the shoulder at rest.
+			# The same axis is used for recovery and the next windup.
+			knight.guard_axis = Vector3(0.33,0.72,-0.61).normalized()
+			if heavy=="glaive":
+				knight.guard_axis = Vector3(0.37,0.65,-0.66).normalized()
+			elif heavy=="hammer":
+				knight.guard_axis = Vector3(0.27,0.79,-0.54).normalized()
+		else:
+			relic_id = -1
 		if heavy.is_empty():
 			_equip(_part(KnightArms.new().sword(study)))
 		else:
-			_equip(_part(Armory.new().heavy(heavy)))
+			_equip(_part(Relics.new().forge(relic_id) if relic_id>=0 else Armory.new().heavy(heavy)))
 			knight.hammer = heavy=="hammer"
 			knight.greatsword = knight.wide and heavy in ["sword","thorn"]
 			knight.inertia = {"hammer":1.0,"axe":0.78,"sword":0.55,"glaive":0.38}.get(heavy,0.75)
@@ -69,22 +105,25 @@ func setup(rig: ClassModel) -> void:
 				arm.limit_flex = true
 				free_arm.limit_flex = true
 		return
-	if study and anchor != null and rig.host is Player and (rig.host as Player).class_id == &"wreck_captain":
+	if captain and paired_blade:
 		paired = true
 		tracer = HandArcs.new()
 		add_child(tracer)
 		if gesture:
 			gesture.paired = true
-		_equip(_part(Armory.new().rapier()))
+		_equip(_part(Relics.new().forge(relic_id) if relic_id>=0 else Armory.new().rapier()))
 		free_arm = ViewArm.new()
 		free_arm.style = &"wreck_captain"
 		add_child(free_arm)
-		free_arm.equip(_part(Armory.new().pistol()))
+		var pistol := Relics.new().forge(relic_id,true) if relic_id>=0 else Armory.new().pistol()
+		if relic_id>=0:
+			pistol_light = pistol.surface_get_material(pistol.get_surface_count()-1) as ShaderMaterial
+		free_arm.equip(_part(pistol))
 		(rig.host as Player).combat.ability_used.connect(_on_use)
 		return
 	if study and rig.host is Player and (rig.host as Player).class_id in [&"ogham_seer",&"grief_binder"]:
 		staff = true
-		_equip(_part(Armory.new().relic((rig.host as Player).class_id == &"grief_binder")))
+		_equip(_part(Relics.new().forge(relic_id) if relic_id>=0 else Armory.new().relic((rig.host as Player).class_id == &"grief_binder")))
 		(rig.host as Player).combat.dealt_damage.connect(_on_relic_hit)
 		if gesture and (rig.host as Player).class_id == &"ogham_seer":
 			free_arm = ViewArm.new()
@@ -99,7 +138,7 @@ func setup(rig: ClassModel) -> void:
 	tool.material_override = item.material_override
 	for i in item.mesh.get_surface_count():
 		tool.set_surface_override_material(i, item.get_surface_override_material(i))
-	if anchor != null:
+	if paired_blade:
 		tool.rotation.y = PI * 0.5
 		tool.scale = Vector3.ONE * 0.72
 	else:
@@ -117,7 +156,10 @@ func setup(rig: ClassModel) -> void:
 		tool.position *= 0.82
 		tool.scale *= 0.82
 		storm.bind_staff(tool)
-		if study and not storm.focus.is_empty():
+		if relic_id>=0 and (relic_id%5==4 or relic_id==Relics.LANTHORN):
+			tool.queue_free()
+			tool = _part(Relics.new().forge(relic_id))
+		elif study and not storm.focus.is_empty():
 			tool.queue_free()
 			tool = _part(Armory.new().staff())
 			tool.set_surface_override_material(tool.mesh.get_surface_count()-1,storm.focus[0])
@@ -133,6 +175,11 @@ func setup(rig: ClassModel) -> void:
 
 
 func _equip(item: Node3D) -> void:
+	if relic_id>=0 and item is MeshInstance3D and item.mesh.resource_name==Relics.NAMES[relic_id]:
+		relic_light = item.mesh.surface_get_material(item.mesh.get_surface_count()-1) as ShaderMaterial
+		effects = RelicFX.new(relic_id)
+		add_child(effects)
+		(actor.host as Player).combat.dealt_damage.connect(effects.impact)
 	arm = ViewArm.new()
 	# The Captain and Binder borrow other classes' world skeletons.
 	arm.style = (actor.host as Player).class_id if actor.host is Player else actor.player_class
@@ -236,7 +283,7 @@ func _release_gesture(ability: AbilityData) -> void:
 
 
 func _on_use(ability: AbilityData) -> void:
-	if visible and paired and ability.id in [&"powder_run",&"chain_shot",&"dead_reckoning"]:
+	if visible and paired and ability.id in AbilityData.PISTOL_SHOTS:
 		kick = 1.0
 	elif visible and storm:
 		storm.release(ability.id)
@@ -259,8 +306,78 @@ func _shoulder_carry(field: float, delta: float, action: float) -> void:
 	grip.basis = Basis(Vector3.BACK,-0.30*weight)*Basis(Vector3.RIGHT,0.24*weight)*grip.basis
 
 
+func _contact(hit: HitInfo, target: EnemyBase) -> void:
+	if hit.amount<=0 or not is_visible_in_tree() or not is_instance_valid(target):
+		return
+	if not Flourish.PATTERNS.has(hit.ability_id) or HitLook.style()!=HitLook.Style.TODAY:
+		return
+	if contact_fx and contact_fx.is_processing():
+		return
+	if not contact_fx:
+		contact_fx = Flourish.new()
+		add_child(contact_fx)
+	contact_fx.land(hit.ability_id,target.center(),hit.is_crit)
+
+
+func _flash(ability: AbilityData) -> void:
+	if not is_visible_in_tree() or (actor.host as Player).is_dead:
+		return
+	if not Flourish.PATTERNS.has(ability.id):
+		return
+	var source: Node3D = grip
+	var point := Vector3(0,.21,.08)
+	var color: Color = Flourish.PATTERNS[ability.id][4]
+	var duration := .32
+	if paired:
+		if ability.id in AbilityData.PISTOL_SHOTS:
+			source = free_arm
+			point = Vector3(0,.127,-.319)
+			duration = .17
+		elif ability.id in Gesture.ORDERS:
+			duration = .62
+		else:
+			duration = .21
+	elif storm or (actor.host as Player).class_id==&"ogham_seer":
+		var palm := ability.id not in storm.STAFF if storm else ability.id in Gesture.SEER_HAND
+		if palm and free_arm:
+			source = free_arm
+			point = Vector3(-.102,.03,.018)
+		else:
+			point = Vector3.UP*(.72 if storm else .69)
+	elif not knight:
+		return
+	elif knight.CUTS.has(ability.id):
+		duration = .24
+	if not cast_light:
+		cast_light = OmniLight3D.new()
+		cast_light.omni_range = .15
+		cast_light.light_indirect_energy = 0
+		source.add_child(cast_light)
+	elif cast_light.get_parent()!=source:
+		cast_light.reparent(source,false)
+	cast_light.position = point
+	cast_light.light_color = color
+	cast_light.light_energy = 0
+	flash_length = duration
+	flash_left = duration
+	if not flourish:
+		flourish = Flourish.new()
+		add_child(flourish)
+	flourish.start(cast_light,(actor.host as Player).class_id,ability.id)
+
+
 func _process(_delta: float) -> void:
+	if cast_light and flash_left>0:
+		flash_left = maxf(0,flash_left-_delta)
+		if not is_visible_in_tree() or not is_instance_valid(actor) or (actor.host as Player).is_dead:
+			flash_left = 0
+		cast_light.visible = flash_left>0
+		var phase := 1.0-flash_left/flash_length
+		flourish.phase = phase
+		cast_light.light_energy = .32*smoothstep(0,.12,phase)*(1.0-smoothstep(.12,1.0,phase))
 	if not is_visible_in_tree() or not is_instance_valid(actor):
+		if effects:
+			effects.reset_fx()
 		if tracer:
 			tracer.clear_strike()
 		if arcs and arcs.visible:
@@ -272,6 +389,8 @@ func _process(_delta: float) -> void:
 			gesture.reset()
 		return
 	if gesture and (actor.host as Player).is_dead:
+		if effects:
+			effects.reset_fx()
 		if tracer:
 			tracer.clear_strike()
 		if arcs and arcs.visible:
@@ -308,11 +427,25 @@ func _process(_delta: float) -> void:
 			free_arm.solve(local*Vector3(-0.43*field,-0.48*field,-0.2),local*Vector3(-0.5*field,-0.53*field,0.025))
 		if not held_item:
 			_solve(field,knight.drive)
+		if effects:
+			var cut := gesture.released and knight.CUTS.has(gesture.spell)
+			var tip := Vector3.UP*(1.45 if heavy=="sword" else 1.13)
+			if knight.hammer:
+				tip = Armory.hammer_face(knight.CUTS[gesture.spell] if cut else knight.move)
+			elif relic_id==8:
+				tip = Vector3(-0.62,1.03,0)
+			elif heavy=="axe":
+				tip = Vector3(0.29,1.04,0)
+			elif heavy=="glaive":
+				tip = Vector3.UP*1.68
+			_echo(_delta,tip,knight.drive>0.1 or (cut and gesture.elapsed<0.55),maxf(knight.drive,knight.recoil))
 		if impact_nod:
 			(get_parent() as Camera3D).v_offset = -0.003*sin(PI*knight.recoil)
 		return
 	var beat := clampf(actor.weapon.since_swing / 0.54, 0.0, 1.0)
 	var arc := sin(PI * beat)
+	if paired and gesture.rallying():
+		arc = 0.0
 	var side := -1.0 if actor.current_pose == &"swing_b" else 1.0
 	grip.position = Vector3(0.43 * field - arc * 0.28, -0.39 * field + arc * 0.25, -0.48 - arc * 0.25)
 	var turn := 10.0 if staff else 54.0
@@ -321,6 +454,8 @@ func _process(_delta: float) -> void:
 		storm.pose(grip,free_arm,(actor.host as Player).combat,field,_delta)
 		_shoulder_carry(field,_delta,storm.thrust)
 		_solve(field,storm.thrust)
+		if effects:
+			_echo(_delta,Vector3.UP*0.72,storm.thrust>0.15,maxf(storm.lift,storm.thrust))
 		if DisplayServer.get_name() != "headless":
 			arcs.draw(free_arm,grip,global_position,storm.lift,_delta,storm)
 		return
@@ -330,9 +465,18 @@ func _process(_delta: float) -> void:
 	if gesture:
 		gesture.pose(grip,(actor.host as Player).combat,field,_delta)
 	_solve(field,arc)
+	if effects:
+		_echo(_delta,Vector3.UP*(1.12 if paired else 0.69),arc>0.12 or (gesture.released and gesture.elapsed<0.23),arc)
+		if pistol_light:
+			pistol_light.set_shader_parameter("charge",kick)
 	if tracer:
 		if not paired:
 			gesture.seer_pose(free_arm,field)
 		tracer.draw_trace(free_arm,grip,global_position,_delta)
 	if arcs and DisplayServer.get_name()!="headless":
 		arcs.draw_relic(grip,global_position,(actor.host as Player).class_id==&"grief_binder",_delta)
+
+
+func _echo(delta: float, tip: Vector3, moving: bool, charge: float) -> void:
+	effects.step(delta,grip.transform*tip,moving)
+	relic_light.set_shader_parameter("charge",maxf(charge,effects.flash))

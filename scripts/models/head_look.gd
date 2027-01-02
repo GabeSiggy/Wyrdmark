@@ -29,6 +29,8 @@ var _speed: Vector2 = Vector2.ZERO
 var _spot: Vector2 = Vector2.ZERO
 var _next_spot: float = 2.0
 var _weight: float = 1.0
+var _shoulders := Vector2.ZERO
+var _neck := Vector2.ZERO
 
 
 func _process_modification_with_delta(delta: float) -> void:
@@ -56,12 +58,17 @@ func _process_modification_with_delta(delta: float) -> void:
 	_look += _speed * minf(delta, 0.05)
 	_weight = move_toward(_weight, amount, delta * 2.5)
 	var turn := _look * smoothstep(0.0, 1.0, _weight)
-	if turn.length() < 0.001:
+	# The gaze leads, the upper spine settles last. Exponential easing keeps
+	# the delay independent of frame rate, including when returning to rest.
+	_neck = _neck.lerp(turn,1.0-exp(-delta*14.0))
+	_shoulders = _shoulders.lerp(_neck,1.0-exp(-delta*8.0))
+	if maxf(turn.length(),maxf(_shoulders.length(),_neck.length())) < 0.001:
 		return
 	for bone: String in SHARES:
 		var i := skeleton.find_bone(bone)
 		var pose := skeleton.get_bone_global_pose(i)
 		var share := SHARES[bone]
-		var spin := Basis(Vector3.UP, turn.x * share) * Basis(Vector3.RIGHT, turn.y * share)
+		var aim := _shoulders if bone=="chest" else (_neck if bone=="neck" else turn)
+		var spin := Basis(Vector3.UP, aim.x * share) * Basis(Vector3.RIGHT, aim.y * share)
 		pose.basis = spin * pose.basis
 		skeleton.set_bone_global_pose(i, pose)

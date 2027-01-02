@@ -6,15 +6,29 @@ const GOLD := Color(0.96,0.68,0.28,2 + Sculpt.Stuff.GOLD)
 const SHELL := Color(0.78,0.72,0.55,2 + Sculpt.Stuff.BONE)
 const SHADE := Color(0.032,0.021,0.049,2 + Sculpt.Stuff.CLOTH)
 const WINE := Color(0.39,0.065,0.15,2 + Sculpt.Stuff.CLOTH)
-const SEA := Color(0.15,0.98,0.84)
 const HEX := Color(0.94,0.42,1.0)
 static var cache: Dictionary[String, ArrayMesh] = {}
 var s: Sculpt
 
-func dress(rig: Skeleton3D, captain: bool, look: Dictionary, weapon: WeaponFx) -> void:
+func dress(rig: Skeleton3D, captain: bool, look: Dictionary) -> void:
 	if look.get("head", &"class") == &"class":
-		_fit(rig, "head", "SaltTricorn" if captain else "OracleMask", _captain if captain else _mask)
-		if not captain:
+		var hat := _fit(rig, "head", "SaltTricorn" if captain else "OracleMask", _captain if captain else _mask)
+		if captain:
+			hat.position = Vector3(0,.052,-.031)
+			# Offset part of the head enlargement so the brim still clears the eyes.
+			hat.scale = Vector3(.75,.76,.79)
+			var feather := MeshInstance3D.new()
+			feather.name = "ScarletPlume"
+			if not cache.has("ScarletPlume"):
+				s = Sculpt.new(79)
+				s.floor_dark = 0.
+				s.worn_edges = false
+				_plume()
+				cache["ScarletPlume"] = s.mesh(.32,1.5)
+			feather.mesh = cache["ScarletPlume"]
+			hat.add_child(feather)
+			_full_beard(rig)
+		else:
 			var halo := _fit(rig, "chest", "CardHalo", _cards)
 			halo.position = Vector3(0,0.53,0.14)
 	if look.get("outfit", &"class") == &"class":
@@ -23,18 +37,43 @@ func dress(rig: Skeleton3D, captain: bool, look: Dictionary, weapon: WeaponFx) -
 			_fit(rig, "pauldron_r", "ChainGuard", _guard.bind(1.0))
 		else:
 			_fit(rig, "chest", "MourningMantle", _mantle)
-	if captain and look.get("weapon", &"class") == &"class":
-		var anchor := _fit(rig, "weapon", "DredgeAnchor", _anchor)
+
+func _full_beard(rig: Skeleton3D) -> void:
+	# Widen the hanging locks below the cheeks, keeping the moustache on
+	# the lip. Duplicate only the binding so the shared Knight stays intact.
+	var beard := rig.find_child("beard_2",true,false) as MeshInstance3D
+	if not beard or not beard.skin: return
+	var skin := beard.skin.duplicate() as Skin
+	for i in skin.get_bind_count():
+		var joint := skin.get_bind_name(i)
+		if joint==&"" and skin.get_bind_bone(i)>=0:
+			joint = rig.get_bone_name(skin.get_bind_bone(i))
+		if joint==&"beard":
+			var root := Vector3(0,1.80,-.14)
+			var stretch := Basis.from_scale(Vector3(1.46,1.18,1.13))
+			var fit := Transform3D(stretch,root-stretch*root+Vector3.FORWARD*.054)
+			skin.set_bind_pose(i,skin.get_bind_pose(i)*fit)
+	beard.skin = skin
+	for j in beard.mesh.get_surface_count():
+		var hair := beard.get_active_material(j) as ShaderMaterial
+		if hair:
+			var salted := hair.duplicate() as ShaderMaterial
+			salted.set_shader_parameter("silver",.33)
+			beard.set_surface_override_material(j,salted)
+	_fit(rig,"beard","BeardRings",_rings)
+
+func _rings() -> void:
+	for side: float in [-1,1]:
+		var at := Vector3(.038*side,.113+side*.015,.079)
+		var lock := Color(.146,.087,.053,2+Sculpt.Stuff.CLOTH)
+		s.tube([Vector3(.05*side,.037,.042),at,at+Vector3.UP*.021],.018,.012,lock,9)
+		for j in 7:
+			var tip := at+Vector3((j-3)*.003,.041+sin(j*4.)*.011,.006*cos(j))
+			s.tube([at+Vector3.UP*.011,tip],.007,.001,lock,5)
 		for i in 3:
-			var jewel := MeshInstance3D.new()
-			jewel.mesh = CharacterModel.box(Vector3(0.126,0.075,0.075))
-			jewel.position.y = 0.62 + 0.17*i
-			jewel.rotation.x = PI/4
-			var mat := StandardMaterial3D.new()
-			mat.resource_name = "Slate%d" % (i+1)
-			weapon.take(mat)
-			jewel.material_override = mat
-			anchor.add_child(jewel)
+			var r := .014 if i==1 else .016
+			s.cyl(r,r,.005,at+Vector3.UP*.005*i,BRASS if i==1 else GOLD,10)
+		s.ball(Vector3(.004,.006,.004),at+Vector3(0,.007,.017),WINE)
 
 func _fit(rig: Skeleton3D, bone: String, id: String, draw: Callable) -> MeshInstance3D:
 	var socket := BoneAttachment3D.new()
@@ -71,59 +110,123 @@ func _shell(at: Vector3, normal: Vector3, r: float) -> void:
 	s.cyl(r*0.43, r*0.35, r*0.07, Vector3.UP*r*1.37, SHADE, 7)
 	s.pen = old
 
+const FELT := Color(.082,.078,.092,2+Sculpt.Stuff.CLOTH)
+const BINDING := Color(.145,.114,.098,2+Sculpt.Stuff.CLOTH)
+
 func _captain() -> void:
-	# Fold the brim into three raised points around a weathered crown.
-	s.ball(Vector3(0.164,0.132,0.179), Vector3(0,0.139,0), IRON)
+	# Retain the old socket name for existing outfits and party previews.
+	s.lathe([Vector2(.154,.072),Vector2(.148,.122),Vector2(.142,.169),
+		Vector2(.137,.19),Vector2(.129,.202),Vector2(.112,.206),
+		Vector2(.083,.2),Vector2(.044,.192)],Vector3.ZERO,FELT,28)
+	s.cyl(.155,.151,.042,Vector3.UP*.083,SHADE,48)
+	for h: float in [.086,.122]:
+		_ring(Vector3.UP*h,.164-.11*h,.0024,BINDING,Vector3.UP)
 	var edge := []
-	var last := Vector3.ZERO
-	var inner := Vector3.ZERO
-	for i in 49:
-		var a := TAU * i / 48
+	var previous := []
+	for i in 65:
+		var a := TAU*i/64.
 		var ray := Vector3(sin(a),0,-cos(a))
-		var tip := 0.5 + 0.5*cos(3*a)
-		var brim := ray * (0.21 + 0.148*tip) + Vector3.UP*(0.244 - 0.116*tip)
-		var base := ray * 0.105 + Vector3.UP*0.072
-		if i > 0:
-			s.quad(inner,last,brim,base,IRON)
-			s.quad(base,brim,last,inner,IRON)
-		edge.append(brim)
-		last = brim
-		inner = base
-	s.tube(edge,0.014,0.014,BRASS,5)
-	s.ball(Vector3(0.123,0.157,0.138),Vector3(0,-0.019,0),IRON)
+		var curl := pow(maxf(0.,-sin(a-.22)),3.)
+		var row := []
+		for j in 9:
+			var t := j/8.
+			var r := .115+.17*t-.086*curl*pow(t,4.)
+			var rise := .084-.032*t+.014*sin(a+PI)*t+.124*curl*t*t*t
+			var point := Vector3(ray.x*r,rise,ray.z*r*.9)
+			row.append(point)
+			if i>0 and j>0:
+				s.quad(previous[j-1],previous[j],point,row[j-1],FELT)
+				s.quad(row[j-1],point,previous[j],previous[j-1],FELT)
+		edge.append(row.back())
+		previous = row
+	s.tube(edge,.004,.004,BINDING,6)
+	for i in 64:
+		var stitch: Vector3 = edge[i]*Vector3(.966,1,.966)+Vector3.UP*.002
+		s.tube([stitch,stitch+(edge[i+1]-edge[i])*.43],.0012,.0012,BRASS,4)
+	# A brass death's head over crossed blades, pinned through the ribbon.
+	var pin := Vector3(0,.132,-.154)
 	for side: float in [-1,1]:
-		_eye(Vector3(0.049*side,0.009,-0.132),SEA)
-		for i in 4:
-			var start := Vector3(side*(0.019+0.022*i),-0.054,-0.123+0.009*i)
-			s.tube([start,start+Vector3(0,-0.108,-0.035),start+Vector3(0,-0.27+0.034*i,0.011)],0.024,0.004,IRON)
-	for i in 7:
-		_shell(Vector3(-0.15+0.027*i,0.156,-0.162),Vector3(0,0.55,-1),s.rng.randf_range(0.013,0.032))
+		s.tube([pin+Vector3(-.033*side,-.029,.003),pin,pin+Vector3(.026*side,.022,0),pin+Vector3(.03*side,.034,.001)],.0035,.0006,GOLD,6)
+		s.tube([pin+Vector3(-.028*side,-.012,0),pin+Vector3(-.016*side,-.026,0)],.002,.002,BRASS)
+	s.ball(Vector3(.019,.018,.009),pin,GOLD)
+	s.cyl(.011,.013,.013,pin+Vector3(0,-.021,-.001),BRASS,9)
+	for side: float in [-1,1]:
+		s.ball(Vector3(.0055,.005,.002),pin+Vector3(side*.008,-.002,-.008),SHADE)
+	s.ball(Vector3(.0025,.003,.002),pin+Vector3(0,-.009,-.008),SHADE)
+
+
+func _quill(t: float) -> Vector3:
+	return Vector3(-.139-.087*t+.102*t*t*t,.089+.299*t,-.071+.126*t*t)
+
+func _plume() -> void:
+	var shaft := []
+	for i in 25:
+		shaft.append(_quill(i/24.))
+	s.tube(shaft,.0035,.0008,WINE)
+	# Overlap curved barbs and break their outline in small, irregular groups.
+	for side: float in [-1,1]:
+		for i in 65:
+			var t := .035+i*.0145
+			var width := pow(sin(PI*t),.74)*(.056+.01*side)
+			width *= s.rng.randf_range(.88,1.08) if i%13!=3 else .62
+			var sweep := minf(.99-t,.115+.065*cos(PI*t))
+			var tint := Color(s.rng.randf_range(.43,.79),.017,.049,2+Sculpt.Stuff.CLOTH)
+			var last := Vector3.ZERO
+			var lower := Vector3.ZERO
+			for j in 4:
+				var u := j/3.
+				var p := _quill(t+sweep*u)+Vector3(side*width*u,.022*u*u,.044*u*u+side*.015*u-.012*sin(PI*u))
+				var q := p+Vector3(0,.013*(1.-u)+.0016,0)
+				if j>0:
+					s.quad(last,p,q,lower,tint)
+					s.quad(lower,q,p,last,tint)
+				last = p
+				lower = q
+	# A second, swept layer keeps the vane legible edge-on.
+	for i in 36:
+		var t := .09+i*.021
+		var tip := _quill(t+.123)+Vector3(-.018,.015,.059)*sin(t*PI)
+		var base := _quill(t)
+		var middle := base.lerp(tip,.5)+Vector3(-.007,.01,0)
+		var width := Vector3(0,.008,-.004)
+		s.quad(base,middle,tip,middle+width,WINE)
+		s.quad(middle+width,tip,middle,base,WINE)
+	s.ball(Vector3(.01,.015,.012),_quill(.046),BRASS)
 
 func _guard(side: float) -> void:
-	var center := Vector3(side*0.115,-0.045,0)
-	var size := Vector3(0.221,0.203 if side < 0 else 0.155,0.25)
-	s.ball(size,center,IRON,0.045)
-	for i in 3:
-		var p := center + Vector3(side*0.044*i,-0.09*i,0)
-		s.ball(Vector3(0.216-i*0.024,0.044,0.251-i*0.019),p,BRASS if i == 0 else IRON,0.03)
-	for i in (32 if side < 0 else 12):
-		var dir := Vector3(side*s.rng.randf(),s.rng.randf_range(0.18,1),s.rng.randf_range(-1,1)).normalized()
-		_shell(center + dir*size*0.92,dir,s.rng.randf_range(0.022,0.055))
-
-func _anchor() -> void:
-	s.cyl(0.043,0.07,1.69,Vector3(0,-0.32,0),IRON,9)
-	_ring(Vector3(0,-0.42,0),0.106,0.026,BRASS,Vector3.RIGHT)
-	s.box(Vector3(0.096,0.1,0.74), Vector3(0,0.39,0),BRASS)
-	for i in 9:
-		s.cyl(0.054,0.054,0.032,Vector3(0,-0.235 + i*0.051,0),BRASS,8)
-	for side: float in [-1,1]:
-		var tip := Vector3(0,0.92,side*0.46)
-		s.tube([Vector3(0,1.33,0),Vector3(0,1.29,side*0.19),Vector3(0,1.16,side*0.36),tip],0.081,0.04,IRON,6)
-		s.cyl(0.132,0.003,0.29,tip+Vector3.UP*0.12,BRASS,6,Vector3(180+side*23,0,0))
-		s.ball(Vector3.ONE*0.076,Vector3(0,0.39,side*0.37),IRON)
-		_ring(Vector3(side*0.083,1.28,0),0.096,0.018,BRASS,Vector3.RIGHT)
-	s.layer = Sculpt.Layer.GLOW
-	s.ball(Vector3(0.1,0.067,0.067),Vector3(0,1.28,0),SEA)
+	# Overlapping spaulders. The rim rolls back under the plate instead of
+	# leaving a paper edge. A shorter inner lip clears the neck.
+	for tier in (3 if side<0 else 1):
+		var ring := []
+		var previous := []
+		for row: Vector3 in [Vector3(.84,-.012,0),Vector3(1,0,0),Vector3(1.015,.009,0),Vector3(.99,.019,0),Vector3(.89,.074,0),Vector3(.68,.113,0),Vector3(.06,.135,0)]:
+			ring = []
+			for j in 33:
+				var a := TAU*j/32
+				var outer := side*sin(a)
+				var x := side*(.072+.029*tier)+(.178-.018*tier)*sin(a)*row.x
+				var y := -.039-.072*tier+row.y-.048*outer*row.x-.022*absf(cos(a))
+				var z := -(.213-.019*tier)*cos(a)*row.x
+				ring.append(Vector3(x,y,z))
+				if j>0 and not previous.is_empty():
+					s.quad(previous[j-1],ring[j-1],ring[j],previous[j],BRASS if row.y==.009 else IRON)
+			if row.y==.019:
+				for j in range(0,32,4):
+					s.ball(Vector3.ONE*.008,ring[j],BRASS)
+			previous = ring
+		s.ball(Vector3(.033,.013,.036),Vector3(side*(.072+.029*tier),.083-.072*tier,0),IRON)
+	if side<0:
+		for i in 6:
+			var dir := Vector3(-.5+.18*i,.8,-.34)
+			_shell(Vector3(-.132+.018*i,.054+.005*i,-.082),dir,.014+.004*(i%3))
+	else:
+		for i in 19:
+			var a := -.9+i*.139
+			var base := Vector3(.072+.164*sin(a),-.04-.048*sin(a),-.202*cos(a))
+			s.tube([base,base+Vector3(.011,-.049,-.012),base+Vector3(.016,-.129+.024*cos(4*a),-.024*cos(a))],.01,.005,BRASS if i%3 else WINE,7)
+		for i in 7:
+			var a := i*.31
+			_ring(Vector3(.025+.031*i,-.046-.047*sin(a),-.211+.079*pow(i/6.0,2)),.019,.004,BRASS if i%2==0 else IRON,Vector3.BACK if i%2==0 else Vector3(.6,0,.8))
 
 func _mask() -> void:
 	# Dark veil beneath a tapered, hammered funeral mask.

@@ -5,7 +5,8 @@ extends Resource
 ## Look and sound only: nothing here changes damage, speed or range.
 
 ## What flies off the weapon when it hits, and what drifts around it at rest.
-enum Style { GHOST, SCRAP, WATER, LEAF, BONE, INK, STORM, BRINE, THREAD }
+enum Style { GHOST, SCRAP, WATER, LEAF, BONE, INK, STORM, BRINE, THREAD, LOCK, BALANCE, KNELL, GALE, WISP,
+	THE_KEELBREAKER, WIDOWS_SOUND, THE_DROWNED_CHOIR, AMBERWAKE, ANTLER_CROWN, ORCHARD_OF_HOURS, THE_LAST_HARVEST, STILL_AUTUMN, GRAVETITHE, CINDER_MAW, THE_BLACK_BELFRY, PIKE_OF_THE_PYRE, SAINT_OF_ASH, BRIAR_CORSAIR, ASHEN_MUTINY, GLOAMING_BOUGH, WIDOW_LANTERN }
 
 const FOLDER := "res://data/weapons/%s.tres"
 

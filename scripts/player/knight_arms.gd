@@ -7,7 +7,7 @@ const GILT := Color(0.76, 0.46, 0.18, 2 + Sculpt.Stuff.BRONZE)
 const DARK := Color(0.047, 0.037, 0.032, 2 + Sculpt.Stuff.CLOTH)
 const WRAP := Color(0.20, 0.075, 0.038, 2 + Sculpt.Stuff.CLOTH)
 const GLASS := Color(0.045, 0.51, 0.38)
-var s := Sculpt.new(310)
+var s := preload("res://scripts/player/captain_finish.gd").standard(310,0)
 
 
 func _init() -> void:
