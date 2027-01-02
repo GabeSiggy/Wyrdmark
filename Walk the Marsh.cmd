@@ -10,13 +10,13 @@ if not exist "%ENGINE%" (
  exit /b 1
 )
 rem Also after an update: the project has to be read again when this script is new to it.
-findstr /c:"MarshNumbers" ".godot\global_script_class_cache.cfg" >nul 2>nul
+findstr /c:"SwampKit" ".godot\global_script_class_cache.cfg" >nul 2>nul
 if errorlevel 1 (
  "%ENGINE%" --headless --path . --import
  if errorlevel 1 goto failed
 )
-echo Wyrdmark - Wispmire opened up, a rough marsh for one player
-echo Light the dead lamps with the interact key. Any three great lights raise the hill.
+echo Wyrdmark - Wispmire, a foggy swamp for one player (rough)
+echo Light the dead lamps with the interact key. Each dead boss weakens the queen. Mind the water.
 set "HERO=barrow_knight"
 choice /c 12345 /m "1 Barrow Knight  2 Stormcaller  3 Ogham Seer  4 Wreck Captain  5 Grief Binder"
 if errorlevel 2 set "HERO=stormcaller"
@@ -24,7 +24,7 @@ if errorlevel 3 set "HERO=ogham_seer"
 if errorlevel 4 set "HERO=wreck_captain"
 if errorlevel 5 set "HERO=grief_binder"
 set "START=landing"
-choice /c 123456 /m "Begin at  1 the ferry  2 Old Lanthorn  3 Fiachra  4 the Leaning Tower  5 the hill, three lights burning  6 Dorcha"
+choice /c 123456 /m "Begin at  1 the ferry  2 Old Lanthorn  3 Fiachra  4 the Leaning Tower  5 the queen's hill  6 Dorcha"
 if errorlevel 2 set "START=ring"
 if errorlevel 3 set "START=king"
 if errorlevel 4 set "START=tower"

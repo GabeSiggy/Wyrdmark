@@ -1,46 +1,44 @@
 class_name Marsh
 extends Node3D
-## A rough, open Wispmire to walk through before it is built for real (specs/wispmire-hollow/layout.md).
-## Everything comes from layout/wispmire.json, so a changed map is a changed marsh.
+## Wispmire as one foggy swamp you wade through: a rough version to walk in before it is built for real
+## (specs/wispmire-hollow/layout.md). Everything comes from layout/wispmire.json, so a changed map is a changed swamp.
 ##
 ##   godot --path . res://prototypes/wispmire/marsh.tscn -- --autotest=marsh --four-spells --first-person
 ##
-## Extra: --at=ring starts at a place (--at=hill: as if three bosses were dead), --check (with
-## --headless) walks every way and tries every rule (marsh_check.gd), --out=DIR saves pictures.
+## Extra: --at=ring starts at a place (--at=hill: at the queen's door), --check (with --headless)
+## tries every rule (marsh_check.gd), --out=DIR saves pictures.
 
 const MAP := "res://specs/wispmire-hollow/layout/wispmire.json"
 const BOSS_DATA := "res://data/dungeons/wispmire/bosses/%s.tres"
 const STEP := 1.5
 const SIDE := 301
 const HALF := STEP * (SIDE - 1) * 0.5
-const CENTER := Vector2(0, 48)
+## The middle of the map. It has to agree with LEFT and TOP in tools/wispmire_map.py.
+const CENTER := Vector2(-120, 110)
 const WATER := -0.35
+## The bottom of the swamp: the water comes to your knees.
+const BED := -0.78
+const SWAMP_DEEP := Color(0.07, 0.08, 0.055)
+const SWAMP_SHALLOW := Color(0.2, 0.21, 0.13)
 const COURT_FLOOR := -2.6
-## How many great lights raise the hill (OM8). Any of them.
 const NUMBERS: MarshNumbers = preload("res://prototypes/wispmire/marsh_numbers.tres")
-## How high the bog stands beside each kind of way. Below the water: you sink there.
-const BESIDE := {"causeway": -2.9, "togher": -2.9, "bank": -2.7, "shallow": -3.4, "rim": -3.2, "cut": 3.2, "under": 3.2, "hall": -6.0}
-const KINDS: Array[String] = ["causeway", "togher", "bank", "shallow", "rim", "cut", "under", "hall"]
-## Places whose floor isn't peat.
-const FLOORS := {"ford": "shallow", "gallop": "shallow", "landing": "togher", "crannog": "togher", "names": "bank", "court": "hall", "oaks": "under", "long": "cut", "deep": "cut", "king": "cut", "weir": "shallow"}
-## Off the path the bog takes hold. After this long it has you, and you crawl out where you went in.
-const SINK_EDGE := 1.3
 const PACKS := {
-	"reeds": [&"will_o_wisp", &"peat_thrall"], "hags": [&"peat_thrall", &"peat_thrall"], "lines": [&"bog_keener", &"peat_thrall"],
-	"fold": [&"wisp_swarm", &"will_o_wisp", &"wisp_swarm"], "long": [&"turf_cutter", &"peat_thrall"], "deep": [&"turf_cutter", &"bog_keener"],
-	"oaks": [&"thornknight", &"bog_keener"], "offer": [&"peat_thrall", &"peat_thrall", &"bog_keener"], "names": [&"hollow_courtier", &"changeling"],
-	"far": [&"drowned_rower", &"drowned_rower"], "elk": [&"thornknight", &"hollow_courtier"], "hoof": [&"drowned_rower", &"will_o_wisp"], "weir": [&"drowned_rower", &"peat_thrall"],
+	"reeds": [&"will_o_wisp", &"bog_riser"], "hags": [&"bog_riser", &"bog_riser", &"bog_riser"], "lines": [&"bog_keener", &"peat_thrall"],
+	"offer": [&"peat_thrall", &"peat_thrall", &"bog_keener"], "names": [&"hollow_courtier", &"changeling"],
+	"elk": [&"thornknight", &"hollow_courtier"], "weir": [&"drowned_rower", &"blackpike"],
 }
 const EXTRAS: Array[StringName] = [&"peat_thrall", &"wisp_swarm", &"peat_thrall", &"bog_keener"]
+## Every third thing that hides has a pale light over it, to draw you in.
+const LURE_EVERY := 3
 
 var places: Dictionary = {}
-var ways: Array = []
+## Tangles of roots you can't pass: [x, z, radius].
+var tangles: Array = []
+## Where something hides: [what, x, z].
+var lurkers: Array = []
 var heights := PackedFloat32Array()
-## How far each grid point is from the edge of the nearest way or place. Below 0 you stand on it.
+## How far each grid point is outside the swamp. Below 0 you can wade there.
 var edge := PackedFloat32Array()
-## How high the bog beside it stands, and what kind of way is nearest.
-var beside := PackedFloat32Array()
-var nearest := PackedByteArray()
 var rng := RandomNumberGenerator.new()
 var bog: OpenBog
 var dorcha: Dorcha
@@ -52,23 +50,23 @@ var bosses: Dictionary[String, BogBoss] = {}
 var queen: Siofra
 var wake: LostWake
 var packs: Array[Pack] = []
-var false_lights: Dictionary[String, Array] = {}
-var great_lights: int = 0
-var _sinking: float = 0.0
-var _firm := Vector3.ZERO
+## The pack that hides at each of `lurkers`, and the pale light over it, if it has one.
+var hidden: Array[Pack] = []
+var false_lights: Dictionary[Pack, BogWisp] = {}
+## Vows that still hold: one for each living boss. Each makes the queen stronger.
+var vows: int = 4
+var _queen_health: float = 0.0
 
 
 func _ready() -> void:
 	rng.seed = 2207
 	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MAP))
 	places = map.places
-	ways = map.ways
-	for d: Array in [["south", 0, 1], ["north", 0, -1], ["east", 1, 0], ["west", -1, 0]]:
-		var out := Vector2(d[1], d[2])
-		ways.append({"from": d[0], "to": "court", "kind": "hall", "width": 6.0, "length": 40, "points": [[out.x * 63, out.y * 63, 0.0], [out.x * 60, out.y * 60, 0.0], [out.x * 49, out.y * 49, COURT_FLOOR], [out.x * 22, out.y * 22, COURT_FLOOR]]})
-	places["court"] = {"name": "The Court Under the Hill", "x": 0, "z": 0, "y": COURT_FLOOR, "radius": float(map.court), "kind": "court", "quarter": ""}
+	tangles = map.tangles
+	lurkers = map.lurkers
+	places["court"] = {"name": "The Court Under the Hill", "x": 0, "z": 0, "y": COURT_FLOOR, "radius": float(map.court), "kind": "court"}
 	Game.use_scaling(load("res://data/dungeons/wispmire/dungeon.tres"))
-	_shape_ground()
+	_shape_ground(map.shore)
 	_build_ground()
 	var full := not "--check" in OS.get_cmdline_user_args()
 	var world := Scenery.stage(self, Scenery.mood("wispmire_open"))
@@ -78,14 +76,12 @@ func _ready() -> void:
 	bog.default_fog = BogRules.Fog.LIGHT
 	add_child(bog)
 	hill = HollowHill.new()
-	hill.water = _black_water()
 	add_child(hill)
 	MarshDressing.new(self).dress(full)
 	_place_lamps()
 	_place_soaking()
 	_place_bosses()
 	WalkMap.make(self)
-	hill.shut()
 	_place_packs()
 	if _arg("out") != "":
 		await MarshPictures.new(self, world).run(_arg("out"))
@@ -120,75 +116,47 @@ func stand(id: String) -> Vector3:
 
 # ------------------------------------------------------------ ground
 
-func _shape_ground() -> void:
+func _shape_ground(shore: Array) -> void:
 	var count := SIDE * SIDE
 	heights.resize(count)
 	edge.resize(count)
-	edge.fill(60.0)
-	beside.resize(count)
-	nearest.resize(count)
-	nearest.fill(KINDS.find("bank"))
-	var sum := PackedFloat32Array()
-	var weight := PackedFloat32Array()
-	var side_sum := PackedFloat32Array()
-	var side_weight := PackedFloat32Array()
-	for list: PackedFloat32Array in [sum, weight, side_sum, side_weight]:
-		list.resize(count)
-	for w: Dictionary in ways:
-		var pts: Array = w.points
-		var low := 0.75 if w.kind == "shallow" else 0.0
-		for i in pts.size() - 1:
-			# Shallows dip below the water between their two ends.
-			var ya: float = pts[i][2] - (low if i > 1 and i < pts.size() - 2 and pts[i][2] > -0.4 else 0.0)
-			var yb: float = pts[i + 1][2] - (low if i + 1 > 1 and i + 1 < pts.size() - 2 and pts[i + 1][2] > -0.4 else 0.0)
-			_press(Vector3(pts[i][0], ya, pts[i][1]), Vector3(pts[i + 1][0], yb, pts[i + 1][1]), float(w.width) * 0.5, w.kind, sum, weight, side_sum, side_weight)
-	for id: String in places:
-		_press(spot(id), spot(id), places[id].radius, FLOORS.get(id, "bank"), sum, weight, side_sum, side_weight)
 	var noise := FastNoiseLite.new()
 	noise.seed = 4
 	noise.frequency = 0.05
 	for i in count:
 		var at := _cell(i)
-		var level := sum[i] / weight[i] if weight[i] > 0.0 else 0.0
-		beside[i] = side_sum[i] / side_weight[i] if side_weight[i] > 0.0 else -2.9
-		# Either water or a wall of peat, nothing you could stroll up.
-		beside[i] = 3.2 if beside[i] > 0.0 else minf(beside[i], -2.4)
-		var rise := smoothstep(0.0, 1.7, edge[i])
-		heights[i] = lerpf(level, beside[i] + noise.get_noise_2d(at.x, at.y) * 0.7, rise)
+		edge[i] = float(shore[i]) * 0.1
+		# A bed of mud with soft holes in it, then a steep bank nobody climbs.
+		var mud := BED + noise.get_noise_2d(at.x, at.y) * 0.16
+		heights[i] = mud + smoothstep(-1.5, 1.5, edge[i]) * 1.1 + smoothstep(1.0, 4.5, edge[i]) * 5.5
+	for id: String in places:
+		if places[id].kind in ["door", "court"]:
+			continue
+		var r := float(places[id].radius)
+		for i in count:
+			var d := _cell(i).distance_to(Vector2(places[id].x, places[id].z)) - r
+			if d < 5.0:
+				heights[i] = lerpf(float(places[id].y), heights[i], smoothstep(0.0, 5.0, d))
+	for i in count:
+		var at := _cell(i)
+		if at.length() < 66.0:
+			heights[i] = _hill_ground(at, heights[i])
+
+
+## The foot of the hill is dry land. Four cuts lead through it, over a sill, down to the court.
+func _hill_ground(at: Vector2, out: float) -> float:
+	var r := at.length()
+	var foot := 1.1 if r > 43.0 else COURT_FLOOR
+	var land := lerpf(foot, out, smoothstep(56.0, 64.0, r))
+	var off := minf(absf(at.x), absf(at.y))
+	var sill := -0.1
+	var way := lerpf(COURT_FLOOR, sill, clampf((r - 47.0) / 10.0, 0.0, 1.0)) if r < 58.0 else lerpf(sill, out, clampf((r - 58.0) / 5.0, 0.0, 1.0))
+	return lerpf(way, land, smoothstep(3.2, 5.0, off)) if r > 27.0 else COURT_FLOOR
 
 
 func _cell(i: int) -> Vector2:
 	@warning_ignore("integer_division")
 	return Vector2((i % SIDE) * STEP - HALF, (i / SIDE) * STEP - HALF) + CENTER
-
-
-## Presses one stretch of a way, or a round place, into the ground.
-func _press(a: Vector3, b: Vector3, half: float, kind: String, sum: PackedFloat32Array, weight: PackedFloat32Array, side_sum: PackedFloat32Array, side_weight: PackedFloat32Array) -> void:
-	const REACH := 15.0
-	var fa := Vector2(a.x, a.z)
-	var fb := Vector2(b.x, b.z)
-	var run := fb - fa
-	var long := maxf(run.length_squared(), 0.0001)
-	var id := KINDS.find(kind)
-	var low := fa.min(fb) - Vector2.ONE * (half + REACH) - CENTER + Vector2.ONE * HALF
-	var high := fa.max(fb) + Vector2.ONE * (half + REACH) - CENTER + Vector2.ONE * HALF
-	for iz in range(maxi(0, floori(low.y / STEP)), mini(SIDE - 1, ceili(high.y / STEP)) + 1):
-		for ix in range(maxi(0, floori(low.x / STEP)), mini(SIDE - 1, ceili(high.x / STEP)) + 1):
-			var p := Vector2(ix * STEP - HALF, iz * STEP - HALF) + CENTER
-			var t := clampf((p - fa).dot(run) / long, 0.0, 1.0)
-			var d := p.distance_to(fa + run * t) - half
-			if d > REACH:
-				continue
-			var i := iz * SIDE + ix
-			var near := 1.0 / pow(maxf(d, 0.0) + 0.35, 4.0)
-			sum[i] += lerpf(a.y, b.y, t) * near
-			weight[i] += near
-			var wide := 1.0 / pow(maxf(d, 0.0) + 1.0, 3.0)
-			side_sum[i] += float(BESIDE[kind]) * wide
-			side_weight[i] += wide
-			if d < edge[i]:
-				edge[i] = d
-				nearest[i] = id
 
 
 func _read(list: PackedFloat32Array, x: float, z: float) -> float:
@@ -207,27 +175,8 @@ func edge_at(x: float, z: float) -> float:
 	return _read(edge, x, z)
 
 
-## Black water, where you sink. Peat walls beside the cuttings aren't.
-func is_deep(x: float, z: float) -> bool:
-	return edge_at(x, z) > SINK_EDGE and _read(beside, x, z) < 0.0
-
-
-## What you walk on here: the kind of the nearest way, or a place's own floor.
-func way_kind(p: Vector3) -> String:
-	var ix := clampi(roundi((p.x - CENTER.x + HALF) / STEP), 0, SIDE - 1)
-	var iz := clampi(roundi((p.z - CENTER.y + HALF) / STEP), 0, SIDE - 1)
-	return KINDS[nearest[iz * SIDE + ix]]
-
-
-func nearest_deep(p: Vector3, reach: float) -> Vector3:
-	var d := 1.0
-	while d < reach:
-		for i in 12:
-			var at := p + Vector3(d, 0, 0).rotated(Vector3.UP, TAU * i / 12.0)
-			if is_deep(at.x, at.z):
-				return at
-		d += 1.0
-	return Vector3.INF
+func is_wet(x: float, z: float) -> bool:
+	return ground_at(x, z) < WATER - 0.08 and Vector2(x, z).length() > 57.0
 
 
 func _build_ground() -> void:
@@ -254,13 +203,13 @@ func _ground_color(x: float, z: float) -> Color:
 	var b := Scenery.blotch(x, z, 4.0)
 	var off := edge_at(x, z)
 	var c := WispmireScenery.PEAT.lerp(WispmireScenery.PEAT_WET, b)
-	if off > 1.0:
-		return WispmireScenery.PEAT_WET.darkened(0.25) if _read(beside, x, z) < 0.0 else c.lerp(WispmireScenery.MOSS, 0.45)
-	# Trodden and wet in the middle, moss at the sides.
-	return c.lerp(WispmireScenery.MOSS.darkened(0.2), smoothstep(-2.4, 0.0, off) * (0.35 + 0.4 * Scenery.blotch(z, x, 5.5)))
+	if off > 0.5:
+		return c.lerp(WispmireScenery.MOSS.darkened(0.3), 0.5)
+	# Black mud under the water, moss where it is dry.
+	return WispmireScenery.PEAT_WET.darkened(0.15).lerp(c.lerp(WispmireScenery.MOSS, 0.25 + 0.5 * Scenery.blotch(z, x, 5.5)).darkened(0.42), smoothstep(WATER - 0.15, WATER + 0.3, ground_at(x, z)))
 
 
-## One sheet of still water, only where the ground lies under it: a cutting stays dry.
+## One sheet of still water, only where the ground lies under it.
 func _build_water() -> void:
 	const TILE := 3.0
 	var st := SurfaceTool.new()
@@ -273,11 +222,9 @@ func _build_water() -> void:
 			if Vector2(x + 1.5, z + 1.5).length() < 57.0:
 				continue
 			var wet := false
-			var dry := false
 			for c: Vector2 in [Vector2(0, 0), Vector2(TILE, 0), Vector2(0, TILE), Vector2(TILE, TILE), Vector2(1.5, 1.5)]:
 				wet = wet or ground_at(x + c.x, z + c.y) < WATER
-				dry = dry or way_kind(Vector3(x + c.x, 0, z + c.y)) in ["cut", "under"]
-			if not wet or dry:
+			if not wet:
 				continue
 			for c: Vector2 in [Vector2(0, 0), Vector2(TILE, 0), Vector2(TILE, TILE), Vector2(0, 0), Vector2(TILE, TILE), Vector2(0, TILE)]:
 				st.set_normal(Vector3.UP)
@@ -288,29 +235,13 @@ func _build_water() -> void:
 func _water_sheet(mesh: Mesh, size: float) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
-	var m := Scenery.water_material(Vector2.ONE * size * 4.0, WispmireScenery.POOL_DEEP, WispmireScenery.POOL_SHALLOW, 0.0, 0.9, 0.3)
+	var m := Scenery.water_material(Vector2.ONE * size * 4.0, SWAMP_DEEP, SWAMP_SHALLOW, 0.0, 0.8, 0.3)
 	m.set_shader_parameter("shoreline", 0.0)
 	mi.material_override = m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	mi.position.y = WATER
 	return mi
-
-
-## The round lake over the sunken hill. It drains when the hill stands up.
-func _black_water() -> MeshInstance3D:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in 48:
-		for k in 4:
-			var a0 := TAU * i / 48
-			var a1 := TAU * (i + 1) / 48
-			var r0 := 59.5 * k / 4.0
-			var r1 := 59.5 * (k + 1) / 4.0
-			for c: Vector2 in [Vector2(a0, r0), Vector2(a0, r1), Vector2(a1, r1), Vector2(a0, r0), Vector2(a1, r1), Vector2(a1, r0)]:
-				st.set_normal(Vector3.UP)
-				st.add_vertex(Vector3(cos(c.x) * c.y, 0, sin(c.x) * c.y))
-	return _water_sheet(st.commit(), 60.0)
 
 
 # ------------------------------------------------------------ what stands here
@@ -340,24 +271,22 @@ func _on_lit(lamp: MarshLamp) -> void:
 	if not lamp.great:
 		Game.announce("%s: the lamp burns." % lamp.place_name, MarshLamp.WARM)
 		return
-	great_lights += 1
-	# With its master gone, that quarter's false lights go out.
-	for w: Node in false_lights.get(places[lamp.id].quarter, []):
-		w.queue_free()
-	false_lights.erase(places[lamp.id].quarter)
-	hill.lift(great_lights)
-	var left := NUMBERS.lights_needed - great_lights
-	Game.announce("The hill rises out of the black water. Its doors stand open." if left <= 0 else "A great light burns. Something moves under the black water. %d more." % left, WispmireScenery.FAE)
+	vows -= 1
+	_weigh_queen()
+	Game.announce("Nothing holds the queen up now but herself." if vows == 0 else "A vow breaks. The queen under the hill weakens. %d still hold." % vows, WispmireScenery.FAE)
 
 
+## Every boss still alive lends the queen health (OM8). She can be fought with all four standing.
+func _weigh_queen() -> void:
+	if queen == null or queen.is_engaged or queen.is_dead:
+		return
+	queen.max_health = _queen_health * (1.0 + NUMBERS.vow_health * vows)
+	queen.health = queen.max_health
+
+
+## The whole swamp is water to stand in. What lies dry is above its surface.
 func _place_soaking() -> void:
-	for id: String in ["ford", "gallop", "weir"]:
-		var r := float(places[id].radius) * 1.5
-		WaterZone.place(self, Vector3(places[id].x, WATER, places[id].z), Vector3(r, 0, r), 0.0).depth = 1.2
-	for w: Dictionary in ways:
-		if w.kind == "shallow":
-			for i in range(1, w.points.size() - 1):
-				WaterZone.place(self, Vector3(w.points[i][0], WATER, w.points[i][1]), Vector3(7, 0, 7), 0.0).depth = 1.2
+	WaterZone.place(self, Vector3(CENTER.x, WATER, CENTER.y), Vector3(HALF * 2, 0, HALF * 2), 0.0).depth = 1.2
 
 
 func _boss(b: BogBoss, data_id: String, id: String, at: Vector3) -> void:
@@ -422,6 +351,8 @@ func _place_bosses() -> void:
 	queen = Siofra.new()
 	queen.lamps = [_clear(spot("court"), 30.0)]
 	_boss(queen, "siofra", "court", spot("court") + Vector3(0, 0, -6))
+	_queen_health = queen.max_health
+	_weigh_queen()
 	queen.defeated.connect(func(_b: BossBase) -> void: Game.announce("The fog drains away. Every stone in the marsh has its name back.", WispmireScenery.TRUE_WISP))
 
 	dorcha = Dorcha.place(self, spot("gallop") + Vector3.UP * 0.1, ground_at)
@@ -445,36 +376,26 @@ func _place_packs() -> void:
 		var core: Array[StringName] = []
 		core.assign(PACKS[id])
 		packs.append(Pack.place(self, places[id].name, spot(id) + Vector3(0, 0.3, 0), core, EXTRAS, Vector3.RIGHT, 2.6))
-	# One patrol walks the shore of the black water.
+	for l: Array in lurkers:
+		hidden.append(Pack.place(self, "Something under the water", Vector3(l[1], ground_at(l[1], l[2]) + 0.1, l[2]), [StringName(l[0])] as Array[StringName]))
+	# One patrol wades round the hill.
 	var round_trip: Array[Vector3] = []
 	for i in 24:
 		var a := TAU * i / 24
-		round_trip.append(Vector3(cos(a) * 65.0, 0.3, sin(a) * 65.0))
+		round_trip.append(Vector3(cos(a) * 69.0, BED + 0.2, sin(a) * 69.0))
 	packs.append(Pack.place_patrol(self, "The Queen's Watch", round_trip, [&"thornknight", &"will_o_wisp"]))
 
 
-## Pale lights over the black water. From far away they look like lamps, but they drift.
+## Pale lights over some of the places where something hides. They go out when it is dead.
 func _place_false_lights() -> void:
-	for w: Dictionary in ways:
-		if w.kind in ["cut", "under", "hall", "rim"]:
-			continue
-		var quarter: String = places[w.from].quarter if places[w.from].quarter != "" else places[w.to].quarter
-		var mid: Array = w.points[w.points.size() / 2]
-		for side: float in [-1.0, 1.0]:
-			var along: Array = w.points[w.points.size() / 2 + 1]
-			var across := Vector2(mid[1] - along[1], along[0] - mid[0]).normalized() * side * 7.5
-			var at := Vector3(mid[0] + across.x, 0, mid[1] + across.y)
-			if not is_deep(at.x, at.z) or Vector2(at.x, at.z).length() < 74.0:
-				continue
-			var wisp := BogWisp.lure(self, at)
-			MarshLamp.glow(wisp, Vector3(0, 1.6, 0), WispmireScenery.WISP, 5.0)
-			if not false_lights.has(quarter):
-				false_lights[quarter] = []
-			false_lights[quarter].append(wisp)
-			break
+	for i in range(0, hidden.size(), LURE_EVERY):
+		var wisp := BogWisp.lure(self, hidden[i].position)
+		MarshLamp.glow(wisp, Vector3(0, 1.6, 0), WispmireScenery.WISP, 4.0)
+		false_lights[hidden[i]] = wisp
+		hidden[i].cleared.connect(func(pack: Pack) -> void: false_lights[pack].queue_free())
 
 
-# ------------------------------------------------------------ the player, and sinking
+# ------------------------------------------------------------ the player
 
 func _add_player() -> void:
 	player = Player.new()
@@ -483,31 +404,32 @@ func _add_player() -> void:
 	player.rescue_below = -30.0
 	var start := _arg("at")
 	if start in ["hill", "court"]:
-		for id: String in ["ring", "king", "gallop"]:
-			lamps[id].burn()
-		hill.open_now()
 		start = "south"
 	if not places.has(start):
 		start = "landing"
 	var at := stand(start)
 	if places[start].kind == "boss":
-		# On the last steps of the shortest way in.
-		for w: Dictionary in ways:
-			if start in [w.from, w.to]:
-				var q: Array = w.points[w.points.size() / 2]
-				at = Vector3(q[0], q[2], q[1])
-				break
+		at = _beside(start)
 	player.global_position = Vector3(at.x, ground_at(at.x, at.z) + 0.4, at.z)
 	var to := (spot(start) if places[start].kind == "boss" else Vector3.ZERO) - player.global_position
 	player.camera_yaw = atan2(-to.x, -to.z)
 	player.respawn_point = player.global_position
-	_firm = player.global_position
 	lamps["landing"].burn()
 	player.respawn_point = player.global_position
 	HollowSpells.attach(player)
 	var hud := Hud.new()
 	add_child(hud)
 	hud.bind(player, false)
+
+
+## Just outside a boss's room, where it is open.
+func _beside(id: String) -> Vector3:
+	var best := spot(id)
+	for i in 24:
+		var at := spot(id) + Vector3(float(places[id].radius) + 4.0, 0, 0).rotated(Vector3.UP, TAU * i / 24.0)
+		if edge_at(at.x, at.z) < edge_at(best.x, best.z) - 1.0 and tangles.all(func(t: Array) -> bool: return Vector2(t[0] - at.x, t[1] - at.z).length() > float(t[2]) + 1.5):
+			best = at
+	return best
 
 
 ## After a death you wake at the last lamp you lit, and whoever you fought waits again (OM6).
@@ -521,7 +443,6 @@ func _wake_up(delta: float) -> void:
 			b.reset_boss()
 	player.respawn()
 	player.combat.reset_for_respawn()
-	_firm = player.global_position
 
 
 func _physics_process(delta: float) -> void:
@@ -531,18 +452,3 @@ func _physics_process(delta: float) -> void:
 		_wake_up(delta)
 		return
 	hill.set_broken(bog.fog_lifted)
-	var at := player.global_position
-	if at.y > 0.4 or not is_deep(at.x, at.z) or (hill.risen and Vector2(at.x, at.z).length() < 58.0):
-		_sinking = 0.0
-		if edge_at(at.x, at.z) < -0.8 and player.is_on_floor():
-			_firm = at
-		return
-	if _sinking == 0.0:
-		player.tell("The bog has you!", Color(1.0, 0.8, 0.6))
-	_sinking += delta
-	if _sinking >= NUMBERS.sink_seconds:
-		_sinking = 0.0
-		player.velocity = Vector3.ZERO
-		player.external_velocity = Vector3.ZERO
-		player.global_position = _firm + Vector3.UP * 0.2
-		player.take_damage(player.max_health * NUMBERS.sink_damage, &"nature", "The black water")

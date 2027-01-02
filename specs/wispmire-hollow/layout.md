@@ -1,89 +1,100 @@
-# Wispmire Hollow, opened up
+# Wispmire Hollow, the swamp
 
-> 2027-01-02. **[Owner]** "I'm thinking we fix up the Marsh Dungeon to be at the level of the other two?" The other two are read as the Salt Court and Glassmere. Everything else on this page is a **[Guess]** until the owner has walked it. The dungeon you reach from Hawmoor is unchanged: this is a rough version beside it.
+> 2027-01-02. **[Owner]** "I'm thinking we fix up the Marsh Dungeon to be at the level of the other two?"
+>
+> **[Owner]** "I don't want a direct copy / paste.. is the layout of glassmere the same map overlay as the city??" The first version of this page had Glassmere's plan: four bosses in a ring, any three open the middle. It is gone.
+>
+> **[Owner]** "I kind of want the marsh to be shallow water with trees and roots and the Fog blocking far vision, but add marsh style tree's and foliage. And let's have hidden alligators or fish etc that you don't see until they are basically already attacking you. Scary jump scares from mobs etc"
+
+The owner's words decide the swamp, the trees, the fog and the things that hide. How each of them works is a **[Guess]** until the owner has walked it. The dungeon you reach from Hawmoor is unchanged: this is a rough version beside it.
 
 ![The map](layout/map.jpg)
 
-## What was missing
+## The idea: it's all water, and something is in it
 
-| | The Salt Court | Glassmere | Wispmire today | This proposal |
-| --- | --- | --- | --- | --- |
-| Shape | A city in three parts, many ways | A forest you can cross any way | One straight walled corridor, about 360 m | A marsh, 28 places, 48 ways, 3.6 km of path |
-| Bosses | 7 | 5 and the queen | 3, always in the same order | 4 in any order, a hidden one, and the queen |
-| One idea that is only here | The city floods | The forest in the sky is your map | Fog | The lights you light are your map |
-| The end | The dam breaks | Three Hours open the lake | The last door | Three great lights raise her hill out of the water |
+There are no paths. You wade through knee-deep black water, anywhere you like. Walls of roots stand in it, with gaps between them. You see 19 m. Past that there is only fog.
 
-The three boss fights were already good. They move into the new map without changes.
+![In the swamp](layout/swamp.jpg)
 
-## The idea: the lights you light are your map
+![Walls of roots](layout/roots.jpg)
 
-The marsh is dark and the fog hides everything past 25 m. In the turf cuttings and under the bog it is 15 m. Dead lamps stand all over it. Light one and it burns for the rest of the run: it clears the fog round it, you see it from anywhere, and you wake up there after a death. So you draw your own map, one light at a time.
+The swamp has no centre and no ring. It sprawls from the ferry in the south-west to the queen's hill in the far north-east, with four bosses at its edges. What makes each dungeon's map its own:
 
-![Lamps you lit, seen through the fog](layout/lights.jpg)
+| | The Salt Court | Glassmere | Wispmire |
+| --- | --- | --- | --- |
+| You walk | Streets, on three levels | Forest trails | Anywhere, through water |
+| You find your way by | Towers and the harbour | The forest in the sky | The lamps you light yourself |
+| What you fear | The dam | Time stopping | The water you stand in |
+| The end | The dam breaks | The lake opens | The hill is open from the start, if you dare |
 
-**Not every light is a lamp.** Pale lights drift over the deep water. From far away they look almost the same. A lamp is warm and stands still. Kill the boss of a quarter and its false lights go out, so the marsh gets more honest as you win.
+## What hides
 
-**The hill is in the middle, under water.** At the start only the hawthorn on its top stands out of the black water. Each great lamp lifts it a step. After any three it stands up, and its four doors open.
+| | Where it comes from | What it does | Then |
+| --- | --- | --- | --- |
+| **Mudjaw**, an alligator 4.5 m long | Under the water, 6 m away | Lunges, bites, and holds you for 1 second | Fights on, slow and strong |
+| **Blackpike**, a pike as long as a man | Under the water, 7 m away | Leaps through the air at you | After 3.5 seconds it goes under, and comes again from another side |
+| **Sunken Thrall**, a bog body | Right behind you | Stands up and grabs you | Fights on like a Peat Thrall |
 
-![The hill has risen](layout/hill.jpg)
+![A Mudjaw](layout/mudjaw.jpg)
 
-**Want to see it all?** Climb the Leaning Tower. Its stair ends above the fog, and every light you lit burns below you.
+![A Blackpike](layout/blackpike.jpg)
 
-![The view from the tower](layout/tower.jpg)
+There are 38 of them, and at the Hags three rise together. Pale lights float over every third one, to draw you in. Logs lie in the water that look like a Mudjaw's back. The ferry, the Fairy Ring, Heron Stand and the Crannog are safe.
+
+**Fair, but only just.** Bubbles come up less than half a second before it jumps. A fast dash can still save you.
+
+## The queen
+
+Her hill stands open from the start. But every boss still alive has a vow that holds her up: each gives her 20% more health. So you can go straight to her, or break the vows first, in any order.
+
+![The hill](layout/hill.jpg)
+
+## The lamps
+
+Dead lamps stand all over the swamp. Light one and it burns for the rest of the run: it clears the fog round it, a shaft of light stands over the trees where it is, and you wake up there after a death. Climb the Leaning Tower to see them all from above the fog.
+
+![From the tower](layout/tower.jpg)
 
 ## Try it
 
 - **On Windows:** run `Walk the Marsh.cmd`, pick a class and where to begin.
-- **Without the script:** `godot --path . res://prototypes/wispmire/marsh.tscn -- --autotest=marsh --first-person --class=barrow_knight`. Add `--at=ring` to begin beside Old Lanthorn, `--at=king` for Fiachra, `--at=gallop` for Dorcha, `--at=tower`, or `--at=hill` with three lights already burning.
+- **Without the script:** `godot --path . res://prototypes/wispmire/marsh.tscn -- --autotest=marsh --first-person --class=barrow_knight`. Add `--at=ring` to begin beside Old Lanthorn, `--at=king` for Fiachra, `--at=gallop` for Dorcha, `--at=tower`, or `--at=hill` at the queen's door.
 - **Use:** the interact key lights a lamp.
 
-## The four quarters
+## Who it helps
 
-| Quarter | Ground | Who lives there | Boss |
-| --- | --- | --- | --- |
-| South-west, the Reeds | Timber paths and causeways | Wisps and bog bodies | Old Lanthorn, built |
-| North-west, the Turf Cuttings | Deep cuts with walls of peat, and ways under the bog through the roots of a drowned wood | Turf-cutters, keeners | Fiachra, built |
-| South-east, the Ford | Knee-deep water, washing lines, an eel weir, a village on posts | Keeners, drowned rowers | The Washer at the Ford, [designed](bosses.md) |
-| North-east, the Gallop | Wide shallow water, the bones of a great elk, standing stones | Courtiers, thornknights, rowers | Dorcha, the Black Mare, [built, rough](dorcha.md) |
-
-**Places to remember:** the Last Ferry (you arrive), Liar's Cross (its signposts disagree), the Fairy Ring (safe), the Crannog (a village on posts), the Names (stones with stolen names), the Great Elk, the Leaning Tower, Heron Stand (no enemies).
-
-**Who it helps.** The old rule stays: peat grounds lightning, stone doesn't, and the fog favours close fighters. Now it is a choice. A Stormcaller can plan a way along the pale stone causeways. A Knight can take the cuttings.
+You stand in water nearly everywhere, so you and your enemies are Soaked and Grounded. Lightning hits harder but doesn't jump. The bosses' stone floors are the exception. Fog favours close fighters. Burning goes out.
 
 ## Rules
 
-- **OM1 No only way.** GIVEN any one path is closed, THEN you can still reach every place.
-- **OM2 Any boss first.** GIVEN the ferry, WHEN you walk to one of the four bosses, THEN you never have to pass another boss, and each room has at least two ways in.
-- **OM3 Ways keep apart.** Two paths that don't meet are far enough apart that you can't step across by accident.
-- **OM4 Gentle slopes.** No path is steeper than 30%.
-- **OM5 The next lamp is never far.** No path between two places is longer than 115 m.
+- **OM1 Wade anywhere.** GIVEN the ferry, THEN you can wade to every place and to all four doors of the hill, and no boss stands in the way of anything.
+- **OM2 Fog.** You see 19 m. Lamps, and the places where bosses die, hold it back.
+- **OM3 Roots are walls.** Tangles of roots and trees are solid. Everything else that grows there is not.
+- **OM4 The next lamp is never far.** No spot in the swamp is more than 75 m from a lamp.
+- **OM5 Quiet places.** Nothing hides within 14 m of the ferry, the Fairy Ring, Heron Stand or the Crannog.
 - **OM6 Lamps.** WHEN you light a dead lamp, THEN it holds the fog back, is seen from anywhere, and is where you wake up after a death. Whoever you were fighting waits again. A boss's great lamp lights only when that boss falls.
-- **OM7 The bog takes you.** GIVEN you stand off the path in the deep bog, WHEN 1.4 seconds pass, THEN you are back where you went in and lose 8% of your health.
-- **OM8 The hill.** GIVEN any three great lamps burn, THEN the hill stands up and all four doors open. Before that, all four are shut. The hidden boss counts too, as in Glassmere.
+- **OM7** is gone. It was the bog that swallowed you off the path. There are no paths now.
+- **OM8 The queen's vows.** She can be fought from the start. Each living boss gives her 20% more health.
+- **AM1 Hidden.** GIVEN something hides, THEN you can't see, target or hurt it. It waits until you are 3.4 m away, or until you are within reach and about to walk past.
+- **AM2 Bubbles.** WHEN it attacks, THEN bubbles and a ring show for 0.35 to 0.45 seconds.
+- **AM3 The jump.** THEN it comes out with spray, a scream and an open mouth.
+- **AM4 One bite.** It bites once on the way. Step aside in time and it misses.
+- **AM5 Again.** A Blackpike goes under after 3.5 seconds and comes again from another side.
+- **AM6 It waits.** WHEN it loses you, THEN it goes back under, where it waited before.
 
-Numbers: `prototypes/wispmire/marsh_numbers.tres`. OM1 to OM5 are checked each time the map is drawn (`python3 tools/wispmire_map.py`). The game checks the rest, and walks all the ways: `bash tests/check.sh marsh`.
-
-## A living marsh
-
-Glassmere's rule holds here too: nothing stands in a line waiting for you. **Built:** 13 packs and one patrol, the Queen's Watch, which walks round the black water. **Ideas, not built:**
-
-- **Frogs tell you where it's safe.** They croak round quiet places and fall silent near enemies. You can hear a pack before the fog shows it.
-- **Herons** stand only where nobody hunts. When they fly up, something is coming.
-- **Packs do something.** Turf-cutters cut, keeners hang up shrouds, rowers drag a boat, courtiers read the stones for a name to steal.
-- **Eels** pull at anyone who stands still in the shallows for too long.
-- **The Crannog** has people in it, the last who didn't trade their names. They know which lights lie.
+Numbers: `prototypes/wispmire/marsh_numbers.tres`, and the Ambush part of `mudjaw.tres`, `blackpike.tres` and `bog_riser.tres` in `data/enemies/`. OM1, OM4 and OM5 are checked each time the map is drawn (`python3 tools/wispmire_map.py`). The game checks the rest: `bash tests/check.sh marsh`.
 
 ## What is rough or missing
 
 - The Washer is not built. A stolen light waits in her room. Take it and it counts as that boss beaten.
-- The hidden boss, the Lost Wake, loot, and a way in from Hawmoor are not in this version.
+- The hidden boss, loot, and a way in from Hawmoor are not in this version.
 - One player only.
-- All shapes are made by script. ChatGPT can replace them. The landmarks are listed in `prototypes/wispmire/marsh_dressing.gd`, one function each.
-- **Not checked:** how it feels to walk, whether the dark is too dark on a real screen, and the frame rate on a real graphics card.
+- Trees, roots, the Mudjaw and the Blackpike are made by script. ChatGPT can replace them: `prototypes/wispmire/swamp_kit.gd` and `scripts/models/swamp_beast_model.gd`.
+- **Not checked:** whether the scares scare, whether 38 are too many, whether the dark is right on a real screen, and the frame rate on a real graphics card.
 
 ## Next steps
 
 1. The owner walks it and says what is wrong.
-2. Build the Washer. Dorcha is there: `Fight Dorcha.cmd`.
-3. The living marsh, then the hidden boss.
+2. Build the Washer.
+3. Small sounds and false alarms: frogs that fall silent, herons that fly up, bubbles with nothing under them.
 4. Put it behind the portal in Hawmoor in place of the corridor, with loot and up to five players.

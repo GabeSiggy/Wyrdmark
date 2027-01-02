@@ -41,7 +41,7 @@ extends Resource
 
 @export_group("Bog specials (Wispmire spec, trash table)")
 ## Which script drives it: "" = Enemy, bog = BogEnemy, changeling = Changeling,
-## townsfolk = Townsfolk, collector = Collector.
+## townsfolk = Townsfolk, collector = Collector, ambusher = Ambusher.
 @export var brain: StringName = &""
 ## How long the special's effect lasts, in seconds (a root, a glamour, a ward, a pool).
 @export var special_seconds: float = 0.0
@@ -77,3 +77,20 @@ extends Resource
 
 ## Seconds until it fades on its own (Hunt ghosts). 0 = never.
 @export var lifetime: float = 0.0
+
+@export_group("Ambush (brain ambusher)")
+## It attacks once you are this close, in metres. Until then nobody can see or target it.
+@export var ambush_reach: float = 6.0
+## Seconds between the first bubbles and the jump.
+@export var ambush_tell: float = 0.45
+## How fast it comes, in metres a second.
+@export var ambush_speed: float = 15.0
+@export var ambush_damage: float = 600.0
+## How long the first bite holds you, in seconds.
+@export var ambush_hold: float = 0.0
+## Fights this long in the open, then goes under and comes again from another side. 0 = stays up.
+@export var ambush_dive_after: float = 0.0
+## &"lunge" comes at you along the water, &"leap" jumps through the air, &"rise" stands up beside you.
+@export var ambush_way: StringName = &"lunge"
+## The sound it makes (assets/sounds).
+@export var ambush_sound: String = "ambush_hiss"

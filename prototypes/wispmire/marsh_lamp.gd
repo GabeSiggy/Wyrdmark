@@ -58,11 +58,38 @@ func burn() -> void:
 	glow(self, at, WARM, 13.0 if great else 6.5)
 	glow(self, at, Color(1.0, 0.93, 0.75), 3.0 if great else 1.5)
 	Scenery.lamp(self, at, WARM, 7.0 if great else 4.0, 26.0 if great else 15.0, 0.0)
+	_pillar(at)
 	_patch = ClearPatch.new()
 	_patch.radius = Marsh.NUMBERS.great_lamp_clear if great else Marsh.NUMBERS.lamp_clear
 	_patch.draw_ring = false
 	add_child(_patch)
 	lit.emit(self)
+
+
+## A thin shaft of light over the treetops, so you can find the lamp again from the tower.
+func _pillar(at: Vector3) -> void:
+	var fade := Gradient.new()
+	fade.colors = [Color(WARM, 0.0), Color(WARM, 0.5), Color(WARM, 0.0)]
+	fade.offsets = [0.0, 0.5, 1.0]
+	var across := GradientTexture2D.new()
+	across.gradient = fade
+	across.width = 32
+	across.height = 4
+	var quad := QuadMesh.new()
+	quad.size = Vector2(2.6 if great else 1.3, 34.0 if great else 24.0)
+	var skin := StandardMaterial3D.new()
+	skin.albedo_texture = across
+	skin.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	skin.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	skin.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	skin.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	skin.disable_fog = true
+	var beam := MeshInstance3D.new()
+	beam.mesh = quad
+	beam.material_override = skin
+	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(beam)
+	beam.position = at + Vector3(0, quad.size.y * 0.5, 0)
 
 
 ## A glow the fog can't swallow.

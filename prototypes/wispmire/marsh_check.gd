@@ -1,7 +1,7 @@
 class_name MarshCheck
 extends RefCounted
-## Plays the rough Wispmire's rules by itself: every way can be walked, the bog takes you back to firm
-## ground, lamps hold, three great lights raise the hill, and the three fights begin in their new rooms.
+## Plays the swamp's rules by itself: every place can be waded to, lamps hold, what hides stays hidden and
+## then bites, the fights begin in their rooms, and each dead boss weakens the queen.
 
 var m: Marsh
 var failed: int = 0
@@ -33,29 +33,19 @@ func run() -> void:
 	var p := m.player
 	var map := WalkMap.of(m)
 	var tries := 0
-	while map.path(m.spot("landing"), m.spot("cross")).is_empty() and tries < 1200:
+	while map.path(m.spot("landing"), m.spot("reeds")).is_empty() and tries < 1200:
 		tries += 1
 		await m.get_tree().physics_frame
-	await _ways(map)
-	var open := 0
-	for d in DOORS:
-		open += int(await _walks_in(d))
-	_ok(open == 0, "OM8 all four doors of the hill are shut at the start")
-
-	# OM7: step off the path.
-	await _wait(0.5)
-	var firm := m.spot("cross") + Vector3(0, 0.3, 3)
-	p.global_position = firm
-	await _wait(0.5)
-	var health := p.health
-	var deep := m.nearest_deep(firm, 40.0)
-	p.global_position = Vector3(deep.x, m.ground_at(deep.x, deep.z) + 0.3, deep.z)
-	await _wait(Marsh.NUMBERS.sink_seconds + 0.5)
-	_ok(p.global_position.distance_to(firm) < 2.5 and p.health < health and not p.is_dead, "OM7 the bog gives you back where you went in, %d health poorer" % int(health - p.health))
+	_ways(map)
+	await _climb()
+	await _wade()
+	await _hunters()
 
 	# OM6: lamps.
-	var lamp := m.lamps["cross"]
+	var lamp := m.lamps["offer"]
 	_ok(lamp.current_prompt(p) != "", "OM6 a dead lamp can be lit")
+	var firm := m.spot("offer") + Vector3(0, 0.3, 0)
+	p.health = p.max_health
 	p.global_position = Vector3(lamp.global_position.x + 2, firm.y, lamp.global_position.z)
 	await _wait(0.2)
 	var before := m.bog.sight_of(p)
@@ -74,13 +64,10 @@ func run() -> void:
 
 	# The fights, each in its new room.
 	for id: String in ["ring", "king", "gallop"]:
-		if id == "gallop":
-			_ok(not m.hill.risen, "OM8 two lights don't open the hill")
+		var was := m.queen.max_health
 		await _fight(m.bosses[id], id)
 		_ok(m.lamps[id].burning, "%s: the great lamp burns when its boss falls" % id)
-		_ok(not m.false_lights.has(m.places[id].quarter), "%s: that quarter's false lights are gone" % id)
-	await _wait(9.6)
-	_ok(m.hill.risen and m.hill.gates.is_empty() and absf(m.hill.position.y) < 0.1, "OM8 the third light raises the hill and opens it")
+		_ok(m.queen.max_health < was, "%s: the queen weakens, %d to %d" % [id, int(was), int(m.queen.max_health)])
 	for d in DOORS:
 		_ok(await _walks_in(d), "the %s door leads into the court" % d)
 	_ok(_reaches(map, "landing", Vector3(0, Marsh.COURT_FLOOR, 8)), "enemies can follow you in")
@@ -95,10 +82,9 @@ func _walks_in(door: String) -> bool:
 	p.global_position = m.spot(door) + Vector3(0, 0.5, 0)
 	var inward := -Vector3(p.global_position.x, 0, p.global_position.z).normalized()
 	p.health = p.max_health
-	for i in 600:
-		p.velocity = Vector3.ZERO
-		p.move_and_collide(inward * 0.1)
-		p.move_and_collide(Vector3.DOWN * 0.1)
+	for i in 500:
+		p.velocity = inward * 6.0 + Vector3.DOWN * 3.0
+		p.move_and_slide()
 	print("  %s door: %.0f m from the middle, height %.1f" % [door, Vector2(p.global_position.x, p.global_position.z).length(), p.global_position.y])
 	var inside := Vector2(p.global_position.x, p.global_position.z).length() < 27.0
 	p.global_position = m.spot("south") + Vector3(0, 0.5, 2)
@@ -111,23 +97,76 @@ func _reaches(map: WalkMap, from: String, goal: Vector3) -> bool:
 	return not way.is_empty() and way[-1].distance_to(goal) < 3.0
 
 
+## OM1: an enemy finds a way from the ferry to every place and to the hill's four doors.
 func _ways(map: WalkMap) -> void:
 	var bad := 0
-	for w: Dictionary in m.ways:
-		if w.kind == "hall":
+	for id: String in m.places:
+		if id == "court":
 			continue
-		var mid: Array = w.points[w.points.size() / 2]
-		var half := Vector3(mid[0], m.ground_at(mid[0], mid[1]), mid[1])
-		for end: String in [w.from, w.to]:
-			var from := m.stand(end)
-			var way := map.path(from, half)
-			var metres := _far(way)
-			var drawn := float(w.length) * 0.5
-			if way.is_empty() or way[-1].distance_to(half) > 2.5 or metres > drawn + 14.0:
-				print("  FAIL %s to the middle of %s-%s: %.0f m, drawn %.0f, ends %.1f away" % [end, w.from, w.to, metres, drawn, way[-1].distance_to(half) if not way.is_empty() else -1.0])
-				bad += 1
-	_ok(bad == 0, "every way can be walked by an enemy, from both ends (%d ways)" % (m.ways.size() - 4))
-	await _climb()
+		var goal := m.stand(id)
+		var way := map.path(m.stand("landing"), goal)
+		if way.is_empty() or Vector2(way[-1].x - goal.x, way[-1].z - goal.z).length() > 3.0:
+			print("  FAIL no way to %s, ends %.1f away" % [id, way[-1].distance_to(goal) if not way.is_empty() else -1.0])
+			bad += 1
+	_ok(bad == 0, "OM1 every place can be reached from the ferry (%d places)" % (m.places.size() - 1))
+
+
+## OM1: the player's own body wades from the ferry to the Whispering Reeds, along the way an enemy would take.
+func _wade() -> void:
+	var p := m.player
+	var way := WalkMap.of(m).path(m.stand("landing"), m.stand("reeds"))
+	p.global_position = m.stand("landing") + Vector3(0, 0.4, 0)
+	var deepest := 0.0
+	for goal in way:
+		for i in 900:
+			var to := goal - p.global_position
+			to.y = 0.0
+			if to.length() < 0.4:
+				break
+			p.velocity = to.normalized() * 6.0 + Vector3.DOWN * 3.0
+			p.move_and_slide()
+			deepest = maxf(deepest, Marsh.WATER - p.global_position.y)
+	var there := Vector2(p.global_position.x - m.spot("reeds").x, p.global_position.z - m.spot("reeds").z).length()
+	_ok(there < 2.0 and deepest > 0.25 and deepest < 0.8, "OM1 you can wade from the ferry to the reeds, %.2f m deep at most" % deepest)
+	await _wait(0.1)
+
+
+## AM1 to AM6, once for each kind of thing that hides.
+func _hunters() -> void:
+	var p := m.player
+	for kind: String in ["mudjaw", "blackpike", "bog_riser"]:
+		var k := -1
+		for i in m.lurkers.size():
+			if m.lurkers[i][0] == kind and (k < 0 or m.hidden[i].position.distance_to(m.spot("ford")) > m.hidden[k].position.distance_to(m.spot("ford"))):
+				k = i
+		var e := m.hidden[k].members()[0] as Ambusher
+		var side := Vector3(e.data.ambush_reach + 4.0, 0.3, 0)
+		for i in 16:
+			var at := e.global_position + side.rotated(Vector3.UP, TAU * i / 16.0)
+			p.global_position = at
+			if m.edge_at(at.x, at.z) < -2.0 and e.sees(p):
+				break
+		p.health = p.max_health
+		await _wait(0.6)
+		_ok(not e.visible and not e.in_combat and e.collision_layer == 0 and not e.can_tab_to(), "AM1 a %s can't be seen or targeted from %d m" % [e.display_name, int(p.global_position.distance_to(e.global_position))])
+		p.global_position = e.global_position + Vector3(2.6, 0.2, 0)
+		var start := Game.time
+		while not e.visible and Game.time - start < 3.0:
+			await m.get_tree().process_frame
+		var warned := Game.time - start
+		await _wait(0.9)
+		_ok(e.visible and warned < 1.0 and p.health < p.max_health, "AM2 to AM4 it is on you %.1f s after you come near, and bites for %d" % [warned, int(p.max_health - p.health)])
+		if e.data.ambush_dive_after > 0.0:
+			await _wait(e.data.ambush_dive_after + 0.4)
+			var dived := not e.visible
+			p.health = p.max_health
+			await _wait(4.0)
+			_ok(dived and p.health < p.max_health, "AM5 it goes under and comes again")
+		p.health = p.max_health
+		m.hidden[k].go_home()
+		_ok(not e.visible and e.global_position.distance_to(e.spawn_position) < 0.5, "AM6 when it loses you it hides again")
+		e.kill()
+		await _wait(0.2)
 
 
 ## Walks the player up the stair round the tower, steering only along it.

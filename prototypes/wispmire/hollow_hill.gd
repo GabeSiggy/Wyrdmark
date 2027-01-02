@@ -1,24 +1,15 @@
 class_name HollowHill
 extends Node3D
-## The queen's hill. At the start only the hawthorn on its top stands out of the black water. Each dead
-## boss lifts it a step. With three lights burning it stands up and its four doors open (OM8).
+## The queen's hill, with a hawthorn on top. Its four doors stand open from the start (OM8).
 ## In the queen's last phase its roof breaks away (W14).
 
-const SUNK := -20.5
-const STEP := 2.2
 const DOOR := 3.6
 ## Height and distance from the middle, from the foot to the top: outside and inside.
 const OUTSIDE: Array[Vector2] = [Vector2(45, -5), Vector2(42.5, 1), Vector2(39, 7), Vector2(33, 12), Vector2(24, 16.5), Vector2(12, 19.5), Vector2(0.2, 20.5)]
 const INSIDE: Array[Vector2] = [Vector2(29, -5), Vector2(28.5, 1), Vector2(26.5, 7), Vector2(22, 11.5), Vector2(15, 14.5), Vector2(7, 16), Vector2(0.2, 16.4)]
 
-var risen: bool = false
 var foot: Node3D
 var crown: Node3D
-var gates: Array[StaticBody3D] = []
-var water: MeshInstance3D
-## What stands in the court. Hidden while the hill is under water.
-var inside: Node3D
-var _move: Tween
 
 
 func _ready() -> void:
@@ -26,10 +17,7 @@ func _ready() -> void:
 	crown = Node3D.new()
 	add_child(foot)
 	add_child(crown)
-	inside = Node3D.new()
-	get_parent().add_child.call_deferred(inside)
-	Scenery.lamp(inside, Vector3(0, 11, 0), Color(0.62, 0.66, 1.0), 6.0, 42.0, 0.0)
-	inside.hide()
+	Scenery.lamp(self, Vector3(0, 11, 0), Color(0.62, 0.66, 1.0), 6.0, 42.0, 0.0)
 	var turf := Color(0.3, 0.36, 0.2, 2.0 + Sculpt.Stuff.LAND)
 	var earth := Color(0.27, 0.24, 0.24, 2.0 + Sculpt.Stuff.ROCK)
 	for top: bool in [false, true]:
@@ -42,20 +30,11 @@ func _ready() -> void:
 		else:
 			_doorways(s)
 		s.commit(crown if top else foot, 0.3)
-	position.y = SUNK
-	# Solid from the start: nobody gets near it before it stands.
 	for i in 40:
 		var a := TAU * (i + 0.5) / 40
 		if _in_door(a, 35.0, 3.4):
 			continue
 		Scenery.block(get_parent(), Vector3(6.2, 14, 13), Vector3(sin(a), 0, cos(a)) * 35.5 + Vector3(0, 3, 0), rad_to_deg(a))
-
-
-## Closes the four doors. After the walk map is read, so enemies can follow you in once they open.
-func shut() -> void:
-	for i in 4:
-		var a := TAU * i / 4
-		gates.append(Scenery.block(get_parent(), Vector3(17, 8, 1), Vector3(sin(a), 0, cos(a)) * 58.0 + Vector3(0, 2, 0), rad_to_deg(a)))
 
 
 static func _in_door(a: float, r: float, half: float) -> bool:
@@ -104,41 +83,6 @@ func _doorways(s: Sculpt) -> void:
 		for z: float in [31.0, 40.0]:
 			Props._lantern_body(s, Vector3(2.6, 2.4, z), WispmireScenery.FAE, 1.3)
 		s.end()
-
-
-func lift(lights: int) -> void:
-	var goal := 0.0 if lights >= Marsh.NUMBERS.lights_needed else SUNK + STEP * lights
-	if lights >= Marsh.NUMBERS.lights_needed and not risen:
-		risen = true
-		inside.show()
-		_fresh().tween_property(self, "position:y", 0.0, 9.0).set_trans(Tween.TRANS_SINE)
-		_move.parallel().tween_property(water, "position:y", -7.0, 9.0)
-		_move.tween_callback(_open)
-	elif not risen:
-		_fresh().tween_property(self, "position:y", goal, 4.0).set_trans(Tween.TRANS_SINE)
-
-
-func _fresh() -> Tween:
-	if _move != null:
-		_move.kill()
-	_move = create_tween()
-	return _move
-
-
-func open_now() -> void:
-	_fresh().kill()
-	inside.show()
-	risen = true
-	position.y = 0.0
-	water.position.y = -7.0
-	_open()
-
-
-func _open() -> void:
-	water.hide()
-	for g in gates:
-		g.queue_free()
-	gates.clear()
 
 
 func set_broken(broken: bool) -> void:

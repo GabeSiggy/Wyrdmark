@@ -84,7 +84,7 @@ static func circle(parent: Node, at: Vector3, p_radius: float, seconds: float, d
 	t.on_done = done
 	t.color = p_color
 	parent.add_child(t)
-	t.global_position = Vector3(at.x, at.y, at.z)
+	t.global_position = WaterZone.on_top(t.get_tree(), at)
 	if t.shown:
 		Net.mirror_telegraph(t)
 	return t
@@ -99,7 +99,7 @@ static func cone(parent: Node, at: Vector3, forward: Vector3, p_radius: float, p
 	t.duration = seconds
 	t.on_done = done
 	parent.add_child(t)
-	t.global_position = at
+	t.global_position = WaterZone.on_top(t.get_tree(), at)
 	t.face(forward)
 	if t.shown:
 		Net.mirror_telegraph(t)
@@ -116,7 +116,7 @@ static func line(parent: Node, at: Vector3, forward: Vector3, length: float, p_w
 	t.duration = seconds
 	t.on_done = done
 	parent.add_child(t)
-	t.global_position = at
+	t.global_position = WaterZone.on_top(t.get_tree(), at)
 	t.face(forward)
 	if t.shown:
 		Net.mirror_telegraph(t)

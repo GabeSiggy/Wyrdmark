@@ -89,4 +89,4 @@ Give him all three and he stands up, 3 m tall, and pushes off. You fight on the 
 - **The passengers.** Those who never paid climb over the side. Each one you throw back makes the boat lighter.
 - **The fare.** At the end he holds out his hand again. Give him something: a coin you kept, or a third of your health.
 
-He counts as one of the three great lights, like the Widow in Glassmere. There is no sign for him on the map.
+Beating him breaks a vow too: the queen loses the health it gave her. There is no sign for him on the map.

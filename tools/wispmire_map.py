@@ -1,305 +1,286 @@
-"""Plans, checks and draws the open Wispmire (specs/wispmire-hollow/layout.md).
+"""Plans, checks and draws the swamp of Wispmire (specs/wispmire-hollow/layout.md).
 
-    pip install pillow numpy
+    pip install pillow numpy scipy
     python tools/wispmire_map.py
 
-Reads PLACES and WAYS below, bends every way, checks OM1 to OM5 and stops with an error if one fails.
-Writes layout/wispmire.json, which the rough level is built from, and the map.
-Metres; x is east, z is south, y is up. The hollow hill is the middle.
+There are no paths: WATERS below is one shallow sheet you can wade anywhere, and tangles of roots and
+trees stand in it as walls. The script grows the tangles, cuts gaps where they would close a place off,
+checks OM1 to OM5, and stops with an error if one fails. It writes layout/wispmire.json, which the
+rough level is built from, and the map. Metres; x is east, z is south. The queen's hill is at 0, 0.
 """
 import json
 import math
 import pathlib
 import sys
-from collections import defaultdict
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFont
+from scipy.ndimage import gaussian_filter, label as parts
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import dijkstra
 
 OUT = pathlib.Path(__file__).parent.parent / "specs/wispmire-hollow/layout"
-MOAT = 56.0  # black water round the hill
-HILL = 43.0
-COURT = 27.0
+HILL, COURT = 43.0, 27.0
+CELL = 1.5
+LEFT, TOP, SIDE = -345.0, -115.0, 301
 
-# id: (name, x, z, height, radius, kind, quarter)
+# id: (name, x, z, height of the ground, radius, kind)
+# Ground at -0.75 is knee-deep. Above -0.3 it is dry.
 PLACES = {
-    "landing": ("The Last Ferry", -28, 226, 0, 11, "start", ""),
-    "cross": ("Liar's Cross", -40, 178, 0, 10, "fork", "ring"),
-    "reeds": ("Whispering Reeds", -96, 190, 0, 9, "pack", "ring"),
-    "hags": ("The Hags", 22, 184, 0.5, 10, "pack", "ford"),
-    "lines": ("Shroud Lines", 72, 160, 0.5, 10, "pack", "ford"),
-    "fairy": ("The Fairy Ring", -8, 118, 0.6, 18, "event", ""),
-    "ring": ("Lanthorn's Ring", -152, 146, 0, 24, "boss", "ring"),
-    "fold": ("The Wisp Fold", -92, 116, 0, 10, "pack", "ring"),
-    "camp": ("Cutters' Camp", -162, 84, 1, 12, "house", "king"),
-    "long": ("The Long Cut", -108, 56, -5, 9, "pack", "king"),
-    "deep": ("The Deep Cut", -152, 12, -6, 10, "pack", "king"),
-    "oaks": ("The Drowned Wood", -104, -36, -6, 13, "under", "king"),
-    "king": ("The King's Pool", -172, -62, -3, 24, "boss", "king"),
-    "offer": ("Offering Stones", -120, -108, 0, 10, "pack", "king"),
-    "names": ("The Names", -52, -114, 1, 12, "pack", "gallop"),
-    "tower": ("The Leaning Tower", 22, -122, 1.5, 12, "sight", "gallop"),
-    "far": ("Cold Landing", 88, -112, 0, 9, "pack", "gallop"),
-    "gallop": ("The Gallop", 154, -70, -0.6, 27, "boss", "gallop"),
-    "elk": ("The Great Elk", 96, -38, 0, 10, "pack", "gallop"),
-    "crannog": ("The Crannog", 166, 16, 0.6, 16, "village", "ford"),
-    "hoof": ("Hoof Stones", 98, 40, 0, 9, "pack", "gallop"),
-    "weir": ("The Eel Weir", 176, 80, -0.5, 9, "pack", "ford"),
-    "ford": ("The Washer's Ford", 128, 124, -0.6, 23, "boss", "ford"),
-    "herons": ("Heron Stand", 56, 92, 0, 9, "quiet", "ford"),
-    "south": ("South Door", 0, 64, 0, 7, "door", ""),
-    "west": ("West Door", -64, 0, 0, 7, "door", ""),
-    "north": ("North Door", 0, -64, 0, 7, "door", ""),
-    "east": ("East Door", 64, 2, 0, 7, "door", ""),
-}
-
-# from, to, kind, how much it bends in metres (the sign is the side)
-WAYS = [
-    ("landing", "cross", "togher", 6), ("landing", "hags", "bank", 8),
-    ("cross", "reeds", "bank", 6), ("cross", "hags", "togher", -6), ("cross", "fairy", "causeway", 6),
-    ("reeds", "ring", "togher", 6), ("reeds", "fold", "togher", -4), ("ring", "fold", "causeway", 5),
-    ("ring", "camp", "bank", 5), ("fold", "fairy", "bank", 8), ("fold", "long", "cut", 7), ("camp", "long", "cut", 6),
-    ("camp", "deep", "cut", 8), ("long", "deep", "cut", 4), ("long", "west", "cut", -6), ("long", "oaks", "under", 9),
-    ("deep", "king", "cut", 7), ("deep", "oaks", "under", 6), ("king", "offer", "bank", 6), ("oaks", "offer", "under", 7),
-    ("oaks", "west", "under", 8), ("offer", "names", "togher", 9), ("names", "north", "causeway", 4),
-    ("names", "tower", "bank", -7), ("tower", "north", "togher", 5), ("tower", "far", "togher", 8),
-    ("far", "gallop", "shallow", 5), ("far", "elk", "togher", 7), ("gallop", "elk", "shallow", 5),
-    ("gallop", "crannog", "shallow", 6), ("elk", "east", "causeway", 3), ("elk", "hoof", "shallow", -8),
-    ("hoof", "east", "bank", 4), ("hoof", "crannog", "togher", 6), ("hoof", "ford", "shallow", 7),
-    ("crannog", "weir", "togher", 5), ("weir", "ford", "shallow", 4), ("ford", "lines", "bank", 4),
-    ("lines", "hags", "togher", 5), ("lines", "fairy", "bank", 7), ("hoof", "herons", "togher", 6), ("herons", "fairy", "bank", 5), ("herons", "lines", "shallow", -5),
-    ("fairy", "south", "causeway", 5), ("south", "west", "rim", 0), ("west", "north", "rim", 0),
-    ("north", "east", "rim", 0), ("east", "south", "rim", 0),
-]
-# kind: (width, colour, words for the legend)
-KINDS = {
-    "causeway": (5.5, (196, 196, 180), "stone causeway (lightning works)"),
-    "togher": (4.5, (176, 128, 76), "timber trackway"),
-    "bank": (6.5, (128, 116, 62), "peat bank"),
-    "shallow": (7.0, (84, 158, 158), "shallows, knee-deep"),
-    "cut": (6.0, (122, 72, 44), "turf cutting, walls 5 to 9 m"),
-    "under": (5.5, (112, 92, 134), "under the bog"),
-    "rim": (5.0, (146, 150, 118), "shore of the black water"),
+    "landing": ("The Last Ferry", -292, 212, 0.0, 10, "start"),
+    "reeds": ("Whispering Reeds", -240, 168, -0.55, 9, "pack"),
+    "ring": ("Lanthorn's Ring", -172, 246, 0.0, 24, "boss"),
+    "herons": ("Heron Stand", -196, 168, -0.2, 9, "quiet"),
+    "fairy": ("The Fairy Ring", -132, 150, 0.1, 16, "quiet"),
+    "king": ("The King's Pool", -268, 72, 0.0, 24, "boss"),
+    "offer": ("Offering Stones", -214, 98, -0.1, 10, "pack"),
+    "names": ("The Names", -182, 16, 0.0, 12, "pack"),
+    "tower": ("The Leaning Tower", -118, 72, 0.1, 12, "sight"),
+    "gallop": ("The Gallop", -106, -42, -0.7, 27, "boss"),
+    "hags": ("The Hags", -96, 206, -0.55, 10, "pack"),
+    "lines": ("Shroud Lines", -62, 250, -0.1, 10, "pack"),
+    "ford": ("The Washer's Ford", 2, 222, -0.7, 23, "boss"),
+    "weir": ("The Eel Weir", 42, 172, -0.7, 9, "pack"),
+    "crannog": ("The Crannog", -34, 138, 0.2, 16, "village"),
+    "elk": ("The Great Elk", 34, 108, -0.3, 10, "pack"),
 }
 BOSSES = {"ring": "Old Lanthorn", "king": "Fiachra", "gallop": "Dorcha", "ford": "The Washer"}
-NEW = ("gallop", "ford")
+DOORS = {"south": ("South Door", 0, 63), "west": ("West Door", -63, 0), "north": ("North Door", 0, -63), "east": ("East Door", 63, 0)}
+# x, z, radius: together these are the swamp. Everything else is steep bank and black forest.
+WATERS = [
+    (-290, 208, 24), (-262, 190, 28), (-236, 166, 32), (-210, 200, 28), (-172, 246, 34), (-196, 166, 32),
+    (-160, 190, 34), (-132, 150, 36), (-250, 122, 26), (-268, 72, 34), (-214, 98, 32), (-212, 48, 30),
+    (-182, 16, 30), (-168, 74, 34), (-118, 72, 36), (-140, 22, 28), (-142, -18, 26), (-106, -42, 37),
+    (-96, 206, 32), (-128, 222, 24), (-62, 250, 24), (-44, 214, 32), (2, 222, 35), (42, 172, 28),
+    (-34, 138, 38), (-76, 120, 34), (4, 172, 26), (34, 108, 32), (-62, 60, 32), (0, 0, 78), (18, 76, 30), (-66, -20, 24),
+]
+LURKERS = [("mudjaw", 15), ("blackpike", 12), ("bog_riser", 11)]
+rng = np.random.default_rng(41)
+zz, xx = np.mgrid[0:SIDE, 0:SIDE] * CELL
+xx, zz = xx + LEFT, zz + TOP
 
 
-def at(pid):
-    _, x, z, y, *_ = PLACES[pid]
-    return np.array([x, z, y], float)
+def noise(size, seed):
+    made = gaussian_filter(np.random.default_rng(seed).normal(size=(SIDE, SIDE)), size / CELL, mode="wrap")
+    return made / made.std()
 
 
-def bend(way, index):
-    a, b, kind, size = way
-    p, q = at(a), at(b)
-    t = np.linspace(0, 1, max(24, int(np.linalg.norm(q - p) / 2)))
-    if kind == "rim":
-        # Round the black water, never through it.
-        a0, a1 = math.atan2(p[1], p[0]), math.atan2(q[1], q[0])
-        turn = (a1 - a0 + math.pi) % math.tau - math.pi
-        far = np.linalg.norm(p[:2]) * (1 - t) + np.linalg.norm(q[:2]) * t + 2.0 * np.sin(np.pi * t)
-        return np.column_stack([np.cos(a0 + turn * t) * far, np.sin(a0 + turn * t) * far, t * 0])
-    run = (q - p)[:2]
-    length = np.linalg.norm(run)
-    across = np.array([-run[1], run[0]]) / length
-    turns = max(1, round(length / 50))
-    wave = np.sin(np.pi * t) * 0.5 + np.sin(2 * np.pi * turns * t + index) * np.sin(np.pi * t) * 0.8
-    flat = p[:2] + np.outer(t, run) + np.outer(wave * size, across)
-    ra, rb = PLACES[a][4] / length, PLACES[b][4] / length
-    s = np.clip((t - ra) / max(1e-6, 1 - ra - rb), 0, 1)
-    return np.column_stack([flat, p[2] + (q[2] - p[2]) * s * s * (3 - 2 * s)])
+def cell(x, z):
+    return int(round((z - TOP) / CELL)), int(round((x - LEFT) / CELL))
 
 
-def length_of(line):
-    return float(np.linalg.norm(np.diff(line, axis=0), axis=1).sum())
+def away(x, z):
+    return np.hypot(xx - x, zz - z)
 
 
-def reachable(start, links, skip=-1, closed=()):
-    seen, todo = {start}, [start]
-    while todo:
-        for other, i in links[todo.pop()]:
-            if i != skip and other not in seen and other not in closed:
-                seen.add(other)
-                todo.append(other)
-    return seen
+def shore():
+    """How far each spot is outside the swamp. Below 0 is inside."""
+    edge = np.min([away(x, z) - r for x, z, r in WATERS], axis=0)
+    return gaussian_filter(edge, 2.0) + noise(7, 5) * 1.7
 
 
-def nearest(start, links, lengths):
-    best, todo = {start: 0.0}, {start}
-    while todo:
-        here = min(todo, key=best.get)
-        todo.remove(here)
-        for other, i in links[here]:
-            far = best[here] + lengths[i]
-            if far < best.get(other, 1e9):
-                best[other] = far
-                todo.add(other)
-    return best
+def grow(edge):
+    """Walls of roots: they follow the lines where a slow noise crosses zero, with gaps in them."""
+    a, gaps = noise(15, 8), noise(8, 9)
+    found = []
+    for z in np.arange(TOP, TOP + SIDE * CELL, 4.0):
+        for x in np.arange(LEFT, LEFT + SIDE * CELL, 4.0):
+            px, pz = x + rng.uniform(-1, 1), z + rng.uniform(-1, 1)
+            i = cell(px, pz)
+            if not (0 <= i[0] < SIDE and 0 <= i[1] < SIDE) or edge[i] > -2 or math.hypot(px, pz) < 73:
+                continue
+            if any(math.hypot(px - v[1], pz - v[2]) < v[4] + 5 for v in PLACES.values()):
+                continue
+            if abs(a[i]) < 0.28 and gaps[i] > -0.75:
+                found.append([round(float(px), 1), round(float(pz), 1), round(float(rng.uniform(1.9, 2.9)), 1)])
+    return found
 
 
-def check(lines):
-    links = defaultdict(list)
-    for i, (a, b, *_) in enumerate(WAYS):
-        links[a].append((b, i))
-        links[b].append((a, i))
-    lengths = [length_of(line) for line in lines]
+def free(edge, tangles, room=1.1):
+    """Where someone can wade, with space for their shoulders."""
+    ok = edge < -1.0
+    for x, z, r in tangles:
+        ok &= away(x, z) > r + room
+    return ok & (away(0, 0) > 47)
+
+
+def open_up(edge, tangles):
+    """Cuts a gap 6 m wide wherever the roots close a place off."""
+    spots = {k: (v[1], v[2]) for k, v in PLACES.items()} | {k: (v[1], v[2]) for k, v in DOORS.items()}
+    for start in ["landing", "ring", "ford"]:
+        inside = edge < -1.0
+        for goal in spots.values():
+            ok = free(edge, tangles)
+            far, back = paths(ok, spots[start])
+            i = np.ravel_multi_index(cell(*goal), (SIDE, SIDE))
+            if np.isfinite(far[i]):
+                continue
+            blocked = np.where(ok, 1.0, np.where(inside & (away(0, 0) > 47), 9.0, np.inf))
+            far, back = _dear(blocked, spots[start])
+            while i >= 0 and i != np.ravel_multi_index(cell(*spots[start]), (SIDE, SIDE)):
+                z, x = np.unravel_index(i, (SIDE, SIDE))
+                px, pz = x * CELL + LEFT, z * CELL + TOP
+                tangles = [t for t in tangles if math.hypot(t[0] - px, t[1] - pz) > t[2] + 2.6]
+                i = back[i]
+    return tangles
+
+
+def _dear(price, start):
+    """The cheapest way from `start` to every cell, when a cell costs its `price` for each metre."""
+    index = np.arange(SIDE * SIDE).reshape(SIDE, SIDE)
+    rows, cols, cost = [], [], []
+    for dz, dx in [(0, 1), (1, 0), (1, 1), (1, -1)]:
+        a = index[: SIDE - dz, max(0, -dx): SIDE - max(0, dx)]
+        b = index[dz:, max(0, dx): SIDE - max(0, -dx)]
+        w = (price.ravel()[a] + price.ravel()[b]) * 0.5 * math.hypot(dz, dx) * CELL
+        good = np.isfinite(w)
+        rows.append(a[good]); cols.append(b[good]); cost.append(w[good])
+    graph = coo_matrix((np.concatenate(cost), (np.concatenate(rows), np.concatenate(cols))), shape=(SIDE * SIDE,) * 2).tocsr()
+    return dijkstra(graph, directed=False, indices=index[cell(*start)], return_predecessors=True)
+
+
+def paths(ok, start):
+    return _dear(np.where(ok, 1.0, np.inf), start)
+
+
+def hide(edge, tangles):
+    """Where the hunters wait: in knee-deep water, away from the quiet places and from each other."""
+    ok = free(edge, tangles, 2.0)
+    found = []
+    for kind, many in LURKERS:
+        tries = 0
+        while sum(f[0] == kind for f in found) < many and tries < 20000:
+            tries += 1
+            x, z = rng.uniform(LEFT, LEFT + SIDE * CELL), rng.uniform(TOP, TOP + SIDE * CELL)
+            i = cell(x, z)
+            if not (0 <= i[0] < SIDE and 0 <= i[1] < SIDE) or not ok[i] or edge[i] > -4 or math.hypot(x, z) < 76:
+                continue
+            clear = all(math.hypot(x - v[1], z - v[2]) > v[4] + (14 if v[5] in ("quiet", "start", "village") else 7) for v in PLACES.values())
+            if clear and all(math.hypot(x - f[1], z - f[2]) > 19 for f in found):
+                found.append([kind, round(x, 1), round(z, 1)])
+    return found
+
+
+def check(edge, tangles, lurkers):
     wrong = []
-    for i, (a, b, *_) in enumerate(WAYS):
-        if "landing" not in (a, b) and len(reachable("landing", links, i)) != len(PLACES):
-            wrong.append(f"OM1 only one way: {a} to {b}")
-    for boss in BOSSES:
-        free = reachable("landing", links, closed=[b for b in BOSSES if b != boss])
-        if boss not in free:
-            wrong.append(f"OM2 {boss} needs another boss first")
-        open_ = reachable("landing", links, closed=list(BOSSES))
-        if sum(o in open_ for o, _ in links[boss]) < 2:
-            wrong.append(f"OM2 {boss} has fewer than two free ways in")
-    for i, one_ in enumerate(lines):
-        for j in range(i + 1, len(lines)):
-            one, two = one_[:, :2], lines[j][:, :2]
-            for pid in {*WAYS[i][:2]} & {*WAYS[j][:2]}:
-                clear = PLACES[pid][4] + 9
-                one = one[np.linalg.norm(one - at(pid)[:2], axis=1) > clear]
-                two = two[np.linalg.norm(two - at(pid)[:2], axis=1) > clear]
-            if len(one) and len(two):
-                gap = np.linalg.norm(one[:, None] - two[None], axis=2).min()
-                need = (KINDS[WAYS[i][2]][0] + KINDS[WAYS[j][2]][0]) / 2 + 4
-                if gap < need:
-                    wrong.append(f"OM3 {WAYS[i][:2]} and {WAYS[j][:2]} are {gap:.1f} m apart, need {need:.1f}")
-        for pid in PLACES:
-            if pid not in WAYS[i][:2]:
-                gap = np.linalg.norm(one_[:, :2] - at(pid)[:2], axis=1).min() - PLACES[pid][4] - KINDS[WAYS[i][2]][0] / 2
-                if gap < 4:
-                    wrong.append(f"OM3 {WAYS[i][:2]} runs {gap:.1f} m from {pid}")
-    steepest = 0.0
-    for i, line in enumerate(lines):
-        step = np.diff(line, axis=0)
-        slope = float((np.abs(step[:, 2]) / np.linalg.norm(step[:, :2], axis=1)).max())
-        steepest = max(steepest, slope)
-        if slope > 0.30:
-            wrong.append(f"OM4 {WAYS[i][:2]} is {slope:.0%} steep")
-    # OM5: the next lamp is never far, or nobody could walk from light to light.
-    far = max(zip(lengths, WAYS), key=lambda v: v[0])
-    for l, w in zip(lengths, WAYS):
-        if l > 115:
-            wrong.append(f"OM5 {w[:2]} is {l:.0f} m without a lamp")
-    walk = nearest("landing", links, lengths)
-    print(f"{len(PLACES)} places, {len(WAYS)} ways, {sum(lengths):.0f} m. Steepest {steepest:.0%}, longest way {far[0]:.0f} m {far[1][:2]}")
-    for boss, name in BOSSES.items():
-        print(f"  ferry to {name}: {walk[boss]:.0f} m, {len(links[boss])} ways in. To the others:", {o: round(nearest(boss, links, lengths)[o]) for o in BOSSES if o != boss})
-    print("  ferry to the hill:", round(min(walk[d] for d in ("south", "west", "north", "east"))), "m")
-    return wrong, lengths
+    spots = {k: (v[1], v[2]) for k, v in PLACES.items()} | {k: (v[1], v[2]) for k, v in DOORS.items()}
+    ok = free(edge, tangles)
+    far, _ = paths(ok, spots["landing"])
+    at = {k: np.ravel_multi_index(cell(*v), (SIDE, SIDE)) for k, v in spots.items()}
+    for k in spots:
+        if not np.isfinite(far[at[k]]):
+            wrong.append(f"OM1 {k} can't be reached")
+    # OM2: no boss stands in the way of anything else.
+    for shut in BOSSES:
+        less, _ = paths(ok & (away(*spots[shut]) > PLACES[shut][4]), spots["landing"])
+        for k in spots:
+            if k != shut and not np.isfinite(less[at[k]]):
+                wrong.append(f"OM2 {k} needs {shut}")
+    # OM3: each boss room can be entered from two sides that are not the same gap.
+    for b in BOSSES:
+        _, x, z, _, r, _ = PLACES[b]
+        rim = ok & (away(x, z) > r + 1) & (away(x, z) < r + 4)
+        groups, n = parts(rim, np.ones((3, 3)))
+        ways = [g for g in range(1, n + 1) if np.isfinite(paths(ok & (away(x, z) > r), spots["landing"])[0][np.flatnonzero(groups.ravel() == g)]).any()]
+        turn = np.degrees(np.arctan2(zz - z, xx - x))[rim]
+        covered = len(set((turn // 20).astype(int)))
+        if covered < 6:
+            wrong.append(f"OM3 {b} is open on only {covered * 20} degrees")
+        print(f"  {b}: open on {covered * 20} degrees, {len(ways)} gaps")
+    # OM4: the next lamp is never far.
+    lamps = np.full((SIDE, SIDE), np.inf)
+    for v in list(PLACES.values()) + [(n, x, z, 0, 7, "door") for n, x, z in DOORS.values()]:
+        lamps = np.minimum(lamps, away(v[1], v[2]))
+    worst = float(lamps[ok].max())
+    if worst > 75:
+        wrong.append(f"OM4 a spot is {worst:.0f} m from every lamp")
+    # OM5: enough hunters, and none beside a quiet place.
+    if len(lurkers) < sum(n for _, n in LURKERS):
+        wrong.append(f"OM5 only {len(lurkers)} hunters fit")
+    area = float((edge < 0).sum() * CELL * CELL)
+    print(f"{len(PLACES)} places, {area / 10000:.1f} hectares of water, {len(tangles)} tangles, {len(lurkers)} hunters, a lamp within {worst:.0f} m")
+    print("  from the ferry:", {k: round(float(far[at[k]])) for k in list(BOSSES) + ["south", "west"]})
+    return wrong
 
 
 def font(size, bold=True):
     return ImageFont.truetype(f"/usr/share/fonts/truetype/dejavu/DejaVuSerif{'-Bold' if bold else ''}.ttf", size)
 
 
-def draw(lines):
-    S, left, top_z = 4.3, -222, -158
-    W, top, H = int(448 * S), 150, int(412 * S) + 150 + 130
-    rng = np.random.default_rng(5)
-    ink = (14, 20, 20)
+def draw(edge, tangles, lurkers):
+    S = 4.0
+    top, W, H = 140, int(SIDE * CELL * S), int(SIDE * CELL * S) + 140 + 70
+    big = lambda a: np.asarray(Image.fromarray(a.astype("float32")).resize((W, int(SIDE * CELL * S)), Image.BICUBIC))
+    e, blot = big(edge), big(noise(6, 12))
+    land = np.array([16, 24, 20]) + blot[..., None] * np.array([3, 5, 3])
+    deep = np.array([38, 70, 66]) + blot[..., None] * np.array([5, 8, 6])
+    t = np.clip(-e / 5.0, 0, 1)[..., None]
+    sheet = np.where(e[..., None] < 0, deep * (0.72 + 0.28 * t), land)
+    full = np.full((H, W, 3), (12, 17, 16), float)
+    full[top: top + sheet.shape[0]] = sheet
+    im = Image.fromarray(np.clip(full, 0, 255).astype("uint8"))
+    d = ImageDraw.Draw(im)
+    dice = np.random.default_rng(3)
 
     def P(x, z):
-        return (x - left) * S, (z - top_z) * S + top
+        return (x - LEFT) * S, (z - TOP) * S + top
 
-    def disc(d, x, z, r, **k):
+    def disc(x, z, r, **k):
         a, b = P(x - r, z - r), P(x + r, z + r)
         d.ellipse([*a, *b], **k)
+    for _ in range(5200):
+        x, z = dice.uniform(LEFT, LEFT + SIDE * CELL - 3), dice.uniform(TOP, TOP + SIDE * CELL - 3)
+        if edge[cell(x, z)] > 2:
+            disc(x, z, dice.uniform(1.5, 3.8), fill=tuple(int(c) for c in np.array([22, 38, 27]) * dice.uniform(0.6, 1.25)))
+    for x, z, r in tangles:
+        for _ in range(4):
+            disc(x + dice.uniform(-1.2, 1.2), z + dice.uniform(-1.2, 1.2), r * 0.75, fill=tuple(int(c) for c in np.array([66, 78, 42]) * dice.uniform(0.6, 1.1)))
+    for _, x, z in lurkers:
+        disc(x, z, 2.0, outline=(226, 92, 70), width=3)
+    ink = (10, 15, 14)
 
-    im = Image.new("RGB", (W, H), (20, 31, 31))
-    d = ImageDraw.Draw(im)
-    dots = np.vstack([line[:, :2] for line in lines])
-    # Tussocks and raised bog in the black water.
-    for x, z in rng.uniform((-222, -158), (226, 254), (5200, 2)):
-        if math.hypot(x, z) < MOAT + 2 or np.hypot(dots[:, 0] - x, dots[:, 1] - z).min() < 5.5:
-            continue
-        r = rng.uniform(0.8, 3.0)
-        disc(d, x, z, r, fill=tuple(int(c * rng.uniform(0.6, 1)) for c in ((52, 56, 34) if rng.random() < 0.7 else (58, 44, 32))))
-    for (a, b, kind, *_), line in zip(WAYS, lines):
-        if kind in ("cut", "under"):
-            d.line([P(x, z) for x, z, _ in line], fill=(58, 46, 32), width=int(19 * S), joint="curve")
-    disc(d, 0, 0, MOAT, fill=(7, 11, 13))
-    disc(d, 0, 0, HILL, fill=(44, 56, 38), outline=(92, 108, 70), width=4)
-    disc(d, 0, 0, COURT, fill=(66, 58, 88), outline=(150, 132, 196), width=4)
-    for dx, dz in ((0, 1), (-1, 0), (0, -1), (1, 0)):
-        d.line([P(dx * COURT, dz * COURT), P(dx * 62, dz * 62)], fill=(96, 86, 122), width=int(6 * S))
-    for (a, b, kind, *_), line in zip(WAYS, lines):
-        wide, c, _ = KINDS[kind]
-        pts = [P(x, z) for x, z, _ in line]
-        d.line(pts, fill=ink, width=int((wide + 2) * S), joint="curve")
-        d.line(pts, fill=c, width=int(wide * S), joint="curve")
-        if kind == "togher":
-            for i in range(len(pts) - 1):
-                (x0, y0), (x1, y1) = pts[i], pts[i + 1]
-                l = math.hypot(x1 - x0, y1 - y0) or 1
-                nx, ny = -(y1 - y0) / l * wide * S / 2, (x1 - x0) / l * wide * S / 2
-                d.line([(x0 + nx, y0 + ny), (x0 - nx, y0 - ny)], fill=(112, 78, 44), width=3)
-    tint = {"start": (226, 214, 180), "fork": (150, 132, 76), "pack": (150, 132, 76), "quiet": (112, 142, 84), "event": (112, 142, 84), "house": (160, 132, 96),
-            "village": (176, 138, 88), "under": (126, 106, 148), "sight": (196, 196, 180), "door": (150, 132, 196), "boss": (112, 30, 34)}
-    for pid, (_, x, z, _, r, kind, _) in PLACES.items():
-        disc(d, x, z, r, fill=tint[kind], outline=ink, width=5)
-        if kind == "boss":
-            disc(d, x, z, r - 2.5, outline=(255, 206, 110), width=4)
-        if kind == "pack" or kind == "under":
-            disc(d, x, z, 1.9, fill=(150, 28, 26), outline=(20, 8, 6), width=2)
-    # Every lamp you can light, as it would look with all of them burning.
-    glow = Image.new("RGB", (W, H))
-    g = ImageDraw.Draw(glow)
-    for pid, (_, x, z, _, r, kind, _) in PLACES.items():
-        big = 15 if kind == "boss" else 8
-        disc(g, x, z - (r if kind != "boss" else 0) * 0.5, big, fill=(150, 104, 40) if kind != "door" else (70, 56, 110))
-    glow = glow.filter(ImageFilter.GaussianBlur(34))
-    im = Image.fromarray(np.clip(np.asarray(im, int) + np.asarray(glow, int), 0, 255).astype("uint8"))
-    d = ImageDraw.Draw(im)
-    for x, z in rng.uniform((-205, -140), (210, 235), (150, 2)):
-        if 8 < np.hypot(dots[:, 0] - x, dots[:, 1] - z).min() < 14 and math.hypot(x, z) > MOAT + 9 and all(math.hypot(x - v[1], z - v[2]) > v[4] + 3 for v in PLACES.values()):
-            disc(d, x, z, 1.0, fill=(160, 255, 190))
-
-    def label(x, z, text, size, colour):
-        d.text((x, z), text, font=font(size), fill=colour, anchor="mm", stroke_width=5, stroke_fill=ink, align="center")
+    def text(x, z, words, size, colour):
+        d.text((x, z), words, font=font(size), fill=colour, anchor="mm", stroke_width=5, stroke_fill=ink, align="center")
+    disc(0, 0, 64, fill=(58, 56, 40)); disc(0, 0, HILL, fill=(52, 70, 42), outline=(130, 150, 96), width=3); disc(0, 0, COURT, fill=(72, 60, 96), outline=(180, 156, 226), width=3)
+    for name, x, z in DOORS.values():
+        disc(x, z, 4, fill=(178, 154, 232))
+    for pid, (name, x, z, y, r, kind) in PLACES.items():
+        fill = {"boss": (150, 58, 40), "start": (238, 224, 170), "quiet": (116, 146, 84), "village": (190, 140, 84), "sight": (226, 216, 180)}.get(kind, (128, 112, 62))
+        disc(x, z, r if kind == "boss" else r * 0.8, fill=fill, outline=(255, 206, 110) if kind == "boss" else None, width=3)
     c = P(0, 0)
-    label(c[0], c[1] - 44, "THE HOLLOW HILL", 34, (226, 210, 255))
-    label(c[0], c[1] - 2, "Queen Síofra", 28, (255, 226, 150))
-    label(c[0], c[1] + 52, "sunk until three\nlights burn", 19, (214, 206, 226))
-    for pid, (name, x0, z0, _, r, kind, _) in PLACES.items():
-        x, z = P(x0, z0)
+    text(c[0], c[1] - 22, "THE HOLLOW HILL", 30, (226, 210, 255)); text(c[0], c[1] + 20, "Queen Síofra", 25, (255, 226, 150))
+    for pid, (name, x, z, y, r, kind) in PLACES.items():
+        a, b = P(x, z)
         if kind == "boss":
-            label(x, z - 24, BOSSES[pid], 29, (255, 226, 150))
-            label(x, z + 24, name + ("\nnew boss" if pid in NEW else ""), 20, (236, 220, 200))
-        elif kind != "door":
-            label(x, z - r * S - 16, name, 23, (244, 238, 220))
-    d.rectangle([0, 0, W, 128], fill=ink)
-    d.text((44, 20), "Wispmire, opened up", font=font(54), fill=(240, 236, 208))
-    d.text((46, 88), "Black water everywhere else. Any boss first. The lights you light are your map.", font=font(25, False), fill=(190, 198, 176))
+            text(a, b - 14, BOSSES[pid], 25, (255, 226, 150)); text(a, b + 18, name, 18, (236, 220, 200))
+        else:
+            text(a, b - r * S * 0.8 - 14, name, 20, (244, 238, 220))
+    d.text((40, 20), "Wispmire, the swamp", font=font(52), fill=(240, 236, 208))
+    d.text((42, 88), "Knee-deep water, no paths. Walls of roots. You see about 20 m.", font=font(25, False), fill=(190, 198, 176))
     x = W - 60 - 50 * S
     d.line([x, 58, x + 50 * S, 58], fill=(240, 230, 210), width=6)
     d.text((x - 20, 72), "50 m      north is up", font=font(22, False), fill=(240, 230, 210))
-    d.rectangle([0, H - 112, W, H], fill=ink)
-    x, z = 44, H - 98
-    for c, words in [(v[1], v[2]) for v in KINDS.values()] + [((150, 28, 26), "enemies"), ((160, 255, 190), "false lights")]:
-        need = 76 + d.textlength(words, font=font(22, False))
-        if x + need > W - 20:
-            x, z = 44, z + 46
-        d.rectangle([x, z, x + 30, z + 26], fill=c)
-        d.text((x + 40, z), words, font=font(22, False), fill=(214, 216, 196))
-        x += need
+    x = 40
+    for colour, words in [((44, 78, 73), "shallow water"), ((60, 72, 40), "roots and trees"), ((150, 58, 40), "boss"), ((116, 146, 84), "quiet place"), ((226, 92, 70), "something hides here")]:
+        d.rectangle([x, H - 48, x + 28, H - 22], fill=colour)
+        d.text((x + 38, H - 48), words, font=font(22, False), fill=(214, 216, 196))
+        x += 76 + d.textlength(words, font=font(22, False))
     im.save(OUT / "map.jpg", quality=88)
     print("  wrote map.jpg", im.size)
 
 
 if __name__ == "__main__":
-    lines = [bend(way, i) for i, way in enumerate(WAYS)]
-    wrong, lengths = check(lines)
-    OUT.mkdir(parents=True, exist_ok=True)
-    draw(lines)
+    edge = shore()
+    tangles = open_up(edge, grow(edge))
+    lurkers = hide(edge, tangles)
+    wrong = check(edge, tangles, lurkers)
+    draw(edge, tangles, lurkers)
+    places = {p: {"name": v[0], "x": v[1], "z": v[2], "y": v[3], "radius": v[4], "kind": v[5]} for p, v in PLACES.items()}
+    places |= {p: {"name": v[0], "x": v[1], "z": v[2], "y": 0.0, "radius": 7, "kind": "door"} for p, v in DOORS.items()}
     json.dump({
-        "about": "Made by tools/wispmire_map.py. Metres: x east, z south, y up. Points are x, z, y.",
-        "moat": MOAT, "hill": HILL, "court": COURT,
-        "places": {p: {"name": v[0], "x": v[1], "z": v[2], "y": v[3], "radius": v[4], "kind": v[5], "quarter": v[6]} for p, v in PLACES.items()},
-        "ways": [{"from": w[0], "to": w[1], "kind": w[2], "width": KINDS[w[2]][0], "length": round(l), "points": [[round(float(n), 1) for n in p] for p in line[::3]] + [[round(float(n), 1) for n in line[-1]]]} for w, l, line in zip(WAYS, lengths, lines)],
+        "about": "Made by tools/wispmire_map.py. Metres: x east, z south, y up. shore: one number for each point of a grid, in decimetres, below 0 is water.",
+        "court": COURT, "left": LEFT, "top": TOP, "side": SIDE, "cell": CELL, "places": places, "tangles": tangles, "lurkers": lurkers,
+        "shore": np.clip(np.round(edge * 10), -300, 300).astype(int).ravel().tolist(),
     }, open(OUT / "wispmire.json", "w"), separators=(",", ":"))
     print("\n".join(wrong) or "ALL GOOD: OM1 to OM5")
     sys.exit(bool(wrong))

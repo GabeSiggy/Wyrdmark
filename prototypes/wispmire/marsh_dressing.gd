@@ -1,7 +1,7 @@
 class_name MarshDressing
 extends RefCounted
-## What stands in the rough Wispmire: one landmark for every place, planks and stones on the ways,
-## a roof over the ways under the bog, and reeds, tussocks and dead trees in the black water.
+## What stands in the swamp: one landmark for every place, and between them the trees, tangles of
+## roots and water plants of SwampKit.
 
 const TIMBER := Color(0.34, 0.27, 0.2)
 const SHROUD := Color(0.74, 0.74, 0.68)
@@ -18,17 +18,13 @@ func _init(marsh: Marsh) -> void:
 func dress(full: bool) -> void:
 	s = Sculpt.new(31)
 	_tower()
-	_roofs()
 	_ring()
 	_crannog()
-	_camp()
 	if full:
-		for id: String in ["landing", "cross", "reeds", "hags", "lines", "fairy", "fold", "cuts", "oaks", "king", "offer", "names", "far", "gallop", "elk", "hoof", "weir", "ford", "herons", "court"]:
+		for id: String in ["landing", "reeds", "hags", "lines", "fairy", "king", "offer", "names", "gallop", "elk", "weir", "ford", "herons", "court"]:
 			call("_" + id)
-		_ways()
-	s.commit(m, 0.35)
-	if full:
-		_wild()
+		s.commit(m, 0.35)
+	_grow(full)
 
 
 func _at(id: String, x: float = 0.0, z: float = 0.0) -> Vector3:
@@ -50,21 +46,11 @@ func _ring_of(count: int, r: float, what: Callable) -> void:
 # ------------------------------------------------------------ the south
 
 func _landing() -> void:
-	CourtProps.ferry(s, Vector3(-28, -0.5, 243), 90, Vector2(4, -6), WispmireScenery.TRUE_WISP)
+	CourtProps.ferry(s, m.spot("landing") + Vector3(0, -0.5, 16), 90, Vector2(4, -6), WispmireScenery.TRUE_WISP)
 	CourtProps.ferry_landing(s, _at("landing", 0, 7), 0, 6.0, WispmireScenery.WISP)
 	for i in 5:
 		Props.urn(s, _at("landing", -7 + i * 0.8, -3 + (i % 2)), 1.0)
 	Props.bench(s, _at("landing", 6, 2), 70)
-
-
-## Arms that point everywhere, one of them straight down.
-func _cross() -> void:
-	for p: Array in [[0, 0, [85.0, 200.0, -30.0]], [1.6, 1.0, [10.0, 140.0]], [-1.2, 1.5, [260.0, 320.0, 60.0]]]:
-		Props.signpost(s, _at("cross", p[0], p[1]), p[2])
-	Props.skull(s, _at("cross", 0.8, -1.2), 10, 1.3)
-	_ring_of(7, 7.5, func(i: int, a: float, v: Vector3) -> void:
-		if i % 3 != 0:
-			Props.standing_stone(s, _at("cross", v.x, v.z), 1.6 + i * 0.2, 0.8, WispmireScenery.STONE, "ogham", WispmireScenery.WISP.darkened(0.4), rad_to_deg(a), Vector2(i * 4 - 10, 7)))
 
 
 func _reeds() -> void:
@@ -75,7 +61,7 @@ func _reeds() -> void:
 ## Islands of old peat as tall as a house, undercut by the water.
 func _hags() -> void:
 	for p: Array in [[-13, 9, 5.0], [-12, -12, 6.0], [13, 9, 5.5], [3, -16, 4.5], [0, 17, 4.0]]:
-		_hag(m.spot("hags") + Vector3(p[0], -2.0, p[1]), p[2])
+		_hag(m.spot("hags") + Vector3(p[0], -0.9, p[1]), p[2])
 	_hag(_at("hags", 3.5, 1.0) - Vector3.UP * 0.4, 2.2)
 	_solid(_at("hags", 3.5, 1.0), 1.9, 3.0)
 
@@ -151,117 +137,7 @@ func _ring() -> void:
 	Props.flagstones(s, Rect2(half.x, half.z - 17, 18, 34), 0.07, WispmireScenery.STONE.lerp(WispmireScenery.MOSS, 0.1))
 
 
-## Wattle pens for wisps, as a shepherd builds them for sheep. Most gates hang open.
-func _fold() -> void:
-	for pen: Array in [[-5, -4, 2.6], [5, -3, 2.3], [0, 6.5, 2.0]]:
-		var c := _at("fold", pen[0], pen[1])
-		for i in 11:
-			var a := TAU * i / 13.0
-			var b := TAU * (i + 1) / 13.0
-			Props.fence(s, c + Vector3(cos(a), 0, sin(a)) * pen[2], c + Vector3(cos(b), 0, sin(b)) * pen[2], 1.5, TIMBER)
-		Scenery.fireflies(m, c + Vector3.UP, Vector3(3, 1.4, 3), 16, WispmireScenery.WISP, Vector2(0.14, 0.3), true)
-		Scenery.lamp(m, c + Vector3.UP * 1.5, WispmireScenery.WISP, 1.8, 7.0, 0.0)
-
-
 # ------------------------------------------------------------ the king's side
-
-func _camp() -> void:
-	for p: Array in [[-5.5, -5, 30.0], [5.5, -6, -40.0]]:
-		CourtProps.round_house(s, _at("camp", p[0], p[1]), p[2])
-		_solid(_at("camp", p[0], p[1]), 3.0, 4.0)
-	for i in 5:
-		_turf_stack(_at("camp", -7 + i * 2.6, 7.5 - (i % 2) * 2.0))
-	Props.campfire(s, _at("camp", 0, 1))
-
-
-func _turf_stack(at: Vector3) -> void:
-	for y in 5:
-		for k in 5 - y:
-			s.stuff = Sculpt.Stuff.PEAT
-			s.box(Vector3(0.55, 0.26, 0.9), at + Vector3((k - (4 - y) * 0.5) * 0.58, 0.14 + y * 0.27, 0), s.vary(WispmireScenery.PEAT.lightened(0.08), 0.15), Vector3(0, s.rng.randf_range(-8, 8), 0))
-	s.stuff = Sculpt.Stuff.STONE
-
-
-## Spade-cut ledges, and the dead who were found in them, with gold at their necks.
-func _cuts() -> void:
-	for w: Dictionary in m.ways:
-		if w.kind != "cut":
-			continue
-		for i in range(1, w.points.size() - 1):
-			var a := Vector3(w.points[i][0], w.points[i][2], w.points[i][1])
-			var b := Vector3(w.points[i + 1][0], w.points[i + 1][2], w.points[i + 1][1])
-			if a.y > -2.0:
-				continue
-			var across := (b - a).cross(Vector3.UP).normalized()
-			for side: float in [-1.0, 1.0]:
-				var foot := a + across * side * 3.5
-				for k in 3:
-					s.stuff = Sculpt.Stuff.PEAT
-					s.box(Vector3(1.0, 0.5, a.distance_to(b) + 0.8), foot + across * side * (0.2 + k * 0.45) + Vector3.UP * (0.3 + k * 1.3), s.vary(WispmireScenery.PEAT.darkened(0.1 - k * 0.05), 0.08), Vector3(0, rad_to_deg(atan2(b.x - a.x, b.z - a.z)), 0))
-				s.stuff = Sculpt.Stuff.STONE
-				if (i + int(side)) % 4 == 0:
-					_bog_body(foot + Vector3.UP * 1.2 - across * side * 0.25, rad_to_deg(atan2(-across.x * side, -across.z * side)))
-			if i % 3 == 0:
-				s.tube([a + across * 4.2 + Vector3.UP * 5.0, a + Vector3.UP * 4.6, a - across * 4.2 + Vector3.UP * 5.3], 0.22, 0.16, WispmireScenery.BARK, 6)
-				s.begin(a + Vector3.UP * 4.6, rad_to_deg(atan2(-across.z, across.x)))
-				Props.hanging(s, Vector3.ZERO, 1.6, 7, 2.2, WispmireScenery.MOSS.darkened(0.15))
-				s.end()
-
-
-func _bog_body(at: Vector3, turn: float) -> void:
-	var hide := Color(0.32, 0.2, 0.13)
-	s.begin(at, turn)
-	s.ball(Vector3(0.38, 0.24, 0.18), Vector3(0.05, 0, 0.12), hide, 0.1, 1)
-	s.ball(Vector3(0.15, 0.17, 0.15), Vector3(-0.5, 0.14, 0.16), hide.lightened(0.05), 0.05, 1)
-	s.tube([Vector3(-0.2, 0.05, 0.2), Vector3(-0.35, -0.25, 0.32), Vector3(-0.1, -0.4, 0.42)], 0.07, 0.04, hide, 5)
-	s.tube([Vector3(0.35, -0.05, 0.15), Vector3(0.75, 0.15, 0.3), Vector3(0.95, -0.25, 0.2)], 0.09, 0.05, hide, 5)
-	CourtProps.torc(s, Vector3(-0.34, 0.08, 0.2), 0.16, Vector3(0, 0, 90), Color(0.9, 0.68, 0.26))
-	s.end()
-
-
-## A roof of peat and roots over every way that runs under the bog.
-func _roofs() -> void:
-	for w: Dictionary in m.ways:
-		if w.kind != "under":
-			continue
-		for i in w.points.size() - 1:
-			var a := Vector3(w.points[i][0], w.points[i][2], w.points[i][1])
-			var b := Vector3(w.points[i + 1][0], w.points[i + 1][2], w.points[i + 1][1])
-			if minf(a.y, b.y) > -1.9:
-				continue
-			var mid := (a + b) * 0.5
-			var under := minf(mid.y + 4.9, 2.4)
-			s.stuff = Sculpt.Stuff.PEAT
-			s.box(Vector3(11.5, 3.6 - under, a.distance_to(b) + 2.2), Vector3(mid.x, (under + 3.6) * 0.5, mid.z), s.vary(WispmireScenery.PEAT.darkened(0.2), 0.1), Vector3(0, rad_to_deg(atan2(b.x - a.x, b.z - a.z)), 0))
-			var across := (b - a).cross(Vector3.UP).normalized()
-			s.stuff = Sculpt.Stuff.BARK
-			s.tube([mid + across * 3.4 - Vector3.UP * 0.3, mid + across * 2.7 + Vector3.UP * 3.4, mid + Vector3(0, under - mid.y - 0.2, 0), mid - across * 2.7 + Vector3.UP * 3.2, mid - across * 3.4 - Vector3.UP * 0.3], 0.3, 0.2, WispmireScenery.BARK.darkened(0.25), 7)
-	var c := m.spot("oaks")
-	s.stuff = Sculpt.Stuff.PEAT
-	s.cyl(15.5, 15.0, 2.0, Vector3(c.x, 1.7, c.z), WispmireScenery.PEAT.darkened(0.25), 26)
-	s.stuff = Sculpt.Stuff.STONE
-
-
-## A wood that drowned 5,000 years ago. The trunks still stand, black as iron, and hold the bog up.
-func _oaks() -> void:
-	_ring_of(7, 7.8, func(i: int, a: float, v: Vector3) -> void:
-		var p := _at("oaks", v.x, v.z)
-		s.stuff = Sculpt.Stuff.BARK
-		s.tube([p - Vector3.UP, p + Vector3(cos(a + 1) * 0.5, 4, sin(a + 1) * 0.5), p + Vector3(0, 8.4, 0)], 0.95, 0.6, WispmireScenery.BARK.darkened(0.45), 9)
-		for k in 4:
-			var b := a + TAU * k / 4.0
-			s.tube([p + Vector3.UP * 1.1, p + Vector3(cos(b) * 1.6, 0.35, sin(b) * 1.6), p + Vector3(cos(b) * 2.9, -0.2, sin(b) * 2.9)], 0.32, 0.08, WispmireScenery.BARK.darkened(0.4), 6)
-			s.tube([p + Vector3.UP * 5.6, p + Vector3(cos(b) * 2.0, 7.0, sin(b) * 2.0), p + Vector3(cos(b) * 4.0, 7.9, sin(b) * 4.0)], 0.3, 0.1, WispmireScenery.BARK.darkened(0.4), 6)
-		_solid(p, 1.0, 7.0)
-		if i % 2 == 0:
-			for k in 5:
-				Props.mushroom(s, _at("oaks", v.x * 1.25 + k * 0.4, v.z * 1.25), 1.5, Color(0.5, 0.62, 0.6), WispmireScenery.WISP))
-	s.stuff = Sculpt.Stuff.STONE
-	for v: Vector3 in [Vector3(0, 2.0, 0), Vector3(6, 2, 6), Vector3(-6, 2, -6)]:
-		Scenery.lamp(m, m.spot("oaks") + v, WispmireScenery.WISP, 2.6, 13.0, 0.0)
-	Scenery.fireflies(m, m.spot("oaks") + Vector3(0, 2.5, 0), Vector3(20, 4, 20), 46, WispmireScenery.WISP, Vector2(0.06, 0.16), true)
-	Scenery.drips(m, m.spot("oaks") + Vector3(0, 7.0, 0), Vector3(20, 0.5, 20), 24)
-
 
 func _king() -> void:
 	var c := m.spot("king")
@@ -274,12 +150,10 @@ func _king() -> void:
 	Props.flagstones(s, Rect2(c.x + 10.5, c.z - 15, 11, 30), c.y + 0.08, WispmireScenery.STONE)
 	for z: float in [-10.0, 10.0]:
 		Props.standing_stone(s, c + Vector3(18, 0, z), 5.2, 1.8, WispmireScenery.STONE, "ogham", WispmireScenery.TRUE_WISP, -90)
-	# Steps cut up the wall behind his stair, and wicker figures looking down from the rim.
-	for i in 9:
-		s.box(Vector3(1.0, 0.45 + i * 0.6, 9.0 - i * 0.5), c + Vector3(21.5 + i * 0.8, 0.2 + i * 0.3, 0), s.vary(WispmireScenery.STONE, 0.07))
+	# Wicker figures stand in the water round his room, looking in.
 	for i in 9:
 		var a := 1.1 + i * 0.5
-		CourtProps.wicker_giant(s, c + Vector3(cos(a) * 28.5, 6.2, sin(a) * 28.5), rad_to_deg(atan2(-cos(a), -sin(a))))
+		CourtProps.wicker_giant(s, c + Vector3(cos(a) * 27.5, -0.8, sin(a) * 27.5), rad_to_deg(atan2(-cos(a), -sin(a))))
 
 
 func _offer() -> void:
@@ -350,14 +224,6 @@ func _slab(at: Vector3, turn: Basis, size: Vector3) -> void:
 	s.stuff = Sculpt.Stuff.STONE
 
 
-func _far() -> void:
-	for p: Array in [[-5, 4, 30.0], [4, 5, 200.0], [6, -4, 95.0]]:
-		Props.rowboat(s, _at("far", p[0], p[1]) + Vector3.UP * 0.1, p[2], TIMBER)
-	for i in 6:
-		s.tube([_at("far", -8 + i * 3.1, -8.5) - Vector3.UP * 2, _at("far", -8 + i * 3.1, -8.5) + Vector3(0.1, 2.0, 0)], 0.16, 0.13, TIMBER, 6)
-	Props.fish_rack(s, _at("far", -2, -5), 15)
-
-
 # ------------------------------------------------------------ the mare's side
 
 ## A flat sheet of water, hoof prints that don't fill, and posts nobody ties a horse to twice.
@@ -394,11 +260,6 @@ func _elk() -> void:
 			s.tube([from, from + Vector3(side * 0.15, 0.55, 0.1), from + Vector3(side * (0.35 + k * 0.05), 1.0 + k * 0.08, 0.0)], 0.07, 0.02, bone, 5)
 	s.end()
 	s.stuff = Sculpt.Stuff.STONE
-
-
-func _hoof() -> void:
-	_ring_of(6, 5.0, func(i: int, a: float, v: Vector3) -> void:
-		Props.boulder(s, _at("hoof", v.x, v.z), Vector3(1.9, 1.0 + (i % 3) * 0.3, 1.6), rad_to_deg(a), WispmireScenery.STONE))
 
 
 func _herons() -> void:
@@ -493,100 +354,124 @@ func _court() -> void:
 	s.stuff = Sculpt.Stuff.STONE
 	for i in 4:
 		var a := TAU * (i + 0.5) / 4.0
-		Scenery.lamp(m.hill.inside, Vector3(cos(a) * 17, y + 6, sin(a) * 17), WispmireScenery.FAE, 3.2, 24.0, 0.0)
-	s.commit(m.hill.inside, 0.3)
+		Scenery.lamp(m.hill, Vector3(cos(a) * 17, y + 6, sin(a) * 17), WispmireScenery.FAE, 3.2, 24.0, 0.0)
+	s.commit(m.hill, 0.3)
 	s = all
 
 
 # ------------------------------------------------------------ ways, water and trees
 
-func _ways() -> void:
-	for w: Dictionary in m.ways:
-		var pts: Array = w.points
-		for i in pts.size() - 1:
-			var a := Vector3(pts[i][0], pts[i][2], pts[i][1])
-			var b := Vector3(pts[i + 1][0], pts[i + 1][2], pts[i + 1][1])
-			var turn := rad_to_deg(atan2(b.x - a.x, b.z - a.z))
-			match String(w.kind):
-				"togher":
-					_planks(a, b, turn, float(w.width))
-				"causeway", "hall":
-					_slabs(a, b, turn, float(w.width))
-				"bank":
-					if i % 3 == 0:
-						var p := a + (b - a).cross(Vector3.UP).normalized() * (3.0 if i % 2 == 0 else -3.0)
-						Props.fern(s, Vector3(p.x, m.ground_at(p.x, p.z), p.z), 1.2)
-				"under":
-					if i % 4 == 2 and a.y < -3.0:
-						Scenery.lamp(m, a + Vector3.UP * 2.0, WispmireScenery.WISP, 1.8, 8.0, 0.0)
-						Props.mushroom(s, a + (b - a).cross(Vector3.UP).normalized() * 2.4, 2.0, Color(0.5, 0.62, 0.6), WispmireScenery.WISP)
+## Trees, roots and plants. `full` off leaves out what you can walk through.
+func _grow(full: bool) -> void:
+	var trees: Array[Vector3] = _stand_trees()
+	for at in trees:
+		_solid(Vector3(at.x, Marsh.BED, at.z), 0.75, 7.0)
+	for t: Array in m.tangles:
+		_solid(Vector3(t[0], Marsh.BED, t[1]), float(t[2]) * 0.92, 4.5)
+	if not full:
+		return
+	var big: Array[ArrayMesh] = [SwampKit.tree(11, 11.0), SwampKit.tree(12, 13.5), SwampKit.tree(13, 9.5), SwampKit.tree(14, 15.0)]
+	var spots: Array[Array] = _lists(big.size())
+	for i in trees.size():
+		spots[i % big.size()].append(_turned(trees[i], m.rng.randf_range(0.8, 1.2)))
+	# The forest on the banks, a wall of trunks that the fog closes.
+	for i in 5200:
+		var at := _somewhere()
+		var off := m.edge_at(at.x, at.z)
+		if off > 1.5 and off < 15.0 and Vector2(at.x, at.z).length() > 68.0:
+			at.y = m.ground_at(at.x, at.z) - 0.5
+			spots[i % big.size()].append(_turned(at, m.rng.randf_range(0.7, 1.15)))
+	# A tree grows out of every third tangle.
+	for i in range(0, m.tangles.size(), 3):
+		spots[i % big.size()].append(_turned(Vector3(m.tangles[i][0], Marsh.WATER, m.tangles[i][1]), m.rng.randf_range(0.6, 1.0)))
+	for k in big.size():
+		_scatter(big[k], spots[k], 130.0, true)
+	var knots: Array[ArrayMesh] = [SwampKit.tangle(21), SwampKit.tangle(22), SwampKit.tangle(23), SwampKit.tangle(24)]
+	spots = _lists(knots.size())
+	for i in m.tangles.size():
+		var t: Array = m.tangles[i]
+		spots[i % knots.size()].append(_turned(Vector3(t[0], Marsh.WATER, t[1]), float(t[2]) * 0.56))
+	for k in knots.size():
+		_scatter(knots[k], spots[k], 70.0, true)
+	_plants(trees)
+	Scenery.mist(m, Vector3(Marsh.CENTER.x, 0.4, Marsh.CENTER.y), Vector3(330, 0.5, 330), 110, Color(0.6, 0.7, 0.6, 0.12), Vector2(8, 15))
 
 
-## Split oak laid side by side, as in the real trackways found in Irish bogs.
-func _planks(a: Vector3, b: Vector3, turn: float, wide: float) -> void:
-	var n := maxi(1, roundi(a.distance_to(b) / 0.62))
-	s.stuff = Sculpt.Stuff.PLANKS
-	for k in n:
-		if s.rng.randf() < 0.05:
+func _plants(trees: Array[Vector3]) -> void:
+	var small: Array[ArrayMesh] = [SwampKit.knees(31), SwampKit.log_(32), SwampKit.pads(33), SwampKit.pads(34), SwampKit.reeds(35, 2.1), SwampKit.reeds(36, 1.5), SwampKit.ferns(37), SwampKit.ferns(38)]
+	var spots: Array[Array] = _lists(small.size())
+	for at in trees:
+		spots[0].append(_turned(at + Vector3(m.rng.randf_range(-2.6, 2.6), 0, m.rng.randf_range(-2.6, 2.6)), m.rng.randf_range(0.7, 1.1)))
+		spots[6].append(_turned(at + Vector3(m.rng.randf_range(-2.2, 2.2), 0, m.rng.randf_range(-2.2, 2.2)), m.rng.randf_range(0.6, 1.0)))
+	for p: Dictionary in m.places.values():
+		if p.kind in ["court", "door"] or p.y < -0.3:
 			continue
-		var p := a.lerp(b, (k + 0.5) / n)
-		s.box(Vector3(wide + s.rng.randf_range(-0.9, 0.5), 0.1, 0.52), p + Vector3(s.rng.randf_range(-0.1, 0.1), 0.05, 0), s.vary(TIMBER, 0.2), Vector3(s.rng.randf_range(-1.5, 1.5), turn + s.rng.randf_range(-5, 5), s.rng.randf_range(-1.5, 1.5)))
-	s.stuff = Sculpt.Stuff.STONE
-
-
-func _slabs(a: Vector3, b: Vector3, turn: float, wide: float) -> void:
-	var n := maxi(1, roundi(a.distance_to(b) / 1.5))
-	var across := (b - a).cross(Vector3.UP).normalized()
-	s.stuff = Sculpt.Stuff.FLAGS
-	for k in n:
-		for j in 4:
-			var p := a.lerp(b, (k + 0.5) / n) + across * ((j - 1.5) * wide / 4.0 + s.rng.randf_range(-0.1, 0.1))
-			s.box(Vector3(wide / 4.0 - 0.08, 0.14, 1.42), p + Vector3(0, s.rng.randf_range(0.0, 0.05), 0), s.vary(WispmireScenery.STONE, 0.1), Vector3(s.rng.randf_range(-2, 2), turn + s.rng.randf_range(-5, 5), s.rng.randf_range(-2, 2)))
-	s.stuff = Sculpt.Stuff.STONE
-
-
-## Reeds at the edges, tussocks and drowned trees in the water, moss and birches on the raised bog.
-func _wild() -> void:
-	var kinds: Array[ArrayMesh] = []
-	for k in 6:
-		var t := Sculpt.new(80 + k)
-		match k:
-			0: Props.reeds(t, Vector3.ZERO, 1.9, 13, 0.7, Color(0.42, 0.44, 0.22))
-			1:
-				t.ball(Vector3(1.0, 0.62, 0.9), Vector3.ZERO, WispmireScenery.PEAT_WET.lerp(WispmireScenery.MOSS, 0.5), 0.25, 2)
-				Props.grass_tuft(t, Vector3(0, 0.45, 0), 1.0, WispmireScenery.SEDGE, 18)
-				Props.grass_tuft(t, Vector3(0.4, 0.35, 0.2), 0.8, WispmireScenery.SEDGE, 12)
-			2: Props.gnarled_tree(t, Vector3.ZERO, 8.0, WispmireScenery.BARK.darkened(0.2))
-			3: Props.gnarled_tree(t, Vector3.ZERO, 6.0, WispmireScenery.BARK, Color(0.3, 0.36, 0.18))
-			4: Props.grass_tuft(t, Vector3.ZERO, 0.75, WispmireScenery.SEDGE, 16)
-			5: Props.fern(t, Vector3.ZERO, 1.2, WispmireScenery.MOSS)
-		kinds.append(t.mesh())
-	var spots: Array[Array] = []
-	for k in kinds.size():
-		var none: Array[Transform3D] = []
-		spots.append(none)
+		# A green rim round every dry place.
+		for i in int(p.radius * 2.4):
+			var at := Vector3(p.x, 0, p.z) + Vector3(float(p.radius) + m.rng.randf_range(-1.0, 3.2), 0, 0).rotated(Vector3.UP, m.rng.randf() * TAU)
+			at.y = m.ground_at(at.x, at.z) - 0.25
+			spots[[6, 7, 4][i % 3]].append(_turned(at, m.rng.randf_range(0.6, 1.1)))
 	for i in 9000:
-		var x := m.rng.randf_range(-Marsh.HALF + 3, Marsh.HALF - 3) + Marsh.CENTER.x
-		var z := m.rng.randf_range(-Marsh.HALF + 3, Marsh.HALF - 3) + Marsh.CENTER.y
-		var off := m.edge_at(x, z)
-		if Vector2(x, z).length() < 62.0 or off > 42.0:
+		var at := _somewhere()
+		var off := m.edge_at(at.x, at.z)
+		if off > 1.0 or Vector2(at.x, at.z).length() < 58.0 or _in_a_fight(at, 0.0):
 			continue
-		var y := m.ground_at(x, z)
-		var k := -1
-		if off > 1.4 and y > 1.5:
-			k = [4, 4, 5, 3, 4][i % 5] if off > 2.4 else 4
-		elif off > 0.3 and off < 1.6 and y < 0.1:
-			k = 0
-		elif off >= 1.6:
-			k = [1, 0, 1, 1, 2, 1, 0, 1, 1, 3][i % 10] if off > 5.0 else [1, 0][i % 2]
-			y = Marsh.WATER - 0.15
-		elif off > -1.6 and off < 0.0 and m.way_kind(Vector3(x, 0, z)) in ["bank", "rim"]:
-			k = 4
-		if k < 0:
+		if not m.is_wet(at.x, at.z):
+			at.y = m.ground_at(at.x, at.z) - 0.25
+			spots[6 + i % 2].append(_turned(at, m.rng.randf_range(0.6, 1.1)))
 			continue
-		var big := m.rng.randf_range(0.7, 1.45)
-		(spots[k] as Array[Transform3D]).append(Transform3D(Basis(Vector3.UP, m.rng.randf() * TAU).scaled(Vector3.ONE * big), Vector3(x, y - 0.08, z)))
-	for k in kinds.size():
-		var far := 150.0 if k in [2, 3] else 70.0
-		Scenery.scatter(m, kinds[k], spots[k], [], 40.0, far, k in [2, 3])
-	Scenery.mist(m, Vector3(0, 0.5, 60), Vector3(340, 0.5, 330), 60, Color(0.6, 0.7, 0.6, 0.1), Vector2(8, 15))
+		var k := 2 + i % 2
+		if off > -4.0:
+			k = [4, 5, 6, 7, 4][i % 5]
+		elif i % 7 == 0:
+			k = 4 + (i / 7) % 4
+		elif i % 41 == 0:
+			k = 1
+		elif i % 3 == 0:
+			continue
+		spots[k].append(_turned(at, m.rng.randf_range(0.7, 1.35)))
+	for k in small.size():
+		_scatter(small[k], spots[k], 55.0, false)
+
+
+## Single trees in the water, never in a boss's room, in a place or on top of something that hides.
+func _stand_trees() -> Array[Vector3]:
+	var found: Array[Vector3] = []
+	for i in 7000:
+		var at := _somewhere()
+		if m.edge_at(at.x, at.z) > -2.0 or Vector2(at.x, at.z).length() < 74.0 or _in_a_fight(at, 4.0):
+			continue
+		if m.tangles.any(func(t: Array) -> bool: return Vector2(t[0] - at.x, t[1] - at.z).length() < float(t[2]) + 3.4):
+			continue
+		if m.lurkers.any(func(l: Array) -> bool: return Vector2(l[1] - at.x, l[2] - at.z).length() < 3.5):
+			continue
+		if found.all(func(o: Vector3) -> bool: return o.distance_to(at) > 5.2):
+			found.append(at)
+	return found
+
+
+func _in_a_fight(at: Vector3, room: float) -> bool:
+	for p: Dictionary in m.places.values():
+		if p.kind != "court" and Vector2(p.x - at.x, p.z - at.z).length() < float(p.radius) + room - (0.0 if p.kind == "boss" else 2.0):
+			return true
+	return false
+
+
+func _somewhere() -> Vector3:
+	return Vector3(Marsh.CENTER.x + m.rng.randf_range(-1, 1) * (Marsh.HALF - 3), Marsh.WATER, Marsh.CENTER.y + m.rng.randf_range(-1, 1) * (Marsh.HALF - 3))
+
+
+func _turned(at: Vector3, size: float) -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, m.rng.randf() * TAU).scaled(Vector3.ONE * size), at)
+
+
+static func _lists(many: int) -> Array[Array]:
+	var all: Array[Array] = []
+	for i in many:
+		var none: Array[Transform3D] = []
+		all.append(none)
+	return all
+
+
+func _scatter(mesh: ArrayMesh, spots: Array, far: float, shadows: bool) -> void:
+	Scenery.scatter(m, mesh, spots, [], 30.0, far, shadows)

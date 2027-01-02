@@ -31,7 +31,7 @@ If you die, you stand up at the start after 3 seconds and she waits again.
 - **DM8 The dive.** WHEN she reaches the edge with you, or after 8 seconds, THEN she dives and you lose 35% of your health.
 - **DM9 The fog (65 to 30%).** She vanishes and nobody sees further than 15 m. You hear her hooves walk round you and see rings in the water. Then the water boils in one place, two pale eyes light up, and she comes. Twice. After that she fights for a while and goes again.
 - **DM10 The deep (30 to 0%).** The outer water drops away. Only the middle, 30 m across, can be stood in. Stand outside for 1.4 seconds and you lose 8% and are back in the middle. Now the mane finds you wherever you stand.
-- **DM11 Her great lamp** lights when she falls. She counts as one of the three that raise the hill.
+- **DM11 Her great lamp** lights when she falls. Her vow breaks, and the queen loses the health it gave her (OM8).
 - **DM12 After a death** everything is as it was, and all stones stand again.
 - **Feat, Well Ridden:** ride her at least once and never let her dive with you. It only says so for now.
 
