@@ -22,6 +22,18 @@ func _ready() -> void:
 		sample.auras.apply(id, 1.0)
 	failed = failed or flags(sample) != 15
 	sample.free()
+	# Normal and critical hits must clear the moving rune row at both edges.
+	for x in [112.0, size.x*0.5, size.x-112.0]:
+		var plate := Rect2(Vector2(x-WIDTH*0.5, 240), Vector2(WIDTH, 15))
+		var boxes: Array[Rect2] = [plate]
+		if x == size.x*0.5:
+			boxes.append(Rect2(plate.position+Vector2(245, 0), plate.size))
+		for t in [0.0, 0.4, 0.8, 1.15]:
+			var pos := damage_position(plate.get_center(), 96.0, t, boxes)
+			var bounds := Rect2(pos-Vector2(5,36), Vector2(106,46))
+			failed = failed or bounds.position.x < 0 or bounds.end.x > size.x
+			for box in boxes:
+				failed = failed or bounds.intersects(box.grow_individual(10, 85, 10, 36))
 
 
 func _process(delta: float) -> void:

@@ -10,6 +10,15 @@ const VIOLET := Color("da9cff")
 const WIDTH := 198.0
 const Effects := preload("res://scripts/ui/overhead_effects.gd")
 
+class Damage:
+	var unit: EnemyBase
+	var world: Vector3
+	var text: String
+	var tint: Color
+	var pixels: int
+	var age := 0.0
+
+var numbers: Array[Damage] = []
 var boss: EnemyBase
 var boss_only := false
 var clock := 0.0
@@ -42,6 +51,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	clock += delta
+	for i in range(numbers.size()-1, -1, -1):
+		numbers[i].age += delta
+		if numbers[i].age >= 1.2:
+			numbers.remove_at(i)
 	queue_redraw()
 
 
@@ -58,6 +71,7 @@ func _draw() -> void:
 	if not cam:
 		return
 	var occupied: Array[Rect2] = []
+	var plates := {}
 	for bar in get_tree().get_nodes_in_group(&"heavy_anchors"):
 		var unit := bar.get_parent() as EnemyBase
 		if not unit or not unit.shows_health() or not unit.is_visible_in_tree() or unit.get_viewport() != get_viewport():
@@ -78,6 +92,7 @@ func _draw() -> void:
 		if box.end.y > size.y-45:
 			continue
 		occupied.append(box)
+		plates[unit] = box
 		var bits := flags(unit)
 		var rise := 48 if bits & HEX else 10
 		_text(unit.display_name, box.position - Vector2(0, rise), 17, GOLD)
@@ -91,6 +106,49 @@ func _draw() -> void:
 		drawn += 1
 		if bits & WATER:
 			marked += 1
+	for hit in numbers:
+		if is_instance_valid(hit.unit) and plates.has(hit.unit):
+			hit.world = hit.unit.center()
+		if cam.is_position_behind(hit.world):
+			continue
+		var pt := cam.unproject_position(hit.world)
+		if is_instance_valid(hit.unit) and plates.has(hit.unit):
+			pt = plates[hit.unit].get_center()
+		var font := ThemeDB.fallback_font
+		var width := font.get_string_size(hit.text, HORIZONTAL_ALIGNMENT_LEFT, -1, hit.pixels).x
+		var at := damage_position(pt, width, hit.age, occupied)
+		var alpha := 1.0 - smoothstep(0.3, 1.2, hit.age)
+		draw_string_outline(font, at, hit.text, HORIZONTAL_ALIGNMENT_LEFT, -1, hit.pixels, 5, Color(INK,alpha))
+		draw_string(font, at, hit.text, HORIZONTAL_ALIGNMENT_LEFT, -1, hit.pixels, Color(hit.tint,alpha))
+
+
+func show_damage(unit: EnemyBase, text: String, tint: Color, big: bool) -> void:
+	var hit := Damage.new()
+	hit.unit = unit
+	hit.world = unit.center()
+	hit.text = text
+	hit.tint = tint
+	hit.pixels = 32 if big else 24
+	numbers.append(hit)
+
+
+func damage_position(pt: Vector2, width: float, age: float, occupied: Array[Rect2]) -> Vector2:
+	# Float beside the plate. At the right edge use the opposite side.
+	var gap := WIDTH*0.5 + 18
+	var x := pt.x + gap
+	if x+width > size.x-8:
+		x = pt.x-gap-width
+	var at := Vector2(x, pt.y+14-age*66)
+	# In a dense pack another plate can occupy the preferred lane.
+	for attempt in occupied.size():
+		var clear := true
+		for box in occupied:
+			if Rect2(at-Vector2(5,36), Vector2(width+10,46)).intersects(box.grow_individual(10,85,10,36)):
+				at.y = box.end.y+76
+				clear = false
+		if clear:
+			break
+	return at
 
 
 func _text(value: String, at: Vector2, pixels: int, tint: Color) -> void:
@@ -121,20 +179,21 @@ func _paint(at: Vector2, extent: Vector2, fraction: float, bits: int) -> void:
 	if bits & BLEED:
 		_drips(outer)
 	if bits & HEX:
-		_arch(outer)
+		_runes(outer)
 
 
 func _thorns(r: Rect2) -> void:
+	var factor := 2.0 if boss_only else 1.0
 	for side in [0, 1]:
 		var end := r.position.x if side==0 else r.end.x
 		var dir := 1 if side==0 else -1
 		for edge in [-1, 1]:
 			var y := r.position.y if edge<0 else r.end.y
 			for j in 5:
-				var root := Vector2(end+dir*(j*12+1), y)
-				var tip := root+Vector2(dir*(14-j), edge*(17-j*2))
-				var points := PackedVector2Array([root-Vector2(0,edge*3),tip,root+Vector2(dir*8,edge*3),root+Vector2(dir*15,edge),root+Vector2(dir*12,-edge*2)])
-				draw_polyline(points, Color("a1bc86"), 2.5, true)
+				var root := Vector2(end+dir*(j*12+1)*factor, y)
+				var tip := root+Vector2(dir*(14-j), edge*(17-j*2))*factor
+				var points := PackedVector2Array([root-Vector2(0,edge*3)*factor,tip,root+Vector2(dir*8,edge*3)*factor,root+Vector2(dir*15,edge)*factor,root+Vector2(dir*12,-edge*2)*factor])
+				draw_polyline(points, Color("a1bc86"), 2.5*sqrt(factor), true)
 				draw_colored_polygon(points, Color("090712"))
 
 
@@ -203,22 +262,28 @@ func _drop(center: Vector2, radius: float, opacity: float) -> void:
 	draw_arc(center, radius*0.62, 2.8, 3.95, 6, Color(1.0,0.68,0.59,0.9*opacity), 1.25, true)
 
 
-func _arch(r: Rect2) -> void:
-	# Rotating Ogham strokes, clipped to the upper arc. Leave the boss name clear.
-	var origin := Vector2(r.get_center().x, r.position.y)
-	if boss_only:
-		origin.x = r.position.x + r.size.x*0.23
-	var path := PackedVector2Array()
-	for j in 41:
-		path.append(origin + Vector2(cos(PI*j/40.0)*64, -sin(PI*j/40.0)*30))
-	draw_polyline(path, INK, 4, true)
-	draw_polyline(path, VIOLET, 1.6, true)
-	for i in 10:
-		var theta := fmod(i*PI/10 + clock*0.85, PI)
-		var p := origin + Vector2(cos(theta)*64, -sin(theta)*30)
-		var normal := Vector2(cos(theta), -2*sin(theta)).normalized()
-		var tangent := normal.orthogonal()
-		for k in (i%3)+1:
-			var q := p+tangent*(k-i%3*0.5)*3.5
-			draw_line(q-normal*5, q+normal*7, INK, 4, true)
-			draw_line(q-normal*5, q+normal*7, Color("f1caff"), 2, true)
+
+func _runes(r: Rect2) -> void:
+	# One continuous band. Fade the end glyphs as they slide behind the trim.
+	var inset := 120.0 if boss_only else 6.0
+	var width := r.size.x - inset*2.0
+	var step := 29.0 if boss_only else 21.0
+	var origin := r.position + Vector2(inset, -14 if boss_only else -29)
+	var phase := clock * 32.0
+	for i in range(floori(phase/step), ceili((phase+width)/step)):
+		var x := i*step-phase
+		if x <= 0 or x >= width:
+			continue
+		var alpha := smoothstep(0.0, step*0.6, minf(x, width-x))
+		var center := origin + Vector2(x, 0)
+		var strokes := PackedVector2Array([Vector2(0,-7), Vector2(0,7)])
+		match i%5:
+			0: strokes.append_array([Vector2(-6,-4),Vector2(6,3),Vector2(6,-4),Vector2(-6,3)])
+			1: strokes.append_array([Vector2(-6,-6),Vector2(0,0),Vector2(0,0),Vector2(6,-6)])
+			2: strokes.append_array([Vector2(0,-7),Vector2(6,-2),Vector2(6,-2),Vector2(0,2)])
+			3: strokes.append_array([Vector2(-6,4),Vector2(6,-4)])
+			4: strokes.append_array([Vector2(-6,-1),Vector2(0,-7),Vector2(0,-7),Vector2(6,-1)])
+		for k in strokes.size():
+			strokes[k] += center
+		draw_multiline(strokes, Color(INK,alpha), 4.8, true)
+		draw_multiline(strokes, Color(VIOLET,alpha), 2.2, true)
