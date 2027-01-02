@@ -171,7 +171,7 @@ def sunshard():
         for x,z in [(31,32),(43,31),(59,26)]:
             horn([(x,0,z*f,2.43),(x+3,0,(z+3)*f,1.79),(x+4,0,(z+10)*f,.08)],'Corona')
 
-def study(name,build):
+def study(name,build,views=None):
     b.ops.wm.read_factory_settings(use_empty=True)
     initialize()
     sc=b.context.scene
@@ -196,7 +196,7 @@ def study(name,build):
     sc.camera=cam
     cam.data.type='ORTHO'
     sc.render.resolution_x=1800
-    for label,x,d,width,h in [('profile',64,(0,-1,0 if name=="sunshard" else .045),246,742),('joint',34,(.45,-1,.32),125,1340)]:
+    for label,x,d,width,h in views or [('profile',64,(0,-1,0 if name=="sunshard" else .045),246,742),('joint',34,(.45,-1,.32),125,1340)]:
         cam.location=V((x,0,0))+V(d)*410
         cam.rotation_euler=(-V(d)).to_track_quat('-Z','Y').to_euler()
         cam.data.ortho_scale=width
@@ -216,5 +216,6 @@ def study(name,build):
     sc.unit_settings.scale_length=1
     b.ops.export_scene.gltf(filepath=str(out/(name+'.glb')),use_selection=True,export_materials='NONE')
 
-study('ember_sentence',ember)
-study('sunshard',sunshard)
+if __name__ == '__main__':
+    study('ember_sentence',ember)
+    study('sunshard',sunshard)

@@ -4,19 +4,25 @@ const EMBER := 23
 const SUN := 24
 static var templates := {}
 
+static func is_king(index: int) -> bool:
+	return index==LOOKS[&"twin_regents"] and "--hollow-king" in OS.get_cmdline_user_args() and "--clay" not in OS.get_cmdline_user_args()
+
 func forge(index: int, offhand := false) -> ArrayMesh:
-	if index != EMBER and index != SUN:
+	if index != EMBER and index != SUN and not is_king(index):
 		return super.forge(index,offhand)
 	if not templates.has(index):
-		var folder := "res://assets/models/"+("sunshard" if index==SUN else "ember_sentence")+"/"
+		var folder := "res://assets/models/"+("hollow_king" if is_king(index) else "sunshard" if index==SUN else "ember_sentence")+"/"
 		var packed := load(folder+"blade.glb") as PackedScene
 		var root := packed.instantiate()
 		var part := root.find_children("*","MeshInstance3D",true,false)[0] as MeshInstance3D
 		var mesh := part.mesh as ArrayMesh
 		root.free()
 		var finish := ShaderMaterial.new()
-		finish.shader = preload("res://scripts/models/forged_swords.gdshader")
-		finish.set_shader_parameter("solar",index==SUN)
+		if is_king(index):
+			finish.shader = preload("res://scripts/models/hollow_king.gdshader")
+		else:
+			finish.shader = preload("res://scripts/models/forged_swords.gdshader")
+			finish.set_shader_parameter("solar",index==SUN)
 		for channel in ["albedo","normal","orm","heat"]:
 			finish.set_shader_parameter("map_"+channel,load(folder+channel+".png"))
 		templates[index] = [mesh,finish]
@@ -27,7 +33,11 @@ func forge(index: int, offhand := false) -> ArrayMesh:
 
 static func configure_wake(wake, index: int) -> void:
 	wake.sword = index in [SUN,EMBER]
-	if index==SUN:
+	if is_king(index):
+		wake.soul = true
+		wake.core_anchor = Vector3(0,.947,.10)
+		wake.tip_anchor = Vector3(-.45,.96,0)
+	elif index==SUN:
 		wake.solar = true
 		wake.core_anchor = Vector3(.1,.32,.068)
 		wake.tip_anchor = Vector3(0,1.79,0)

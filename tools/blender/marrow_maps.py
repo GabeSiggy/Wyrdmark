@@ -9,6 +9,7 @@ import cv2
 N=4096
 src,dst=map(Path,sys.argv[-2:])
 dst.mkdir(parents=True,exist_ok=True)
+king=src.name=='hollow_king'
 sun=src.name=='sunshard'
 sword=sun or src.name=='ember_sentence'
 data=np.load(src/'atlas.npz')
@@ -83,6 +84,10 @@ for start in range(0,N,128):
         polish=np.exp(-((x+21)/6)**2)+np.exp(-(x/6)**2)
         colors=np.array([[128,67,21],[203,155,72],[131,42,4],[44,26,20],[236,164,60],[149,86,18],[65,35,17]]
                         if sun else [[47,46,51],[155,122,102],[71,8,3],[86,35,23],[158,82,39],[83,64,54],[111,37,21]],dtype='f')
+    if king:
+        bevel=clamp(1-abs(y)/2.45)**.78*clamp((abs(z)-17)/8)
+        polish=np.exp(-((x+21)/6)**2)+np.exp(-(x/6)**2)
+        colors=np.array([[34,37,45],[172,149,117],[5,14,25],[63,34,21],[215,150,65],[72,64,58],[92,41,17]],dtype='f')
     albedo=colors[g].copy()
     albedo*= ( (.5+.54*a)*(.68+.35*cloud+.21*mottled+.075*grit) )[:,None]
     albedo[g==1]+=((wear*35-(1-a)*52-crack*89-pore*47)[g==1,None])
@@ -109,6 +114,18 @@ for start in range(0,N,128):
         coal+=split*(inner*(g==5)*.68+(g==0)*(.54 if sun else .16))
         ember_eye=core*(x<39)*(x>15)*(abs(y)>3)
         em[sl][mask]=np.stack((coal,ember_eye,g==6),axis=1).clip(0,1)*255
+    if king:
+        oxide=clamp(.8-a+.48*cloud-.3)*(g==4)
+        albedo+=oxide[:,None]*np.array([-55,-23,13])
+        soot=clamp((.73-a)*1.6+.15*cloud)
+        albedo*=1-.4*soot[:,None]
+        gold=(g==4)
+        rough[gold]-=.11
+        bone=(g==1)
+        rough[bone]+=.07
+        fissure=crack*bone*clamp(1-abs(x-108)/14)*clamp(-y/9)
+        soul=core*(.71+.26*mottled)+.68*fissure
+        em[sl][mask]=np.stack((soul,core*(x>102),g==6),axis=1).clip(0,1)*255
     base[sl][mask]=albedo.clip(5,245)
     orm[sl][mask]=np.stack((a,rough.clip(.16,.95),metal),axis=1)*255
     height[sl][mask]=(.13*grain+.08*grit+(g==1)*(-.59*crack-.31*pore)+(g==0)*(.19*stroke-.38*scratch)+leather*(.28*folds+.15*grain))
@@ -134,4 +151,7 @@ for key,img in [('albedo',base),('normal',normal),('orm',orm),('heat',em)]:
 for k,v in enumerate(['occlusion','roughness','metallic']):
     Image.fromarray(orm[:,:,k]).save(src/(v+'_4096.png'))
 s=em[:,:,0:1].astype('f')/255
-Image.fromarray((s*np.where(em[:,:,1:2]>100,[255,221,114] if sword else [55,196,213],[255,145,19] if sun else [255,89,13])).astype('uint8')).save(src/'emissive_4096.png')
+if king:
+    Image.fromarray((s*np.array([35,147,255])).astype('uint8')).save(src/'emissive_4096.png')
+else:
+    Image.fromarray((s*np.where(em[:,:,1:2]>100,[255,221,114] if sword else [55,196,213],[255,145,19] if sun else [255,89,13])).astype('uint8')).save(src/'emissive_4096.png')

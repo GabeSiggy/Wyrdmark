@@ -4,6 +4,8 @@ const Forge := preload("res://scripts/models/marrow.gd")
 var world_mount := false
 var core_anchor := Forge.CORE+Vector3.BACK*.07
 var tip_anchor := Vector3(.118,1.82,0)
+var soul := false
+var breath: MeshInstance3D
 var solar := false
 var sword := false
 var impact := 0.0
@@ -63,12 +65,28 @@ func _ready() -> void:
 		haze.scale_amount_max = .037
 		sparks.scale_amount_min = .001
 		sparks.scale_amount_max = .003
+	if soul:
+		for motes in [edge,sparks]:
+			motes.color_ramp.colors = PackedColorArray([Color(.64,.94,1.),Color(.08,.24,1.,0.)])
+		haze.amount = 4
+		breath = MeshInstance3D.new()
+		var sheet := QuadMesh.new()
+		sheet.size = Vector2(.22,.36)
+		breath.mesh = sheet
+		var fire := ShaderMaterial.new()
+		fire.shader = preload("res://scripts/models/king_breath.gdshader")
+		breath.material_override = fire
+		breath.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(breath)
 	if solar:
 		for motes in [edge,sparks]:
 			motes.color_ramp.colors = PackedColorArray([Color(1.,.94,.62),Color(1.,.52,.045,0.)])
 		sparks.gravity = Vector3(0,.16,0)
 
 func step(dt: float, pose: Transform3D, active_cut: bool, flash: float, mat: ShaderMaterial) -> void:
+	if soul:
+		breath.transform = pose*Transform3D(Basis.IDENTITY,Vector3(0,.82,.12))
+		(breath.material_override as ShaderMaterial).set_shader_parameter("flare",maxf(flash,float(mat.get_shader_parameter("charge"))))
 	var core: Vector3 = pose*core_anchor
 	var tip: Vector3 = pose*tip_anchor
 	var offset := global_transform*tip if world_mount else tip

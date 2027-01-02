@@ -90,6 +90,8 @@ func setup(rig: ClassModel) -> void:
 			knight.guard_axis = Vector3(0.33,0.72,-0.61).normalized()
 			if relic_id==Relics.MARROW:
 				knight.guard_axis = Vector3(.31,.66,-.66).normalized()
+			elif Relics.is_king(relic_id):
+				knight.guard_axis = Vector3(.22,.98,-.12).normalized()
 			elif relic_id in [Relics.LOOKS[&"sunshard"],Relics.LOOKS[&"ember_sentence"]]:
 				knight.guard_axis = Vector3(.13,.97,-.21).normalized()
 			elif heavy=="glaive":
@@ -188,11 +190,11 @@ func setup(rig: ClassModel) -> void:
 func _equip(item: Node3D) -> void:
 	if relic_id>=0 and item is MeshInstance3D and item.mesh.resource_name==Relics.NAMES[relic_id]:
 		relic_light = item.mesh.surface_get_material(item.mesh.get_surface_count()-1) as ShaderMaterial
-		if relic_id in [Relics.MARROW,Relics.EMBER,Relics.SUN] and DisplayServer.get_name()!="headless":
+		if (relic_id in [Relics.MARROW,Relics.EMBER,Relics.SUN] or Relics.is_king(relic_id)) and DisplayServer.get_name()!="headless":
 			wake = Wake.new()
 			Relics.configure_wake(wake,relic_id)
 			add_child(wake)
-		effects = RelicFX.new(relic_id)
+		effects = preload("res://scripts/models/king_effect.gd").new(relic_id) if Relics.is_king(relic_id) else RelicFX.new(relic_id)
 		add_child(effects)
 		(actor.host as Player).combat.dealt_damage.connect(effects.impact)
 	arm = ViewArm.new()
@@ -435,6 +437,9 @@ func _process(_delta: float) -> void:
 			sword_rest = move_toward(sword_rest,smoothstep(.68,1.16,actor.weapon.since_swing),_delta*6.0)
 			var carry := Vector3(.104*field,.015*field,-.145) if relic_id==Relics.SUN else Vector3(.16*field,-.036*field,-.105)
 			grip.position += carry*smoothstep(0.,1.,sword_rest)
+		elif wake and wake.soul:
+			sword_rest = move_toward(sword_rest,smoothstep(.68,1.16,actor.weapon.since_swing),_delta*6.)
+			grip.position += Vector3(.11*field,-.31*field,-.47)*smoothstep(0.,1.,sword_rest)
 		_shoulder_carry(field,_delta,0.0)
 		if gesture:
 			var base := grip.transform
@@ -518,8 +523,13 @@ func _process(_delta: float) -> void:
 
 
 func _echo(delta: float, tip: Vector3, moving: bool, charge: float) -> void:
-	effects.step(delta,grip.transform*tip,moving)
-	if wake:
+	var trail := grip.transform*tip
+	if wake and wake.soul:
+		var mount := global_transform.affine_inverse()*(arm.socket.get_child(0) as Node3D).global_transform
+		trail = mount*wake.tip_anchor
+		wake.step(delta,mount,moving,effects.flash,relic_light)
+	effects.step(delta,trail,moving)
+	if wake and not wake.soul:
 		var pose := grip.transform
 		if relic_id==Relics.MARROW:
 			pose *= Transform3D(Basis(Vector3.UP,marrow_roll),Vector3.ZERO)
