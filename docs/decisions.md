@@ -83,3 +83,7 @@ Review one district before wider work. [Guess] Use the Shingle to Senan for the 
 ### 2027-01-02 • The unfinished shift
 
 Keep combat tuning unchanged until hands-on play. [Guess] Convey the curse through repeating work and keep the workers untargetable. Use the existing bridge pack to guard the hoist. [Quay life](../specs/salt-court/quay-life.md).
+
+### 2027-01-02 • Lantern Quay A2
+
+The crew pauses and looks toward the player together. [Guess] The haunting follows each local camera so friends can each experience the stare. Preserve #199 behind --plain-quay. See [the shared glance](../specs/salt-court/quay-vigil.md).

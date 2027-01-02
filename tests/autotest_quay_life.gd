@@ -61,7 +61,14 @@ func views() -> void:
 			if i == 1:
 				pos.y = 1.68+0.72*smoothstep(201,199,pos.z)
 			p.global_position = pos-Vector3.UP*1.68
-			cam.look_at_from_position(pos,shot[2])
+			var aim: Vector3 = shot[2]
+			if walking and i==0:
+				var approach := smoothstep(0.14,0.69,f)
+				pos = shot[0].lerp(Vector3(-5.24,1.68,203.68),approach)
+				aim = Vector3(-6.02,1.4,201.47)
+			if walking and i==1:
+				aim.y -= 0.52*smoothstep(0.76,1,f)
+			cam.look_at_from_position(pos,aim)
 			if j == 0 and (not walking or i == 0):
 				for wait in 5:
 					await get_tree().process_frame
@@ -186,3 +193,23 @@ func verify() -> void:
 	at = watch.global_position
 	await get_tree().create_timer(0.45).timeout
 	check(watch.is_engaged() and at.distance_to(watch.global_position)<0.01,"pursuit replaces patrol")
+	if shift.vigil:
+		await _check_vigil(shift)
+
+func _check_vigil(shift: Node3D) -> void:
+	var eye := Camera3D.new()
+	city.add_child(eye)
+	eye.global_position = Vector3(-3.27,1.68,203.34)
+	eye.make_current()
+	await get_tree().create_timer(1.25).timeout
+	var first = shift.workers[0].get_meta("look")
+	var second = shift.workers[1].get_meta("look")
+	check(first.weight>0.99 and first.weight==second.weight,"the net crew share a cue")
+	check(not (-1 in first.joints) and not (-1 in second.joints),"head, chest and neck exist on each rig")
+	check(absf(first.yaw)>0.04 and absf(second.yaw)>0.04,"both skeletons turn")
+	var stopped: float = shift.vigil.work
+	await get_tree().create_timer(0.4).timeout
+	check(is_equal_approx(shift.vigil.work,stopped),"the unfinished work pauses")
+	await get_tree().create_timer(3.4).timeout
+	check(first.weight==0 and second.weight==0 and shift.vigil.work>stopped,"both return to work")
+	check(shift.vigil.rest>0,"remaining close does not restart the stare")
