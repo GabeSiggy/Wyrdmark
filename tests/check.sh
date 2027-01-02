@@ -149,6 +149,7 @@ scenery-camp|$BARROW|--autotest=scenery --start=camp
 salt-art|res://scenes/salt_court_trial.tscn|--autotest=art_slots
 salt-city|res://scenes/salt_court.tscn|--autotest=salt_city
 quay-chase|res://scenes/salt_court.tscn|--autotest=quay_chase --start=shingle
+quay-life|res://scenes/salt_court.tscn|--autotest=quay_life --start=shingle --first-person --class=stormcaller
 salt-start-shingle|res://scenes/salt_court.tscn|--autotest=salt_starts --start=shingle
 salt-start-cave|res://scenes/salt_court.tscn|--autotest=salt_starts --start=cave
 salt-start-reef|res://scenes/salt_court.tscn|--autotest=salt_starts --start=reef

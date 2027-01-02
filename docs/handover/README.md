@@ -126,3 +126,5 @@ Steps, size limits and traps: "Windows copies" in [`lessons.md`](lessons.md). Th
 ## Salt Court district review
 
 [Lantern Quay](active/salt-lantern-quay.md) covers the Shingle to Senan on chatgpt/salt-lantern-quay.
+
+[The unfinished shift](active/lantern-quay-life.md) adds ambient life and a bridge patrol on top of Lantern Quay.
