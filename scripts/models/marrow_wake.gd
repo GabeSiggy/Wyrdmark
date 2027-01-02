@@ -2,6 +2,10 @@ extends Node3D
 ## Particle history stays in world space when the weapon turns.
 const Forge := preload("res://scripts/models/marrow.gd")
 var world_mount := false
+var core_anchor := Forge.CORE+Vector3.BACK*.07
+var tip_anchor := Vector3(.118,1.82,0)
+var solar := false
+var sword := false
 var impact := 0.0
 var haze: CPUParticles3D
 var sparks: CPUParticles3D
@@ -53,10 +57,20 @@ func _ready() -> void:
 	haze = _plume(9,true,.91)
 	sparks = _plume(5,false,.68)
 	edge = _plume(30,false,.32)
+	if sword:
+		haze.amount = 3
+		haze.scale_amount_min = .013
+		haze.scale_amount_max = .037
+		sparks.scale_amount_min = .001
+		sparks.scale_amount_max = .003
+	if solar:
+		for motes in [edge,sparks]:
+			motes.color_ramp.colors = PackedColorArray([Color(1.,.94,.62),Color(1.,.52,.045,0.)])
+		sparks.gravity = Vector3(0,.16,0)
 
 func step(dt: float, pose: Transform3D, active_cut: bool, flash: float, mat: ShaderMaterial) -> void:
-	var core: Vector3 = pose*(Forge.CORE+Vector3.BACK*.07)
-	var tip: Vector3 = pose*Vector3(.118,1.82,0)
+	var core: Vector3 = pose*core_anchor
+	var tip: Vector3 = pose*tip_anchor
 	var offset := global_transform*tip if world_mount else tip
 	lag = lerpf(lag,clampf((last.x-offset.x)/maxf(dt,.001)*.12,-1,1),1.0-exp(-9*dt))
 	last = offset
